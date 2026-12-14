@@ -1,6 +1,11 @@
 import { randomBytes } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { RateLimitExceededError, ValidationError, toErrorResponse } from "@/lib/errors";
+import {
+  AuthorizationError,
+  RateLimitExceededError,
+  ValidationError,
+  toErrorResponse,
+} from "@/lib/errors";
 import { checkRateLimit } from "@/server/integrations/redis";
 import { platformPasskeyChallengeSchema } from "@/modules/platform/schemas";
 import { platformAdminAuthService } from "@/server/platform/platform-admin-auth";
@@ -34,6 +39,14 @@ export async function POST(req: NextRequest) {
       }
       if (sessionCtx.admin.mustChangePassword) {
         throw new ValidationError("Change your initial password before registering a passkey.");
+      }
+      if (
+        (sessionCtx.admin.twoFactorEnabled || (sessionCtx.admin.passkeyCount ?? 0) > 0) &&
+        !sessionCtx.mfaVerified
+      ) {
+        throw new AuthorizationError(
+          "Verify your existing MFA factor before registering an additional passkey.",
+        );
       }
 
       const excludeCredentials = await platformAdminAuthService.listPasskeyDescriptors({

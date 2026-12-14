@@ -99,9 +99,9 @@ export async function POST(req: NextRequest) {
 
     if (body.action === "CREATE_CHECKOUT") {
       const { plans } = await platformPlansService.listPublicPlansAndSettings();
-      const plan =
-        plans.find((p) => p.code.toLowerCase() === body.planCode.toLowerCase()) ??
-        plans.find((p) => p.code === "test-1-inr");
+      const plan = plans.find(
+        (p) => p.code.toLowerCase() === body.planCode.toLowerCase(),
+      );
 
       if (!plan || plan.isCustomPricing) {
         throw new ValidationError("Selected subscription plan is not eligible for self-serve UPIPay checkout.");
@@ -125,7 +125,7 @@ export async function POST(req: NextRequest) {
         periodStart,
         periodEnd,
         idempotencyKey: orderId,
-        notes: `UPIPay Checkout (${plan.name} · ${orderId})`,
+        notes: `UPIPay Checkout (${plan.code} · ${plan.name} · ${orderId})`,
       });
 
       const checkout = await createUpiPayCheckout({
@@ -167,28 +167,76 @@ export async function POST(req: NextRequest) {
       throw new ValidationError("Invoice not found for this school.");
     }
 
+    if (invoice.notes && !invoice.notes.includes(body.orderId)) {
+      throw new ValidationError("Order ID does not match the referenced subscription invoice.");
+    }
+
+    const { plans } = await platformPlansService.listPublicPlansAndSettings();
+    const matchedPlan = plans.find(
+      (p) => p.code.toLowerCase() === body.planCode.toLowerCase(),
+    );
+    if (!matchedPlan) {
+      throw new ValidationError("Referenced subscription plan could not be resolved.");
+    }
+    const expectedInvoicePaise =
+      invoice.billingCycle === "YEARLY" ? matchedPlan.yearlyPaise : matchedPlan.monthlyPaise;
+    if (
+      invoice.plan !== matchedPlan.basePlanTier ||
+      invoice.amountPaise !== expectedInvoicePaise
+    ) {
+      throw new ValidationError(
+        "Plan tier or amount does not match the generated subscription invoice.",
+      );
+    }
+
     if (invoice.status === "PAID") {
       return NextResponse.json({
         success: true,
         alreadyPaid: true,
         status: "SUCCESS",
+        activatedPlan: matchedPlan.name,
         invoice,
       });
     }
 
     const pspCheck = await checkUpiPayPspStatus(body.orderId);
-    if (pspCheck.checkedWithPsp && pspCheck.status !== "SUCCESS") {
-      return NextResponse.json({
-        success: false,
-        status: pspCheck.status,
-        message: `PSP payment status is currently ${pspCheck.status}. Complete UPI payment and try verifying again.`,
-      });
-    }
-
-    if (!pspCheck.checkedWithPsp && !body.utrReference) {
-      throw new ValidationError(
-        "Enter the 12-digit UPI UTR / Transaction Reference after completing payment in your UPI app.",
+    if (pspCheck.checkedWithPsp) {
+      if (pspCheck.status !== "SUCCESS") {
+        return NextResponse.json({
+          success: false,
+          status: pspCheck.status,
+          message: `PSP payment status is currently ${pspCheck.status}. Complete UPI payment and try verifying again.`,
+        });
+      }
+      if (
+        typeof pspCheck.amountPaise === "number" &&
+        pspCheck.amountPaise < invoice.amountPaise
+      ) {
+        throw new ValidationError(
+          `PSP settled amount (${pspCheck.amountPaise} paise) is less than invoice amount (${invoice.amountPaise} paise).`,
+        );
+      }
+    } else {
+      const verifiedWebhook = await billingLifecycleRepository.findWebhookEvent(
+        "UPIPAY",
+        body.orderId,
       );
+      if (
+        !verifiedWebhook ||
+        !verifiedWebhook.signatureValid ||
+        verifiedWebhook.processingStatus !== "PROCESSED" ||
+        (verifiedWebhook.schoolId && verifiedWebhook.schoolId !== resolved.ctx.schoolId)
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            status: "PENDING_VERIFICATION",
+            message:
+              "Live PSP verification is not configured and no signed UPIPay gateway webhook has settled this order yet. Payment must be confirmed by gateway callback or Company Admin reconciliation.",
+          },
+          { status: 402 },
+        );
+      }
     }
 
     const paymentRef =
@@ -201,11 +249,6 @@ export async function POST(req: NextRequest) {
       paymentReference: paymentRef,
     });
 
-    const { plans } = await platformPlansService.listPublicPlansAndSettings();
-    const matchedPlan = plans.find(
-      (p) => p.code.toLowerCase() === body.planCode.toLowerCase(),
-    );
-
     await billingLifecycleRepository.updateSchoolLifecycleState(
       resolved.ctx.schoolId,
       {
@@ -215,13 +258,11 @@ export async function POST(req: NextRequest) {
         suspendedReason: null,
       },
     );
-    if (matchedPlan) {
-      await platformRepository.updateSchool(resolved.ctx.schoolId, {
-        plan: matchedPlan.basePlanTier,
-        planCode: matchedPlan.code,
-        subscriptionStatus: "ACTIVE",
-      });
-    }
+    await platformRepository.updateSchool(resolved.ctx.schoolId, {
+      plan: matchedPlan.basePlanTier,
+      planCode: matchedPlan.code,
+      subscriptionStatus: "ACTIVE",
+    });
     await entitlementService.invalidateSchoolEntitlements(resolved.ctx.schoolId);
 
     await logAuditEvent({

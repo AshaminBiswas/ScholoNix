@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { toErrorResponse } from "@/lib/errors";
+import { hasPermission } from "@/server/authorization/permissions";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { resolveApiTenantActor } from "@/server/school/resolve-api-tenant";
 
@@ -62,121 +63,145 @@ export async function GET(req: NextRequest) {
     }
 
     const schoolId = resolved.ctx.schoolId;
+    const permActor = {
+      id: resolved.ctx.userId,
+      role: resolved.ctx.role,
+      schoolId,
+    };
+    const canReadStudents = hasPermission(permActor, "students:read");
+    const canReadStaff = hasPermission(permActor, "staff:read");
+    const canReadGuardians = hasPermission(permActor, "parents:read");
+    const canReadAdmissions = hasPermission(permActor, "admissions:read");
+    const canReadExams = hasPermission(permActor, "exams:read");
 
     const [studentRows, staffRows, guardianRows, admissionRows, examRows] =
       await db.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
 
         return Promise.all([
-          tx.student.findMany({
-            where: {
-              schoolId,
-              OR: [
-                { studentName: { contains: query, mode: "insensitive" } },
-                { admissionNumber: { contains: query, mode: "insensitive" } },
-                { studentIdNumber: { contains: query, mode: "insensitive" } },
-                { currentGrade: { contains: query, mode: "insensitive" } },
-                { guardianName: { contains: query, mode: "insensitive" } },
-                { phone: { contains: query, mode: "insensitive" } },
-              ],
-            },
-            select: {
-              id: true,
-              studentName: true,
-              admissionNumber: true,
-              currentGrade: true,
-              currentSection: true,
-              guardianName: true,
-              status: true,
-            },
-            orderBy: { studentName: "asc" },
-            take: 6,
-          }),
-          tx.staffMember.findMany({
-            where: {
-              schoolId,
-              OR: [
-                { fullName: { contains: query, mode: "insensitive" } },
-                { employeeCode: { contains: query, mode: "insensitive" } },
-                { department: { contains: query, mode: "insensitive" } },
-                { designation: { contains: query, mode: "insensitive" } },
-                { email: { contains: query, mode: "insensitive" } },
-                { phone: { contains: query, mode: "insensitive" } },
-              ],
-            },
-            select: {
-              id: true,
-              fullName: true,
-              employeeCode: true,
-              designation: true,
-              department: true,
-              status: true,
-            },
-            orderBy: { fullName: "asc" },
-            take: 6,
-          }),
-          tx.guardian.findMany({
-            where: {
-              schoolId,
-              OR: [
-                { fullName: { contains: query, mode: "insensitive" } },
-                { phone: { contains: query, mode: "insensitive" } },
-                { email: { contains: query, mode: "insensitive" } },
-              ],
-            },
-            select: {
-              id: true,
-              fullName: true,
-              phone: true,
-              email: true,
-              status: true,
-            },
-            orderBy: { fullName: "asc" },
-            take: 5,
-          }),
-          tx.admissionEnquiry.findMany({
-            where: {
-              schoolId,
-              OR: [
-                { studentName: { contains: query, mode: "insensitive" } },
-                { enquiryCode: { contains: query, mode: "insensitive" } },
-                { guardianName: { contains: query, mode: "insensitive" } },
-                { guardianPhone: { contains: query, mode: "insensitive" } },
-                { gradeApplied: { contains: query, mode: "insensitive" } },
-              ],
-            },
-            select: {
-              id: true,
-              enquiryCode: true,
-              studentName: true,
-              guardianName: true,
-              gradeApplied: true,
-              status: true,
-            },
-            orderBy: { createdAt: "desc" },
-            take: 5,
-          }),
-          tx.exam.findMany({
-            where: {
-              schoolId,
-              OR: [
-                { title: { contains: query, mode: "insensitive" } },
-                { academicYear: { contains: query, mode: "insensitive" } },
-                { term: { contains: query, mode: "insensitive" } },
-                { classScope: { contains: query, mode: "insensitive" } },
-              ],
-            },
-            select: {
-              id: true,
-              title: true,
-              academicYear: true,
-              term: true,
-              classScope: true,
-              status: true,
-            },
-            orderBy: { startDate: "desc" },
-            take: 5,
-          }),
+          canReadStudents
+            ? tx.student.findMany({
+                where: {
+                  schoolId,
+                  OR: [
+                    { studentName: { contains: query, mode: "insensitive" } },
+                    { admissionNumber: { contains: query, mode: "insensitive" } },
+                    { studentIdNumber: { contains: query, mode: "insensitive" } },
+                    { currentGrade: { contains: query, mode: "insensitive" } },
+                    ...(canReadGuardians
+                      ? [
+                          { guardianName: { contains: query, mode: "insensitive" as const } },
+                          { phone: { contains: query, mode: "insensitive" as const } },
+                        ]
+                      : []),
+                  ],
+                },
+                select: {
+                  id: true,
+                  studentName: true,
+                  admissionNumber: true,
+                  currentGrade: true,
+                  currentSection: true,
+                  guardianName: true,
+                  status: true,
+                },
+                orderBy: { studentName: "asc" },
+                take: 6,
+              })
+            : Promise.resolve([]),
+          canReadStaff
+            ? tx.staffMember.findMany({
+                where: {
+                  schoolId,
+                  OR: [
+                    { fullName: { contains: query, mode: "insensitive" } },
+                    { employeeCode: { contains: query, mode: "insensitive" } },
+                    { department: { contains: query, mode: "insensitive" } },
+                    { designation: { contains: query, mode: "insensitive" } },
+                    { email: { contains: query, mode: "insensitive" } },
+                    { phone: { contains: query, mode: "insensitive" } },
+                  ],
+                },
+                select: {
+                  id: true,
+                  fullName: true,
+                  employeeCode: true,
+                  designation: true,
+                  department: true,
+                  status: true,
+                },
+                orderBy: { fullName: "asc" },
+                take: 6,
+              })
+            : Promise.resolve([]),
+          canReadGuardians
+            ? tx.guardian.findMany({
+                where: {
+                  schoolId,
+                  OR: [
+                    { fullName: { contains: query, mode: "insensitive" } },
+                    { phone: { contains: query, mode: "insensitive" } },
+                    { email: { contains: query, mode: "insensitive" } },
+                  ],
+                },
+                select: {
+                  id: true,
+                  fullName: true,
+                  phone: true,
+                  email: true,
+                  status: true,
+                },
+                orderBy: { fullName: "asc" },
+                take: 5,
+              })
+            : Promise.resolve([]),
+          canReadAdmissions
+            ? tx.admissionEnquiry.findMany({
+                where: {
+                  schoolId,
+                  OR: [
+                    { studentName: { contains: query, mode: "insensitive" } },
+                    { enquiryCode: { contains: query, mode: "insensitive" } },
+                    { guardianName: { contains: query, mode: "insensitive" } },
+                    { guardianPhone: { contains: query, mode: "insensitive" } },
+                    { gradeApplied: { contains: query, mode: "insensitive" } },
+                  ],
+                },
+                select: {
+                  id: true,
+                  enquiryCode: true,
+                  studentName: true,
+                  guardianName: true,
+                  gradeApplied: true,
+                  status: true,
+                },
+                orderBy: { createdAt: "desc" },
+                take: 5,
+              })
+            : Promise.resolve([]),
+          canReadExams
+            ? tx.exam.findMany({
+                where: {
+                  schoolId,
+                  OR: [
+                    { title: { contains: query, mode: "insensitive" } },
+                    { academicYear: { contains: query, mode: "insensitive" } },
+                    { term: { contains: query, mode: "insensitive" } },
+                    { classScope: { contains: query, mode: "insensitive" } },
+                  ],
+                },
+                select: {
+                  id: true,
+                  title: true,
+                  academicYear: true,
+                  term: true,
+                  classScope: true,
+                  status: true,
+                },
+                orderBy: { startDate: "desc" },
+                take: 5,
+              })
+            : Promise.resolve([]),
         ]);
       });
 
@@ -184,7 +209,7 @@ export async function GET(req: NextRequest) {
       id: s.id,
       category: "student",
       title: s.studentName,
-      subtitle: `${s.admissionNumber} · ${s.currentGrade}${s.currentSection ? ` - ${s.currentSection}` : ""}${s.guardianName ? ` · Guardian: ${s.guardianName}` : ""}`,
+      subtitle: `${s.admissionNumber} · ${s.currentGrade}${s.currentSection ? ` - ${s.currentSection}` : ""}${canReadGuardians && s.guardianName ? ` · Guardian: ${s.guardianName}` : ""}`,
       badge: s.status,
       subPath: `students/${s.id}/edit`,
     }));

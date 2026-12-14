@@ -109,7 +109,7 @@ export function PlatformProvisionSchoolModal({
             type="button"
             onClick={onClose}
             aria-label="Close provision modal"
-            className="rounded-full p-1 text-[#64748B] hover:bg-[#F6F2FF] cursor-pointer dark:hover:bg-[#162036]"
+            className="rounded-full p-1 text-[#64748B] dark:text-[#94A3B8] hover:bg-[#F6F2FF] cursor-pointer dark:hover:bg-[#162036]"
           >
             <X className="h-4 w-4" />
           </button>

@@ -187,7 +187,7 @@ export function HeroDashboardVisual() {
       {/* =========================================================================
           3. DASHBOARD WINDOW CONTAINER
           ========================================================================= */}
-      <div className="relative z-10 overflow-hidden rounded-[20px] border border-[#D0D6F0] bg-white shadow-[0_20px_48px_rgba(79,39,232,0.16),0_4px_14px_rgba(8,9,59,0.08)] transition-all duration-300 hover:shadow-[0_24px_54px_rgba(79,39,232,0.22)] hover:-translate-y-0.5 dark:border-[#2C325B] dark:bg-[#0F172A] dark:shadow-[0_24px_56px_rgba(2, 6, 23,0.65)]">
+      <div className="relative z-10 overflow-hidden rounded-[20px] border border-[#D0D6F0] bg-white shadow-[0_20px_48px_rgba(79,39,232,0.16),0_4px_14px_rgba(8,9,59,0.08)] transition-all duration-300 hover:shadow-[0_24px_54px_rgba(79,39,232,0.22)] hover:-translate-y-0.5 dark:border-[#2C325B] dark:bg-[#0F172A] dark:shadow-[0_24px_56px_rgba(2,6,23,0.65)]">
         {/* Window Header Bar */}
         <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F7F9FC] px-3.5 py-2.5 sm:px-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
           <div className="flex items-center gap-2">
@@ -390,7 +390,7 @@ export function HeroDashboardVisual() {
                       <div
                         className={`w-full rounded-t-sm transition-all ${
                           isHovered
-                            ? "bg-gradient-to-t from-[#7A38E5] to-[#29D8F5] shadow-[0_0_8px_rgba(122, 56, 229,0.5)] scale-x-105"
+                            ? "bg-gradient-to-t from-[#7A38E5] to-[#29D8F5] shadow-[0_0_8px_rgba(122,56,229,0.5)] scale-x-105"
                             : "bg-gradient-to-t from-[#4666E5] to-[#1FA2FF] hover:brightness-110"
                         }`}
                         style={{

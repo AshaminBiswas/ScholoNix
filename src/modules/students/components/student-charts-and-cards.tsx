@@ -45,7 +45,7 @@ export function StudentKpiCard({
   };
   const cardToneMap: Record<string, string> = {
     violet:
-      "border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#F6F2FF]/75 shadow-[0_8px_24px_rgba(122, 56, 229,0.08)] hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122, 56, 229,0.14)] dark:border-[#372D6B] dark:from-[#161936]/95 dark:via-[#1D1538]/90 dark:to-[#221A4A]/80",
+      "border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#F6F2FF]/75 shadow-[0_8px_24px_rgba(122,56,229,0.08)] hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122,56,229,0.14)] dark:border-[#372D6B] dark:from-[#161936]/95 dark:via-[#1D1538]/90 dark:to-[#221A4A]/80",
     emerald:
       "border-emerald-200/90 bg-gradient-to-br from-white/95 via-emerald-50/80 to-teal-50/65 shadow-[0_8px_24px_rgba(5,150,105,0.08)] hover:border-emerald-400 hover:shadow-[0_14px_32px_rgba(5,150,105,0.14)] dark:border-emerald-900/70 dark:from-[#121B2E]/95 dark:via-[#0F262B]/90 dark:to-[#102E30]/80",
     sky: "border-[#CBEBFA]/90 bg-gradient-to-br from-white/95 via-[#EFFAFF]/90 to-[#EFFAFF]/70 shadow-[0_8px_24px_rgba(2,132,199,0.08)] hover:border-sky-400 hover:shadow-[0_14px_32px_rgba(2,132,199,0.14)] dark:border-[#164E63] dark:from-[#131934]/95 dark:via-[#11223E]/90 dark:to-[#122949]/80",

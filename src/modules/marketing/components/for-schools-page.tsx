@@ -334,9 +334,9 @@ const WHY_FOR_SCHOOLS: ValueCard[] = [
     iconRing: "ring-[#E4D8FD] dark:ring-[#4C2C96]",
     borderColor: "border-[#E4D8FD]/80 dark:border-[#4C2C96]/90",
     bgGradient: "bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF]/90 dark:via-[#1D1538]/90 to-[#F6F2FF]/80 dark:to-[#1D1538]/85",
-    shadow: "shadow-[0_8px_24px_rgba(122, 56, 229,0.06)]",
+    shadow: "shadow-[0_8px_24px_rgba(122,56,229,0.06)]",
     hoverBorder: "hover:border-[#7A38E5] dark:hover:border-[#1FA2FF]",
-    hoverShadow: "hover:shadow-[0_20px_36px_rgba(122, 56, 229,0.18)]",
+    hoverShadow: "hover:shadow-[0_20px_36px_rgba(122,56,229,0.18)]",
     topStripe: "from-[#7A38E5] via-[#1FA2FF] to-[#29D8F5]",
     titleHover: "group-hover:text-[#7A38E5] dark:group-hover:text-[#C4B5FD]",
     blobColor: "bg-[#1FA2FF]/15",
@@ -426,9 +426,9 @@ const KEY_CAPABILITIES: CapabilityCard[] = [
     href: "/register?step=1&feature=admissions",
     borderColor: "border-[#E4D8FD]/80 dark:border-[#4C2C96]/90",
     bgGradient: "bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF]/90 dark:via-[#1D1538]/90 to-[#F6F2FF]/80 dark:to-[#1D1538]/85",
-    shadow: "shadow-[0_8px_24px_rgba(122, 56, 229,0.06)]",
+    shadow: "shadow-[0_8px_24px_rgba(122,56,229,0.06)]",
     hoverBorder: "hover:border-[#7A38E5] dark:hover:border-[#1FA2FF]",
-    hoverShadow: "hover:shadow-[0_20px_36px_rgba(122, 56, 229,0.18)]",
+    hoverShadow: "hover:shadow-[0_20px_36px_rgba(122,56,229,0.18)]",
     topStripe: "from-[#7A38E5] via-[#1FA2FF] to-[#29D8F5]",
     titleHover: "group-hover:text-[#7A38E5] dark:group-hover:text-[#C4B5FD]",
     blobColor: "bg-[#1FA2FF]/15",
@@ -1096,7 +1096,7 @@ export function ForSchoolsPage() {
           ========================================================================= */}
       <section className="py-4 sm:py-4">
         <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
-          <div className="rounded-[24px] border border-[#E2E8F0] dark:border-[#334155] bg-gradient-to-br from-white dark:from-[#0F172A] via-[#FCFDFF] dark:via-[#161936] to-[#F5F8FF] dark:to-[#181C3D] p-4 sm:p-4 lg:p-4 shadow-[0_8px_30px_rgba(15, 23, 42,0.06)]">
+          <div className="rounded-[24px] border border-[#E2E8F0] dark:border-[#334155] bg-gradient-to-br from-white dark:from-[#0F172A] via-[#FCFDFF] dark:via-[#161936] to-[#F5F8FF] dark:to-[#181C3D] p-4 sm:p-4 lg:p-4 shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
             <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12">
               {/* Left Column: Compact School Graphic */}
               <div className="flex items-center justify-center lg:col-span-5">
@@ -1159,7 +1159,7 @@ export function ForSchoolsPage() {
             {SCHOOL_TESTIMONIALS.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between rounded-[20px] border border-[#E2E8F0] dark:border-[#334155] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#FCFDFF] dark:via-[#161936] to-[#F5F8FF] dark:to-[#181C3D] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5]/50 dark:hover:border-[#1FA2FF]/70 hover:shadow-[0_16px_32px_rgba(122, 56, 229,0.12)]"
+                className="flex flex-col justify-between rounded-[20px] border border-[#E2E8F0] dark:border-[#334155] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#FCFDFF] dark:via-[#161936] to-[#F5F8FF] dark:to-[#181C3D] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5]/50 dark:hover:border-[#1FA2FF]/70 hover:shadow-[0_16px_32px_rgba(122,56,229,0.12)]"
               >
                 <div>
                   {/* Purple Quote Mark */}

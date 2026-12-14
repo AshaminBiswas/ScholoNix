@@ -12,7 +12,7 @@ interface Step2ParentGuardianProps {
 
 export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProps) {
   const inputClass =
-    "w-full rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#F6F2FF] disabled:opacity-60 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF]";
+    "w-full rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#F6F2FF] disabled:opacity-60 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8] dark:focus:border-[#1FA2FF]";
 
   const handleToggleSameAddress = (checked: boolean) => {
     if (checked) {
@@ -30,7 +30,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
   };
 
   return (
-    <section className="overflow-hidden rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+    <section className="overflow-hidden rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
       <div className="bg-gradient-to-r from-[#7A38E5] via-[#8D54F0] to-[#93C5FD] px-4 py-3.5 text-white dark:from-[#4666E5] dark:via-[#7A38E5] dark:to-[#3B82F6]">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-white/15">
@@ -61,7 +61,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                 Full Name <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <User className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]" />
+                <User className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
                 <input
                   id="wiz-g1-name"
                   type="text"
@@ -95,7 +95,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                 Occupation
               </label>
               <div className="relative">
-                <Briefcase className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]" />
+                <Briefcase className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
                 <input
                   id="wiz-g1-occ"
                   type="text"
@@ -112,7 +112,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                 Annual Income
               </label>
               <div className="relative">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B]">
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
                   ₹
                 </span>
                 <input
@@ -131,7 +131,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                 Email Address <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
                 <input
                   id="wiz-g1-email"
                   type="email"
@@ -149,7 +149,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                 Phone Number <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
-                <Phone className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]" />
+                <Phone className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
                 <input
                   id="wiz-g1-phone"
                   type="tel"
@@ -223,7 +223,7 @@ export function Step2ParentGuardian({ state, onChange }: Step2ParentGuardianProp
                 Annual Income
               </label>
               <div className="relative">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B]">
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
                   ₹
                 </span>
                 <input

@@ -40,7 +40,7 @@ export function TenantServiceUnavailableView({
           <button
             type="button"
             onClick={() => router.refresh()}
-            className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-[0_6px_18px_rgba(122,56,229,0.28)] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Try Again</span>

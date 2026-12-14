@@ -265,8 +265,19 @@ export async function sendOtpSms(params: SendOtpSmsParams): Promise<SmsSendResul
         return { success: true, messageId: data.Details };
       }
       console.warn("[SmsService:2Factor] 2Factor response:", data);
+      if (process.env.NODE_ENV === "production") {
+        throw new AppError(
+          data.Details || "Failed to dispatch SMS OTP via 2Factor.",
+          502,
+          "SMS_DELIVERY_FAILED",
+        );
+      }
     } catch (err) {
       console.error("[SmsService:2Factor] Error dispatching to 2Factor:", err);
+      if (process.env.NODE_ENV === "production") {
+        if (err instanceof AppError) throw err;
+        throw new AppError("Failed to dispatch SMS OTP via 2Factor.", 502, "SMS_DELIVERY_FAILED");
+      }
     }
   }
 
@@ -342,6 +353,14 @@ export async function sendOtpSms(params: SendOtpSmsParams): Promise<SmsSendResul
       }
       throw err;
     }
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    throw new AppError(
+      "SMS OTP provider is not configured for production delivery.",
+      502,
+      "SMS_PROVIDER_NOT_CONFIGURED",
+    );
   }
 
   // 5. Fallback / Dev / Console provider
@@ -536,9 +555,27 @@ export async function sendNotificationSms(params: {
       if (res.ok && data?.sid) {
         return { success: true, messageId: String(data.sid) };
       }
-    } catch {
-      // Fall through to safe result
+      if (process.env.NODE_ENV === "production") {
+        throw new AppError(
+          data?.message || `Twilio responded with status ${res.status}.`,
+          502,
+          "SMS_DELIVERY_FAILED",
+        );
+      }
+    } catch (err) {
+      if (process.env.NODE_ENV === "production") {
+        if (err instanceof AppError) throw err;
+        throw new AppError("Failed to deliver notification SMS.", 502, "SMS_DELIVERY_FAILED");
+      }
     }
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    throw new AppError(
+      "SMS notification provider is not configured for production delivery.",
+      502,
+      "SMS_PROVIDER_NOT_CONFIGURED",
+    );
   }
 
   console.info(`[SmsService:Notification] Dispatched notification SMS to ${maskPhone(normalized)}`);

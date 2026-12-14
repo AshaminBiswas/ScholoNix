@@ -118,7 +118,7 @@ export function TabCommunication({
             className="w-full rounded-xl border border-[#CBD5E1] bg-white p-3 text-xs dark:border-[#334155] dark:bg-[#0B1222]"
           />
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-[#64748B]">{body.length} / 500</span>
+            <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">{body.length} / 500</span>
             <button
               type="submit"
               disabled={!canEdit}

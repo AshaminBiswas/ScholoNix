@@ -414,7 +414,7 @@ export function TeacherDocumentsPanel({
                       </td>
                       <td className="py-2.5 px-1.5 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {doc.title}
-                        <span className="block text-[10px] font-normal text-[#64748B]">
+                        <span className="block text-[10px] font-normal text-[#64748B] dark:text-[#94A3B8]">
                           {doc.fileName}
                         </span>
                       </td>
@@ -572,7 +572,7 @@ export function TeacherDocumentsPanel({
               <button
                 type="button"
                 onClick={() => setPreviewDoc(null)}
-                className="text-[#64748B] cursor-pointer"
+                className="text-[#64748B] dark:text-[#94A3B8] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>

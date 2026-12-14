@@ -38,7 +38,7 @@ type CalendarHubTab = "calendar" | "holidays" | "settings";
 type CalendarViewMode = "month" | "week" | "list";
 
 const INPUT_CLS =
-  "w-full rounded-xl border border-[#CBD5E1] bg-[#FCFDFE] px-3 py-2 text-xs font-semibold text-[#1E293B] placeholder:text-[#64748B] transition-colors focus:border-[#6D28D9] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/15 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#38BDF8]";
+  "w-full rounded-xl border border-[#CBD5E1] bg-[#FCFDFE] px-3 py-2 text-xs font-semibold text-[#1E293B] placeholder:text-[#64748B] transition-colors focus:border-[#6D28D9] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/15 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8] dark:focus:border-[#38BDF8]";
 
 const ALL_WEEKDAYS: Array<{ key: AcademicWeekdayKey; label: string }> = [
   { key: "MON", label: "Mon" },
@@ -706,7 +706,7 @@ export function AcademicCalendarHub({
           {hubTab === "calendar" && (
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative w-44">
-                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
+                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
                 <input
                   type="search"
                   value={searchQuery}
@@ -768,7 +768,7 @@ export function AcademicCalendarHub({
             <button
               type="button"
               onClick={() => setCreateOpen(false)}
-              className="rounded-lg p-1 text-[#64748B] hover:bg-slate-200/60 cursor-pointer"
+              className="rounded-lg p-1 text-[#64748B] dark:text-[#94A3B8] hover:bg-slate-200/60 cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -917,10 +917,14 @@ export function AcademicCalendarHub({
                 className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/50 p-3.5 items-end dark:border-rose-900/50 dark:bg-rose-950/20"
               >
                 <div className="sm:col-span-5">
-                  <label className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
+                  <label
+                    htmlFor="cal-holiday-name"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
+                  >
                     Holiday Name
                   </label>
                   <input
+                    id="cal-holiday-name"
                     type="text"
                     required
                     value={holidayName}
@@ -930,10 +934,14 @@ export function AcademicCalendarHub({
                   />
                 </div>
                 <div className="sm:col-span-3">
-                  <label className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
+                  <label
+                    htmlFor="cal-holiday-start"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
+                  >
                     Start Date
                   </label>
                   <input
+                    id="cal-holiday-start"
                     type="date"
                     value={holidayDate}
                     onChange={(e) => setHolidayDate(e.target.value)}
@@ -941,10 +949,14 @@ export function AcademicCalendarHub({
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
+                  <label
+                    htmlFor="cal-holiday-end"
+                    className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
+                  >
                     End Date
                   </label>
                   <input
+                    id="cal-holiday-end"
                     type="date"
                     value={holidayEndDate}
                     onChange={(e) => setHolidayEndDate(e.target.value)}
@@ -965,7 +977,7 @@ export function AcademicCalendarHub({
             )}
 
             {holidayEvents.length === 0 ? (
-              <p className="py-8 text-center text-xs font-semibold text-[#64748B]">
+              <p className="py-8 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                 No holidays configured yet.
               </p>
             ) : (
@@ -1392,7 +1404,7 @@ export function AcademicCalendarHub({
               {/* Left: Month / Week / List */}
               <div className="xl:col-span-8">
                 {loadingEvents ? (
-                  <div className="py-12 text-center text-xs font-semibold text-[#64748B]">
+                  <div className="py-12 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                     Loading calendar events...
                   </div>
                 ) : viewMode === "month" ? (
@@ -1596,7 +1608,7 @@ export function AcademicCalendarHub({
                 ) : (
                   <div className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                     {monthEvents.length === 0 ? (
-                      <div className="py-10 text-center text-xs font-semibold text-[#64748B]">
+                      <div className="py-10 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                         No events scheduled in {formatMonthHeading(selectedYm)}.
                       </div>
                     ) : (

@@ -185,7 +185,7 @@ export function SchoolEventsAllTab({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
         <div className="grid grid-cols-1 sm:grid-cols-4 lg:flex lg:flex-nowrap items-center gap-2.5 flex-1 min-w-0">
           <div className="relative flex-1 min-w-[180px]">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]" />
             <input
               type="text"
               value={search}

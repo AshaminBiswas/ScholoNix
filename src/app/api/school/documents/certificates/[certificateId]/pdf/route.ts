@@ -13,7 +13,7 @@ export async function GET(
   try {
     const resolved = await resolveApiTenantActor(req, {
       rateLimitBucket: "heavy",
-      requiredModule: "students",
+      requiredModule: "documents",
       requiredPermission: "certificates:read",
       allowedPortals: ["admin", "student", "parent"],
     });

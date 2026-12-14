@@ -357,7 +357,7 @@ export function EnquiriesWorkspace({
                 setEditingEnquiry(null);
                 setView("create");
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-3.5 py-2 text-xs font-bold text-white shadow-[0_4px_12px_rgba(122, 56, 229,0.28)] transition-all hover:brightness-105 active:scale-[0.98] motion-reduce:transition-none cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-3.5 py-2 text-xs font-bold text-white shadow-[0_4px_12px_rgba(122,56,229,0.28)] transition-all hover:brightness-105 active:scale-[0.98] motion-reduce:transition-none cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Add Enquiry</span>

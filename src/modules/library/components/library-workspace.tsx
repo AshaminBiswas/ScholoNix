@@ -907,7 +907,7 @@ export function LibraryWorkspace({
             <div className="flex flex-wrap items-center gap-2">
               <label className="relative block min-w-[210px]">
                 <Search
-                  className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]"
+                  className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]"
                   aria-hidden="true"
                 />
                 <input
@@ -922,7 +922,7 @@ export function LibraryWorkspace({
                 />
               </label>
               <div className="flex items-center gap-1.5">
-                <Filter className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+                <Filter className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                 <select
                   value={categoryFilter}
                   onChange={(e) => {
@@ -1984,7 +1984,7 @@ export function LibraryWorkspace({
               </label>
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]"
+                  className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]"
                   aria-hidden="true"
                 />
                 <input
@@ -2155,7 +2155,7 @@ export function LibraryWorkspace({
                       setCatName("");
                       setCatDesc("");
                     }}
-                    className="text-[11px] font-bold text-[#64748B]"
+                    className="text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]"
                   >
                     Cancel
                   </button>
@@ -2282,7 +2282,7 @@ export function LibraryWorkspace({
             <div>
               <label className="relative block">
                 <Search
-                  className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]"
+                  className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]"
                   aria-hidden="true"
                 />
                 <input
@@ -3126,7 +3126,7 @@ export function LibraryWorkspace({
                 <div className="flex flex-wrap items-center gap-2">
                   <label className="relative block min-w-[220px]">
                     <Search
-                      className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]"
+                      className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]"
                       aria-hidden="true"
                     />
                     <input
@@ -3485,7 +3485,7 @@ export function LibraryWorkspace({
             <div className="flex flex-wrap items-center gap-2">
               <label className="relative block min-w-[210px]">
                 <Search
-                  className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]"
+                  className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]"
                   aria-hidden="true"
                 />
                 <input
@@ -3581,7 +3581,7 @@ export function LibraryWorkspace({
                 type="button"
                 onClick={() => setShowBookModal(false)}
                 aria-label="Close book modal"
-                className="rounded-lg p-1.5 text-[#64748B] hover:bg-slate-100 dark:hover:bg-[#1E293B]"
+                className="rounded-lg p-1.5 text-[#64748B] dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-[#1E293B]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -3725,7 +3725,7 @@ export function LibraryWorkspace({
                 type="button"
                 onClick={() => setShowImportModal(false)}
                 aria-label="Close import modal"
-                className="rounded-lg p-1.5 text-[#64748B] hover:bg-slate-100 dark:hover:bg-[#1E293B]"
+                className="rounded-lg p-1.5 text-[#64748B] dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-[#1E293B]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -3780,7 +3780,7 @@ export function LibraryWorkspace({
                 type="button"
                 onClick={() => setShowBulkCategoryModal(false)}
                 aria-label="Close bulk category modal"
-                className="rounded-lg p-1.5 text-[#64748B] hover:bg-slate-100 dark:hover:bg-[#1E293B]"
+                className="rounded-lg p-1.5 text-[#64748B] dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-[#1E293B]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -3836,7 +3836,7 @@ export function LibraryWorkspace({
                 type="button"
                 onClick={() => setShowAddMemberModal(false)}
                 aria-label="Close member modal"
-                className="rounded-lg p-1.5 text-[#64748B] hover:bg-slate-100 dark:hover:bg-[#1E293B]"
+                className="rounded-lg p-1.5 text-[#64748B] dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-[#1E293B]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -4004,7 +4004,7 @@ export function LibraryWorkspace({
                 type="button"
                 onClick={() => setShowImportMembersModal(false)}
                 aria-label="Close import members modal"
-                className="rounded-lg p-1.5 text-[#64748B] hover:bg-slate-100 dark:hover:bg-[#1E293B]"
+                className="rounded-lg p-1.5 text-[#64748B] dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-[#1E293B]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -4067,7 +4067,7 @@ export function LibraryWorkspace({
                 type="button"
                 onClick={() => setInspectedBook(null)}
                 aria-label="Close book details"
-                className="rounded-lg p-1.5 text-[#64748B] hover:bg-slate-100 dark:hover:bg-[#1E293B]"
+                className="rounded-lg p-1.5 text-[#64748B] dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-[#1E293B]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>

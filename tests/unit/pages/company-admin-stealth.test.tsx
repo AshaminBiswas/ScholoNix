@@ -16,6 +16,7 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (...args: unknown[]) => mockCookiesGet(...args),
   }),
+  headers: async () => new Headers(),
 }));
 
 vi.mock("next/navigation", () => ({

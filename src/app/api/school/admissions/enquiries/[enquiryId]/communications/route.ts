@@ -14,7 +14,12 @@ export async function GET(
   context: { params: Promise<{ enquiryId: string }> },
 ) {
   try {
-    const resolved = await resolveApiTenantActor(req);
+    const resolved = await resolveApiTenantActor(req, {
+      rateLimitBucket: "heavy",
+      requiredModule: "enquiries",
+      requiredPermission: "admissions:read",
+      allowedPortals: ["admin"],
+    });
     if ("response" in resolved) return resolved.response;
 
     const { enquiryId } = await context.params;
@@ -56,13 +61,19 @@ export async function POST(
   context: { params: Promise<{ enquiryId: string }> },
 ) {
   try {
-    const resolved = await resolveApiTenantActor(req);
+    const resolved = await resolveApiTenantActor(req, {
+      rateLimitBucket: "write",
+      requiredModule: "enquiries",
+      requiredPermission: "admissions:write",
+      allowedPortals: ["admin"],
+    });
     if ("response" in resolved) return resolved.response;
 
     const { enquiryId } = await context.params;
     const contentType = req.headers.get("content-type") || "";
     let payload: Record<string, unknown> = {};
     const attachments: EnquiryCommunicationAttachment[] = [];
+    let filesToUpload: File[] = [];
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await req.formData();
@@ -79,30 +90,32 @@ export async function POST(
       if (uploadedFiles.length > 5) {
         throw new ValidationError("At most 5 attachments can be uploaded per communication.");
       }
-      // Verify enquiry ownership before writing any file into object storage
-      await admissionsService.getEnquiryDossier(resolved.ctx, enquiryId);
-
-      for (const entry of uploadedFiles) {
-        if (entry && typeof entry === "object" && "arrayBuffer" in entry) {
-          const file = entry as File;
-          const arrayBuffer = await file.arrayBuffer();
-          const uploaded = await admissionsDocumentStorage.uploadEnquiryAttachment(
-            resolved.ctx.schoolId,
-            enquiryId,
-            {
-              buffer: Buffer.from(arrayBuffer),
-              mimeType: file.type,
-              fileName: file.name,
-            },
-          );
-          attachments.push(uploaded);
-        }
-      }
+      filesToUpload = uploadedFiles.filter(
+        (entry): entry is File => Boolean(entry && typeof entry === "object" && "arrayBuffer" in entry),
+      );
     } else {
       payload = (await req.json()) as Record<string, unknown>;
     }
 
     const parsed = createEnquiryCommunicationSchema.parse(payload);
+    if (filesToUpload.length > 0) {
+      // Verify enquiry ownership before writing any file into object storage
+      await admissionsService.getEnquiryDossier(resolved.ctx, enquiryId);
+      for (const file of filesToUpload) {
+        const arrayBuffer = await file.arrayBuffer();
+        const uploaded = await admissionsDocumentStorage.uploadEnquiryAttachment(
+          resolved.ctx.schoolId,
+          enquiryId,
+          {
+            buffer: Buffer.from(arrayBuffer),
+            mimeType: file.type,
+            fileName: file.name,
+          },
+        );
+        attachments.push(uploaded);
+      }
+    }
+
     const communication = await admissionsService.sendEnquiryCommunication(
       resolved.ctx,
       enquiryId,

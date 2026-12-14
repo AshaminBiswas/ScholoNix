@@ -128,7 +128,26 @@ export async function requirePlatformSuperAdmin(
     };
   }
 
-  // 2. Fallback path: legacy `User` session with role PLATFORM_SUPER_ADMIN
+  // 2. Fallback path: legacy `User` session with role PLATFORM_SUPER_ADMIN (disabled in production unless explicitly allowed)
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.ALLOW_LEGACY_PLATFORM_USER !== "true"
+  ) {
+    return {
+      authorized: false,
+      response: NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "UNAUTHENTICATED",
+            message: "Dedicated Company Admin MFA session required.",
+          },
+        },
+        { status: 401 },
+      ),
+    };
+  }
+
   const session = await sessionService.getSessionFromRequest(req);
   if (!session || !session.user) {
     return {
@@ -167,6 +186,22 @@ export async function requirePlatformSuperAdmin(
           error: {
             code: "FORBIDDEN",
             message: "Forbidden: Company platform super-admin access required.",
+          },
+        },
+        { status: 403 },
+      ),
+    };
+  }
+
+  if (options?.allowedRoles && !options.allowedRoles.includes("SUPER_ADMIN")) {
+    return {
+      authorized: false,
+      response: NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "FORBIDDEN",
+            message: `Action requires one of: ${options.allowedRoles.join(", ")}.`,
           },
         },
         { status: 403 },

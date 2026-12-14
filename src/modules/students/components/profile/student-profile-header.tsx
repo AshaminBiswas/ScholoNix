@@ -345,13 +345,19 @@ export function StudentProfileHeader({
       </div>
 
       {/* Sub-navigation Tabs matching screenshot */}
-      <div className="flex items-center gap-1 overflow-x-auto border-t border-[#DFE3F5] pt-3 dark:border-[#232746]">
+      <div
+        role="tablist"
+        aria-label="Student profile sections"
+        className="flex items-center gap-1 overflow-x-auto border-t border-[#DFE3F5] pt-3 dark:border-[#232746]"
+      >
         {PROFILE_TABS.map((t) => {
           const active = activeTab === t.key;
           return (
             <button
               key={t.key}
               type="button"
+              role="tab"
+              aria-selected={active}
               onClick={() => onTabChange(t.key)}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-bold transition cursor-pointer ${
                 active

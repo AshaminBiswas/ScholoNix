@@ -18,7 +18,9 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const setup = await platformAdminAuthService.beginTotpSetup(sessionCtx.admin.id);
+    const setup = await platformAdminAuthService.beginTotpSetup(sessionCtx.admin.id, {
+      mfaVerified: sessionCtx.mfaVerified,
+    });
     return NextResponse.json({
       success: true,
       secret: setup.secret,

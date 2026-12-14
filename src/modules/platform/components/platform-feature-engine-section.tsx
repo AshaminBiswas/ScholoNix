@@ -36,7 +36,7 @@ interface PlatformFeatureEngineSectionProps {
 }
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#F7F9FC] bg-white/95 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
+  "rounded-[18px] border border-[#F7F9FC] bg-white/95 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2,6,23,0.45)]";
 
 const INPUT_CLS =
   "w-full rounded-[10px] border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]";

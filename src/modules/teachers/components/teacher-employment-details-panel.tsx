@@ -634,7 +634,7 @@ export function TeacherEmploymentDetailsPanel({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[11px]">
               <thead>
-                <tr className="border-b border-[#F1F5F9] text-[#64748B] dark:border-[#1E293B]">
+                <tr className="border-b border-[#F1F5F9] text-[#64748B] dark:text-[#94A3B8] dark:border-[#1E293B]">
                   <th className="py-2">#</th>
                   <th className="py-2">Institution</th>
                   <th className="py-2">Designation</th>

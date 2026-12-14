@@ -1658,6 +1658,39 @@ export const platformPlansService = {
     }
 
     const row = await runPlanTx("admin", async (tx) => {
+      const couponRow = await tx.platformCoupon.findUnique({
+        where: { id: check.couponId },
+        select: { id: true, maxRedemptions: true, redemptionsCount: true, isActive: true },
+      });
+      if (!couponRow || !couponRow.isActive) {
+        throw new ValidationError("Coupon is no longer active.");
+      }
+      if (couponRow.maxRedemptions !== null) {
+        const reserved = await tx.platformCoupon.updateMany({
+          where: {
+            id: check.couponId,
+            redemptionsCount: { lt: couponRow.maxRedemptions },
+          },
+          data: {
+            redemptionsCount: { increment: 1 },
+            totalDiscountPaise: { increment: check.discountPaise },
+            totalRevenuePaise: { increment: check.finalAmountPaise },
+          },
+        });
+        if (reserved.count === 0) {
+          throw new ValidationError("This coupon has reached its maximum redemption limit.");
+        }
+      } else {
+        await tx.platformCoupon.update({
+          where: { id: check.couponId },
+          data: {
+            redemptionsCount: { increment: 1 },
+            totalDiscountPaise: { increment: check.discountPaise },
+            totalRevenuePaise: { increment: check.finalAmountPaise },
+          },
+        });
+      }
+
       const created = await tx.platformCouponRedemption.create({
         data: {
           redemptionCode,
@@ -1677,15 +1710,6 @@ export const platformPlansService = {
           finalAmountPaise: check.finalAmountPaise,
           status: "REDEEMED",
           invoiceId: params.invoiceId ?? null,
-        },
-      });
-
-      await tx.platformCoupon.update({
-        where: { id: check.couponId },
-        data: {
-          redemptionsCount: { increment: 1 },
-          totalDiscountPaise: { increment: check.discountPaise },
-          totalRevenuePaise: { increment: check.finalAmountPaise },
         },
       });
 

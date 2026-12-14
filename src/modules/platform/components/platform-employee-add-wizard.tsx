@@ -44,13 +44,13 @@ import type {
 } from "@/modules/platform/types";
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#F7F9FC] bg-white/95 p-4 shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
+  "rounded-[18px] border border-[#F7F9FC] bg-white/95 p-4 shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2,6,23,0.45)]";
 
 const LABEL_CLS =
   "mb-1.5 block text-[11px] font-bold text-[#1E293B] dark:text-[#E2E8F0]";
 
 const INPUT_CLS =
-  "w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]";
+  "w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]";
 
 const SELECT_CLS =
   "w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]";
@@ -947,9 +947,9 @@ export function PlatformEmployeeAddWizard({
                   onClick={() => clickable && setStep(item.id)}
                   className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-xs font-extrabold transition ${
                     isActive
-                      ? "bg-[#7A38E5] text-white shadow-[0_4px_14px_rgba(122, 56, 229,0.35)]"
+                      ? "bg-[#7A38E5] text-white shadow-[0_4px_14px_rgba(122,56,229,0.35)]"
                       : isCompleted
-                        ? `bg-[#7A38E5] text-white shadow-[0_4px_12px_rgba(122, 56, 229,0.25)] ${clickable ? "cursor-pointer" : ""}`
+                        ? `bg-[#7A38E5] text-white shadow-[0_4px_12px_rgba(122,56,229,0.25)] ${clickable ? "cursor-pointer" : ""}`
                         : "border border-[#CBD5E1] bg-white text-[#475569] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]"
                   }`}
                 >
@@ -1120,7 +1120,7 @@ export function PlatformEmployeeAddWizard({
             <button
               type="button"
               onClick={onCancel}
-              className="inline-flex items-center gap-2 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_22px_rgba(122, 56, 229,0.34)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_22px_rgba(122,56,229,0.34)] hover:opacity-95 cursor-pointer"
             >
               <span>Go to Employees</span>
               <ArrowRight className="h-4 w-4" />
@@ -2633,7 +2633,7 @@ export function PlatformEmployeeAddWizard({
 
                 <div>
                   <label htmlFor="emp-s4-username" className={LABEL_CLS}>
-                    Login Username <span className="font-normal text-[#64748B]">(Optional)</span>
+                    Login Username <span className="font-normal text-[#64748B] dark:text-[#94A3B8]">(Optional)</span>
                   </label>
                   <div className="relative">
                     <User className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7A38E5] dark:text-[#29D8F5]" />
@@ -2883,7 +2883,7 @@ export function PlatformEmployeeAddWizard({
 
               <div>
                 <label htmlFor="emp-s4-shift" className={LABEL_CLS}>
-                  Work Shift <span className="font-normal text-[#64748B]">(Optional)</span>
+                  Work Shift <span className="font-normal text-[#64748B] dark:text-[#94A3B8]">(Optional)</span>
                 </label>
                 <select
                   id="emp-s4-shift"
@@ -3437,7 +3437,7 @@ export function PlatformEmployeeAddWizard({
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122,56,229,0.28)] hover:opacity-95 cursor-pointer"
             >
               <span>Next: {WIZARD_STEPS[step]!.title}</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -3447,7 +3447,7 @@ export function PlatformEmployeeAddWizard({
               type="button"
               disabled={submitting || !confirmed}
               onClick={() => void handleCreateEmployee()}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:opacity-95 disabled:opacity-55 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122,56,229,0.28)] hover:opacity-95 disabled:opacity-55 cursor-pointer"
             >
               {submitting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

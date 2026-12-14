@@ -29,6 +29,14 @@ const verifyOtpSchema = z
 
 export async function GET(req: NextRequest) {
   try {
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
+    const rateCheck = await checkRateLimit(`otp_token_check:${ip}`, 60, 300);
+    if (!rateCheck.allowed) {
+      throw new RateLimitExceededError(
+        "Too many verification token checks. Please wait before trying again.",
+      );
+    }
+
     const searchParams = req.nextUrl.searchParams;
     const token = searchParams.get("token");
     const channel = (searchParams.get("channel") || "SMS") as OtpChannel;

@@ -82,9 +82,9 @@ describe("Starter Plan 4: Attendance Micro-Structure & Parent Visibility UI", ()
     await waitFor(() => {
       expect(screen.getByText("Synthetic Aarav")).toBeTruthy();
     });
-    expect(screen.getByText("87.5%")).toBeTruthy();
-    expect(screen.getByText("75%")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Export CSV/i }).getAttribute("href")).toContain(
+    expect(screen.getAllByText("87.5%").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("75%").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole("link", { name: /Export Excel/i }).getAttribute("href")).toContain(
       "format=csv",
     );
   });

@@ -162,7 +162,7 @@ export function ResourcesDropdown({ className = "", active = false, onItemClick 
       <div
         role="menu"
         aria-orientation="vertical"
-        className={`absolute left-1/2 top-full z-50 mt-2.5 w-80 -translate-x-1/2 rounded-[20px] border border-[#E2E8F0]/90 bg-white/98 p-2.5 shadow-[0_18px_45px_rgba(15, 23, 42,0.14)] backdrop-blur-md transition-all duration-200 ease-out before:absolute before:-top-3 before:left-0 before:h-3 before:w-full before:content-[''] dark:border-[#334155] dark:bg-[#0F172A]/98 dark:shadow-[0_20px_50px_rgba(2, 6, 23,0.7)] ${
+        className={`absolute left-1/2 top-full z-50 mt-2.5 w-80 -translate-x-1/2 rounded-[20px] border border-[#E2E8F0]/90 bg-white/98 p-2.5 shadow-[0_18px_45px_rgba(15,23,42,0.14)] backdrop-blur-md transition-all duration-200 ease-out before:absolute before:-top-3 before:left-0 before:h-3 before:w-full before:content-[''] dark:border-[#334155] dark:bg-[#0F172A]/98 dark:shadow-[0_20px_50px_rgba(2,6,23,0.7)] ${
           isOpen
             ? "visible translate-y-0 opacity-100 pointer-events-auto"
             : "invisible translate-y-2 opacity-0 pointer-events-none"

@@ -368,7 +368,7 @@ export function CompanyAdminPanel({
   const navBtnCls = (isActive: boolean) =>
     `w-full flex items-center justify-between gap-2.5 rounded-[12px] px-3 py-2 text-xs font-bold transition cursor-pointer ${
       isActive
-        ? "bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)]"
+        ? "bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] text-white shadow-[0_6px_16px_rgba(122,56,229,0.28)]"
         : "text-[#383A63] hover:bg-white/80 hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#162036] dark:hover:text-[#F8FAFC]"
     }`;
 
@@ -1323,7 +1323,7 @@ export function CompanyAdminPanel({
           aria-label="Quick search registered schools"
           className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 pt-4 p-4 backdrop-blur-xs"
         >
-          <div className="w-full max-w-lg rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 shadow-[0_24px_64px_rgba(15, 23, 42,0.22)] dark:border-[#334155] space-y-3">
+          <div className="w-full max-w-lg rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 shadow-[0_24px_64px_rgba(15,23,42,0.22)] dark:border-[#334155] space-y-3">
             <div className="flex items-center gap-2 border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
               <Search className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
               <input

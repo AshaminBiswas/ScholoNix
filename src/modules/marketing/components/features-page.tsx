@@ -68,9 +68,9 @@ const FEATURE_MODULES: FeatureModule[] = [
     href: "/register?step=1&feature=admissions",
     borderColor: "border-[#E4D8FD]/80 dark:border-[#4C2C96]/90",
     bgGradient: "bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF]/90 dark:via-[#1D1538]/90 to-[#F6F2FF]/80 dark:to-[#1D1538]/85",
-    shadow: "shadow-[0_8px_24px_rgba(122, 56, 229,0.06)]",
+    shadow: "shadow-[0_8px_24px_rgba(122,56,229,0.06)]",
     hoverBorder: "hover:border-[#7A38E5] dark:hover:border-[#1FA2FF]",
-    hoverShadow: "hover:shadow-[0_20px_36px_rgba(122, 56, 229,0.18)]",
+    hoverShadow: "hover:shadow-[0_20px_36px_rgba(122,56,229,0.18)]",
     topStripe: "from-[#7A38E5] via-[#1FA2FF] to-[#29D8F5]",
     titleHover: "group-hover:text-[#7A38E5] dark:group-hover:text-[#C4B5FD]",
     blobColor: "bg-[#1FA2FF]/15",
@@ -304,9 +304,9 @@ const CAPABILITIES: CapabilityItem[] = [
     iconRing: "ring-[#E4D8FD] dark:ring-[#4C2C96]",
     borderColor: "border-[#E4D8FD]/80 dark:border-[#4C2C96]/90",
     bgGradient: "bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF]/90 dark:via-[#1D1538]/90 to-[#F6F2FF]/75",
-    shadow: "shadow-[0_4px_20px_rgba(122, 56, 229,0.06)]",
+    shadow: "shadow-[0_4px_20px_rgba(122,56,229,0.06)]",
     hoverBorder: "hover:border-[#7A38E5] dark:hover:border-[#1FA2FF]",
-    hoverShadow: "hover:shadow-[0_16px_32px_rgba(122, 56, 229,0.16)]",
+    hoverShadow: "hover:shadow-[0_16px_32px_rgba(122,56,229,0.16)]",
     topStripe: "from-[#7A38E5] via-[#1FA2FF] to-[#29D8F5]",
     titleHover: "group-hover:text-[#7A38E5] dark:group-hover:text-[#C4B5FD]",
     blobColor: "bg-[#1FA2FF]/15",
@@ -579,7 +579,7 @@ export function FeaturesPage() {
             {/* Left Content Column */}
             <div className="text-center lg:col-span-6 lg:text-left">
               {/* Refined Pill Badge with Live Pulse Indicator */}
-              <div className="animate-hero-badge inline-flex items-center gap-2 rounded-full border border-[#E4D8FD]/80 dark:border-[#4C2C96]/90 bg-white/90 dark:bg-[#0F172A]/90 backdrop-blur-md px-3.5 py-1 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-[0_2px_12px_rgba(122, 56, 229,0.08)]">
+              <div className="animate-hero-badge inline-flex items-center gap-2 rounded-full border border-[#E4D8FD]/80 dark:border-[#4C2C96]/90 bg-white/90 dark:bg-[#0F172A]/90 backdrop-blur-md px-3.5 py-1 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-[0_2px_12px_rgba(122,56,229,0.08)]">
                 <span className="flex h-2 w-2 rounded-full bg-[#7A38E5] animate-pulse" />
                 <Sparkles className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#B99BFF]" />
                 <span>Platform Features</span>
@@ -603,7 +603,7 @@ export function FeaturesPage() {
                 <Link href="/register?step=1" className="w-full sm:w-auto">
                   <Button
                     variant="gradient"
-                    className="animate-hero-btn-primary group relative overflow-hidden w-full sm:w-auto rounded-[14px] px-4 py-3.5 text-xs font-bold shadow-[0_4px_16px_rgba(122, 56, 229,0.28)] hover:shadow-[0_8px_24px_rgba(122, 56, 229,0.36)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                    className="animate-hero-btn-primary group relative overflow-hidden w-full sm:w-auto rounded-[14px] px-4 py-3.5 text-xs font-bold shadow-[0_4px_16px_rgba(122,56,229,0.28)] hover:shadow-[0_8px_24px_rgba(122,56,229,0.36)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
                   >
                     <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 dark:via-white/10 to-transparent animate-btn-shimmer" />
                     <span className="relative z-10 flex items-center justify-center gap-1.5">
@@ -618,7 +618,7 @@ export function FeaturesPage() {
                   type="button"
                   variant="secondary"
                   onClick={() => setDemoModalOpen(true)}
-                  className="animate-hero-btn-secondary group w-full sm:w-auto rounded-[14px] border-[1.5px] border-[#1FA2FF]/80 bg-white/95 dark:bg-[#0F172A]/95 px-4 py-3.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-xs hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:bg-[#F8F6FF] dark:hover:bg-[#221D45] hover:shadow-[0_4px_16px_rgba(122, 56, 229,0.12)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                  className="animate-hero-btn-secondary group w-full sm:w-auto rounded-[14px] border-[1.5px] border-[#1FA2FF]/80 bg-white/95 dark:bg-[#0F172A]/95 px-4 py-3.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-xs hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:bg-[#F8F6FF] dark:hover:bg-[#221D45] hover:shadow-[0_4px_16px_rgba(122,56,229,0.12)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
                 >
                   <Calendar className="mr-2 h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD] transition-transform duration-300 group-hover:rotate-12" />
                   <span>Book a Demo</span>
@@ -654,7 +654,7 @@ export function FeaturesPage() {
               <div className="pointer-events-none absolute -inset-3 rounded-[36px] bg-gradient-to-tr from-[#7A38E5]/15 via-[#29D8F5]/15 to-[#A855F7]/10 blur-2xl" />
 
               {/* Floating Contextual Badge 1: Top-Right Live Session */}
-              <div className="animate-float-chip-2 absolute -top-5 right-2 sm:right-6 z-20 flex items-center gap-2.5 rounded-[18px] border border-white/80 dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 px-3.5 py-2 shadow-[0_12px_28px_rgba(15, 23, 42,0.12)] backdrop-blur-md">
+              <div className="animate-float-chip-2 absolute -top-5 right-2 sm:right-6 z-20 flex items-center gap-2.5 rounded-[18px] border border-white/80 dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 px-3.5 py-2 shadow-[0_12px_28px_rgba(15,23,42,0.12)] backdrop-blur-md">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD] dark:ring-[#4C2C96]">
                   <GraduationCap className="h-4 w-4" />
                 </div>
@@ -668,7 +668,7 @@ export function FeaturesPage() {
               </div>
 
               {/* Floating Contextual Badge 2: Bottom-Left Reconciled Collections */}
-              <div className="animate-float-chip-1 absolute -bottom-5 left-2 sm:left-4 z-20 hidden xs:flex items-center gap-2.5 rounded-[18px] border border-white/80 dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 px-3.5 py-2 shadow-[0_12px_28px_rgba(15, 23, 42,0.12)] backdrop-blur-md">
+              <div className="animate-float-chip-1 absolute -bottom-5 left-2 sm:left-4 z-20 hidden xs:flex items-center gap-2.5 rounded-[18px] border border-white/80 dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 px-3.5 py-2 shadow-[0_12px_28px_rgba(15,23,42,0.12)] backdrop-blur-md">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] text-[#15803D] dark:text-[#4ADE80] ring-1 ring-[#BBF7D0] dark:ring-[#1B5742]">
                   <Coins className="h-4 w-4" />
                 </div>
@@ -679,7 +679,7 @@ export function FeaturesPage() {
               </div>
 
               {/* Clean Glass Window Container */}
-              <div className="animate-card-float relative z-10 overflow-hidden rounded-[26px] border border-white/80 dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 p-3.5 sm:p-4 shadow-[0_24px_56px_rgba(15, 23, 42,0.14)] backdrop-blur-xl ring-1 ring-[#E2E8F0]/70 dark:ring-[#334155]/80">
+              <div className="animate-card-float relative z-10 overflow-hidden rounded-[26px] border border-white/80 dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 p-3.5 sm:p-4 shadow-[0_24px_56px_rgba(15,23,42,0.14)] backdrop-blur-xl ring-1 ring-[#E2E8F0]/70 dark:ring-[#334155]/80">
                 {/* Browser/Window Header */}
                 <div className="flex items-center justify-between border-b border-[#F0F2FA] dark:border-[#23284A] pb-3">
                   <div className="flex items-center gap-1.5">
@@ -904,7 +904,7 @@ export function FeaturesPage() {
           ========================================================================= */}
       <section className="py-4 sm:py-4">
         <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
-          <div className="relative overflow-hidden rounded-[28px] border border-[#E2E8F0] dark:border-[#334155] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F8F9FE]/90 dark:via-[#181B38]/90 to-[#F6F2FF]/60 dark:to-[#221B48]/70 p-4 sm:p-4 lg:p-4 shadow-[0_16px_40px_rgba(15, 23, 42,0.08)] backdrop-blur-md">
+          <div className="relative overflow-hidden rounded-[28px] border border-[#E2E8F0] dark:border-[#334155] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F8F9FE]/90 dark:via-[#181B38]/90 to-[#F6F2FF]/60 dark:to-[#221B48]/70 p-4 sm:p-4 lg:p-4 shadow-[0_16px_40px_rgba(15,23,42,0.08)] backdrop-blur-md">
             {/* Ambient decorative glow behind container */}
             <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#7A38E5]/10 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#1FA2FF]/10 blur-3xl" />

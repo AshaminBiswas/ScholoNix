@@ -388,7 +388,7 @@ export function TeacherAccountAccessPanel({
                 <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   Two-Factor Authentication (2FA)
                 </p>
-                <p className="text-[10px] text-[#64748B]">
+                <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                   Add an extra layer of security to the account.
                 </p>
               </div>
@@ -409,7 +409,7 @@ export function TeacherAccountAccessPanel({
                   {teacher.portalStatus === "ACTIVE" ? "1 active web session" : "0 active sessions"}
                 </p>
               </div>
-              <Monitor className="h-4 w-4 text-[#64748B]" />
+              <Monitor className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />
             </div>
           </div>
         </div>
@@ -432,7 +432,7 @@ export function TeacherAccountAccessPanel({
           <div className="mt-2 overflow-x-auto">
             <table className="w-full text-left text-[11px]">
               <thead>
-                <tr className="border-b border-[#F1F5F9] text-[#64748B] dark:border-[#1E293B]">
+                <tr className="border-b border-[#F1F5F9] text-[#64748B] dark:text-[#94A3B8] dark:border-[#1E293B]">
                   <th className="py-2">Event</th>
                   <th className="py-2">Timestamp</th>
                   <th className="py-2 text-right">Status</th>
@@ -441,7 +441,7 @@ export function TeacherAccountAccessPanel({
               <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
                 <tr>
                   <td className="py-2.5 font-semibold">Portal Account Status</td>
-                  <td className="py-2.5 text-[#64748B]">
+                  <td className="py-2.5 text-[#64748B] dark:text-[#94A3B8]">
                     {new Date(teacher.updatedAt).toLocaleString()}
                   </td>
                   <td className="py-2.5 text-right">

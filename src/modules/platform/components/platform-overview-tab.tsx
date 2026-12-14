@@ -57,7 +57,7 @@ const PERIOD_LABELS: Record<PlatformOverviewPeriodDays, string> = {
 };
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:bg-gradient-to-br dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
+  "rounded-[18px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:border-[#334155]/90 dark:bg-gradient-to-br dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:shadow-[0_10px_28px_rgba(2,6,23,0.45)]";
 
 function PriorityPill({ priority }: { priority: string }) {
   const upper = priority.toUpperCase();
@@ -374,7 +374,7 @@ export function PlatformOverviewTab({
           <button
             type="button"
             onClick={onOpenProvision}
-            className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122,56,229,0.28)] hover:opacity-95 cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Provision New School</span>
@@ -881,7 +881,7 @@ export function PlatformOverviewTab({
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative flex-1 sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
               <input
                 type="search"
                 value={dirSearch}

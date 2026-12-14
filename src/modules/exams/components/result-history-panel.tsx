@@ -372,7 +372,7 @@ export function ResultHistoryPanel({
         <div className="min-w-[210px] flex-1">
           <label htmlFor="rh-search" className={LABEL_CLASS}>Student</label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
             <input
               id="rh-search"
               value={searchQuery}
@@ -555,7 +555,7 @@ export function ResultHistoryPanel({
                     <span className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                       {summaryStats.passPct}%
                     </span>
-                    <span className="text-[9px] font-semibold text-[#64748B]">Overall Pass</span>
+                    <span className="text-[9px] font-semibold text-[#64748B] dark:text-[#94A3B8]">Overall Pass</span>
                   </div>
                 </div>
 
@@ -640,7 +640,7 @@ export function ResultHistoryPanel({
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-100 text-[11px] font-bold text-[#64748B] dark:border-[#1E293B]">
+                    <tr className="border-b border-slate-100 text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8] dark:border-[#1E293B]">
                       <th className="py-2 pr-3">When</th>
                       <th className="py-2 pr-3">Student</th>
                       <th className="py-2 pr-3">Subject</th>
@@ -651,14 +651,14 @@ export function ResultHistoryPanel({
                   <tbody className="divide-y divide-slate-100 dark:divide-[#1E293B]">
                     {workspace.recentChanges.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="py-4 text-center text-xs text-[#64748B]">
+                        <td colSpan={5} className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                           No corrections logged yet.
                         </td>
                       </tr>
                     ) : (
                       workspace.recentChanges.map((ch) => (
                         <tr key={ch.id}>
-                          <td className="py-2 pr-3 text-[#64748B]">
+                          <td className="py-2 pr-3 text-[#64748B] dark:text-[#94A3B8]">
                             {new Date(ch.changedAt).toLocaleString()}
                           </td>
                           <td className="py-2 pr-3 font-bold">{ch.studentName}</td>
@@ -667,7 +667,7 @@ export function ResultHistoryPanel({
                             {ch.previousAbsent ? "AB" : ch.previousMarks ?? "—"} &rarr;{" "}
                             {ch.nextAbsent ? "AB" : ch.nextMarks ?? "—"}
                           </td>
-                          <td className="py-2 text-[#64748B]">
+                          <td className="py-2 text-[#64748B] dark:text-[#94A3B8]">
                             {ch.changedByName} {ch.reason ? `· ${ch.reason}` : ""}
                           </td>
                         </tr>
@@ -728,11 +728,11 @@ export function ResultHistoryPanel({
                   </div>
                   <div>
                     <p className="text-sm font-extrabold text-emerald-600">{studentStats.passed}</p>
-                    <p className="text-[10px] font-semibold text-[#64748B]">Passed</p>
+                    <p className="text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">Passed</p>
                   </div>
                   <div>
                     <p className="text-sm font-extrabold text-rose-600">{studentStats.failed}</p>
-                    <p className="text-[10px] font-semibold text-[#64748B]">Failed</p>
+                    <p className="text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">Failed</p>
                   </div>
                   <div>
                     <p className="text-sm font-extrabold text-[#7A38E5] dark:text-[#29D8F5]">{studentStats.best}%</p>

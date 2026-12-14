@@ -177,7 +177,7 @@ export function StaffProfileDossier({
                 {staff.designation} &middot; {staff.department} &middot;{" "}
                 {staff.employmentType.replace("_", " ")}
               </p>
-              <p className="mt-0.5 font-mono text-xs text-slate-500 dark:text-[#64748B]">
+              <p className="mt-0.5 font-mono text-xs text-slate-500 dark:text-[#94A3B8]">
                 Code: {staff.employeeCode}
                 {staff.shiftName ? ` · Shift: ${staff.shiftName}` : ""}
               </p>
@@ -298,7 +298,7 @@ export function StaffProfileDossier({
                   {salary ? formatPaiseToInr(salary.netTemplatePaise) : "Not configured"}
                 </strong>
               </p>
-              <p className="mt-1 font-mono text-[11px] text-slate-500 dark:text-[#64748B]">
+              <p className="mt-1 font-mono text-[11px] text-slate-500 dark:text-[#94A3B8]">
                 {staff.bankName || "Bank: —"} &middot; Acct: {staff.bankAccountMasked || "—"} &middot; IFSC:{" "}
                 {staff.ifscCode || "—"}
               </p>
@@ -312,7 +312,7 @@ export function StaffProfileDossier({
               Leave Quotas &amp; Utilization
             </h3>
             {balances.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-[#64748B]">
+              <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
                 Leave balances initialize automatically on first request.
               </p>
             ) : (
@@ -330,7 +330,7 @@ export function StaffProfileDossier({
                       <p className="mt-1 text-base font-bold text-indigo-700 dark:text-indigo-300">
                         {remaining}d left
                       </p>
-                      <p className="text-[10px] text-slate-500 dark:text-[#64748B]">
+                      <p className="text-[10px] text-slate-500 dark:text-[#94A3B8]">
                         Used {b.usedHalf / 2}d / {b.allocatedHalf / 2}d
                       </p>
                     </div>
@@ -346,7 +346,7 @@ export function StaffProfileDossier({
                 Recent Payslips
               </h3>
               {staffPayslips.length === 0 ? (
-                <p className="text-xs text-slate-500 dark:text-[#64748B]">
+                <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
                   No payslips generated yet for this staff member.
                 </p>
               ) : (
@@ -360,7 +360,7 @@ export function StaffProfileDossier({
                         <p className="font-bold text-slate-900 dark:text-[#F8FAFC]">
                           Period {label}
                         </p>
-                        <p className="text-[11px] text-slate-500 dark:text-[#64748B]">
+                        <p className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
                           Status: {slip.status} &middot; Net: {formatPaiseToInr(slip.netPaise)}
                         </p>
                       </div>
@@ -391,7 +391,7 @@ export function StaffProfileDossier({
                     <span className="font-bold text-slate-900 dark:text-[#F8FAFC]">
                       {h.oldStatus} &rarr; {h.newStatus}
                     </span>{" "}
-                    <span className="text-slate-500 dark:text-[#64748B]">
+                    <span className="text-slate-500 dark:text-[#94A3B8]">
                       by {h.changedByName} ({h.reason})
                     </span>
                   </div>

@@ -696,14 +696,14 @@ export function StaffManagementWorkspace({
             </div>
 
             {filteredStaff.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
+              <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
                 No staff members found. Click &ldquo;Add Staff&rdquo; or adjust your filters.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
+                    <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
                       <th className="py-2.5 pr-4">Staff Member</th>
                       <th className="py-2.5 pr-4">Emp Code</th>
                       <th className="py-2.5 pr-4">Category &amp; Dept</th>
@@ -726,7 +726,7 @@ export function StaffManagementWorkspace({
                           >
                             {s.fullName}
                           </button>
-                          <div className="text-[11px] text-slate-500 dark:text-[#64748B]">
+                          <div className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
                             {s.designation} &middot; {s.phone}
                           </div>
                         </td>
@@ -743,7 +743,7 @@ export function StaffManagementWorkspace({
                         </td>
                         <td className="py-3 pr-4 text-[11px] text-slate-600 dark:text-[#B4BCE0]">
                           <div>{s.shiftName || "General Shift"}</div>
-                          <div className="text-slate-400 dark:text-[#64748B]">
+                          <div className="text-slate-400 dark:text-[#94A3B8]">
                             {s.employmentType.replace("_", " ")}
                           </div>
                         </td>
@@ -953,7 +953,7 @@ export function StaffManagementWorkspace({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
+                <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
                   <th className="py-2 pr-4">Staff Member</th>
                   <th className="py-2 pr-4">Category</th>
                   <th className="py-2 pr-4">Attendance Status</th>
@@ -974,7 +974,7 @@ export function StaffManagementWorkspace({
                       <tr key={s.id}>
                         <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-[#F8FAFC]">
                           {s.fullName}{" "}
-                          <span className="font-mono text-[10px] font-normal text-slate-500 dark:text-[#64748B]">
+                          <span className="font-mono text-[10px] font-normal text-slate-500 dark:text-[#94A3B8]">
                             ({s.employeeCode})
                           </span>
                         </td>
@@ -1068,7 +1068,7 @@ export function StaffManagementWorkspace({
           </div>
 
           {snapshot.leaveRequests.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
+            <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
               No leave requests submitted yet.
             </div>
           ) : (
@@ -1158,7 +1158,7 @@ export function StaffManagementWorkspace({
             </div>
 
             {snapshot.payrollRuns.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
+              <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
                 No payroll runs created yet. Configure staff salaries below and generate a monthly run.
               </div>
             ) : (
@@ -1240,7 +1240,7 @@ export function StaffManagementWorkspace({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
+                  <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
                     <th className="py-2 pr-4">Staff Member</th>
                     <th className="py-2 pr-4">Department</th>
                     <th className="py-2 pr-4">Monthly Net Template</th>

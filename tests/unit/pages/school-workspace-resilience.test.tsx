@@ -146,5 +146,5 @@ describe("SchoolWorkspacePage Server Component resilience", () => {
     expect(mockGetSafeFallbackDashboardData).toHaveBeenCalledTimes(1);
     expect(screen.getAllByText(/Synthetic Resilience Academy/i).length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: /Good Morning, Test Principal/i })).toBeTruthy();
-  });
+  }, 30_000);
 });

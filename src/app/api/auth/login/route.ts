@@ -301,6 +301,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (
+      user.mustChangePassword &&
+      user.passwordStatus === "TEMPORARY" &&
+      user.tempPasswordExpiresAt &&
+      new Date(user.tempPasswordExpiresAt).getTime() < Date.now()
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "TEMP_PASSWORD_EXPIRED",
+            message:
+              "Your temporary password has expired. Please request a new activation link from your school.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+
     // Enforce unique-URL school authorization when logging in via /{schoolSlug}/login
     const accessCheck = await enforceUniqueUrlAccess({
       user,

@@ -169,7 +169,7 @@ describe("ExamsDashboardPanel", () => {
     expect(screen.getByText("Recent Exams")).toBeTruthy();
     expect(screen.getByText("Half Yearly Examination")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: /Create Exam/i }));
+    fireEvent.click(screen.getAllByRole("button", { name: /Create Exam/i })[0]!);
     expect(onNavigateTab).toHaveBeenCalledWith("manage", { openCreate: true });
 
     fireEvent.click(screen.getByRole("button", { name: /Set Timetable/i }));

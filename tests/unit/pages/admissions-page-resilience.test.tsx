@@ -18,11 +18,19 @@ vi.mock("@/server/school/admissions-service", () => ({
 }));
 
 vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("NEXT_NOT_FOUND");
+  },
+  redirect: (url: string) => {
+    throw new Error(`NEXT_REDIRECT:${url}`);
+  },
   useRouter: () => ({
     push: vi.fn(),
     refresh: vi.fn(),
     prefetch: vi.fn(),
   }),
+  usePathname: () => "/synthetic-resilience-school/admissions",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 describe("SchoolAdmissionsPage Server Component resilience", () => {
@@ -69,7 +77,7 @@ describe("SchoolAdmissionsPage Server Component resilience", () => {
 
     const jsx = await SchoolAdmissionsPage({
       params: Promise.resolve({ schoolSlug: "synthetic-resilience-school" }),
-      searchParams: Promise.resolve({ tab: "overview" }),
+      searchParams: Promise.resolve({ tab: "enquiries" }),
     });
 
     render(jsx as React.ReactElement);
@@ -95,7 +103,7 @@ describe("SchoolAdmissionsPage Server Component resilience", () => {
 
     const jsx = await SchoolAdmissionsPage({
       params: Promise.resolve({ schoolSlug: "synthetic-resilience-school" }),
-      searchParams: Promise.resolve({ tab: "overview" }),
+      searchParams: Promise.resolve({ tab: "enquiries" }),
     });
 
     render(jsx as React.ReactElement);

@@ -451,7 +451,7 @@ export function AdmissionClasswiseFeeCard({
   return (
     <section
       aria-label="Classwise Fee Structure"
-      className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
+      className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
     >
       <ClasswiseSectionHeader
         icon={<IndianRupee className="h-4 w-4" aria-hidden="true" />}
@@ -987,7 +987,7 @@ export function AdmissionClasswiseSubjectCard({
   return (
     <section
       aria-label="Classwise Subject Structure"
-      className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
+      className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
     >
       <ClasswiseSectionHeader
         icon={<BookOpen className="h-4 w-4" aria-hidden="true" />}
@@ -1126,7 +1126,7 @@ export function AdmissionClasswiseSubjectCard({
                         type="button"
                         onClick={() => handleRemoveStream(streamName)}
                         aria-label={`Remove stream ${streamName}`}
-                        className="ml-0.5 text-[#64748B] hover:text-rose-600 cursor-pointer"
+                        className="ml-0.5 text-[#64748B] dark:text-[#94A3B8] hover:text-rose-600 cursor-pointer"
                       >
                         ×
                       </button>

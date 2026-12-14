@@ -1394,7 +1394,7 @@ export function RegisterSchoolPage() {
               currentStep >= 4 ? "w-full" : "lg:col-span-6"
             }`}
           >
-            <div className="rounded-[20px] border border-[#D0D6F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-[0_12px_32px_rgba(15, 23, 42,0.09)] sm:p-4">
+            <div className="rounded-[20px] border border-[#D0D6F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-[0_12px_32px_rgba(15,23,42,0.09)] sm:p-4">
               {/* Stepper Header */}
               <div className="mb-4 sm:mb-4">
                 <div
@@ -3056,7 +3056,7 @@ export function RegisterSchoolPage() {
                               onClick={() => setSelectedPlan(plan.id)}
                               className={`relative rounded-[20px] bg-white dark:bg-[#0F172A] p-4 flex flex-col justify-between cursor-pointer transition-all duration-200 ${
                                 isSelected
-                                  ? "border-[3.5px] border-[#7A38E5] dark:border-[#1FA2FF] shadow-[0_16px_36px_rgba(122, 56, 229,0.16)] ring-4 ring-[#F6F2FF] dark:ring-[#7A38E5]/35 scale-[1.01]"
+                                  ? "border-[3.5px] border-[#7A38E5] dark:border-[#1FA2FF] shadow-[0_16px_36px_rgba(122,56,229,0.16)] ring-4 ring-[#F6F2FF] dark:ring-[#7A38E5]/35 scale-[1.01]"
                                   : "border border-[#E6E8F5] dark:border-[#2A2F56] shadow-xs hover:border-[#1FA2FF]/50 dark:hover:border-[#29D8F5]/70"
                               }`}
                             >
@@ -3788,7 +3788,7 @@ export function RegisterSchoolPage() {
 
             {/* Value Proposition: Placed at the bottom of the Registration Form on mobile to avoid distracting users (Only on Steps 1, 2, 3) */}
             {currentStep < 4 && (
-              <div className="block lg:hidden rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)]">
+              <div className="block lg:hidden rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)]">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div className="flex items-start gap-3">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD] dark:ring-[#4C2C96] shadow-xs">
@@ -3841,7 +3841,7 @@ export function RegisterSchoolPage() {
           {currentStep < 4 && (
             <div className="space-y-4 lg:col-span-3 lg:sticky lg:top-24 lg:self-start">
               {/* Card 1: What Happens Next? */}
-              <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.08)]">
+              <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.08)]">
                 <div className="flex items-center gap-2">
                   <div className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                     <Flag className="h-4 w-4" />
@@ -3888,7 +3888,7 @@ export function RegisterSchoolPage() {
               </div>
 
               {/* Card 2: Your data is secure */}
-              <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.08)]">
+              <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.08)]">
                 <div className="flex items-start gap-2.5">
                   <ShieldCheck className="h-5 w-5 shrink-0 text-[#15803D] dark:text-[#4ADE80]" />
                   <div>
@@ -4136,7 +4136,7 @@ export function RegisterSchoolPage() {
             <div className="mt-4 flex flex-col items-center">
               <Link
                 href={`/${registrationSuccess.slug || "workspace"}` as Route}
-                className="w-full max-w-sm rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] py-3.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(122, 56, 229,0.3)] transition-all hover:opacity-95 sm:text-base flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+                className="w-full max-w-sm rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] py-3.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(122,56,229,0.3)] transition-all hover:opacity-95 sm:text-base flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
               >
                 <span>Go to Dashboard</span>
                 <ArrowRight className="h-4 w-4 stroke-[2.5]" />

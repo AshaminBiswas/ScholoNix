@@ -45,8 +45,32 @@ async function seedBillingSchool(tag: string) {
     },
   });
 
+  const { user: superAdmin } = await authRepository.createUserWithSchool({
+    school: {
+      name: `Platform Root ${unique}`,
+      slug: `plat-root-${unique.toLowerCase()}`,
+      code: `PR-${randomBytes(2).toString("hex").toUpperCase()}`,
+      category: "Co-Educational School",
+      affiliationBoard: "CBSE",
+      city: "Bengaluru",
+      state: "Karnataka",
+      pinCode: "560001",
+      country: "India",
+    },
+    user: {
+      name: `Platform Super ${tag}`,
+      email: `plat-super-${unique.toLowerCase()}@scholonix.example`,
+      phone: `+9199${Math.floor(10000000 + Math.random() * 89999999)}`,
+      passwordHash,
+      role: "PLATFORM_SUPER_ADMIN",
+      phoneVerified: true,
+      emailVerified: true,
+    },
+  });
+
   const cookieName = getSessionCookieName();
   const adminCookie = `${cookieName}=${(await sessionService.createSession({ ...admin, school })).token}`;
+  const superAdminCookie = `${cookieName}=${(await sessionService.createSession(superAdmin)).token}`;
 
   const invoice = await platformRepository.createInvoice(admin.id, {
     schoolId: school.id,
@@ -58,17 +82,34 @@ async function seedBillingSchool(tag: string) {
     periodEnd: new Date(Date.now() + 30 * 86_400_000).toISOString(),
   });
 
-  return { school, admin, adminCookie, invoice };
+  const paidAddonInvoice = await platformRepository.createInvoice(superAdmin.id, {
+    schoolId: school.id,
+    idempotencyKey: `inv-addon-${unique}`,
+    plan: "ESSENTIAL",
+    billingCycle: "MONTHLY",
+    amountRupees: 999,
+    periodStart: new Date().toISOString(),
+    periodEnd: new Date(Date.now() + 30 * 86_400_000).toISOString(),
+  });
+  await platformRepository.updateInvoice({
+    invoiceId: paidAddonInvoice.id,
+    status: "PAID",
+    paymentMode: "RAZORPAY",
+    paymentReference: `pay_addon_${unique}`,
+  });
+
+  return { school, admin, adminCookie, superAdminCookie, invoice, paidAddonInvoice };
 }
 
 describe("Billing & Entitlement Lifecycle Automation", () => {
-  it("supports Addon unlocks, TenantUsageCounter sync, Razorpay/Stripe webhooks, GRACE_PERIOD -> SUSPENDED sweep, and suspended export/invoice-pay bypasses", async () => {
+  it("supports Addon unlocks, TenantUsageCounter sync, Razorpay/Stripe webhooks, GRACE_PERIOD -> SUSPENDED sweep, and rejects self-declared school billing bypasses", async () => {
     // gitleaks:allow — ephemeral randomized test secrets
     process.env.RAZORPAY_WEBHOOK_SECRET = randomBytes(16).toString("hex");
     process.env.STRIPE_WEBHOOK_SECRET = randomBytes(16).toString("hex");
     process.env.CRON_SECRET = randomBytes(16).toString("hex");
 
-    const { school, adminCookie, invoice } = await seedBillingSchool("Auto");
+    const { school, adminCookie, superAdminCookie, invoice, paidAddonInvoice } =
+      await seedBillingSchool("Auto");
 
     // 1. ESSENTIAL school initially blocked from transportLiveGps (403)
     const beforeAddon = await liveBusGet(
@@ -78,8 +119,8 @@ describe("Billing & Entitlement Lifecycle Automation", () => {
     );
     expect(beforeAddon.status).toBe(403);
 
-    // 2. Assign LIVE_GPS_ADDON + EXTRA_STUDENTS_250 + sync usage counter
-    const assignGps = await billingPost(
+    // 2. Unverified school self-assign without paid invoice & usage override are rejected (403)
+    const unverifiedAddon = await billingPost(
       new NextRequest("http://localhost/api/school/billing", {
         method: "POST",
         headers: { "content-type": "application/json", cookie: adminCookie },
@@ -90,12 +131,43 @@ describe("Billing & Entitlement Lifecycle Automation", () => {
         }),
       }),
     );
-    expect(assignGps.status).toBe(200);
+    expect(unverifiedAddon.status).toBe(403);
 
-    const assignCap = await billingPost(
+    const selfSyncUsage = await billingPost(
       new NextRequest("http://localhost/api/school/billing", {
         method: "POST",
         headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          action: "SYNC_USAGE",
+          metricKey: "students",
+          periodKey: "LIFETIME",
+          currentValue: 412,
+          softLimit: 900,
+          hardLimit: 1000,
+        }),
+      }),
+    );
+    expect(selfSyncUsage.status).toBe(403);
+
+    // 3. Assign LIVE_GPS_ADDON with verified paid invoice + EXTRA_STUDENTS_250 by Platform Admin
+    const assignGps = await billingPost(
+      new NextRequest("http://localhost/api/school/billing", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          action: "ASSIGN_ADDON",
+          addonCode: "LIVE_GPS_ADDON",
+          quantity: 1,
+          invoiceId: paidAddonInvoice.id,
+        }),
+      }),
+    );
+    expect(assignGps.status).toBe(200);
+
+    const assignCap = await billingPost(
+      new NextRequest(`http://localhost/api/school/billing?schoolId=${school.id}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: superAdminCookie },
         body: JSON.stringify({
           action: "ASSIGN_ADDON",
           addonCode: "EXTRA_STUDENTS_250",
@@ -106,9 +178,9 @@ describe("Billing & Entitlement Lifecycle Automation", () => {
     expect(assignCap.status).toBe(200);
 
     const syncUsage = await billingPost(
-      new NextRequest("http://localhost/api/school/billing", {
+      new NextRequest(`http://localhost/api/school/billing?schoolId=${school.id}`, {
         method: "POST",
-        headers: { "content-type": "application/json", cookie: adminCookie },
+        headers: { "content-type": "application/json", cookie: superAdminCookie },
         body: JSON.stringify({
           action: "SYNC_USAGE",
           metricKey: "students",
@@ -139,7 +211,7 @@ describe("Billing & Entitlement Lifecycle Automation", () => {
     expect(overviewJson.overview.entitlements.limits.maxStudents).toBeGreaterThanOrEqual(1000);
     expect(overviewJson.overview.usageCounters).toHaveLength(1);
 
-    // 3. Invalid webhook signatures rejected with 401
+    // 4. Invalid webhook signatures and stale Stripe timestamps rejected with 401
     const badRzp = await razorpayWebhookPost(
       new NextRequest("http://localhost/api/webhooks/razorpay", {
         method: "POST",
@@ -149,16 +221,21 @@ describe("Billing & Entitlement Lifecycle Automation", () => {
     );
     expect(badRzp.status).toBe(401);
 
-    const badStripe = await stripeWebhookPost(
+    const staleBody = JSON.stringify({ id: "evt_stale", type: "invoice.payment_succeeded" });
+    const staleTs = "1700000000";
+    const staleStripeSig = `t=${staleTs},v1=${createHmac("sha256", process.env.STRIPE_WEBHOOK_SECRET)
+      .update(`${staleTs}.${staleBody}`)
+      .digest("hex")}`;
+    const staleStripe = await stripeWebhookPost(
       new NextRequest("http://localhost/api/webhooks/stripe", {
         method: "POST",
-        headers: { "stripe-signature": "t=1700000000,v1=deadbeef" },
-        body: JSON.stringify({ id: "evt_bad", type: "invoice.payment_succeeded" }),
+        headers: { "stripe-signature": staleStripeSig },
+        body: staleBody,
       }),
     );
-    expect(badStripe.status).toBe(401);
+    expect(staleStripe.status).toBe(401);
 
-    // 4. Razorpay payment.failed transitions school -> GRACE_PERIOD + idempotent replay
+    // 5. Razorpay payment.failed transitions school -> GRACE_PERIOD + idempotent replay
     const rzpFailBody = JSON.stringify({
       event: "payment.failed",
       payload: {
@@ -204,7 +281,7 @@ describe("Billing & Entitlement Lifecycle Automation", () => {
     expect(rzpDupRes.status).toBe(200);
     expect((await rzpDupRes.json()).duplicate).toBe(true);
 
-    // 5. Simulate expired gracePeriodEndsAt and run automated lifecycle sweep -> SUSPENDED
+    // 6. Simulate expired gracePeriodEndsAt and run automated lifecycle sweep -> SUSPENDED
     await billingLifecycleRepository.updateSchoolLifecycleState(school.id, {
       subscriptionStatus: "GRACE_PERIOD",
       gracePeriodEndsAt: new Date(Date.now() - 60_000),
@@ -224,7 +301,7 @@ describe("Billing & Entitlement Lifecycle Automation", () => {
     const sweepJson = await sweepRes.json();
     expect(sweepJson.result.transitionedToSuspended).toBeGreaterThanOrEqual(1);
 
-    // 6. While SUSPENDED: operational routes blocked (403 SCHOOL_SUSPENDED), export-only & billing bypass allowed
+    // 7. While SUSPENDED: operational routes blocked (403 SCHOOL_SUSPENDED), export-only allowed, and self-declared PAY_INVOICE rejected (403)
     const blockedStudents = await studentsGet(
       new NextRequest("http://localhost/api/school/students", {
         headers: { cookie: adminCookie },
@@ -242,7 +319,21 @@ describe("Billing & Entitlement Lifecycle Automation", () => {
     );
     expect(exportAllowed.status).toBe(200);
 
-    // 7. Stripe webhook with amount mismatch fails validation (400)
+    const selfPayAttempt = await billingPost(
+      new NextRequest("http://localhost/api/school/billing", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: adminCookie },
+        body: JSON.stringify({
+          action: "PAY_INVOICE",
+          invoiceId: invoice.id,
+          paymentMode: "RAZORPAY",
+          paymentReference: "fake_self_pay_001",
+        }),
+      }),
+    );
+    expect(selfPayAttempt.status).toBe(403);
+
+    // 8. Stripe webhook with amount mismatch fails validation (400)
     const stripeMismatchBody = JSON.stringify({
       id: "evt_stripe_mismatch_001",
       type: "invoice.payment_succeeded",
@@ -255,7 +346,7 @@ describe("Billing & Entitlement Lifecycle Automation", () => {
         },
       },
     });
-    const ts = "1700000100";
+    const ts = String(Math.floor(Date.now() / 1000));
     const stripeMismatchSig = `t=${ts},v1=${createHmac("sha256", process.env.STRIPE_WEBHOOK_SECRET)
       .update(`${ts}.${stripeMismatchBody}`)
       .digest("hex")}`;
@@ -269,21 +360,33 @@ describe("Billing & Entitlement Lifecycle Automation", () => {
     );
     expect(mismatchRes.status).toBe(400);
 
-    // 8. Suspended school admin settles overdue invoice via /api/school/billing bypass -> reactivated!
-    const payRes = await billingPost(
-      new NextRequest("http://localhost/api/school/billing", {
+    // 9. Signed Stripe webhook settles overdue invoice -> reactivates school!
+    const stripePaidBody = JSON.stringify({
+      id: "evt_stripe_paid_001",
+      type: "invoice.payment_succeeded",
+      data: {
+        object: {
+          id: "in_paid_001",
+          payment_intent: "pi_settled_001",
+          amount_paid: 299900,
+          currency: "inr",
+          metadata: { schoolId: school.id, invoiceId: invoice.id },
+        },
+      },
+    });
+    const tsPaid = String(Math.floor(Date.now() / 1000));
+    const stripePaidSig = `t=${tsPaid},v1=${createHmac("sha256", process.env.STRIPE_WEBHOOK_SECRET)
+      .update(`${tsPaid}.${stripePaidBody}`)
+      .digest("hex")}`;
+    const stripePaidRes = await stripeWebhookPost(
+      new NextRequest("http://localhost/api/webhooks/stripe", {
         method: "POST",
-        headers: { "content-type": "application/json", cookie: adminCookie },
-        body: JSON.stringify({
-          action: "PAY_INVOICE",
-          invoiceId: invoice.id,
-          paymentMode: "RAZORPAY",
-          paymentReference: "pay_settled_001",
-        }),
+        headers: { "stripe-signature": stripePaidSig },
+        body: stripePaidBody,
       }),
     );
-    expect(payRes.status).toBe(200);
-    expect((await payRes.json()).reactivated).toBe(true);
+    expect(stripePaidRes.status).toBe(200);
+    expect((await stripePaidRes.json()).processed).toBe(true);
 
     // Operational access restored immediately
     const restoredStudents = await studentsGet(

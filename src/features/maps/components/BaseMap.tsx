@@ -12,6 +12,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
+import "maplibre-gl/dist/maplibre-gl.css";
 import { MAP_CONFIG, resolveMapStyleUrl } from "@/features/maps/services/map-config";
 import type {
   MapRouteGeometry,
@@ -306,10 +307,6 @@ export function BaseMap({
         fullscreen ? "fixed inset-4 z-50 h-auto" : heightClassName
       }`}
     >
-      <link
-        rel="stylesheet"
-        href="https://unpkg.com/maplibre-gl@5.0.0/dist/maplibre-gl.css"
-      />
       <div ref={containerRef} className="h-full w-full" />
 
       {/* Map Controls */}

@@ -295,7 +295,7 @@ export function UpiPayBillingPanel() {
                   </div>
                   <p className="mt-1.5 text-lg font-black text-[#7A38E5] dark:text-[#38BDF8]">
                     ₹{Math.round(pricePaise / 100).toLocaleString("en-IN")}
-                    <span className="text-[10px] font-semibold text-[#64748B]">
+                    <span className="text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                       /{billingCycle === "ANNUAL" ? "yr" : "mo"}
                     </span>
                   </p>
@@ -344,7 +344,7 @@ export function UpiPayBillingPanel() {
               <span className="mt-2 text-xs font-black text-[#0F172A] dark:text-[#F8FAFC]">
                 Scan &amp; Pay ₹{checkout.amountRupees}
               </span>
-              <span className="text-[10.5px] font-semibold text-[#64748B]">
+              <span className="text-[10.5px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                 Order: {checkout.orderId}
               </span>
             </div>
@@ -431,7 +431,7 @@ export function UpiPayBillingPanel() {
                 <span className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                   {inv.invoiceNumber || inv.id.slice(0, 8)}
                 </span>{" "}
-                <span className="text-[#64748B]">
+                <span className="text-[#64748B] dark:text-[#94A3B8]">
                   · ₹{(inv.amountPaise / 100).toLocaleString("en-IN")} · {inv.paymentMode || "PENDING"}
                 </span>
               </div>

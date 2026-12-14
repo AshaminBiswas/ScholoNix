@@ -46,7 +46,7 @@ export type TimetableMenubarTab =
   | "settings";
 
 const INPUT_CLS =
-  "w-full rounded-xl border border-[#CBD5E1] bg-[#FCFDFE] px-3 py-2 text-xs font-semibold text-[#1E293B] placeholder:text-[#64748B] transition-colors focus:border-[#6D28D9] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/15 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#38BDF8]";
+  "w-full rounded-xl border border-[#CBD5E1] bg-[#FCFDFE] px-3 py-2 text-xs font-semibold text-[#1E293B] placeholder:text-[#64748B] transition-colors focus:border-[#6D28D9] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/15 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8] dark:focus:border-[#38BDF8]";
 
 const SLOT_TONES = [
   "border-violet-200 bg-violet-50/90 text-violet-900 dark:border-violet-800/60 dark:bg-violet-950/50 dark:text-violet-100",
@@ -303,7 +303,7 @@ function SimpleTimetableSettings({
             {includeBreak && (
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#64748B]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">
                     After Period
                   </label>
                   <input
@@ -317,7 +317,7 @@ function SimpleTimetableSettings({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#64748B]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">
                     Duration (mins)
                   </label>
                   <input
@@ -348,7 +348,7 @@ function SimpleTimetableSettings({
             {includeLunchBreak && (
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#64748B]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">
                     After Period
                   </label>
                   <input
@@ -362,7 +362,7 @@ function SimpleTimetableSettings({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#64748B]">
+                  <label className="mb-1 block text-[11px] font-bold text-[#64748B] dark:text-[#94A3B8]">
                     Duration (mins)
                   </label>
                   <input
@@ -972,7 +972,7 @@ export function AcademicTimetablePanel({
                 Teacher:
               </span>
               {teacherList.length === 0 ? (
-                <span className="text-xs font-medium text-[#64748B]">
+                <span className="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
                   No teachers assigned to timetable slots yet.
                 </span>
               ) : (
@@ -1048,7 +1048,7 @@ export function AcademicTimetablePanel({
           <div className="space-y-4">
             {/* Wrapping Class & Section Selector */}
             {classes.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#CBD5E1] py-10 text-center text-xs font-semibold text-[#64748B] dark:border-[#334155]">
+              <div className="rounded-2xl border border-dashed border-[#CBD5E1] py-10 text-center text-xs font-semibold text-[#64748B] dark:text-[#94A3B8] dark:border-[#334155]">
                 No classes created yet. Add classes first to build your timetable.
               </div>
             ) : (
@@ -1123,7 +1123,7 @@ export function AcademicTimetablePanel({
                         type="button"
                         onClick={() => setSlotEditor(null)}
                         aria-label="Close slot editor"
-                        className="rounded-lg p-1 text-[#64748B] hover:bg-slate-200/60 cursor-pointer"
+                        className="rounded-lg p-1 text-[#64748B] dark:text-[#94A3B8] hover:bg-slate-200/60 cursor-pointer"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -1252,7 +1252,7 @@ export function AcademicTimetablePanel({
                               <p className="font-black text-[#0F172A] dark:text-[#F8FAFC]">
                                 P{pNum}
                               </p>
-                              <p className="text-[10px] font-semibold text-[#64748B]">
+                              <p className="text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
                                 {times.startTime}
                               </p>
                             </td>

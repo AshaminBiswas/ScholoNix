@@ -491,7 +491,7 @@ export function AdmissionSettingsPanel({
       {showCycle && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Admission Cycle & Schedule */}
-          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-4 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15,23,42,0.05)] space-y-4 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<Calendar className="h-4 w-4" aria-hidden="true" />}
               title="Admission Cycle & Schedule"
@@ -649,7 +649,7 @@ export function AdmissionSettingsPanel({
           </section>
 
           {/* Open Classes */}
-          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15,23,42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<Sliders className="h-4 w-4" aria-hidden="true" />}
               title="Grades Open for Admission"
@@ -711,7 +711,7 @@ export function AdmissionSettingsPanel({
                         type="button"
                         onClick={() => handleRemoveCustomGrade(grade)}
                         aria-label={`Remove custom class ${grade}`}
-                        className="text-xs font-bold text-[#64748B] hover:text-rose-600 cursor-pointer shrink-0"
+                        className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8] hover:text-rose-600 cursor-pointer shrink-0"
                       >
                         ×
                       </button>
@@ -755,7 +755,7 @@ export function AdmissionSettingsPanel({
       {showForms && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Application Form Settings */}
-          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15,23,42,0.05)] space-y-3 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<FileText className="h-4 w-4" aria-hidden="true" />}
               title="Application Form Settings"
@@ -850,7 +850,7 @@ export function AdmissionSettingsPanel({
           </section>
 
           {/* Document Requirements */}
-          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15,23,42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<ClipboardCheck className="h-4 w-4" aria-hidden="true" />}
               title="Document Requirements"
@@ -915,7 +915,7 @@ export function AdmissionSettingsPanel({
       {/* Approval Workflow & Eligibility Criteria */}
       {showSeats && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15,23,42,0.05)] space-y-3.5 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
               <CardHeader
                 icon={<GitBranch className="h-4 w-4" aria-hidden="true" />}
                 title="Admission Approval Workflow"
@@ -967,7 +967,7 @@ export function AdmissionSettingsPanel({
             </section>
 
             {/* Admission Eligibility Criteria */}
-            <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
+            <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15,23,42,0.05)] space-y-3 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
               <CardHeader
                 icon={<Target className="h-4 w-4" aria-hidden="true" />}
                 title="Eligibility Criteria"
@@ -1110,7 +1110,7 @@ export function AdmissionSettingsPanel({
             onPatchExt={patchExt}
           />
 
-          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.05)] space-y-3 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
+          <section className="rounded-[18px] border border-[#E2E8F0]/90 bg-white/95 p-4 sm:p-4 shadow-[0_6px_20px_rgba(15,23,42,0.05)] space-y-3 dark:border-[#334155]/90 dark:bg-[#0F172A]/95">
             <CardHeader
               icon={<Bell className="h-4 w-4" aria-hidden="true" />}
               title="Admission Notifications"

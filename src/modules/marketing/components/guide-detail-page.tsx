@@ -183,7 +183,7 @@ const STEP_THEMES = [
     border: "border-[#E4D8FD] dark:border-[#4C2C96] hover:border-[#7A38E5] dark:hover:border-[#1FA2FF]",
     stripe: "from-[#7A38E5] via-[#7A38E5] to-[#1FA2FF]",
     badgeBg: "bg-gradient-to-br from-[#7A38E5] to-[#7A38E5]",
-    glow: "shadow-[0_8px_24px_rgba(122, 56, 229,0.08)] hover:shadow-[0_12px_28px_rgba(122, 56, 229,0.16)]",
+    glow: "shadow-[0_8px_24px_rgba(122,56,229,0.08)] hover:shadow-[0_12px_28px_rgba(122,56,229,0.16)]",
   },
   {
     // Step 2: Sky / Cyan
@@ -512,18 +512,18 @@ export function GuideDetailPage({
             <Home className="h-3.5 w-3.5" />
             <span>Home</span>
           </Link>
-          <ChevronRight className="h-3 w-3 text-[#B0B4D0] dark:text-[#64748B]" />
+          <ChevronRight className="h-3 w-3 text-[#B0B4D0] dark:text-[#94A3B8]" />
           <Link href="/guides" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
             Guides
           </Link>
-          <ChevronRight className="h-3 w-3 text-[#B0B4D0] dark:text-[#64748B]" />
+          <ChevronRight className="h-3 w-3 text-[#B0B4D0] dark:text-[#94A3B8]" />
           <Link
             href={`/guides?category=${guide.categoryId}`}
             className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
           >
             {guide.category}
           </Link>
-          <ChevronRight className="h-3 w-3 text-[#B0B4D0] dark:text-[#64748B]" />
+          <ChevronRight className="h-3 w-3 text-[#B0B4D0] dark:text-[#94A3B8]" />
           <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC] truncate max-w-[200px] sm:max-w-none">
             {guide.title}
           </span>
@@ -540,11 +540,11 @@ export function GuideDetailPage({
                 {guide.category}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-[#0F172A] px-3 py-1 text-xs font-medium text-[#475569] dark:text-[#CBD5E1] shadow-sm">
-                <Clock className="h-3.5 w-3.5 text-[#8E92BC] dark:text-[#64748B]" />
+                <Clock className="h-3.5 w-3.5 text-[#8E92BC] dark:text-[#94A3B8]" />
                 {guide.readingTime}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-[#0F172A] px-3 py-1 text-xs font-medium text-[#475569] dark:text-[#CBD5E1] shadow-sm">
-                <ListOrdered className="h-3.5 w-3.5 text-[#8E92BC] dark:text-[#64748B]" />
+                <ListOrdered className="h-3.5 w-3.5 text-[#8E92BC] dark:text-[#94A3B8]" />
                 {steps.length} Steps
               </span>
             </div>
@@ -560,7 +560,7 @@ export function GuideDetailPage({
             {/* Interactive Action Bar (Save & Share) */}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-y border-[#E6E0F8] dark:border-[#372E66] py-4">
               <div className="flex items-center gap-2 text-xs text-[#475569] dark:text-[#CBD5E1]">
-                <Calendar className="h-4 w-4 text-[#8E92BC] dark:text-[#64748B]" />
+                <Calendar className="h-4 w-4 text-[#8E92BC] dark:text-[#94A3B8]" />
                 <span>Last updated: Academic Session 2026</span>
               </div>
               <div className="flex items-center gap-2">
@@ -588,12 +588,12 @@ export function GuideDetailPage({
             </div>
 
             {/* Hero Artwork Box */}
-            <div className="my-4 overflow-hidden rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] backdrop-blur-sm">
+            <div className="my-4 overflow-hidden rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] shadow-[0_8px_24px_rgba(15,23,42,0.06)] backdrop-blur-sm">
               <GuideHeroIllustration />
             </div>
 
             {/* Overview Section */}
-            <section className="mb-4 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <section className="mb-4 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <h2 className="flex items-center gap-2 text-lg font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 <Info className="h-5 w-5 text-[#7A38E5] dark:text-[#C4B5FD]" />
                 Guide Overview
@@ -696,7 +696,7 @@ export function GuideDetailPage({
                           className={`flex-shrink-0 rounded-xl p-1.5 sm:p-2 transition-all duration-200 hover:scale-110 active:scale-95 ${
                             isDone
                               ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-900/60 shadow-sm"
-                              : "border border-[#E2E8F0] dark:border-[#334155] bg-white/80 dark:bg-[#0F172A]/80 text-[#8E92BC] dark:text-[#64748B] hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] shadow-2xs"
+                              : "border border-[#E2E8F0] dark:border-[#334155] bg-white/80 dark:bg-[#0F172A]/80 text-[#8E92BC] dark:text-[#94A3B8] hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] shadow-2xs"
                           }`}
                           aria-label={`Mark Step ${step.stepNumber} as ${isDone ? "incomplete" : "complete"}`}
                           title={`Mark Step ${step.stepNumber} as ${isDone ? "incomplete" : "complete"}`}
@@ -711,7 +711,7 @@ export function GuideDetailPage({
             </section>
 
             {/* Helpful Feedback Box */}
-            <div className="mb-4 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm sm:flex-row">
+            <div className="mb-4 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm sm:flex-row">
               <p className="text-sm font-medium text-[#0F172A] dark:text-[#F8FAFC]">
                 Was this step-by-step guide helpful?
               </p>
@@ -746,7 +746,7 @@ export function GuideDetailPage({
               {prevGuide ? (
                 <Link
                   href={`/guides/${prevGuide.slug}`}
-                  className="group flex flex-col rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122, 56, 229,0.12)]"
+                  className="group flex flex-col rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition-all hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122,56,229,0.12)]"
                 >
                   <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#7A38E5] dark:text-[#B99BFF]">
                     <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
@@ -766,7 +766,7 @@ export function GuideDetailPage({
               {nextGuide ? (
                 <Link
                   href={`/guides/${nextGuide.slug}`}
-                  className="group flex flex-col text-right rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122, 56, 229,0.12)]"
+                  className="group flex flex-col text-right rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition-all hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122,56,229,0.12)]"
                 >
                   <span className="flex items-center justify-end gap-1.5 text-xs font-bold uppercase tracking-wider text-[#7A38E5] dark:text-[#B99BFF]">
                     Next Guide
@@ -788,7 +788,7 @@ export function GuideDetailPage({
           {/* Sticky Sidebar (4 Cols on Desktop) */}
           <aside ref={sidebarRef} className="space-y-4 lg:col-span-4 lg:self-start lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {/* Table of Contents Card */}
-            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
                 In This Guide
               </h3>
@@ -918,7 +918,7 @@ export function GuideDetailPage({
           <div className="relative w-full max-w-md rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] p-4 shadow-2xl">
             <button
               onClick={() => setContactModalOpen(false)}
-              className="absolute top-4 right-4 text-[#8E92BC] dark:text-[#64748B] hover:text-[#0F172A] dark:hover:text-white"
+              className="absolute top-4 right-4 text-[#8E92BC] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white"
               aria-label="Close modal"
             >
               <X className="h-5 w-5" />
@@ -990,7 +990,7 @@ export function GuideDetailPage({
           <div className="relative w-full max-w-md rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] p-4 shadow-2xl">
             <button
               onClick={() => setDemoModalOpen(false)}
-              className="absolute top-4 right-4 text-[#8E92BC] dark:text-[#64748B] hover:text-[#0F172A] dark:hover:text-white"
+              className="absolute top-4 right-4 text-[#8E92BC] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white"
               aria-label="Close modal"
             >
               <X className="h-5 w-5" />

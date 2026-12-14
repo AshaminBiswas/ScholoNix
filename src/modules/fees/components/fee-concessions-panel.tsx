@@ -394,7 +394,7 @@ export function FeeConcessionsPanel({
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]"
+                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]"
                   aria-hidden="true"
                 />
                 <input
@@ -661,9 +661,9 @@ export function FeeConcessionsPanel({
               </button>
             </div>
             <dl className="mt-4 divide-y divide-[#F1F5F9] text-xs dark:divide-[#1E293B]">
-              <div className="flex justify-between py-2"><dt className="text-[#64748B]">Category</dt><dd className="font-bold">{CATEGORY_LABELS[viewingRule.concessionCategory]}</dd></div>
+              <div className="flex justify-between py-2"><dt className="text-[#64748B] dark:text-[#94A3B8]">Category</dt><dd className="font-bold">{CATEGORY_LABELS[viewingRule.concessionCategory]}</dd></div>
               <div className="flex justify-between py-2"><dt className="text-[#64748B]">Value</dt><dd className="font-bold">{viewingRule.valueType === "PERCENTAGE" ? `${viewingRule.value}%` : formatInrFromPaise(viewingRule.value)}</dd></div>
-              <div className="flex justify-between py-2"><dt className="text-[#64748B]">Applicable For</dt><dd className="font-bold">{viewingRule.applicableFor}</dd></div>
+              <div className="flex justify-between py-2"><dt className="text-[#64748B] dark:text-[#94A3B8]">Applicable For</dt><dd className="font-bold">{viewingRule.applicableFor}</dd></div>
               <div className="flex justify-between py-2"><dt className="text-[#64748B]">Validity</dt><dd className="font-bold">{viewingRule.validFrom} &ndash; {viewingRule.validTo}</dd></div>
             </dl>
           </div>
@@ -681,9 +681,9 @@ export function FeeConcessionsPanel({
               </button>
             </div>
             <dl className="mt-4 divide-y divide-[#F1F5F9] text-xs dark:divide-[#1E293B]">
-              <div className="flex justify-between py-2"><dt className="text-[#64748B]">Reason</dt><dd className="font-bold">{viewingConcession.reason}</dd></div>
+              <div className="flex justify-between py-2"><dt className="text-[#64748B] dark:text-[#94A3B8]">Reason</dt><dd className="font-bold">{viewingConcession.reason}</dd></div>
               <div className="flex justify-between py-2"><dt className="text-[#64748B]">Amount</dt><dd className="font-bold">{formatInrFromPaise(viewingConcession.amountPaise)}</dd></div>
-              <div className="flex justify-between py-2"><dt className="text-[#64748B]">Approved By</dt><dd className="font-bold">{viewingConcession.appliedByName}</dd></div>
+              <div className="flex justify-between py-2"><dt className="text-[#64748B] dark:text-[#94A3B8]">Approved By</dt><dd className="font-bold">{viewingConcession.appliedByName}</dd></div>
             </dl>
           </div>
         </div>
@@ -697,7 +697,7 @@ export function FeeConcessionsPanel({
               <h3 id="rule-modal-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {editingRule ? "Edit Concession Rule" : "Add Concession Rule"}
               </h3>
-              <button type="button" onClick={() => setRuleModalOpen(false)} aria-label="Close rule form" className="p-1 text-[#64748B]">
+              <button type="button" onClick={() => setRuleModalOpen(false)} aria-label="Close rule form" className="p-1 text-[#64748B] dark:text-[#94A3B8]">
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>

@@ -296,9 +296,7 @@ export const documentsService = {
         ownerCode = stu.admissionNumber;
         ownerSubLabel = `${stu.currentGrade} - ${stu.currentSection || "A"}`;
       } else {
-        const snap = await teacherRepository.getSnapshot(actor.schoolId, {
-          asPlatformAdmin: true,
-        });
+        const snap = await teacherRepository.getSnapshot(actor.schoolId);
         const teacher = snap.teachers.find((t) => t.id === input.ownerId);
         if (!teacher) throw new NotFoundError("Teacher not found in this school.");
         ownerName = teacher.fullName;

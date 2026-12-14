@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { toErrorResponse } from "@/lib/errors";
+import { ServiceUnavailableError, ValidationError, toErrorResponse } from "@/lib/errors";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
+import { sessionService } from "@/server/auth/session-service";
 import { resolveApiTenantActor } from "@/server/school/resolve-api-tenant";
 import { getRecentInMemoryAuditEntries, logAuditEvent } from "@/server/security/audit-logger";
 import { hashPassword, verifyPassword } from "@/server/security/crypto";
+import { isStrongPassword } from "@/server/school/student-account-management";
 
 export const dynamic = "force-dynamic";
 
@@ -297,28 +299,63 @@ export async function POST(req: NextRequest) {
     const body = actionSchema.parse(await req.json());
 
     if (body.action === "CHANGE_PASSWORD") {
-      if (process.env.NODE_ENV !== "test" && hasConfiguredDatabaseUrl()) {
-        const user = await db.user
-          .findUnique({
-            where: { id: resolved.ctx.userId },
-            select: { id: true, passwordHash: true },
-          })
-          .catch(() => null);
+      const strength = isStrongPassword(body.newPassword);
+      if (!strength.valid) {
+        throw new ValidationError(
+          strength.reason || "Password does not meet complexity requirements.",
+        );
+      }
 
-        if (user?.passwordHash) {
-          const valid = await verifyPassword(body.currentPassword, user.passwordHash);
-          if (!valid) {
-            return NextResponse.json(
-              { success: false, error: "Current password is incorrect." },
-              { status: 400 },
-            );
-          }
-          const nextHash = await hashPassword(body.newPassword);
-          await db.user.update({
-            where: { id: user.id },
-            data: { passwordHash: nextHash },
-          });
+      if (process.env.NODE_ENV !== "test") {
+        if (!hasConfiguredDatabaseUrl()) {
+          throw new ServiceUnavailableError(
+            "Authentication database is unavailable. Unable to change password.",
+          );
         }
+
+        const user = await db.user.findUnique({
+          where: { id: resolved.ctx.userId },
+          select: { id: true, passwordHash: true },
+        });
+        if (!user?.passwordHash) {
+          return NextResponse.json(
+            { success: false, error: "User account not found." },
+            { status: 404 },
+          );
+        }
+
+        const valid = await verifyPassword(body.currentPassword, user.passwordHash);
+        if (!valid) {
+          return NextResponse.json(
+            { success: false, error: "Current password is incorrect." },
+            { status: 400 },
+          );
+        }
+
+        const activeSessions = await db.userSession.findMany({
+          where: { userId: user.id, revokedAt: null },
+          select: { tokenHash: true },
+        });
+        const nextHash = await hashPassword(body.newPassword);
+        await db.$transaction([
+          db.user.update({
+            where: { id: user.id },
+            data: {
+              passwordHash: nextHash,
+              mustChangePassword: false,
+              passwordStatus: "UPDATED",
+              tempPasswordExpiresAt: null,
+            },
+          }),
+          db.userSession.updateMany({
+            where: { userId: user.id, revokedAt: null },
+            data: { revokedAt: new Date() },
+          }),
+        ]);
+        await Promise.all([
+          sessionService.invalidateSessionsByTokenHashes(activeSessions.map((s) => s.tokenHash)),
+          sessionService.invalidateUserSessionsCache(user.id),
+        ]);
       }
 
       await logAuditEvent({

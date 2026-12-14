@@ -23,11 +23,13 @@ const mockSnapshot: AcademicWorkspaceSnapshot = {
       displayOrder: 1,
       status: "ACTIVE",
       studentCount: 35,
+      guardianCount: 30,
       sections: [
         {
           id: "sec-1",
           schoolId: "school-1",
           classId: "cls-1",
+          academicYear: "2026-2027",
           name: "A",
           capacity: 40,
           roomNumber: "204",
@@ -52,7 +54,6 @@ const mockSnapshot: AcademicWorkspaceSnapshot = {
     },
   ],
   subjectGroups: [],
-  teacherAssignments: [],
   timetable: {
     status: "DRAFT",
     version: 1,
@@ -75,20 +76,20 @@ const mockSnapshot: AcademicWorkspaceSnapshot = {
       },
     ],
   },
-  roomResources: [],
+  rooms: [],
   workingDaysConfig: {
     workingWeekdays: ["MON", "TUE", "WED", "THU", "FRI"],
     alternateSaturdaysOff: false,
     periodsPerDay: 4,
-    holidays: [],
+    periodDurationMinutes: 45,
+    schoolStartTime: "08:00",
   },
   kpis: {
     totalClasses: 1,
     totalSections: 1,
     totalSubjects: 1,
     totalStudents: 35,
-    assignedTeachers: 1,
-    unassignedClassSubjects: 0,
+    totalLinkedGuardians: 30,
   },
 };
 

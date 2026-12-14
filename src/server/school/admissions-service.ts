@@ -1080,9 +1080,7 @@ export const admissionsService = {
             import("./student-repository"),
             import("@/server/jobs/school-jobs"),
           ]);
-          const snap = await studentRepository.getSnapshot(ctx.schoolId, {
-            asPlatformAdmin: true,
-          });
+          const snap = await studentRepository.getSnapshot(ctx.schoolId);
           if (snap.settings.idCardConfig.autoGenerateOnAdmit !== false) {
             const matchedStudent = snap.students.find(
               (s) => s.admissionNumber === created.admissionNumber,

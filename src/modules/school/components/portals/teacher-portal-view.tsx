@@ -286,7 +286,7 @@ export function TeacherPortalView({
             <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]"
+                  className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]"
                   aria-hidden="true"
                 />
                 <input

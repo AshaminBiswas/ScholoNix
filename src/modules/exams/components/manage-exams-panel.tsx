@@ -398,7 +398,7 @@ export function ManageExamsPanel({
         <div className="min-w-[210px] flex-1">
           <label htmlFor="manage-search" className={LABEL_CLASS}>Search</label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
             <input
               id="manage-search"
               value={searchQuery}

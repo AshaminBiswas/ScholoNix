@@ -17,7 +17,7 @@ import type { AcademicWorkspaceSnapshot } from "@/modules/academics/types";
 export { AcademicSubjectsGroupsHub } from "./academic-subjects-groups-hub";
 
 const INPUT_CLS =
-  "w-full rounded-xl border border-[#CBD5E1] bg-[#FCFDFE] px-3 py-2 text-xs font-semibold text-[#1E293B] placeholder:text-[#64748B] transition-colors focus:border-[#6D28D9] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/15 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#38BDF8]";
+  "w-full rounded-xl border border-[#CBD5E1] bg-[#FCFDFE] px-3 py-2 text-xs font-semibold text-[#1E293B] placeholder:text-[#64748B] transition-colors focus:border-[#6D28D9] focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/15 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8] dark:focus:border-[#38BDF8]";
 
 export function AcademicTeacherAssignmentsPanel({
   snapshot,
@@ -226,7 +226,7 @@ export function AcademicTeacherAssignmentsPanel({
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative w-full sm:w-52">
               <Search
-                className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]"
+                className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]"
                 aria-hidden="true"
               />
               <input

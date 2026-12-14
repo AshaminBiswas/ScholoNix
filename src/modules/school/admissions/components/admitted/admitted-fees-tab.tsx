@@ -165,7 +165,7 @@ export function AdmittedFeesTab({
           <p className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
             {summary.totalStudents}
           </p>
-          <p className="text-[11px] font-semibold text-[#64748B]">Total Students</p>
+          <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">Total Students</p>
         </div>
         <div className="rounded-[16px] border border-sky-200/80 bg-sky-50/50 p-3.5 dark:border-sky-900/50 dark:bg-[#112238]">
           <p className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
@@ -203,7 +203,7 @@ export function AdmittedFeesTab({
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-7 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <section className="lg:col-span-7 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Fee Collection Trend (&#8377;)
@@ -220,7 +220,7 @@ export function AdmittedFeesTab({
           <EnquiryTrendChart points={feeTrendPoints} />
         </section>
 
-        <section className="lg:col-span-5 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+        <section className="lg:col-span-5 rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
           <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] mb-4">
             Fee Status by Student
           </h3>
@@ -233,7 +233,7 @@ export function AdmittedFeesTab({
       </div>
 
       {/* Student Fee Status Table */}
-      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Student Fee Status ({filtered.length})
@@ -269,7 +269,7 @@ export function AdmittedFeesTab({
             <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
               {paged.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-4 text-center text-xs text-[#64748B]">
+                  <td colSpan={10} className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                     No student fee records yet.
                   </td>
                 </tr>

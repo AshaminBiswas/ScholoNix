@@ -1,5 +1,6 @@
+import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { AuthenticationError, ValidationError, toErrorResponse } from "@/lib/errors";
+import { AuthenticationError, NotFoundError, ValidationError, toErrorResponse } from "@/lib/errors";
 import { billingLifecycleRepository } from "@/server/platform/billing-lifecycle-repository";
 import { platformRepository } from "@/server/platform/platform-repository";
 import { entitlementService } from "@/server/authorization/entitlement-service";
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
         payload.eventId ||
         payload.transactionId ||
         payload.orderId ||
-        `upipay:${Date.now()}`,
+        `upipay:${createHash("sha256").update(rawBody).digest("hex").slice(0, 32)}`,
     );
 
     const existing = await billingLifecycleRepository.findWebhookEvent("UPIPAY", eventId);
@@ -67,24 +68,27 @@ export async function POST(req: NextRequest) {
 
     try {
       if (schoolId && (statusRaw === "SUCCESS" || statusRaw === "COMPLETED" || statusRaw === "PAID")) {
-        if (invoiceId) {
-          const invoices = await platformRepository.listInvoices({ schoolId });
-          const inv = invoices.find((i) => i.id === invoiceId);
-          if (inv) {
-            if (amountPaise !== null && amountPaise < inv.amountPaise) {
-              throw new ValidationError(
-                `Amount mismatch: received ${amountPaise} paise, expected ${inv.amountPaise} paise.`,
-              );
-            }
-            if (inv.status !== "PAID") {
-              await platformRepository.updateInvoice({
-                invoiceId: inv.id,
-                status: "PAID",
-                paymentMode: "UPIPAY",
-                paymentReference: orderId,
-              });
-            }
-          }
+        const invoices = await platformRepository.listInvoices({ schoolId });
+        const inv = invoiceId
+          ? invoices.find((i) => i.id === invoiceId)
+          : invoices.find(
+              (i) => i.idempotencyKey === orderId || (i.notes && i.notes.includes(orderId)),
+            );
+        if (!inv) {
+          throw new NotFoundError("Matching subscription invoice for UPIPay webhook");
+        }
+        if (amountPaise !== null && amountPaise < inv.amountPaise) {
+          throw new ValidationError(
+            `Amount mismatch: received ${amountPaise} paise, expected ${inv.amountPaise} paise.`,
+          );
+        }
+        if (inv.status !== "PAID") {
+          await platformRepository.updateInvoice({
+            invoiceId: inv.id,
+            status: "PAID",
+            paymentMode: "UPIPAY",
+            paymentReference: orderId,
+          });
         }
 
         await billingLifecycleRepository.updateSchoolLifecycleState(schoolId, {

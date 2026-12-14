@@ -37,10 +37,10 @@ import { exportRowsToCsv, formatDateShort, formatInrFromPaise } from "./platform
 export type CouponInnerView = "coupons" | "campaigns" | "history";
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#F7F9FC] bg-white/95 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
+  "rounded-[18px] border border-[#F7F9FC] bg-white/95 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2,6,23,0.45)]";
 
 const INPUT_CLS =
-  "w-full rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]";
+  "w-full rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]";
 
 const SELECT_CLS =
   "rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#1E293B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]";
@@ -660,7 +660,7 @@ export function PlatformCouponsOffersSection({
             onClick={() => onChangeInnerTab("coupons")}
             className={`inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${
               innerTab === "coupons"
-                ? "bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] text-white shadow-[0_6px_14px_rgba(122, 56, 229,0.28)]"
+                ? "bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] text-white shadow-[0_6px_14px_rgba(122,56,229,0.28)]"
                 : "text-[#475569] hover:bg-[#F3EFFF] dark:text-[#94A3B8] dark:hover:bg-[#1E2346]"
             }`}
           >
@@ -675,7 +675,7 @@ export function PlatformCouponsOffersSection({
             onClick={() => onChangeInnerTab("campaigns")}
             className={`inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${
               innerTab === "campaigns"
-                ? "bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] text-white shadow-[0_6px_14px_rgba(122, 56, 229,0.28)]"
+                ? "bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] text-white shadow-[0_6px_14px_rgba(122,56,229,0.28)]"
                 : "text-[#475569] hover:bg-[#F3EFFF] dark:text-[#94A3B8] dark:hover:bg-[#1E2346]"
             }`}
           >
@@ -690,7 +690,7 @@ export function PlatformCouponsOffersSection({
             onClick={() => onChangeInnerTab("history")}
             className={`inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${
               innerTab === "history"
-                ? "bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] text-white shadow-[0_6px_14px_rgba(122, 56, 229,0.28)]"
+                ? "bg-gradient-to-r from-[#1FA2FF] to-[#7A38E5] text-white shadow-[0_6px_14px_rgba(122,56,229,0.28)]"
                 : "text-[#475569] hover:bg-[#F3EFFF] dark:text-[#94A3B8] dark:hover:bg-[#1E2346]"
             }`}
           >
@@ -704,7 +704,7 @@ export function PlatformCouponsOffersSection({
             <button
               type="button"
               onClick={openCreateCouponModal}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122,56,229,0.28)] hover:opacity-95 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>+ Create Coupon</span>
@@ -713,7 +713,7 @@ export function PlatformCouponsOffersSection({
             <button
               type="button"
               onClick={openCreateCampaignModal}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122,56,229,0.28)] hover:opacity-95 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>+ Create Campaign</span>
@@ -752,7 +752,7 @@ export function PlatformCouponsOffersSection({
                   ]),
                 )
               }
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122,56,229,0.28)] hover:opacity-95 cursor-pointer"
             >
               <Download className="h-4 w-4" />
               <span>Download Report</span>
@@ -767,7 +767,7 @@ export function PlatformCouponsOffersSection({
           <section className={`${CARD_SURFACE} p-4 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="relative flex-1 min-w-[220px]">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
                 <input
                   type="search"
                   value={couponSearch}
@@ -860,7 +860,7 @@ export function PlatformCouponsOffersSection({
                 <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {filteredCoupons.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="py-4 text-center text-xs text-[#64748B]">
+                      <td colSpan={9} className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                         No coupons match the active filters. Create a coupon linked with your subscription plans.
                       </td>
                     </tr>
@@ -884,7 +884,7 @@ export function PlatformCouponsOffersSection({
                           key={c.id}
                           className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]/70"
                         >
-                          <td className="px-3 py-3 font-semibold text-[#64748B]">{idx + 1}</td>
+                          <td className="px-3 py-3 font-semibold text-[#64748B] dark:text-[#94A3B8]">{idx + 1}</td>
                           <td className="px-3 py-3">
                             <span className="inline-flex items-center gap-1 rounded-lg bg-[#F6F2FF] px-2.5 py-1 font-mono text-[11px] font-black text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                               {c.code}
@@ -1065,7 +1065,7 @@ export function PlatformCouponsOffersSection({
               </div>
               <div className="space-y-2 text-xs">
                 {couponAnalytics.topCoupons.length === 0 ? (
-                  <p className="py-4 text-center text-[11px] text-[#64748B]">No redemptions recorded yet.</p>
+                  <p className="py-4 text-center text-[11px] text-[#64748B] dark:text-[#94A3B8]">No redemptions recorded yet.</p>
                 ) : (
                   couponAnalytics.topCoupons.map((c) => (
                     <div
@@ -1096,7 +1096,7 @@ export function PlatformCouponsOffersSection({
           <section className={`${CARD_SURFACE} p-4 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="relative flex-1 min-w-[220px]">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
                 <input
                   type="search"
                   value={campaignSearch}
@@ -1190,7 +1190,7 @@ export function PlatformCouponsOffersSection({
                 <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {filteredCampaigns.length === 0 ? (
                     <tr>
-                      <td colSpan={10} className="py-4 text-center text-xs text-[#64748B]">
+                      <td colSpan={10} className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                         No promotional campaigns yet. Launch a campaign to show live offer banners on your website pricing page.
                       </td>
                     </tr>
@@ -1209,7 +1209,7 @@ export function PlatformCouponsOffersSection({
                           key={cm.id}
                           className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]/70"
                         >
-                          <td className="px-3 py-3 font-semibold text-[#64748B]">{idx + 1}</td>
+                          <td className="px-3 py-3 font-semibold text-[#64748B] dark:text-[#94A3B8]">{idx + 1}</td>
                           <td className="px-3 py-3">
                             <span className="inline-flex items-center gap-1 rounded-lg bg-[#F6F2FF] px-2.5 py-1 text-[11px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                               {cm.name}
@@ -1376,7 +1376,7 @@ export function PlatformCouponsOffersSection({
               </div>
               <div className="space-y-2 text-xs">
                 {campaignAnalytics.topCampaigns.length === 0 ? (
-                  <p className="py-4 text-center text-[11px] text-[#64748B]">No campaigns created yet.</p>
+                  <p className="py-4 text-center text-[11px] text-[#64748B] dark:text-[#94A3B8]">No campaigns created yet.</p>
                 ) : (
                   campaignAnalytics.topCampaigns.map((cm, idx) => (
                     <div
@@ -1407,7 +1407,7 @@ export function PlatformCouponsOffersSection({
           <section className={`${CARD_SURFACE} p-4 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="relative flex-1 min-w-[220px]">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
                 <input
                   type="search"
                   value={histSearch}
@@ -1477,7 +1477,7 @@ export function PlatformCouponsOffersSection({
                 <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {filteredRedemptions.length === 0 ? (
                     <tr>
-                      <td colSpan={13} className="py-4 text-center text-xs text-[#64748B]">
+                      <td colSpan={13} className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                         No coupon or campaign redemptions recorded yet. When schools sign up with an offer code, records appear here automatically.
                       </td>
                     </tr>
@@ -1629,7 +1629,7 @@ export function PlatformCouponsOffersSection({
               </div>
               <div className="space-y-2 text-xs">
                 {historyAnalytics.topCodes.length === 0 ? (
-                  <p className="py-4 text-center text-[11px] text-[#64748B]">No codes redeemed yet.</p>
+                  <p className="py-4 text-center text-[11px] text-[#64748B] dark:text-[#94A3B8]">No codes redeemed yet.</p>
                 ) : (
                   historyAnalytics.topCodes.map((row, idx) => (
                     <div
@@ -2113,13 +2113,13 @@ export function PlatformCouponsOffersSection({
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#64748B]">Subscription Plan</dt>
+                <dt className="text-[#64748B] dark:text-[#94A3B8]">Subscription Plan</dt>
                 <dd className="font-bold">
                   {inspectRedemption.planName} ({inspectRedemption.billingCycle})
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[#64748B]">Order Amount</dt>
+                <dt className="text-[#64748B] dark:text-[#94A3B8]">Order Amount</dt>
                 <dd>{formatInrFromPaise(inspectRedemption.orderAmountPaise)}</dd>
               </div>
               <div className="flex justify-between">

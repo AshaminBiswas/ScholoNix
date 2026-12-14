@@ -317,12 +317,14 @@ export function TabAttendance({
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
             <input
               type="date"
+              aria-label="Attendance date"
               required
               value={attDate}
               onChange={(e) => setAttDate(e.target.value)}
               className={controlCls}
             />
             <select
+              aria-label="Status"
               value={attStatus}
               onChange={(e) => setAttStatus(e.target.value as UnifiedAttendanceStatus)}
               className={controlCls}
@@ -536,7 +538,7 @@ export function TabAttendance({
                 <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                   {monthlyStats.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-3 py-4 text-center text-xs text-[#76799C]">
+                      <td colSpan={6} className="px-3 py-4 text-center text-xs text-[#76799C] dark:text-[#9EA4C8]">
                         No monthly records yet.
                       </td>
                     </tr>
@@ -568,7 +570,7 @@ export function TabAttendance({
           ) : (
             <div className="max-h-72 overflow-y-auto space-y-1.5">
               {records.length === 0 ? (
-                <p className="py-4 text-center text-xs text-[#76799C]">No daily records yet.</p>
+                <p className="py-4 text-center text-xs text-[#76799C] dark:text-[#9EA4C8]">No daily records yet.</p>
               ) : (
                 records.slice(0, 30).map((r) => (
                   <div
@@ -716,7 +718,7 @@ export function TabAttendance({
                 className="flex w-full items-center justify-between rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] px-3 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#7A38E5] cursor-pointer dark:border-[#232746] dark:bg-[#10122A] dark:text-[#DCE1F9]"
               >
                 <span>Daily Attendance Log</span>
-                <ChevronRight className="h-3.5 w-3.5 text-[#76799C]" />
+                <ChevronRight className="h-3.5 w-3.5 text-[#76799C] dark:text-[#9EA4C8]" />
               </button>
               <a
                 href={`/api/school/students/${encodeURIComponent(s.id)}/dossier/pdf`}
@@ -725,7 +727,7 @@ export function TabAttendance({
                 className="flex w-full items-center justify-between rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] px-3 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#7A38E5] dark:border-[#232746] dark:bg-[#10122A] dark:text-[#DCE1F9]"
               >
                 <span>Attendance Report (PDF)</span>
-                <ChevronRight className="h-3.5 w-3.5 text-[#76799C]" />
+                <ChevronRight className="h-3.5 w-3.5 text-[#76799C] dark:text-[#9EA4C8]" />
               </a>
               {schoolSlug && (
                 <Link
@@ -733,7 +735,7 @@ export function TabAttendance({
                   className="flex w-full items-center justify-between rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] px-3 py-2 text-xs font-bold text-[#1B1D45] hover:border-[#7A38E5] dark:border-[#232746] dark:bg-[#10122A] dark:text-[#DCE1F9]"
                 >
                   <span>Leave / Absence Requests</span>
-                  <ChevronRight className="h-3.5 w-3.5 text-[#76799C]" />
+                  <ChevronRight className="h-3.5 w-3.5 text-[#76799C] dark:text-[#9EA4C8]" />
                 </Link>
               )}
             </div>

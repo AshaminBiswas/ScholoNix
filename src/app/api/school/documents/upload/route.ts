@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
   try {
     const resolved = await resolveApiTenantActor(req, {
       rateLimitBucket: "write",
-      requiredModule: "students",
+      requiredModule: "documents",
       requiredPermission: "documents:write",
       allowedPortals: ["admin"],
     });

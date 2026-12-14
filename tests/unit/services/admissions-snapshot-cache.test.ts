@@ -153,7 +153,8 @@ describe("Admissions tenant snapshot caching & mutation invalidation", () => {
       grade: "all",
       status: "all",
     });
-    expect(repoSpy).toHaveBeenCalledTimes(2);
+    // Call 1 = cold getOverview, Call 2 = createApplication PDF fee-structure lookup, Call 3 = post-invalidation getOverview
+    expect(repoSpy).toHaveBeenCalledTimes(3);
     expect(
       afterMutation.applications.some((a) => a.studentName === "Version Bumped Student"),
     ).toBe(true);

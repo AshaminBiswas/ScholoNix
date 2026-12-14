@@ -42,10 +42,10 @@ import { PlatformEmployee360View } from "./platform-employee-360-view";
 export type EmployeesSubView = "all" | "add" | "departments" | "designations" | "org-chart";
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#F7F9FC] bg-white/90 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
+  "rounded-[18px] border border-[#F7F9FC] bg-white/90 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2,6,23,0.45)]";
 
 const INPUT_CLS =
-  "w-full rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]";
+  "w-full rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]";
 
 const SELECT_CLS =
   "rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#1E293B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]";
@@ -693,7 +693,7 @@ export function PlatformEmployeesTab({
             type="button"
             onClick={openCreateWizard}
             disabled={!canWrite}
-            className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122,56,229,0.28)] hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Add Employee</span>

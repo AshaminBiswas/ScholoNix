@@ -99,6 +99,19 @@ export async function POST(
     }
 
     const parsed = uploadTeacherDocumentSchema.parse(rawPayload);
+    if (!contentType.includes("multipart/form-data")) {
+      const decodedBytes = Buffer.from(parsed.contentBase64, "base64");
+      const validated = validateUploadedFilePayload({
+        fileName: parsed.fileName,
+        mimeType: parsed.mimeType,
+        buffer: decodedBytes,
+        allowedExtensions: ["pdf", "png", "jpg", "jpeg", "webp", "txt"],
+        maxBytes: MAX_TEACHER_DOCUMENT_BYTES,
+        fallbackName: "teacher-document",
+      });
+      parsed.fileName = validated.safeFileName;
+      parsed.mimeType = validated.canonicalMimeType as typeof parsed.mimeType;
+    }
     const document = await teacherService.uploadTeacherDocument(
       resolved.ctx,
       teacherId,

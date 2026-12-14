@@ -167,7 +167,7 @@ export function RunAutomationWorkflowModal({
               <div className="max-h-44 overflow-y-auto rounded-xl border border-[#F7F9FC] dark:border-[#1E293B]">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#F7F9FC] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222]">
+                    <tr className="border-b border-[#F7F9FC] bg-[#F7F8FE] text-[10px] font-bold uppercase text-[#64748B] dark:text-[#94A3B8] dark:border-[#1E293B] dark:bg-[#0B1222]">
                       <th className="py-2 px-3">From Class</th>
                       <th className="py-2 px-3">To Class</th>
                       <th className="py-2 px-3 text-right">Promote</th>

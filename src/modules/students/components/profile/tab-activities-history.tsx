@@ -170,7 +170,7 @@ export function TabActivities({
               <div className="space-y-2 text-xs">
                 {dossier.homeworkItems.map((h) => (
                   <div key={h.id} className="flex items-center justify-between border-b border-[#F1F3FB] pb-2 dark:border-[#1E293B]">
-                    <div><p className="font-bold">{h.subject}: {h.title}</p><p className="text-[10px] text-[#64748B]">Due {h.dueDate}</p></div>
+                    <div><p className="font-bold">{h.subject}: {h.title}</p><p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">Due {h.dueDate}</p></div>
                     <button
                       type="button"
                       disabled={!canEdit}

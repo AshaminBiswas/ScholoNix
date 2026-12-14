@@ -361,7 +361,7 @@ export function TabExaminations({
               <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                 {filteredResults.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-3 py-4 text-center text-xs text-[#76799C]">
+                    <td colSpan={6} className="px-3 py-4 text-center text-xs text-[#76799C] dark:text-[#9EA4C8]">
                       No exam marks recorded yet.
                     </td>
                   </tr>
@@ -465,7 +465,7 @@ export function TabExaminations({
               <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                 {examSummaries.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="px-3 py-4 text-center text-xs text-[#76799C]">
+                    <td colSpan={3} className="px-3 py-4 text-center text-xs text-[#76799C] dark:text-[#9EA4C8]">
                       No exams yet.
                     </td>
                   </tr>

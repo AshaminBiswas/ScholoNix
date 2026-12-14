@@ -339,18 +339,18 @@ export function BlogPostPage({
           >
             <Home className="h-3.5 w-3.5" />
           </Link>
-          <ChevronRight className="h-3 w-3 text-[#A0A4C0] dark:text-[#64748B]" />
+          <ChevronRight className="h-3 w-3 text-[#A0A4C0] dark:text-[#94A3B8]" />
           <Link href="/blog" className="transition hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
             Blog
           </Link>
-          <ChevronRight className="h-3 w-3 text-[#A0A4C0] dark:text-[#64748B]" />
+          <ChevronRight className="h-3 w-3 text-[#A0A4C0] dark:text-[#94A3B8]" />
           <Link
             href={`/blog?category=${post.categoryId}`}
             className="transition hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
           >
             {post.categoryName}
           </Link>
-          <ChevronRight className="h-3 w-3 text-[#A0A4C0] dark:text-[#64748B]" />
+          <ChevronRight className="h-3 w-3 text-[#A0A4C0] dark:text-[#94A3B8]" />
           <span className="text-[#0F172A] dark:text-[#F8FAFC] font-bold truncate max-w-xs sm:max-w-md">
             {post.title}
           </span>
@@ -426,7 +426,7 @@ export function BlogPostPage({
             </div>
 
             {/* Large Cover Hero Artwork */}
-            <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-gradient-to-br from-[#EFFAFF] dark:from-[#122440] via-[#F6F2FF] dark:via-[#221A44] to-[#F5F3FF] dark:to-[#201C45] p-4 sm:p-4 shadow-[0_16px_40px_rgba(15, 23, 42,0.06)]">
+            <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-gradient-to-br from-[#EFFAFF] dark:from-[#122440] via-[#F6F2FF] dark:via-[#221A44] to-[#F5F3FF] dark:to-[#201C45] p-4 sm:p-4 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
               <div className="mx-auto max-w-lg">
                 <SchoolIllustration />
               </div>
@@ -501,7 +501,7 @@ export function BlogPostPage({
             {/* Key Benefits for Schools Box */}
             <section
               id="key-benefits-for-schools"
-              className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/70 dark:to-[#1D1538]/75 p-4 sm:p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm"
+              className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/70 dark:to-[#1D1538]/75 p-4 sm:p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm"
             >
               <div className="flex items-center gap-2">
                 <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
@@ -542,7 +542,7 @@ export function BlogPostPage({
                 {post.content.section2.steps.map((step) => (
                   <div
                     key={step.number}
-                    className="flex items-start gap-4 rounded-xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122, 56, 229,0.12)]"
+                    className="flex items-start gap-4 rounded-xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122,56,229,0.12)]"
                   >
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-sm font-extrabold text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60">
                       {step.number}
@@ -632,7 +632,7 @@ export function BlogPostPage({
               {prevPost ? (
                 <Link
                   href={`/blog/${prevPost.slug}`}
-                  className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122, 56, 229,0.12)]"
+                  className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122,56,229,0.12)]"
                 >
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                     <ArrowLeft className="h-3.5 w-3.5 transition group-hover:-translate-x-1" />
@@ -649,7 +649,7 @@ export function BlogPostPage({
               {nextPost ? (
                 <Link
                   href={`/blog/${nextPost.slug}`}
-                  className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 text-right shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122, 56, 229,0.12)]"
+                  className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 text-right shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122,56,229,0.12)]"
                 >
                   <div className="flex items-center justify-end gap-1.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
                     <span>Next Article</span>
@@ -665,7 +665,7 @@ export function BlogPostPage({
             </div>
 
             {/* Author Bio Card */}
-            <div className="flex items-start gap-4 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="flex items-start gap-4 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#7A38E5] to-[#29D8F5] text-base font-bold text-white shadow-md">
                 {post.author.initials}
               </div>
@@ -698,7 +698,7 @@ export function BlogPostPage({
                 {comments.map((comment) => (
                   <div
                     key={comment.id}
-                    className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 sm:p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition hover:border-[#7A38E5] dark:hover:border-[#1FA2FF]"
+                    className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 sm:p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition hover:border-[#7A38E5] dark:hover:border-[#1FA2FF]"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
@@ -756,7 +756,7 @@ export function BlogPostPage({
               </div>
 
               {/* Add a Comment Form */}
-              <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+              <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
                 <h4 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">Add a Comment</h4>
                 <form onSubmit={handlePostComment} className="mt-3 space-y-3">
                   <textarea
@@ -785,7 +785,7 @@ export function BlogPostPage({
               ======================================================================= */}
           <aside ref={sidebarRef} className="space-y-4 lg:col-span-4 lg:self-start lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {/* Widget 1: Table of Contents */}
-            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <div className="flex items-center gap-2">
                 <ListOrdered className="h-4 w-4 text-[#7A38E5] dark:text-[#B99BFF]" />
                 <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -820,7 +820,7 @@ export function BlogPostPage({
             </div>
 
             {/* Widget 2: Related Articles */}
-            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <div className="flex items-center gap-2">
                 <BookMarked className="h-4 w-4 text-[#7A38E5] dark:text-[#B99BFF]" />
                 <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -852,7 +852,7 @@ export function BlogPostPage({
             </div>
 
             {/* Widget 3: Subscribe to Our Blog */}
-            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                   <Mail className="h-4 w-4" />

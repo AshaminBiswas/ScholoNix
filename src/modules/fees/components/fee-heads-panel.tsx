@@ -728,7 +728,7 @@ export function FeeHeadsPanel({
                     Fee Head Name <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
-                    <Layers className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                    <Layers className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                     <input
                       id="modal-head-name"
                       required
@@ -748,7 +748,7 @@ export function FeeHeadsPanel({
                     Code (Optional)
                   </label>
                   <div className="relative">
-                    <Code2 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                    <Code2 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                     <input
                       id="modal-head-code"
                       placeholder="e.g., TF, AF, TR"
@@ -767,7 +767,7 @@ export function FeeHeadsPanel({
                     Category <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
-                    <Tag className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                    <Tag className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                     <select
                       id="modal-head-category"
                       value={formCategory}
@@ -791,7 +791,7 @@ export function FeeHeadsPanel({
                     Applicable For <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
-                    <Users className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                    <Users className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                     <select
                       id="modal-head-applicable"
                       value={formApplicableFor}
@@ -818,7 +818,7 @@ export function FeeHeadsPanel({
                     Frequency <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
-                    <Calendar className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                    <Calendar className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                     <select
                       id="modal-head-frequency"
                       value={formFrequency}
@@ -842,7 +842,7 @@ export function FeeHeadsPanel({
                     Billing Type <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
-                    <Coins className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                    <Coins className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                     <select
                       id="modal-head-billing"
                       value={formBillingType}
@@ -864,7 +864,7 @@ export function FeeHeadsPanel({
                     Default Amount (₹) <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
-                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B]">
+                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
                       ₹
                     </span>
                     <input

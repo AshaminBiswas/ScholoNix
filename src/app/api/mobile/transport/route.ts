@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { toErrorResponse } from "@/lib/errors";
+import { AuthorizationError, toErrorResponse } from "@/lib/errors";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
+import { sessionService } from "@/server/auth/session-service";
+import { resolveOwnedStudentIdsForPortalActor } from "@/server/school/fees-service";
 import { resolveApiTenantActor } from "@/server/school/resolve-api-tenant";
 import { transportStore } from "@/server/school/transport-store";
 
@@ -18,22 +20,73 @@ export async function GET(req: NextRequest) {
     const url = new URL(req.url);
     const studentId = url.searchParams.get("studentId")?.trim() || undefined;
     const schoolId = resolved.ctx.schoolId;
+    const session = await sessionService.getSessionFromRequest(req);
+    const ownedStudentIds = await resolveOwnedStudentIdsForPortalActor({
+      schoolId,
+      actor: {
+        userId: resolved.ctx.userId,
+        userName: resolved.ctx.userName,
+        role: resolved.ctx.role,
+        schoolId,
+        schoolSlug: resolved.ctx.schoolSlug,
+        schoolName: resolved.ctx.schoolName,
+        userEmail: session?.user?.email ?? null,
+        userPhone: session?.user?.phone ?? null,
+      },
+    });
+
+    if (ownedStudentIds !== null && studentId && !ownedStudentIds.has(studentId)) {
+      throw new AuthorizationError(
+        "Forbidden: You may only view transport details for your linked student profile.",
+      );
+    }
 
     const snapshot = await transportStore.getState(schoolId).catch(() => null);
     const allocation = snapshot
       ? (studentId
           ? snapshot.allocations.find((a) => a.studentId === studentId && a.status === "ACTIVE")
-          : snapshot.allocations.find((a) => a.status === "ACTIVE")) ?? null
+          : ownedStudentIds !== null
+            ? snapshot.allocations.find(
+                (a) => ownedStudentIds.has(a.studentId) && a.status === "ACTIVE",
+              )
+            : snapshot.allocations.find((a) => a.status === "ACTIVE")) ?? null
       : null;
+
+    if (ownedStudentIds !== null && !allocation) {
+      return NextResponse.json({
+        success: true,
+        transport: {
+          assigned: false,
+          busNumber: null,
+          registrationNumber: null,
+          capacity: null,
+          routeName: null,
+          routeCode: null,
+          yourStop: null,
+          pickupTime: null,
+          dropTime: null,
+          driverName: null,
+          driverPhone: null,
+          attendantName: null,
+          attendantPhone: null,
+          stops: [],
+          activeTrip: null,
+        },
+      });
+    }
 
     const route = allocation
       ? snapshot?.routes.find((r) => r.id === allocation.routeId) ?? null
-      : snapshot?.routes[0] ?? null;
+      : ownedStudentIds === null
+        ? snapshot?.routes[0] ?? null
+        : null;
 
     const vehicle =
       (route?.vehicleId
         ? snapshot?.vehicles.find((v) => v.id === route.vehicleId)
-        : snapshot?.vehicles[0]) ?? null;
+        : ownedStudentIds === null
+          ? snapshot?.vehicles[0]
+          : null) ?? null;
 
     let activeTrip: {
       id: string;

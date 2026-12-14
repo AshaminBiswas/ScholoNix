@@ -399,7 +399,7 @@ export function GuidesPage() {
         {/* =========================================================================
             2. HERO SECTION: Title, Subtitle, Search & 3D Laptop Art
             ========================================================================= */}
-        <section className="relative overflow-hidden rounded-3xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 shadow-[0_12px_36px_rgba(15, 23, 42,0.07)] backdrop-blur-md sm:p-4 lg:p-4">
+        <section className="relative overflow-hidden rounded-3xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 shadow-[0_12px_36px_rgba(15,23,42,0.07)] backdrop-blur-md sm:p-4 lg:p-4">
           <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-4">
             {/* Left Column: Badge, Title, Subtitle, Search */}
             <div className="lg:col-span-7">
@@ -427,13 +427,13 @@ export function GuidesPage() {
                 className="relative mt-4 max-w-lg"
               >
                 <div className="relative flex items-center">
-                  <Search className="absolute left-4 h-4 w-4 text-[#8E92BC] dark:text-[#64748B]" />
+                  <Search className="absolute left-4 h-4 w-4 text-[#8E92BC] dark:text-[#94A3B8]" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search guides..."
-                    className="w-full rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-3.5 pr-4 pl-4 text-xs sm:text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] shadow-[0_4px_16px_rgba(15, 23, 42,0.05)] transition-all outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:ring-2 focus:ring-[#7A38E5]/20"
+                    className="w-full rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-3.5 pr-4 pl-4 text-xs sm:text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] shadow-[0_4px_16px_rgba(15,23,42,0.05)] transition-all outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:ring-2 focus:ring-[#7A38E5]/20"
                   />
                   {searchQuery ? (
                     <button
@@ -549,7 +549,7 @@ export function GuidesPage() {
               ========================================== */}
           <aside className="space-y-4 lg:col-span-4 lg:sticky lg:top-24">
             {/* Card 1: Guide Categories */}
-            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tracking-tight">
                 Guide Categories
               </h2>
@@ -620,7 +620,7 @@ export function GuidesPage() {
             </div>
 
             {/* Card 2: Need More Help? */}
-            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F2ECFE] dark:to-[#221B48] p-4 text-center shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F2ECFE] dark:to-[#221B48] p-4 text-center shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] shadow-sm">
                 <Headphones className="h-7 w-7" />
               </div>
@@ -670,7 +670,7 @@ export function GuidesPage() {
 
                 {filteredGuides.length === 0 ? (
                   <div className="rounded-2xl border border-dashed border-[#E4D8FD] dark:border-[#4C2C96] bg-white/80 dark:bg-[#0F172A]/80 backdrop-blur-sm p-4 text-center">
-                    <BookOpen className="mx-auto h-12 w-12 text-[#8E92BC] dark:text-[#64748B]" />
+                    <BookOpen className="mx-auto h-12 w-12 text-[#8E92BC] dark:text-[#94A3B8]" />
                     <h3 className="mt-4 text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                       No matching guides found
                     </h3>
@@ -684,7 +684,7 @@ export function GuidesPage() {
                       <Link
                         key={guide.id}
                         href={`/guides/${guide.slug}`}
-                        className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122, 56, 229,0.14)]"
+                        className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122,56,229,0.14)]"
                       >
                         <div>
                           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60 transition-transform group-hover:scale-110">
@@ -723,7 +723,7 @@ export function GuidesPage() {
 
                   <Link
                     href={`/guides/${FEATURED_GUIDE.slug}`}
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F2ECFE] dark:to-[#221B48] shadow-[0_10px_32px_rgba(15, 23, 42,0.07)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_18px_40px_rgba(122, 56, 229,0.16)] sm:flex-row"
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F2ECFE] dark:to-[#221B48] shadow-[0_10px_32px_rgba(15,23,42,0.07)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_18px_40px_rgba(122,56,229,0.16)] sm:flex-row"
                   >
                     {/* Left: Dashboard Mockup Artwork */}
                     <div className="relative flex items-center justify-center bg-gradient-to-br from-[#EDE9FE] dark:from-[#231B47] via-[#EEF2FF] dark:via-[#1C214A] to-[#E0E7FF] dark:to-[#1F2554] p-4 sm:w-1/2">
@@ -742,11 +742,11 @@ export function GuidesPage() {
                           </div>
                           <div className="mt-2 grid grid-cols-2 gap-1.5">
                             <div className="rounded bg-slate-50 dark:bg-[#171B38] p-1.5">
-                              <span className="block text-[7px] text-slate-400 dark:text-[#64748B]">Students</span>
+                              <span className="block text-[7px] text-slate-400 dark:text-[#94A3B8]">Students</span>
                               <span className="text-[10px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">1,248</span>
                             </div>
                             <div className="rounded bg-slate-50 dark:bg-[#171B38] p-1.5">
-                              <span className="block text-[7px] text-slate-400 dark:text-[#64748B]">Teachers</span>
+                              <span className="block text-[7px] text-slate-400 dark:text-[#94A3B8]">Teachers</span>
                               <span className="text-[10px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">82</span>
                             </div>
                           </div>
@@ -800,7 +800,7 @@ export function GuidesPage() {
                       <Link
                         key={guide.id}
                         href={`/guides/${guide.slug}`}
-                        className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122, 56, 229,0.14)]"
+                        className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122,56,229,0.14)]"
                       >
                         <div>
                           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60 transition-transform group-hover:scale-110">
@@ -856,7 +856,7 @@ export function GuidesPage() {
                   window.scrollTo({ top: 380, behavior: "smooth" });
                   showToast(`Filtering by ${journey.title}`);
                 }}
-                className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-4 text-left shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122, 56, 229,0.14)]"
+                className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-4 text-left shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122,56,229,0.14)]"
               >
                 <div>
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60 transition-transform group-hover:scale-105">
@@ -930,7 +930,7 @@ export function GuidesPage() {
             <button
               type="button"
               onClick={() => setContactModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 dark:text-[#64748B] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
+              className="absolute top-4 right-4 text-slate-400 dark:text-[#94A3B8] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
             >
               <X className="h-5 w-5" />
             </button>
@@ -1041,7 +1041,7 @@ export function GuidesPage() {
             <button
               type="button"
               onClick={() => setDemoModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 dark:text-[#64748B] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
+              className="absolute top-4 right-4 text-slate-400 dark:text-[#94A3B8] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
             >
               <X className="h-5 w-5" />
             </button>

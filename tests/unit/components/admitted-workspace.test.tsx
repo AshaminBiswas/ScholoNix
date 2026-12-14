@@ -136,18 +136,18 @@ describe("AdmittedWorkspace UI", () => {
       screen.queryByText(/View and manage all confirmed admissions for the selected academic year\./i),
     ).toBeNull();
     expect(screen.getByText("Seat Utilization")).toBeTruthy();
-    expect(screen.getByText("ADM2026-0001")).toBeTruthy();
-
-    // Portal 3-dot Menu
-    await actor.click(screen.getByRole("button", { name: "Actions for Aarav Synthetic" }));
-    expect(screen.getByRole("menu")).toBeTruthy();
-    await actor.click(screen.getByRole("menuitem", { name: "Generate ID Card" }));
-    expect(screen.getByRole("dialog", { name: "Student ID Cards Preview" })).toBeTruthy();
-    await actor.click(screen.getByRole("button", { name: "Close" }));
 
     // Admitted List Tab
     await actor.click(screen.getByRole("button", { name: "Admitted List" }));
     expect(screen.getByText(/Admitted Students List \(1\)/i)).toBeTruthy();
+    expect(screen.getByText("ADM2026-0001")).toBeTruthy();
+
+    // Portal 3-dot Menu
+    await actor.click(screen.getByRole("button", { name: "Row menu Aarav Synthetic" }));
+    expect(screen.getByRole("menu")).toBeTruthy();
+    await actor.click(screen.getByRole("menuitem", { name: "Generate ID Card" }));
+    expect(screen.getByRole("dialog", { name: "Student ID Cards Preview" })).toBeTruthy();
+    await actor.click(screen.getByRole("button", { name: "Close" }));
 
     // Documents Tab
     await actor.click(screen.getByRole("button", { name: "Documents" }));
@@ -156,8 +156,9 @@ describe("AdmittedWorkspace UI", () => {
 
     // Fee Status Tab + Receipt Modal
     await actor.click(screen.getByRole("button", { name: "Fee Status" }));
-    expect(screen.getByText("Record Fee Payment")).toBeTruthy();
-    await actor.click(screen.getByRole("button", { name: "RCP2026-0001" }));
+    expect(screen.getByText(/Student Fee Status \(1\)/i)).toBeTruthy();
+    await actor.click(screen.getByRole("button", { name: "Fee menu Aarav Synthetic" }));
+    await actor.click(screen.getByRole("menuitem", { name: "View Latest Receipt" }));
     expect(screen.getByRole("dialog", { name: "Fee Receipt" })).toBeTruthy();
     await actor.click(screen.getByRole("button", { name: "Close" }));
 

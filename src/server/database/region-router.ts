@@ -1,5 +1,6 @@
 import "server-only";
 import type { Prisma, PrismaClient } from "@prisma/client";
+import { isCloudflareWorkersRuntime } from "@/lib/runtime/cloudflare";
 import { createConfiguredPrismaClient, db, dbRead } from "./client";
 
 export type DataResidencyRegion = "IN" | "US" | "EU" | "ME";
@@ -132,6 +133,10 @@ export function getShardPrismaClient(
 
   if (!dedicatedUrl) {
     return mode === "read" ? dbRead : db;
+  }
+
+  if (isCloudflareWorkersRuntime()) {
+    return createConfiguredPrismaClient(dedicatedUrl);
   }
 
   const cacheKey = `${region}:${mode}`;

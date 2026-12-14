@@ -268,7 +268,7 @@ export function TeacherProfileDossier({
               <p className="mt-1 text-sm text-slate-600 dark:text-[#B4BCE0]">
                 {teacher.designation} &middot; {teacher.department} Department
               </p>
-              <p className="mt-0.5 font-mono text-xs text-slate-500 dark:text-[#64748B]">
+              <p className="mt-0.5 font-mono text-xs text-slate-500 dark:text-[#94A3B8]">
                 ID: {teacher.employeeCode}
                 {classTeacherAssignments.length > 0
                   ? ` · Class Teacher: ${classTeacherAssignments
@@ -320,7 +320,7 @@ export function TeacherProfileDossier({
         {/* 4 Summary Metrics */}
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#1E293B] dark:bg-[#070C18]">
-            <p className="text-[11px] font-medium text-slate-500 dark:text-[#64748B]">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">
               Weekly Teaching Load
             </p>
             <p className="mt-1 text-lg font-bold text-slate-900 dark:text-[#F8FAFC]">
@@ -328,7 +328,7 @@ export function TeacherProfileDossier({
             </p>
           </div>
           <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#1E293B] dark:bg-[#070C18]">
-            <p className="text-[11px] font-medium text-slate-500 dark:text-[#64748B]">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">
               Class Allocations
             </p>
             <p className="mt-1 text-lg font-bold text-slate-900 dark:text-[#F8FAFC]">
@@ -336,7 +336,7 @@ export function TeacherProfileDossier({
             </p>
           </div>
           <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#1E293B] dark:bg-[#070C18]">
-            <p className="text-[11px] font-medium text-slate-500 dark:text-[#64748B]">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">
               Subject Specializations
             </p>
             <p className="mt-1 text-lg font-bold text-slate-900 dark:text-[#F8FAFC]">
@@ -344,7 +344,7 @@ export function TeacherProfileDossier({
             </p>
           </div>
           <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-[#1E293B] dark:bg-[#070C18]">
-            <p className="text-[11px] font-medium text-slate-500 dark:text-[#64748B]">
+            <p className="text-[11px] font-medium text-slate-500 dark:text-[#94A3B8]">
               Experience
             </p>
             <p className="mt-1 text-lg font-bold text-slate-900 dark:text-[#F8FAFC]">
@@ -362,28 +362,28 @@ export function TeacherProfileDossier({
           </h3>
           <dl className="space-y-3 text-xs">
             <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
-              <Phone className="h-4 w-4 text-slate-400 dark:text-[#64748B]" />
+              <Phone className="h-4 w-4 text-slate-400 dark:text-[#94A3B8]" />
               <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#CBEBFA]">
                 Phone
               </dt>
               <dd>{teacher.phone}</dd>
             </div>
             <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
-              <Mail className="h-4 w-4 text-slate-400 dark:text-[#64748B]" />
+              <Mail className="h-4 w-4 text-slate-400 dark:text-[#94A3B8]" />
               <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#CBEBFA]">
                 Email
               </dt>
               <dd className="truncate">{teacher.email || "Not provided"}</dd>
             </div>
             <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
-              <Award className="h-4 w-4 text-slate-400 dark:text-[#64748B]" />
+              <Award className="h-4 w-4 text-slate-400 dark:text-[#94A3B8]" />
               <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#CBEBFA]">
                 Qualification
               </dt>
               <dd>{teacher.qualification || "Not recorded"}</dd>
             </div>
             <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
-              <Calendar className="h-4 w-4 text-slate-400 dark:text-[#64748B]" />
+              <Calendar className="h-4 w-4 text-slate-400 dark:text-[#94A3B8]" />
               <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#CBEBFA]">
                 Joined
               </dt>
@@ -395,7 +395,7 @@ export function TeacherProfileDossier({
             </div>
             {employmentDetails?.employmentType && (
               <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
-                <Layers className="h-4 w-4 text-slate-400 dark:text-[#64748B]" />
+                <Layers className="h-4 w-4 text-slate-400 dark:text-[#94A3B8]" />
                 <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#CBEBFA]">
                   Employment
                 </dt>
@@ -407,7 +407,7 @@ export function TeacherProfileDossier({
             )}
             {employmentDetails?.institution && (
               <div className="flex items-center gap-2.5 text-slate-600 dark:text-[#B4BCE0]">
-                <Award className="h-4 w-4 text-slate-400 dark:text-[#64748B]" />
+                <Award className="h-4 w-4 text-slate-400 dark:text-[#94A3B8]" />
                 <dt className="w-24 shrink-0 font-semibold text-slate-700 dark:text-[#CBEBFA]">
                   University
                 </dt>
@@ -426,7 +426,7 @@ export function TeacherProfileDossier({
               Subjects Taught
             </p>
             {teacher.subjects.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-[#64748B]">
+              <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
                 No subjects assigned yet.
               </p>
             ) : (
@@ -479,7 +479,7 @@ export function TeacherProfileDossier({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
+                  <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
                     <th scope="col" className="py-2 pr-3">Class & Section</th>
                     <th scope="col" className="py-2 pr-3">Subject</th>
                     <th scope="col" className="py-2 pr-3">Role</th>
@@ -503,7 +503,7 @@ export function TeacherProfileDossier({
                             Class Teacher
                           </span>
                         ) : (
-                          <span className="text-slate-500 dark:text-[#64748B]">Subject Teacher</span>
+                          <span className="text-slate-500 dark:text-[#94A3B8]">Subject Teacher</span>
                         )}
                       </td>
                       <td className="py-2.5 text-right font-mono font-semibold">
@@ -687,7 +687,7 @@ export function TeacherProfileDossier({
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4 dark:border-[#1E293B] dark:bg-[#070C18]">
-            <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#64748B]">
+            <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#94A3B8]">
               Linked Students ({studentLinks.length})
             </p>
             {studentLinks.length === 0 ? (
@@ -723,7 +723,7 @@ export function TeacherProfileDossier({
           </div>
 
           <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-4 dark:border-[#1E293B] dark:bg-[#070C18]">
-            <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#64748B]">
+            <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-[#94A3B8]">
               Linked Parents / Guardians ({guardianLinks.length})
             </p>
             {guardianLinks.length === 0 ? (

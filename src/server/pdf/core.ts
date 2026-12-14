@@ -195,15 +195,27 @@ function isSafeRemoteLogoUrl(rawUrl: string): URL | null {
   try {
     const parsed = new URL(rawUrl);
     if (parsed.protocol !== "https:") return null;
-    const host = parsed.hostname.toLowerCase();
+    if (parsed.username || parsed.password) return null;
+    if (parsed.port && parsed.port !== "443") return null;
+
+    const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
     if (
       host === "localhost" ||
       host.endsWith(".local") ||
-      host === "127.0.0.1" ||
+      host.endsWith(".internal") ||
+      host === "0.0.0.0" ||
+      host === "::" ||
+      host === "::1" ||
+      host.startsWith("::ffff:") ||
+      host.startsWith("fe80:") ||
+      host.startsWith("fc") ||
+      host.startsWith("fd") ||
+      host.startsWith("127.") ||
       host.startsWith("10.") ||
       host.startsWith("192.168.") ||
       host.startsWith("169.254.") ||
-      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
+      /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host)
     ) {
       return null;
     }
@@ -251,7 +263,10 @@ export async function tryEmbedSchoolLogo(
   const safeRemote = isSafeRemoteLogoUrl(raw);
   if (safeRemote) {
     try {
-      const res = await fetch(safeRemote.toString(), { signal: AbortSignal.timeout(2500) });
+      const res = await fetch(safeRemote.toString(), {
+        signal: AbortSignal.timeout(2500),
+        redirect: "error",
+      });
       if (!res.ok) return null;
       const arr = await res.arrayBuffer();
       if (arr.byteLength > 3 * 1024 * 1024) return null;

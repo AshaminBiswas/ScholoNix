@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
   try {
     const resolved = await resolveApiTenantActor(req, {
       rateLimitBucket: "read",
-      requiredModule: "students",
+      requiredModule: "documents",
       requiredPermission: "documents:read",
       allowedPortals: ["admin", "teacher", "student", "parent"],
     });
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
   try {
     const resolved = await resolveApiTenantActor(req, {
       rateLimitBucket: "write",
-      requiredModule: "students",
+      requiredModule: "documents",
       requiredPermission: "documents:write",
       allowedPortals: ["admin"],
     });

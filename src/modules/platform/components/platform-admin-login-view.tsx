@@ -102,7 +102,7 @@ export function PlatformAdminLoginView({ targetPath }: { targetPath: string }) {
               Company Email
             </label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B]" />
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />
               <input
                 id="platform-admin-email"
                 type="email"
@@ -111,7 +111,7 @@ export function PlatformAdminLoginView({ targetPath }: { targetPath: string }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="founder@company.com"
-                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0B1222]"
+                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0B1222]"
               />
             </div>
           </div>
@@ -124,7 +124,7 @@ export function PlatformAdminLoginView({ targetPath }: { targetPath: string }) {
               Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B]" />
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />
               <input
                 id="platform-admin-password"
                 type="password"
@@ -133,7 +133,7 @@ export function PlatformAdminLoginView({ targetPath }: { targetPath: string }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0B1222]"
+                className="w-full rounded-[12px] border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-3 py-2.5 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:bg-white focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0B1222]"
               />
             </div>
           </div>

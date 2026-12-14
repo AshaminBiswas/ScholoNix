@@ -267,7 +267,7 @@ export function AttendanceCalendarPanel({
             </div>
           </div>
 
-          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-[#64748B]">
+          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-[#94A3B8]">
             {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
               <div key={d} className="py-1">
                 {d}
@@ -470,7 +470,7 @@ export function AttendanceCalendarPanel({
               Scheduled Events &amp; Holidays
             </h3>
             {events.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-[#64748B]">
+              <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
                 No calendar events added yet.
               </p>
             ) : (
@@ -490,7 +490,7 @@ export function AttendanceCalendarPanel({
                         <p className="mt-1 font-bold text-slate-900 dark:text-[#F8FAFC]">
                           {ev.title}
                         </p>
-                        <p className="text-[11px] text-slate-500 dark:text-[#64748B]">
+                        <p className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
                           {ev.startDate}
                           {ev.endDate !== ev.startDate ? ` to ${ev.endDate}` : ""}
                           {!ev.isAllDay && ev.startTime ? ` · ${ev.startTime}${ev.endTime ? `–${ev.endTime}` : ""}` : ""}

@@ -602,7 +602,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                             setPhone(`${countryDialCode} ${val}`.trim());
                           }}
                           placeholder="98765 43210"
-                          className="ml-3 w-full bg-transparent text-sm font-semibold text-[#0F172A] placeholder-[#9094B0] focus:outline-none dark:text-[#F8FAFC] dark:placeholder-[#64748B]"
+                          className="ml-3 w-full bg-transparent text-sm font-semibold text-[#0F172A] placeholder-[#9094B0] focus:outline-none dark:text-[#F8FAFC] dark:placeholder-[#94A3B8]"
                         />
                       </div>
                     </div>
@@ -657,7 +657,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder={activePersona.emailPlaceholder}
-                          className="ml-2.5 w-full bg-transparent text-sm font-semibold text-[#0F172A] placeholder-[#9094B0] focus:outline-none dark:text-[#F8FAFC] dark:placeholder-[#64748B]"
+                          className="ml-2.5 w-full bg-transparent text-sm font-semibold text-[#0F172A] placeholder-[#9094B0] focus:outline-none dark:text-[#F8FAFC] dark:placeholder-[#94A3B8]"
                         />
                       </div>
                     </div>
@@ -704,7 +704,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                           value={loginId}
                           onChange={(e) => setLoginId(e.target.value)}
                           placeholder={activePersona.idPlaceholder}
-                          className="ml-2.5 w-full bg-transparent text-sm font-semibold text-[#0F172A] placeholder-[#9094B0] focus:outline-none dark:text-[#F8FAFC] dark:placeholder-[#64748B]"
+                          className="ml-2.5 w-full bg-transparent text-sm font-semibold text-[#0F172A] placeholder-[#9094B0] focus:outline-none dark:text-[#F8FAFC] dark:placeholder-[#94A3B8]"
                         />
                       </div>
                     </div>
@@ -724,7 +724,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="••••••••"
-                          className="ml-2.5 w-full bg-transparent text-sm font-semibold text-[#0F172A] placeholder-[#9094B0] focus:outline-none dark:text-[#F8FAFC] dark:placeholder-[#64748B]"
+                          className="ml-2.5 w-full bg-transparent text-sm font-semibold text-[#0F172A] placeholder-[#9094B0] focus:outline-none dark:text-[#F8FAFC] dark:placeholder-[#94A3B8]"
                         />
                         <button
                           type="button"

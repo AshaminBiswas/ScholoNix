@@ -31,9 +31,6 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const parsed = chatActionSchema.parse(body);
-
     const resolved = await resolveApiTenantActor(req, {
       rateLimitBucket: "write",
       requiredModule: "communications",
@@ -41,6 +38,9 @@ export async function POST(req: NextRequest) {
       allowedPortals: ["admin", "teacher", "student", "parent"],
     });
     if ("response" in resolved) return resolved.response;
+
+    const body = await req.json();
+    const parsed = chatActionSchema.parse(body);
 
     const session = await sessionService.getSessionFromRequest(req);
     const result = await chatVideoService.applyChatAction(

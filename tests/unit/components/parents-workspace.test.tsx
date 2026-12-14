@@ -179,28 +179,26 @@ describe("ParentsManagementWorkspace UI & Light/Dark mode", () => {
       />,
     );
 
-    expect(screen.getByText("Parents & Guardians")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "All Parents" })).toBeInTheDocument();
     expect(screen.getByText("Suresh Test")).toBeInTheDocument();
-    expect(screen.getByText("Aarav Test")).toBeInTheDocument();
-    expect(screen.getByText("Diya Test")).toBeInTheDocument();
+    expect(screen.getByText(/Aarav Test/)).toBeInTheDocument();
+    expect(screen.getByText(/Diya Test/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Households & Siblings/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /Add Guardian/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /Auto-Link Siblings/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /Export CSV/i })).toBeNull();
 
-    // Switch to Portal & Consents tab
-    fireEvent.click(screen.getByRole("button", { name: /Portal Access & Consents/i }));
-    expect(screen.getByText(/Parent Portal Onboarding/i)).toBeInTheDocument();
+    // Switch to Father filter pill
+    fireEvent.click(screen.getByRole("button", { name: /Father \(1\)/i }));
+    expect(screen.getByText("Suresh Test")).toBeInTheDocument();
 
-    // Switch to Communications tab
-    fireEvent.click(screen.getByRole("button", { name: /Communications/i }));
-    expect(screen.getByText(/Annual PTM starts Friday 9 AM/i)).toBeInTheDocument();
-
-    // Return to directory and open Guardian 360° profile
-    fireEvent.click(screen.getByRole("button", { name: /Guardian Directory/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Suresh Test" }));
+    // Open Guardian 360° profile and inspect household & communications
+    fireEvent.click(screen.getByTitle("View 360° Guardian Profile"));
     expect(screen.getByText("Multi-Child Household")).toBeInTheDocument();
     expect(screen.getByText(/Linked Wards \(2\)/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Communications \(1\)/i }));
+    expect(screen.getByText(/Annual PTM starts Friday 9 AM/i)).toBeInTheDocument();
   });
 
   it("supports dark mode classes without breaking modal dialogs", () => {
@@ -225,8 +223,8 @@ describe("ParentsManagementWorkspace UI & Light/Dark mode", () => {
       />,
     );
 
-    expect(container.innerHTML).toContain("dark:bg-[#0F172A]");
-    fireEvent.click(screen.getByRole("button", { name: /Edit Guardian/i }));
+    expect(container.innerHTML).toContain("dark:from-[#0F172A]");
+    fireEvent.click(screen.getByTitle("Edit Parent"));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText("Edit Guardian Profile")).toBeInTheDocument();
   });

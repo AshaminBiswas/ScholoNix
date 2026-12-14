@@ -542,7 +542,7 @@ export function TabAcademic({
                 className="flex items-center justify-between rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] px-3 py-2 text-xs font-bold text-[#1B1D45] transition hover:border-[#7A38E5] hover:bg-[#F0EBFE] hover:text-[#7A38E5] dark:border-[#232746] dark:bg-[#10122A] dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
               >
                 <span>{item.label}</span>
-                <ChevronRight className="h-3.5 w-3.5 text-[#76799C]" />
+                <ChevronRight className="h-3.5 w-3.5 text-[#76799C] dark:text-[#9EA4C8]" />
               </Link>
             ))}
           </div>

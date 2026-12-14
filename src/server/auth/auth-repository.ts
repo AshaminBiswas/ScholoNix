@@ -166,9 +166,13 @@ let storeMemory: AuthStoreState = {
   passwordResets: {},
 };
 
+function isStrictDbRuntime(): boolean {
+  return process.env.NODE_ENV === "production" || isServerlessRuntime();
+}
+
 function loadStore(): AuthStoreState {
-  // In test environment, maintain pure in-memory state and never touch the filesystem
-  if (process.env.NODE_ENV === "test") {
+  // In test or strict production/serverless environments, never touch local .data/auth-store.json
+  if (process.env.NODE_ENV === "test" || isStrictDbRuntime()) {
     return storeMemory;
   }
 
@@ -211,8 +215,8 @@ function loadStore(): AuthStoreState {
 function saveStore(state: AuthStoreState): void {
   storeMemory = state;
 
-  // Never write auth state or tokens to disk during automated test runs
-  if (process.env.NODE_ENV === "test") {
+  // Never write auth state or tokens to disk during automated tests or production/serverless
+  if (process.env.NODE_ENV === "test" || isStrictDbRuntime()) {
     return;
   }
 
@@ -238,7 +242,7 @@ function saveStore(state: AuthStoreState): void {
   }
 }
 
-storeMemory = isServerlessRuntime() ? storeMemory : loadStore();
+storeMemory = isStrictDbRuntime() ? storeMemory : loadStore();
 
 /**
  * Global circuit breaker for Prisma connectivity so multiple Next.js route bundles
@@ -294,9 +298,9 @@ async function isPrismaWorking(): Promise<boolean> {
   if (!hasConfiguredDatabaseUrl()) {
     return false;
   }
-  // In serverless production, never silence Prisma with a process-wide cooldown that falls back
-  // to empty in-memory stores and falsely invalidates active sessions.
-  if (isServerlessRuntime()) {
+  // In production or serverless runtime, never silence Prisma with a process-wide cooldown that falls back
+  // to empty in-memory or disk stores and falsely invalidates active sessions.
+  if (isStrictDbRuntime()) {
     return true;
   }
   const unavailableUntil = globalForAuthRepo.authRepoPrismaUnavailableUntil || 0;
@@ -329,7 +333,7 @@ async function runPrismaOp<T>(operation: string, fn: () => Promise<T>): Promise<
 
 function hasLocalFallbackUsers(): boolean {
   if (Object.keys(storeMemory.users).length > 0) return true;
-  if (isServerlessRuntime() || process.env.NODE_ENV === "test") return false;
+  if (isStrictDbRuntime() || process.env.NODE_ENV === "test") return false;
   const loaded = loadStore();
   if (Object.keys(loaded.users).length > 0) {
     storeMemory = loaded;
@@ -344,7 +348,7 @@ function handlePrismaRuntimeError(operation: string, err: unknown): void {
     { operation, error: message, serverless: isServerlessRuntime() },
     `[AuthRepository] Prisma ${operation} failed`,
   );
-  if (isServerlessRuntime() || !hasLocalFallbackUsers()) {
+  if (isStrictDbRuntime() || !hasLocalFallbackUsers()) {
     throw new ServiceUnavailableError(
       "Authentication database is temporarily unavailable. Please try again in a moment.",
     );
@@ -357,11 +361,13 @@ function normalizeChannelIdentifier(identifier: string, channel: "EMAIL" | "SMS"
 }
 
 function doesSessionMatch(metadata: unknown, registrationSessionId?: string | null): boolean {
-  if (!registrationSessionId) return true;
   const metaSessionId =
     metadata && typeof metadata === "object"
       ? (metadata as Record<string, unknown>).registrationSessionId
       : undefined;
+  if (!registrationSessionId) {
+    return !metaSessionId;
+  }
   if (!metaSessionId) return true;
   return metaSessionId === registrationSessionId;
 }
@@ -434,7 +440,7 @@ export const authRepository = {
           },
         });
         const saved = mapPrismaOtpRecord(created);
-        if (!isServerlessRuntime()) {
+        if (!isStrictDbRuntime()) {
           storeMemory.otps[id] = saved;
           saveStore(storeMemory);
         }
@@ -442,7 +448,7 @@ export const authRepository = {
       } catch (err) {
         handlePrismaRuntimeError("saveOtp", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -487,7 +493,7 @@ export const authRepository = {
       } catch (err) {
         handlePrismaRuntimeError("findActiveOtp", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -548,7 +554,7 @@ export const authRepository = {
       } catch (err) {
         handlePrismaRuntimeError("findLatestOtp", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -598,7 +604,7 @@ export const authRepository = {
       } catch (err) {
         handlePrismaRuntimeError("findOtpByToken", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -637,12 +643,12 @@ export const authRepository = {
             otp.metadata = { ...(otp.metadata || {}), used: true, usedAt: now.toISOString() };
           }
         }
-        if (!isServerlessRuntime()) saveStore(storeMemory);
+        if (!isStrictDbRuntime()) saveStore(storeMemory);
         return Number(updatedCount) === 1;
       } catch (err) {
         handlePrismaRuntimeError("consumeVerificationTokenAtomically", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -719,7 +725,7 @@ export const authRepository = {
       } catch (err) {
         handlePrismaRuntimeError("findLatestVerifiedOtp", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -760,7 +766,7 @@ export const authRepository = {
       } catch (err) {
         handlePrismaRuntimeError("incrementOtpAttempts", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -804,13 +810,13 @@ export const authRepository = {
             token,
             used: false,
           };
-          if (!isServerlessRuntime()) saveStore(storeMemory);
+          if (!isStrictDbRuntime()) saveStore(storeMemory);
         }
         return Number(updatedCount) === 1;
       } catch (err) {
         handlePrismaRuntimeError("consumeActiveOtp", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -877,7 +883,7 @@ export const authRepository = {
       } catch (err) {
         handlePrismaRuntimeError("invalidatePreviousOtps", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -975,7 +981,7 @@ export const authRepository = {
       } catch (err) {
         handlePrismaRuntimeError("findUserByIdentifier", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -1028,7 +1034,7 @@ export const authRepository = {
       } catch (err) {
         handlePrismaRuntimeError("findUserById", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -1077,7 +1083,7 @@ export const authRepository = {
       } catch (err) {
         handlePrismaRuntimeError("findSchoolById", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -1122,7 +1128,7 @@ export const authRepository = {
       } catch (err) {
         handlePrismaRuntimeError("findSchoolBySlug", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -1132,7 +1138,7 @@ export const authRepository = {
       Object.values(schools).find((s) => s.slug.toLowerCase() === cleanSlug) || null;
 
     let found = matchInMemory(storeMemory.schools);
-    if (!found && !isServerlessRuntime()) {
+    if (!found && !isStrictDbRuntime()) {
       storeMemory = loadStore();
       found = matchInMemory(storeMemory.schools);
     }
@@ -1172,7 +1178,7 @@ export const authRepository = {
       } catch (err) {
         handlePrismaRuntimeError("findSchoolByUniqueId", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -1184,7 +1190,7 @@ export const authRepository = {
       ) || null;
 
     let found = matchInMemory(storeMemory.schools);
-    if (!found && !isServerlessRuntime()) {
+    if (!found && !isStrictDbRuntime()) {
       storeMemory = loadStore();
       found = matchInMemory(storeMemory.schools);
     }
@@ -1275,13 +1281,13 @@ export const authRepository = {
       } catch (err) {
         handlePrismaRuntimeError("getAdminSchools", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
     }
 
-    if (!isServerlessRuntime() && Object.keys(storeMemory.schools).length === 0) {
+    if (!isStrictDbRuntime() && Object.keys(storeMemory.schools).length === 0) {
       storeMemory = loadStore();
     }
 
@@ -1606,7 +1612,7 @@ export const authRepository = {
           school: createdSchoolRecord,
         };
 
-        if (!isServerlessRuntime()) {
+        if (!isStrictDbRuntime()) {
           storeMemory.schools[schoolId] = createdSchoolRecord;
           storeMemory.users[userId] = createdUserRecord;
           saveStore(storeMemory);
@@ -1622,7 +1628,7 @@ export const authRepository = {
         }
         handlePrismaRuntimeError("createUserWithSchool", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -1644,13 +1650,13 @@ export const authRepository = {
         });
         if (storeMemory.users[userId]) {
           storeMemory.users[userId].passwordHash = newPasswordHash;
-          if (!isServerlessRuntime()) saveStore(storeMemory);
+          if (!isStrictDbRuntime()) saveStore(storeMemory);
         }
         return;
       } catch (err) {
         handlePrismaRuntimeError("updateUserPassword", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -1693,12 +1699,12 @@ export const authRepository = {
             }
           }
         }
-        if (!isServerlessRuntime()) saveStore(storeMemory);
+        if (!isStrictDbRuntime()) saveStore(storeMemory);
         return revokedTokenHashes;
       } catch (err) {
         handlePrismaRuntimeError("revokeAllUserSessions", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -1863,7 +1869,7 @@ export const authRepository = {
           }),
         );
         const createdRecord = created as unknown as SessionRecord;
-        if (!isServerlessRuntime()) {
+        if (!isStrictDbRuntime()) {
           storeMemory.sessions[id] = createdRecord;
           saveStore(storeMemory);
         }
@@ -1871,7 +1877,7 @@ export const authRepository = {
       } catch (err) {
         handlePrismaRuntimeError("createSession", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -1906,7 +1912,7 @@ export const authRepository = {
       } catch (err) {
         handlePrismaRuntimeError("findSessionByTokenHash", err);
       }
-    } else if (isServerlessRuntime() && (process.env.NODE_ENV as string) !== "test") {
+    } else if (isStrictDbRuntime() && (process.env.NODE_ENV as string) !== "test") {
       throw new ServiceUnavailableError(
         "Authentication database is temporarily unavailable. Please try again in a moment.",
       );
@@ -1957,7 +1963,7 @@ export const authRepository = {
    * Internal fallback state accessor used by `platform-repository.ts` in non-DB/test mode.
    */
   getPlatformAuthStore(): AuthStoreState {
-    if (!isServerlessRuntime() && Object.keys(storeMemory.schools).length === 0) {
+    if (!isStrictDbRuntime() && Object.keys(storeMemory.schools).length === 0) {
       storeMemory = loadStore();
     }
     return storeMemory;

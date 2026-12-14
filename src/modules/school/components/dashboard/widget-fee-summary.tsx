@@ -19,7 +19,7 @@ export function WidgetFeeSummary({ schoolSlug, feeCollection }: WidgetFeeSummary
   return (
     <section
       aria-label="Fee collection and pending dues summary"
-      className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2, 6, 23,0.45)]"
+      className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15,23,42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2,6,23,0.45)]"
     >
       <div className="flex items-center justify-between gap-2 pb-2.5">
         <div className="flex items-center gap-2 min-w-0">

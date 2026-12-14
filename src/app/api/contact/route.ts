@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { sanitizedText } from "@/lib/validators/input-sanitizer";
+import { checkRateLimit } from "@/server/integrations/redis";
 import { platformRepository } from "@/server/platform/platform-repository";
 
 const contactSchema = z.object({
@@ -19,6 +20,21 @@ const contactSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    const ip =
+      request.headers.get("cf-connecting-ip") ||
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      "127.0.0.1";
+    const rateCheck = await checkRateLimit(`public_contact:${ip}`, 10, 300);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Too many inquiries submitted. Please wait a few minutes and try again.",
+        },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
     const result = contactSchema.safeParse(body);
 

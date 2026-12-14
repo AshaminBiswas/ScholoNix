@@ -76,7 +76,7 @@ import { AcademicsManagementWorkspace } from "@/modules/academics/components/aca
 import type { AcademicWorkspaceSnapshot } from "@/modules/academics/types";
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-white/80 bg-white/85 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.06)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
+  "rounded-[18px] border border-white/80 bg-white/85 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.06)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2,6,23,0.45)]";
 
 const MODULE_FLAG_LABELS: Array<{ key: keyof PlatformModuleFlags; label: string; desc: string }> = [
   { key: "admissions", label: "Admissions Management", desc: "Core 4-step application & review pipeline" },
@@ -812,7 +812,7 @@ export function PlatformSchoolsTab({
                 <button
                   type="button"
                   onClick={() => setProvisionOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[12px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(122,56,229,0.28)] hover:opacity-95 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Provision New School</span>
@@ -1496,13 +1496,13 @@ export function PlatformSchoolsTab({
                       <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                         {loadingUsers && schoolUsers.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="px-4 py-4 text-center text-[#64748B]">
+                            <td colSpan={6} className="px-4 py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                               Loading users...
                             </td>
                           </tr>
                         ) : schoolUsers.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="px-4 py-4 text-center text-[#64748B]">
+                            <td colSpan={6} className="px-4 py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                               No users registered for this school yet.
                             </td>
                           </tr>
@@ -1558,13 +1558,13 @@ export function PlatformSchoolsTab({
                       <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                         {loadingData ? (
                           <tr>
-                            <td colSpan={6} className="px-4 py-4 text-center text-[#64748B]">
+                            <td colSpan={6} className="px-4 py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                               Loading student &amp; parent records...
                             </td>
                           </tr>
                         ) : !schoolData?.applications || schoolData.applications.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="px-4 py-4 text-center text-[#64748B]">
+                            <td colSpan={6} className="px-4 py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                               No student or guardian records recorded for this school yet.
                             </td>
                           </tr>
@@ -1628,7 +1628,7 @@ export function PlatformSchoolsTab({
                                       </p>
                                     </div>
                                   ) : (
-                                    <span className="text-[10px] text-[#64748B]">No ledger</span>
+                                    <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">No ledger</span>
                                   )}
                                 </td>
                                 <td className="px-3 py-2.5 text-right whitespace-nowrap">
@@ -2399,7 +2399,7 @@ export function PlatformSchoolsTab({
                   </div>
 
                   {loadingUsers ? (
-                    <div className="py-4 text-center text-xs text-[#64748B]">Loading users...</div>
+                    <div className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">Loading users...</div>
                   ) : (
                     <div className="overflow-x-auto rounded-[12px] border border-[#E2E8F0] dark:border-[#1E293B]">
                       <table className="w-full text-left text-xs border-collapse">
@@ -2991,7 +2991,7 @@ export function PlatformSchoolsTab({
                                         <span className="font-semibold truncate">
                                           {uDoc.label} · {uDoc.fileName}
                                         </span>
-                                        <span className="text-[10px] text-[#64748B]">
+                                        <span className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                                           {Math.round((uDoc.sizeBytes || 0) / 1024)} KB
                                         </span>
                                       </div>
@@ -3154,7 +3154,7 @@ export function PlatformSchoolsTab({
                     </div>
 
                     {loadingData ? (
-                      <div className="py-4 text-center text-xs text-[#64748B]">
+                      <div className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                         Loading student &amp; parent records...
                       </div>
                     ) : filteredStudentsAndParents.length === 0 ? (
@@ -3280,7 +3280,7 @@ export function PlatformSchoolsTab({
                       permissions={{ canWrite: true, canManageSettings: true }}
                     />
                   ) : (
-                    <div className="py-4 text-center text-xs text-[#64748B]">
+                    <div className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                       Loading school Academics &amp; Curriculum Tree...
                     </div>
                   )}
@@ -3307,7 +3307,7 @@ export function PlatformSchoolsTab({
                       }}
                     />
                   ) : (
-                    <div className="py-4 text-center text-xs text-[#64748B]">
+                    <div className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                       Loading school Parents &amp; Guardians workspace...
                     </div>
                   )}
@@ -3337,7 +3337,7 @@ export function PlatformSchoolsTab({
               {subTab === "admissions" && (
                 <div className="space-y-4">
                   {loadingData || !schoolData ? (
-                    <div className="py-4 text-center text-xs text-[#64748B]">
+                    <div className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                       Inspecting tenant admissions &amp; configuration...
                     </div>
                   ) : (
@@ -3394,7 +3394,7 @@ export function PlatformSchoolsTab({
                           <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                             {schoolData.applications.length === 0 ? (
                               <tr>
-                                <td colSpan={5} className="px-4 py-4 text-center text-[#64748B]">
+                                <td colSpan={5} className="px-4 py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                                   No admission applications recorded for this school yet.
                                 </td>
                               </tr>
@@ -3458,7 +3458,7 @@ export function PlatformSchoolsTab({
                             <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                               {schoolData.enquiries.length === 0 ? (
                                 <tr>
-                                  <td colSpan={4} className="px-4 py-4 text-center text-[#64748B]">
+                                  <td colSpan={4} className="px-4 py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                                     No enquiries recorded yet.
                                   </td>
                                 </tr>
@@ -3507,7 +3507,7 @@ export function PlatformSchoolsTab({
               {subTab === "fees" && (
                 <div className="space-y-4">
                   {loadingData || !schoolData ? (
-                    <div className="py-4 text-center text-xs text-[#64748B]">
+                    <div className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                       Loading school fee ledgers &amp; payment receipts...
                     </div>
                   ) : (
@@ -3554,7 +3554,7 @@ export function PlatformSchoolsTab({
                           <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                             {schoolData.feeLedgers.length === 0 ? (
                               <tr>
-                                <td colSpan={6} className="px-4 py-4 text-center text-[#64748B]">
+                                <td colSpan={6} className="px-4 py-4 text-center text-[#64748B] dark:text-[#94A3B8]">
                                   No student fee ledgers recorded for this school yet.
                                 </td>
                               </tr>
@@ -3591,9 +3591,9 @@ export function PlatformSchoolsTab({
                       <span>Audit Trail</span>
                     </p>
                     {loadingAudit ? (
-                      <div className="py-4 text-center text-xs text-[#64748B]">Loading audit trail...</div>
+                      <div className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">Loading audit trail...</div>
                     ) : schoolAuditLogs.length === 0 ? (
-                      <p className="py-4 text-center text-xs text-[#64748B]">
+                      <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                         No audit trail events logged for this school yet.
                       </p>
                     ) : (

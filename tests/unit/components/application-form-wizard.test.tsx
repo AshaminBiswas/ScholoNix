@@ -159,11 +159,11 @@ describe("ApplicationFormWizard 4-step workflow", () => {
     expect(screen.getByText(/Uploaded Documents \(4\)/i)).toBeTruthy();
 
     // Declaration required before submit
-    await actor.click(screen.getByRole("button", { name: /Submit Application/i }));
+    await actor.click(screen.getByRole("button", { name: /Submit for Review/i }));
     expect(screen.getByRole("alert").textContent).toMatch(/declaration/i);
 
     await actor.click(document.querySelector("#wiz-declaration-checkbox") as HTMLInputElement);
-    await actor.click(screen.getByRole("button", { name: /Submit Application/i }));
+    await actor.click(screen.getByRole("button", { name: /Submit for Review/i }));
 
     expect(onUpdateApplication).toHaveBeenCalledWith(
       "11111111-1111-4111-8111-111111111111",

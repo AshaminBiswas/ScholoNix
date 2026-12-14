@@ -213,7 +213,7 @@ describe("Transport Basic Micro-Structure UI", () => {
     });
 
     // 2. Student Allocations Tab
-    fireEvent.click(screen.getByRole("tab", { name: "Student Allocation (1)" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Student Transport Allocation (1)" }));
     fireEvent.click(screen.getByRole("button", { name: "Allocate Students" }));
     fireEvent.change(screen.getByLabelText("Select Student"), { target: { value: "stu-2" } });
     fireEvent.change(screen.getByLabelText("Boarding / Drop Stop"), {
@@ -237,12 +237,11 @@ describe("Transport Basic Micro-Structure UI", () => {
     });
 
     // 3. Live Tracking Tab
-    fireEvent.click(screen.getByRole("tab", { name: "Live Tracking" }));
-    fireEvent.click(screen.getByRole("button", { name: "Update Live Location" }));
-    await waitFor(() => expect(getPostCalls()).toHaveLength(4));
-    expect(JSON.parse(String(getPostCalls()[3]?.[1]?.body ?? "{}"))).toMatchObject({
-      action: "UPDATE_LIVE_TELEMETRY",
-      vehicleId: "veh-1",
-    });
+    fireEvent.click(screen.getByRole("tab", { name: "Live Bus Tracking" }));
+    expect(screen.getByText(/Live Fleet Map/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Refresh Telemetry" }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith("/api/school/transport/live", { cache: "no-store" }),
+    );
   });
 });

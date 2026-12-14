@@ -11,6 +11,7 @@ import {
   verifyPassword,
 } from "@/server/security/crypto";
 import {
+  AuthorizationError,
   ConflictError,
   NotFoundError,
   ServiceUnavailableError,
@@ -82,6 +83,14 @@ export interface PlatformSessionContext {
 const memoryAdmins: Record<string, StoredPlatformAdmin> = {};
 const memoryAdminSessions: Record<string, StoredPlatformAdminSession> = {};
 const memoryPasskeys: Record<string, StoredPlatformAdminPasskey> = {};
+
+function assertPlatformMemoryFallbackAllowed(): void {
+  if (process.env.NODE_ENV === "production") {
+    throw new ServiceUnavailableError(
+      "Platform Admin authentication database is unavailable in production.",
+    );
+  }
+}
 
 export function getPlatformAdminCookieName(): string {
   return process.env.NODE_ENV === "production"
@@ -365,6 +374,7 @@ export const platformAdminAuthService = {
       });
     }
 
+    assertPlatformMemoryFallbackAllowed();
     const found = Object.values(memoryAdmins).find(
       (a) => a.email.toLowerCase() === cleanEmail,
     );
@@ -449,6 +459,7 @@ export const platformAdminAuthService = {
       }
     }
 
+    assertPlatformMemoryFallbackAllowed();
     const sess = Object.values(memoryAdminSessions).find(
       (s) => s.tokenHash === tokenHash && !s.revokedAt && s.expiresAt.getTime() > now.getTime(),
     );
@@ -517,6 +528,7 @@ export const platformAdminAuthService = {
       }
       return;
     }
+    assertPlatformMemoryFallbackAllowed();
     for (const s of Object.values(memoryAdminSessions)) {
       if (s.tokenHash === tokenHash) s.revokedAt = now;
     }
@@ -568,6 +580,7 @@ export const platformAdminAuthService = {
       });
     }
 
+    assertPlatformMemoryFallbackAllowed();
     const admin = memoryAdmins[adminId];
     if (!admin || admin.status !== "ACTIVE") throw new NotFoundError("Company Admin");
     const matchesCurrent = await verifyPassword(currentPassword, admin.passwordHash);
@@ -623,6 +636,7 @@ export const platformAdminAuthService = {
       });
     }
 
+    assertPlatformMemoryFallbackAllowed();
     const admin = memoryAdmins[adminId];
     if (!admin || admin.status !== "ACTIVE") throw new NotFoundError("Company Admin");
     if (admin.phoneVerifiedAt) {
@@ -668,6 +682,7 @@ export const platformAdminAuthService = {
       });
     }
 
+    assertPlatformMemoryFallbackAllowed();
     const admin = memoryAdmins[adminId];
     if (!admin || admin.status !== "ACTIVE") throw new NotFoundError("Company Admin");
     if (channel === "EMAIL") {
@@ -682,6 +697,7 @@ export const platformAdminAuthService = {
 
   async beginTotpSetup(
     adminId: string,
+    options?: { mfaVerified?: boolean },
   ): Promise<{ secret: string; otpauthUri: string }> {
     let email = "";
     if (await authRepository.canUsePrismaForPlatform()) {
@@ -696,6 +712,8 @@ export const platformAdminAuthService = {
             mustChangePassword: true,
             emailVerifiedAt: true,
             phoneVerifiedAt: true,
+            twoFactorEnabled: true,
+            _count: { select: { passkeys: true } },
           },
         });
       });
@@ -706,8 +724,14 @@ export const platformAdminAuthService = {
       if (!row.emailVerifiedAt || !row.phoneVerifiedAt) {
         throw new ValidationError("Verify both email and phone number before enrolling 2FA.");
       }
+      if ((row.twoFactorEnabled || (row._count?.passkeys ?? 0) > 0) && !options?.mfaVerified) {
+        throw new AuthorizationError(
+          "Verify an existing MFA factor before re-enrolling or modifying TOTP 2FA.",
+        );
+      }
       email = row.email;
     } else {
+      assertPlatformMemoryFallbackAllowed();
       const admin = memoryAdmins[adminId];
       if (!admin || admin.status !== "ACTIVE") throw new NotFoundError("Company Admin");
       if (admin.mustChangePassword) {
@@ -715,6 +739,12 @@ export const platformAdminAuthService = {
       }
       if (!admin.emailVerifiedAt || !admin.phoneVerifiedAt) {
         throw new ValidationError("Verify both email and phone number before enrolling 2FA.");
+      }
+      const pkCount = Object.values(memoryPasskeys).filter((p) => p.adminId === adminId).length;
+      if ((admin.twoFactorEnabled || pkCount > 0) && !options?.mfaVerified) {
+        throw new AuthorizationError(
+          "Verify an existing MFA factor before re-enrolling or modifying TOTP 2FA.",
+        );
       }
       email = admin.email;
     }
@@ -753,6 +783,8 @@ export const platformAdminAuthService = {
             mustChangePassword: true,
             emailVerifiedAt: true,
             phoneVerifiedAt: true,
+            twoFactorEnabled: true,
+            _count: { select: { passkeys: true } },
           },
         });
         if (!existing || existing.status !== "ACTIVE") throw new NotFoundError("Company Admin");
@@ -761,6 +793,17 @@ export const platformAdminAuthService = {
         }
         if (!existing.emailVerifiedAt || !existing.phoneVerifiedAt) {
           throw new ValidationError("Verify both email and phone number before enrolling 2FA.");
+        }
+        if (existing.twoFactorEnabled || (existing._count?.passkeys ?? 0) > 0) {
+          const curSess = await (tx as any).platformAdminSession.findUnique({
+            where: { tokenHash },
+            select: { mfaVerified: true, revokedAt: true, expiresAt: true },
+          });
+          if (!curSess || curSess.revokedAt || !curSess.mfaVerified) {
+            throw new AuthorizationError(
+              "Verify an existing MFA factor before re-enrolling or overwriting TOTP 2FA.",
+            );
+          }
         }
 
         const updated = await (tx as any).platformAdmin.update({
@@ -788,6 +831,7 @@ export const platformAdminAuthService = {
       return { admin, recoveryCodes: plaintextCodes };
     }
 
+    assertPlatformMemoryFallbackAllowed();
     const admin = memoryAdmins[adminId];
     if (!admin || admin.status !== "ACTIVE") throw new NotFoundError("Company Admin");
     if (admin.mustChangePassword) {
@@ -796,9 +840,21 @@ export const platformAdminAuthService = {
     if (!admin.emailVerifiedAt || !admin.phoneVerifiedAt) {
       throw new ValidationError("Verify both email and phone number before enrolling 2FA.");
     }
+    const memPasskeyCount = Object.values(memoryPasskeys).filter((p) => p.adminId === adminId).length;
+    if (admin.twoFactorEnabled || memPasskeyCount > 0) {
+      const curSess = Object.values(memoryAdminSessions).find(
+        (s) => s.adminId === adminId && s.tokenHash === tokenHash && !s.revokedAt,
+      );
+      if (!curSess?.mfaVerified) {
+        throw new AuthorizationError(
+          "Verify an existing MFA factor before re-enrolling or overwriting TOTP 2FA.",
+        );
+      }
+    }
     admin.twoFactorEnabled = true;
     admin.totpSecretEnc = secretEnc;
     admin.recoveryCodeHashes = hashes;
+    assertPlatformMemoryFallbackAllowed();
     for (const s of Object.values(memoryAdminSessions)) {
       if (s.adminId === adminId && s.tokenHash === tokenHash && !s.revokedAt) {
         s.mfaVerified = true;
@@ -875,6 +931,7 @@ export const platformAdminAuthService = {
       });
     }
 
+    assertPlatformMemoryFallbackAllowed();
     const admin = memoryAdmins[adminId];
     if (!admin || admin.status !== "ACTIVE") throw new NotFoundError("Company Admin");
     if (!admin.twoFactorEnabled || !admin.totpSecretEnc) {
@@ -894,6 +951,7 @@ export const platformAdminAuthService = {
       admin.totpSecretEnc = verification.reencryptedTotpSecretEnc;
     }
 
+    assertPlatformMemoryFallbackAllowed();
     for (const s of Object.values(memoryAdminSessions)) {
       if (s.adminId === adminId && s.tokenHash === tokenHash && !s.revokedAt) {
         s.mfaVerified = true;
@@ -1020,6 +1078,8 @@ export const platformAdminAuthService = {
             mustChangePassword: true,
             emailVerifiedAt: true,
             phoneVerifiedAt: true,
+            twoFactorEnabled: true,
+            _count: { select: { passkeys: true } },
           },
         });
         if (!adminRow || adminRow.status !== "ACTIVE") {
@@ -1032,6 +1092,17 @@ export const platformAdminAuthService = {
           throw new ValidationError(
             "Verify both email and phone number before registering a passkey.",
           );
+        }
+        if (adminRow.twoFactorEnabled || (adminRow._count?.passkeys ?? 0) > 0) {
+          const curSess = await (tx as any).platformAdminSession.findUnique({
+            where: { tokenHash },
+            select: { mfaVerified: true, revokedAt: true },
+          });
+          if (!curSess || curSess.revokedAt || !curSess.mfaVerified) {
+            throw new AuthorizationError(
+              "Verify an existing MFA factor before registering an additional passkey.",
+            );
+          }
         }
 
         const dup = await (tx as any).platformAdminPasskey.findUnique({
@@ -1079,6 +1150,7 @@ export const platformAdminAuthService = {
       });
     }
 
+    assertPlatformMemoryFallbackAllowed();
     const admin = memoryAdmins[adminId];
     if (!admin || admin.status !== "ACTIVE") throw new NotFoundError("Company Admin");
     if (admin.mustChangePassword) {
@@ -1088,6 +1160,17 @@ export const platformAdminAuthService = {
       throw new ValidationError(
         "Verify both email and phone number before registering a passkey.",
       );
+    }
+    const memPkCount = Object.values(memoryPasskeys).filter((p) => p.adminId === adminId).length;
+    if (admin.twoFactorEnabled || memPkCount > 0) {
+      const curSess = Object.values(memoryAdminSessions).find(
+        (s) => s.adminId === adminId && s.tokenHash === tokenHash && !s.revokedAt,
+      );
+      if (!curSess?.mfaVerified) {
+        throw new AuthorizationError(
+          "Verify an existing MFA factor before registering an additional passkey.",
+        );
+      }
     }
     if (Object.values(memoryPasskeys).some((p) => p.credentialId === input.credentialId)) {
       throw new ConflictError("This passkey credential is already registered.");
@@ -1107,6 +1190,7 @@ export const platformAdminAuthService = {
     };
     memoryPasskeys[pkId] = rec;
 
+    assertPlatformMemoryFallbackAllowed();
     for (const s of Object.values(memoryAdminSessions)) {
       if (s.adminId === adminId && s.tokenHash === tokenHash && !s.revokedAt) {
         s.mfaVerified = true;
@@ -1242,6 +1326,7 @@ export const platformAdminAuthService = {
       });
     }
 
+    assertPlatformMemoryFallbackAllowed();
     const passkey = Object.values(memoryPasskeys).find(
       (p) => p.credentialId === params.credentialId,
     );
@@ -1380,6 +1465,7 @@ export const platformAdminAuthService = {
         });
       }
 
+      assertPlatformMemoryFallbackAllowed();
       const now = Date.now();
       return Object.values(memoryAdmins)
         .map((a) => ({
@@ -1433,6 +1519,7 @@ export const platformAdminAuthService = {
       });
     }
 
+    assertPlatformMemoryFallbackAllowed();
     const dup = Object.values(memoryAdmins).some(
       (a) => a.email.toLowerCase() === cleanEmail,
     );
@@ -1545,6 +1632,7 @@ export const platformAdminAuthService = {
       });
     }
 
+    assertPlatformMemoryFallbackAllowed();
     const admin = memoryAdmins[input.adminId];
     if (!admin) throw new NotFoundError("Company Admin");
     if (input.name !== undefined) admin.name = input.name.trim();
@@ -1585,7 +1673,8 @@ export const platformAdminAuthService = {
       input.status === "INACTIVE"
     ) {
       const now = new Date();
-      for (const s of Object.values(memoryAdminSessions)) {
+      assertPlatformMemoryFallbackAllowed();
+    for (const s of Object.values(memoryAdminSessions)) {
         if (s.adminId === input.adminId && !s.revokedAt) s.revokedAt = now;
       }
     }
@@ -1611,6 +1700,7 @@ export const platformAdminAuthService = {
       await platformCache.bumpAdminVersion(targetAdminId);
       return;
     }
+    assertPlatformMemoryFallbackAllowed();
     if (!memoryAdmins[targetAdminId]) throw new NotFoundError("Company Admin");
     delete memoryAdmins[targetAdminId];
     for (const [sid, s] of Object.entries(memoryAdminSessions)) {

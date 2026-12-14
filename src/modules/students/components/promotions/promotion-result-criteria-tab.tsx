@@ -546,7 +546,7 @@ export function PromotionResultCriteriaTab({
           </h4>
           <div className="flex items-center gap-2">
             <div className="relative">
-              <Search className="h-3.5 w-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
                 value={searchQuery}
@@ -705,7 +705,7 @@ export function PromotionResultCriteriaTab({
           </table>
         </div>
 
-        <div className="px-4 py-3 border-t border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#64748B] dark:border-[#1E293B]">
+        <div className="px-4 py-3 border-t border-[#F7F9FC] flex flex-wrap items-center justify-between gap-3 text-[11px] text-[#64748B] dark:text-[#94A3B8] dark:border-[#1E293B]">
           <span>
             Showing {filtered.length === 0 ? 0 : (safePage - 1) * pageSize + 1} –{" "}
             {Math.min(safePage * pageSize, filtered.length)} of {filtered.length} criteria

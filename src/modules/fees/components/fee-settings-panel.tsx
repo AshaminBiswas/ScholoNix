@@ -3873,7 +3873,7 @@ export function FeeSettingsPanel({
               <h3 id="add-pm-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Add Payment Method
               </h3>
-              <button type="button" onClick={() => setAddMethodModalOpen(false)} aria-label="Close add payment method" className="p-1 text-[#64748B]">
+              <button type="button" onClick={() => setAddMethodModalOpen(false)} aria-label="Close add payment method" className="p-1 text-[#64748B] dark:text-[#94A3B8]">
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
@@ -3957,7 +3957,7 @@ export function FeeSettingsPanel({
               <h3 id="pm-config-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Configure {configuringMethod}
               </h3>
-              <button type="button" onClick={() => setConfiguringMethod(null)} aria-label="Close configuration" className="p-1 text-[#64748B]">
+              <button type="button" onClick={() => setConfiguringMethod(null)} aria-label="Close configuration" className="p-1 text-[#64748B] dark:text-[#94A3B8]">
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>

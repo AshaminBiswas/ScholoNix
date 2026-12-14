@@ -118,11 +118,15 @@ export class StudentDossierRepository extends BaseTenantRepository {
     asPlatformAdmin: boolean,
     fn: (tx: Prisma.TransactionClient) => Promise<T>,
   ): Promise<T> {
+    if (!asPlatformAdmin && !schoolId?.trim()) {
+      throw new ValidationError("Tenant schoolId is required for student dossier operations.");
+    }
     return db.$transaction(async (tx) => {
       if (asPlatformAdmin) {
         await tx.$queryRaw`SELECT set_config('app.platform_admin', 'true', true)`;
-      } else {
-        await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
+      }
+      if (schoolId?.trim()) {
+        await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId.trim()}, true)`;
       }
       return fn(tx);
     }, TX_OPTIONS);
@@ -875,7 +879,11 @@ export class StudentDossierRepository extends BaseTenantRepository {
               throw new ValidationError("Payment exceeds outstanding fee balance.");
             }
             const nextPaid = Number(ledger.paidPaise) + input.amountPaise;
-            const nextOutstanding = Math.max(0, Number(ledger.totalFeePaise) - nextPaid);
+            const netFeePaise = Math.max(
+              0,
+              Number(ledger.totalFeePaise) - Number(ledger.concessionPaise || 0),
+            );
+            const nextOutstanding = Math.max(0, netFeePaise - nextPaid);
             await (tx as any).admissionFeePayment.create({
               data: {
                 schoolId,

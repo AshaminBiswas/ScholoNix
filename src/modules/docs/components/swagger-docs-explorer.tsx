@@ -217,7 +217,7 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 sm:px-4 py-4 space-y-4">
-        <section className="relative overflow-hidden rounded-[22px] border border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/88 backdrop-blur-md p-4 shadow-[0_12px_32px_rgba(122, 56, 229,0.09)] dark:border-[#3A3570]/90 dark:from-[#0F172A]/95 dark:via-[#1B1940]/90 dark:to-[#131F40]/88">
+        <section className="relative overflow-hidden rounded-[22px] border border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/88 backdrop-blur-md p-4 shadow-[0_12px_32px_rgba(122,56,229,0.09)] dark:border-[#3A3570]/90 dark:from-[#0F172A]/95 dark:via-[#1B1940]/90 dark:to-[#131F40]/88">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7A38E5] via-[#7A38E5] to-[#1FA2FF]" />
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1.5 max-w-3xl">
@@ -286,7 +286,7 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
                   return (
                     <div
                       key={ep.id}
-                      className="rounded-2xl border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md overflow-hidden shadow-[0_6px_18px_rgba(15, 23, 42,0.05)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
+                      className="rounded-2xl border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md overflow-hidden shadow-[0_6px_18px_rgba(15,23,42,0.05)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
                     >
                       <button
                         type="button"
@@ -316,9 +316,9 @@ export function SwaggerDocsExplorer({ spec }: { spec: OpenApiSpecDocument }) {
                             />
                           )}
                           {open ? (
-                            <ChevronDown className="h-4 w-4 text-[#64748B]" />
+                            <ChevronDown className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />
                           ) : (
-                            <ChevronRight className="h-4 w-4 text-[#64748B]" />
+                            <ChevronRight className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8]" />
                           )}
                         </div>
                       </button>

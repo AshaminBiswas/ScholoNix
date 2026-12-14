@@ -946,7 +946,16 @@ export const platformRepository = {
         });
 
         // Revoke active tenant sessions immediately if suspended/deactivated
+        let revokedTokenHashes: string[] = [];
         if (input.status === "SUSPENDED" || input.status === "INACTIVE") {
+          const activeSessions = await tx.userSession.findMany({
+            where: {
+              revokedAt: null,
+              user: { schoolId, role: { not: "PLATFORM_SUPER_ADMIN" } },
+            },
+            select: { tokenHash: true },
+          });
+          revokedTokenHashes = activeSessions.map((s) => s.tokenHash);
           await tx.userSession.updateMany({
             where: {
               revokedAt: null,
@@ -956,10 +965,16 @@ export const platformRepository = {
           });
         }
 
-        return mapSchoolItem(updated);
-      }).then(async (item) => {
+        return { item: mapSchoolItem(updated), revokedTokenHashes };
+      }).then(async ({ item, revokedTokenHashes }) => {
         await platformCache.invalidateSchool(schoolId);
         await tenantCache.del(schoolId, "entitlements:snapshot:v1");
+        if (revokedTokenHashes.length > 0 || input.status === "SUSPENDED" || input.status === "INACTIVE") {
+          await Promise.all([
+            sessionService.invalidateSessionsByTokenHashes(revokedTokenHashes),
+            sessionService.invalidateSchoolSessionsCache(schoolId),
+          ]);
+        }
         return item;
       });
     }
@@ -1406,13 +1421,22 @@ export const platformRepository = {
 
   async revokeUserSessions(userId: string): Promise<void> {
     if (await authRepository.canUsePrismaForPlatform()) {
-      await runPlatformTx(async (tx) => {
+      const revokedTokenHashes = await runPlatformTx(async (tx) => {
+        const active = await tx.userSession.findMany({
+          where: { userId, revokedAt: null },
+          select: { tokenHash: true },
+        });
         await tx.userSession.updateMany({
           where: { userId, revokedAt: null },
           data: { revokedAt: new Date() },
         });
+        return active.map((s) => s.tokenHash);
       });
-      await platformCache.bumpGlobalVersion();
+      await Promise.all([
+        sessionService.invalidateSessionsByTokenHashes(revokedTokenHashes),
+        sessionService.invalidateUserSessionsCache(userId),
+        platformCache.bumpGlobalVersion(),
+      ]);
       return;
     }
     const store = authRepository.getPlatformAuthStore();
@@ -1746,7 +1770,8 @@ export const platformRepository = {
         if (!school) throw new NotFoundError("School");
 
         const count = await (tx as any).platformSubscriptionInvoice.count();
-        const invoiceNumber = `INV-${yr}-${String(count + 1).padStart(4, "0")}`;
+        const suffix = randomBytes(2).toString("hex").toUpperCase();
+        const invoiceNumber = `INV-${yr}-${String(count + 1).padStart(4, "0")}-${suffix}`;
 
         const created = await (tx as any).platformSubscriptionInvoice.create({
           data: {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sessionService } from "@/server/auth/session-service";
+import { checkRateLimit } from "@/server/integrations/redis";
 import { schoolDashboardService } from "@/server/school/school-dashboard-service";
 import { toErrorResponse } from "@/lib/errors";
 
@@ -10,6 +11,13 @@ export async function GET(req: NextRequest) {
     const session = await sessionService.getSessionFromRequest(req);
     if (!session || !session.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (session.user.status === "SUSPENDED" || session.user.status === "INACTIVE") {
+      return NextResponse.json({ error: "Account is suspended or inactive." }, { status: 403 });
+    }
+    const rateCheck = await checkRateLimit(`school_list:${session.user.id}`, 120, 60);
+    if (!rateCheck.allowed) {
+      return NextResponse.json({ error: "Too many requests." }, { status: 429 });
     }
 
     const schools =

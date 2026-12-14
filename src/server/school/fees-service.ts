@@ -38,6 +38,7 @@ export interface FeesActorContext {
   userId: string;
   userName: string;
   userEmail?: string | null;
+  userPhone?: string | null;
   role: string;
   schoolId: string;
   schoolSlug: string;
@@ -68,7 +69,7 @@ function sanitizeCsvCell(value: string | number | null | undefined): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-async function resolveOwnedStudentIdsForPortalActor(params: {
+export async function resolveOwnedStudentIdsForPortalActor(params: {
   schoolId: string;
   actor: FeesActorContext;
 }): Promise<Set<string> | null> {
@@ -79,10 +80,10 @@ async function resolveOwnedStudentIdsForPortalActor(params: {
 
   const studentSnap = await studentRepository.getSnapshot(params.schoolId);
   let actorEmail = (params.actor.userEmail ?? "").trim().toLowerCase();
-  let actorPhone = "";
-  if (!actorEmail) {
+  let actorPhone = (params.actor.userPhone ?? "").trim();
+  if (!actorEmail || !actorPhone) {
     const userRow = await authRepository.findUserById(params.actor.userId).catch(() => null);
-    if (userRow?.email) actorEmail = userRow.email.trim().toLowerCase();
+    if (!actorEmail && userRow?.email) actorEmail = userRow.email.trim().toLowerCase();
     if (userRow?.phone) actorPhone = userRow.phone.trim();
   }
 

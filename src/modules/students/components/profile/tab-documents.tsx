@@ -356,14 +356,14 @@ export function TabDocuments({
               <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                 {pagedDocs.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-3 py-4 text-center text-xs text-[#76799C]">
+                    <td colSpan={7} className="px-3 py-4 text-center text-xs text-[#76799C] dark:text-[#9EA4C8]">
                       No documents found in this category.
                     </td>
                   </tr>
                 ) : (
                   pagedDocs.map((doc, idx) => (
                     <tr key={doc.id} className="hover:bg-[#F5F7FD] dark:hover:bg-[#10122A]">
-                      <td className="px-2 py-2 font-semibold text-[#4D5072]">
+                      <td className="px-2 py-2 font-semibold text-[#4D5072] dark:text-[#9EA4C8]">
                         {(safePage - 1) * pageSize + idx + 1}
                       </td>
                       <td className="px-2 py-2 font-bold text-[#08093B] dark:text-[#F3F5FF]">

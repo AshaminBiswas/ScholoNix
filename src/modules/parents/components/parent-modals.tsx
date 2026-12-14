@@ -9,7 +9,7 @@ import type {
 } from "@/modules/parents/types";
 
 const INPUT_CLASS =
-  "w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium text-[#1E293B] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF]";
+  "w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium text-[#1E293B] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8] dark:focus:border-[#1FA2FF]";
 
 const LABEL_CLASS =
   "block text-[11px] font-bold text-[#475569] mb-1 dark:text-[#94A3B8]";

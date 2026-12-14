@@ -25,7 +25,7 @@ import {
 } from "@/modules/school-events/export-excel";
 
 const INPUT_CLS =
-  "w-full rounded-xl border border-[#CBD5E1] bg-[#FCFDFE] px-3 py-2 text-xs font-semibold text-[#1E293B] placeholder:text-[#64748B] focus:border-[#6D28D9] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]";
+  "w-full rounded-xl border border-[#CBD5E1] bg-[#FCFDFE] px-3 py-2 text-xs font-semibold text-[#1E293B] placeholder:text-[#64748B] focus:border-[#6D28D9] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]";
 
 const POSITION_BADGE: Record<SchoolEventWinnerRecord["position"], string> = {
   "1ST": "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-700/70 dark:bg-amber-950/60 dark:text-amber-300",
@@ -139,7 +139,7 @@ export function SchoolEventsWinnersPanel({
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-44">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
             <input
               type="search"
               value={search}
@@ -474,7 +474,7 @@ export function SchoolEventsVolunteersPanel({
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-44">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
             <input
               type="search"
               value={search}

@@ -81,7 +81,7 @@ export default function RootLoading() {
 
           {/* Right Column: Live Mockup Dashboard Card Skeleton */}
           <div className="mx-auto w-full max-w-lg lg:col-span-6 lg:max-w-none">
-            <div className="rounded-[20px] border border-[#D0D6F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 backdrop-blur-md p-4 sm:p-4 shadow-[0_20px_48px_rgba(79,39,232,0.16),0_4px_14px_rgba(8,9,59,0.08)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 dark:shadow-[0_20px_48px_rgba(2, 6, 23,0.5)]">
+            <div className="rounded-[20px] border border-[#D0D6F0]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EFFAFF]/88 backdrop-blur-md p-4 sm:p-4 shadow-[0_20px_48px_rgba(79,39,232,0.16),0_4px_14px_rgba(8,9,59,0.08)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/88 dark:shadow-[0_20px_48px_rgba(2,6,23,0.5)]">
               {/* Header inside card */}
               <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#1E293B]">
                 <div className="flex items-center gap-2">
@@ -143,7 +143,7 @@ export default function RootLoading() {
             {[1, 2, 3, 4].map((item) => (
               <div
                 key={item}
-                className="rounded-[16px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.08)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]"
+                className="rounded-[16px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15,23,42,0.08)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:shadow-[0_10px_28px_rgba(2,6,23,0.45)]"
               >
                 <Skeleton className="h-11 w-11 rounded-[12px] bg-[#F6F2FF] dark:bg-[#1D1538]" />
                 <Skeleton className="h-5 w-28" />

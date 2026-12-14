@@ -1,7 +1,7 @@
 import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { toErrorResponse, ValidationError } from "@/lib/errors";
+import { ServiceUnavailableError, toErrorResponse, ValidationError } from "@/lib/errors";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { sessionService } from "@/server/auth/session-service";
 import { hashPassword, verifyPassword } from "@/server/security/crypto";
@@ -39,12 +39,18 @@ export async function POST(req: NextRequest) {
       throw new ValidationError(strength.reason || "Password does not meet complexity requirements.");
     }
 
-    if (process.env.NODE_ENV === "test" || !hasConfiguredDatabaseUrl()) {
+    if (process.env.NODE_ENV === "test") {
       return NextResponse.json({
         success: true,
         mustChangePassword: false,
         passwordStatus: "UPDATED",
       });
+    }
+
+    if (!hasConfiguredDatabaseUrl()) {
+      throw new ServiceUnavailableError(
+        "Authentication database is unavailable. Unable to change password.",
+      );
     }
 
     let userId = "";
@@ -66,6 +72,10 @@ export async function POST(req: NextRequest) {
       userId = resetReq.user.id;
       schoolId = resetReq.user.schoolId;
 
+      const activeSessions = await db.userSession.findMany({
+        where: { userId, revokedAt: null },
+        select: { tokenHash: true },
+      });
       const newHash = await hashPassword(parsed.newPassword);
       await db.$transaction([
         db.user.update({
@@ -86,6 +96,10 @@ export async function POST(req: NextRequest) {
           where: { userId, revokedAt: null },
           data: { revokedAt: new Date() },
         }),
+      ]);
+      await Promise.all([
+        sessionService.invalidateSessionsByTokenHashes(activeSessions.map((s) => s.tokenHash)),
+        sessionService.invalidateUserSessionsCache(userId),
       ]);
     } else {
       const authHeader = req.headers.get("authorization");
@@ -131,6 +145,14 @@ export async function POST(req: NextRequest) {
 
       const newHash = await hashPassword(parsed.newPassword);
       const currentTokenHash = createHash("sha256").update(currentToken).digest("hex");
+      const otherSessions = await db.userSession.findMany({
+        where: {
+          userId,
+          revokedAt: null,
+          NOT: { tokenHash: currentTokenHash },
+        },
+        select: { tokenHash: true },
+      });
       await db.$transaction([
         db.user.update({
           where: { id: userId },
@@ -151,6 +173,7 @@ export async function POST(req: NextRequest) {
           data: { revokedAt: new Date() },
         }),
       ]);
+      await sessionService.invalidateSessionsByTokenHashes(otherSessions.map((s) => s.tokenHash));
     }
 
     await logAuditEvent({

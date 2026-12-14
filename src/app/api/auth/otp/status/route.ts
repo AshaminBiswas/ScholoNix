@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { toErrorResponse } from "@/lib/errors";
+import { RateLimitExceededError, toErrorResponse } from "@/lib/errors";
+import { checkRateLimit } from "@/server/integrations/redis";
 import { otpService, OtpPurpose } from "@/server/auth/otp-service";
 
 export const dynamic = "force-dynamic";
@@ -10,12 +11,24 @@ const statusQuerySchema = z.object({
   email: z.string().optional(),
   phoneToken: z.string().optional(),
   emailToken: z.string().optional(),
-  registrationSessionId: z.string().optional(),
-  purpose: z.enum(["REGISTRATION", "LOGIN", "PASSWORD_RESET"]).default("REGISTRATION"),
+  registrationSessionId: z.string().max(128).optional(),
+  purpose: z.enum(["REGISTRATION"]).default("REGISTRATION"),
 });
+
+async function enforceStatusRateLimit(req: NextRequest): Promise<void> {
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "127.0.0.1";
+  const rl = await checkRateLimit(`otp_status:${ip}`, 40, 300);
+  if (!rl.allowed) {
+    throw new RateLimitExceededError("Too many verification status checks. Please try again later.");
+  }
+}
 
 export async function GET(req: NextRequest) {
   try {
+    await enforceStatusRateLimit(req);
     const searchParams = req.nextUrl.searchParams;
     const parsed = statusQuerySchema.parse({
       phone: searchParams.get("phone") || undefined,
@@ -34,6 +47,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    await enforceStatusRateLimit(req);
     const body = await req.json().catch(() => ({}));
     const parsed = statusQuerySchema.parse({
       phone: body.phone || body.mobile || undefined,
@@ -66,7 +80,9 @@ async function handleStatusCheck(parsed: {
   let emailVerificationToken: string | null = null;
   let emailVerifiedAt: string | null = null;
 
-  if (parsed.phone) {
+  const hasBoundSession = Boolean(parsed.registrationSessionId?.trim());
+
+  if (parsed.phone && (hasBoundSession || parsed.phoneToken)) {
     const mobileStatus = await otpService.getVerificationStatus({
       identifier: parsed.phone,
       channel: "SMS",
@@ -75,11 +91,12 @@ async function handleStatusCheck(parsed: {
       registrationSessionId: parsed.registrationSessionId || null,
     });
     isMobileVerified = mobileStatus.isVerified;
-    mobileVerificationToken = mobileStatus.verificationToken;
+    mobileVerificationToken =
+      hasBoundSession || parsed.phoneToken ? mobileStatus.verificationToken : null;
     mobileVerifiedAt = mobileStatus.verifiedAt ? mobileStatus.verifiedAt.toISOString() : null;
   }
 
-  if (parsed.email) {
+  if (parsed.email && (hasBoundSession || parsed.emailToken)) {
     const emailStatus = await otpService.getVerificationStatus({
       identifier: parsed.email,
       channel: "EMAIL",
@@ -88,7 +105,8 @@ async function handleStatusCheck(parsed: {
       registrationSessionId: parsed.registrationSessionId || null,
     });
     isEmailVerified = emailStatus.isVerified;
-    emailVerificationToken = emailStatus.verificationToken;
+    emailVerificationToken =
+      hasBoundSession || parsed.emailToken ? emailStatus.verificationToken : null;
     emailVerifiedAt = emailStatus.verifiedAt ? emailStatus.verifiedAt.toISOString() : null;
   }
 

@@ -751,7 +751,7 @@ export function FeeStructuresPanel({
                       Structure Name <span className="text-rose-500">*</span>
                     </label>
                     <div className="relative">
-                      <Layers className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                      <Layers className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                       <input
                         id="modal-struct-name"
                         required
@@ -768,7 +768,7 @@ export function FeeStructuresPanel({
                       Academic Year <span className="text-rose-500">*</span>
                     </label>
                     <div className="relative">
-                      <Calendar className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                      <Calendar className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                       <select
                         id="modal-struct-year"
                         value={formAcademicYear}
@@ -814,7 +814,7 @@ export function FeeStructuresPanel({
                       Description (Optional)
                     </label>
                     <div className="relative">
-                      <FileText className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+                      <FileText className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                       <textarea
                         id="modal-struct-desc"
                         rows={2}

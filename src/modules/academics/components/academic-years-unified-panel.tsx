@@ -24,7 +24,7 @@ import type {
 } from "@/modules/academics/types";
 
 const INPUT_CLS =
-  "w-full rounded-xl border border-[#CBD5E1] bg-white/95 px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] transition-colors focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF] dark:focus:ring-[#1FA2FF]/20";
+  "w-full rounded-xl border border-[#CBD5E1] bg-white/95 px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] transition-colors focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8] dark:focus:border-[#1FA2FF] dark:focus:ring-[#1FA2FF]/20";
 
 const TERM_PALETTE = [
   {
@@ -484,7 +484,7 @@ export function AcademicYearsUnifiedPanel({
               onChange={(e) => setYearSearch(e.target.value)}
               placeholder="Search academic year..."
               aria-label="Search academic year"
-              className="w-full rounded-full border border-[#CBD5E1]/90 bg-white/90 py-1.5 pl-8 pr-3 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] transition-colors focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222]/90 dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF]"
+              className="w-full rounded-full border border-[#CBD5E1]/90 bg-white/90 py-1.5 pl-8 pr-3 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] transition-colors focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222]/90 dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8] dark:focus:border-[#1FA2FF]"
             />
           </div>
         </div>

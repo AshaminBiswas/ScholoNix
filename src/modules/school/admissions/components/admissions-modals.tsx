@@ -238,7 +238,7 @@ export function NewApplicationModal({
               value={studentName}
               onChange={(e) => setStudentName(e.target.value)}
               placeholder="Full student name"
-              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
             />
           </div>
 
@@ -308,7 +308,7 @@ export function NewApplicationModal({
               value={guardianName}
               onChange={(e) => setGuardianName(e.target.value)}
               placeholder="Parent or guardian name"
-              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
             />
           </div>
 
@@ -324,7 +324,7 @@ export function NewApplicationModal({
               value={guardianPhone}
               onChange={(e) => setGuardianPhone(e.target.value)}
               placeholder="+91 98XXXXXXXX"
-              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
             />
           </div>
 
@@ -338,7 +338,7 @@ export function NewApplicationModal({
               value={guardianEmail}
               onChange={(e) => setGuardianEmail(e.target.value)}
               placeholder="Optional email address"
-              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
+              className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
             />
           </div>
 
@@ -400,7 +400,7 @@ export function NewApplicationModal({
             value={previousSchool}
             onChange={(e) => setPreviousSchool(e.target.value)}
             placeholder="Optional previous school name"
-            className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
+            className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
           />
         </div>
 
@@ -414,7 +414,7 @@ export function NewApplicationModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Any initial verification or admission remarks..."
-            className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none resize-y dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
+            className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none resize-y dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
           />
         </div>
 

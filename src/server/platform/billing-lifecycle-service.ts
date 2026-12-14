@@ -1,6 +1,6 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "crypto";
-import { AuthenticationError, NotFoundError, ValidationError } from "@/lib/errors";
+import { createHash, createHmac, timingSafeEqual } from "crypto";
+import { AuthenticationError, AuthorizationError, NotFoundError, ValidationError } from "@/lib/errors";
 import { entitlementService } from "@/server/authorization/entitlement-service";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { platformRepository } from "./platform-repository";
@@ -31,6 +31,8 @@ export function verifyRazorpayWebhookSignature(
   return safeHexEqual(expected, signatureHeader);
 }
 
+const STRIPE_WEBHOOK_TOLERANCE_SECONDS = 300;
+
 export function verifyStripeWebhookSignature(
   rawBody: string,
   signatureHeader: string | null,
@@ -43,7 +45,13 @@ export function verifyStripeWebhookSignature(
   if (!timestampPart || v1Parts.length === 0) return false;
 
   const timestamp = timestampPart.slice(2);
-  if (!timestamp) return false;
+  const tsSeconds = Number(timestamp);
+  if (!timestamp || !Number.isFinite(tsSeconds)) return false;
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  if (Math.abs(nowSeconds - tsSeconds) > STRIPE_WEBHOOK_TOLERANCE_SECONDS) {
+    return false;
+  }
+
   const expected = createHmac("sha256", secret)
     .update(`${timestamp}.${rawBody}`)
     .digest("hex");
@@ -64,26 +72,28 @@ async function settleInvoiceAndReactivateSchool(params: {
     ? invoices.find((inv) => inv.id === params.invoiceId)
     : invoices.find((inv) => inv.status === "PENDING" || inv.status === "OVERDUE");
 
-  if (invoice) {
-    const netExpectedPaise = Math.max(0, invoice.amountPaise);
-    if (
-      typeof params.amountPaise === "number" &&
-      params.amountPaise > 0 &&
-      params.amountPaise < netExpectedPaise
-    ) {
-      throw new ValidationError(
-        `Amount mismatch: received ${params.amountPaise} paise, expected at least ${netExpectedPaise} paise.`,
-      );
-    }
+  if (!invoice) {
+    throw new NotFoundError("Matching subscription invoice for school");
+  }
 
-    if (invoice.status !== "PAID") {
-      await platformRepository.updateInvoice({
-        invoiceId: invoice.id,
-        status: "PAID",
-        paymentMode: params.paymentMode,
-        paymentReference: params.paymentReference,
-      });
-    }
+  const netExpectedPaise = Math.max(0, invoice.amountPaise);
+  if (
+    typeof params.amountPaise === "number" &&
+    params.amountPaise > 0 &&
+    params.amountPaise < netExpectedPaise
+  ) {
+    throw new ValidationError(
+      `Amount mismatch: received ${params.amountPaise} paise, expected at least ${netExpectedPaise} paise.`,
+    );
+  }
+
+  if (invoice.status !== "PAID") {
+    await platformRepository.updateInvoice({
+      invoiceId: invoice.id,
+      status: "PAID",
+      paymentMode: params.paymentMode,
+      paymentReference: params.paymentReference,
+    });
   }
 
   await billingLifecycleRepository.updateSchoolLifecycleState(params.schoolId, {
@@ -159,7 +169,7 @@ export const billingLifecycleService = {
           paymentEntity?.id ||
           invoiceEntity?.id ||
           subEntity?.id ||
-          `${eventType}:${Date.now()}`,
+          `${eventType}:${createHash("sha256").update(params.rawBody).digest("hex").slice(0, 32)}`,
       );
 
     const existing = await billingLifecycleRepository.findWebhookEvent("RAZORPAY", providerEventId);
@@ -479,11 +489,31 @@ export const billingLifecycleService = {
     actor: { userId: string; schoolId: string; role: string },
     input: SchoolBillingMutationInput,
   ) {
+    const isPlatformAdmin = actor.role.trim().toUpperCase() === "PLATFORM_SUPER_ADMIN";
+
     if (input.action === "ASSIGN_ADDON") {
       const addon = await billingLifecycleRepository.findAddonByCode(input.addonCode);
       if (!addon || !addon.isActive) {
         throw new NotFoundError(`Addon '${input.addonCode}'`);
       }
+
+      if (!isPlatformAdmin) {
+        if (!input.invoiceId) {
+          throw new AuthorizationError(
+            "Self-serve add-on provisioning requires a verified paid invoice ID.",
+          );
+        }
+        const invoices = await platformRepository.listInvoices({ schoolId: actor.schoolId });
+        const paidInvoice = invoices.find(
+          (inv) => inv.id === input.invoiceId && inv.status === "PAID",
+        );
+        if (!paidInvoice) {
+          throw new AuthorizationError(
+            "Referenced invoice is not paid or does not belong to this school.",
+          );
+        }
+      }
+
       const assigned = await billingLifecycleRepository.assignSchoolAddon(
         actor.schoolId,
         addon,
@@ -510,6 +540,11 @@ export const billingLifecycleService = {
     }
 
     if (input.action === "SYNC_USAGE") {
+      if (!isPlatformAdmin) {
+        throw new AuthorizationError(
+          "Only Platform Super Admin can manually override usage counter limits.",
+        );
+      }
       const counter = await billingLifecycleRepository.upsertUsageCounter(actor.schoolId, {
         metricKey: input.metricKey,
         periodKey: input.periodKey,
@@ -520,7 +555,13 @@ export const billingLifecycleService = {
       return { counter };
     }
 
-    // PAY_INVOICE (allowed even when SUSPENDED so school admin can settle overdue invoice)
+    // PAY_INVOICE: never allow unverified client-declared invoice settlement by school users
+    if (!isPlatformAdmin) {
+      throw new AuthorizationError(
+        "Direct self-declared invoice settlement is disabled. Pay through the UPIPay, Razorpay, or Stripe checkout gateway.",
+      );
+    }
+
     const invoices = await platformRepository.listInvoices({ schoolId: actor.schoolId });
     const targetInvoice = invoices.find((inv) => inv.id === input.invoiceId);
     if (!targetInvoice) {

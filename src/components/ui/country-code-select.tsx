@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import { ChevronDown, Search, Check } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
@@ -58,7 +58,9 @@ export function CountryCodeSelect({
 }: CountryCodeSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Find currently selected country
@@ -100,29 +102,47 @@ export function CountryCodeSelect({
   }, [isOpen]);
 
   // Filter countries based on search
-  const filteredCountries = COUNTRIES.filter((c) => {
+  const filteredCountries = useMemo(() => {
     const term = search.toLowerCase().trim();
-    if (!term) return true;
-    return (
-      c.name.toLowerCase().includes(term) ||
-      c.dialCode.includes(term) ||
-      c.code.toLowerCase().includes(term)
+    if (!term) return COUNTRIES;
+    return COUNTRIES.filter(
+      (c) =>
+        c.name.toLowerCase().includes(term) ||
+        c.dialCode.includes(term) ||
+        c.code.toLowerCase().includes(term),
     );
-  });
+  }, [search]);
 
   const handleSelect = (country: CountryCode) => {
     onChange(country);
     setIsOpen(false);
     setSearch("");
+    triggerRef.current?.focus();
   };
+
+  useEffect(() => {
+    if (isOpen) {
+      const idx = filteredCountries.findIndex((c) => c.code === selectedCountry.code);
+      setActiveIndex(idx >= 0 ? idx : 0);
+    }
+  }, [isOpen, filteredCountries, selectedCountry.code]);
+
+  const activeCountry = filteredCountries[activeIndex] ?? null;
 
   return (
     <div ref={containerRef} className="relative inline-block text-left shrink-0">
       <button
+        ref={triggerRef}
         id={id}
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen((prev) => !prev)}
+        onKeyDown={(e) => {
+          if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !isOpen && !disabled) {
+            e.preventDefault();
+            setIsOpen(true);
+          }
+        }}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         className={cn(
@@ -144,8 +164,6 @@ export function CountryCodeSelect({
       {/* Floating Popover Dropdown */}
       {isOpen && (
         <div
-          role="listbox"
-          aria-label="Select Country Code"
           className="absolute left-0 top-full mt-2 z-50 w-64 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A] animate-in fade-in zoom-in-95 duration-150"
         >
           {/* Search Box */}
@@ -154,36 +172,60 @@ export function CountryCodeSelect({
             <input
               ref={searchInputRef}
               type="text"
+              aria-label="Search country or dial code"
+              aria-activedescendant={activeCountry ? `${id}-opt-${activeCountry.code}` : undefined}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search country or code..."
-              className="w-full rounded-xl border border-[#E2E6F5] bg-[#F7F8FC] py-1.5 pl-10 pr-3 text-xs font-medium text-[#0F172A] placeholder-[#9094B0] focus:border-[#7A38E5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder-[#64748B] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0F172A] dark:focus:ring-[#1FA2FF]/30"
+              className="w-full rounded-xl border border-[#E2E6F5] bg-[#F7F8FC] py-1.5 pl-10 pr-3 text-xs font-medium text-[#0F172A] placeholder-[#64748B] focus:border-[#7A38E5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder-[#94A3B8] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0F172A] dark:focus:ring-[#1FA2FF]/30"
               onKeyDown={(e) => {
                 if (e.key === "Escape") {
                   setIsOpen(false);
                   setSearch("");
+                  triggerRef.current?.focus();
+                } else if (e.key === "ArrowDown" && filteredCountries.length > 0) {
+                  e.preventDefault();
+                  setActiveIndex((prev) => (prev + 1) % filteredCountries.length);
+                } else if (e.key === "ArrowUp" && filteredCountries.length > 0) {
+                  e.preventDefault();
+                  setActiveIndex(
+                    (prev) => (prev - 1 + filteredCountries.length) % filteredCountries.length,
+                  );
+                } else if (e.key === "Enter" && activeCountry) {
+                  e.preventDefault();
+                  handleSelect(activeCountry);
                 }
               }}
             />
           </div>
 
           {/* Countries List */}
-          <div className="max-h-52 overflow-y-auto space-y-0.5 pr-1 scrollbar-thin">
+          <div
+            role="listbox"
+            aria-label="Select Country Code"
+            className="max-h-52 overflow-y-auto space-y-0.5 pr-1 scrollbar-thin"
+          >
             {filteredCountries.length > 0 ? (
-              filteredCountries.map((country) => {
+              filteredCountries.map((country, idx) => {
                 const isSelected = selectedCountry.code === country.code;
+                const isActive = idx === activeIndex;
                 return (
                   <button
                     key={country.code}
                     id={`${id}-opt-${country.code}`}
                     data-testid={`country-opt-${country.code}`}
+                    role="option"
+                    aria-selected={isSelected}
                     type="button"
                     onClick={() => handleSelect(country)}
+                    onMouseEnter={() => setActiveIndex(idx)}
                     className={cn(
                       "flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs transition-colors",
                       isSelected
                         ? "bg-[#F6F2FF] font-bold text-[#4666E5] dark:bg-[#281E5A] dark:text-[#D8C8FE]"
-                        : "text-[#1E293B] hover:bg-[#F7F9FC] dark:text-[#E2E8F0] dark:hover:bg-[#1D2244]"
+                        : isActive
+                          ? "bg-[#F1F5F9] text-[#0F172A] dark:bg-[#1D2244] dark:text-[#F8FAFC]"
+                          : "text-[#1E293B] hover:bg-[#F7F9FC] dark:text-[#E2E8F0] dark:hover:bg-[#1D2244]"
                     )}
                   >
                     <div className="flex items-center gap-2 truncate">

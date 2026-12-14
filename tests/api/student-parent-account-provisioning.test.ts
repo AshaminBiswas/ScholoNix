@@ -75,7 +75,7 @@ describe("Student & Parent Auto-Account Provisioning + RBAC", () => {
     expect(parentAccount?.phone).toBe("+919876543210");
   });
 
-  it("automatically provisions both STUDENT and PARENT accounts on first-time admission without student email/phone", async () => {
+  it("enforces minor-policy on first-time admission below Class IX (parent account only) and provisions both for Class X with personal contact", async () => {
     const { school, token } = await seedSchoolAdmin("admit-flow");
     const cookie = `${getSessionCookieName()}=${token}`;
 
@@ -101,11 +101,36 @@ describe("Student & Parent Auto-Account Provisioning + RBAC", () => {
     const snap = await studentRepository.getSnapshot(school.id);
     const ananya = snap.students.find((s) => s.studentName === "Ananya Das");
     expect(ananya).toBeDefined();
-    expect(ananya?.userId).toBeTruthy();
+    // Minor policy: below Class IX without personal contact only provisions Parent login
+    expect(ananya?.userId).toBeNull();
 
     const users = authRepository.listUsersBySchoolInMemory(school.id);
-    expect(users.some((u) => u.role === "STUDENT" && u.name === "Ananya Das")).toBe(true);
+    expect(users.some((u) => u.role === "STUDENT" && u.name === "Ananya Das")).toBe(false);
     expect(users.some((u) => u.role === "PARENT" && u.name === "Rina Das")).toBe(true);
+
+    // Class X student with personal contact gets both STUDENT and PARENT accounts
+    const seniorReq = new NextRequest("http://localhost:3000/api/school/students", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", cookie },
+      body: JSON.stringify({
+        studentName: "Rohan Verma",
+        gender: "Male",
+        academicYear: "2025 – 2026",
+        grade: "Class X",
+        section: "A",
+        rollNumber: "02",
+        email: "rohan.verma@scholonix.example",
+        phone: "+919811112233",
+        guardianName: "Meera Verma",
+        guardianRelation: "Mother",
+        guardianPhone: "+919811112244",
+      }),
+    });
+    const seniorRes = await studentsPost(seniorReq);
+    expect(seniorRes.status).toBe(201);
+    const updatedUsers = authRepository.listUsersBySchoolInMemory(school.id);
+    expect(updatedUsers.some((u) => u.role === "STUDENT" && u.name === "Rohan Verma")).toBe(true);
+    expect(updatedUsers.some((u) => u.role === "PARENT" && u.name === "Meera Verma")).toBe(true);
   });
 
   it("enforces complete role-based access control across Admin, Teacher, Accountant, Parent, and Student", () => {

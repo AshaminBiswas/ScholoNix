@@ -379,7 +379,7 @@ export function FeedbackPage() {
                   onClick={() => setCategory(cat.id)}
                   className={`group relative flex flex-col items-center justify-center rounded-[18px] border p-4 text-center transition-all duration-200 cursor-pointer ${
                     isSelected
-                      ? "border-[#7A38E5] dark:border-[#1FA2FF] bg-gradient-to-b from-[#F6F2FF]/70 dark:from-[#1D1538]/80 to-white dark:to-[#0F172A] shadow-[0_8px_24px_rgba(122, 56, 229,0.18)] scale-[1.03] ring-2 ring-[#7A38E5]/30"
+                      ? "border-[#7A38E5] dark:border-[#1FA2FF] bg-gradient-to-b from-[#F6F2FF]/70 dark:from-[#1D1538]/80 to-white dark:to-[#0F172A] shadow-[0_8px_24px_rgba(122,56,229,0.18)] scale-[1.03] ring-2 ring-[#7A38E5]/30"
                       : "border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] hover:border-[#7A38E5] dark:hover:border-[#C4B5FD] hover:bg-[#F6F2FF] dark:hover:bg-[#1B1F40] shadow-xs hover:-translate-y-0.5"
                   }`}
                 >
@@ -410,7 +410,7 @@ export function FeedbackPage() {
           ========================================================================= */}
       <section className="px-4 py-4 sm:px-4 sm:py-4 lg:px-4">
         <div className="mx-auto max-w-3xl">
-          <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-4 md:p-4 shadow-[0_12px_36px_rgba(15, 23, 42,0.06)]">
+          <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-4 md:p-4 shadow-[0_12px_36px_rgba(15,23,42,0.06)]">
             {/* Top Stripe */}
             <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#7A38E5] via-[#7A38E5] to-[#1FA2FF]" />
 

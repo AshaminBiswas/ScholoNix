@@ -348,7 +348,7 @@ const FIELD_INPUT =
 const FIELD_INPUT_ERR =
   "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 dark:border-rose-500/70";
 const SECTION_CARD =
-  "rounded-[22px] border border-[#E2E6F5] bg-white p-4 sm:p-4 shadow-[0_10px_30px_rgba(15, 23, 42,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A] dark:shadow-[0_12px_32px_rgba(2,4,16,0.45)]";
+  "rounded-[22px] border border-[#E2E6F5] bg-white p-4 sm:p-4 shadow-[0_10px_30px_rgba(15,23,42,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A] dark:shadow-[0_12px_32px_rgba(2,4,16,0.45)]";
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -1120,7 +1120,7 @@ export function AddTeacherWizard({
     return (
       <div className="space-y-4">
         {/* Header Banner */}
-        <div className="relative overflow-hidden rounded-[22px] border border-[#D8DDF4]/90 bg-gradient-to-r from-[#F5F2FF] via-[#EFF1FF] to-[#E2EBFF] p-4 sm:px-4 sm:py-4 shadow-[0_8px_28px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#161536] dark:via-[#181940] dark:to-[#12203E] dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]">
+        <div className="relative overflow-hidden rounded-[22px] border border-[#D8DDF4]/90 bg-gradient-to-r from-[#F5F2FF] via-[#EFF1FF] to-[#E2EBFF] p-4 sm:px-4 sm:py-4 shadow-[0_8px_28px_rgba(15,23,42,0.06)] dark:border-[#334155]/90 dark:from-[#161536] dark:via-[#181940] dark:to-[#12203E] dark:shadow-[0_10px_28px_rgba(2,6,23,0.45)]">
           <div className="relative z-10 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <nav
@@ -1169,7 +1169,7 @@ export function AddTeacherWizard({
         {/* Centered Success Celebration & Summary Card */}
         <div
           role="status"
-          className="relative overflow-hidden rounded-[24px] border border-[#E2E6F5] bg-gradient-to-b from-white via-[#F6F2FF] to-[#F3F0FF]/80 px-4 py-4 sm:px-4 sm:py-4 text-center shadow-[0_14px_40px_rgba(15, 23, 42,0.06)] dark:border-[#1E293B] dark:from-[#0F172A] dark:via-[#12152E] dark:to-[#18163A]"
+          className="relative overflow-hidden rounded-[24px] border border-[#E2E6F5] bg-gradient-to-b from-white via-[#F6F2FF] to-[#F3F0FF]/80 px-4 py-4 sm:px-4 sm:py-4 text-center shadow-[0_14px_40px_rgba(15,23,42,0.06)] dark:border-[#1E293B] dark:from-[#0F172A] dark:via-[#12152E] dark:to-[#18163A]"
         >
           {/* Confetti Checkmark Badge */}
           <div className="relative mx-auto mb-4 flex h-24 w-36 items-center justify-center">
@@ -1204,7 +1204,7 @@ export function AddTeacherWizard({
           </p>
 
           {/* Teacher Summary Card */}
-          <div className="mx-auto mt-4 max-w-3xl rounded-2xl border border-[#E2E6F5] bg-white p-4 sm:p-4 text-left shadow-[0_10px_28px_rgba(15, 23, 42,0.06)] dark:border-[#2B3058] dark:bg-[#0F172A]">
+          <div className="mx-auto mt-4 max-w-3xl rounded-2xl border border-[#E2E6F5] bg-white p-4 sm:p-4 text-left shadow-[0_10px_28px_rgba(15,23,42,0.06)] dark:border-[#2B3058] dark:bg-[#0F172A]">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EAEDF8] pb-4 dark:border-[#1E293B]">
               <div className="flex items-center gap-3.5">
                 {form.photoPreviewUrl ? (
@@ -1308,7 +1308,7 @@ export function AddTeacherWizard({
             <button
               type="button"
               onClick={handleResetWizard}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] dark:from-[#7A38E5] dark:to-[#1FA2FF]"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122,56,229,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] dark:from-[#7A38E5] dark:to-[#1FA2FF]"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Add Another Teacher
@@ -1358,7 +1358,7 @@ export function AddTeacherWizard({
   return (
     <div className="space-y-4">
       {/* Header Hero Banner matching ScholoNix Academics / Teachers shell */}
-      <div className="relative overflow-hidden rounded-[22px] border border-[#D8DDF4]/90 bg-gradient-to-r from-[#F5F2FF] via-[#EFF1FF] to-[#E2EBFF] p-4 sm:px-4 sm:py-4 shadow-[0_8px_28px_rgba(15, 23, 42,0.06)] dark:border-[#334155]/90 dark:from-[#161536] dark:via-[#181940] dark:to-[#12203E] dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]">
+      <div className="relative overflow-hidden rounded-[22px] border border-[#D8DDF4]/90 bg-gradient-to-r from-[#F5F2FF] via-[#EFF1FF] to-[#E2EBFF] p-4 sm:px-4 sm:py-4 shadow-[0_8px_28px_rgba(15,23,42,0.06)] dark:border-[#334155]/90 dark:from-[#161536] dark:via-[#181940] dark:to-[#12203E] dark:shadow-[0_10px_28px_rgba(2,6,23,0.45)]">
         <div
           className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-[#C7B8FF]/30 blur-3xl dark:bg-[#7A38E5]/20"
           aria-hidden="true"
@@ -1445,7 +1445,7 @@ export function AddTeacherWizard({
                   aria-current={isActive ? "step" : undefined}
                   className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition cursor-pointer ${
                     isActive
-                      ? "border-[#E4D8FD] bg-[#F6F2FF] shadow-[0_2px_10px_rgba(122, 56, 229,0.08)] dark:border-[#5D45B8] dark:bg-[#1D1538]"
+                      ? "border-[#E4D8FD] bg-[#F6F2FF] shadow-[0_2px_10px_rgba(122,56,229,0.08)] dark:border-[#5D45B8] dark:bg-[#1D1538]"
                       : isCompleted
                         ? "border-emerald-200/80 bg-emerald-50/50 hover:bg-emerald-50 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/15"
                         : "border-transparent bg-transparent hover:border-[#E2E6F5] hover:bg-[#FAF9FE] dark:hover:border-[#1E293B] dark:hover:bg-[#162036]"
@@ -1474,7 +1474,7 @@ export function AddTeacherWizard({
                     >
                       {item.title}
                     </span>
-                    <span className="block truncate text-[11px] font-medium text-[#6B7094] dark:text-[#64748B]">
+                    <span className="block truncate text-[11px] font-medium text-[#6B7094] dark:text-[#94A3B8]">
                       {item.subtitle}
                     </span>
                   </span>
@@ -1695,7 +1695,7 @@ export function AddTeacherWizard({
                       <p className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                         Upload Photo
                       </p>
-                      <p className="mt-0.5 text-[11px] font-medium text-[#6B7094] dark:text-[#64748B]">
+                      <p className="mt-0.5 text-[11px] font-medium text-[#6B7094] dark:text-[#94A3B8]">
                         PNG, JPG up to 2 MB
                       </p>
                       <button
@@ -2418,7 +2418,7 @@ export function AddTeacherWizard({
                     />
                     <div className="mt-1 flex items-center justify-between">
                       <div>{renderError("notes")}</div>
-                      <span className="text-[11px] font-medium text-[#6B7094] dark:text-[#64748B]">
+                      <span className="text-[11px] font-medium text-[#6B7094] dark:text-[#94A3B8]">
                         {form.notes.length} / 500
                       </span>
                     </div>
@@ -2513,7 +2513,7 @@ export function AddTeacherWizard({
                                 {slot.title}
                                 {slot.required && <span className="ml-0.5 text-rose-500">*</span>}
                               </p>
-                              <p className="text-[11px] font-medium text-[#6B7094] dark:text-[#64748B]">
+                              <p className="text-[11px] font-medium text-[#6B7094] dark:text-[#94A3B8]">
                                 {slot.subtitle}
                               </p>
                               <p className="text-[11px] font-medium text-[#8E93B4] dark:text-[#7881AA]">
@@ -3041,7 +3041,7 @@ export function AddTeacherWizard({
                       className={FIELD_INPUT}
                     />
                     <div className="mt-1 flex justify-end">
-                      <span className="text-[11px] font-medium text-[#6B7094] dark:text-[#64748B]">
+                      <span className="text-[11px] font-medium text-[#6B7094] dark:text-[#94A3B8]">
                         {form.assignmentRemarks.length} / 500
                       </span>
                     </div>
@@ -3756,7 +3756,7 @@ export function AddTeacherWizard({
             {step < 4 ? (
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] dark:from-[#7A38E5] dark:to-[#1FA2FF]"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122,56,229,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] dark:from-[#7A38E5] dark:to-[#1FA2FF]"
               >
                 Save &amp; Continue
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -3765,7 +3765,7 @@ export function AddTeacherWizard({
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] disabled:opacity-60 dark:from-[#7A38E5] dark:to-[#1FA2FF]"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122,56,229,0.28)] transition hover:from-[#572EE6] hover:to-[#6D4DF0] disabled:opacity-60 dark:from-[#7A38E5] dark:to-[#1FA2FF]"
               >
                 {submitting ? (
                   <>

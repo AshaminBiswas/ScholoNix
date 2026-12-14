@@ -717,7 +717,7 @@ export function AcademicYearTab({
               <div className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#FAF9FE] px-3 py-2 dark:border-[#334155] dark:bg-[#0B1222]">
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0F172A] dark:text-[#E2E8F0]">
                   <span>Main Academic Year</span>
-                  <Info className="h-3 w-3 text-[#64748B]" aria-hidden="true" />
+                  <Info className="h-3 w-3 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                 </span>
                 <CalendarToggleSwitch
                   id="ay-main-toggle"

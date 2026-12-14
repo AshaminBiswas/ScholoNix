@@ -122,8 +122,9 @@ export function SchoolShellNotificationsPopover({
         <div
           id="notifications-popover"
           role="dialog"
+          aria-modal="true"
           aria-label="School notifications"
-          className="absolute right-0 mt-2.5 w-80 sm:w-96 rounded-[18px] border border-[#E2E8F0]/95 surface-glass-chrome p-3 shadow-[0_20px_48px_rgba(15, 23, 42,0.18)] z-50 dark:border-[#334155] dark:shadow-[0_22px_50px_rgba(2, 6, 23,0.65)]"
+          className="absolute right-0 mt-2.5 w-80 sm:w-96 rounded-[18px] border border-[#E2E8F0]/95 surface-glass-chrome p-3 shadow-[0_20px_48px_rgba(15,23,42,0.18)] z-50 dark:border-[#334155] dark:shadow-[0_22px_50px_rgba(2,6,23,0.65)]"
         >
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2.5 px-1 dark:border-[#1E293B]">
             <div className="flex items-center gap-2">

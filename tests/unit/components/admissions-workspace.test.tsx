@@ -11,6 +11,8 @@ vi.mock("next/navigation", () => ({
     push: vi.fn(),
     prefetch: vi.fn(),
   }),
+  usePathname: () => "/synthetic-horizon-school/admissions",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
@@ -104,13 +106,13 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
         school={school}
         user={user}
         initialData={emptyOverview}
-        initialTab="overview"
+        initialTab="archive"
       />,
     );
 
+    expect(await screen.findByText(/Seats Filled/i, {}, { timeout: 4000 })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Student Information System", level: 1 })).toBeTruthy();
     expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeTruthy();
-    expect(screen.queryByText(/Seats/i)).toBeNull();
     expect(
       screen.queryByText(
         /Manage students, admissions, profiles, documents, and related records in one place\./i,
@@ -125,23 +127,26 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     expect(screen.queryByRole("button", { name: "History" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Document Repository" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Document Repository" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Download Report" })).toBeNull();
-    expect(screen.getByText(/No matching students or applicants found/i)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "New Application" })).toBeNull();
     expect(document.querySelector("#school-portal-help-btn")).toBeNull();
 
     // Switch via sidebar Admissions dropdown links
     const primaryNav = within(screen.getByRole("navigation", { name: "Primary school navigation" }));
+    expect(primaryNav.queryByRole("link", { name: "ID Card Generation" })).toBeNull();
+
     await actor.click(primaryNav.getByRole("link", { name: "Admission Enquiries" }));
-    expect(screen.getByText(/No enquiries recorded yet/i)).toBeTruthy();
+    expect(await screen.findByText(/No enquiries recorded yet/i)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Download Report" })).toBeNull();
 
     await actor.click(primaryNav.getByRole("link", { name: "New Admission" }));
-    expect(screen.getByRole("heading", { name: "Application Form", level: 2 })).toBeTruthy();
-
-    await actor.click(primaryNav.getByRole("link", { name: "ID Card Generation" }));
-    expect(screen.getByRole("heading", { name: "ID Card Generation Studio", level: 2 })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Application Form", level: 2 })).toBeTruthy();
 
     await actor.click(primaryNav.getByRole("link", { name: "Student Archive & History" }));
-    expect(screen.getByText(/No admitted students yet/i)).toBeTruthy();
+    expect(await screen.findByText(/Seats Filled/i, {}, { timeout: 4000 })).toBeTruthy();
+    expect(screen.getByText("Overview")).toBeTruthy();
+    expect(screen.getByText("Pending Applications")).toBeTruthy();
+    await actor.click(screen.getByText(/Admitted List/i));
+    expect(screen.getByText(/No admitted students match the current filter/i)).toBeTruthy();
     expect(screen.queryByText(/Admitted Cohort & Fees/i)).toBeNull();
     expect(screen.queryByText(/Archive & Audit History/i)).toBeNull();
     expect(screen.queryByText(/Open Transfer Certificates/i)).toBeNull();
@@ -149,32 +154,18 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     expect(
       screen.queryByText(/View and manage all confirmed admissions for the selected academic year\./i),
     ).toBeNull();
-    const sisHeadingRow = screen.getByRole("heading", { name: "Student Information System", level: 1 }).closest("div")?.parentElement;
-    expect(sisHeadingRow).toBeTruthy();
-    if (sisHeadingRow) {
-      const headerScope = within(sisHeadingRow);
-      expect(headerScope.getByRole("button", { name: "+ Admit Student" })).toBeTruthy();
-      expect(headerScope.getByRole("button", { name: "Import Admitted List" })).toBeTruthy();
-      expect(headerScope.getByRole("button", { name: "Download Report" })).toBeTruthy();
-    }
-    expect(screen.getAllByRole("button", { name: "+ Admit Student" })).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: "Import Admitted List" })).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: "Download Report" })).toHaveLength(1);
 
     await actor.click(primaryNav.getByRole("link", { name: "Admission Settings" }));
-    expect(screen.getByRole("heading", { name: "Admission Settings", level: 1 })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Admission Settings", level: 1 })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Student Information System", level: 1 })).toBeNull();
     expect(document.querySelector("#admissions-download-report-btn")).toBeNull();
     expect(screen.queryByRole("button", { name: "Download Report" })).toBeNull();
-    // Preserved core controls alongside streamlined admission sections
+
+    // Default tab: Cycle & Classes
+    expect(screen.getByRole("heading", { name: "Admission Cycle & Schedule" })).toBeTruthy();
     expect(screen.getByLabelText(/Current Academic Year/i)).toBeTruthy();
     expect(screen.getByLabelText(/Application ID Prefix/i)).toBeTruthy();
-    expect(screen.getByText(/Grades Open for Admission/i)).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Seat & Quota Settings" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Document Requirements" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Admission Approval Workflow" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Admission Notifications" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Classwise Fee Structure" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Grades Open for Admission" })).toBeTruthy();
 
     // Non-admission clutter removed cleanly
     expect(screen.queryByRole("heading", { name: "Additional Settings" })).toBeNull();
@@ -182,17 +173,24 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     expect(screen.queryByText("Referral Code")).toBeNull();
     expect(screen.queryByRole("heading", { name: "Classwise Subject Structure" })).toBeNull();
 
-    // Quick section filter tabs work without losing settings
-    await actor.click(screen.getByRole("tab", { name: "Fees & Alerts" }));
-    expect(screen.getByRole("heading", { name: "Classwise Fee Structure" })).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Document Requirements" })).toBeNull();
-    await actor.click(screen.getByRole("tab", { name: "All Settings" }));
-    expect(screen.getByRole("heading", { name: "Document Requirements" })).toBeTruthy();
-
-    // Custom class creation + customizable classwise fees
+    // Custom class creation on Cycle & Classes tab
     await actor.type(screen.getByLabelText("Custom class name"), "Playgroup");
     await actor.click(screen.getByRole("button", { name: "Add Class" }));
     expect(screen.getAllByText("Playgroup").length).toBeGreaterThanOrEqual(1);
+
+    // Quick category tabs work cleanly across Form & Documents, Seats & Workflow, Fees & Alerts
+    await actor.click(screen.getByRole("tab", { name: "Form & Documents" }));
+    expect(screen.getByRole("heading", { name: "Application Form Settings" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Document Requirements" })).toBeTruthy();
+
+    await actor.click(screen.getByRole("tab", { name: "Seats & Workflow" }));
+    expect(screen.getByRole("heading", { name: "Admission Approval Workflow" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Eligibility Criteria" })).toBeTruthy();
+
+    await actor.click(screen.getByRole("tab", { name: "Fees & Alerts" }));
+    expect(screen.getByRole("heading", { name: "Admission Notifications" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Classwise Fee Structure" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Document Requirements" })).toBeNull();
 
     await actor.click(screen.getByRole("button", { name: /Load Starter Fee Plan/i }));
     expect(screen.getByDisplayValue("Admission Fee")).toBeTruthy();
@@ -201,16 +199,17 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     expect(screen.getByDisplayValue("Custom Fee Head")).toBeTruthy();
   });
 
-  it("does not render New Application button on Student Information System overview", () => {
+  it("does not render New Application button on Student Information System workspace", async () => {
     render(
       <AdmissionsWorkspace
         school={school}
         user={user}
         initialData={emptyOverview}
-        initialTab="overview"
+        initialTab="archive"
       />,
     );
 
+    await screen.findByRole("heading", { name: "Student Information System", level: 1 });
     expect(document.querySelector("#admissions-new-application-btn")).toBeNull();
     expect(screen.queryByRole("button", { name: "New Application" })).toBeNull();
   });
@@ -218,28 +217,34 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
   it("switches tabs instantaneously via left sidebar Admissions dropdown links without refetching", async () => {
     const actor = userEvent.setup();
     const fetchSpy = vi.spyOn(globalThis, "fetch");
-    window.history.replaceState({ __NA: true, tree: ["root"] }, "", "/synthetic-horizon-school/admissions?tab=overview");
+    window.history.replaceState({ __NA: true, tree: ["root"] }, "", "/synthetic-horizon-school/admissions?tab=new-admission");
 
     render(
       <AdmissionsWorkspace
         school={school}
         user={user}
         initialData={emptyOverview}
-        initialTab="overview"
+        initialTab="new-admission"
       />,
     );
+
+    await screen.findByRole("heading", { name: "Application Form", level: 2 });
 
     // Submenu is open automatically while on admissions routes
     const primaryNav = within(screen.getByRole("navigation", { name: "Primary school navigation" }));
     await actor.click(primaryNav.getByRole("link", { name: "Admission Enquiries" }));
-    expect(screen.getByText(/No enquiries recorded yet/i)).toBeTruthy();
+    expect(await screen.findByText(/No enquiries recorded yet/i)).toBeTruthy();
     expect(
       primaryNav.getByRole("link", { name: "Admission Enquiries" }).getAttribute("aria-current"),
     ).toBe("page");
     expect(window.history.state).toEqual({ __NA: true, tree: ["root"] });
 
     await actor.click(primaryNav.getByRole("link", { name: "Student Archive & History" }));
-    expect(screen.getByText(/No admitted students yet/i)).toBeTruthy();
+    expect(await screen.findByText(/Seats Filled/i, {}, { timeout: 4000 })).toBeTruthy();
+    expect(screen.getByText("Overview")).toBeTruthy();
+    expect(screen.getByText("Pending Applications")).toBeTruthy();
+    await actor.click(screen.getByText(/Admitted List/i));
+    expect(screen.getByText(/No admitted students match the current filter/i)).toBeTruthy();
     expect(screen.queryByText(/Admitted Cohort & Fees/i)).toBeNull();
     expect(screen.queryByText(/Archive & Audit History/i)).toBeNull();
     expect(screen.queryByText(/Open Transfer Certificates/i)).toBeNull();
@@ -247,23 +252,12 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
     expect(
       screen.queryByText(/View and manage all confirmed admissions for the selected academic year\./i),
     ).toBeNull();
-    const sisHeadingRow = screen.getByRole("heading", { name: "Student Information System", level: 1 }).closest("div")?.parentElement;
-    expect(sisHeadingRow).toBeTruthy();
-    if (sisHeadingRow) {
-      const headerScope = within(sisHeadingRow);
-      expect(headerScope.getByRole("button", { name: "+ Admit Student" })).toBeTruthy();
-      expect(headerScope.getByRole("button", { name: "Import Admitted List" })).toBeTruthy();
-      expect(headerScope.getByRole("button", { name: "Download Report" })).toBeTruthy();
-    }
-    expect(screen.getAllByRole("button", { name: "+ Admit Student" })).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: "Import Admitted List" })).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: "Download Report" })).toHaveLength(1);
     expect(
       primaryNav.getByRole("link", { name: "Student Archive & History" }).getAttribute("aria-current"),
     ).toBe("page");
 
     await actor.click(primaryNav.getByRole("link", { name: "Admission Settings" }));
-    expect(screen.getByRole("heading", { name: "Admission Settings", level: 1 })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Admission Settings", level: 1 })).toBeTruthy();
     expect(
       primaryNav.getByRole("link", { name: "Admission Settings" }).getAttribute("aria-current"),
     ).toBe("page");
@@ -347,25 +341,22 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
         school={school}
         user={user}
         initialData={mixedOverview}
-        initialTab="overview"
+        initialTab="archive"
       />,
     );
 
+    await screen.findByText(/Seats Filled/i);
+    await actor.click(screen.getByText(/Admitted List/i));
     expect(screen.getByText("Aarav Active")).toBeTruthy();
-    expect(screen.getByText("Ritvik Applicant")).toBeTruthy();
-
-    // Clicking "Applicants" KPI card filters instantly to Applicants without network fetch
-    await actor.click(screen.getByRole("button", { name: /Applicants/i }));
-    expect(screen.queryByText("Aarav Active")).toBeNull();
-    expect(screen.getByText("Ritvik Applicant")).toBeTruthy();
 
     // Selecting row reveals bulk selection bar for ID Cards & Export
-    await actor.click(screen.getByLabelText("Select Ritvik Applicant"));
-    expect(screen.getByText("1 selected")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Generate ID Cards" })).toBeTruthy();
+    await actor.click(screen.getByLabelText("Select Aarav Active"));
+    expect(screen.getByRole("button", { name: "Generate ID Card" })).toBeTruthy();
 
-    await actor.click(screen.getByRole("button", { name: "Reset" }));
-    expect(screen.getByText("Aarav Active")).toBeTruthy();
+    // Pending Applications tab displays un-admitted applicants cleanly with zero network calls
+    await actor.click(screen.getByText(/Pending Applications \(1\)/i));
+    expect(screen.getByText("Ritvik Applicant")).toBeTruthy();
+    expect(screen.queryByText("Aarav Active")).toBeNull();
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
   });
@@ -417,22 +408,24 @@ describe("AdmissionsWorkspace zero-state and interactive tabs", () => {
         school={school}
         user={user}
         initialData={populatedOverview}
-        initialTab="overview"
+        initialTab="archive"
       />,
     );
 
+    await screen.findByRole("heading", { name: "Student Information System", level: 1 });
     expect(screen.queryByRole("link", { name: "Admission Checklist" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Admission Checklist" })).toBeNull();
+    await actor.click(await screen.findByText(/Pending Applications \(1\)/i));
     expect(screen.getByText("APP2026-0001")).toBeTruthy();
 
     // Clicking View opens details modal cleanly
-    await actor.click(screen.getByLabelText("View Synthetic Aarav"));
+    await actor.click(screen.getByRole("button", { name: "View" }));
     expect(screen.getByText(/1\. Student Details & Residential Address/i)).toBeTruthy();
     await actor.click(screen.getByLabelText("Close application details"));
 
     // Clicking Edit opens the 4-step New Admission form pre-filled with Synthetic Aarav
-    await actor.click(screen.getByLabelText("Edit Synthetic Aarav"));
-    expect(screen.getByRole("heading", { name: /Edit Application \(APP2026-0001\)/i, level: 2 })).toBeTruthy();
+    await actor.click(screen.getByRole("button", { name: "Edit" }));
+    expect(await screen.findByRole("heading", { name: /Edit Application \(APP2026-0001\)/i, level: 2 })).toBeTruthy();
     expect((screen.getByLabelText(/Full Name/i) as HTMLInputElement).value).toBe("Synthetic Aarav");
   });
 });

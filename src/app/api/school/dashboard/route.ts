@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sessionService } from "@/server/auth/session-service";
+import { checkRateLimit } from "@/server/integrations/redis";
 import { schoolDashboardService } from "@/server/school/school-dashboard-service";
 import { toErrorResponse } from "@/lib/errors";
 import { logger } from "@/lib/logger";
@@ -17,6 +18,24 @@ export async function GET(req: NextRequest) {
           error: "Unauthorized: Active school session required to access dashboard.",
         },
         { status: 401 },
+      );
+    }
+
+    if (session.user.status === "SUSPENDED" || session.user.status === "INACTIVE") {
+      return NextResponse.json(
+        {
+          authenticated: false,
+          error: "Access denied: Your user account is currently suspended or inactive.",
+        },
+        { status: 403 },
+      );
+    }
+
+    const rateCheck = await checkRateLimit(`school_dash:${session.user.id}`, 120, 60);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        { error: "Too many dashboard requests. Please slow down." },
+        { status: 429 },
       );
     }
 

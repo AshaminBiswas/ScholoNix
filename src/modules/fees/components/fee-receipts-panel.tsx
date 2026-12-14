@@ -314,7 +314,7 @@ export function FeeReceiptsPanel({
                 setPage(1);
               }}
               placeholder="Search by student name or ID..."
-              className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+              className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] dark:placeholder:text-[#94A3B8] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             />
           </label>
 

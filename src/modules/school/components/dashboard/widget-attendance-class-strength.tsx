@@ -35,7 +35,7 @@ export function WidgetAttendanceClassStrength({
       className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-3"
     >
       {/* Left Card: Today's Attendance with SVG Donut Ring */}
-      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2, 6, 23,0.45)] flex flex-col justify-between">
+      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15,23,42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2,6,23,0.45)] flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2 pb-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
@@ -147,7 +147,7 @@ export function WidgetAttendanceClassStrength({
       </div>
 
       {/* Right Card: Class Strength (Top Classes) */}
-      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2, 6, 23,0.45)] flex flex-col justify-between">
+      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15,23,42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2,6,23,0.45)] flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2 pb-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">

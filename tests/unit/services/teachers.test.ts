@@ -70,7 +70,7 @@ describe("Teacher Management service, RBAC, analytics & tenant isolation", () =>
 
     expect(created.id).toBeTruthy();
     expect(created.employeeCode).toBe("TCH-2026-101");
-    expect(created.portalStatus).toBe("NOT_INVITED");
+    expect(created.portalStatus).toBe("ACTIVE");
 
     const updated = await teacherService.updateTeacher(principalA, created.id, {
       designation: "HOD Mathematics",

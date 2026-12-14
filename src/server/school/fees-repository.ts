@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
+import { ServiceUnavailableError, ValidationError } from "@/lib/errors";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
 import type {
@@ -394,6 +395,7 @@ async function readStateInTx(
 async function writeStateInTx(
   tx: Prisma.TransactionClient,
   schoolId: string,
+  prev: TenantFeesModuleState,
   next: TenantFeesModuleState,
 ): Promise<void> {
   await tx.feeSetting.upsert({
@@ -421,10 +423,19 @@ async function writeStateInTx(
     },
   });
 
-  await tx.feeCategory.deleteMany({ where: { schoolId } });
-  if (next.feeCategories.length > 0) {
+  // 1. Fee Categories (diffed)
+  const prevCatMap = new Map(prev.feeCategories.map((c) => [c.id, c]));
+  const nextCatIds = new Set(next.feeCategories.map((c) => c.id));
+  const removedCatIds = prev.feeCategories
+    .filter((c) => !nextCatIds.has(c.id) && UUID_REGEX.test(c.id))
+    .map((c) => c.id);
+  if (removedCatIds.length > 0) {
+    await tx.feeCategory.deleteMany({ where: { schoolId, id: { in: removedCatIds } } });
+  }
+  const addedCats = next.feeCategories.filter((c) => !prevCatMap.has(c.id));
+  if (addedCats.length > 0) {
     await tx.feeCategory.createMany({
-      data: next.feeCategories.map((c, idx) => ({
+      data: addedCats.map((c, idx) => ({
         id: ensureUuid(c.id),
         schoolId,
         name: c.name,
@@ -435,11 +446,43 @@ async function writeStateInTx(
       })),
     });
   }
+  for (let idx = 0; idx < next.feeCategories.length; idx += 1) {
+    const c = next.feeCategories[idx]!;
+    const old = prevCatMap.get(c.id);
+    if (!old) continue;
+    if (
+      old.name !== c.name ||
+      old.code !== c.code ||
+      (old.description ?? null) !== (c.description ?? null) ||
+      old.isActive !== c.isActive ||
+      old.sortOrder !== c.sortOrder
+    ) {
+      await tx.feeCategory.updateMany({
+        where: { schoolId, id: c.id },
+        data: {
+          name: c.name,
+          code: c.code,
+          description: c.description ?? null,
+          isActive: c.isActive,
+          sortOrder: c.sortOrder ?? idx + 1,
+        },
+      });
+    }
+  }
 
-  await tx.feeHead.deleteMany({ where: { schoolId } });
-  if (next.feeHeads.length > 0) {
+  // 2. Fee Heads (diffed)
+  const prevHeadMap = new Map(prev.feeHeads.map((h) => [h.id, h]));
+  const nextHeadIds = new Set(next.feeHeads.map((h) => h.id));
+  const removedHeadIds = prev.feeHeads
+    .filter((h) => !nextHeadIds.has(h.id) && UUID_REGEX.test(h.id))
+    .map((h) => h.id);
+  if (removedHeadIds.length > 0) {
+    await tx.feeHead.deleteMany({ where: { schoolId, id: { in: removedHeadIds } } });
+  }
+  const addedHeads = next.feeHeads.filter((h) => !prevHeadMap.has(h.id));
+  if (addedHeads.length > 0) {
     await tx.feeHead.createMany({
-      data: next.feeHeads.map((h) => ({
+      data: addedHeads.map((h) => ({
         id: ensureUuid(h.id),
         schoolId,
         code: h.code,
@@ -452,43 +495,124 @@ async function writeStateInTx(
       })),
     });
   }
-
-  await tx.feeStructureLine.deleteMany({ where: { schoolId } });
-  await tx.feeStructure.deleteMany({ where: { schoolId } });
-  for (const s of next.feeStructures) {
-    const structId = ensureUuid(s.id);
-    await tx.feeStructure.create({
-      data: {
-        id: structId,
-        schoolId,
-        name: s.name,
-        academicYear: s.academicYear,
-        className: s.className,
-        isActive: true,
-      },
-    });
-    if (s.lines.length > 0) {
-      await tx.feeStructureLine.createMany({
-        data: s.lines.map((l) => ({
-          id: ensureUuid(l.id),
-          schoolId,
-          structureId: structId,
-          feeHeadId: l.feeHeadId,
-          feeHeadCode: l.feeHeadId.slice(0, 12).toUpperCase(),
-          feeHeadName: l.feeHeadName,
-          category: l.category,
-          frequency: "TERM",
-          amountPaise: l.amountPaise,
-          dueDate: l.dueDate ?? null,
-        })),
+  for (const h of next.feeHeads) {
+    const old = prevHeadMap.get(h.id);
+    if (!old) continue;
+    if (
+      old.code !== h.code ||
+      old.name !== h.name ||
+      old.category !== h.category ||
+      old.frequency !== h.frequency ||
+      old.defaultAmountPaise !== h.defaultAmountPaise ||
+      old.isActive !== h.isActive
+    ) {
+      await tx.feeHead.updateMany({
+        where: { schoolId, id: h.id },
+        data: {
+          code: h.code,
+          name: h.name,
+          category: h.category,
+          frequency: h.frequency,
+          defaultAmountPaise: h.defaultAmountPaise,
+          isActive: h.isActive,
+        },
       });
     }
   }
 
-  await tx.studentFeeAssignment.deleteMany({ where: { schoolId } });
-  if (next.assignments.length > 0) {
+  // 3. Fee Structures & Lines (diffed)
+  const prevStructMap = new Map(prev.feeStructures.map((s) => [s.id, s]));
+  const nextStructIds = new Set(next.feeStructures.map((s) => s.id));
+  const removedStructIds = prev.feeStructures
+    .filter((s) => !nextStructIds.has(s.id) && UUID_REGEX.test(s.id))
+    .map((s) => s.id);
+  if (removedStructIds.length > 0) {
+    await tx.feeStructureLine.deleteMany({
+      where: { schoolId, structureId: { in: removedStructIds } },
+    });
+    await tx.feeStructure.deleteMany({ where: { schoolId, id: { in: removedStructIds } } });
+  }
+  for (const s of next.feeStructures) {
+    const old = prevStructMap.get(s.id);
+    if (!old) {
+      const structId = ensureUuid(s.id);
+      await tx.feeStructure.create({
+        data: {
+          id: structId,
+          schoolId,
+          name: s.name,
+          academicYear: s.academicYear,
+          className: s.className,
+          isActive: true,
+        },
+      });
+      if (s.lines.length > 0) {
+        await tx.feeStructureLine.createMany({
+          data: s.lines.map((l) => ({
+            id: ensureUuid(l.id),
+            schoolId,
+            structureId: structId,
+            feeHeadId: l.feeHeadId,
+            feeHeadCode: l.feeHeadId.slice(0, 12).toUpperCase(),
+            feeHeadName: l.feeHeadName,
+            category: l.category,
+            frequency: "TERM",
+            amountPaise: l.amountPaise,
+            dueDate: l.dueDate ?? null,
+          })),
+        });
+      }
+    } else if (
+      old.name !== s.name ||
+      old.academicYear !== s.academicYear ||
+      old.className !== s.className ||
+      JSON.stringify(old.lines) !== JSON.stringify(s.lines)
+    ) {
+      await tx.feeStructure.updateMany({
+        where: { schoolId, id: s.id },
+        data: {
+          name: s.name,
+          academicYear: s.academicYear,
+          className: s.className,
+        },
+      });
+      if (JSON.stringify(old.lines) !== JSON.stringify(s.lines)) {
+        await tx.feeStructureLine.deleteMany({ where: { schoolId, structureId: s.id } });
+        if (s.lines.length > 0) {
+          await tx.feeStructureLine.createMany({
+            data: s.lines.map((l) => ({
+              id: ensureUuid(l.id),
+              schoolId,
+              structureId: s.id,
+              feeHeadId: l.feeHeadId,
+              feeHeadCode: l.feeHeadId.slice(0, 12).toUpperCase(),
+              feeHeadName: l.feeHeadName,
+              category: l.category,
+              frequency: "TERM",
+              amountPaise: l.amountPaise,
+              dueDate: l.dueDate ?? null,
+            })),
+          });
+        }
+      }
+    }
+  }
+
+  // 4. Student Fee Assignments (diffed)
+  const prevAssignMap = new Map(prev.assignments.map((a) => [a.id, a]));
+  const nextAssignIds = new Set(next.assignments.map((a) => a.id));
+  const removedAssignIds = prev.assignments
+    .filter((a) => !nextAssignIds.has(a.id) && UUID_REGEX.test(a.id))
+    .map((a) => a.id);
+  if (removedAssignIds.length > 0) {
+    await tx.studentFeeAssignment.deleteMany({
+      where: { schoolId, id: { in: removedAssignIds } },
+    });
+  }
+  const addedAssigns = next.assignments.filter((a) => !prevAssignMap.has(a.id));
+  if (addedAssigns.length > 0) {
     await tx.studentFeeAssignment.createMany({
-      data: next.assignments.map((a) => ({
+      data: addedAssigns.map((a) => ({
         id: ensureUuid(a.id),
         schoolId,
         studentId: a.studentId,
@@ -507,11 +631,40 @@ async function writeStateInTx(
       })),
     });
   }
+  for (const a of next.assignments) {
+    const old = prevAssignMap.get(a.id);
+    if (!old) continue;
+    if (
+      old.amountPaise !== a.amountPaise ||
+      old.dueDate !== a.dueDate ||
+      old.feeHeadName !== a.feeHeadName ||
+      old.category !== a.category
+    ) {
+      await tx.studentFeeAssignment.updateMany({
+        where: { schoolId, id: a.id },
+        data: {
+          feeHeadName: a.feeHeadName,
+          category: a.category,
+          amountPaise: a.amountPaise,
+          dueDate: a.dueDate ?? null,
+        },
+      });
+    }
+  }
 
-  await tx.feeConcession.deleteMany({ where: { schoolId } });
-  if (next.concessions.length > 0) {
+  // 5. Fee Concessions (diffed)
+  const prevConcMap = new Map(prev.concessions.map((c) => [c.id, c]));
+  const nextConcIds = new Set(next.concessions.map((c) => c.id));
+  const removedConcIds = prev.concessions
+    .filter((c) => !nextConcIds.has(c.id) && UUID_REGEX.test(c.id))
+    .map((c) => c.id);
+  if (removedConcIds.length > 0) {
+    await tx.feeConcession.deleteMany({ where: { schoolId, id: { in: removedConcIds } } });
+  }
+  const addedConcs = next.concessions.filter((c) => !prevConcMap.has(c.id));
+  if (addedConcs.length > 0) {
     await tx.feeConcession.createMany({
-      data: next.concessions.map((c) => ({
+      data: addedConcs.map((c) => ({
         id: ensureUuid(c.id),
         schoolId,
         studentId: c.studentId,
@@ -526,10 +679,12 @@ async function writeStateInTx(
     });
   }
 
-  await tx.feeReceiptPayment.deleteMany({ where: { schoolId } });
-  if (next.payments.length > 0) {
+  // 6. Fee Receipt Payments: strictly append-only + status reversal updates (never deleteMany)
+  const prevPayMap = new Map(prev.payments.map((p) => [p.id, p]));
+  const addedPayments = next.payments.filter((p) => !prevPayMap.has(p.id));
+  if (addedPayments.length > 0) {
     await tx.feeReceiptPayment.createMany({
-      data: next.payments.map((p) => ({
+      data: addedPayments.map((p) => ({
         id: ensureUuid(p.id),
         schoolId,
         receiptNumber: p.receiptNumber,
@@ -553,20 +708,45 @@ async function writeStateInTx(
       })),
     });
   }
+  for (const p of next.payments) {
+    const old = prevPayMap.get(p.id);
+    if (!old) continue;
+    if (!old.isReversed && p.isReversed) {
+      await tx.feeReceiptPayment.updateMany({
+        where: { schoolId, id: p.id },
+        data: {
+          status: "REVERSED",
+          reversedAt: p.reversedAt ? new Date(p.reversedAt) : new Date(),
+          reversedBy: p.recordedByName,
+          reversalReason: p.reversedReason ?? null,
+        },
+      });
+    }
+  }
 }
 
 export const feesRepository = {
   async read(schoolId: string): Promise<TenantFeesModuleState> {
-    if (await canUseNormalizedFeeTables()) {
-      try {
-        return await db.$transaction(async (tx) => {
-          await tx.$executeRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
-          return readStateInTx(tx, schoolId);
-        });
-      } catch {
-        // Fallback to ephemeral store if DB query fails
-      }
+    if (process.env.NODE_ENV === "test") {
+      return normalizeFeesState(getMemoryState(schoolId));
     }
+
+    if (await canUseNormalizedFeeTables()) {
+      if (!UUID_REGEX.test(schoolId)) {
+        throw new ValidationError("Invalid tenant school identifier for fee ledger read.");
+      }
+      return db.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
+        return readStateInTx(tx, schoolId);
+      });
+    }
+
+    if (process.env.NODE_ENV === "production" || hasConfiguredDatabaseUrl()) {
+      throw new ServiceUnavailableError(
+        "Fees database tables are currently unavailable. Please verify database connectivity and migrations.",
+      );
+    }
+
     return normalizeFeesState(getMemoryState(schoolId));
   },
 
@@ -574,19 +754,32 @@ export const feesRepository = {
     schoolId: string,
     updater: (state: TenantFeesModuleState) => TenantFeesModuleState,
   ): Promise<TenantFeesModuleState> {
-    if (await canUseNormalizedFeeTables()) {
-      try {
-        return await db.$transaction(async (tx) => {
-          await tx.$executeRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
-          const current = await readStateInTx(tx, schoolId);
-          const next = normalizeFeesState(updater(current));
-          await writeStateInTx(tx, schoolId, next);
-          return next;
-        });
-      } catch {
-        // Fallback to ephemeral store if DB write fails
-      }
+    if (process.env.NODE_ENV === "test") {
+      const mem = getMemoryState(schoolId);
+      const next = normalizeFeesState(updater(mem));
+      globalForFees.__scholonixFeesStore![schoolId] = next;
+      return next;
     }
+
+    if (await canUseNormalizedFeeTables()) {
+      if (!UUID_REGEX.test(schoolId)) {
+        throw new ValidationError("Invalid tenant school identifier for fee ledger write.");
+      }
+      return db.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
+        const current = await readStateInTx(tx, schoolId);
+        const next = normalizeFeesState(updater(current));
+        await writeStateInTx(tx, schoolId, current, next);
+        return next;
+      });
+    }
+
+    if (process.env.NODE_ENV === "production" || hasConfiguredDatabaseUrl()) {
+      throw new ServiceUnavailableError(
+        "Fees database tables are currently unavailable. Financial mutation aborted safely.",
+      );
+    }
+
     const mem = getMemoryState(schoolId);
     const next = normalizeFeesState(updater(mem));
     globalForFees.__scholonixFeesStore![schoolId] = next;

@@ -398,7 +398,7 @@ export function StudentFeeLedgerPanel({
             </label>
             <div className="relative">
               <Calendar
-                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]"
+                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]"
                 aria-hidden="true"
               />
               <select
@@ -454,7 +454,7 @@ export function StudentFeeLedgerPanel({
             </label>
             <div className="relative">
               <User
-                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]"
+                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]"
                 aria-hidden="true"
               />
               <select
@@ -1116,7 +1116,7 @@ export function StudentFeeLedgerPanel({
                 </h3>
                 <p className="font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">{viewingTxn.reference}</p>
               </div>
-              <button type="button" onClick={() => setViewingTxn(null)} aria-label="Close transaction details" className="p-1 text-[#64748B]">
+              <button type="button" onClick={() => setViewingTxn(null)} aria-label="Close transaction details" className="p-1 text-[#64748B] dark:text-[#94A3B8]">
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
@@ -1175,7 +1175,7 @@ export function StudentFeeLedgerPanel({
               <h3 id="ledger-conc-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Apply Concession – {activeStudent.studentName}
               </h3>
-              <button type="button" onClick={() => setConcessionModalOpen(false)} aria-label="Close concession modal" className="p-1 text-[#64748B]">
+              <button type="button" onClick={() => setConcessionModalOpen(false)} aria-label="Close concession modal" className="p-1 text-[#64748B] dark:text-[#94A3B8]">
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
@@ -1243,7 +1243,7 @@ export function StudentFeeLedgerPanel({
               <h3 id="ledger-refund-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Issue Refund / Reverse Payment
               </h3>
-              <button type="button" onClick={() => setRefundModalOpen(false)} aria-label="Close refund modal" className="p-1 text-[#64748B]">
+              <button type="button" onClick={() => setRefundModalOpen(false)} aria-label="Close refund modal" className="p-1 text-[#64748B] dark:text-[#94A3B8]">
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>

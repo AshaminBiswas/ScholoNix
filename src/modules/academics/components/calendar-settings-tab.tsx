@@ -596,7 +596,7 @@ export function CalendarSettingsTab({
                 htmlFor="cs-description"
                 className="mb-1 block text-[11px] font-bold text-[#0F172A] dark:text-[#E2E8F0]"
               >
-                Description <span className="font-normal text-[#64748B]">(Optional)</span>
+                Description <span className="font-normal text-[#64748B] dark:text-[#94A3B8]">(Optional)</span>
               </label>
               <div className="relative">
                 <textarea

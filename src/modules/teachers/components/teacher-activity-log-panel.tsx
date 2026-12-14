@@ -485,7 +485,7 @@ export function TeacherActivityLogPanel({ teacher }: TeacherActivityLogPanelProp
               <button
                 type="button"
                 onClick={() => setViewingEntry(null)}
-                className="text-[#64748B] cursor-pointer"
+                className="text-[#64748B] dark:text-[#94A3B8] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>

@@ -185,7 +185,9 @@ describe("Admissions API: Dynamic CRUD, Analytics, CSV Export, RBAC & Multi-Tena
     const convertJson = await convertRes.json();
     expect(convertJson.enquiry.status).toBe("CONVERTED");
     const appId = convertJson.application.id as string;
-    expect(convertJson.application.applicationCode).toMatch(/^APP/);
+    expect(convertJson.application.applicationCode).toMatch(
+      /^[A-Z0-9]{2,8}\d{4}-\d{2}[A-Z0-9]+\d{4}$/,
+    );
 
     // 4. Create a second direct application
     const app2Res = await applicationsPost(

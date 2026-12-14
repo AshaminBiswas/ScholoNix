@@ -339,7 +339,7 @@ export function HelpPage() {
         {/* =========================================================================
             2. HERO SECTION (Help Center Badge, Title, Subtitle, Search, Illustration)
             ========================================================================= */}
-        <section className="relative overflow-hidden rounded-[28px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F8F6FE]/90 dark:via-[#162036]/90 to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 sm:p-4 lg:p-4 shadow-[0_16px_40px_rgba(15, 23, 42,0.08)] backdrop-blur-md">
+        <section className="relative overflow-hidden rounded-[28px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F8F6FE]/90 dark:via-[#162036]/90 to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 sm:p-4 lg:p-4 shadow-[0_16px_40px_rgba(15,23,42,0.08)] backdrop-blur-md">
           <div className="grid items-center gap-4 lg:grid-cols-12 lg:gap-4">
             {/* Left Content */}
             <div className="space-y-4 lg:col-span-7">
@@ -361,8 +361,8 @@ export function HelpPage() {
 
               {/* Search Bar with Micro-interactions */}
               <div className="relative max-w-lg pt-2">
-                <div className="relative flex items-center rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-1.5 shadow-[0_8px_25px_rgba(15, 23, 42,0.06)] transition-all focus-within:border-[#7A38E5] dark:focus-within:border-[#1FA2FF] focus-within:ring-3 focus-within:ring-[#7A38E5]/15">
-                  <div className="pl-3 pr-2 text-[#8E92BC] dark:text-[#64748B]">
+                <div className="relative flex items-center rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-1.5 shadow-[0_8px_25px_rgba(15,23,42,0.06)] transition-all focus-within:border-[#7A38E5] dark:focus-within:border-[#1FA2FF] focus-within:ring-3 focus-within:ring-[#7A38E5]/15">
+                  <div className="pl-3 pr-2 text-[#8E92BC] dark:text-[#94A3B8]">
                     <Search className="h-5 w-5" />
                   </div>
                   <input
@@ -377,7 +377,7 @@ export function HelpPage() {
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      className="mr-1 p-1 text-[#8E92BC] dark:text-[#64748B] hover:text-[#0F172A] dark:hover:text-white"
+                      className="mr-1 p-1 text-[#8E92BC] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white"
                       title="Clear search"
                     >
                       <X className="h-4 w-4" />
@@ -464,7 +464,7 @@ export function HelpPage() {
                     setActiveTopic(topic);
                   }
                 }}
-                className="group flex flex-col items-center rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-4 text-center shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_30px_rgba(122, 56, 229,0.14)]"
+                className="group flex flex-col items-center rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-4 text-center shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_30px_rgba(122,56,229,0.14)]"
               >
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60 transition-transform group-hover:scale-110 group-hover:bg-[#E4DAFF] dark:group-hover:bg-[#332766]">
                   <Icon className="h-5 w-5" />
@@ -495,7 +495,7 @@ export function HelpPage() {
                 <Link
                   key={article.id}
                   href={`/help/${article.slug}`}
-                  className="group flex items-center justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-r from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE]/70 dark:to-[#201C45]/70 px-4 py-4 shadow-[0_4px_16px_rgba(15, 23, 42,0.05)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:bg-[#F6F2FF] dark:hover:bg-[#201C42] hover:shadow-[0_10px_26px_rgba(122, 56, 229,0.12)]"
+                  className="group flex items-center justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-r from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE]/70 dark:to-[#201C45]/70 px-4 py-4 shadow-[0_4px_16px_rgba(15,23,42,0.05)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:bg-[#F6F2FF] dark:hover:bg-[#201C42] hover:shadow-[0_10px_26px_rgba(122,56,229,0.12)]"
                 >
                   <div className="flex items-center gap-3.5">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60 transition-transform group-hover:scale-105">
@@ -522,7 +522,7 @@ export function HelpPage() {
           {/* Right Column: Video Tutorials & Still Need Help */}
           <div className="space-y-4 lg:col-span-4">
             {/* Card 1: Video Tutorials */}
-            <div className="rounded-[24px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE]/90 dark:to-[#201C45]/90 p-4 text-center shadow-[0_12px_32px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-[24px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE]/90 dark:to-[#201C45]/90 p-4 text-center shadow-[0_12px_32px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               {/* Video Monitor graphic */}
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] shadow-xs">
                 <Video className="h-7 w-7" />
@@ -549,7 +549,7 @@ export function HelpPage() {
             </div>
 
             {/* Card 2: Still Need Help? */}
-            <div className="rounded-[24px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF] dark:to-[#221C4A] p-4 shadow-[0_12px_32px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-[24px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF] dark:to-[#221C4A] p-4 shadow-[0_12px_32px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60">
                   <Headphones className="h-5 w-5" />
@@ -608,7 +608,7 @@ export function HelpPage() {
               return (
                 <div
                   key={topic.id}
-                  className="group relative flex flex-col justify-between rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_16px_36px_rgba(122, 56, 229,0.14)]"
+                  className="group relative flex flex-col justify-between rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_16px_36px_rgba(122,56,229,0.14)]"
                 >
                   <div className="space-y-3">
                     <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60 transition-transform group-hover:scale-105 group-hover:bg-[#E4DAFF] dark:group-hover:bg-[#332766]">
@@ -688,7 +688,7 @@ export function HelpPage() {
             <button
               type="button"
               onClick={() => setActiveArticle(null)}
-              className="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full text-[#8E92BC] dark:text-[#64748B] transition hover:bg-[#F1F3FB] dark:hover:bg-[#232748] hover:text-[#0F172A] dark:hover:text-white"
+              className="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full text-[#8E92BC] dark:text-[#94A3B8] transition hover:bg-[#F1F3FB] dark:hover:bg-[#232748] hover:text-[#0F172A] dark:hover:text-white"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" />
@@ -778,7 +778,7 @@ export function HelpPage() {
             <button
               type="button"
               onClick={() => setActiveTopic(null)}
-              className="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full text-[#8E92BC] dark:text-[#64748B] transition hover:bg-[#F1F3FB] dark:hover:bg-[#232748] hover:text-[#0F172A] dark:hover:text-white"
+              className="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full text-[#8E92BC] dark:text-[#94A3B8] transition hover:bg-[#F1F3FB] dark:hover:bg-[#232748] hover:text-[#0F172A] dark:hover:text-white"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" />
@@ -805,7 +805,7 @@ export function HelpPage() {
                   className="flex cursor-pointer items-center justify-between rounded-xl border border-[#E2E8F0]/70 dark:border-[#334155]/80 p-3 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] transition hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:bg-[#F6F2FF] dark:hover:bg-[#201C42] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
                 >
                   <span>{art}</span>
-                  <ChevronRight className="h-4 w-4 text-[#8E92BC] dark:text-[#64748B]" />
+                  <ChevronRight className="h-4 w-4 text-[#8E92BC] dark:text-[#94A3B8]" />
                 </div>
               ))}
             </div>
@@ -824,7 +824,7 @@ export function HelpPage() {
             <button
               type="button"
               onClick={() => setVideoModalOpen(false)}
-              className="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full text-[#8E92BC] dark:text-[#64748B] transition hover:bg-[#F1F3FB] dark:hover:bg-[#232748] hover:text-[#0F172A] dark:hover:text-white"
+              className="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full text-[#8E92BC] dark:text-[#94A3B8] transition hover:bg-[#F1F3FB] dark:hover:bg-[#232748] hover:text-[#0F172A] dark:hover:text-white"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" />
@@ -884,7 +884,7 @@ export function HelpPage() {
             <button
               type="button"
               onClick={() => setContactModalOpen(false)}
-              className="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full text-[#8E92BC] dark:text-[#64748B] transition hover:bg-[#F1F3FB] dark:hover:bg-[#232748] hover:text-[#0F172A] dark:hover:text-white"
+              className="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full text-[#8E92BC] dark:text-[#94A3B8] transition hover:bg-[#F1F3FB] dark:hover:bg-[#232748] hover:text-[#0F172A] dark:hover:text-white"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" />
@@ -972,7 +972,7 @@ export function HelpPage() {
             <button
               type="button"
               onClick={() => setGettingStartedModalOpen(false)}
-              className="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full text-[#8E92BC] dark:text-[#64748B] transition hover:bg-[#F1F3FB] dark:hover:bg-[#232748] hover:text-[#0F172A] dark:hover:text-white"
+              className="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full text-[#8E92BC] dark:text-[#94A3B8] transition hover:bg-[#F1F3FB] dark:hover:bg-[#232748] hover:text-[#0F172A] dark:hover:text-white"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" />

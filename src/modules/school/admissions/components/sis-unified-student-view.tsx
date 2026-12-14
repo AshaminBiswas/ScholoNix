@@ -458,7 +458,7 @@ export function SisUnifiedStudentView({
                 setPage(1);
               }}
               aria-pressed={isSelected}
-              className={`group relative text-left flex items-center gap-2.5 rounded-[14px] border p-2.5 sm:p-3 transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] motion-reduce:transition-none cursor-pointer shadow-[0_3px_12px_rgba(15, 23, 42,0.04)] dark:shadow-[0_4px_16px_rgba(2, 6, 23,0.4)] ${card.cardCls} ${
+              className={`group relative text-left flex items-center gap-2.5 rounded-[14px] border p-2.5 sm:p-3 transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] motion-reduce:transition-none cursor-pointer shadow-[0_3px_12px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_16px_rgba(2,6,23,0.4)] ${card.cardCls} ${
                 isSelected ? "ring-2 ring-[#7A38E5] dark:ring-[#1FA2FF]" : ""
               }`}
             >
@@ -488,7 +488,7 @@ export function SisUnifiedStudentView({
       </div>
 
       {/* Row 2: Unified Search & Filter Strip */}
-      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-2.5 shadow-[0_3px_14px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95">
+      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-2.5 shadow-[0_3px_14px_rgba(15,23,42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95">
         <div className="flex flex-wrap items-center gap-2">
           {/* Instant Client Search */}
           <div className="relative flex-1 min-w-[210px]">
@@ -505,7 +505,7 @@ export function SisUnifiedStudentView({
               }}
               placeholder="Search by name, admission no., roll no. or mobile..."
               aria-label="Search students or applicants"
-              className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] pl-9 pr-4 py-1.5 text-[11.5px] font-medium text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:bg-white focus:outline-none transition dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0B1222]"
+              className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] pl-9 pr-4 py-1.5 text-[11.5px] font-medium text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:bg-white focus:outline-none transition dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0B1222]"
             />
             {searchTerm && (
               <button
@@ -662,7 +662,7 @@ export function SisUnifiedStudentView({
       </div>
 
       {/* Row 3: Fast Interactive Roster Table + Pagination */}
-      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] overflow-hidden dark:border-[#1E293B] dark:bg-[#0F172A]/95">
+      <div className="rounded-[14px] border border-[#E3E6F4] bg-white/95 shadow-[0_4px_16px_rgba(15,23,42,0.04)] overflow-hidden dark:border-[#1E293B] dark:bg-[#0F172A]/95">
         {pageRows.length === 0 ? (
           <div className="p-4 text-center space-y-2.5">
             <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#C4B5FD]">
@@ -878,7 +878,7 @@ export function SisUnifiedStudentView({
                             <div
                               role="menu"
                               aria-label={`Quick actions for ${row.studentName}`}
-                              className="absolute right-0 top-7 z-30 w-44 rounded-xl border border-[#E2E8F0] bg-white p-1.5 text-left text-[11px] font-semibold shadow-[0_12px_32px_rgba(15, 23, 42,0.16)] dark:border-[#334155] dark:bg-[#0F172A] dark:shadow-[0_14px_34px_rgba(2, 6, 23,0.65)]"
+                              className="absolute right-0 top-7 z-30 w-44 rounded-xl border border-[#E2E8F0] bg-white p-1.5 text-left text-[11px] font-semibold shadow-[0_12px_32px_rgba(15,23,42,0.16)] dark:border-[#334155] dark:bg-[#0F172A] dark:shadow-[0_14px_34px_rgba(2,6,23,0.65)]"
                             >
                               <button
                                 type="button"
@@ -973,7 +973,7 @@ export function SisUnifiedStudentView({
 
               {pageNumbers.map((p, idx) =>
                 p === "..." ? (
-                  <span key={`dots-${idx}`} className="px-1 text-[#64748B]">
+                  <span key={`dots-${idx}`} className="px-1 text-[#64748B] dark:text-[#94A3B8]">
                     ...
                   </span>
                 ) : (

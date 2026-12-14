@@ -474,7 +474,7 @@ export function BlogPage() {
         {/* =========================================================================
             2. HERO SECTION (Title, Subtitle, Search, 3D Hero Artwork)
             ========================================================================= */}
-        <section className="relative overflow-hidden rounded-[28px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F8F6FE]/90 dark:via-[#162036]/90 to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 sm:p-4 lg:p-4 shadow-[0_16px_40px_rgba(15, 23, 42,0.08)] backdrop-blur-md">
+        <section className="relative overflow-hidden rounded-[28px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F8F6FE]/90 dark:via-[#162036]/90 to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 sm:p-4 lg:p-4 shadow-[0_16px_40px_rgba(15,23,42,0.08)] backdrop-blur-md">
           <div className="grid items-center gap-4 lg:grid-cols-12 lg:gap-4">
             {/* Left Content */}
             <div className="space-y-4 lg:col-span-7">
@@ -500,8 +500,8 @@ export function BlogPage() {
 
               {/* Search Bar with Micro-interactions */}
               <div className="relative max-w-md pt-2">
-                <div className="relative flex items-center rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-1.5 shadow-[0_8px_25px_rgba(15, 23, 42,0.06)] transition-all focus-within:border-[#7A38E5] dark:focus-within:border-[#1FA2FF] focus-within:ring-3 focus-within:ring-[#7A38E5]/15">
-                  <div className="pl-3 pr-2 text-[#8E92BC] dark:text-[#64748B]">
+                <div className="relative flex items-center rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-1.5 shadow-[0_8px_25px_rgba(15,23,42,0.06)] transition-all focus-within:border-[#7A38E5] dark:focus-within:border-[#1FA2FF] focus-within:ring-3 focus-within:ring-[#7A38E5]/15">
+                  <div className="pl-3 pr-2 text-[#8E92BC] dark:text-[#94A3B8]">
                     <Search className="h-5 w-5" />
                   </div>
                   <input
@@ -516,7 +516,7 @@ export function BlogPage() {
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      className="mr-1 p-1 text-[#8E92BC] dark:text-[#64748B] hover:text-[#0F172A] dark:hover:text-white"
+                      className="mr-1 p-1 text-[#8E92BC] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white"
                       title="Clear search"
                     >
                       <X className="h-4 w-4" />
@@ -602,7 +602,7 @@ export function BlogPage() {
                   </span>
                 </div>
 
-                <div className="group relative overflow-hidden rounded-[24px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF]/90 dark:via-[#1D1538]/90 to-[#F6F2FF]/70 dark:to-[#1D1538]/75 shadow-[0_12px_36px_rgba(15, 23, 42,0.08)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_20px_45px_rgba(122, 56, 229,0.16)]">
+                <div className="group relative overflow-hidden rounded-[24px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF]/90 dark:via-[#1D1538]/90 to-[#F6F2FF]/70 dark:to-[#1D1538]/75 shadow-[0_12px_36px_rgba(15,23,42,0.08)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_20px_45px_rgba(122,56,229,0.16)]">
                   <div className="grid md:grid-cols-12">
                     {/* Visual / Image */}
                     <div className="relative md:col-span-5">
@@ -705,7 +705,7 @@ export function BlogPage() {
                   {latestPosts.map((post) => (
                     <article
                       key={post.id}
-                      className="group relative overflow-hidden rounded-[20px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF]/90 dark:via-[#19193D]/90 to-[#F2EDFD]/60 dark:to-[#221B48]/70 p-4 sm:p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_16px_36px_rgba(122, 56, 229,0.14)]"
+                      className="group relative overflow-hidden rounded-[20px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF]/90 dark:via-[#19193D]/90 to-[#F2EDFD]/60 dark:to-[#221B48]/70 p-4 sm:p-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_16px_36px_rgba(122,56,229,0.14)]"
                     >
                       <div className="grid gap-4 sm:grid-cols-12 sm:gap-4">
                         {/* Thumbnail Graphic */}
@@ -825,7 +825,7 @@ export function BlogPage() {
               ======================================================================= */}
           <aside className="space-y-4 lg:col-span-4">
             {/* Widget 1: Subscribe to Our Blog */}
-            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 shadow-[0_12px_32px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 shadow-[0_12px_32px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60">
                   <Mail className="h-4 w-4" />
@@ -873,7 +873,7 @@ export function BlogPage() {
             </div>
 
             {/* Widget 2: Popular Articles */}
-            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#211C47]/80 p-4 shadow-[0_12px_32px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#211C47]/80 p-4 shadow-[0_12px_32px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <div className="flex items-center gap-2">
                 <Flame className="h-4 w-4 text-[#F97316] dark:text-[#FB923C]" />
                 <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -910,7 +910,7 @@ export function BlogPage() {
             </div>
 
             {/* Widget 3: Topics with count badges */}
-            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#211C47]/80 p-4 shadow-[0_12px_32px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#211C47]/80 p-4 shadow-[0_12px_32px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <div className="flex items-center gap-2">
                 <Tag className="h-4 w-4 text-[#7A38E5] dark:text-[#B99BFF]" />
                 <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Topics</h3>
@@ -950,7 +950,7 @@ export function BlogPage() {
             </div>
 
             {/* Widget 4: Transform Your School Operations CTA Card */}
-            <div className="relative overflow-hidden rounded-[24px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 text-center shadow-[0_16px_40px_rgba(15, 23, 42,0.08)] backdrop-blur-sm">
+            <div className="relative overflow-hidden rounded-[24px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 text-center shadow-[0_16px_40px_rgba(15,23,42,0.08)] backdrop-blur-sm">
               <div className="mx-auto max-w-[160px] pb-2">
                 <SchoolIllustration />
               </div>

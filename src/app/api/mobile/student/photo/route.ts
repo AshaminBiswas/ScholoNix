@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { AuthorizationError, NotFoundError, toErrorResponse } from "@/lib/errors";
+import { AuthorizationError, NotFoundError, ValidationError, toErrorResponse } from "@/lib/errors";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { resolveApiTenantActor } from "@/server/school/resolve-api-tenant";
 import { sessionService } from "@/server/auth/session-service";
@@ -99,6 +99,44 @@ async function resolveAuthorizedStudent(params: {
   });
 }
 
+function isAllowedStudentPhotoRedirect(rawUrl: string, requestOrigin: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:") {
+      return false;
+    }
+    const targetHost = parsed.hostname.toLowerCase();
+    if (targetHost === "ik.imagekit.io" || targetHost.endsWith(".ik.imagekit.io")) {
+      return true;
+    }
+
+    const candidateOrigins = [
+      requestOrigin,
+      process.env.IMAGEKIT_URL_ENDPOINT,
+      process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT,
+      process.env.OBJECT_STORAGE_ENDPOINT,
+      process.env.R2_PUBLIC_URL,
+      process.env.APP_URL,
+      process.env.NEXT_PUBLIC_APP_URL,
+    ];
+    for (const candidate of candidateOrigins) {
+      const trimmed = candidate?.trim();
+      if (!trimmed) continue;
+      try {
+        const candidateHost = new URL(trimmed).hostname.toLowerCase();
+        if (candidateHost && candidateHost === targetHost) {
+          return true;
+        }
+      } catch {
+        // Ignore malformed optional origin env vars
+      }
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export async function GET(req: NextRequest) {
   try {
     const resolved = await resolveApiTenantActor(req, {
@@ -130,6 +168,9 @@ export async function GET(req: NextRequest) {
     }
 
     if (key.startsWith("http://") || key.startsWith("https://")) {
+      if (!isAllowedStudentPhotoRedirect(key, url.origin)) {
+        throw new ValidationError("Untrusted student profile photo URL.");
+      }
       return NextResponse.redirect(key);
     }
 

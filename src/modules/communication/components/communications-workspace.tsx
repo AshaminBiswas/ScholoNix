@@ -1294,7 +1294,7 @@ export function CommunicationsWorkspace({
               <div className="flex items-center gap-2">
                 <div className="relative flex-1 sm:w-56">
                   <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]"
+                    className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]"
                     aria-hidden="true"
                   />
                   <input

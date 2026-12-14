@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import { maskEmail } from "@/server/security/crypto";
 import { AppError, ValidationError } from "@/lib/errors";
+import { isCloudflareWorkersRuntime } from "@/lib/runtime/cloudflare";
 import { logger } from "@/lib/logger";
 import { renderOtpEmailHtml } from "./email-template";
 
@@ -79,6 +80,10 @@ export function getSenderAddress(): string {
  * Creates a configured Nodemailer transporter or returns null if not configured.
  */
 async function getTransporter() {
+  if (isCloudflareWorkersRuntime()) {
+    return null;
+  }
+
   const host = stripSurroundingQuotes(process.env.SMTP_HOST || process.env.EMAIL_HOST);
   const port = parseInt(
     stripSurroundingQuotes(process.env.SMTP_PORT || process.env.EMAIL_PORT) || "587",
@@ -332,6 +337,14 @@ If you did not request this, please ignore this email.
     );
   }
 
+  if (process.env.NODE_ENV === "production") {
+    throw new AppError(
+      "Email verification delivery provider is not configured.",
+      502,
+      "EMAIL_PROVIDER_NOT_CONFIGURED",
+    );
+  }
+
   // 4. Simulated development fallback ONLY when NO real providers are configured
   console.info(
     `[EmailService:Simulated] Email to ${maskEmail(params.to)}: OTP=${params.code} for ${params.purpose}`,
@@ -381,7 +394,10 @@ export async function sendTransactionalEmail(params: {
   const resendApiKey = stripSurroundingQuotes(
     process.env.RESEND_API_KEY || process.env.EMAIL_PROVIDER_API_KEY,
   );
+  let providerAttempted = false;
+  let lastError: string | null = null;
   if (resendApiKey) {
+    providerAttempted = true;
     try {
       const body: Record<string, unknown> = {
         from: fromAddress,
@@ -404,12 +420,14 @@ export async function sendTransactionalEmail(params: {
         const data = (await res.json().catch(() => ({}))) as { id?: string };
         return { success: true, messageId: data.id || `resend_${Date.now()}` };
       }
-    } catch {
-      // Fall through cleanly if network/provider fails in dev
+      lastError = `Email provider responded with status ${res.status}.`;
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : "Failed to send email via Resend.";
     }
   }
 
   if (transporter) {
+    providerAttempted = true;
     try {
       const info = await transporter.sendMail({
         from: fromAddress,
@@ -421,9 +439,20 @@ export async function sendTransactionalEmail(params: {
         html,
       });
       return { success: true, messageId: info.messageId };
-    } catch {
-      // Fall through to simulated flag when SMTP fails in local dev
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : "Failed to send email via SMTP.";
     }
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    throw new AppError(
+      lastError ||
+        (providerAttempted
+          ? "Failed to deliver transactional email."
+          : "Email delivery provider is not configured."),
+      502,
+      providerAttempted ? "EMAIL_DELIVERY_FAILED" : "EMAIL_PROVIDER_NOT_CONFIGURED",
+    );
   }
 
   logger.info(

@@ -296,7 +296,7 @@ async function getAdmissionsSchemaCaps(tx: any): Promise<AdmissionsSchemaCaps> {
   }
 
   try {
-    const rows = (await tx.$queryRawUnsafe(`
+    const rows = (await tx.$queryRaw`
       SELECT
         EXISTS (
           SELECT 1 FROM information_schema.columns
@@ -312,7 +312,7 @@ async function getAdmissionsSchemaCaps(tx: any): Promise<AdmissionsSchemaCaps> {
         ) AS has_enrollment_status,
         to_regclass('public.admission_fee_ledgers') IS NOT NULL AS has_fee_ledgers,
         to_regclass('public.admission_fee_payments') IS NOT NULL AS has_fee_payments
-    `)) as Array<{
+    `) as Array<{
       has_receipt_seq?: boolean;
       has_enrollment_status?: boolean;
       has_fee_ledgers?: boolean;
@@ -429,7 +429,7 @@ async function setTransactionTenantContext(
   schoolId: string,
 ): Promise<void> {
   if (!UUID_REGEX.test(schoolId)) {
-    return;
+    throw new ValidationError("Invalid tenant school identifier.");
   }
   await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
 }
@@ -4958,7 +4958,7 @@ class AdmissionsTenantRepository extends BaseTenantRepository {
                 Number(ledgerRow.totalFeePaise) - Number(ledgerRow.concessionPaise || 0),
               );
               const outstanding = Math.max(0, netFee - paidSoFar);
-              if (netFee > 0 && amountPaise > outstanding) {
+              if (amountPaise > outstanding) {
                 throw new ValidationError(
                   `Payment of ₹${(amountPaise / 100).toFixed(2)} exceeds remaining balance of ₹${(outstanding / 100).toFixed(2)}.`,
                 );

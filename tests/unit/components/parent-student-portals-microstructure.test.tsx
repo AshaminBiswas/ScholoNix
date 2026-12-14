@@ -128,9 +128,10 @@ describe("Starter Plan 8: Parent & Student Portals Micro-Structure & Dark Mode U
     );
 
     expect(container.innerHTML).toContain("dark:bg-[#0F172A]");
-    expect(screen.getByText(/Sunrise Public School · CBSE/i)).toBeTruthy();
+    expect(screen.getByText(/Welcome back, Aarav/i)).toBeTruthy();
+    expect(screen.getByText(/Class V · Section A · Roll 12/i)).toBeTruthy();
     expect(screen.getByText("Published Exam Schedule (1)")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Download Report Card PDF/i })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Report Card PDF/i })).toBeTruthy();
     expect(screen.getByRole("link", { name: /Receipt PDF/i }).getAttribute("href")).toBe(
       "/api/school/fees/receipt/pdf?receiptNumber=REC-2026-0001",
     );

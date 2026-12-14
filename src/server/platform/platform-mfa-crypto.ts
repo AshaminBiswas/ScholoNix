@@ -348,29 +348,8 @@ export function resolveWebAuthnContext(req: {
   headers: { get(name: string): string | null };
   nextUrl: { host: string; protocol: string; origin: string };
 }): { primaryRpId: string; expectedRpIds: string[]; expectedOrigins: string[] } {
-  const host = (
-    req.headers.get("x-forwarded-host") ||
-    req.headers.get("host") ||
-    req.nextUrl.host ||
-    "localhost:3000"
-  )
-    .split(",")[0]!
-    .trim();
-  const proto = (
-    req.headers.get("x-forwarded-proto") ||
-    req.nextUrl.protocol.replace(":", "") ||
-    (host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https")
-  )
-    .split(",")[0]!
-    .trim();
-
-  const primaryRpId = host.split(":")[0]!.toLowerCase();
-  const rpIds = new Set<string>([primaryRpId]);
-  const origins = new Set<string>([`${proto}://${host}`]);
-
-  if (req.nextUrl.origin && req.nextUrl.origin !== "null") {
-    origins.add(req.nextUrl.origin);
-  }
+  const configuredOrigins = new Set<string>();
+  const configuredRpIds = new Set<string>();
 
   const vercelCandidates = [
     process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -382,16 +361,77 @@ export function resolveWebAuthnContext(req: {
   for (const envUrl of [
     process.env.NEXT_PUBLIC_APP_URL,
     process.env.APP_URL,
+    process.env.ADMIN_URL,
     ...vercelCandidates,
   ]) {
     if (!envUrl) continue;
     try {
       const parsed = new URL(envUrl);
-      origins.add(parsed.origin);
-      rpIds.add(parsed.hostname.toLowerCase());
+      configuredOrigins.add(parsed.origin);
+      configuredRpIds.add(parsed.hostname.toLowerCase());
     } catch {
       // ignore invalid env URL
     }
+  }
+
+  const rootDomain = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || process.env.ROOT_DOMAIN || "")
+    .trim()
+    .toLowerCase()
+    .replace(/:\d+$/, "");
+  if (rootDomain) {
+    configuredRpIds.add(rootDomain);
+  }
+
+  const rawHostHeader = (
+    req.headers.get("host") ||
+    req.nextUrl.host ||
+    "localhost:3000"
+  )
+    .split(",")[0]!
+    .trim();
+  const forwardedHostHeader = (req.headers.get("x-forwarded-host") || "").split(",")[0]!.trim();
+
+  const isHostAllowedByConfig = (candidateHost: string): boolean => {
+    const bare = candidateHost.split(":")[0]!.toLowerCase();
+    if (!bare) return false;
+    if (bare === "localhost" || bare === "127.0.0.1") return true;
+    if (configuredRpIds.size === 0) {
+      return process.env.NODE_ENV !== "production";
+    }
+    if (configuredRpIds.has(bare)) return true;
+    if (rootDomain && (bare === rootDomain || bare.endsWith(`.${rootDomain}`))) return true;
+    return false;
+  };
+
+  const host =
+    forwardedHostHeader && isHostAllowedByConfig(forwardedHostHeader)
+      ? forwardedHostHeader
+      : isHostAllowedByConfig(rawHostHeader)
+        ? rawHostHeader
+        : Array.from(configuredRpIds)[0] || rawHostHeader;
+
+  const rawProto = (
+    req.headers.get("x-forwarded-proto") ||
+    req.nextUrl.protocol.replace(":", "") ||
+    (host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https")
+  )
+    .split(",")[0]!
+    .trim()
+    .toLowerCase();
+  const proto = rawProto === "http" || rawProto === "https" ? rawProto : "https";
+
+  const primaryRpId = host.split(":")[0]!.toLowerCase();
+  const rpIds = new Set<string>([primaryRpId, ...configuredRpIds]);
+  const origins = new Set<string>([`${proto}://${host}`, ...configuredOrigins]);
+
+  if (
+    req.nextUrl.origin &&
+    req.nextUrl.origin !== "null" &&
+    (process.env.NODE_ENV !== "production" ||
+      configuredOrigins.size === 0 ||
+      configuredOrigins.has(req.nextUrl.origin))
+  ) {
+    origins.add(req.nextUrl.origin);
   }
 
   return {

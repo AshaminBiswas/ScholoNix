@@ -95,7 +95,7 @@ export function SchoolHelpView({ school, user }: SchoolHelpViewProps) {
   return (
     <SchoolWorkspaceShell school={school} user={user} activeNav="help">
       {/* Breadcrumb & Header Banner */}
-      <div className="relative overflow-hidden rounded-[22px] border border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/88 backdrop-blur-md p-4 sm:p-4 shadow-[0_12px_32px_rgba(122, 56, 229,0.09)] dark:border-[#3A3570]/90 dark:from-[#0F172A]/95 dark:via-[#1B1940]/90 dark:to-[#131F40]/88 dark:shadow-[0_12px_32px_rgba(2, 6, 23,0.45)]">
+      <div className="relative overflow-hidden rounded-[22px] border border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/88 backdrop-blur-md p-4 sm:p-4 shadow-[0_12px_32px_rgba(122,56,229,0.09)] dark:border-[#3A3570]/90 dark:from-[#0F172A]/95 dark:via-[#1B1940]/90 dark:to-[#131F40]/88 dark:shadow-[0_12px_32px_rgba(2,6,23,0.45)]">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7A38E5] via-[#7A38E5] to-[#1FA2FF]" />
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <Link
@@ -126,7 +126,7 @@ export function SchoolHelpView({ school, user }: SchoolHelpViewProps) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search guides on setup, admissions, attendance, fees..."
-            className="w-full rounded-[14px] border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-4 py-2.5 text-xs sm:text-sm font-medium text-[#0F172A] placeholder-[#9094B0] focus:border-[#7A38E5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder-[#64748B] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0F172A] dark:focus:ring-[#1FA2FF]/30"
+            className="w-full rounded-[14px] border border-[#CBD5E1] bg-[#F6F2FF] pl-10 pr-4 py-2.5 text-xs sm:text-sm font-medium text-[#0F172A] placeholder-[#9094B0] focus:border-[#7A38E5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder-[#94A3B8] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0F172A] dark:focus:ring-[#1FA2FF]/30"
           />
         </div>
 
@@ -137,7 +137,7 @@ export function SchoolHelpView({ school, user }: SchoolHelpViewProps) {
             onClick={() => setSelectedCategory("all")}
             className={`rounded-full px-3 py-1 text-xs font-bold transition cursor-pointer ${
               selectedCategory === "all"
-                ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.26)]"
+                ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_6px_16px_rgba(122,56,229,0.26)]"
                 : "border border-[#E2E8F0]/90 bg-white/85 backdrop-blur-sm text-[#475569] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222]/85 dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF]"
             }`}
           >
@@ -150,7 +150,7 @@ export function SchoolHelpView({ school, user }: SchoolHelpViewProps) {
               onClick={() => setSelectedCategory(t.id)}
               className={`rounded-full px-3 py-1 text-xs font-bold transition cursor-pointer ${
                 selectedCategory === t.id
-                  ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.26)]"
+                  ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_6px_16px_rgba(122,56,229,0.26)]"
                   : "border border-[#E2E8F0]/90 bg-white/85 backdrop-blur-sm text-[#475569] hover:border-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222]/85 dark:text-[#E2E8F0] dark:hover:border-[#1FA2FF]"
               }`}
             >
@@ -182,7 +182,7 @@ export function SchoolHelpView({ school, user }: SchoolHelpViewProps) {
               <Link
                 key={article.id}
                 href={buildSchoolRoute(school.slug, `help/${article.slug}`)}
-                className="group relative overflow-hidden rounded-[18px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_22px_rgba(15, 23, 42,0.06)] transition hover:-translate-y-0.5 hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122, 56, 229,0.14)] flex flex-col justify-between dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:hover:border-[#1FA2FF]"
+                className="group relative overflow-hidden rounded-[18px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_22px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122,56,229,0.14)] flex flex-col justify-between dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:hover:border-[#1FA2FF]"
               >
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] opacity-0 transition-opacity group-hover:opacity-100" />
                 <div>
@@ -221,7 +221,7 @@ export function SchoolHelpView({ school, user }: SchoolHelpViewProps) {
             {filteredTopics.map((topic) => (
               <div
                 key={topic.id}
-                className="group relative overflow-hidden rounded-[18px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_22px_rgba(15, 23, 42,0.06)] transition hover:border-[#1FA2FF] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
+                className="group relative overflow-hidden rounded-[18px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_22px_rgba(15,23,42,0.06)] transition hover:border-[#1FA2FF] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#F6F2FF] text-[#7A38E5] ring-1 ring-[#D4C5FA] dark:bg-[#1D1538] dark:text-[#D8C8FE] dark:ring-[#43347A]">
@@ -265,13 +265,13 @@ export function SchoolHelpView({ school, user }: SchoolHelpViewProps) {
 
         <section className="lg:col-span-4 space-y-3">
           <h2 className="text-base sm:text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">Quick Walkthroughs</h2>
-          <div className="rounded-[18px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_22px_rgba(15, 23, 42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+          <div className="rounded-[18px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_22px_rgba(15,23,42,0.06)] space-y-3 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
             {VIDEO_TUTORIALS.map((vid) => (
               <div
                 key={vid.id}
                 className="flex items-start gap-3 rounded-[12px] border border-[#DDD5FA]/90 bg-gradient-to-r from-[#F6F2FF]/95 to-[#F1F6FF]/95 p-3 dark:border-[#2C285A] dark:from-[#151836]/95 dark:to-[#131D3D]/95"
               >
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_4px_12px_rgba(122, 56, 229,0.28)]">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_4px_12px_rgba(122,56,229,0.28)]">
                   <Play className="h-3.5 w-3.5 ml-0.5" />
                 </div>
                 <div className="min-w-0">

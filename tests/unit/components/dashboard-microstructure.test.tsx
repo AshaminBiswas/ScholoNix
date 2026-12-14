@@ -11,6 +11,8 @@ vi.mock("next/navigation", () => ({
     push: vi.fn(),
     prefetch: vi.fn(),
   }),
+  usePathname: () => "/sc_demo1234",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 const sampleData: SchoolDashboardData = {
@@ -172,29 +174,24 @@ describe("SchoolDashboard Role-Specific & Plan-Aware Micro-Structure", () => {
 
     expect(screen.queryByText("Principal Overview")).toBeNull();
     expect(screen.queryByText("Role:")).toBeNull();
-    expect(screen.getByText("2026 – 2027")).toBeTruthy();
-    expect(screen.getByLabelText(/Parents: 380 \(Linked family accounts\)/i)).toBeTruthy();
-    expect(screen.getByText("380")).toBeTruthy();
+    expect(screen.getAllByText("2026 – 2027").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("Total Students")).toBeTruthy();
     expect(screen.getByText("30")).toBeTruthy();
     expect(screen.getByText("Today's Attendance")).toBeTruthy();
-    expect(screen.getByText("94.5%")).toBeTruthy();
-    expect(screen.getByText(/Class Strength/i)).toBeTruthy();
+    expect(screen.getAllByText("94.5%").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole("heading", { name: "Student Strength" })).toBeTruthy();
     expect(screen.getByText("Fee Collection")).toBeTruthy();
-    expect(screen.getByText("Upcoming Examinations")).toBeTruthy();
-    expect(screen.getByText("Mid-Term Mathematics Exam")).toBeTruthy();
-    expect(screen.getByText("Calendar & Events")).toBeTruthy();
+    expect(screen.getByText("Pending Fees")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Recent Admissions" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Upcoming Events" })).toBeTruthy();
     expect(screen.getByText("Annual Sports Meet")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Notices & Circulars" })).toBeTruthy();
-    expect(screen.getByText("Recent School Activities")).toBeTruthy();
-    expect(screen.getByText("Pending Approvals")).toBeTruthy();
-    expect(screen.getByText("6 Admissions waiting review")).toBeTruthy();
-    expect(screen.getByText("Unread Notifications")).toBeTruthy();
-    expect(screen.getByText("Quick Links")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Latest Notices" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Quick Actions" })).toBeTruthy();
 
     // Verify compact grid & responsive KPI layout and dark-mode semantic tokens exist
-    const kpiRegion = screen.getByLabelText("Campus strength summaries");
-    expect(kpiRegion.className).toContain("grid-cols-2");
-    expect(kpiRegion.className).toContain("lg:grid-cols-4");
+    const kpiRegion = screen.getByLabelText("Key school metrics");
+    expect(kpiRegion.className).toContain("grid-cols-1");
+    expect(kpiRegion.className).toContain("lg:grid-cols-5");
   });
 
   it("renders strictly role-scoped widgets for TEACHER and hides admin-only Fee Summary", () => {
@@ -221,10 +218,10 @@ describe("SchoolDashboard Role-Specific & Plan-Aware Micro-Structure", () => {
     expect(screen.queryByText("Faculty Overview")).toBeNull();
     expect(screen.queryByText("Role:")).toBeNull();
     expect(screen.getByText("Today's Attendance")).toBeTruthy();
-    expect(screen.getByText("Upcoming Examinations")).toBeTruthy();
-    expect(screen.getByText("Calendar & Events")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Notices & Circulars" })).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Fee Collection" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Upcoming Events" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Latest Notices" })).toBeTruthy();
+    expect(screen.queryByText("Fee Collection")).toBeNull();
+    expect(screen.queryByText("Pending Fees")).toBeNull();
   });
 
   it("respects Feature Engine overrides by hiding disabled feeLedgers widget", () => {
@@ -254,6 +251,7 @@ describe("SchoolDashboard Role-Specific & Plan-Aware Micro-Structure", () => {
     expect(
       screen.queryByText(/Central institution health across students, parents, teachers, staff, and finance\./i),
     ).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Fee Collection" })).toBeNull();
+    expect(screen.queryByText("Fee Collection")).toBeNull();
+    expect(screen.queryByText("Pending Fees")).toBeNull();
   });
 });

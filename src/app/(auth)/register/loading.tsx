@@ -57,7 +57,7 @@ export default function RegisterLoading() {
             </div>
 
             {/* Form Container Card Skeleton */}
-            <div className="rounded-[20px] border border-[#D0D6F0] bg-white p-4 sm:p-4 shadow-[0_12px_32px_rgba(15, 23, 42,0.09)] space-y-4 dark:border-[#1E293B] dark:bg-[#0F172A] dark:shadow-black/50">
+            <div className="rounded-[20px] border border-[#D0D6F0] bg-white p-4 sm:p-4 shadow-[0_12px_32px_rgba(15,23,42,0.09)] space-y-4 dark:border-[#1E293B] dark:bg-[#0F172A] dark:shadow-black/50">
               {/* Form Title & Subtitle */}
               <div className="border-b border-[#E2E8F0] pb-4 space-y-2 dark:border-[#1E293B]">
                 <Skeleton className="h-6 w-44" />
@@ -117,7 +117,7 @@ export default function RegisterLoading() {
           {/* Right Column: Guide & Help Cards Skeleton (4 cols) */}
           <div className="space-y-4 lg:col-span-4">
             {/* What Happens Next Card Skeleton */}
-            <div className="rounded-[16px] border border-[#E2E8F0] bg-white p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.08)] space-y-4 dark:border-[#1E293B] dark:bg-[#0F172A] dark:shadow-black/50">
+            <div className="rounded-[16px] border border-[#E2E8F0] bg-white p-4 shadow-[0_8px_24px_rgba(15,23,42,0.08)] space-y-4 dark:border-[#1E293B] dark:bg-[#0F172A] dark:shadow-black/50">
               <Skeleton className="h-5 w-44" />
               {[1, 2, 3].map((item) => (
                 <div key={item} className="flex gap-3">

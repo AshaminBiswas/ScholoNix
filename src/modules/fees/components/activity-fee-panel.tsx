@@ -523,7 +523,7 @@ export function ActivityFeePanel({
                   Academic Year
                 </label>
                 <div className="relative">
-                  <Calendar className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                  <Calendar className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                   <select
                     id="act-year-filter"
                     value={yearFilter}
@@ -572,7 +572,7 @@ export function ActivityFeePanel({
               </div>
 
               <div className="relative min-w-[200px] flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                 <input
                   type="search"
                   aria-label="Search by activity name"
@@ -1042,7 +1042,7 @@ export function ActivityFeePanel({
               <h3 id="act-modal-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 {editingActivity ? "Edit Activity Fee" : "Add Activity Fee"}
               </h3>
-              <button type="button" onClick={() => setModalOpen(false)} aria-label="Close activity form" className="p-1 text-[#64748B]">
+              <button type="button" onClick={() => setModalOpen(false)} aria-label="Close activity form" className="p-1 text-[#64748B] dark:text-[#94A3B8]">
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>

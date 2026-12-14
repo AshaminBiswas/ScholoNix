@@ -39,7 +39,7 @@ export function PlatformVerticalBarChart({
               </span>
               <div
                 style={{ height: `${heightPct}%` }}
-                className="w-full max-w-[42px] rounded-t-[10px] bg-gradient-to-b from-[#7A38E5] via-[#7A38E5] to-[#5B21B6] shadow-[0_6px_14px_rgba(122, 56, 229,0.22)] transition-all duration-300 group-hover:brightness-110 dark:from-[#29D8F5] dark:via-[#7A38E5] dark:to-[#4666E5]"
+                className="w-full max-w-[42px] rounded-t-[10px] bg-gradient-to-b from-[#7A38E5] via-[#7A38E5] to-[#5B21B6] shadow-[0_6px_14px_rgba(122,56,229,0.22)] transition-all duration-300 group-hover:brightness-110 dark:from-[#29D8F5] dark:via-[#7A38E5] dark:to-[#4666E5]"
                 title={`${bar.label}: ${bar.count}`}
               />
             </div>

@@ -7,7 +7,7 @@ import { entitlementService } from "@/server/authorization/entitlement-service";
 import { checkRateLimit } from "@/server/integrations/redis";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { resolveAuthorizedCampusRoles } from "@/server/auth/mobile-roles";
-import { getDummyPasswordHash, verifyPassword } from "@/server/security/crypto";
+import { getDummyPasswordHash, normalizePhone, verifyPassword } from "@/server/security/crypto";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import {
   isStudentPortalRestricted,
@@ -66,13 +66,52 @@ export async function POST(req: NextRequest) {
         otpChannel,
         "LOGIN",
       );
-      if (!tokenCheck.valid) {
+      if (!tokenCheck.valid || !tokenCheck.identifier) {
         return NextResponse.json(
           { error: { code: "INVALID_OTP", message: "OTP verification expired or invalid." } },
           { status: 401 },
         );
       }
-      await otpService.consumeVerificationToken(parsed.verificationToken);
+
+      const normalizeOtpId = (val: string) =>
+        otpChannel === "SMS" ? normalizePhone(val) : val.trim().toLowerCase();
+      const verifiedIdentifier = normalizeOtpId(tokenCheck.identifier);
+      const userCandidates = [
+        otpChannel === "SMS" ? user.phone : user.email,
+        parsed.identifier.includes("@") || otpChannel === "EMAIL" || /^[+\d\s().-]+$/.test(parsed.identifier)
+          ? parsed.identifier
+          : null,
+      ]
+        .filter((v): v is string => Boolean(v && v.trim()))
+        .map(normalizeOtpId);
+
+      const matchesRequested =
+        otpChannel === "EMAIL"
+          ? Boolean(user.email && normalizeOtpId(user.email) === verifiedIdentifier) &&
+            (!parsed.identifier.includes("@") || normalizeOtpId(parsed.identifier) === verifiedIdentifier)
+          : Boolean(user.phone && normalizeOtpId(user.phone) === verifiedIdentifier) &&
+            (!/^[+\d\s().-]+$/.test(parsed.identifier.trim()) ||
+              normalizeOtpId(parsed.identifier) === verifiedIdentifier);
+
+      if (!matchesRequested || !userCandidates.includes(verifiedIdentifier)) {
+        return NextResponse.json(
+          {
+            error: {
+              code: "OTP_IDENTITY_MISMATCH",
+              message: "Verification token does not match the requested user account.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+
+      const consumed = await otpService.consumeVerificationToken(parsed.verificationToken);
+      if (!consumed) {
+        return NextResponse.json(
+          { error: { code: "INVALID_OTP", message: "OTP verification expired or already used." } },
+          { status: 401 },
+        );
+      }
     } else {
       const valid = await verifyPassword(parsed.password || "", user.passwordHash);
       if (!valid) {

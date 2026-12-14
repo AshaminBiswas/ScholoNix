@@ -610,15 +610,15 @@ export function TeacherDetailsPage({
               </div>
               <div className="space-y-2 text-xs text-[#334155] dark:text-[#CBD5E1]">
                 <p className="flex items-center gap-2">
-                  <Phone className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+                  <Phone className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                   <span>{teacher.phone}</span>
                 </p>
                 <p className="flex items-center gap-2">
-                  <Mail className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+                  <Mail className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                   <span className="truncate">{teacher.email || "—"}</span>
                 </p>
                 <p className="flex items-center gap-2">
-                  <MapPin className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+                  <MapPin className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                   <span>{empDetails?.workLocation || schoolName}</span>
                 </p>
               </div>
@@ -797,7 +797,7 @@ export function TeacherDetailsPage({
                       {TIMETABLE_TIMES.map((row) =>
                         row.isBreak ? (
                           <tr key="break">
-                            <td className="py-1.5 text-left text-[#64748B]">{row.label}</td>
+                            <td className="py-1.5 text-left text-[#64748B] dark:text-[#94A3B8]">{row.label}</td>
                             <td colSpan={6} className="py-1">
                               <div className="rounded-lg bg-[#EFE6FF] py-1 font-bold text-[#572EE6] dark:bg-[#231942] dark:text-[#C4B5FD]">
                                 Short Break
@@ -1157,8 +1157,9 @@ export function TeacherDetailsPage({
               </h3>
               <button
                 type="button"
+                aria-label="Close document upload dialog"
                 onClick={() => setDocModalOpen(false)}
-                className="text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                className="text-[#64748B] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1237,8 +1238,9 @@ export function TeacherDetailsPage({
               </h3>
               <button
                 type="button"
+                aria-label="Close teacher account dialog"
                 onClick={() => setAccountModalOpen(false)}
-                className="text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                className="text-[#64748B] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>

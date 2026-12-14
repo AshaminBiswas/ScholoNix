@@ -6,6 +6,7 @@ import {
   ValidationError,
 } from "@/lib/errors";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
+import { sessionService } from "@/server/auth/session-service";
 import { hashPassword, normalizePhone } from "@/server/security/crypto";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { sendTransactionalEmail, isValidEmailAddress } from "@/server/notifications/email-service";
@@ -1244,42 +1245,69 @@ export async function executeAccountManagementAction(
   }
 
   if (input.action === "ACTIVATE_ACCOUNT" && targetUserId) {
-    await db.user.update({
-      where: { id: targetUserId },
+    const res = await db.user.updateMany({
+      where: { id: targetUserId, schoolId: school.id },
       data: { status: "ACTIVE" },
     });
+    if (res.count === 0) throw new NotFoundError("Account user not found in school tenant.");
     auditAction = "ACCOUNT_ACTIVATED";
     message = `${input.targetRole === "STUDENT" ? "Student" : "Parent"} account activated.`;
   } else if (input.action === "DEACTIVATE_ACCOUNT" && targetUserId) {
-    await db.$transaction([
-      db.user.update({
-        where: { id: targetUserId },
+    const activeSessions = await db.userSession.findMany({
+      where: { userId: targetUserId, revokedAt: null },
+      select: { tokenHash: true },
+    });
+    const [upd] = await db.$transaction([
+      db.user.updateMany({
+        where: { id: targetUserId, schoolId: school.id },
         data: { status: "SUSPENDED" },
       }),
       db.userSession.updateMany({
-        where: { userId: targetUserId, revokedAt: null },
+        where: { userId: targetUserId, revokedAt: null, user: { schoolId: school.id } },
         data: { revokedAt: new Date() },
       }),
+    ]);
+    if (upd.count === 0) throw new NotFoundError("Account user not found in school tenant.");
+    await Promise.all([
+      sessionService.invalidateSessionsByTokenHashes(activeSessions.map((s) => s.tokenHash)),
+      sessionService.invalidateUserSessionsCache(targetUserId),
     ]);
     auditAction = "ACCOUNT_DEACTIVATED";
     message = `${input.targetRole === "STUDENT" ? "Student" : "Parent"} account deactivated and active sessions revoked.`;
   } else if (input.action === "REVOKE_SESSIONS" && targetUserId) {
+    const activeSessions = await db.userSession.findMany({
+      where: { userId: targetUserId, revokedAt: null, user: { schoolId: school.id } },
+      select: { tokenHash: true },
+    });
     await db.userSession.updateMany({
-      where: { userId: targetUserId, revokedAt: null },
+      where: { userId: targetUserId, revokedAt: null, user: { schoolId: school.id } },
       data: { revokedAt: new Date() },
     });
+    await Promise.all([
+      sessionService.invalidateSessionsByTokenHashes(activeSessions.map((s) => s.tokenHash)),
+      sessionService.invalidateUserSessionsCache(targetUserId),
+    ]);
     auditAction = "SESSIONS_REVOKED";
     message = "All active sessions revoked.";
   } else if (input.action === "FORCE_PASSWORD_RESET" && targetUserId) {
-    await db.$transaction([
-      db.user.update({
-        where: { id: targetUserId },
+    const activeSessions = await db.userSession.findMany({
+      where: { userId: targetUserId, revokedAt: null, user: { schoolId: school.id } },
+      select: { tokenHash: true },
+    });
+    const [upd] = await db.$transaction([
+      db.user.updateMany({
+        where: { id: targetUserId, schoolId: school.id },
         data: { mustChangePassword: true, passwordStatus: "TEMPORARY" },
       }),
       db.userSession.updateMany({
-        where: { userId: targetUserId, revokedAt: null },
+        where: { userId: targetUserId, revokedAt: null, user: { schoolId: school.id } },
         data: { revokedAt: new Date() },
       }),
+    ]);
+    if (upd.count === 0) throw new NotFoundError("Account user not found in school tenant.");
+    await Promise.all([
+      sessionService.invalidateSessionsByTokenHashes(activeSessions.map((s) => s.tokenHash)),
+      sessionService.invalidateUserSessionsCache(targetUserId),
     ]);
     auditAction = "FORCE_PASSWORD_RESET";
     message = "User will be required to change password on next login.";
@@ -1287,8 +1315,8 @@ export async function executeAccountManagementAction(
     (input.action === "RESET_PASSWORD" || input.action === "RESEND_ACTIVATION") &&
     targetUserId
   ) {
-    const userRow = await db.user.findUnique({
-      where: { id: targetUserId },
+    const userRow = await db.user.findFirst({
+      where: { id: targetUserId, schoolId: school.id },
       select: { id: true, name: true, email: true, phone: true, loginId: true },
     });
     if (!userRow) throw new NotFoundError("Account user not found.");
@@ -1298,6 +1326,10 @@ export async function executeAccountManagementAction(
       (await generateUniqueLoginId(input.targetRole, school.uniqueId || school.slug));
     const tempPassword = generateSecureTemporaryPassword();
     const tempHash = await hashPassword(tempPassword);
+    const activeSessions = await db.userSession.findMany({
+      where: { userId: targetUserId, revokedAt: null, user: { schoolId: school.id } },
+      select: { tokenHash: true },
+    });
 
     await db.$transaction([
       db.user.update({
@@ -1315,6 +1347,10 @@ export async function executeAccountManagementAction(
         where: { userId: targetUserId, revokedAt: null },
         data: { revokedAt: new Date() },
       }),
+    ]);
+    await Promise.all([
+      sessionService.invalidateSessionsByTokenHashes(activeSessions.map((s) => s.tokenHash)),
+      sessionService.invalidateUserSessionsCache(targetUserId),
     ]);
 
     const { rawToken } = await createSingleUseActivationToken(targetUserId);

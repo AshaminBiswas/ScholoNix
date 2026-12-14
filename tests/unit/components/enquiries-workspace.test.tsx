@@ -198,20 +198,6 @@ describe("EnquiriesWorkspace UI", () => {
     await actor.click(screen.getByRole("button", { name: "Enquiry List" }));
     expect(screen.getByRole("heading", { name: "Enquiry List" })).toBeTruthy();
 
-    await actor.click(screen.getByRole("button", { name: "Follow-ups" }));
-    expect(screen.getByRole("heading", { name: "Follow-ups" })).toBeTruthy();
-    expect(screen.getAllByText(/ENQ2026-0001/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByRole("heading", { name: "Schedule New Follow-up" })).toBeTruthy();
-
-    await actor.click(screen.getByRole("button", { name: "Sources" }));
-    expect(screen.getByRole("heading", { name: "Enquiry Sources" })).toBeTruthy();
-    expect(screen.getByText("School website form")).toBeTruthy();
-
-    await actor.click(screen.getByRole("button", { name: "Reports" }));
-    expect(
-      screen.getByRole("heading", { name: /Enquiry Reports & Conversion Funnel/i }),
-    ).toBeTruthy();
-
     // Open Create Enquiry Full Form Page via Add Enquiry CTA
     await actor.click(screen.getByRole("button", { name: "Add Enquiry" }));
     expect(screen.getByRole("heading", { name: "Create Enquiry" })).toBeTruthy();

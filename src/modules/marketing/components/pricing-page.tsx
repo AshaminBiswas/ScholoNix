@@ -76,7 +76,7 @@ const PRICING_TIERS: PricingTier[] = [
     iconRing: "ring-[#E4D8FD] dark:ring-[#4C2C96]",
     borderColor: "border-[#E4D8FD]/80 dark:border-[#4C2C96]/90",
     bgGradient: "bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF]/90 dark:via-[#1D1538]/90 to-[#F6F2FF]/80 dark:to-[#1D1538]/85",
-    shadow: "shadow-[0_8px_30px_rgba(122, 56, 229,0.06)]",
+    shadow: "shadow-[0_8px_30px_rgba(122,56,229,0.06)]",
     topStripe: "from-[#7A38E5] via-[#1FA2FF] to-[#29D8F5]",
     blobColor: "bg-[#1FA2FF]/15",
     ctaText: "Register Now",
@@ -200,7 +200,7 @@ const TRUST_BADGES = [
     bgGradient: "bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF]/90 dark:via-[#1D1538]/90 to-[#F6F2FF]/75",
     borderColor: "border-[#E4D8FD]/80 dark:border-[#4C2C96]/90",
     topStripe: "from-[#7A38E5] to-[#29D8F5]",
-    hoverShadow: "hover:shadow-[0_16px_32px_rgba(122, 56, 229,0.14)]",
+    hoverShadow: "hover:shadow-[0_16px_32px_rgba(122,56,229,0.14)]",
   },
   {
     icon: Cloud,
@@ -657,8 +657,8 @@ export function PricingPage({
                     onClick={() => setSelectedPlan(tier.id)}
                     className={`group relative flex flex-col justify-between rounded-[24px] ${tier.bgGradient} p-4 sm:p-4 cursor-pointer transition-all duration-400 ease-out will-change-transform ${
                       isSelected
-                        ? "border-[3.5px] border-[#7A38E5] dark:border-[#1FA2FF] shadow-[0_22px_50px_rgba(122, 56, 229,0.22)] ring-4 ring-[#F6F2FF] dark:ring-[#7A38E5]/35 scale-[1.02] -translate-y-1.5"
-                        : `border ${tier.borderColor} ${tier.shadow} hover:border-[#7A38E5]/60 dark:hover:border-[#1FA2FF]/80 hover:shadow-[0_16px_36px_rgba(15, 23, 42,0.12)] hover:-translate-y-1.5 hover:scale-[1.01]`
+                        ? "border-[3.5px] border-[#7A38E5] dark:border-[#1FA2FF] shadow-[0_22px_50px_rgba(122,56,229,0.22)] ring-4 ring-[#F6F2FF] dark:ring-[#7A38E5]/35 scale-[1.02] -translate-y-1.5"
+                        : `border ${tier.borderColor} ${tier.shadow} hover:border-[#7A38E5]/60 dark:hover:border-[#1FA2FF]/80 hover:shadow-[0_16px_36px_rgba(15,23,42,0.12)] hover:-translate-y-1.5 hover:scale-[1.01]`
                     }`}
                   >
                     {/* Clipped background elements container */}
@@ -813,7 +813,7 @@ export function PricingPage({
           ========================================================================= */}
       <section className="py-4 sm:py-4 lg:py-4">
         <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
-          <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm p-4 shadow-[0_16px_40px_rgba(15, 23, 42,0.06)] sm:p-4 lg:p-4">
+          <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm p-4 shadow-[0_16px_40px_rgba(15,23,42,0.06)] sm:p-4 lg:p-4">
             {/* Top decorative gradient bar */}
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7A38E5] via-[#29D8F5] to-[#10B981]" />
 
@@ -977,7 +977,7 @@ export function PricingPage({
               return (
                 <div
                   key={idx}
-                  className={`group relative flex items-center gap-3.5 rounded-[18px] border ${badge.borderColor} ${badge.bgGradient} p-4.5 sm:p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.04)] ${badge.hoverShadow} transition-all duration-300 hover:-translate-y-1.5 overflow-hidden`}
+                  className={`group relative flex items-center gap-3.5 rounded-[18px] border ${badge.borderColor} ${badge.bgGradient} p-4.5 sm:p-4 shadow-[0_8px_24px_rgba(15,23,42,0.04)] ${badge.hoverShadow} transition-all duration-300 hover:-translate-y-1.5 overflow-hidden`}
                 >
                   {/* Top glowing accent stripe */}
                   <div
@@ -1011,7 +1011,7 @@ export function PricingPage({
           ========================================================================= */}
       <section className="py-4 sm:py-4 lg:py-4">
         <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
-          <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm p-4 shadow-[0_16px_40px_rgba(15, 23, 42,0.05)] sm:p-4 lg:p-4">
+          <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm p-4 shadow-[0_16px_40px_rgba(15,23,42,0.05)] sm:p-4 lg:p-4">
             {/* Top decorative gradient bar */}
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7A38E5] via-[#A855F7] to-[#EC4899]" />
 

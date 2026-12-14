@@ -1439,7 +1439,7 @@ export function StudyResourcesWorkspace({
               <div className="flex items-center gap-2">
                 <div className="relative flex-1 sm:w-56">
                   <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]"
+                    className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]"
                     aria-hidden="true"
                   />
                   <input
@@ -2046,7 +2046,7 @@ export function StudyResourcesWorkspace({
               </div>
               <div className="relative sm:w-56">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]"
+                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]"
                   aria-hidden="true"
                 />
                 <input
@@ -2352,7 +2352,7 @@ export function StudyResourcesWorkspace({
               </div>
               <div className="relative sm:w-56">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]"
+                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]"
                   aria-hidden="true"
                 />
                 <input
@@ -3184,7 +3184,7 @@ export function StudyResourcesWorkspace({
               <button
                 type="button"
                 onClick={() => setEditingResource(null)}
-                className="rounded-lg p-1 text-[#64748B] cursor-pointer"
+                className="rounded-lg p-1 text-[#64748B] dark:text-[#94A3B8] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>

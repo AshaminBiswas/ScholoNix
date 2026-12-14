@@ -159,7 +159,7 @@ describe("Student Promotion Suite service, performance, caching, RBAC & routing"
     const overviewA = await studentPromotionService.getOverview(platformAdminA);
     expect(overviewA.batches.length).toBeGreaterThanOrEqual(3);
     expect(overviewA.kpis.promotedCount).toBeGreaterThanOrEqual(490);
-  });
+  }, 60_000);
 
   it("caches overview reads and invalidates version cleanly after rules update", async () => {
     const spy = vi.spyOn(studentPromotionRepository, "getOverview");

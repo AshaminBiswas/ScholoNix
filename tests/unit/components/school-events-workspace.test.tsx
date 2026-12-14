@@ -168,6 +168,8 @@ function makeEventsSnapshot(): SchoolEventsWorkspaceSnapshot {
         status: "UPCOMING",
       },
     ],
+    winners: [],
+    volunteers: [],
     venues: [
       {
         id: "ven-1",
@@ -306,65 +308,47 @@ describe("School Events 11-Tab Workspace UI", () => {
       expect(screen.getAllByText("Annual Sports Day").length).toBeGreaterThan(0);
     });
 
-    // Verify all 11 tabs are rendered
+    // Verify all 5 streamlined tabs + Create Event button are rendered
     const expectedTabLabels = [
-      "Overview",
-      "All Events",
-      "Create Event",
-      "Categories",
-      "Event Schedule",
-      "Participants",
-      "Teams & Competitions",
-      "Venue & Resources",
-      "Expenses & Budget",
-      "Reports",
-      "Settings",
+      "Events",
+      "Schedule & Venues",
+      "Participants & Contests",
+      "Budget & Reports",
+      "Categories & Settings",
     ];
     for (const label of expectedTabLabels) {
       expect(screen.getByRole("tab", { name: label })).toBeTruthy();
     }
+    expect(screen.getAllByRole("button", { name: /Create Event/i }).length).toBeGreaterThanOrEqual(1);
 
-    // Overview dashboard landmarks
-    expect(screen.getByText("Quick Actions")).toBeTruthy();
-    expect(screen.getByText("Event Calendar")).toBeTruthy();
-    expect(screen.getByText("Recent Events")).toBeTruthy();
+    // Events tab (default) landmarks
+    expect(screen.getByText(/Showing 1 of 1 school events/i)).toBeTruthy();
 
     // Open Event Detail Modal from View Details
-    fireEvent.click(screen.getByRole("button", { name: /View Details/i }));
+    fireEvent.click(screen.getByTitle("View Details"));
     expect(screen.getByRole("dialog")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Close event details/i }));
 
-    // Navigate across every remaining tab to verify zero runtime crashes
-    fireEvent.click(screen.getByRole("tab", { name: "All Events" }));
-    expect(screen.getByText(/Showing 1 of 1 school events/i)).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("tab", { name: "Categories" }));
-    expect(screen.getByText(/Event Categories \(2\)/i)).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("tab", { name: "Event Schedule" }));
+    // Navigate across every remaining consolidated tab
+    fireEvent.click(screen.getByRole("tab", { name: "Schedule & Venues" }));
     expect(screen.getByText("Torch Lighting & March Past")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("tab", { name: "Participants" }));
-    expect(screen.getByText("Aarav Verma")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("tab", { name: "Teams & Competitions" }));
-    expect(screen.getByText("House & Team Points Leaderboard")).toBeTruthy();
-    expect(screen.getByText("Inter-House 4x100m Relay")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("tab", { name: "Venue & Resources" }));
     expect(screen.getByText(/Allocated Venues & Campus Logistics/i)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Expenses & Budget" }));
-    expect(screen.getByText("Medals & Trophies")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Participants & Contests" }));
+    expect(screen.getByText("Aarav Verma")).toBeTruthy();
+    expect(screen.getByText("House & Team Points Leaderboard")).toBeTruthy();
+    expect(screen.getAllByText("Inter-House 4x100m Relay").length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.click(screen.getByRole("tab", { name: "Reports" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Budget & Reports" }));
+    expect(screen.getByText("Medals & Trophies")).toBeTruthy();
     expect(screen.getByText(/Export Events CSV/i)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Settings" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Categories & Settings" }));
+    expect(screen.getByText(/Event Categories \(2\)/i)).toBeTruthy();
     expect(screen.getByText("Event Governance & Module Rules")).toBeTruthy();
 
-    // Create a new event via Create Event tab
-    fireEvent.click(screen.getByRole("tab", { name: "Create Event" }));
+    // Create a new event via Create Event action button
+    fireEvent.click(screen.getAllByRole("button", { name: /Create Event/i })[0]!);
     const titleInput = screen.getByPlaceholderText(/Annual Sports Day 2026/i);
     fireEvent.change(titleInput, { target: { value: "Science & Robotics Day" } });
     fireEvent.click(screen.getByRole("button", { name: /Publish Event/i }));

@@ -190,66 +190,42 @@ describe("StudentManagementWorkspace UI & Dark Mode parity", () => {
       />,
     );
 
-    // Dashboard layout & Light/Dark mode tokens + 6 horizontal Student Section tabs
-    expect(screen.getByRole("heading", { name: /Student Dashboard/i })).toBeTruthy();
-    for (const tabLabel of [
-      "Student Dashboard",
-      "Student List",
-      "Student Promotion",
-      "Student Inactive",
-      "Alumni",
-      "Student Settings",
-    ]) {
-      expect(screen.getByRole("tab", { name: tabLabel })).toBeTruthy();
-    }
+    // Streamlined Student Directory & Light/Dark mode tokens
+    expect(screen.getByRole("heading", { name: /Students \(2\)/i })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Overview$/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Enrolment$/i })).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Add Student$/i })).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Download Report$/i })).toBeNull();
-    expect(screen.getByText(/Student Enrolment Trend/i)).toBeTruthy();
-    expect(screen.getByText(/Students by Status/i)).toBeTruthy();
-    expect(screen.getByText(/Students by Grade/i)).toBeTruthy();
-    expect(screen.getByText(/Gender Distribution/i)).toBeTruthy();
-    expect(screen.getByRole("heading", { name: /Key Insights/i })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: /Important Actions/i })).toBeTruthy();
-    expect(container.innerHTML).toContain("dark:bg-[#0F172A]");
+    expect(container.innerHTML).toContain("dark:from-[#0F172A]");
 
-    // Switch to Student List via Students by Grade -> View Details
-    fireEvent.click(screen.getByRole("button", { name: /View Details/i }));
-    expect(screen.getByRole("button", { name: /Bulk Actions/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Student Groups/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^ID Cards$/i })).toBeTruthy();
-    expect(screen.getByText(/Recent Student Activities/i)).toBeTruthy();
+    // Export dropdown includes Export CSV and Print ID Cards
+    fireEvent.click(screen.getByRole("button", { name: /^Export$/i }));
+    expect(screen.getByRole("button", { name: /Print ID Cards/i })).toBeTruthy();
 
-    // Open Aarav Sharma Profile 360 dossier (outer section tabs must be hidden)
-    fireEvent.click(screen.getByRole("button", { name: /View Aarav Sharma/i }));
-    expect(screen.queryByRole("button", { name: /^Overview$/i })).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Promotion$/i })).toBeNull();
-    expect(screen.getByText(/Parent \/ Guardian Information/i)).toBeTruthy();
-    expect(screen.getByText(/Emerald House/i)).toBeTruthy();
-    expect(screen.getByRole("tab", { name: /Academic/i })).toBeTruthy();
+    // Open Aarav Sharma Profile 360 dossier
+    fireEvent.click(screen.getByText("Aarav Sharma"));
+    expect(screen.getByRole("heading", { name: /Student Profile \(360° View\)/i })).toBeTruthy();
+    expect(screen.getByText(/Basic Information/i)).toBeTruthy();
+    expect(screen.getByText(/Academic Snapshot/i)).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /Academics/i })).toBeTruthy();
     expect(screen.getByRole("tab", { name: /Attendance/i })).toBeTruthy();
     expect(screen.getByRole("tab", { name: /Fees/i })).toBeTruthy();
     expect(screen.getByRole("tab", { name: /Documents/i })).toBeTruthy();
-    expect(screen.getByRole("tab", { name: /Communication/i })).toBeTruthy();
-    expect(screen.getByRole("tab", { name: /Activities/i })).toBeTruthy();
     expect(screen.getByRole("tab", { name: /History/i })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("tab", { name: /Academic/i }));
-    expect(screen.getByText(/Academic Overview/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: /Academics/i }));
+    expect(screen.getByText(/Class Information/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("tab", { name: /Fees/i }));
-    expect(screen.getByText(/Fee Structure/i)).toBeTruthy();
+    expect(screen.getByText(/Fee Breakdown/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("tab", { name: /Documents/i }));
-    expect(screen.getByText(/Document Compliance/i)).toBeTruthy();
+    expect(screen.getByText(/Document Verification/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("tab", { name: /History/i }));
-    expect(screen.getByText(/Promotion & Class History/i)).toBeTruthy();
+    expect(screen.getAllByText(/Profile Changes/i).length).toBeGreaterThanOrEqual(1);
 
-    // Clicking Back to List returns to Student List, and clicking any student name opens their profile
-    fireEvent.click(screen.getByRole("button", { name: /Back to List/i }));
-    fireEvent.click(screen.getByRole("button", { name: /^Diya Verma$/i }));
+    // Clicking Back to student list returns to Student Directory, and clicking Diya Verma opens her profile
+    fireEvent.click(screen.getByRole("button", { name: /Back to student list/i }));
+    fireEvent.click(screen.getByText("Diya Verma"));
     expect(screen.getByRole("heading", { name: /^Diya Verma$/i })).toBeTruthy();
   });
 
@@ -279,17 +255,18 @@ describe("StudentManagementWorkspace UI & Dark Mode parity", () => {
           canManageSettings: false,
         }}
         sectionHrefBuilder={() => "/demo-school/students"}
+        schoolSlug="demo-school"
       />,
     );
 
     fireEvent.click(screen.getByRole("tab", { name: /Attendance/i }));
-    expect(screen.getByText(/Attendance Overview/i)).toBeTruthy();
-    expect(screen.getByText(/Class Teacher:/i)).toBeTruthy();
-    expect(screen.getByText(/Class & Period Attendance Sessions/i)).toBeTruthy();
+    expect(screen.getAllByText(/Attendance Trend/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Attendance Insights/i)).toBeTruthy();
+    expect(screen.getByText(/Attendance Records/i)).toBeTruthy();
 
-    const classRegisterLink = screen.getByRole("link", { name: /Open Class Register/i });
-    expect(classRegisterLink.getAttribute("href")).toBe(
-      "/demo-school/attendance?className=Class%20I&sectionName=A",
+    const leaveRequestsLink = screen.getByRole("link", { name: /Leave \/ Absence Requests/i });
+    expect(leaveRequestsLink.getAttribute("href")).toBe(
+      "/demo-school/attendance/corrections",
     );
 
     // Even with canEdit=false, canMarkAttendance=true reveals Mark Attendance with all 7 statuses

@@ -57,9 +57,9 @@ const FEATURE_MODULES: FeatureModuleConfig[] = [
     icon: Users,
     borderColor: "border-[#E4D8FD]/90 dark:border-[#4C2C96]/90",
     bgGradient: "bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF]/85 dark:via-[#1D1538]/85 to-[#F6F2FF]/70 dark:to-[#1D1538]/75",
-    shadow: "shadow-[0_8px_24px_rgba(122, 56, 229,0.06)]",
+    shadow: "shadow-[0_8px_24px_rgba(122,56,229,0.06)]",
     hoverBorder: "hover:border-[#7A38E5] dark:hover:border-[#1FA2FF]",
-    hoverShadow: "hover:shadow-[0_18px_38px_rgba(122, 56, 229,0.18)]",
+    hoverShadow: "hover:shadow-[0_18px_38px_rgba(122,56,229,0.18)]",
     topStripe: "from-[#7A38E5] to-[#29D8F5]",
     iconBg: "bg-[#F6F2FF] dark:bg-[#1D1538]",
     iconColor: "text-[#4666E5] dark:text-[#C4B5FD]",
@@ -436,7 +436,7 @@ export function LandingPage({
                 <Link
                   id="hero-register-btn"
                   href="/register?step=1"
-                  className="animate-hero-btn-primary group relative overflow-hidden inline-flex w-full sm:w-auto items-center justify-center rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-3.5 sm:py-4 text-sm font-bold text-white shadow-lg transition-all duration-200 hover:from-[#6528C8] hover:to-[#1E40AF] hover:shadow-[0_6px_22px_rgba(122, 56, 229,0.42)] hover:scale-105 active:scale-[0.98]"
+                  className="animate-hero-btn-primary group relative overflow-hidden inline-flex w-full sm:w-auto items-center justify-center rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-3.5 sm:py-4 text-sm font-bold text-white shadow-lg transition-all duration-200 hover:from-[#6528C8] hover:to-[#1E40AF] hover:shadow-[0_6px_22px_rgba(122,56,229,0.42)] hover:scale-105 active:scale-[0.98]"
                 >
                   <span className="relative z-10">Register Now &rarr;</span>
                   {/* Subtle Shimmer Ray */}
@@ -599,7 +599,7 @@ export function LandingPage({
 
             {/* 3. Lotus World School */}
             <div
-              className={`group relative overflow-hidden rounded-[20px] border border-[#E4D8FD]/90 dark:border-[#4C2C96]/90 bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#FAF5FF]/85 dark:via-[#1D1538]/90 to-[#F6F2FF]/70 dark:to-[#1D1538]/75 backdrop-blur-md p-4.5 sm:p-4 shadow-[0_8px_24px_rgba(122, 56, 229,0.08)] transition-all duration-700 hover:-translate-y-2 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_20px_42px_rgba(122, 56, 229,0.22)] cursor-pointer will-change-transform ${
+              className={`group relative overflow-hidden rounded-[20px] border border-[#E4D8FD]/90 dark:border-[#4C2C96]/90 bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#FAF5FF]/85 dark:via-[#1D1538]/90 to-[#F6F2FF]/70 dark:to-[#1D1538]/75 backdrop-blur-md p-4.5 sm:p-4 shadow-[0_8px_24px_rgba(122,56,229,0.08)] transition-all duration-700 hover:-translate-y-2 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_20px_42px_rgba(122,56,229,0.22)] cursor-pointer will-change-transform ${
                 cardsInView
                   ? "opacity-100 translate-y-0 scale-100"
                   : "opacity-0 translate-y-8 scale-[0.97]"
@@ -831,7 +831,7 @@ export function LandingPage({
                 </div>
 
                 {/* 98% Customer Satisfaction Card (5 cols on desktop, Enhanced Contrast) */}
-                <div className="flex flex-col items-center justify-center rounded-[16px] border border-[#B8A4FF] dark:border-[#5343A1] bg-[#F6F2FF] dark:bg-[#1D1538] p-4 sm:p-4 text-center shadow-[0_8px_24px_rgba(122, 56, 229,0.12)] sm:col-span-5">
+                <div className="flex flex-col items-center justify-center rounded-[16px] border border-[#B8A4FF] dark:border-[#5343A1] bg-[#F6F2FF] dark:bg-[#1D1538] p-4 sm:p-4 text-center shadow-[0_8px_24px_rgba(122,56,229,0.12)] sm:col-span-5">
                   <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#FFF0D5] dark:bg-[#2B2010] text-[#B45309] dark:text-[#FBBF24] shadow-sm">
                     <Trophy className="h-6 w-6" />
                   </div>
@@ -854,7 +854,7 @@ export function LandingPage({
       {showPricingOnWebsite && (
         <section id="pricing" className="py-4 sm:py-4 lg:py-4">
           <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
-            <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-4 lg:p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.08)] backdrop-blur-md">
+            <div className="rounded-[16px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-4 lg:p-4 shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md">
               <div className="mb-4 sm:mb-4 text-center sm:text-left">
                 <span className="inline-flex items-center rounded-full border border-[#BFA8FF] dark:border-[#5343A1] bg-[#F6F2FF] dark:bg-[#1D1538] px-3 py-0.5 text-xs font-bold text-[#4666E5] dark:text-[#C4B5FD]">
                   {landingPricing.badgeText}

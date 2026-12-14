@@ -144,10 +144,15 @@ async function withFastRedisTimeout<T>(promise: Promise<T>): Promise<T> {
   }
 }
 
-async function getCachedByFullKey<T>(fullKey: string): Promise<T | null> {
-  const l1Hit = getL1Cached<T>(fullKey);
-  if (l1Hit !== null) {
-    return l1Hit;
+async function getCachedByFullKey<T>(
+  fullKey: string,
+  options?: { skipL1?: boolean },
+): Promise<T | null> {
+  if (!options?.skipL1) {
+    const l1Hit = getL1Cached<T>(fullKey);
+    if (l1Hit !== null) {
+      return l1Hit;
+    }
   }
 
   try {
@@ -155,7 +160,7 @@ async function getCachedByFullKey<T>(fullKey: string): Promise<T | null> {
     if (upstash) {
       const data = await withFastRedisTimeout(upstash.get<T>(fullKey));
       const parsed = parseUpstashValue<T>(data);
-      if (parsed !== null) {
+      if (parsed !== null && !options?.skipL1) {
         setL1Cached(fullKey, parsed, L1_CACHE_MAX_TTL_SECONDS);
       }
       return parsed;
@@ -172,7 +177,9 @@ async function getCachedByFullKey<T>(fullKey: string): Promise<T | null> {
     const data = await withFastRedisTimeout(redis.get(fullKey));
     if (data === null) return null;
     const parsed = JSON.parse(data) as T;
-    setL1Cached(fullKey, parsed, L1_CACHE_MAX_TTL_SECONDS);
+    if (!options?.skipL1) {
+      setL1Cached(fullKey, parsed, L1_CACHE_MAX_TTL_SECONDS);
+    }
     return parsed;
   } catch {
     tripLocalRedisCircuit();
@@ -184,8 +191,11 @@ async function setCachedByFullKey<T>(
   fullKey: string,
   value: T,
   ttlSeconds: number,
+  options?: { skipL1?: boolean },
 ): Promise<void> {
-  setL1Cached(fullKey, value, ttlSeconds);
+  if (!options?.skipL1) {
+    setL1Cached(fullKey, value, ttlSeconds);
+  }
 
   try {
     const upstash = getUpstashRedis();
@@ -305,12 +315,17 @@ export const tenantCache = {
  * System-scoped cache helper (for verified session tokens and non-tenant lookup indexes).
  */
 export const systemCache = {
-  async get<T>(key: string): Promise<T | null> {
-    return getCachedByFullKey<T>(buildSystemCacheKey(key));
+  async get<T>(key: string, options?: { skipL1?: boolean }): Promise<T | null> {
+    return getCachedByFullKey<T>(buildSystemCacheKey(key), options);
   },
 
-  async set<T>(key: string, value: T, ttlSeconds: number = 120): Promise<void> {
-    await setCachedByFullKey(buildSystemCacheKey(key), value, ttlSeconds);
+  async set<T>(
+    key: string,
+    value: T,
+    ttlSeconds: number = 120,
+    options?: { skipL1?: boolean },
+  ): Promise<void> {
+    await setCachedByFullKey(buildSystemCacheKey(key), value, ttlSeconds, options);
   },
 
   async del(key: string): Promise<void> {

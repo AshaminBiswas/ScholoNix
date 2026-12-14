@@ -216,11 +216,15 @@ export class StudentPromotionRepository extends BaseTenantRepository {
     asPlatformAdmin: boolean,
     fn: (tx: Prisma.TransactionClient) => Promise<T>,
   ): Promise<T> {
+    if (!asPlatformAdmin && !schoolId?.trim()) {
+      throw new ValidationError("Tenant schoolId is required for promotion operations.");
+    }
     return db.$transaction(async (tx) => {
       if (asPlatformAdmin) {
         await tx.$queryRaw`SELECT set_config('app.platform_admin', 'true', true)`;
-      } else {
-        await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
+      }
+      if (schoolId?.trim()) {
+        await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId.trim()}, true)`;
       }
       return fn(tx);
     }, TX_OPTIONS);

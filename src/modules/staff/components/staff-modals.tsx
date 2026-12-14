@@ -1201,19 +1201,19 @@ export function PayslipPreviewModal({
 
         <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs dark:border-[#1E293B] dark:bg-[#070C18]">
           <div>
-            <span className="text-slate-500 dark:text-[#64748B]">Employee: </span>
+            <span className="text-slate-500 dark:text-[#94A3B8]">Employee: </span>
             <strong className="text-slate-900 dark:text-[#F8FAFC]">{payslip.staffName}</strong>
           </div>
           <div>
-            <span className="text-slate-500 dark:text-[#64748B]">Code: </span>
+            <span className="text-slate-500 dark:text-[#94A3B8]">Code: </span>
             <strong className="font-mono text-slate-900 dark:text-[#F8FAFC]">{payslip.employeeCode}</strong>
           </div>
           <div>
-            <span className="text-slate-500 dark:text-[#64748B]">Department: </span>
+            <span className="text-slate-500 dark:text-[#94A3B8]">Department: </span>
             <span className="text-slate-700 dark:text-[#CBEBFA]">{payslip.department}</span>
           </div>
           <div>
-            <span className="text-slate-500 dark:text-[#64748B]">Payable / LOP Days: </span>
+            <span className="text-slate-500 dark:text-[#94A3B8]">Payable / LOP Days: </span>
             <span className="font-mono text-slate-700 dark:text-[#CBEBFA]">
               {payslip.presentHalfDays / 2}d / {payslip.lopHalfDays / 2}d
             </span>

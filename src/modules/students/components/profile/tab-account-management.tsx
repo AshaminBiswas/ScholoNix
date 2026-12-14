@@ -617,7 +617,7 @@ export function TabAccountManagement({ dossier }: { dossier: StudentDossier360Da
               )}
             </div>
             {par.linkedStudents.length === 0 ? (
-              <p className="text-[11px] text-[#64748B]">No linked children found.</p>
+              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">No linked children found.</p>
             ) : (
               <div className="space-y-1.5">
                 {par.linkedStudents.map((child) => (
@@ -629,7 +629,7 @@ export function TabAccountManagement({ dossier }: { dossier: StudentDossier360Da
                       <p className="font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
                         {child.studentName}
                       </p>
-                      <p className="text-[10px] text-[#64748B]">
+                      <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                         {child.admissionNumber} · {child.grade} - {child.section} ({child.relation})
                       </p>
                     </div>
@@ -776,7 +776,7 @@ export function TabAccountManagement({ dossier }: { dossier: StudentDossier360Da
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E2E8F0] text-[10px] font-bold uppercase tracking-wider text-[#64748B] dark:border-[#1E293B]">
+                <tr className="border-b border-[#E2E8F0] text-[10px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8] dark:border-[#1E293B]">
                   <th className="py-2 pr-3">Date &amp; Time</th>
                   <th className="py-2 pr-3">Action</th>
                   <th className="py-2 pr-3">Account</th>
@@ -800,7 +800,7 @@ export function TabAccountManagement({ dossier }: { dossier: StudentDossier360Da
                     <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
                       {row.deliveryStatus}
                     </td>
-                    <td className="py-2.5 pr-3 font-mono text-[11px] text-[#64748B]">
+                    <td className="py-2.5 pr-3 font-mono text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                       {row.ipAddress || "—"}
                     </td>
                     <td className="py-2.5 text-right">

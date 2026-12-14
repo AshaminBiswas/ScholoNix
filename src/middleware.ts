@@ -16,22 +16,29 @@ import {
  *   still happen inside server-side services and route handlers.
  */
 function applyMobileCorsHeaders(headers: Headers, origin: string | null) {
-  const allowedOrigin =
-    origin &&
-    (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin) ||
-      /^https:\/\/([a-z0-9-]+\.)?scholonix\.com$/i.test(origin))
-      ? origin
-      : "*";
-  headers.set("Access-Control-Allow-Origin", allowedOrigin);
+  const configuredOrigins = (process.env.MOBILE_CORS_ORIGINS || "")
+    .split(",")
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+  const normalizedOrigin = origin?.trim().toLowerCase() || "";
+  const isAllowedOrigin =
+    Boolean(origin) &&
+    (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin!) ||
+      /^https:\/\/([a-z0-9-]+\.)?scholonix\.com$/i.test(origin!) ||
+      configuredOrigins.includes(normalizedOrigin));
+
+  if (isAllowedOrigin && origin) {
+    headers.set("Access-Control-Allow-Origin", origin);
+  } else {
+    headers.delete("Access-Control-Allow-Origin");
+  }
   headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
   headers.set(
     "Access-Control-Allow-Headers",
     "Content-Type, Authorization, x-scholonix-tenant-slug, x-request-id",
   );
   headers.set("Access-Control-Max-Age", "86400");
-  if (allowedOrigin !== "*") {
-    headers.set("Vary", "Origin");
-  }
+  headers.set("Vary", "Origin");
 }
 
 export async function middleware(request: NextRequest) {

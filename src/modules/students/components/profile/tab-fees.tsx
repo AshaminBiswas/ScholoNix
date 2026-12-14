@@ -311,7 +311,7 @@ export function TabFees({
               <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                 {f.feeHeads.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="px-3 py-4 text-center text-xs text-[#76799C]">
+                    <td colSpan={3} className="px-3 py-4 text-center text-xs text-[#76799C] dark:text-[#9EA4C8]">
                       No fee heads assigned yet.
                     </td>
                   </tr>
@@ -356,14 +356,14 @@ export function TabFees({
               <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                 {f.payments.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-3 py-4 text-center text-xs text-[#76799C]">
+                    <td colSpan={6} className="px-3 py-4 text-center text-xs text-[#76799C] dark:text-[#9EA4C8]">
                       No payments recorded yet.
                     </td>
                   </tr>
                 ) : (
                   f.payments.map((p, idx) => (
                     <tr key={p.id} className="hover:bg-[#F5F7FD] dark:hover:bg-[#10122A]">
-                      <td className="px-2 py-2 font-semibold text-[#4D5072]">{idx + 1}</td>
+                      <td className="px-2 py-2 font-semibold text-[#4D5072] dark:text-[#9EA4C8]">{idx + 1}</td>
                       <td className="px-2 py-2 whitespace-nowrap">
                         {p.paymentDate.slice(0, 10)}
                       </td>

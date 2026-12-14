@@ -27,6 +27,8 @@ const mockSnapshot: AcademicWorkspaceSnapshot = {
     workingWeekdays: ["MON", "TUE", "WED", "THU", "FRI"],
     alternateSaturdaysOff: false,
     periodsPerDay: 8,
+    periodDurationMinutes: 45,
+    schoolStartTime: "08:00",
   },
   kpis: {
     totalClasses: 0,
@@ -56,8 +58,10 @@ const mockEvents: SchoolCalendarEventRecord[] = [
     venue: null,
     classScope: null,
     description: null,
-    audienceRoles: ["TEACHER", "STUDENT", "PARENT"],
-    createdAt: todayYmd,
+    audienceRoles: ["TEACHERS", "STUDENTS", "PARENTS"],
+    googleEventId: null,
+    syncStatus: "LOCAL_ONLY",
+    googleTemplateUrl: "https://calendar.google.com/calendar/render?action=TEMPLATE",
   },
 ];
 

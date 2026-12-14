@@ -78,7 +78,7 @@ function categoryIcon(cat: Exclude<HistoryCategory, "ALL">) {
     case "ADMISSION":
       return <UserCheck className="h-3.5 w-3.5 text-emerald-600" />;
     default:
-      return <History className="h-3.5 w-3.5 text-[#4D5072]" />;
+      return <History className="h-3.5 w-3.5 text-[#4D5072] dark:text-[#9EA4C8]" />;
   }
 }
 
@@ -289,7 +289,7 @@ export function TabHistory({
               <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                 {pagedEntries.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-3 py-4 text-center text-xs text-[#76799C]">
+                    <td colSpan={4} className="px-3 py-4 text-center text-xs text-[#76799C] dark:text-[#9EA4C8]">
                       No history records in this category.
                     </td>
                   </tr>

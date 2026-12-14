@@ -424,7 +424,7 @@ export function EnquiriesListTab({
                 setStatusFilter(card.filterKey);
                 setPage(1);
               }}
-              className={`group text-left flex items-center gap-2.5 rounded-[14px] border p-2.5 sm:p-3 transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] motion-reduce:transition-none cursor-pointer shadow-[0_3px_12px_rgba(15, 23, 42,0.04)] dark:shadow-[0_4px_16px_rgba(2, 6, 23,0.4)] ${card.cardCls} ${
+              className={`group text-left flex items-center gap-2.5 rounded-[14px] border p-2.5 sm:p-3 transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.98] motion-reduce:transition-none cursor-pointer shadow-[0_3px_12px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_16px_rgba(2,6,23,0.4)] ${card.cardCls} ${
                 active ? "ring-2 ring-[#7A38E5] dark:ring-[#1FA2FF]" : ""
               }`}
             >
@@ -456,7 +456,7 @@ export function EnquiriesListTab({
       </div>
 
       {/* Main Search + Filter Toolbar + Table Container */}
-      <section className="rounded-[14px] border border-[#E3E6F4] bg-white/95 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] overflow-hidden dark:border-[#1E293B] dark:bg-[#0F172A]/95">
+      <section className="rounded-[14px] border border-[#E3E6F4] bg-white/95 shadow-[0_4px_16px_rgba(15,23,42,0.04)] overflow-hidden dark:border-[#1E293B] dark:bg-[#0F172A]/95">
         <div className="p-2.5 sm:p-3 border-b border-[#ECEFFB] dark:border-[#1E293B] space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             {/* Search Input */}
@@ -474,7 +474,7 @@ export function EnquiriesListTab({
                 }}
                 placeholder="Search by student name, parent name, mobile or enquiry no..."
                 aria-label="Search enquiries"
-                className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] pl-9 pr-4 py-1.5 text-[11.5px] font-medium text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:bg-white focus:outline-none transition dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0B1222]"
+                className="w-full rounded-[10px] border border-[#E2E8F0] bg-[#FAF9FE] pl-9 pr-4 py-1.5 text-[11.5px] font-medium text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:bg-white focus:outline-none transition dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8] dark:focus:border-[#1FA2FF] dark:focus:bg-[#0B1222]"
               />
               {search && (
                 <button
@@ -893,7 +893,7 @@ export function EnquiriesListTab({
 
               {pageNumbers.map((p, idx) =>
                 p === "..." ? (
-                  <span key={`dots-${idx}`} className="px-1 text-[#64748B]">
+                  <span key={`dots-${idx}`} className="px-1 text-[#64748B] dark:text-[#94A3B8]">
                     ...
                   </span>
                 ) : (

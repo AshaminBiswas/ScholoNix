@@ -591,7 +591,7 @@ export function TeacherAllocationDetailPanel({
                   row.isBreak ? (
                     <tr key={row.p}>
                       <td className="py-1.5 text-left font-bold">{row.p}</td>
-                      <td className="py-1.5 text-left text-[#64748B]">{row.time}</td>
+                      <td className="py-1.5 text-left text-[#64748B] dark:text-[#94A3B8]">{row.time}</td>
                       <td colSpan={6} className="py-1">
                         <div className="rounded-lg bg-[#EFE6FF] py-1 font-bold text-[#572EE6] dark:bg-[#231942] dark:text-[#C4B5FD]">
                           Short Break
@@ -601,7 +601,7 @@ export function TeacherAllocationDetailPanel({
                   ) : (
                     <tr key={row.p}>
                       <td className="py-1.5 text-left font-bold">{row.p}</td>
-                      <td className="py-1.5 text-left text-[#64748B]">{row.time}</td>
+                      <td className="py-1.5 text-left text-[#64748B] dark:text-[#94A3B8]">{row.time}</td>
                       {TIMETABLE_DAYS.map((d) => {
                         const slot = timetableLookup.get(`${d}__${row.periodNumber}`);
                         return (
@@ -633,7 +633,7 @@ export function TeacherAllocationDetailPanel({
           </div>
           <table className="w-full text-left text-[11px] mt-2">
             <thead>
-              <tr className="border-b border-[#F1F5F9] text-[#64748B] dark:border-[#1E293B]">
+              <tr className="border-b border-[#F1F5F9] text-[#64748B] dark:text-[#94A3B8] dark:border-[#1E293B]">
                 <th className="py-1.5">Subject</th>
                 <th className="py-1.5">Classes</th>
                 <th className="py-1.5 text-right">Periods</th>

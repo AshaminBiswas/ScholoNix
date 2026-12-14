@@ -645,7 +645,7 @@ export function TermsSessionsTab({
                 htmlFor="ts-description"
                 className="mb-1 block text-[11px] font-bold text-[#0F172A] dark:text-[#E2E8F0]"
               >
-                Description <span className="font-normal text-[#64748B]">(Optional)</span>
+                Description <span className="font-normal text-[#64748B] dark:text-[#94A3B8]">(Optional)</span>
               </label>
               <div className="relative">
                 <textarea
@@ -970,7 +970,7 @@ export function TermsSessionsTab({
                   </span>
                 </button>
 
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#64748B]" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
 
                 {/* Step 2: Add Terms */}
                 <button
@@ -993,7 +993,7 @@ export function TermsSessionsTab({
                   </span>
                 </button>
 
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#64748B]" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
 
                 {/* Step 3: Configure Key Dates */}
                 <button
@@ -1015,7 +1015,7 @@ export function TermsSessionsTab({
                   </span>
                 </button>
 
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#64748B]" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
 
                 {/* Step 4: Publish Session */}
                 <button

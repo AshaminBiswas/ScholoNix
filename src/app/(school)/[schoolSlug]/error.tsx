@@ -43,7 +43,7 @@ export default function SchoolWorkspaceError({ error, reset }: SchoolErrorProps)
           <button
             type="button"
             onClick={reset}
-            className="rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:brightness-110 cursor-pointer"
+            className="rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-[0_6px_18px_rgba(122,56,229,0.28)] hover:brightness-110 cursor-pointer"
           >
             Try Again
           </button>

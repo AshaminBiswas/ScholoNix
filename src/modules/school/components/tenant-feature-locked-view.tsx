@@ -43,7 +43,7 @@ export function TenantFeatureLockedView({
       </header>
 
       <main className="relative z-10 mx-auto flex min-h-[75vh] max-w-xl items-center justify-center px-4 py-4">
-        <div className="w-full rounded-3xl border border-[#E2E8F0] bg-white/95 p-4 text-center shadow-[0_18px_48px_rgba(8,9,59,0.08)] backdrop-blur-md dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_18px_48px_rgba(2, 6, 23,0.55)]">
+        <div className="w-full rounded-3xl border border-[#E2E8F0] bg-white/95 p-4 text-center shadow-[0_18px_48px_rgba(8,9,59,0.08)] backdrop-blur-md dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_18px_48px_rgba(2,6,23,0.55)]">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-500/30 dark:bg-amber-950/50 dark:text-amber-300">
             <Lock className="h-7 w-7" />
           </div>

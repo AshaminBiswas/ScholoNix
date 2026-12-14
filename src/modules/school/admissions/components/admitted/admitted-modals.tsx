@@ -63,7 +63,7 @@ export function DirectAdmitModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-xs font-bold text-[#64748B] hover:text-[#0F172A] dark:hover:text-white"
+            className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white"
           >
             Close
           </button>
@@ -262,7 +262,7 @@ export function ImportAdmittedModal({
           <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
             Import Admitted Students CSV
           </h3>
-          <button type="button" onClick={onClose} className="text-xs font-bold text-[#64748B]">
+          <button type="button" onClick={onClose} className="text-xs font-bold text-[#64748B] dark:text-[#94A3B8]">
             Close
           </button>
         </div>
@@ -362,7 +362,7 @@ export function IdCardsModal({
             <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
               Student ID Cards ({students.length})
             </h3>
-            <p className="text-xs text-[#64748B]">Ready to print or save as PDF.</p>
+            <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">Ready to print or save as PDF.</p>
           </div>
           <div className="flex gap-2">
             <button
@@ -603,27 +603,27 @@ export function FeeReceiptModal({
         </div>
         <div className="space-y-2 text-xs">
           <div className="flex justify-between">
-            <span className="text-[#64748B]">Student</span>
+            <span className="text-[#64748B] dark:text-[#94A3B8]">Student</span>
             <span className="font-bold">{payment.studentName || "Student"}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#64748B]">Admission No.</span>
+            <span className="text-[#64748B] dark:text-[#94A3B8]">Admission No.</span>
             <span className="font-bold">{payment.admissionNumber || "—"}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#64748B]">Fee Head</span>
+            <span className="text-[#64748B] dark:text-[#94A3B8]">Fee Head</span>
             <span className="font-bold">{payment.feeHead}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#64748B]">Payment Mode</span>
+            <span className="text-[#64748B] dark:text-[#94A3B8]">Payment Mode</span>
             <span className="font-bold">{payment.paymentMode}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#64748B]">Reference</span>
+            <span className="text-[#64748B] dark:text-[#94A3B8]">Reference</span>
             <span className="font-bold">{payment.referenceNo || "—"}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#64748B]">Date</span>
+            <span className="text-[#64748B] dark:text-[#94A3B8]">Date</span>
             <span className="font-bold">{formatDateTimeIst(payment.paymentDate)}</span>
           </div>
           <div className="flex justify-between border-t border-[#E2E8F0] pt-2 text-sm dark:border-[#1E293B]">

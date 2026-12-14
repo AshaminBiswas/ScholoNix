@@ -312,7 +312,9 @@ function SchoolWorkspaceShellInner({
     if (!openMenuGroup || isMiniRail || typeof window === "undefined") return;
     const raf = window.requestAnimationFrame(() => {
       const submenuEl = document.getElementById(`${openMenuGroup}-submenu`);
-      submenuEl?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (submenuEl && typeof submenuEl.scrollIntoView === "function") {
+        submenuEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
     });
     return () => window.cancelAnimationFrame(raf);
   }, [openMenuGroup, isMiniRail]);
@@ -1267,7 +1269,7 @@ function SchoolWorkspaceShellInner({
             ? { bottom: `${activeFlyout.bottomPx}px` }
             : { top: `${activeFlyout.topPx ?? 72}px` }
         }
-        className="hidden lg:block fixed left-[84px] z-50 w-56 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-[16px] border border-[#E2E8F0]/95 surface-glass-chrome p-2.5 shadow-[0_20px_48px_rgba(15, 23, 42,0.18)] dark:border-[#334155] dark:shadow-[0_22px_50px_rgba(2, 6, 23,0.7)]"
+        className="hidden lg:block fixed left-[84px] z-50 w-56 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-[16px] border border-[#E2E8F0]/95 surface-glass-chrome p-2.5 shadow-[0_20px_48px_rgba(15,23,42,0.18)] dark:border-[#334155] dark:shadow-[0_22px_50px_rgba(2,6,23,0.7)]"
       >
         <div className="flex items-center justify-between border-b border-[#E2E8F0] px-2 pb-1.5 mb-1.5 dark:border-[#1E293B]">
           <span className="text-[11px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -1418,7 +1420,7 @@ function SchoolWorkspaceShellInner({
                   id="user-menu-popover"
                   role="menu"
                   aria-label="User account menu"
-                  className="absolute right-0 mt-2.5 w-64 rounded-[18px] border border-[#E2E8F0]/95 surface-glass-chrome p-2 shadow-[0_20px_48px_rgba(15, 23, 42,0.18)] z-50 dark:border-[#334155] dark:shadow-[0_22px_50px_rgba(2, 6, 23,0.65)]"
+                  className="absolute right-0 mt-2.5 w-64 rounded-[18px] border border-[#E2E8F0]/95 surface-glass-chrome p-2 shadow-[0_20px_48px_rgba(15,23,42,0.18)] z-50 dark:border-[#334155] dark:shadow-[0_22px_50px_rgba(2,6,23,0.65)]"
                 >
                   <div className="px-3 py-2.5 border-b border-[#E2E8F0] dark:border-[#1E293B]">
                     <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">{user.name}</p>
@@ -2704,7 +2706,7 @@ function SchoolWorkspaceShellInner({
           aria-labelledby="portal-support-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 dark:bg-black/65"
         >
-          <div className="w-full max-w-md rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 shadow-[0_24px_64px_rgba(15, 23, 42,0.22)] dark:border-[#334155] dark:shadow-[0_24px_64px_rgba(2, 6, 23,0.65)]">
+          <div className="w-full max-w-md rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 shadow-[0_24px_64px_rgba(15,23,42,0.22)] dark:border-[#334155] dark:shadow-[0_24px_64px_rgba(2,6,23,0.65)]">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 mb-4 dark:border-[#1E293B]">
               <div>
                 <h3 id="portal-support-modal-title" className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -2751,7 +2753,7 @@ function SchoolWorkspaceShellInner({
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="e.g. Fee receipt setup question"
-                    className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0] dark:placeholder:text-[#64748B]"
+                    className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0] dark:placeholder:text-[#94A3B8]"
                   />
                 </div>
               ) : (
@@ -2808,7 +2810,7 @@ function SchoolWorkspaceShellInner({
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Describe your request or feedback..."
-                  className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0] dark:placeholder:text-[#64748B]"
+                  className="w-full rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0] dark:placeholder:text-[#94A3B8]"
                 />
               </div>
 
@@ -2823,7 +2825,7 @@ function SchoolWorkspaceShellInner({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-[0_8px_20px_rgba(122, 56, 229,0.28)] hover:brightness-110 disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-[0_8px_20px_rgba(122,56,229,0.28)] hover:brightness-110 disabled:opacity-60 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

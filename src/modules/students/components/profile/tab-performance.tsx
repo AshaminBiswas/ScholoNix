@@ -276,7 +276,7 @@ export function TabPerformance({
                       />
                     </div>
                     <div className="flex flex-col items-center gap-0.5 h-full justify-end">
-                      <span className="text-[9px] font-bold text-[#76799C]">
+                      <span className="text-[9px] font-bold text-[#76799C] dark:text-[#9EA4C8]">
                         {item.benchmark}%
                       </span>
                       <div
@@ -448,7 +448,7 @@ export function TabPerformance({
               <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                 {dossier.homeworkItems.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-3 py-4 text-center text-xs text-[#76799C]">
+                    <td colSpan={4} className="px-3 py-4 text-center text-xs text-[#76799C] dark:text-[#9EA4C8]">
                       No assignments recorded.
                     </td>
                   </tr>
@@ -489,7 +489,7 @@ export function TabPerformance({
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 space-y-1.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
               <p className="font-black text-emerald-800 dark:text-emerald-300">Strengths</p>
               {strengths.length === 0 ? (
-                <p className="text-[11px] text-[#76799C]">Pending marks</p>
+                <p className="text-[11px] text-[#76799C] dark:text-[#9EA4C8]">Pending marks</p>
               ) : (
                 strengths.map((st) => (
                   <p key={st.subject} className="flex items-center gap-1.5 text-[11px] font-semibold">
@@ -504,7 +504,7 @@ export function TabPerformance({
             <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3 space-y-1.5 dark:border-rose-900/60 dark:bg-rose-950/30">
               <p className="font-black text-rose-800 dark:text-rose-300">Focus Areas</p>
               {improvements.length === 0 ? (
-                <p className="text-[11px] text-[#76799C]">Pending marks</p>
+                <p className="text-[11px] text-[#76799C] dark:text-[#9EA4C8]">Pending marks</p>
               ) : (
                 improvements.map((im) => (
                   <p key={im.subject} className="flex items-center gap-1.5 text-[11px] font-semibold">

@@ -425,15 +425,15 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
           <Link href="/" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] flex items-center gap-1">
             <Home className="h-3.5 w-3.5" />
           </Link>
-          <ChevronRight className="h-3 w-3 text-[#A0A5BD] dark:text-[#64748B]" />
+          <ChevronRight className="h-3 w-3 text-[#A0A5BD] dark:text-[#94A3B8]" />
           <Link href="/faqs" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
             FAQs
           </Link>
-          <ChevronRight className="h-3 w-3 text-[#A0A5BD] dark:text-[#64748B]" />
+          <ChevronRight className="h-3 w-3 text-[#A0A5BD] dark:text-[#94A3B8]" />
           <Link href={`/faqs#${article.categoryId}`} className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
             {article.category}
           </Link>
-          <ChevronRight className="h-3 w-3 text-[#A0A5BD] dark:text-[#64748B]" />
+          <ChevronRight className="h-3 w-3 text-[#A0A5BD] dark:text-[#94A3B8]" />
           <span className="text-[#0F172A] dark:text-[#F8FAFC] font-bold truncate max-w-[280px] sm:max-w-md">
             {article.question}
           </span>
@@ -517,7 +517,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                 {article.keyBenefits.map((benefit, idx) => (
                   <div
                     key={idx}
-                    className="flex flex-col items-center rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 text-center shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122, 56, 229,0.12)]"
+                    className="flex flex-col items-center rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 text-center shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122,56,229,0.12)]"
                   >
                     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60">
                       <BenefitIcon type={benefit.iconType} className="h-5 w-5" />
@@ -538,7 +538,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
               <h2 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
                 Getting Started in 3 Steps
               </h2>
-              <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-4 sm:flex-row shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm">
+              <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-4 sm:flex-row shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm">
                 {article.steps.map((step, idx) => (
                   <React.Fragment key={step.stepNumber}>
                     <div className="flex flex-1 items-start gap-3">
@@ -570,7 +570,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
             </div>
 
             {/* Helpfulness Feedback Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm">
               <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                 Was this answer helpful?
               </span>
@@ -614,7 +614,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                   </h3>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F8F6FE] dark:to-[#1E1B42] shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm divide-y divide-[#F0F2FA] dark:divide-[#23284A]">
+                <div className="overflow-hidden rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F8F6FE] dark:to-[#1E1B42] shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm divide-y divide-[#F0F2FA] dark:divide-[#23284A]">
                   {article.relatedFaqs.map((rel: FAQItem) => {
                     const isOpen = !!openRelated[rel.id];
                     return (
@@ -628,7 +628,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
                             {rel.question}
                           </span>
                           <ChevronDown
-                            className={`h-4 w-4 shrink-0 text-[#8E92BC] dark:text-[#64748B] transition-transform duration-200 ${
+                            className={`h-4 w-4 shrink-0 text-[#8E92BC] dark:text-[#94A3B8] transition-transform duration-200 ${
                               isOpen ? "rotate-180 text-[#7A38E5] dark:text-[#C4B5FD]" : ""
                             }`}
                           />
@@ -661,7 +661,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
               ========================================== */}
           <aside className="space-y-4 lg:col-span-4 lg:sticky lg:top-24">
             {/* Card 1: Search FAQs */}
-            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <div className="flex items-center gap-2">
                 <Search className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
@@ -696,7 +696,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
             </div>
 
             {/* Card 2: FAQ Categories */}
-            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
                 FAQ Categories
               </h3>
@@ -734,7 +734,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
             </div>
 
             {/* Card 3: Still Need Help? */}
-            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F2ECFE] dark:to-[#221B48] p-4 text-center shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F2ECFE] dark:to-[#221B48] p-4 text-center shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
                 <Headphones className="h-7 w-7" />
               </div>
@@ -828,7 +828,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
             <button
               type="button"
               onClick={() => setContactModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 dark:text-[#64748B] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
+              className="absolute top-4 right-4 text-slate-400 dark:text-[#94A3B8] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
             >
               <X className="h-5 w-5" />
             </button>
@@ -924,7 +924,7 @@ export function FaqDetailPage({ article }: FaqDetailPageProps) {
             <button
               type="button"
               onClick={() => setDemoModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 dark:text-[#64748B] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
+              className="absolute top-4 right-4 text-slate-400 dark:text-[#94A3B8] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
             >
               <X className="h-5 w-5" />
             </button>

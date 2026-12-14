@@ -320,7 +320,10 @@ describe("AddTeacherWizard", () => {
     expect(firstCallBody.profileDetails.systemRole).toBe("Teacher");
     expect(firstCallBody.profileDetails.password).toBeUndefined();
     expect(fetchMock.mock.calls[1]![0]).toBe("/api/school/teachers/tch-new-1/portal");
-    expect(JSON.parse(fetchMock.mock.calls[1]![1].body as string)).toEqual({ action: "INVITE" });
+    expect(JSON.parse(fetchMock.mock.calls[1]![1].body as string)).toEqual({
+      action: "INVITE",
+      password: testSecret,
+    });
     expect(fetchMock.mock.calls[2]![0]).toBe("/api/school/teachers/tch-new-1/documents");
     expect(fetchMock.mock.calls[3]![0]).toBe("/api/school/teachers/tch-new-1/documents");
 
@@ -334,8 +337,8 @@ describe("AddTeacherWizard", () => {
     expect(screen.getByRole("link", { name: /Assign Timetable/i }).getAttribute("href")).toBe(
       "/synthetic-demo-academy/teachers/assignments",
     );
-    expect(screen.getByRole("link", { name: /Back to Teachers List/i }).getAttribute("href")).toBe(
-      "/synthetic-demo-academy/teachers",
+    expect(screen.getByRole("link", { name: /Back to Teachers & Staff Directory/i }).getAttribute("href")).toBe(
+      "/synthetic-demo-academy/staff",
     );
     expect(screen.getByRole("button", { name: /Print Summary/i })).toBeTruthy();
 

@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { toErrorResponse } from "@/lib/errors";
+import { AuthorizationError, NotFoundError, toErrorResponse } from "@/lib/errors";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
+import { sessionService } from "@/server/auth/session-service";
+import { resolveOwnedStudentIdsForPortalActor } from "@/server/school/fees-service";
 import { resolveApiTenantActor } from "@/server/school/resolve-api-tenant";
 
 export const dynamic = "force-dynamic";
@@ -26,24 +28,49 @@ export async function POST(req: NextRequest) {
     const submittedAt = new Date().toISOString();
 
     if (process.env.NODE_ENV !== "test" && hasConfiguredDatabaseUrl()) {
-      await db
-        .$transaction(async (tx) => {
-          await tx.$queryRaw`SELECT set_config('app.current_school_id', ${resolved.ctx.schoolId}, true)`;
-          await (tx as unknown as {
-            studentHomeworkItem: {
-              updateMany: (args: unknown) => Promise<unknown>;
-            };
-          }).studentHomeworkItem.updateMany({
-            where: {
-              id: parsed.homeworkId,
-              schoolId: resolved.ctx.schoolId,
-            },
-            data: {
-              status: "SUBMITTED",
-            },
-          });
-        })
-        .catch(() => {});
+      const session = await sessionService.getSessionFromRequest(req);
+      const ownedStudentIds = await resolveOwnedStudentIdsForPortalActor({
+        schoolId: resolved.ctx.schoolId,
+        actor: {
+          userId: resolved.ctx.userId,
+          userName: resolved.ctx.userName,
+          role: resolved.ctx.role,
+          schoolId: resolved.ctx.schoolId,
+          schoolSlug: resolved.ctx.schoolSlug,
+          schoolName: resolved.ctx.schoolName,
+          userEmail: session?.user?.email ?? null,
+          userPhone: session?.user?.phone ?? null,
+        },
+      });
+
+      await db.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT set_config('app.current_school_id', ${resolved.ctx.schoolId}, true)`;
+        const existing = await tx.studentHomeworkItem.findFirst({
+          where: {
+            id: parsed.homeworkId,
+            schoolId: resolved.ctx.schoolId,
+          },
+          select: { id: true, studentId: true },
+        });
+        if (!existing) {
+          throw new NotFoundError("Homework item");
+        }
+        if (ownedStudentIds && !ownedStudentIds.has(existing.studentId)) {
+          throw new AuthorizationError(
+            "Forbidden: You may only submit homework for your linked student profile.",
+          );
+        }
+        await tx.studentHomeworkItem.updateMany({
+          where: {
+            id: parsed.homeworkId,
+            schoolId: resolved.ctx.schoolId,
+            studentId: existing.studentId,
+          },
+          data: {
+            status: "SUBMITTED",
+          },
+        });
+      });
     }
 
     return NextResponse.json({

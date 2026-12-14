@@ -426,7 +426,7 @@ export function TabHomework({
               <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                 {pagedItems.length === 0 ? (
                   <tr>
-                    <td colSpan={canEdit ? 7 : 6} className="px-3 py-4 text-center text-xs text-[#76799C]">
+                    <td colSpan={canEdit ? 7 : 6} className="px-3 py-4 text-center text-xs text-[#76799C] dark:text-[#9EA4C8]">
                       No homework items match your filters.
                     </td>
                   </tr>
@@ -447,7 +447,7 @@ export function TabHomework({
                           : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300";
                     return (
                       <tr key={hw.id} className="hover:bg-[#F5F7FD] dark:hover:bg-[#10122A]">
-                        <td className="px-2 py-2 font-semibold text-[#4D5072]">
+                        <td className="px-2 py-2 font-semibold text-[#4D5072] dark:text-[#9EA4C8]">
                           {(safePage - 1) * pageSize + idx + 1}
                         </td>
                         <td className="px-2 py-2 font-bold text-[#08093B] dark:text-[#F3F5FF]">

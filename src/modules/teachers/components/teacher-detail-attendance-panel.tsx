@@ -476,7 +476,7 @@ export function TeacherDetailAttendancePanel({
           <div className="overflow-x-auto mt-2">
             <table className="w-full text-left text-[11px]">
               <thead>
-                <tr className="border-b border-[#F1F5F9] text-[#64748B] dark:border-[#1E293B]">
+                <tr className="border-b border-[#F1F5F9] text-[#64748B] dark:text-[#94A3B8] dark:border-[#1E293B]">
                   <th className="py-2 px-1.5">Date</th>
                   <th className="py-2 px-1.5">Day</th>
                   <th className="py-2 px-1.5">Working Hours</th>
@@ -502,7 +502,7 @@ export function TeacherDetailAttendancePanel({
                         {rec.status}
                       </span>
                     </td>
-                    <td className="py-2 px-1.5 text-[#64748B] truncate max-w-[110px]">
+                    <td className="py-2 px-1.5 text-[#64748B] dark:text-[#94A3B8] truncate max-w-[110px]">
                       {rec.remarks}
                     </td>
                     <td className="py-2 px-1.5 text-right">
@@ -577,7 +577,7 @@ export function TeacherDetailAttendancePanel({
 
           <div className="grid grid-cols-7 gap-1 text-center text-[10px]">
             {WEEK_DAYS.map((wd) => (
-              <span key={wd} className="font-bold text-[#64748B] py-1">
+              <span key={wd} className="font-bold text-[#64748B] dark:text-[#94A3B8] py-1">
                 {wd}
               </span>
             ))}
@@ -689,7 +689,7 @@ export function TeacherDetailAttendancePanel({
               <button
                 type="button"
                 onClick={() => setMarkModalOpen(false)}
-                className="text-[#64748B] cursor-pointer"
+                className="text-[#64748B] dark:text-[#94A3B8] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -770,7 +770,7 @@ export function TeacherDetailAttendancePanel({
               <button
                 type="button"
                 onClick={() => setLeaveModalOpen(false)}
-                className="text-[#64748B] cursor-pointer"
+                className="text-[#64748B] dark:text-[#94A3B8] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -842,7 +842,7 @@ export function TeacherDetailAttendancePanel({
               <button
                 type="button"
                 onClick={() => setViewingRow(null)}
-                className="text-[#64748B] cursor-pointer"
+                className="text-[#64748B] dark:text-[#94A3B8] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>

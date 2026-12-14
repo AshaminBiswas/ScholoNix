@@ -1075,7 +1075,7 @@ export function SchoolSettingsWorkspace({
                   Provision Existing Student &amp; Parent Accounts
                 </button>
                 <div className="relative w-full sm:w-64">
-                  <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+                  <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                   <input
                     type="text"
                     value={userSearchQuery}

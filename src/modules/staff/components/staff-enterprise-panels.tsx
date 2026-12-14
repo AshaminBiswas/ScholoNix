@@ -198,7 +198,7 @@ export function QrAttendanceTerminalCard({
               <p className="font-bold text-slate-900 dark:text-[#F8FAFC]">
                 Active Token ({activeSession.branchName || "All Branches"})
               </p>
-              <p className="mt-0.5 font-mono text-[10px] text-slate-500 dark:text-[#64748B]">
+              <p className="mt-0.5 font-mono text-[10px] text-slate-500 dark:text-[#94A3B8]">
                 Nonce: {activeSession.nonce}
               </p>
               <p className="mt-0.5 text-[11px] text-emerald-700 dark:text-emerald-300">
@@ -445,7 +445,7 @@ export function OrganizationBranchesPanel({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
+                <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
                   <th className="py-2 pr-4">Department</th>
                   <th className="py-2 pr-4">Active / Total</th>
                   <th className="py-2">Categories</th>
@@ -548,7 +548,7 @@ export function OrganizationBranchesPanel({
                   {b.code}
                 </span>
               </div>
-              <p className="mt-1 text-[11px] text-slate-500 dark:text-[#64748B]">
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-[#94A3B8]">
                 {b.city || "Campus"} {b.isMain ? "· Main Campus" : ""}
               </p>
             </div>
@@ -609,14 +609,14 @@ export function LeaveLedgerPanel({
         Audit trail of every accrual and approved leave deduction (CL, CCL, SL, EL, LWP).
       </p>
       {transactions.length === 0 ? (
-        <p className="text-xs text-slate-500 dark:text-[#64748B]">
+        <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
           Leave ledger transactions will appear once leave requests are approved.
         </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
+              <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
                 <th className="py-2 pr-4">Staff Member</th>
                 <th className="py-2 pr-4">Type</th>
                 <th className="py-2 pr-4">Event</th>
@@ -813,7 +813,7 @@ export function GrowthAndFdpPanel({
 
           <div className="space-y-2">
             {tasks.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-[#64748B]">No tasks assigned yet.</p>
+              <p className="text-xs text-slate-500 dark:text-[#94A3B8]">No tasks assigned yet.</p>
             ) : (
               tasks.map((t) => (
                 <div
@@ -822,7 +822,7 @@ export function GrowthAndFdpPanel({
                 >
                   <div>
                     <p className="font-bold text-slate-900 dark:text-[#F8FAFC]">{t.title}</p>
-                    <p className="text-[11px] text-slate-500 dark:text-[#64748B]">
+                    <p className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
                       {t.staffName} &middot; {t.priority}
                     </p>
                   </div>
@@ -904,7 +904,7 @@ export function GrowthAndFdpPanel({
 
           <div className="space-y-2">
             {reviews.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-[#64748B]">No appraisals logged yet.</p>
+              <p className="text-xs text-slate-500 dark:text-[#94A3B8]">No appraisals logged yet.</p>
             ) : (
               reviews.map((r) => (
                 <div
@@ -997,7 +997,7 @@ export function GrowthAndFdpPanel({
         )}
 
         {trainingRecords.length === 0 ? (
-          <p className="text-xs text-slate-500 dark:text-[#64748B]">
+          <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
             No FDP, workshop, or publication records logged yet.
           </p>
         ) : (

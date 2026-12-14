@@ -139,6 +139,14 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
   const noticeUnreadCount =
     data.unreadNotifications?.filter((n) => n.unread).length ?? data.notices.length;
 
+  const roleUpper = String(user.role || "").toUpperCase();
+  const isNonFinanceRole =
+    roleUpper === "TEACHER" ||
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    roleUpper === "GUARDIAN";
+  const canViewFees = !isNonFinanceRole && entitlements?.modules?.feeLedgers !== false;
+
   const teachersCount = data.strengthSummaries?.teachers ?? data.staffOverview.teaching;
   const maxClassStrength = Math.max(1, ...data.classStrength.map((c) => c.count));
   const attendanceTotal =
@@ -194,7 +202,10 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
       </section>
 
       {/* Row 1: 5 KPI Summary Cards */}
-      <section aria-label="Key school metrics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <section
+        aria-label="Key school metrics"
+        className={`grid grid-cols-1 sm:grid-cols-2 ${canViewFees ? "lg:grid-cols-5" : "lg:grid-cols-3"} gap-3`}
+      >
         <Link
           href={buildSchoolRoute(data.school.slug, "students")}
           className="group rounded-xl border border-[#8B5CF6]/30 bg-gradient-to-br from-[#8B5CF6]/12 via-white to-white p-4 shadow-xs transition hover:-translate-y-0.5 hover:border-[#8B5CF6]/60 dark:border-[#8B5CF6]/35 dark:from-[#8B5CF6]/20 dark:via-[#1E1B4B] dark:to-[#111827]"
@@ -254,6 +265,8 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
           </p>
         </Link>
 
+        {canViewFees && (
+          <>
         <Link
           href={buildSchoolRoute(data.school.slug, "fees")}
           className="group rounded-xl border border-[#F59E0B]/30 bg-gradient-to-br from-[#F59E0B]/12 via-white to-white p-4 shadow-xs transition hover:-translate-y-0.5 hover:border-[#F59E0B]/60 dark:border-[#F59E0B]/35 dark:from-[#F59E0B]/20 dark:via-[#1E1B4B] dark:to-[#111827]"
@@ -293,6 +306,8 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
             {formatINR(data.feeCollection.overdueFee)} overdue
           </p>
         </Link>
+          </>
+        )}
       </section>
 
       {/* Row 2: Analytics & Quick Actions */}
@@ -385,7 +400,7 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
               </div>
             </div>
 
-            {monthlyTrends.length > 0 ? (
+            {canViewFees && monthlyTrends.length > 0 ? (
               <div className="pt-2">
                 <p className="text-[11px] font-semibold text-[#475569] dark:text-[#CBD5E1] mb-1.5">
                   Fee Collection Trend
@@ -447,7 +462,9 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
                 icon: Receipt,
                 iconCls: "bg-[#F59E0B]/15 text-[#D97706] dark:bg-[#F59E0B]/25 dark:text-[#FBBF24]",
               },
-            ].map((action) => {
+            ]
+              .filter((action) => canViewFees || action.href !== buildSchoolRoute(data.school.slug, "fees"))
+              .map((action) => {
               const Icon = action.icon;
               return (
                 <Link
@@ -621,7 +638,7 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
           }}
           className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 backdrop-blur-xs p-4 pt-4 dark:bg-black/65"
         >
-          <div className="w-full max-w-lg rounded-[20px] surface-glass-chrome p-4 shadow-[0_24px_64px_rgba(15, 23, 42,0.22)] border border-[#E2E8F0]/95 dark:border-[#334155] dark:shadow-[0_24px_64px_rgba(2, 6, 23,0.65)]">
+          <div className="w-full max-w-lg rounded-[20px] surface-glass-chrome p-4 shadow-[0_24px_64px_rgba(15,23,42,0.22)] border border-[#E2E8F0]/95 dark:border-[#334155] dark:shadow-[0_24px_64px_rgba(2,6,23,0.65)]">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -648,7 +665,7 @@ export function SchoolDashboard({ initialData, entitlements, user }: SchoolDashb
                 aria-label="Search Student ID, name, classes, admissions, or pages"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-transparent text-xs sm:text-sm text-[#0F172A] placeholder:text-[#64748B] focus:outline-none dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]"
+                className="w-full bg-transparent text-xs sm:text-sm text-[#0F172A] placeholder:text-[#64748B] focus:outline-none dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]"
               />
               {searchQuery && (
                 <button

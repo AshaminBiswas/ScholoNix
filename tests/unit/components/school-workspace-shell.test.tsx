@@ -12,6 +12,8 @@ vi.mock("next/navigation", () => ({
     push: vi.fn(),
     prefetch: vi.fn(),
   }),
+  usePathname: () => "/synthetic-demo-academy",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
@@ -92,7 +94,7 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
     const desktopToggle = document.querySelector("#desktop-sidebar-toggle-btn") as HTMLButtonElement;
     expect(desktopToggle).not.toBeNull();
     expect(desktopToggle.getAttribute("aria-expanded")).toBe("true");
-    expect(sidebar?.className).toContain("lg:w-[224px]");
+    expect(sidebar?.className).toContain("lg:w-[240px]");
 
     await userActor.click(desktopToggle);
     expect(desktopToggle.getAttribute("aria-expanded")).toBe("false");
@@ -100,7 +102,7 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
 
     await userActor.click(desktopToggle);
     expect(desktopToggle.getAttribute("aria-expanded")).toBe("true");
-    expect(sidebar?.className).toContain("lg:w-[224px]");
+    expect(sidebar?.className).toContain("lg:w-[240px]");
   });
 
   it("renders Admissions as a dropdown closed by default that toggles open on click", async () => {
@@ -121,9 +123,6 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
     await userActor.click(admissionsBtn);
     expect(admissionsBtn.getAttribute("aria-expanded")).toBe("true");
     expect(document.querySelector("#admissions-submenu")).not.toBeNull();
-    expect(screen.getByRole("link", { name: "Student Information" }).getAttribute("href")).toBe(
-      "/synthetic-demo-academy/admissions?tab=overview",
-    );
     expect(screen.getByRole("link", { name: "Admission Enquiries" }).getAttribute("href")).toBe(
       "/synthetic-demo-academy/admissions?tab=enquiries",
     );
@@ -131,9 +130,7 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
       "/synthetic-demo-academy/admissions?tab=new-admission",
     );
     expect(screen.queryByRole("link", { name: "Admission Checklist" })).toBeNull();
-    expect(screen.getByRole("link", { name: "ID Card Generation" }).getAttribute("href")).toBe(
-      "/synthetic-demo-academy/admissions?tab=id-cards",
-    );
+    expect(screen.queryByRole("link", { name: "ID Card Generation" })).toBeNull();
     expect(screen.getByRole("link", { name: "Student Archive & History" }).getAttribute("href")).toBe(
       "/synthetic-demo-academy/admissions?tab=archive",
     );
@@ -192,7 +189,7 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(false);
   });
 
-  it("renders redesigned 7-item Academics dropdown and Students, Parents, Teachers direct sidebar links", async () => {
+  it("renders redesigned 7-item Academics dropdown, Students submenu, and Teachers & Staff sidebar links", async () => {
     const userActor = userEvent.setup();
     render(
       <SchoolWorkspaceShell school={school} user={user} activeNav="dashboard">
@@ -200,18 +197,24 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
       </SchoolWorkspaceShell>,
     );
 
-    expect(document.querySelector("#students-dropdown-btn")).toBeNull();
+    const studentsBtn = document.querySelector("#students-dropdown-btn") as HTMLButtonElement;
+    expect(studentsBtn).not.toBeNull();
     expect(document.querySelector("#parents-submenu")).toBeNull();
 
-    // Direct top-level Students, Parents, Teachers links match sidebar structure
     expect(screen.getByRole("link", { name: "Students" }).getAttribute("href")).toBe(
-      "/synthetic-demo-academy/students",
+      "/synthetic-demo-academy/students/list",
     );
-    expect(screen.getByRole("link", { name: "Parents" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: "Teachers & Staff" }).getAttribute("href")).toBe(
+      "/synthetic-demo-academy/staff",
+    );
+
+    await userActor.click(studentsBtn);
+    expect(studentsBtn.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("link", { name: "Student Directory" }).getAttribute("href")).toBe(
+      "/synthetic-demo-academy/students/list",
+    );
+    expect(screen.getByRole("link", { name: "All Parents" }).getAttribute("href")).toBe(
       "/synthetic-demo-academy/parents",
-    );
-    expect(screen.getByRole("link", { name: "Teachers" }).getAttribute("href")).toBe(
-      "/synthetic-demo-academy/teachers",
     );
 
     const academicsBtn = document.querySelector("#academics-dropdown-btn") as HTMLButtonElement;
@@ -261,15 +264,10 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
       </SchoolWorkspaceShell>,
     );
 
-    await userActor.click(screen.getByRole("link", { name: "Teachers" }));
-    expect(onSelectAcademicsNav).toHaveBeenCalledWith("teachers");
-
     await userActor.click(screen.getByRole("link", { name: "Students" }));
     expect(onSelectAcademicsNav).toHaveBeenCalledWith("students");
 
-    await userActor.click(screen.getByRole("link", { name: "Parents" }));
-    expect(onSelectAcademicsNav).toHaveBeenCalledWith("parents");
-
+    await userActor.click(document.querySelector("#academics-dropdown-btn") as HTMLButtonElement);
     await userActor.click(screen.getByRole("link", { name: "Classes & Sections" }));
     expect(onSelectAcademicSection).toHaveBeenCalledWith("classes");
 
@@ -277,7 +275,7 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
     expect(onSelectAcademicSection).toHaveBeenCalledWith("overview");
   });
 
-  it("renders Staff navigation dropdown linked with Add Teachers (/teachers/new) and Staff sub-routes", async () => {
+  it("renders Teachers & Staff navigation dropdown linked with Add New (/teachers/new) and Staff sub-routes", async () => {
     const userActor = userEvent.setup();
     render(
       <SchoolWorkspaceShell school={school} user={user} activeNav="dashboard">
@@ -285,7 +283,7 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
       </SchoolWorkspaceShell>,
     );
 
-    const staffLink = screen.getByRole("link", { name: "Staff" });
+    const staffLink = screen.getByRole("link", { name: "Teachers & Staff" });
     expect(staffLink.getAttribute("href")).toBe("/synthetic-demo-academy/staff");
 
     const toggleBtn = document.querySelector("#staff-dropdown-btn") as HTMLButtonElement;
@@ -295,20 +293,20 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
     await userActor.click(toggleBtn);
     expect(toggleBtn.getAttribute("aria-expanded")).toBe("true");
 
-    const addTeacherLink = screen.getByRole("link", { name: /Add Teachers/i });
+    const addTeacherLink = screen.getByRole("link", { name: "Add New" });
     expect(addTeacherLink.getAttribute("href")).toBe("/synthetic-demo-academy/teachers/new");
-    expect(screen.getByRole("link", { name: "Staff Directory" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: "Directory" }).getAttribute("href")).toBe(
       "/synthetic-demo-academy/staff",
     );
-    expect(screen.getByRole("link", { name: "Teachers Directory" }).getAttribute("href")).toBe(
-      "/synthetic-demo-academy/teachers",
-    );
+    expect(
+      screen.getByRole("link", { name: "Class & Subject Allocation" }).getAttribute("href"),
+    ).toBe("/synthetic-demo-academy/staff?tab=assignments");
 
     const attendanceLink = screen.getByRole("link", { name: "Attendance" });
     expect(attendanceLink.getAttribute("href")).toBe("/synthetic-demo-academy/attendance");
   });
 
-  it("auto-expands Staff submenu and highlights Add Teachers when activeSubNav='add-teacher'", () => {
+  it("auto-expands Staff submenu and highlights Add New when activeSubNav='add-teacher'", () => {
     render(
       <SchoolWorkspaceShell
         school={school}
@@ -320,7 +318,7 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
       </SchoolWorkspaceShell>,
     );
 
-    const addTeacherLink = screen.getByRole("link", { name: /Add Teachers/i });
+    const addTeacherLink = screen.getByRole("link", { name: "Add New" });
     expect(addTeacherLink.getAttribute("aria-current")).toBe("page");
     expect(addTeacherLink.getAttribute("href")).toBe("/synthetic-demo-academy/teachers/new");
   });
@@ -335,12 +333,12 @@ describe("SchoolWorkspaceShell single-tenant & in-portal help links", () => {
     const outer = container.firstElementChild;
     expect(outer?.className).toContain("bg-transparent");
     expect(container.querySelector('[aria-hidden="true"].fixed.inset-0.-z-10')).not.toBeNull();
-    expect(container.querySelector("header")?.className).toContain("surface-glass-chrome");
-    expect(document.querySelector("#school-sidebar")?.className).toContain("surface-glass-chrome");
+    expect(container.querySelector("header")?.className).toContain("backdrop-blur-md");
+    expect(document.querySelector("#school-sidebar")?.className).toContain("backdrop-blur-md");
 
     const dashboardLink = screen.getByRole("link", { name: "Dashboard" });
     expect(dashboardLink.className).toContain("bg-gradient-to-r");
-    expect(dashboardLink.className).toContain("from-[#7A38E5]");
+    expect(dashboardLink.className).toContain("from-[#6D28D9]");
 
     const { container: cardWrap } = render(
       <div>

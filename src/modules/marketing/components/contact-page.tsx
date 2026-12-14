@@ -62,7 +62,7 @@ const CONTACT_CHANNELS: ContactChannel[] = [
     actionHref: "tel:+919876543210",
     gradientBg: "bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF]/90 dark:via-[#1D1538]/90 to-[#F6F2FF]/75",
     borderColor: "border-[#E4D8FD]/80 dark:border-[#4C2C96]/90",
-    hoverShadow: "hover:shadow-[0_16px_32px_rgba(122, 56, 229,0.14)]",
+    hoverShadow: "hover:shadow-[0_16px_32px_rgba(122,56,229,0.14)]",
     iconBg: "bg-[#F6F2FF] dark:bg-[#1D1538]",
     iconColor: "text-[#7A38E5] dark:text-[#C4B5FD]",
     iconRing: "ring-[#E4D8FD] dark:ring-[#4C2C96]",
@@ -441,7 +441,7 @@ export function ContactPage() {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-4">
             {/* Left: Contact Form (7 cols) */}
             <div className="lg:col-span-7">
-              <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-4 md:p-4 shadow-[0_12px_36px_rgba(15, 23, 42,0.06)] transition-all">
+              <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 sm:p-4 md:p-4 shadow-[0_12px_36px_rgba(15,23,42,0.06)] transition-all">
                 {/* Subtle top brand glow accent */}
                 <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#7A38E5] via-[#1FA2FF] to-[#1FA2FF]" />
 

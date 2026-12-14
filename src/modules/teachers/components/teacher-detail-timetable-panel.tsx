@@ -338,7 +338,7 @@ export function TeacherDetailTimetablePanel({
             </div>
             <table className="w-full text-left text-[11px] mt-2">
               <thead>
-                <tr className="border-b border-[#F1F5F9] text-[#64748B] dark:border-[#1E293B]">
+                <tr className="border-b border-[#F1F5F9] text-[#64748B] dark:text-[#94A3B8] dark:border-[#1E293B]">
                   <th className="py-1.5">Subject</th>
                   <th className="py-1.5 text-right">Periods / Week</th>
                 </tr>
@@ -407,7 +407,7 @@ export function TeacherDetailTimetablePanel({
                   row.isBreak ? (
                     <tr key="short-break">
                       <td className="py-2 px-2 text-left font-bold text-[11px]">Break</td>
-                      <td className="py-2 px-2 text-left text-[11px] text-[#64748B]">
+                      <td className="py-2 px-2 text-left text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                         {row.time}
                       </td>
                       <td colSpan={6} className="py-1.5 px-1">
@@ -419,7 +419,7 @@ export function TeacherDetailTimetablePanel({
                   ) : (
                     <tr key={row.p}>
                       <td className="py-2 px-2 text-left font-bold text-[11px]">{row.p}</td>
-                      <td className="py-2 px-2 text-left text-[11px] text-[#64748B]">
+                      <td className="py-2 px-2 text-left text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                         {row.time}
                       </td>
                       {DAYS.map((d) => {
@@ -561,7 +561,7 @@ export function TeacherDetailTimetablePanel({
               <button
                 type="button"
                 onClick={() => setEditingCell(null)}
-                className="text-[#64748B] cursor-pointer"
+                className="text-[#64748B] dark:text-[#94A3B8] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>

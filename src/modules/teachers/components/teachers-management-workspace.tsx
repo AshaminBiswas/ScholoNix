@@ -438,7 +438,7 @@ export function TeachersManagementWorkspace({
           <div className={`${STUDENT_CARD_SURFACE} p-4`}>
             <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="relative flex-1 max-w-md">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#64748B]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-[#94A3B8]" />
                 <input
                   type="search"
                   value={search}
@@ -510,7 +510,7 @@ export function TeachersManagementWorkspace({
                 <p className="text-sm font-semibold text-slate-700 dark:text-[#CBEBFA]">
                   No teachers match your current filters
                 </p>
-                <p className="mt-1 text-xs text-slate-500 dark:text-[#64748B]">
+                <p className="mt-1 text-xs text-slate-500 dark:text-[#94A3B8]">
                   {snapshot.teachers.length === 0
                     ? "Get started by adding your first teacher profile."
                     : "Try clearing search or changing department/status filters."}
@@ -520,7 +520,7 @@ export function TeachersManagementWorkspace({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
+                    <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
                       <th className="py-2.5 pr-4">Teacher</th>
                       <th className="py-2.5 pr-4">Emp Code</th>
                       <th className="py-2.5 pr-4">Department</th>
@@ -549,7 +549,7 @@ export function TeachersManagementWorkspace({
                             >
                               {t.fullName}
                             </button>
-                            <div className="text-[11px] text-slate-500 dark:text-[#64748B]">
+                            <div className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
                               {t.designation} &middot; {t.phone}
                             </div>
                           </td>
@@ -561,7 +561,7 @@ export function TeachersManagementWorkspace({
                               {t.department}
                             </div>
                             {t.qualification && (
-                              <div className="text-[11px] text-slate-500 dark:text-[#64748B]">
+                              <div className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
                                 {t.qualification}
                               </div>
                             )}
@@ -577,7 +577,7 @@ export function TeachersManagementWorkspace({
                                 </span>
                               ))}
                               {t.subjects.length > 3 && (
-                                <span className="text-[10px] text-slate-500 dark:text-[#64748B]">
+                                <span className="text-[10px] text-slate-500 dark:text-[#94A3B8]">
                                   +{t.subjects.length - 3} more
                                 </span>
                               )}
@@ -676,13 +676,13 @@ export function TeachersManagementWorkspace({
                       >
                         {t.fullName}
                       </button>
-                      <span className="text-[11px] text-slate-500 dark:text-[#64748B]">
+                      <span className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
                         {t.department} &middot; {t.weeklyLoadPeriods} periods/wk
                       </span>
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {t.allocations.length === 0 ? (
-                        <span className="text-[11px] italic text-slate-400 dark:text-[#64748B]">
+                        <span className="text-[11px] italic text-slate-400 dark:text-[#94A3B8]">
                           No classes allocated yet
                         </span>
                       ) : (
@@ -726,7 +726,7 @@ export function TeachersManagementWorkspace({
               Assigned teachers grouped by class and section (`★` indicates Class Teacher).
             </p>
             {classCoverageGroups.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
+              <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
                 No class-section allocations exist yet.
               </div>
             ) : (
@@ -756,7 +756,7 @@ export function TeachersManagementWorkspace({
                             </button>
                             {entry.isClassTeacher ? " ★" : ""}
                           </span>
-                          <span className="font-mono text-slate-500 dark:text-[#64748B]">
+                          <span className="font-mono text-slate-500 dark:text-[#94A3B8]">
                             {entry.periods}p
                           </span>
                         </li>
@@ -781,14 +781,14 @@ export function TeachersManagementWorkspace({
               Compare faculty capacity and average weekly periods against a 30-period benchmark.
             </p>
             {analytics.departmentWorkload.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-[#64748B]">
+              <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
                 No department workload data available yet.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#1E293B] dark:text-[#64748B]">
+                    <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
                       <th className="py-2 pr-4">Department</th>
                       <th className="py-2 pr-4">Teachers</th>
                       <th className="py-2 pr-4">Total Periods / Wk</th>

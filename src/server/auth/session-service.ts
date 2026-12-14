@@ -11,6 +11,7 @@ const SESSION_CACHE_TTL_SECONDS = 120;
 
 interface CachedSessionPayload {
   sessionId: string;
+  issuedAtMs?: number;
   expiresAtMs: number;
   user: Omit<UserRecord, "passwordHash">;
   school: SchoolRecord | null;
@@ -18,6 +19,14 @@ interface CachedSessionPayload {
 
 function sessionCacheKey(tokenHash: string): string {
   return `session:${tokenHash}`;
+}
+
+function userRevokedAfterKey(userId: string): string {
+  return `session_revoked_user:${userId}`;
+}
+
+function schoolRevokedAfterKey(schoolId: string): string {
+  return `session_revoked_school:${schoolId}`;
 }
 
 export function getSessionCookieName(): string {
@@ -69,11 +78,13 @@ export const sessionService = {
       sessionCacheKey(tokenHash),
       {
         sessionId: created.id,
+        issuedAtMs: Date.now(),
         expiresAtMs: expiresAt.getTime(),
         user: safeUser,
         school: resolvedSchool,
       },
       ttl,
+      { skipL1: true },
     );
 
     return {
@@ -143,13 +154,29 @@ export const sessionService = {
    */
   async verifyToken(token: string): Promise<SessionContext | null> {
     const tokenHash = hashToken(token);
-    const cached = await systemCache.get<CachedSessionPayload>(sessionCacheKey(tokenHash));
+    const cached = await systemCache.get<CachedSessionPayload>(sessionCacheKey(tokenHash), {
+      skipL1: true,
+    });
     if (cached && cached.user && cached.expiresAtMs > Date.now()) {
-      return {
-        user: { ...(cached.user as UserRecord), passwordHash: "" },
-        school: cached.school || null,
-        sessionId: cached.sessionId,
-      };
+      const issuedAtMs = cached.issuedAtMs ?? 0;
+      const [userRevokedAt, schoolRevokedAt] = await Promise.all([
+        systemCache.get<number>(userRevokedAfterKey(cached.user.id), { skipL1: true }),
+        cached.user.schoolId
+          ? systemCache.get<number>(schoolRevokedAfterKey(cached.user.schoolId), { skipL1: true })
+          : Promise.resolve(null),
+      ]);
+      const isStale =
+        (typeof userRevokedAt === "number" && issuedAtMs <= userRevokedAt) ||
+        (typeof schoolRevokedAt === "number" && issuedAtMs <= schoolRevokedAt);
+
+      if (!isStale) {
+        return {
+          user: { ...(cached.user as UserRecord), passwordHash: "" },
+          school: cached.school || null,
+          sessionId: cached.sessionId,
+        };
+      }
+      await systemCache.del(sessionCacheKey(tokenHash));
     }
 
     const session = await authRepository.findSessionByTokenHash(tokenHash);
@@ -170,11 +197,13 @@ export const sessionService = {
       sessionCacheKey(tokenHash),
       {
         sessionId: session.id,
+        issuedAtMs: Date.now(),
         expiresAtMs,
         user: safeUser,
         school: session.user.school || null,
       },
       ttl,
+      { skipL1: true },
     );
 
     return {
@@ -199,5 +228,31 @@ export const sessionService = {
   async invalidateSessionsByTokenHashes(tokenHashes: string[]): Promise<void> {
     if (tokenHashes.length === 0) return;
     await Promise.all(tokenHashes.map((hash) => systemCache.del(sessionCacheKey(hash))));
+  },
+
+  /**
+   * Marks all previously cached sessions for a user as stale across all isolates.
+   */
+  async invalidateUserSessionsCache(userId: string): Promise<void> {
+    if (!userId) return;
+    await systemCache.set<number>(
+      userRevokedAfterKey(userId),
+      Date.now(),
+      SESSION_CACHE_TTL_SECONDS + 30,
+      { skipL1: true },
+    );
+  },
+
+  /**
+   * Marks all previously cached sessions for a school tenant as stale across all isolates.
+   */
+  async invalidateSchoolSessionsCache(schoolId: string): Promise<void> {
+    if (!schoolId) return;
+    await systemCache.set<number>(
+      schoolRevokedAfterKey(schoolId),
+      Date.now(),
+      SESSION_CACHE_TTL_SECONDS + 30,
+      { skipL1: true },
+    );
   },
 };

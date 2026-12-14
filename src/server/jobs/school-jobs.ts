@@ -11,7 +11,7 @@ import { schoolDashboardService } from "@/server/school/school-dashboard-service
 import { staffService } from "@/server/school/staff-service";
 import { tenantShardRouter } from "@/server/tenant/shard-router";
 import { hasConfiguredDatabaseUrl } from "@/server/database/client";
-import { isServerlessRuntime } from "@/lib/runtime/cloudflare";
+import { isCloudflareWorkersRuntime, isServerlessRuntime } from "@/lib/runtime/cloudflare";
 import type { TenantJobPayload } from "./index";
 
 export type SchoolJobType =
@@ -93,7 +93,11 @@ export function resetInMemorySchoolJobsForTests(): void {
 }
 
 function shouldUseBullMqRuntime(): boolean {
-  if (process.env.NODE_ENV === "test" || Boolean(process.env.VITEST)) {
+  if (
+    process.env.NODE_ENV === "test" ||
+    Boolean(process.env.VITEST) ||
+    isCloudflareWorkersRuntime()
+  ) {
     return false;
   }
   const redisUrl = process.env.REDIS_URL?.trim();
@@ -126,6 +130,15 @@ async function saveJobRecord(record: SchoolJobRecord): Promise<void> {
 }
 
 async function getJobById(schoolId: string, jobId: string): Promise<SchoolJobRecord | null> {
+  if (process.env.NODE_ENV !== "test") {
+    const cached = await tenantCache
+      .get<SchoolJobRecord>(schoolId, `jobs:rec:${jobId}`)
+      .catch(() => null);
+    if (cached && cached.schoolId === schoolId) {
+      getMemoryJobStore(schoolId).byId[jobId] = cached;
+      return cached;
+    }
+  }
   const mem = getMemoryJobStore(schoolId).byId[jobId];
   if (mem) return mem;
   const cached = await tenantCache
@@ -140,6 +153,15 @@ async function findExistingJobId(
   idempotencyKey: string,
 ): Promise<string | null> {
   const composite = `${jobType}:${idempotencyKey}`;
+  if (process.env.NODE_ENV !== "test") {
+    const cachedId = await tenantCache
+      .get<string>(schoolId, `jobs:idem:${composite}`)
+      .catch(() => null);
+    if (cachedId) {
+      getMemoryJobStore(schoolId).byIdemKey[composite] = cachedId;
+      return cachedId;
+    }
+  }
   const memId = getMemoryJobStore(schoolId).byIdemKey[composite];
   if (memId) return memId;
   return tenantCache
@@ -311,9 +333,7 @@ export async function processSchoolJobPayload(
             import("@/server/pdf/builders/student-pdf"),
           ]);
 
-        const snapshot = await studentRepository.getSnapshot(schoolId, {
-          asPlatformAdmin: true,
-        });
+        const snapshot = await studentRepository.getSnapshot(schoolId);
         const student = snapshot.students.find(
           (s) =>
             (targetStudentId && s.id === targetStudentId) ||

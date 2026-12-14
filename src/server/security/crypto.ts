@@ -66,28 +66,42 @@ export function hashOtp(code: string, secret: string = getAuthSecret()): string 
   return crypto.createHmac("sha256", secret).update(code.trim()).digest("hex");
 }
 
+function getPreviousAuthSecret(): string | null {
+  const prev = process.env.AUTH_SECRET_PREVIOUS?.trim().replace(/^(['"])(.*)\1$/, "$2").trim();
+  return prev || null;
+}
+
 /**
  * Verifies an OTP code against a stored HMAC-SHA256 hash in constant time.
- * Prevents timing attacks.
+ * Supports AUTH_SECRET_PREVIOUS fallback during secret rotation.
  */
 export function verifyOtpHash(
   code: string,
   storedHash: string,
-  secret: string = getAuthSecret(),
+  secret?: string,
 ): boolean {
-  try {
-    const computedHash = hashOtp(code, secret);
-    const computedBuffer = Buffer.from(computedHash, "hex");
-    const storedBuffer = Buffer.from(storedHash, "hex");
-
-    if (computedBuffer.length !== storedBuffer.length) {
+  const checkWith = (s: string): boolean => {
+    try {
+      const computedHash = hashOtp(code, s);
+      const computedBuffer = Buffer.from(computedHash, "hex");
+      const storedBuffer = Buffer.from(storedHash, "hex");
+      if (computedBuffer.length !== storedBuffer.length) {
+        return false;
+      }
+      return crypto.timingSafeEqual(computedBuffer, storedBuffer);
+    } catch {
       return false;
     }
+  };
 
-    return crypto.timingSafeEqual(computedBuffer, storedBuffer);
-  } catch {
-    return false;
+  if (secret !== undefined) {
+    return checkWith(secret);
   }
+  if (checkWith(getAuthSecret())) {
+    return true;
+  }
+  const previous = getPreviousAuthSecret();
+  return previous ? checkWith(previous) : false;
 }
 
 /**

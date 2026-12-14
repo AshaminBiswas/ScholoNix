@@ -46,7 +46,7 @@ export function WidgetExamsCalendarNotices({
         {/* Card: Upcoming Examinations */}
         <section
           aria-label="Upcoming examinations"
-          className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2, 6, 23,0.45)] flex flex-col justify-between"
+          className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15,23,42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2,6,23,0.45)] flex flex-col justify-between"
         >
           <div className="flex items-center justify-between gap-2 pb-2">
             <div className="flex items-center gap-2 min-w-0">
@@ -120,7 +120,7 @@ export function WidgetExamsCalendarNotices({
         {/* Card: Calendar & Events */}
         <section
           aria-label="Calendar and events"
-          className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2, 6, 23,0.45)] flex flex-col justify-between"
+          className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15,23,42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2,6,23,0.45)] flex flex-col justify-between"
         >
           <div className="flex items-center justify-between gap-2 pb-2">
             <div className="flex items-center gap-2 min-w-0">
@@ -188,7 +188,7 @@ export function WidgetExamsCalendarNotices({
       {/* Row 5: Full-width Notices & Circulars Card */}
       <section
         aria-label="Notices and circulars"
-        className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15, 23, 42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2, 6, 23,0.45)]"
+        className="rounded-[14px] border border-[#E3E6F4] bg-white/95 p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(15,23,42,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_6px_22px_rgba(2,6,23,0.45)]"
       >
         <div className="flex items-center justify-between gap-2 pb-2">
           <div className="flex items-center gap-2 min-w-0">

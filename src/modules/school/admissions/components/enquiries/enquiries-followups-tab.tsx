@@ -141,7 +141,7 @@ export function EnquiriesFollowUpsTab({
       </div>
 
       {/* Filters & Follow-ups Table */}
-      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
+      <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_8px_24px_rgba(15,23,42,0.06)] space-y-4 dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85">
         <div className="flex flex-wrap items-center gap-2.5">
           <input
             type="search"
@@ -151,7 +151,7 @@ export function EnquiriesFollowUpsTab({
               setPage(1);
             }}
             placeholder="Search by enquiry ID, parent name, student name..."
-            className="flex-1 min-w-[240px] rounded-xl border border-[#CBD5E1] bg-[#F7F9FC] px-3.5 py-2 text-xs text-[#1E293B] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
+            className="flex-1 min-w-[240px] rounded-xl border border-[#CBD5E1] bg-[#F7F9FC] px-3.5 py-2 text-xs text-[#1E293B] placeholder:text-[#64748B] dark:placeholder:text-[#94A3B8] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#162036] dark:text-[#E2E8F0]"
           />
           <button
             type="button"

@@ -684,13 +684,13 @@ export function SettingsAuditLogsTab({
             <tbody className="divide-y divide-[#EEF1FB] dark:divide-[#1E293B]">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="py-4 text-center text-xs text-[#64748B]">
+                  <td colSpan={8} className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                     Loading audit logs...
                   </td>
                 </tr>
               ) : (logsData?.logs ?? []).length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-4 text-center text-xs text-[#64748B]">
+                  <td colSpan={8} className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                     No promotion audit logs recorded matching these filters yet.
                   </td>
                 </tr>
@@ -734,7 +734,7 @@ export function SettingsAuditLogsTab({
           </table>
         </div>
 
-        <div className="px-4 py-3 border-t border-[#F7F9FC] flex items-center justify-between text-[11px] text-[#64748B] dark:border-[#1E293B]">
+        <div className="px-4 py-3 border-t border-[#F7F9FC] flex items-center justify-between text-[11px] text-[#64748B] dark:text-[#94A3B8] dark:border-[#1E293B]">
           <span>Total {logsData?.totalLogs ?? 0} log entries</span>
           <div className="flex items-center gap-1">
             <button
@@ -768,16 +768,16 @@ export function SettingsAuditLogsTab({
           </h4>
           {selectedLog ? (
             <div className="space-y-1.5">
-              <p><span className="text-[#64748B]">Log ID:</span> <span className="font-mono font-bold">{selectedLog.id}</span></p>
+              <p><span className="text-[#64748B] dark:text-[#94A3B8]">Log ID:</span> <span className="font-mono font-bold">{selectedLog.id}</span></p>
               <p><span className="text-[#64748B]">User:</span> <span className="font-bold">{selectedLog.actorName}</span></p>
-              <p><span className="text-[#64748B]">Module:</span> <span className="font-bold">{selectedLog.module}</span></p>
+              <p><span className="text-[#64748B] dark:text-[#94A3B8]">Module:</span> <span className="font-bold">{selectedLog.module}</span></p>
               <p><span className="text-[#64748B]">IP Address:</span> <span className="font-mono">{selectedLog.ipAddress}</span></p>
               <div className="rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] p-2.5 text-[11px] text-[#475569] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#94A3B8]">
                 {selectedLog.description}
               </div>
             </div>
           ) : (
-            <p className="text-[#64748B] py-4">Select any log row above to inspect details.</p>
+            <p className="text-[#64748B] dark:text-[#94A3B8] py-4">Select any log row above to inspect details.</p>
           )}
         </div>
 
@@ -786,7 +786,7 @@ export function SettingsAuditLogsTab({
             Activity Summary
           </h4>
           {(logsData?.moduleSummary ?? []).length === 0 ? (
-            <p className="text-[#64748B] py-4">No activity metrics yet.</p>
+            <p className="text-[#64748B] dark:text-[#94A3B8] py-4">No activity metrics yet.</p>
           ) : (
             logsData!.moduleSummary.map((m) => (
               <div key={m.module} className="space-y-1">
@@ -810,7 +810,7 @@ export function SettingsAuditLogsTab({
             User Activity (Top 5)
           </h4>
           {(logsData?.topUsers ?? []).length === 0 ? (
-            <p className="text-[#64748B] py-4">No user activity yet.</p>
+            <p className="text-[#64748B] dark:text-[#94A3B8] py-4">No user activity yet.</p>
           ) : (
             logsData!.topUsers.map((u) => (
               <div

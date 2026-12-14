@@ -841,7 +841,7 @@ export function PlatformAdminSecurityGate({
                 onClick={() => setEnrollTab("totp")}
                 className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer transition ${
                   enrollTab === "totp"
-                    ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_4px_12px_rgba(122, 56, 229,0.25)]"
+                    ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_4px_12px_rgba(122,56,229,0.25)]"
                     : "text-[#475569] dark:text-[#94A3B8]"
                 }`}
               >
@@ -853,7 +853,7 @@ export function PlatformAdminSecurityGate({
                 onClick={() => setEnrollTab("passkey")}
                 className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer transition ${
                   enrollTab === "passkey"
-                    ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_4px_12px_rgba(122, 56, 229,0.25)]"
+                    ? "bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_4px_12px_rgba(122,56,229,0.25)]"
                     : "text-[#475569] dark:text-[#94A3B8]"
                 }`}
               >
@@ -869,7 +869,7 @@ export function PlatformAdminSecurityGate({
                     Add to Google Authenticator, Microsoft Authenticator, or 1Password:
                   </p>
                   {loadingTotp ? (
-                    <p className="text-xs text-[#64748B]">Generating encrypted setup key...</p>
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">Generating encrypted setup key...</p>
                   ) : (
                     <>
                       <div className="flex items-center justify-between gap-2 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 dark:border-[#334155] dark:bg-[#0F172A]">

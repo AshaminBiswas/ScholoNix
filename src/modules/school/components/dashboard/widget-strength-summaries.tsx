@@ -109,7 +109,7 @@ export function WidgetStrengthSummaries({
             key={card.key}
             href={card.href}
             aria-label={`${card.label}: ${card.count.toLocaleString("en-IN")} (${card.srSubtitle})`}
-            className={`group flex items-center gap-2.5 rounded-[14px] border p-2.5 sm:p-3 transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(15, 23, 42,0.06)] dark:hover:shadow-[0_8px_22px_rgba(2, 6, 23,0.45)] ${card.cardCls}`}
+            className={`group flex items-center gap-2.5 rounded-[14px] border p-2.5 sm:p-3 transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(15,23,42,0.06)] dark:hover:shadow-[0_8px_22px_rgba(2,6,23,0.45)] ${card.cardCls}`}
           >
             <div
               className={`flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${card.iconBoxCls}`}

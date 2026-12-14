@@ -25,7 +25,7 @@ async function handleIdCardPdfRequest(
 ) {
   const resolved = await resolveApiTenantActor(req, {
     rateLimitBucket: "heavy",
-    requiredModule: "students",
+    requiredModule: "idCards",
     requiredPermission: "students:read",
     allowedPortals: ["admin", "teacher"],
   });

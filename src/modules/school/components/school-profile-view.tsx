@@ -247,10 +247,10 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
 
         {/* Highlight Cards: Unique School ID & Unique Portal URL */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <section className="relative overflow-hidden rounded-[20px] border border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/85 backdrop-blur-md p-4 shadow-[0_10px_28px_rgba(122, 56, 229,0.09)] dark:border-[#372E66] dark:from-[#1B1740]/95 dark:via-[#0F172A]/90 dark:to-[#132042]/88">
+          <section className="relative overflow-hidden rounded-[20px] border border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/85 backdrop-blur-md p-4 shadow-[0_10px_28px_rgba(122,56,229,0.09)] dark:border-[#372E66] dark:from-[#1B1740]/95 dark:via-[#0F172A]/90 dark:to-[#132042]/88">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)] ring-2 ring-[#DDD5FA]/80 dark:ring-[#4C3F8F]/80">
+                <span className="flex h-9 w-9 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] text-white shadow-[0_6px_16px_rgba(122,56,229,0.28)] ring-2 ring-[#DDD5FA]/80 dark:ring-[#4C3F8F]/80">
                   <KeyRound className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
@@ -286,7 +286,7 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
             </p>
           </section>
 
-          <section className="relative overflow-hidden rounded-[20px] border border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/85 backdrop-blur-md p-4 shadow-[0_10px_28px_rgba(122, 56, 229,0.08)] dark:border-[#342F68]/90 dark:from-[#0F172A]/95 dark:via-[#1B1940]/90 dark:to-[#131F40]/85 dark:shadow-[0_12px_32px_rgba(2, 6, 23,0.45)]">
+          <section className="relative overflow-hidden rounded-[20px] border border-[#E4D8FD]/90 bg-gradient-to-br from-white/95 via-[#F6F2FF]/90 to-[#EDF4FE]/85 backdrop-blur-md p-4 shadow-[0_10px_28px_rgba(122,56,229,0.08)] dark:border-[#342F68]/90 dark:from-[#0F172A]/95 dark:via-[#1B1940]/90 dark:to-[#131F40]/85 dark:shadow-[0_12px_32px_rgba(2,6,23,0.45)]">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
@@ -329,7 +329,7 @@ export function SchoolProfileView({ school, user, profile }: SchoolProfileViewPr
         </div>
 
         {/* Institutional Details Card */}
-        <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_10px_28px_rgba(15, 23, 42,0.07)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:shadow-[0_12px_32px_rgba(2, 6, 23,0.45)]">
+        <section className="rounded-[20px] border border-[#E2E8F0]/90 bg-gradient-to-br from-white/95 via-[#F7F9FC]/95 to-[#EFFAFF]/75 backdrop-blur-md p-4 shadow-[0_10px_28px_rgba(15,23,42,0.07)] dark:border-[#334155]/90 dark:from-[#0F172A]/95 dark:via-[#0F172A]/90 dark:to-[#0F172A]/85 dark:shadow-[0_12px_32px_rgba(2,6,23,0.45)]">
           <div className="flex items-center gap-2.5 border-b border-[#E2E8F0] pb-4 mb-4 dark:border-[#1E293B]">
             <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#F6F2FF] text-[#7A38E5] ring-1 ring-[#D4C5FA] dark:bg-[#1D1538] dark:text-[#D8C8FE] dark:ring-[#43347A]">
               <Building2 className="h-4 w-4" aria-hidden="true" />

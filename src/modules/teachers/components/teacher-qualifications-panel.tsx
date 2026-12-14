@@ -561,7 +561,7 @@ export function TeacherQualificationsPanel({
                       <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                         {idx + 1}. {doc.title}
                       </p>
-                      <p className="text-[10px] text-[#64748B]">
+                      <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
                         {doc.fileName} · {new Date(doc.uploadedAt).toLocaleDateString()}
                       </p>
                     </div>
@@ -598,7 +598,7 @@ export function TeacherQualificationsPanel({
               <button
                 type="button"
                 onClick={() => setQualModalOpen(false)}
-                className="text-[#64748B] cursor-pointer"
+                className="text-[#64748B] dark:text-[#94A3B8] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -677,7 +677,7 @@ export function TeacherQualificationsPanel({
               <button
                 type="button"
                 onClick={() => setCertModalOpen(false)}
-                className="text-[#64748B] cursor-pointer"
+                className="text-[#64748B] dark:text-[#94A3B8] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -747,7 +747,7 @@ export function TeacherQualificationsPanel({
               <button
                 type="button"
                 onClick={() => setViewingItem(null)}
-                className="text-[#64748B] cursor-pointer"
+                className="text-[#64748B] dark:text-[#94A3B8] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>

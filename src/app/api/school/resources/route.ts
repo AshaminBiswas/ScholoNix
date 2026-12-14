@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
   try {
     const resolved = await resolveApiTenantActor(req, {
       rateLimitBucket: "read",
-      requiredModule: "academics",
+      requiredModule: "resources",
       requiredPermission: "resources:read",
       allowedPortals: ["admin", "teacher", "student", "parent"],
     });
@@ -31,16 +31,16 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const parsed = resourceActionSchema.parse(body);
-
     const resolved = await resolveApiTenantActor(req, {
       rateLimitBucket: "write",
-      requiredModule: "academics",
+      requiredModule: "resources",
       requiredPermission: "resources:write",
       allowedPortals: ["admin", "teacher"],
     });
     if ("response" in resolved) return resolved.response;
+
+    const body = await req.json();
+    const parsed = resourceActionSchema.parse(body);
 
     const session = await sessionService.getSessionFromRequest(req);
     const result = await resourceService.applyAction(

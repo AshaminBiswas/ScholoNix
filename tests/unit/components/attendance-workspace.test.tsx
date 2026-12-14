@@ -96,10 +96,10 @@ describe("AttendanceManagementWorkspace", () => {
       />,
     );
 
-    expect(screen.getByText("Class & Subject Attendance")).toBeTruthy();
-    expect(screen.getByText("Scoped to Assigned Classes & Subjects")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Day-Start Roll Call" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Every Class & Subject" })).toBeTruthy();
     expect(screen.getByText("Prof. Aarav Synthetic")).toBeTruthy();
-    expect(screen.getByText("Your Assigned Class Section")).toBeTruthy();
+    expect(screen.getByText("Your Class")).toBeTruthy();
 
     const studentProfileLink = screen.getByRole("link", { name: /Riya Synthetic Student/i });
     expect(studentProfileLink.getAttribute("href")).toBe(
@@ -113,14 +113,14 @@ describe("AttendanceManagementWorkspace", () => {
     expect(screen.getByLabelText("Select period")).toBeTruthy();
   });
 
-  it("switches to Calendar & Google Sync and Attendance Policy tabs without reload in dark mode", () => {
+  it("renders Calendar & Google Sync and Attendance Policy sections cleanly in dark mode", () => {
     document.documentElement.classList.add("dark");
     const analytics = computeAttendanceAnalytics(sampleSnapshot);
-    render(
+    const { rerender } = render(
       <AttendanceManagementWorkspace
         initialSnapshot={sampleSnapshot}
         initialAnalytics={analytics}
-        initialSection="mark"
+        initialSection="calendar"
         permissions={{
           canWrite: true,
           canManageSettings: true,
@@ -129,14 +129,24 @@ describe("AttendanceManagementWorkspace", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("tab", { name: /Calendar & Google Sync/i }));
     expect(screen.getByText(/Free Google Calendar/i)).toBeTruthy();
     expect(screen.getByText("Winter Break")).toBeTruthy();
     expect(screen.getByRole("button", { name: /Copy Google Calendar URL/i })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("tab", { name: /Attendance Policy/i }));
-    expect(screen.getByText("Only Day-Start Class")).toBeTruthy();
+    rerender(
+      <AttendanceManagementWorkspace
+        initialSnapshot={sampleSnapshot}
+        initialAnalytics={analytics}
+        initialSection="settings"
+        permissions={{
+          canWrite: true,
+          canManageSettings: true,
+          canManageCalendar: true,
+        }}
+      />,
+    );
+    expect(screen.getByText("Daily (Class-wise)")).toBeTruthy();
     expect(screen.getByText("Every Class & Subject")).toBeTruthy();
-    expect(screen.getByText("Allow Both Modes")).toBeTruthy();
+    expect(screen.getByText("Flexible (Both Modes)")).toBeTruthy();
   });
 });

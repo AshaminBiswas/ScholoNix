@@ -253,7 +253,7 @@ export function PlatformPromotionsGlobalTab({
             School Promotion Readiness & Progress
           </h3>
           <div className="relative">
-            <Search className="h-3.5 w-3.5 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={query}

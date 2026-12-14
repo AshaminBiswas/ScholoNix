@@ -591,7 +591,7 @@ export function FeeCategoriesPanel({
                     Category Name <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
-                    <Folder className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                    <Folder className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                     <input
                       id="modal-cat-name"
                       required
@@ -611,7 +611,7 @@ export function FeeCategoriesPanel({
                     Category Code (Optional)
                   </label>
                   <div className="relative">
-                    <Code2 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                    <Code2 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                     <input
                       id="modal-cat-code"
                       placeholder="e.g., AC, AD, TR"
@@ -631,7 +631,7 @@ export function FeeCategoriesPanel({
                   Description
                 </label>
                 <div className="relative">
-                  <FileText className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
+                  <FileText className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                   <textarea
                     id="modal-cat-desc"
                     rows={3}
@@ -687,7 +687,7 @@ export function FeeCategoriesPanel({
                       Display Order
                     </label>
                     <div className="relative mt-1.5">
-                      <ArrowUpDown className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" aria-hidden="true" />
+                      <ArrowUpDown className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8]" aria-hidden="true" />
                       <input
                         id="modal-cat-order"
                         type="number"

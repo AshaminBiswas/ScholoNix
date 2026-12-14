@@ -73,10 +73,10 @@ export type PlansSubView =
   | "settings";
 
 const CARD_SURFACE =
-  "rounded-[18px] border border-[#F7F9FC] bg-white/95 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2, 6, 23,0.45)]";
+  "rounded-[18px] border border-[#F7F9FC] bg-white/95 backdrop-blur-md shadow-[0_8px_24px_rgba(79,39,232,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A]/95 dark:shadow-[0_10px_28px_rgba(2,6,23,0.45)]";
 
 const INPUT_CLS =
-  "w-full rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B]";
+  "w-full rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8]";
 
 const SELECT_CLS =
   "rounded-[11px] border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#1E293B] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E8F0]";
@@ -806,7 +806,7 @@ export function PlatformPlansManagementTab({
             <button
               type="button"
               onClick={() => setAssignModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122,56,229,0.28)] hover:opacity-95 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Add Subscription</span>
@@ -815,7 +815,7 @@ export function PlatformPlansManagementTab({
             <button
               type="button"
               onClick={() => setInvModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122,56,229,0.28)] hover:opacity-95 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Generate Invoice</span>
@@ -824,7 +824,7 @@ export function PlatformPlansManagementTab({
             <button
               type="button"
               onClick={openCreatePlanModal}
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122, 56, 229,0.28)] hover:opacity-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] px-4 py-2 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(122,56,229,0.28)] hover:opacity-95 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Create New Plan</span>
@@ -1186,7 +1186,7 @@ export function PlatformPlansManagementTab({
               onClick={() => selectSubView(tab.id)}
               className={`inline-flex items-center gap-1.5 rounded-[11px] px-3.5 py-2 text-xs font-extrabold transition cursor-pointer ${
                 active
-                  ? "bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] text-white shadow-[0_6px_16px_rgba(122, 56, 229,0.28)]"
+                  ? "bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] text-white shadow-[0_6px_16px_rgba(122,56,229,0.28)]"
                   : "text-[#475569] hover:bg-[#F3EFFF] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#1E2346] dark:hover:text-[#F8FAFC]"
               }`}
             >
@@ -1254,9 +1254,9 @@ export function PlatformPlansManagementTab({
             </div>
 
             {loading ? (
-              <p className="py-4 text-center text-xs text-[#64748B]">Loading subscription plans...</p>
+              <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">Loading subscription plans...</p>
             ) : visiblePlans.length === 0 ? (
-              <p className="py-4 text-center text-xs text-[#64748B]">
+              <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                 No plans match the current filter.
               </p>
             ) : plansLayout === "grid" ? (
@@ -1274,7 +1274,7 @@ export function PlatformPlansManagementTab({
                       key={plan.id}
                       className={`relative flex flex-col justify-between rounded-[20px] p-4 transition ${
                         plan.isMostPopular
-                          ? "border-2 border-[#7A38E5] bg-gradient-to-b from-[#F6F2FF] to-white shadow-[0_12px_28px_rgba(122, 56, 229,0.14)] dark:border-[#1FA2FF] dark:from-[#1B1740] dark:to-[#0F172A]"
+                          ? "border-2 border-[#7A38E5] bg-gradient-to-b from-[#F6F2FF] to-white shadow-[0_12px_28px_rgba(122,56,229,0.14)] dark:border-[#1FA2FF] dark:from-[#1B1740] dark:to-[#0F172A]"
                           : "border border-[#E2E8F0] bg-[#F6F2FF]/60 dark:border-[#1E293B] dark:bg-[#0B1222]/80"
                       } ${!plan.isActive ? "opacity-65" : ""}`}
                     >
@@ -1620,7 +1620,7 @@ export function PlatformPlansManagementTab({
         <section className={`${CARD_SURFACE} p-4 space-y-4`}>
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="relative flex-1 min-w-[220px]">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
               <input
                 type="search"
                 value={subSearch}
@@ -1716,7 +1716,7 @@ export function PlatformPlansManagementTab({
               <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {pagedSubscriptions.length === 0 ? (
                   <tr>
-                    <td colSpan={11} className="py-4 text-center text-xs text-[#64748B]">
+                    <td colSpan={11} className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                       No subscriptions match the active filters.
                     </td>
                   </tr>
@@ -1742,7 +1742,7 @@ export function PlatformPlansManagementTab({
 
                     return (
                       <tr key={entry.school.id} className="hover:bg-[#F6F2FF] dark:hover:bg-[#162036]/70">
-                        <td className="px-3 py-3 font-semibold text-[#64748B]">
+                        <td className="px-3 py-3 font-semibold text-[#64748B] dark:text-[#94A3B8]">
                           {(safeSubPage - 1) * subsPageSize + idx + 1}
                         </td>
                         <td className="px-3 py-3">
@@ -1881,7 +1881,7 @@ export function PlatformPlansManagementTab({
         <section className={`${CARD_SURFACE} p-4 space-y-4`}>
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="relative flex-1 min-w-[220px]">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
               <input
                 type="search"
                 value={invSearch}
@@ -1967,7 +1967,7 @@ export function PlatformPlansManagementTab({
               <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                 {filteredInvoices.length === 0 ? (
                   <tr>
-                    <td colSpan={11} className="py-4 text-center text-xs text-[#64748B]">
+                    <td colSpan={11} className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                       No invoices found. Click &ldquo;Generate Invoice&rdquo; to issue one.
                     </td>
                   </tr>
@@ -2043,7 +2043,7 @@ export function PlatformPlansManagementTab({
           <section className={`${CARD_SURFACE} p-4 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="relative flex-1 min-w-[220px]">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
                 <input
                   type="search"
                   value={paySearch}
@@ -2118,7 +2118,7 @@ export function PlatformPlansManagementTab({
                 <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#1E293B]">
                   {filteredTransactions.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="py-4 text-center text-xs text-[#64748B]">
+                      <td colSpan={9} className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
                         No payment transactions recorded yet.
                       </td>
                     </tr>

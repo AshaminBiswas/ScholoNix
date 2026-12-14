@@ -150,9 +150,10 @@ describe("Starter Plan 2: Admissions & SIS Micro-Structure UI", () => {
     );
 
     expect(screen.getByText("Student ID Cards (1)")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Download PDF/i })).toBeTruthy();
+    expect(screen.getByLabelText("Export format")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Download$/i })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Print Cards/i })).toBeTruthy();
     expect(screen.getByText(/Emerald House/i)).toBeTruthy();
-    expect(screen.getByText(/Synthetic Emergency/i)).toBeTruthy();
+    expect(screen.getByText(/\+919000000333/)).toBeTruthy();
   });
 });

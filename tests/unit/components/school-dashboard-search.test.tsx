@@ -11,6 +11,8 @@ vi.mock("next/navigation", () => ({
     push: vi.fn(),
     prefetch: vi.fn(),
   }),
+  usePathname: () => "/synthetic-demo-academy",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 describe("SchoolDashboard Ctrl+K search modal filtering", () => {
@@ -125,7 +127,7 @@ describe("SchoolDashboard Ctrl+K search modal filtering", () => {
     const actor = userEvent.setup();
     render(<SchoolDashboard initialData={dashboardData} user={user} />);
 
-    await actor.click(screen.getByRole("button", { name: /Search students, staff, fees, notices/i }));
+    await actor.click(screen.getAllByRole("button", { name: "Search school workspace" })[0]!);
 
     const dialog = screen.getByRole("dialog", { name: "Search school workspace" });
     const modal = within(dialog);
@@ -137,7 +139,7 @@ describe("SchoolDashboard Ctrl+K search modal filtering", () => {
     expect(modal.queryByText("Aarav Verma")).toBeNull();
     const ananyaLink = modal.getByRole("link", { name: /Ananya Nair/i });
     expect(ananyaLink.getAttribute("href")).toBe(
-      "/synthetic-demo-academy/admissions?tab=overview&search=Ananya%20Nair",
+      "/synthetic-demo-academy/admissions?tab=admitted&search=Ananya%20Nair",
     );
 
     await actor.click(modal.getByLabelText("Clear search"));

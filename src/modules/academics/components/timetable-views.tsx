@@ -82,7 +82,7 @@ export const TT_CARD_SURFACE =
   "rounded-[20px] border border-[#E2E8F0] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)] dark:border-[#1E293B] dark:bg-[#0F172A] dark:shadow-[0_12px_30px_rgba(2,6,23,0.45)]";
 
 export const TT_INPUT_CLS =
-  "w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#64748B] dark:focus:border-[#29D8F5]";
+  "w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:placeholder:text-[#94A3B8] dark:focus:border-[#29D8F5]";
 
 const WEEKDAY_FULL_LABELS: Record<AcademicWeekdayKey, string> = {
   MON: "Monday",
@@ -779,7 +779,7 @@ export function ManageTimetablesView({
 
           <div className="lg:col-span-4 relative">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]"
               aria-hidden="true"
             />
             <input
@@ -1748,7 +1748,7 @@ export function TeacherTimetableView({
 
         <div className="lg:col-span-4 relative">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]"
             aria-hidden="true"
           />
           <input
@@ -2929,7 +2929,7 @@ export function ClassTimetableView({
 
         <div className="lg:col-span-3 relative">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]"
             aria-hidden="true"
           />
           <input
@@ -2984,7 +2984,7 @@ export function ClassTimetableView({
                         />
                       ) : (
                         <ChevronRight
-                          className="h-3.5 w-3.5 text-[#64748B]"
+                          className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]"
                           aria-hidden="true"
                         />
                       )}
@@ -3487,7 +3487,7 @@ export function ClassTimetableView({
                                       roomNumber: activeEntry?.homeroom || "",
                                     })
                                   }
-                                  className="inline-flex items-center justify-center rounded-lg px-2 py-1 text-[10px] font-bold text-[#94A3B8] hover:bg-[#EDE9FE] hover:text-[#5B35F5] cursor-pointer dark:text-[#64748B] dark:hover:bg-[#2E1065]/60 dark:hover:text-[#C4B5FD]"
+                                  className="inline-flex items-center justify-center rounded-lg px-2 py-1 text-[10px] font-bold text-[#94A3B8] hover:bg-[#EDE9FE] hover:text-[#5B35F5] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#2E1065]/60 dark:hover:text-[#C4B5FD]"
                                 >
                                   —
                                 </button>
@@ -4461,7 +4461,7 @@ export function RoomResourceView({
 
         <div className="lg:col-span-2 relative">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]"
             aria-hidden="true"
           />
           <input
@@ -4967,12 +4967,12 @@ export function RoomResourceView({
                                       teacherName: "",
                                     })
                                   }
-                                  className="inline-flex items-center justify-center rounded-lg px-2 py-1 text-[10px] font-medium text-[#94A3B8] hover:bg-[#EDE9FE] hover:text-[#5B35F5] cursor-pointer dark:text-[#64748B] dark:hover:bg-[#2E1065]/60 dark:hover:text-[#C4B5FD]"
+                                  className="inline-flex items-center justify-center rounded-lg px-2 py-1 text-[10px] font-medium text-[#94A3B8] hover:bg-[#EDE9FE] hover:text-[#5B35F5] cursor-pointer dark:text-[#94A3B8] dark:hover:bg-[#2E1065]/60 dark:hover:text-[#C4B5FD]"
                                 >
                                   Available
                                 </button>
                               ) : (
-                                <span className="text-[10px] font-medium text-[#94A3B8] dark:text-[#64748B]">
+                                <span className="text-[10px] font-medium text-[#94A3B8] dark:text-[#94A3B8]">
                                   Available
                                 </span>
                               )}
@@ -11487,7 +11487,7 @@ export function TimetableSettingsView({
                       style={{ fontSize: ext.printFontSize }}
                     >
                       {ext.watermarkOnPrint && (
-                        <div className="pointer-events-none select-none text-center text-[10px] font-black uppercase tracking-widest text-[#94A3B8]/40 dark:text-[#64748B]/35">
+                        <div className="pointer-events-none select-none text-center text-[10px] font-black uppercase tracking-widest text-[#94A3B8]/40 dark:text-[#94A3B8]/35">
                           {snapshot?.schoolName || "OFFICIAL SCHEDULE"}
                         </div>
                       )}

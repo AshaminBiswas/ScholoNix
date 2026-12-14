@@ -375,7 +375,7 @@ export function GlobalSearchModal({
           {flatResults.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-4 text-center">
               <FileSearch
-                className="mb-2 h-8 w-8 text-[#94A3B8] dark:text-[#64748B]"
+                className="mb-2 h-8 w-8 text-[#94A3B8] dark:text-[#94A3B8]"
                 aria-hidden="true"
               />
               <p className="text-sm font-semibold text-[#334155] dark:text-[#E2E8F0]">
@@ -435,7 +435,7 @@ export function GlobalSearchModal({
                         className={`h-4 w-4 shrink-0 transition ${
                           isSelected
                             ? "translate-x-0.5 text-[#7A38E5] dark:text-[#29D8F5]"
-                            : "text-[#94A3B8] dark:text-[#64748B]"
+                            : "text-[#94A3B8] dark:text-[#94A3B8]"
                         }`}
                         aria-hidden="true"
                       />

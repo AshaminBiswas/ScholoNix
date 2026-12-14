@@ -223,17 +223,20 @@ describe("Starter Plan 5: Examinations & Results Micro-Structure UI & Calculator
     expect(screen.getAllByText(/Exam Timetable/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("Mathematics").length).toBeGreaterThanOrEqual(1);
 
-    // Switch to Results & Publishing tab
-    fireEvent.click(screen.getByRole("tab", { name: /Results & Publishing/i }));
+    // Switch to Results & Publishing view inside 2. Marks & Results
+    fireEvent.click(screen.getByRole("tab", { name: /2\. Marks & Results/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Results & Publishing" }));
     expect(screen.getByText("Calculated Results & Class Rankings")).toBeTruthy();
     expect(screen.getByText("Student Published Result History")).toBeTruthy();
 
-    // Switch to Grading Scale tab
-    fireEvent.click(screen.getByRole("tab", { name: /Grading Scale/i }));
+    // Switch to Grading Scale view inside 3. Grading & Settings
+    fireEvent.click(screen.getByRole("tab", { name: /3\. Grading & Settings/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Grading Scale" }));
     expect(screen.getByText(/Grade Configuration/i)).toBeTruthy();
 
-    // Switch to Report Cards tab
-    fireEvent.click(screen.getByRole("tab", { name: /Report Cards/i }));
+    // Switch to Report Cards view inside 2. Marks & Results
+    fireEvent.click(screen.getByRole("tab", { name: /2\. Marks & Results/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Report Cards" }));
     const pdfLink = screen.getByRole("link", { name: /Download Report Card PDF/i });
     expect(pdfLink.getAttribute("href")).toContain(
       "/api/school/exams/report-card/pdf?examId=exam-1&studentId=stu-1",
@@ -288,7 +291,7 @@ describe("Starter Plan 5: Examinations & Results Micro-Structure UI & Calculator
 
     render(<StudentPortalView schoolSlug="green-valley" data={payload} />);
 
-    const downloadLink = screen.getByRole("link", { name: /Download Report Card PDF/i });
+    const downloadLink = screen.getByRole("link", { name: /Report Card PDF/i });
     expect(downloadLink.getAttribute("href")).toContain(
       "/api/school/exams/report-card/pdf?studentId=stu-1&term=Mid-Term",
     );

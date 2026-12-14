@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { toErrorResponse } from "@/lib/errors";
 import {
   getPlatformAdminCookieName,
   platformAdminAuthService,
@@ -7,10 +8,14 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
-  const token = req.cookies.get(getPlatformAdminCookieName())?.value;
-  await platformAdminAuthService.revokeToken(token);
+  try {
+    const token = req.cookies.get(getPlatformAdminCookieName())?.value;
+    await platformAdminAuthService.revokeToken(token);
 
-  const response = NextResponse.json({ success: true });
-  platformAdminAuthService.clearSessionCookie(response);
-  return response;
+    const response = NextResponse.json({ success: true });
+    platformAdminAuthService.clearSessionCookie(response);
+    return response;
+  } catch (error) {
+    return toErrorResponse(error);
+  }
 }

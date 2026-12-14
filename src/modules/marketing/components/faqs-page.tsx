@@ -471,7 +471,7 @@ export function FaqsPage() {
         {/* =========================================================================
             2. HERO SECTION: Title, Subtitle, Search & 3D Laptop Art
             ========================================================================= */}
-        <section className="relative overflow-hidden rounded-3xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 shadow-[0_12px_36px_rgba(15, 23, 42,0.07)] backdrop-blur-md sm:p-4 lg:p-4">
+        <section className="relative overflow-hidden rounded-3xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 shadow-[0_12px_36px_rgba(15,23,42,0.07)] backdrop-blur-md sm:p-4 lg:p-4">
           <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-4">
             {/* Left Column: Badge, Title, Subtitle, Search */}
             <div className="lg:col-span-7">
@@ -500,13 +500,13 @@ export function FaqsPage() {
                 className="relative mt-4 max-w-lg"
               >
                 <div className="relative flex items-center">
-                  <Search className="absolute left-4 h-4 w-4 text-[#8E92BC] dark:text-[#64748B]" />
+                  <Search className="absolute left-4 h-4 w-4 text-[#8E92BC] dark:text-[#94A3B8]" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search FAQs..."
-                    className="w-full rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-3.5 pr-4 pl-4 text-xs sm:text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] shadow-[0_4px_16px_rgba(15, 23, 42,0.05)] transition-all outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:ring-2 focus:ring-[#7A38E5]/20"
+                    className="w-full rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-3.5 pr-4 pl-4 text-xs sm:text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] shadow-[0_4px_16px_rgba(15,23,42,0.05)] transition-all outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:ring-2 focus:ring-[#7A38E5]/20"
                   />
                   {searchQuery ? (
                     <button
@@ -602,7 +602,7 @@ export function FaqsPage() {
               ========================================== */}
           <aside className="space-y-4 lg:col-span-4 lg:sticky lg:top-24">
             {/* Card 1: FAQ Categories List */}
-            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tracking-tight">
                 FAQ Categories
               </h2>
@@ -667,7 +667,7 @@ export function FaqsPage() {
             </div>
 
             {/* Card 2: Still Have a Question? */}
-            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F2ECFE] dark:to-[#221B48] p-4 text-center shadow-[0_8px_24px_rgba(15, 23, 42,0.07)] backdrop-blur-sm">
+            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F2ECFE] dark:to-[#221B48] p-4 text-center shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] shadow-sm">
                 <Headphones className="h-7 w-7" />
               </div>
@@ -697,7 +697,7 @@ export function FaqsPage() {
           <div className="space-y-4 lg:col-span-8">
             {filteredCategories.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-4 text-center">
-                <HelpCircle className="mx-auto h-12 w-12 text-[#8E92BC] dark:text-[#64748B]" />
+                <HelpCircle className="mx-auto h-12 w-12 text-[#8E92BC] dark:text-[#94A3B8]" />
                 <h3 className="mt-4 text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
                   No matching questions found
                 </h3>
@@ -738,7 +738,7 @@ export function FaqsPage() {
                   </div>
 
                   {/* Accordion Card Container */}
-                  <div className="overflow-hidden rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F8F6FE] dark:to-[#1E1B42] shadow-[0_6px_20px_rgba(15, 23, 42,0.06)] backdrop-blur-sm divide-y divide-[#EDE9FE]/70 dark:divide-[#2A2F56]/80 hover:border-[#7A38E5]/60 dark:hover:border-[#1FA2FF]/80 transition-colors">
+                  <div className="overflow-hidden rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F8F6FE] dark:to-[#1E1B42] shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm divide-y divide-[#EDE9FE]/70 dark:divide-[#2A2F56]/80 hover:border-[#7A38E5]/60 dark:hover:border-[#1FA2FF]/80 transition-colors">
                     {catGroup.items.map((item: FAQItem) => {
                       const isOpen = !!openItems[item.id];
                       return (
@@ -757,7 +757,7 @@ export function FaqsPage() {
                               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 ${
                                 isOpen
                                   ? "bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] rotate-0"
-                                  : "text-[#8E92BC] dark:text-[#64748B] hover:bg-slate-100 dark:hover:bg-[#232748]"
+                                  : "text-[#8E92BC] dark:text-[#94A3B8] hover:bg-slate-100 dark:hover:bg-[#232748]"
                               }`}
                             >
                               {isOpen ? (
@@ -896,7 +896,7 @@ export function FaqsPage() {
             <button
               type="button"
               onClick={() => setContactModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 dark:text-[#64748B] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
+              className="absolute top-4 right-4 text-slate-400 dark:text-[#94A3B8] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
             >
               <X className="h-5 w-5" />
             </button>
@@ -1007,7 +1007,7 @@ export function FaqsPage() {
             <button
               type="button"
               onClick={() => setDemoModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 dark:text-[#64748B] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
+              className="absolute top-4 right-4 text-slate-400 dark:text-[#94A3B8] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
             >
               <X className="h-5 w-5" />
             </button>

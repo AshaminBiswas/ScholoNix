@@ -652,14 +652,14 @@ export function TabParentGuardian({
                 <tbody className="divide-y divide-[#DFE3F5] dark:divide-[#232746]">
                   {dossier.communications.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-3 py-4 text-center text-xs text-[#76799C]">
+                      <td colSpan={4} className="px-3 py-4 text-center text-xs text-[#76799C] dark:text-[#9EA4C8]">
                         No parent communications logged yet.
                       </td>
                     </tr>
                   ) : (
                     dossier.communications.slice(0, 5).map((c, idx) => (
                       <tr key={c.id} className="hover:bg-[#F5F7FD] dark:hover:bg-[#10122A]">
-                        <td className="px-2 py-2 font-semibold text-[#4D5072]">{idx + 1}</td>
+                        <td className="px-2 py-2 font-semibold text-[#4D5072] dark:text-[#9EA4C8]">{idx + 1}</td>
                         <td className="px-2 py-2 whitespace-nowrap">{c.createdAt.slice(0, 10)}</td>
                         <td className="px-2 py-2 font-bold">{c.channel}</td>
                         <td className="px-2 py-2 truncate max-w-[140px]">{c.subject}</td>
