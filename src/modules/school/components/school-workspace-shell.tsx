@@ -1293,7 +1293,7 @@ function SchoolWorkspaceShellInner({
       {/* =========================================================================
           1. TOP APP HEADER / BAR (Aurora Glass Enterprise, single-tenant)
           ========================================================================= */}
-      <header className="sticky top-0 z-40 h-14 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md px-3 sm:px-5 flex items-center shadow-[0_2px_12px_rgba(15,23,42,0.04)] dark:border-[#2E2A69] dark:bg-[#111827]/95 dark:shadow-[0_4px_18px_rgba(2,6,23,0.45)]">
+      <header className="sticky top-0 z-40 h-14 bg-white/95 backdrop-blur-md px-3 sm:px-5 flex items-center shadow-[0_2px_12px_rgba(15,23,42,0.04)] dark:bg-[#111827]/95 dark:shadow-[0_4px_18px_rgba(2,6,23,0.45)]">
         <div className="flex w-full items-center justify-between gap-2 sm:gap-3">
           {/* Left: Mobile Drawer Toggle, Desktop Mini-Rail Toggle, Brand Crest & School Selector Pill */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
