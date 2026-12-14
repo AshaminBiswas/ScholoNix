@@ -422,6 +422,18 @@ export function computeAdmissionsOverviewAnalytics(params: {
   // Base cohort matching academicYear + grade + datePreset/from/to (used for KPIs, Funnel, Trend, Charts)
   const dateWindow = resolveDateRangeWindow(filters, now);
 
+  const normalizeAy = (ay: string | null | undefined): string => {
+    const raw = (ay ?? "").trim();
+    if (!raw || raw.toLowerCase() === "all") return "all";
+    const m = raw.match(/(\d{4})\D+(\d{2,4})/);
+    if (m) {
+      const start = m[1]!;
+      const end = m[2]!.length === 4 ? m[2]!.slice(2) : m[2]!;
+      return `${start}-${end}`;
+    }
+    return raw.toLowerCase();
+  };
+
   const matchesCohort = (
     item: { academicYear: string; gradeApplied: string },
     timestampIso: string,
@@ -432,7 +444,10 @@ export function computeAdmissionsOverviewAnalytics(params: {
     }
 
     if (!usePreviousWindow) {
-      if (filters.academicYear !== "all" && item.academicYear !== filters.academicYear) {
+      if (
+        filters.academicYear !== "all" &&
+        normalizeAy(item.academicYear) !== normalizeAy(filters.academicYear)
+      ) {
         return false;
       }
       return isWithinRange(timestampIso, dateWindow.currentStart, dateWindow.currentEnd);
@@ -444,9 +459,12 @@ export function computeAdmissionsOverviewAnalytics(params: {
         filters.datePreset === "year"
       ) {
         const prevAy = getPreviousAcademicYear(filters.academicYear);
-        return prevAy ? item.academicYear === prevAy : false;
+        return prevAy ? normalizeAy(item.academicYear) === normalizeAy(prevAy) : false;
       }
-      if (filters.academicYear !== "all" && item.academicYear !== filters.academicYear) {
+      if (
+        filters.academicYear !== "all" &&
+        normalizeAy(item.academicYear) !== normalizeAy(filters.academicYear)
+      ) {
         return false;
       }
       return isWithinRange(timestampIso, dateWindow.prevStart, dateWindow.prevEnd);
@@ -454,7 +472,7 @@ export function computeAdmissionsOverviewAnalytics(params: {
 
     if (filters.academicYear !== "all") {
       const prevAy = getPreviousAcademicYear(filters.academicYear);
-      return prevAy ? item.academicYear === prevAy : false;
+      return prevAy ? normalizeAy(item.academicYear) === normalizeAy(prevAy) : false;
     }
 
     return false;
@@ -535,9 +553,10 @@ export function computeAdmissionsOverviewAnalytics(params: {
   const page = Math.min(totalPages, Math.max(1, filters.page || 1));
   const pagedApplications = tableFiltered.slice((page - 1) * pageSize, page * pageSize);
 
-  const admittedStudents = cohortApplications
+  const admittedStudents = tenantApplications
     .filter((a) => {
       if (a.status !== "ADMITTED") return false;
+      if (filters.grade !== "all" && a.gradeApplied !== filters.grade) return false;
       if (q) {
         const hay = [
           a.applicationCode,

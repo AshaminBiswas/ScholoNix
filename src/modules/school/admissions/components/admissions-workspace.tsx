@@ -540,6 +540,7 @@ export function AdmissionsWorkspace({
           schoolSlug={school.slug}
           admissionsData={data}
           hideActionBar
+          initialSubTab={activeTab === "admitted" ? "list" : "overview"}
           directAdmitOpen={archiveDirectAdmitOpen}
           onDirectAdmitOpenChange={setArchiveDirectAdmitOpen}
           importOpen={archiveImportOpen}

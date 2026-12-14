@@ -191,6 +191,7 @@ export function SisArchiveAndHistoryTab({
   schoolSlug,
   admissionsData,
   hideActionBar = false,
+  initialSubTab = "overview",
   directAdmitOpen,
   onDirectAdmitOpenChange,
   importOpen,
@@ -206,6 +207,7 @@ export function SisArchiveAndHistoryTab({
   schoolSlug: string;
   admissionsData: AdmissionsOverviewData;
   hideActionBar?: boolean;
+  initialSubTab?: "overview" | "list" | "documents" | "fees" | "reports";
   directAdmitOpen?: boolean;
   onDirectAdmitOpenChange?: (open: boolean) => void;
   importOpen?: boolean;
@@ -233,6 +235,7 @@ export function SisArchiveAndHistoryTab({
       canVerify={admissionsData.permissions.canVerify}
       canExport={admissionsData.permissions.canExport}
       hideActionBar={hideActionBar}
+      initialSubTab={initialSubTab}
       directAdmitOpen={directAdmitOpen}
       onDirectAdmitOpenChange={onDirectAdmitOpenChange}
       importOpen={importOpen}

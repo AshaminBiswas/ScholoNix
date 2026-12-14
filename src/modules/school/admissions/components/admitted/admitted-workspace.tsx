@@ -47,6 +47,7 @@ interface AdmittedWorkspaceProps {
   canVerify: boolean;
   canExport: boolean;
   hideActionBar?: boolean;
+  initialSubTab?: AdmittedSubTab;
   directAdmitOpen?: boolean;
   onDirectAdmitOpenChange?: (open: boolean) => void;
   importOpen?: boolean;
@@ -74,6 +75,7 @@ export function AdmittedWorkspace({
   canVerify,
   canExport,
   hideActionBar = false,
+  initialSubTab = "overview",
   directAdmitOpen: controlledDirectAdmitOpen,
   onDirectAdmitOpenChange,
   importOpen: controlledImportOpen,
@@ -85,7 +87,7 @@ export function AdmittedWorkspace({
   onEditStudent,
   onShowToast,
 }: AdmittedWorkspaceProps) {
-  const [subTab, setSubTab] = useState<AdmittedSubTab>("overview");
+  const [subTab, setSubTab] = useState<AdmittedSubTab>(initialSubTab);
   const [internalYearFilter, setInternalYearFilter] = useState("all");
   const yearFilter = controlledYearFilter ?? internalYearFilter;
   const setYearFilter = onYearFilterChange ?? setInternalYearFilter;
