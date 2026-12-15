@@ -48,7 +48,14 @@ const MOBILE_AUTH_PUBLIC_PATHS = new Set([
 ]);
 
 function isCorsEnabledApiPath(pathname: string): boolean {
-  return pathname.startsWith("/api/mobile") || MOBILE_AUTH_PUBLIC_PATHS.has(pathname);
+  return (
+    pathname.startsWith("/api/mobile") ||
+    MOBILE_AUTH_PUBLIC_PATHS.has(pathname) ||
+    pathname === "/api/school/resources" ||
+    pathname.startsWith("/api/school/resources/") ||
+    pathname === "/api/school/transport" ||
+    pathname.startsWith("/api/school/transport/")
+  );
 }
 
 export async function middleware(request: NextRequest) {

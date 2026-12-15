@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
-  Image,
   LayoutAnimation,
   Modal,
   Platform,
@@ -53,6 +52,7 @@ import {
   type ResolvedThemeMode,
 } from "@scholonix/mobile-shared";
 import { AttendanceSkeleton } from "./skeleton";
+import { StudentAvatar } from "./student-avatar";
 import { useSmoothFocusEntrance, useSmoothKeyTransition } from "./smooth-motion";
 import { useHardwareBack } from "./use-hardware-back";
 
@@ -687,22 +687,15 @@ export function AttendanceView({
             ]}
           >
             <View style={styles.studentLeft}>
-              {selectedChild?.photoUrl ? (
-                <Image
-                  source={{ uri: selectedChild.photoUrl }}
-                  alt={wardDisplayName}
-                  style={styles.avatarImg}
-                />
-              ) : (
-                <LinearGradient
-                  colors={tokens.activeTabGradient}
-                  style={styles.avatarFallback}
-                >
-                  <Text style={styles.avatarInitials}>
-                    {getInitials(wardDisplayName)}
-                  </Text>
-                </LinearGradient>
-              )}
+              <StudentAvatar
+                photoUrl={selectedChild?.photoUrl}
+                name={wardDisplayName}
+                size={48}
+                gradientColors={tokens.activeTabGradient}
+                imageStyle={styles.avatarImg}
+                fallbackStyle={styles.avatarFallback}
+                initialsStyle={styles.avatarInitials}
+              />
               <View style={styles.studentInfoCol}>
                 <Text
                   style={[styles.studentName, { color: tokens.textPrimary }]}

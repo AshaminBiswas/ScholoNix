@@ -280,6 +280,26 @@ describe("Wave 1-3 Security Regressions", () => {
       "https://app.scholonix.com",
     );
 
+    const blockedResCors = await middleware(
+      new NextRequest("http://localhost:3000/api/school/resources", {
+        method: "OPTIONS",
+        headers: { origin: "https://evil.example" },
+      }),
+    );
+    expect(blockedResCors.status).toBe(204);
+    expect(blockedResCors.headers.get("access-control-allow-origin")).toBeNull();
+
+    const allowedResCors = await middleware(
+      new NextRequest("http://localhost:3000/api/school/resources", {
+        method: "OPTIONS",
+        headers: { origin: "http://localhost:8081" },
+      }),
+    );
+    expect(allowedResCors.status).toBe(204);
+    expect(allowedResCors.headers.get("access-control-allow-origin")).toBe(
+      "http://localhost:8081",
+    );
+
     const tenant = await seedTenant("photo", "ESSENTIAL");
     const spoofedPhotoRes = await mobilePhotoPost(
       new NextRequest("http://localhost/api/mobile/student/photo", {

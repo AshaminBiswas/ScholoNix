@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
-  Image,
   LayoutAnimation,
   Modal,
   Platform,
@@ -60,6 +59,7 @@ import {
 } from "@scholonix/mobile-shared";
 import { HeaderSchoolBuildingSvg } from "./cosmic-artwork";
 import { HomeworkSkeleton } from "./skeleton";
+import { StudentAvatar } from "./student-avatar";
 import { useSmoothFocusEntrance, useSmoothKeyTransition } from "./smooth-motion";
 import { useHardwareBack } from "./use-hardware-back";
 
@@ -580,22 +580,15 @@ export function HomeworkView({
               ]}
             >
               <View style={styles.studentLeft}>
-                {selectedChild?.photoUrl ? (
-                  <Image
-                    source={{ uri: selectedChild.photoUrl }}
-                    alt={wardDisplayName}
-                    style={styles.avatarImg}
-                  />
-                ) : (
-                  <LinearGradient
-                    colors={tokens.activeTabGradient}
-                    style={styles.avatarFallback}
-                  >
-                    <Text style={styles.avatarInitials}>
-                      {getInitials(wardDisplayName)}
-                    </Text>
-                  </LinearGradient>
-                )}
+                <StudentAvatar
+                  photoUrl={selectedChild?.photoUrl}
+                  name={wardDisplayName}
+                  size={46}
+                  gradientColors={tokens.activeTabGradient}
+                  imageStyle={styles.avatarImg}
+                  fallbackStyle={styles.avatarFallback}
+                  initialsStyle={styles.avatarInitials}
+                />
 
                 <View style={styles.studentInfoCol}>
                   <Text

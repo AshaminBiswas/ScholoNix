@@ -37,7 +37,7 @@ async function resolveStudentPhotoUrl(
   try {
     const adapter = getObjectStorageAdapter();
     if (adapter.getSignedUrl) {
-      const signed = await adapter.getSignedUrl(clean, { expiresInSeconds: 3600 });
+      const signed = await adapter.getSignedUrl(clean, { expiresInSeconds: 43200 });
       if (signed) return signed;
     }
   } catch {

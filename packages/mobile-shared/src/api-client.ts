@@ -49,6 +49,49 @@ export function isCleartextLocalhostUrl(url: string): boolean {
   return CLEARTEXT_LOOPBACK_REGEX.test(normalizeBaseUrl(url));
 }
 
+/**
+ * Returns true if a URL carries a time-limited signature (such as ImageKit `ik-t`)
+ * whose expiry timestamp has already passed. Helps cached offline views skip doomed
+ * image fetches that would otherwise emit 403 Forbidden errors.
+ */
+export function isExpiredSignedMediaUrl(
+  rawUrl: string | null | undefined,
+  nowMs = Date.now(),
+): boolean {
+  const clean = rawUrl?.trim();
+  if (!clean) return false;
+  try {
+    const parsed = new URL(clean, "https://www.scholonix.com");
+    const ikExp = parsed.searchParams.get("ik-t");
+    if (ikExp) {
+      const expSec = Number.parseInt(ikExp, 10);
+      if (Number.isFinite(expSec) && expSec <= Math.floor(nowMs / 1000) + 15) {
+        return true;
+      }
+    }
+    const expiresParam = parsed.searchParams.get("Expires");
+    if (expiresParam) {
+      const expSec = Number.parseInt(expiresParam, 10);
+      if (Number.isFinite(expSec) && expSec <= Math.floor(nowMs / 1000) + 15) {
+        return true;
+      }
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+export function resolveValidMediaUrl(
+  rawUrl: string | null | undefined,
+  nowMs = Date.now(),
+): string | null {
+  const clean = rawUrl?.trim();
+  if (!clean) return null;
+  if (isExpiredSignedMediaUrl(clean, nowMs)) return null;
+  return clean;
+}
+
 function readRuntimeEnv(key: string): string | undefined {
   if (typeof globalThis === "undefined") return undefined;
   const runtimeProcess = (

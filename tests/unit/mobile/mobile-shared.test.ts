@@ -32,6 +32,7 @@ import {
   hi,
   isCleartextLocalhostUrl,
   isDriverSurfaceAuthorized,
+  isExpiredSignedMediaUrl,
   isModuleEnabled,
   isRtlLocale,
   liveBusMutationSchema,
@@ -41,6 +42,7 @@ import {
   resolveHydratedMobileApiUrl,
   resolveLoginIdentifier,
   resolveRecoveryIdentifier,
+  resolveValidMediaUrl,
   validateLoginCredential,
   type EffectiveTenantEntitlements,
 } from "../../../packages/mobile-shared/src";
@@ -757,5 +759,21 @@ describe("password recovery flow contracts", () => {
     expect(pdf).toContain("Demo Public School");
     expect(pdf).toContain("Fee Invoice INV-2026-001");
     expect(pdf).toContain("Tuition Fee");
+  });
+
+  it("detects and clears expired ImageKit / signed media URLs", () => {
+    const expiredIk =
+      "https://ik.imagekit.io/demo/school/photo.jpg?ik-t=1700000000&ik-s=abc";
+    const freshIk =
+      "https://ik.imagekit.io/demo/school/photo.jpg?ik-t=1900000000&ik-s=abc";
+    const plainUrl = "https://ik.imagekit.io/demo/school/public-logo.png";
+
+    const fixedNowMs = 1797352583 * 1000;
+    expect(isExpiredSignedMediaUrl(expiredIk, fixedNowMs)).toBe(true);
+    expect(resolveValidMediaUrl(expiredIk, fixedNowMs)).toBeNull();
+    expect(isExpiredSignedMediaUrl(freshIk, fixedNowMs)).toBe(false);
+    expect(resolveValidMediaUrl(freshIk, fixedNowMs)).toBe(freshIk);
+    expect(isExpiredSignedMediaUrl(plainUrl, fixedNowMs)).toBe(false);
+    expect(resolveValidMediaUrl(plainUrl, fixedNowMs)).toBe(plainUrl);
   });
 });

@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
-  Image,
   LayoutAnimation,
   Modal,
   Platform,
@@ -62,6 +61,7 @@ import {
   type ThemePreference,
 } from "@scholonix/mobile-shared";
 import { useSmoothFocusEntrance, useSmoothKeyTransition } from "./smooth-motion";
+import { StudentAvatar } from "./student-avatar";
 import { useHardwareBack } from "./use-hardware-back";
 
 export interface ProfileViewProps {
@@ -111,18 +111,6 @@ export interface ProfileViewProps {
   }) => Promise<void>;
   onSignOut: () => Promise<void> | void;
   isFocused?: boolean;
-}
-
-function getInitials(name: string): string {
-  return (
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((p) => p[0] ?? "")
-      .join("")
-      .toUpperCase() || "S"
-  );
 }
 
 export function ProfileView({
@@ -646,22 +634,15 @@ export function ProfileView({
                       ]}
                     >
                       <View style={styles.childLeft}>
-                        {photoUrl ? (
-                          <Image
-                            source={{ uri: photoUrl }}
-                            style={styles.childAvatarImg}
-                            alt={ward.studentName}
-                          />
-                        ) : (
-                          <LinearGradient
-                            colors={tokens.ctaGradient}
-                            style={styles.childAvatarFallback}
-                          >
-                            <Text style={styles.childAvatarInitials}>
-                              {getInitials(ward.studentName)}
-                            </Text>
-                          </LinearGradient>
-                        )}
+                        <StudentAvatar
+                          photoUrl={photoUrl}
+                          name={ward.studentName}
+                          size={44}
+                          gradientColors={tokens.ctaGradient}
+                          imageStyle={styles.childAvatarImg}
+                          fallbackStyle={styles.childAvatarFallback}
+                          initialsStyle={styles.childAvatarInitials}
+                        />
                         <View style={styles.childTextCol}>
                           <Text
                             style={[styles.childName, { color: tokens.textPrimary }]}

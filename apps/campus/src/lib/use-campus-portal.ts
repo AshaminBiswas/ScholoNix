@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 import { useQuery, type QueryClient } from "@tanstack/react-query";
-import type {
-  ParentPortalPayload,
-  StudentPortalPayload,
-  TeacherPortalPayload,
+import {
+  resolveValidMediaUrl,
+  type ParentPortalPayload,
+  type StudentPortalPayload,
+  type TeacherPortalPayload,
 } from "@scholonix/mobile-shared";
 import { readCacheJsonSync, writeCacheJson } from "./storage";
 import { useCampusSessionStore } from "../stores/session-store";
@@ -12,6 +13,43 @@ export type CampusPortalResult =
   | { role: "PARENT"; payload: ParentPortalPayload }
   | { role: "STUDENT"; payload: StudentPortalPayload }
   | { role: "TEACHER"; payload: TeacherPortalPayload };
+
+function sanitizeCachedPortalResult(
+  cached: CampusPortalResult | null,
+): CampusPortalResult | null {
+  if (!cached) return null;
+  if (cached.role === "PARENT" && cached.payload.selectedChild?.photoUrl) {
+    const valid = resolveValidMediaUrl(cached.payload.selectedChild.photoUrl);
+    if (!valid) {
+      return {
+        ...cached,
+        payload: {
+          ...cached.payload,
+          selectedChild: {
+            ...cached.payload.selectedChild,
+            photoUrl: null,
+          },
+        },
+      };
+    }
+  }
+  if (cached.role === "STUDENT" && cached.payload.student?.photoUrl) {
+    const valid = resolveValidMediaUrl(cached.payload.student.photoUrl);
+    if (!valid) {
+      return {
+        ...cached,
+        payload: {
+          ...cached.payload,
+          student: {
+            ...cached.payload.student,
+            photoUrl: null,
+          },
+        },
+      };
+    }
+  }
+  return cached;
+}
 
 export function getCampusPortalCacheKey(params: {
   userId?: string | null;
@@ -33,7 +71,10 @@ export function useCampusPortalQuery() {
   );
 
   const cachedSnapshot = useMemo(
-    () => (activeRole ? readCacheJsonSync<CampusPortalResult>(diskCacheKey) : null),
+    () =>
+      activeRole
+        ? sanitizeCachedPortalResult(readCacheJsonSync<CampusPortalResult>(diskCacheKey))
+        : null,
     [activeRole, diskCacheKey],
   );
 

@@ -14,4 +14,5 @@ export * from "./floating-tab-bar";
 export * from "./profile-view";
 export * from "./smooth-motion";
 export * from "./skeleton";
+export * from "./student-avatar";
 export * from "./use-hardware-back";

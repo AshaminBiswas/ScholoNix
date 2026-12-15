@@ -72,6 +72,7 @@ import {
   useSmoothFocusEntrance,
   useSmoothKeyTransition,
 } from "./smooth-motion";
+import { StudentAvatar } from "./student-avatar";
 import { useHardwareBack } from "./use-hardware-back";
 
 export type ResourcesTabKey = "all" | "pdf" | "notes" | "videos" | "worksheets";
@@ -152,16 +153,6 @@ function resolveGreetingKey(): string {
   if (hour < 12) return "dashboard.goodMorning";
   if (hour < 17) return "dashboard.goodAfternoon";
   return "dashboard.goodEvening";
-}
-
-function getInitials(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0] ?? "")
-    .join("")
-    .toUpperCase();
 }
 
 function resolveLocaleTag(locale: MobileLocale): string {
@@ -1473,22 +1464,15 @@ export function ResourcesView({
               ]}
             >
               <View style={styles.studentRowLeft}>
-                {selectedChild.photoUrl ? (
-                  <Image
-                    source={{ uri: selectedChild.photoUrl }}
-                    alt={selectedChild.studentName}
-                    style={styles.studentAvatarImg}
-                  />
-                ) : (
-                  <LinearGradient
-                    colors={["#813BFF", "#1535D9"]}
-                    style={styles.studentAvatarFallback}
-                  >
-                    <Text style={styles.studentAvatarInitials}>
-                      {getInitials(selectedChild.studentName)}
-                    </Text>
-                  </LinearGradient>
-                )}
+                <StudentAvatar
+                  photoUrl={selectedChild.photoUrl}
+                  name={selectedChild.studentName}
+                  size={46}
+                  gradientColors={["#813BFF", "#1535D9"]}
+                  imageStyle={styles.studentAvatarImg}
+                  fallbackStyle={styles.studentAvatarFallback}
+                  initialsStyle={styles.studentAvatarInitials}
+                />
 
                 <View style={styles.studentTextCol}>
                   <Text

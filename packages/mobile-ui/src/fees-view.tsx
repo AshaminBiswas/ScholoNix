@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   Animated,
   Easing,
-  Image,
   LayoutAnimation,
   Modal,
   Platform,
@@ -76,6 +75,7 @@ import {
   type ResolvedThemeMode,
 } from "@scholonix/mobile-shared";
 import { FeesSkeleton } from "./skeleton";
+import { StudentAvatar } from "./student-avatar";
 import {
   useSmoothFocusEntrance,
   useSmoothKeyTransition,
@@ -813,20 +813,15 @@ export function FeesView({
               accessibilityState={{ expanded: studentDropdownOpen }}
               style={styles.studentLeftBtn}
             >
-              {selectedChild?.photoUrl ? (
-                <Image
-                  source={{ uri: selectedChild.photoUrl }}
-                  alt={wardDisplayName}
-                  style={styles.avatarImg}
-                />
-              ) : (
-                <LinearGradient
-                  colors={tokens.activeTabGradient}
-                  style={styles.avatarFallback}
-                >
-                  <Text style={styles.avatarInitials}>{getInitials(wardDisplayName)}</Text>
-                </LinearGradient>
-              )}
+              <StudentAvatar
+                photoUrl={selectedChild?.photoUrl}
+                name={wardDisplayName}
+                size={48}
+                gradientColors={tokens.activeTabGradient}
+                imageStyle={styles.avatarImg}
+                fallbackStyle={styles.avatarFallback}
+                initialsStyle={styles.avatarInitials}
+              />
 
               <View style={styles.studentInfoCol}>
                 <View style={styles.studentNameRow}>

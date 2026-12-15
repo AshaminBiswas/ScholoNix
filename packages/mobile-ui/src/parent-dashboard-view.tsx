@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
-  Image,
   LayoutAnimation,
   Modal,
   Platform,
@@ -62,6 +61,7 @@ import {
   type ParentDrawerActionKey,
 } from "./parent-menu-drawer";
 import { useSmoothFocusEntrance, useSmoothKeyTransition } from "./smooth-motion";
+import { StudentAvatar } from "./student-avatar";
 import { useHardwareBack } from "./use-hardware-back";
 
 export type CampusRouteTarget =
@@ -465,22 +465,15 @@ export function ParentDashboardView({
                 ]}
               >
                 <View style={styles.studentRowLeft}>
-                  {activeChild.photoUrl ? (
-                    <Image
-                      source={{ uri: activeChild.photoUrl }}
-                      alt={activeChild.studentName}
-                      style={styles.avatarImg}
-                    />
-                  ) : (
-                    <LinearGradient
-                      colors={tokens.navActiveColors}
-                      style={styles.avatarFallback}
-                    >
-                      <Text style={styles.avatarInitials}>
-                        {getInitials(activeChild.studentName)}
-                      </Text>
-                    </LinearGradient>
-                  )}
+                  <StudentAvatar
+                    photoUrl={activeChild.photoUrl}
+                    name={activeChild.studentName}
+                    size={48}
+                    gradientColors={tokens.navActiveColors}
+                    imageStyle={styles.avatarImg}
+                    fallbackStyle={styles.avatarFallback}
+                    initialsStyle={styles.avatarInitials}
+                  />
 
                   <View style={styles.studentTextBox}>
                     <Text
