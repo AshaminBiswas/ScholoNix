@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -152,11 +152,22 @@ export default function CampusUpdatesScreen() {
       </AppCard>
 
       <AppCard>
-        <View style={styles.titleRow}>
-          <Calendar size={17} color={colors.infoText} />
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-            {t("dashboard.eventsTile")} ({combinedEvents.length})
-          </Text>
+        <View style={styles.rowBetween}>
+          <View style={styles.titleRow}>
+            <Calendar size={17} color={colors.infoText} />
+            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+              {t("dashboard.eventsTile")} ({combinedEvents.length})
+            </Text>
+          </View>
+          <Pressable
+            onPress={() => router.push("/(tabs)/events")}
+            accessibilityRole="button"
+            hitSlop={8}
+          >
+            <Text style={[styles.muted, { color: colors.brandAccent, fontWeight: "700" }]}>
+              {t("events.viewDetails")} →
+            </Text>
+          </Pressable>
         </View>
 
         {combinedEvents.length === 0 ? (

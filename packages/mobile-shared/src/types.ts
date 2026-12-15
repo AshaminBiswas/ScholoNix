@@ -157,6 +157,38 @@ export interface PortalFeeReceiptItem {
   amountPaise: number;
   paymentDate: string;
   paymentMode: string;
+  academicYear?: string;
+  paymentType?: string;
+  referenceNo?: string | null;
+  status?: string;
+  createdAt?: string;
+}
+
+export interface PortalFeeAssignmentItem {
+  id: string;
+  feeHeadId: string;
+  feeHeadName: string;
+  category: string;
+  academicYear: string;
+  amountPaise: number;
+  paidPaise: number;
+  duePaise: number;
+  dueDate: string;
+  assignedAt?: string;
+}
+
+export interface PortalFeeInvoiceItem {
+  id: string;
+  invoiceNumber: string;
+  feeHeadName: string;
+  category: string;
+  academicYear: string;
+  issueDate: string;
+  dueDate: string;
+  totalPaise: number;
+  paidPaise: number;
+  balancePaise: number;
+  status: "PAID" | "PARTIAL" | "UNPAID" | "OVERDUE";
 }
 
 export interface PortalFeeSummary {
@@ -166,6 +198,9 @@ export interface PortalFeeSummary {
   paidPaise: number;
   outstandingPaise: number;
   recentReceipts: PortalFeeReceiptItem[];
+  feeAssignments?: PortalFeeAssignmentItem[];
+  transactions?: PortalFeeReceiptItem[];
+  invoices?: PortalFeeInvoiceItem[];
 }
 
 export interface PortalHomeworkItem {
@@ -174,21 +209,37 @@ export interface PortalHomeworkItem {
   subject: string;
   dueDate: string;
   status: string;
+  assignedOn?: string | null;
+  submittedAt?: string | null;
   description?: string | null;
+  remarks?: string | null;
+  teacherName?: string | null;
+  attachmentName?: string | null;
+  submittedFileName?: string | null;
+  marksLabel?: string | null;
+  feedback?: string | null;
 }
 
 export interface PortalExamResultItem {
   id: string;
   term: string;
+  examTitle?: string;
+  academicYear?: string;
+  examDate?: string | null;
+  status?: string;
   subject: string;
   marksObtained: number;
   maxMarks: number;
   grade: string;
+  remarks?: string | null;
+  classRank?: number | null;
 }
 
 export interface PortalExamScheduleItem {
   id: string;
+  examId?: string;
   examTitle: string;
+  term?: string;
   subjectName: string;
   examDate: string;
   startTime: string;
@@ -214,12 +265,31 @@ export interface PortalEventItem {
   id: string;
   title: string;
   eventType: string;
+  categoryName?: string | null;
   startDate: string;
+  endDate?: string | null;
   startTime?: string | null;
   endTime?: string | null;
   venue?: string | null;
   description?: string | null;
   classScope?: string | null;
+  organizerName?: string | null;
+  status?: string | null;
+  isFeatured?: boolean;
+}
+
+export interface PortalEventLiveUpdateItem {
+  id: string;
+  eventId: string;
+  eventTitle?: string;
+  sessionTitle: string;
+  scheduleDate: string;
+  startTime: string;
+  endTime: string;
+  venueName?: string | null;
+  coordinatorName?: string | null;
+  status: string;
+  notes?: string | null;
 }
 
 export interface PortalNotificationItem {
@@ -230,6 +300,33 @@ export interface PortalNotificationItem {
   read?: boolean;
   isRead?: boolean;
   category?: string;
+}
+
+export interface PortalStudyResourceItem {
+  id: string;
+  title: string;
+  resourceType?: string;
+  subjectName?: string;
+  className?: string;
+  sectionName?: string;
+  folderName?: string | null;
+  description?: string | null;
+  noteContent?: string | null;
+  externalUrl?: string | null;
+  mimeType?: string | null;
+  fileName?: string | null;
+  fileExtension?: string | null;
+  fileSizeBytes?: number | null;
+  uploadedByName?: string;
+  uploadedAt?: string;
+  downloadCount?: number;
+  downloadUrl?: string;
+  durationSeconds?: number | null;
+  thumbnailUrl?: string | null;
+  academicYear?: string | null;
+  subject?: string;
+  type?: string;
+  url?: string;
 }
 
 export interface PortalStudentSummary {
@@ -271,6 +368,7 @@ export interface StudentPortalPayload {
   timetableSlots?: PortalTimetableSlotItem[];
   events?: PortalEventItem[];
   upcomingEvents?: PortalEventItem[];
+  studyResources?: PortalStudyResourceItem[];
   notifications?: PortalNotificationItem[];
   notices?: Array<{
     id: string;
@@ -305,13 +403,7 @@ export interface ParentPortalPayload {
   examSchedules?: PortalExamScheduleItem[];
   publishedExamSchedules?: PortalExamScheduleItem[];
   homework?: PortalHomeworkItem[];
-  studyResources?: Array<{
-    id: string;
-    title: string;
-    subject: string;
-    type?: string;
-    url?: string;
-  }>;
+  studyResources?: PortalStudyResourceItem[];
   teachers: Array<{
     id: string;
     fullName?: string;

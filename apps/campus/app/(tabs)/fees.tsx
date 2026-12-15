@@ -1,74 +1,120 @@
-import React, { useState } from "react";
-import { Linking, StyleSheet, Text, View } from "react-native";
+import React from "react";
+import { Linking, Platform, Share, StyleSheet, Text } from "react-native";
 import { useMutation } from "@tanstack/react-query";
+import { File, Paths } from "expo-file-system";
+import * as Sharing from "expo-sharing";
+import { useIsFocused, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { CreditCard, Receipt } from "lucide-react-native";
 import {
-  formatInrFromPaise,
+  buildFeePdf,
   isModuleEnabled,
-  RADII,
-  SPACING,
   TYPOGRAPHY,
+  type BuildFeePdfInput,
 } from "@scholonix/mobile-shared";
-import {
-  AppCard,
-  ErrorBanner,
-  LoadingSkeleton,
-  OfflineBanner,
-  PrimaryButton,
-  ScreenScaffold,
-  StatusBadge,
-  TopHeaderBar,
-} from "../../src/components/ui";
+import { FeesView, type FeesPayRequest } from "@scholonix/mobile-ui";
+import { AppCard, OfflineBanner, ScreenScaffold, TopHeaderBar } from "../../src/components/ui";
 import { useCampusPortalQuery } from "../../src/lib/use-campus-portal";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useCampusSessionStore } from "../../src/stores/session-store";
 
 export default function CampusFeesScreen() {
+  const router = useRouter();
+  const isFocused = useIsFocused();
   const { t } = useTranslation();
-  const { colors } = useAppTheme();
+  const { colors, mode } = useAppTheme();
+
   const activeRole = useCampusSessionStore((s) => s.activeCampusRole());
   const entitlements = useCampusSessionStore((s) => s.entitlements);
+  const locale = useCampusSessionStore((s) => s.locale);
+  const school = useCampusSessionStore((s) => s.school);
   const selectedChildId = useCampusSessionStore((s) => s.selectedChildId);
+  const setSelectedChildId = useCampusSessionStore((s) => s.setSelectedChildId);
   const getClient = useCampusSessionStore((s) => s.getClient);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const portalQuery = useCampusPortalQuery();
-  const feeData =
-    portalQuery.data?.role === "PARENT"
-      ? {
-          studentId: portalQuery.data.payload.selectedChild?.id ?? selectedChildId ?? undefined,
-          feeSummary: portalQuery.data.payload.feeSummary,
-        }
-      : portalQuery.data?.role === "STUDENT"
-        ? {
-            studentId: portalQuery.data.payload.student?.id,
-            feeSummary: portalQuery.data.payload.feeSummary,
-          }
-        : undefined;
+  const res = portalQuery.data;
+  const isParent = res?.role === "PARENT";
+  const selectedChild =
+    res?.role === "PARENT"
+      ? res.payload.selectedChild
+      : res?.role === "STUDENT"
+        ? res.payload.student
+        : null;
+  const childrenList =
+    res?.role === "PARENT"
+      ? res.payload.children.map((w) => ({
+          studentId: w.studentId,
+          studentName: w.studentName,
+          grade: w.grade,
+          section: w.section,
+        }))
+      : [];
+  const feeSummary = res && res.role !== "TEACHER" ? res.payload.feeSummary : null;
+  const activeStudentId = selectedChild?.id ?? selectedChildId ?? undefined;
 
   const payMutation = useMutation({
-    mutationFn: async () => {
-      const outstandingPaise = feeData?.feeSummary.outstandingPaise ?? 0;
-      const amountRupees = Math.round(outstandingPaise / 100);
+    mutationFn: async (request: FeesPayRequest) => {
+      const amountRupees = Math.max(1, Math.round(request.amountPaise / 100));
       return getClient().initiateFeePayment({
-        studentId: feeData?.studentId,
-        feeLabels: ["School Fee Dues"],
+        studentId: activeStudentId,
+        feeLabels: request.feeLabels,
         amount: amountRupees,
-        paymentMethod: "UPI",
-        idempotencyKey: `mob_upi_${feeData?.studentId || "self"}_${outstandingPaise}_${Math.floor(Date.now() / 60000)}`,
+        paymentMethod: request.paymentMethod,
+        idempotencyKey: `mob_fee_${activeStudentId || "self"}_${request.amountPaise}_${Math.floor(Date.now() / 60000)}`,
       });
     },
-    onSuccess: async (res) => {
-      setStatusMessage(res.message ?? t("campus.paymentPendingTitle"));
-      if (res.checkout?.upiUri) {
-        const supported = await Linking.canOpenURL(res.checkout.upiUri).catch(() => false);
+    onSuccess: async (payRes) => {
+      if (payRes.checkout?.upiUri) {
+        const supported = await Linking.canOpenURL(payRes.checkout.upiUri).catch(() => false);
         if (supported) {
-          await Linking.openURL(res.checkout.upiUri);
+          await Linking.openURL(payRes.checkout.upiUri);
         }
       }
+      void portalQuery.refetch();
     },
   });
+
+  const handleDownloadPdf = async (input: BuildFeePdfInput, suggestedFileName: string) => {
+    const pdfContent = buildFeePdf(input);
+    const filename = suggestedFileName.replace(/[^a-zA-Z0-9._-]+/g, "_");
+
+    if (Platform.OS === "web" && typeof document !== "undefined") {
+      const blob = new Blob([pdfContent], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      return;
+    }
+
+    try {
+      const file = new File(Paths.cache, filename);
+      if (!file.exists) {
+        file.create({ intermediates: true, overwrite: true });
+      }
+      file.writeSync(pdfContent);
+      const canShare = await Sharing.isAvailableAsync();
+      if (canShare) {
+        await Sharing.shareAsync(file.uri, {
+          mimeType: "application/pdf",
+          dialogTitle: filename,
+          UTI: "com.adobe.pdf",
+        });
+        return;
+      }
+    } catch {
+      // Fall back to Share summary if native file share fails
+    }
+
+    await Share.share({
+      title: input.documentTitle,
+      message: `${input.schoolName || "ScholoNix"} | ${input.documentTitle} — ${input.studentName} (${input.summaryRightTop} | ${input.summaryRightBottom})`,
+    });
+  };
 
   if (activeRole === "TEACHER") {
     return (
@@ -87,6 +133,7 @@ export default function CampusFeesScreen() {
     return (
       <ScreenScaffold>
         <TopHeaderBar title={t("tabs.fees")} />
+        <OfflineBanner />
         <AppCard>
           <Text style={[styles.body, { color: colors.textSecondary }]}>
             {t("campus.moduleLocked", { plan: entitlements?.planName ?? "ESSENTIAL" })}
@@ -96,130 +143,52 @@ export default function CampusFeesScreen() {
     );
   }
 
-  const summary = feeData?.feeSummary;
-
   return (
-    <ScreenScaffold>
-      <TopHeaderBar title={t("campus.feesTitle")} />
-      <OfflineBanner />
-
-      {portalQuery.isLoading && !feeData ? <LoadingSkeleton /> : null}
-      {portalQuery.isError && !feeData ? (
-        <ErrorBanner
-          message={portalQuery.error instanceof Error ? portalQuery.error.message : t("common.retry")}
-          onRetry={() => void portalQuery.refetch()}
-        />
-      ) : null}
-
-      {summary ? (
-        <View style={styles.stack}>
-          <AppCard style={{ backgroundColor: colors.brandSoftBg, borderColor: colors.brandSoftBorder }}>
-            <View style={styles.rowBetween}>
-              <View style={styles.iconRow}>
-                <CreditCard size={18} color={colors.brandAccent} />
-                <Text style={[styles.label, { color: colors.textSecondary }]}>
-                  {t("campus.outstanding")}
-                </Text>
-              </View>
-              <StatusBadge
-                label={summary.outstandingPaise === 0 ? "PAID" : "DUE"}
-                tone={summary.outstandingPaise === 0 ? "success" : "warning"}
-              />
-            </View>
-            <Text style={[styles.amountHero, { color: colors.textPrimary }]}>
-              {formatInrFromPaise(summary.outstandingPaise)}
-            </Text>
-            <Text style={[styles.caption, { color: colors.textMuted }]}>
-              {t("campus.totalPaid")}: {formatInrFromPaise(summary.paidPaise)}
-            </Text>
-
-            {summary.outstandingPaise > 0 ? (
-              <PrimaryButton
-                label={t("campus.payWithUpi")}
-                onPress={() => payMutation.mutate()}
-                loading={payMutation.isPending}
-              />
-            ) : null}
-
-            {statusMessage ? (
-              <View style={[styles.infoBox, { backgroundColor: colors.infoBg }]}>
-                <Text style={[styles.caption, { color: colors.infoText }]}>{statusMessage}</Text>
-              </View>
-            ) : null}
-
-            {payMutation.isError ? (
-              <Text style={[styles.caption, { color: colors.dangerText }]}>
-                {payMutation.error instanceof Error
-                  ? payMutation.error.message
-                  : t("common.retry")}
-              </Text>
-            ) : null}
-          </AppCard>
-
-          <AppCard>
-            <View style={styles.iconRow}>
-              <Receipt size={17} color={colors.successText} />
-              <Text style={[styles.title, { color: colors.textPrimary }]}>
-                {t("campus.recentReceipts")} ({summary.recentReceipts.length})
-              </Text>
-            </View>
-            {summary.recentReceipts.length === 0 ? (
-              <Text style={[styles.caption, { color: colors.textMuted }]}>
-                {t("common.noData")}
-              </Text>
-            ) : (
-              summary.recentReceipts.map((r) => (
-                <View
-                  key={r.id}
-                  style={[
-                    styles.receiptRow,
-                    { backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
-                  ]}
-                >
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.receiptTitle, { color: colors.textPrimary }]}>
-                      {r.receiptNumber} · {r.feeHead}
-                    </Text>
-                    <Text style={[styles.caption, { color: colors.textMuted }]}>
-                      {r.paymentDate.slice(0, 10)} · {r.paymentMode}
-                    </Text>
-                  </View>
-                  <Text style={[styles.receiptAmount, { color: colors.successText }]}>
-                    {formatInrFromPaise(r.amountPaise)}
-                  </Text>
-                </View>
-              ))
-            )}
-          </AppCard>
-        </View>
-      ) : null}
-    </ScreenScaffold>
+    <FeesView
+      mode={mode}
+      locale={locale}
+      school={school}
+      selectedChild={selectedChild}
+      childrenList={childrenList}
+      selectedChildId={selectedChildId}
+      feeSummary={feeSummary}
+      loading={portalQuery.isLoading && !portalQuery.data}
+      refreshing={portalQuery.isRefetching}
+      paying={payMutation.isPending}
+      paymentError={
+        payMutation.isError && payMutation.error instanceof Error
+          ? payMutation.error.message
+          : payMutation.isError
+            ? t("common.retry")
+            : null
+      }
+      errorMessage={
+        portalQuery.isError && portalQuery.error instanceof Error
+          ? portalQuery.error.message
+          : portalQuery.isError
+            ? t("common.retry")
+            : null
+      }
+      onRefresh={() => void portalQuery.refetch()}
+      onSelectChild={isParent ? (id) => setSelectedChildId(id) : undefined}
+      onViewProfile={() => router.push("/(tabs)/more")}
+      onPayDue={async (req) => {
+        const result = await payMutation.mutateAsync(req);
+        return { message: result.message };
+      }}
+      onDownloadPdf={handleDownloadPdf}
+      onBack={() => {
+        if (router.canGoBack()) {
+          router.back();
+        } else {
+          router.replace("/(tabs)");
+        }
+      }}
+      isFocused={isFocused}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: SPACING.md },
-  rowBetween: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  iconRow: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
-  label: { fontSize: TYPOGRAPHY.captionSize, fontWeight: "700" },
-  amountHero: { fontSize: 28, fontWeight: "900" },
-  title: { fontSize: TYPOGRAPHY.headingSize, fontWeight: "800" },
   body: { fontSize: TYPOGRAPHY.bodySize },
-  caption: { fontSize: TYPOGRAPHY.captionSize },
-  infoBox: { borderRadius: RADII.input, padding: SPACING.md },
-  receiptRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderWidth: 1,
-    borderRadius: RADII.input,
-    padding: SPACING.md,
-    gap: SPACING.sm,
-  },
-  receiptTitle: { fontSize: TYPOGRAPHY.bodySize, fontWeight: "700" },
-  receiptAmount: { fontSize: TYPOGRAPHY.bodySize, fontWeight: "800" },
 });

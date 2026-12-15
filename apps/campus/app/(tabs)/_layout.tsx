@@ -95,6 +95,30 @@ export default function CampusTabsLayout() {
           href: null,
         }}
       />
+      <Tabs.Screen
+        name="results"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="homework"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="events"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="resources"
+        options={{
+          href: null,
+        }}
+      />
     </Tabs>
   );
 }

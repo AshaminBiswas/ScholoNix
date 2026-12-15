@@ -476,6 +476,48 @@ export class ScholoNixMobileClient {
     return this.request(`/api/mobile/events${qs}`);
   }
 
+  getStudyResourcesWorkspace(): Promise<{
+    success: true;
+    workspace: {
+      availableSubjects?: string[];
+      resources: Array<{
+        id: string;
+        title: string;
+        description?: string | null;
+        resourceType: string;
+        className: string;
+        sectionName: string;
+        subjectName: string;
+        folderName?: string | null;
+        fileName?: string | null;
+        fileExtension?: string | null;
+        mimeType?: string | null;
+        fileSizeBytes?: number | null;
+        noteContent?: string | null;
+        externalUrl?: string | null;
+        uploadedByName: string;
+        uploadedAt: string;
+        status?: string;
+        downloadCount?: number;
+      }>;
+    };
+  }> {
+    return this.request("/api/school/resources");
+  }
+
+  resolveResourceDownloadUrl(downloadUrlOrId: string): string {
+    if (
+      downloadUrlOrId.startsWith("http://") ||
+      downloadUrlOrId.startsWith("https://")
+    ) {
+      return downloadUrlOrId;
+    }
+    if (downloadUrlOrId.startsWith("/")) {
+      return `${this.baseUrl}${downloadUrlOrId}`;
+    }
+    return `${this.baseUrl}/api/school/resources/${encodeURIComponent(downloadUrlOrId)}/download`;
+  }
+
   acknowledgeNotice(noticeId: string): Promise<{
     success: true;
     noticeId: string;

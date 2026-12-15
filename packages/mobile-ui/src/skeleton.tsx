@@ -201,6 +201,219 @@ export function NotificationsSkeleton({ mode }: { mode: ResolvedThemeMode }) {
   );
 }
 
+export function ResultsSkeleton({ mode }: { mode: ResolvedThemeMode }) {
+  const tokens = getAttendanceThemeTokens(mode);
+
+  return (
+    <View style={styles.bodyNoPad}>
+      <View
+        style={[
+          styles.pillCard,
+          { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
+        ]}
+      >
+        <SkeletonBlock mode={mode} width="48%" height={36} borderRadius={999} />
+        <SkeletonBlock mode={mode} width="48%" height={36} borderRadius={999} />
+      </View>
+
+      <View style={styles.betweenRow}>
+        <SkeletonBlock mode={mode} width="60%" height={34} borderRadius={999} />
+        <SkeletonBlock mode={mode} width="34%" height={34} borderRadius={999} />
+      </View>
+
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
+        ]}
+      >
+        <View style={styles.row}>
+          <SkeletonBlock mode={mode} width={116} height={116} borderRadius={58} />
+          <View style={styles.flexCol}>
+            <SkeletonBlock mode={mode} height={38} borderRadius={12} />
+            <SkeletonBlock mode={mode} height={38} borderRadius={12} />
+            <SkeletonBlock mode={mode} height={38} borderRadius={12} />
+          </View>
+        </View>
+        <SkeletonBlock mode={mode} height={54} borderRadius={16} />
+      </View>
+
+      <SkeletonBlock mode={mode} height={220} borderRadius={22} />
+    </View>
+  );
+}
+
+export function FeesSkeleton({ mode }: { mode: ResolvedThemeMode }) {
+  const tokens = getAttendanceThemeTokens(mode);
+
+  return (
+    <View style={styles.bodyNoPad}>
+      <View
+        style={[
+          styles.pillCard,
+          { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
+        ]}
+      >
+        <SkeletonBlock mode={mode} width="31%" height={36} borderRadius={999} />
+        <SkeletonBlock mode={mode} width="33%" height={36} borderRadius={999} />
+        <SkeletonBlock mode={mode} width="31%" height={36} borderRadius={999} />
+      </View>
+
+      <View style={styles.betweenRow}>
+        <SkeletonBlock mode={mode} width="60%" height={34} borderRadius={999} />
+        <SkeletonBlock mode={mode} width="34%" height={34} borderRadius={999} />
+      </View>
+
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
+        ]}
+      >
+        <View style={styles.row}>
+          <SkeletonBlock mode={mode} width={116} height={116} borderRadius={58} />
+          <View style={styles.flexCol}>
+            <SkeletonBlock mode={mode} height={38} borderRadius={12} />
+            <SkeletonBlock mode={mode} height={38} borderRadius={12} />
+            <SkeletonBlock mode={mode} height={38} borderRadius={12} />
+          </View>
+        </View>
+      </View>
+
+      <SkeletonBlock mode={mode} height={220} borderRadius={22} />
+    </View>
+  );
+}
+
+export function HomeworkSkeleton({ mode }: { mode: ResolvedThemeMode }) {
+  const tokens = getAttendanceThemeTokens(mode);
+
+  return (
+    <View style={styles.bodyNoPad}>
+      <View
+        style={[
+          styles.pillCard,
+          { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
+        ]}
+      >
+        <SkeletonBlock mode={mode} width="35%" height={36} borderRadius={999} />
+        <SkeletonBlock mode={mode} width="30%" height={36} borderRadius={999} />
+        <SkeletonBlock mode={mode} width="30%" height={36} borderRadius={999} />
+      </View>
+
+      {[0, 1, 2].map((idx) => (
+        <View
+          key={idx}
+          style={[
+            styles.card,
+            { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
+          ]}
+        >
+          <View style={styles.row}>
+            <SkeletonBlock mode={mode} width={48} height={48} borderRadius={14} />
+            <View style={styles.flexCol}>
+              <SkeletonBlock mode={mode} width="45%" height={16} borderRadius={8} />
+              <SkeletonBlock mode={mode} width="92%" height={13} borderRadius={6} />
+              <SkeletonBlock mode={mode} width="70%" height={11} borderRadius={6} />
+            </View>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function EventsSkeleton({ mode }: { mode: ResolvedThemeMode }) {
+  const tokens = getAttendanceThemeTokens(mode);
+
+  return (
+    <View style={styles.bodyNoPad}>
+      <View
+        style={[
+          styles.pillCard,
+          { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
+        ]}
+      >
+        <SkeletonBlock mode={mode} width="24%" height={34} borderRadius={999} />
+        <SkeletonBlock mode={mode} width="24%" height={34} borderRadius={999} />
+        <SkeletonBlock mode={mode} width="24%" height={34} borderRadius={999} />
+        <SkeletonBlock mode={mode} width="20%" height={34} borderRadius={999} />
+      </View>
+
+      <SkeletonBlock mode={mode} height={162} borderRadius={22} />
+
+      {[0, 1, 2].map((idx) => (
+        <View
+          key={idx}
+          style={[
+            styles.card,
+            { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
+          ]}
+        >
+          <View style={styles.row}>
+            <SkeletonBlock mode={mode} width={48} height={60} borderRadius={12} />
+            <SkeletonBlock mode={mode} width={48} height={48} borderRadius={12} />
+            <View style={styles.flexCol}>
+              <SkeletonBlock mode={mode} width="65%" height={15} borderRadius={8} />
+              <SkeletonBlock mode={mode} width="85%" height={12} borderRadius={6} />
+              <SkeletonBlock mode={mode} width="55%" height={12} borderRadius={6} />
+            </View>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function ResourcesSkeleton({ mode }: { mode: ResolvedThemeMode }) {
+  const tokens = getAttendanceThemeTokens(mode);
+
+  return (
+    <View style={styles.bodyNoPad}>
+      <View style={styles.betweenRow}>
+        <SkeletonBlock mode={mode} width="82%" height={40} borderRadius={999} />
+        <SkeletonBlock mode={mode} width={40} height={40} borderRadius={999} />
+      </View>
+
+      <View style={styles.filterRow}>
+        <SkeletonBlock mode={mode} width={54} height={32} borderRadius={999} />
+        <SkeletonBlock mode={mode} width={58} height={32} borderRadius={999} />
+        <SkeletonBlock mode={mode} width={66} height={32} borderRadius={999} />
+        <SkeletonBlock mode={mode} width={72} height={32} borderRadius={999} />
+        <SkeletonBlock mode={mode} width={86} height={32} borderRadius={999} />
+      </View>
+
+      <View style={styles.filterRow}>
+        {[0, 1, 2, 3].map((idx) => (
+          <SkeletonBlock key={idx} mode={mode} width={82} height={82} borderRadius={16} />
+        ))}
+      </View>
+
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
+        ]}
+      >
+        <View style={styles.betweenRow}>
+          <SkeletonBlock mode={mode} width={140} height={16} borderRadius={8} />
+          <SkeletonBlock mode={mode} width={68} height={14} borderRadius={7} />
+        </View>
+        {[0, 1, 2].map((idx) => (
+          <View key={idx} style={styles.row}>
+            <SkeletonBlock mode={mode} width={44} height={48} borderRadius={10} />
+            <View style={styles.flexCol}>
+              <SkeletonBlock mode={mode} width="76%" height={14} borderRadius={7} />
+              <SkeletonBlock mode={mode} width="54%" height={11} borderRadius={6} />
+            </View>
+            <SkeletonBlock mode={mode} width={32} height={32} borderRadius={16} />
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1 },
   heroHeader: {

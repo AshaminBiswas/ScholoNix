@@ -10,18 +10,25 @@ import {
   PRODUCTION_SAAS_API_URL,
   ScholoNixMobileClient,
   ar,
+  buildExamResultPdf,
+  buildFeePdf,
   contrastRatio,
   createMobileI18n,
   en,
   evaluatePasswordStrength,
   formatInrFromPaise,
   getAttendanceThemeTokens,
+  getEventsThemeTokens,
+  getFeesThemeTokens,
+  getHomeworkThemeTokens,
   getLoginThemeTokens,
   getNotificationsThemeTokens,
   getOnboardingThemeTokens,
   getParentDashboardTokens,
   getProfileThemeTokens,
   getRecoveryThemeTokens,
+  getResourcesThemeTokens,
+  getResultsThemeTokens,
   hi,
   isCleartextLocalhostUrl,
   isDriverSurfaceAuthorized,
@@ -175,6 +182,117 @@ describe("@scholonix/mobile-shared", () => {
     expect(contrastRatio(darkProf.logoutText, darkProf.logoutBg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(darkProf.editFieldText, darkProf.editFieldBg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(darkProf.accentCountText, "#0C103A")).toBeGreaterThanOrEqual(4.5);
+
+    // Results WCAG 2.2 AA contrast in Light & Dark modes
+    const lightRes = getResultsThemeTokens("light");
+    const darkRes = getResultsThemeTokens("dark");
+    for (const resTheme of [lightRes, darkRes]) {
+      expect(contrastRatio(resTheme.textPrimary, resTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.textAccent, resTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.textMuted, resTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.textPrimary, resTheme.miniCardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.pillCompleted.fg, resTheme.pillCompleted.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.pillPending.fg, resTheme.pillPending.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.pillFailed.fg, resTheme.pillFailed.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.highBadgeFg, resTheme.highBadgeBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.lowBadgeFg, resTheme.lowBadgeBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.downloadPillText, resTheme.downloadPillGradient[0])).toBeGreaterThanOrEqual(4.5);
+      for (const cardTheme of resTheme.examCardThemes) {
+        expect(contrastRatio(resTheme.textPrimary, cardTheme.gradient[0])).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+
+    // Fees WCAG 2.2 AA contrast in Light & Dark modes
+    const lightFees = getFeesThemeTokens("light");
+    const darkFees = getFeesThemeTokens("dark");
+    for (const feesTheme of [lightFees, darkFees]) {
+      expect(contrastRatio(feesTheme.textPrimary, feesTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(feesTheme.textAccent, feesTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(feesTheme.textMuted, feesTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(feesTheme.textPaid, feesTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(feesTheme.textDue, feesTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(feesTheme.textPrimary, feesTheme.miniCardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(feesTheme.viewProfileFg, feesTheme.viewProfileBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(feesTheme.pillPaid.fg, feesTheme.pillPaid.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(feesTheme.pillPartial.fg, feesTheme.pillPartial.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(feesTheme.pillUnpaid.fg, feesTheme.pillUnpaid.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(feesTheme.pillRefunded.fg, feesTheme.pillRefunded.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(feesTheme.textPrimary, feesTheme.sumTotalGradient[0])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(feesTheme.textPrimary, feesTheme.sumPaidGradient[0])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(feesTheme.textDue, feesTheme.sumUnpaidGradient[0])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(feesTheme.textPrimary, feesTheme.sumValueGradient[0])).toBeGreaterThanOrEqual(4.5);
+    }
+
+    // Homework WCAG 2.2 AA contrast in Light & Dark modes
+    const lightHw = getHomeworkThemeTokens("light");
+    const darkHw = getHomeworkThemeTokens("dark");
+    for (const hwTheme of [lightHw, darkHw]) {
+      expect(contrastRatio(hwTheme.textPrimary, hwTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(hwTheme.textAccent, hwTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(hwTheme.textMuted, hwTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(hwTheme.viewPillFg, hwTheme.viewPillBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(hwTheme.completedCountFg, hwTheme.completedCountBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(hwTheme.pillUrgent.fg, hwTheme.pillUrgent.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(hwTheme.pillSoon.fg, hwTheme.pillSoon.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(hwTheme.pillCompleted.fg, hwTheme.pillCompleted.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(hwTheme.subjectTiles.english.fg, hwTheme.subjectTiles.english.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(hwTheme.subjectTiles.math.fg, hwTheme.subjectTiles.math.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(hwTheme.subjectTiles.science.fg, hwTheme.subjectTiles.science.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(hwTheme.subjectTiles.social.fg, hwTheme.subjectTiles.social.bg)).toBeGreaterThanOrEqual(4.5);
+    }
+
+    // Events WCAG 2.2 AA contrast in Light & Dark modes
+    const lightEvents = getEventsThemeTokens("light");
+    const darkEvents = getEventsThemeTokens("dark");
+    for (const evTheme of [lightEvents, darkEvents]) {
+      expect(contrastRatio(evTheme.textPrimary, evTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.textAccent, evTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.textMuted, evTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.textPrimary, evTheme.modalBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.textPrimary, evTheme.inputBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.ongoingNowFg, evTheme.ongoingNowBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.pillUpcoming.fg, evTheme.pillUpcoming.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.pillOngoing.fg, evTheme.pillOngoing.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.pillCompleted.fg, evTheme.pillCompleted.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.pillCancelled.fg, evTheme.pillCancelled.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.pillPostponed.fg, evTheme.pillPostponed.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.sumPurple.num, evTheme.sumPurple.gradient[0])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.sumCyan.num, evTheme.sumCyan.gradient[0])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.sumPeach.num, evTheme.sumPeach.gradient[0])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.sumGreen.num, evTheme.sumGreen.gradient[0])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.dateBlocks.purple.fg, evTheme.dateBlocks.purple.gradient[0])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.dateBlocks.cyan.fg, evTheme.dateBlocks.cyan.gradient[0])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.dateBlocks.pink.fg, evTheme.dateBlocks.pink.gradient[0])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(evTheme.dateBlocks.green.fg, evTheme.dateBlocks.green.gradient[0])).toBeGreaterThanOrEqual(4.5);
+    }
+
+    // Resources WCAG 2.2 AA contrast in Light & Dark modes
+    const lightResources = getResourcesThemeTokens("light");
+    const darkResources = getResourcesThemeTokens("dark");
+    for (const resTheme of [lightResources, darkResources]) {
+      expect(contrastRatio(resTheme.textPrimary, resTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.textAccent, resTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.textMuted, resTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.textPrimary, resTheme.itemBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.textMuted, resTheme.itemBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.actionBtnFg, resTheme.actionBtnBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.textPrimary, resTheme.modalBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.textPrimary, resTheme.previewPaperBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.badgePdfRed.fg, resTheme.badgePdfRed.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.badgePdfPurple.fg, resTheme.badgePdfPurple.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.badgeVideoBlue.fg, resTheme.badgeVideoBlue.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.badgeWorksheetGreen.fg, resTheme.badgeWorksheetGreen.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.playerFg, resTheme.playerBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.playerMuted, resTheme.playerBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.speedActiveFg, resTheme.speedActiveBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.speedIdleFg, resTheme.speedIdleBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(resTheme.toastFg, resTheme.toastBg)).toBeGreaterThanOrEqual(4.5);
+      for (const palette of Object.values(resTheme.subjectPalettes)) {
+        expect(contrastRatio(palette.fg, palette.gradient[0])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(palette.fg, palette.gradient[1])).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(palette.countFg, palette.gradient[0])).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 
   it("maintains full i18n key parity across en, hi, ar and marks Arabic as RTL", () => {
@@ -587,5 +705,57 @@ describe("password recovery flow contracts", () => {
         isProduction: false,
       }),
     ).toEqual({ url: "http://localhost:3000", clearedStale: false });
+  });
+
+  it("generates a valid single-page PDF-1.4 exam marksheet report", () => {
+    const pdf = buildExamResultPdf({
+      schoolName: "Greenwood Public School",
+      studentName: "Ananya Biswas",
+      studentMeta: "Class 5  •  Section A",
+      examTitle: "Half Yearly Examination (Term-1)",
+      examDate: "Dec 2026",
+      academicYear: "2026–27",
+      obtainedMarks: 528,
+      maxMarks: 600,
+      percentage: 88,
+      grade: "A",
+      subjects: [
+        { subject: "English", marksObtained: 92, maxMarks: 100, percentage: 92, grade: "A+" },
+        { subject: "Mathematics", marksObtained: 88, maxMarks: 100, percentage: 88, grade: "A" },
+      ],
+    });
+
+    expect(pdf.startsWith("%PDF-1.4\n")).toBe(true);
+    expect(pdf.trimEnd().endsWith("%%EOF")).toBe(true);
+    expect(pdf).toContain("Greenwood Public School");
+    expect(pdf).toContain("Ananya Biswas");
+    expect(pdf).toContain("Half Yearly Examination \\(Term-1\\)");
+    expect(pdf).toContain("528 / 600");
+    expect(pdf).toContain("English");
+  });
+
+  it("generates a valid single-page PDF-1.4 fee invoice / receipt document", () => {
+    const pdf = buildFeePdf({
+      schoolName: "Demo Public School",
+      documentTitle: "Fee Invoice INV-2026-001",
+      studentName: "Demo Student",
+      studentMeta: "Class 5 - Section A",
+      admissionNumber: "STU10001",
+      academicYear: "2026-27",
+      referenceLabel: "Due: 30 Dec 2026",
+      summaryRightTop: "Total: Rs 6,000",
+      summaryRightBottom: "Paid: Rs 6,000 | Balance: Rs 0",
+      headers: ["FEE HEAD", "AMOUNT", "PAID", "DUE"],
+      rows: [
+        { label: "Tuition Fee", col1: "Rs 6,000", col2: "Rs 6,000", col3: "Rs 0" },
+      ],
+      footerSummary: "Status: PAID",
+    });
+
+    expect(pdf.startsWith("%PDF-1.4\n")).toBe(true);
+    expect(pdf.trimEnd().endsWith("%%EOF")).toBe(true);
+    expect(pdf).toContain("Demo Public School");
+    expect(pdf).toContain("Fee Invoice INV-2026-001");
+    expect(pdf).toContain("Tuition Fee");
   });
 });

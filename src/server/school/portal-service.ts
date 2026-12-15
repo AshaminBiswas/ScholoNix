@@ -99,7 +99,81 @@ function emptyFeeSummary(): StudentPortalPayload["feeSummary"] {
     paidPaise: 0,
     outstandingPaise: 0,
     recentReceipts: [],
+    feeAssignments: [],
+    transactions: [],
+    invoices: [],
   };
+}
+
+function buildFeeBreakdownAndInvoices(params: {
+  assignments: Array<{
+    id: string;
+    feeHeadId: string;
+    feeHeadName: string;
+    category: string;
+    academicYear: string;
+    amountPaise: number;
+    dueDate: string;
+    assignedAt: string;
+  }>;
+  concessionPaise: number;
+  paidPaise: number;
+  todayIso: string;
+}): {
+  feeAssignments: NonNullable<StudentPortalPayload["feeSummary"]["feeAssignments"]>;
+  invoices: NonNullable<StudentPortalPayload["feeSummary"]["invoices"]>;
+} {
+  const sorted = [...params.assignments].sort((a, b) =>
+    a.dueDate.localeCompare(b.dueDate),
+  );
+  let remainingCovered = Math.max(0, params.concessionPaise + params.paidPaise);
+
+  const feeAssignments: NonNullable<StudentPortalPayload["feeSummary"]["feeAssignments"]> = [];
+  const invoices: NonNullable<StudentPortalPayload["feeSummary"]["invoices"]> = [];
+
+  sorted.forEach((a, idx) => {
+    const applied = Math.min(a.amountPaise, remainingCovered);
+    remainingCovered -= applied;
+    const duePaise = Math.max(0, a.amountPaise - applied);
+    feeAssignments.push({
+      id: a.id,
+      feeHeadId: a.feeHeadId,
+      feeHeadName: a.feeHeadName,
+      category: a.category,
+      academicYear: a.academicYear,
+      amountPaise: a.amountPaise,
+      paidPaise: applied,
+      duePaise,
+      dueDate: a.dueDate,
+      assignedAt: a.assignedAt,
+    });
+
+    const yearDigits = a.academicYear.replace(/[^0-9]/g, "").slice(0, 4) || a.dueDate.slice(0, 4) || "2026";
+    const status: "PAID" | "PARTIAL" | "UNPAID" | "OVERDUE" =
+      duePaise === 0
+        ? "PAID"
+        : applied > 0
+          ? "PARTIAL"
+          : a.dueDate < params.todayIso
+            ? "OVERDUE"
+            : "UNPAID";
+
+    invoices.push({
+      id: `inv-${a.id}`,
+      invoiceNumber: `INV-${yearDigits}-${String(idx + 1).padStart(3, "0")}`,
+      feeHeadName: a.feeHeadName,
+      category: a.category,
+      academicYear: a.academicYear,
+      issueDate: a.assignedAt.slice(0, 10) || a.dueDate,
+      dueDate: a.dueDate,
+      totalPaise: a.amountPaise,
+      paidPaise: applied,
+      balancePaise: duePaise,
+      status,
+    });
+  });
+
+  return { feeAssignments, invoices };
 }
 
 function emptyAttendanceSummary(): StudentPortalPayload["attendanceSummary"] {
@@ -235,12 +309,12 @@ async function loadStudentSubDetails(
       tx.studentExamResult.findMany({
         where: { schoolId, studentId: student.id },
         orderBy: [{ academicYear: "desc" }, { term: "desc" }, { subject: "asc" }],
-        take: 25,
+        take: 60,
       }),
       tx.studentHomeworkItem.findMany({
         where: { schoolId, studentId: student.id },
         orderBy: { dueDate: "desc" },
-        take: 15,
+        take: 40,
       }),
       tx.studentCommunication.findMany({
         where: { schoolId, studentId: student.id },
@@ -292,19 +366,51 @@ async function loadStudentSubDetails(
     const totalFeePaise = ledger?.totalFeePaise ?? 0;
     const concessionPaise = ledger?.concessionPaise ?? 0;
     const outstandingPaise = Math.max(0, totalFeePaise - concessionPaise - paidPaise);
+    const receipts = payments.map((p) => ({
+      id: p.id,
+      receiptNumber: p.receiptNumber,
+      feeHead: p.feeHead,
+      amountPaise: p.amountPaise,
+      paymentDate: p.paymentDate.toISOString(),
+      paymentMode: p.paymentMode,
+      academicYear: student.currentAcademicYear,
+      paymentType: "FEE_PAYMENT",
+      referenceNo: p.receiptNumber,
+      status: "PAID",
+      createdAt: p.paymentDate.toISOString(),
+    }));
+    const netTotal = Math.max(0, totalFeePaise - concessionPaise);
+    const baseDueDate = ledger?.updatedAt?.toISOString().slice(0, 10) ?? todayStart.toISOString().slice(0, 10);
+    const baseAlloc =
+      netTotal > 0
+        ? buildFeeBreakdownAndInvoices({
+            assignments: [
+              {
+                id: ledger?.id ?? `adm-${student.id}`,
+                feeHeadId: "tuition",
+                feeHeadName: "Tuition & School Fee",
+                category: "TUITION",
+                academicYear: student.currentAcademicYear,
+                amountPaise: netTotal,
+                dueDate: baseDueDate,
+                assignedAt: baseDueDate,
+              },
+            ],
+            concessionPaise: 0,
+            paidPaise,
+            todayIso: todayStart.toISOString().slice(0, 10),
+          })
+        : { feeAssignments: [], invoices: [] };
+
     feeSummary = {
       totalFeePaise,
       concessionPaise,
       paidPaise,
       outstandingPaise,
-      recentReceipts: payments.map((p) => ({
-        id: p.id,
-        receiptNumber: p.receiptNumber,
-        feeHead: p.feeHead,
-        amountPaise: p.amountPaise,
-        paymentDate: p.paymentDate.toISOString(),
-        paymentMode: p.paymentMode,
-      })),
+      recentReceipts: receipts.slice(0, 10),
+      feeAssignments: baseAlloc.feeAssignments,
+      transactions: receipts,
+      invoices: baseAlloc.invoices,
     };
   }
 
@@ -365,16 +471,29 @@ async function loadStudentSubDetails(
       id: h.id,
       subject: h.subject,
       title: h.title,
+      assignedOn: h.assignedOn.toISOString(),
       dueDate: h.dueDate.toISOString(),
       status: h.status,
+      description: h.remarks ?? null,
+      remarks: h.remarks ?? null,
+      submittedAt: h.status === "SUBMITTED" ? h.updatedAt.toISOString() : null,
+      teacherName:
+        subjects.find((s) => s.name.toLowerCase() === h.subject.toLowerCase())?.teacherName ??
+        null,
     })),
     examResults: examRows.map((e) => ({
       id: e.id,
       term: e.term,
+      examTitle: e.term,
+      academicYear: e.academicYear,
+      examDate: e.updatedAt.toISOString(),
+      status: "COMPLETED",
       subject: e.subject,
       marksObtained: e.marksObtained,
       maxMarks: e.maxMarks,
       grade: e.grade,
+      remarks: e.remarks ?? null,
+      classRank: e.classRank ?? null,
     })),
     feeSummary,
     notices: [
@@ -573,10 +692,19 @@ async function buildPortalEnrichment(params: {
         .map((s) => ({
           id: `${hist.examId}-${s.paperId}`,
           term: hist.term,
+          examTitle: hist.examTitle,
+          academicYear: hist.academicYear,
+          examDate: hist.publishedAt,
+          status:
+            s.status === "FAIL" || hist.overallStatus === "FAIL"
+              ? "FAILED"
+              : "COMPLETED",
           subject: s.subjectName,
           marksObtained: s.isAbsent ? 0 : Number(s.marksObtained ?? 0),
           maxMarks: s.maxMarks,
           grade: s.grade,
+          remarks: s.remarks ?? null,
+          classRank: hist.classRank ?? null,
         })),
     );
     if (historyItems.length > 0 && examResults.length === 0) {
@@ -588,23 +716,51 @@ async function buildPortalEnrichment(params: {
   let feeSummary = params.baseFeeSummary;
   if (feesWs && params.studentId) {
     const ledger = feesWs.studentLedgers.find((l) => l.studentId === params.studentId);
-    const stuPayments = feesWs.payments.filter(
-      (p) => p.studentId === params.studentId && !p.isReversed,
-    );
-    if (ledger && (ledger.grossFeePaise > 0 || stuPayments.length > 0)) {
+    const stuAssignments = feesWs.assignments.filter((a) => a.studentId === params.studentId);
+    const stuAllPayments = feesWs.payments.filter((p) => p.studentId === params.studentId);
+    const stuActivePayments = stuAllPayments.filter((p) => !p.isReversed);
+    if (ledger && (ledger.grossFeePaise > 0 || stuAllPayments.length > 0)) {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const { feeAssignments, invoices } = buildFeeBreakdownAndInvoices({
+        assignments: stuAssignments,
+        concessionPaise: ledger.concessionPaise,
+        paidPaise: ledger.paidPaise,
+        todayIso,
+      });
+      const mappedTxns = stuAllPayments.slice(0, 60).map((p) => ({
+        id: p.id,
+        receiptNumber: p.receiptNumber,
+        feeHead: p.feeHeadLabel,
+        amountPaise: p.amountPaise,
+        paymentDate: p.paymentDate,
+        paymentMode: p.paymentMode,
+        academicYear: p.academicYear,
+        paymentType: p.paymentType,
+        referenceNo: p.referenceNo ?? null,
+        status: p.isReversed ? "REFUNDED" : "PAID",
+        createdAt: p.createdAt,
+      }));
       feeSummary = {
         totalFeePaise: ledger.grossFeePaise,
         concessionPaise: ledger.concessionPaise,
         paidPaise: ledger.paidPaise,
         outstandingPaise: ledger.outstandingPaise,
-        recentReceipts: stuPayments.slice(0, 10).map((p) => ({
+        recentReceipts: stuActivePayments.slice(0, 10).map((p) => ({
           id: p.id,
           receiptNumber: p.receiptNumber,
           feeHead: p.feeHeadLabel,
           amountPaise: p.amountPaise,
           paymentDate: p.paymentDate,
           paymentMode: p.paymentMode,
+          academicYear: p.academicYear,
+          paymentType: p.paymentType,
+          referenceNo: p.referenceNo ?? null,
+          status: "PAID",
+          createdAt: p.createdAt,
         })),
+        feeAssignments,
+        transactions: mappedTxns,
+        invoices,
       };
     }
   }
@@ -626,11 +782,17 @@ async function buildPortalEnrichment(params: {
       subjectName: r.subjectName,
       className: r.className,
       sectionName: r.sectionName,
+      folderName: r.folderName,
+      description: r.description,
+      noteContent: r.noteContent,
+      externalUrl: r.externalUrl,
+      mimeType: r.mimeType,
       fileName: r.fileName,
       fileExtension: r.fileExtension,
       fileSizeBytes: r.fileSizeBytes,
       uploadedByName: r.uploadedByName,
       uploadedAt: r.uploadedAt,
+      downloadCount: r.downloadCount,
       downloadUrl: `/api/school/resources/${encodeURIComponent(r.id)}/download`,
     })),
     notifications: [
@@ -1238,8 +1400,15 @@ export const portalService = {
           id: h.id,
           subject: h.subject,
           title: h.title,
+          assignedOn: h.assignedOn,
           dueDate: h.dueDate,
           status: h.status,
+          description: h.remarks ?? null,
+          remarks: h.remarks ?? null,
+          submittedAt: h.status === "SUBMITTED" ? h.assignedOn : null,
+          teacherName:
+            subjects.find((s) => s.name.toLowerCase() === h.subject.toLowerCase())?.teacherName ??
+            null,
         })),
         examResults: enrichment.examResults,
         publishedExamSchedules: enrichment.publishedExamSchedules,
@@ -1579,8 +1748,13 @@ export const portalService = {
           id: h.id,
           subject: h.subject,
           title: h.title,
+          assignedOn: h.assignedOn,
           dueDate: h.dueDate,
           status: h.status,
+          description: h.remarks ?? null,
+          remarks: h.remarks ?? null,
+          submittedAt: h.status === "SUBMITTED" ? h.assignedOn : null,
+          teacherName: null,
         })),
         feeSummary: enrichment.feeSummary,
         communications: [],

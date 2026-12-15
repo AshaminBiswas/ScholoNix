@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Award, CheckCircle2, ClipboardCheck, Clock } from "lucide-react-native";
@@ -77,6 +78,7 @@ function LearnerAcademicsSection({
   role: "STUDENT" | "PARENT";
   onRefresh: () => void;
 }) {
+  const router = useRouter();
   const { t } = useTranslation();
   const { colors } = useAppTheme();
   const queryClient = useQueryClient();
@@ -97,9 +99,16 @@ function LearnerAcademicsSection({
   return (
     <View style={styles.stack}>
       <AppCard>
-        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-          {t("campus.homeworkTitle")} ({homework.length})
-        </Text>
+        <View style={styles.itemHeader}>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+            {t("campus.homeworkTitle")} ({homework.length})
+          </Text>
+          <Pressable onPress={() => router.push("/(tabs)/homework")} hitSlop={8}>
+            <Text style={[styles.gradeText, { color: colors.brandAccent }]}>
+              {t("results.viewDetails")} →
+            </Text>
+          </Pressable>
+        </View>
         {homework.length === 0 ? (
           <Text style={[styles.muted, { color: colors.textMuted }]}>{t("common.noData")}</Text>
         ) : (
@@ -143,11 +152,18 @@ function LearnerAcademicsSection({
       </AppCard>
 
       <AppCard>
-        <View style={styles.titleIconRow}>
-          <Award size={17} color={colors.successText} />
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-            {t("campus.examResults")} ({results.length})
-          </Text>
+        <View style={styles.itemHeader}>
+          <View style={styles.titleIconRow}>
+            <Award size={17} color={colors.successText} />
+            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+              {t("campus.examResults")} ({results.length})
+            </Text>
+          </View>
+          <Pressable onPress={() => router.push("/(tabs)/results")} hitSlop={8}>
+            <Text style={[styles.gradeText, { color: colors.brandAccent }]}>
+              {t("results.viewDetails")} →
+            </Text>
+          </Pressable>
         </View>
         {results.length === 0 ? (
           <Text style={[styles.muted, { color: colors.textMuted }]}>{t("common.noData")}</Text>

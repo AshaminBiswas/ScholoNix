@@ -68,7 +68,11 @@ export type CampusRouteTarget =
   | "index"
   | "academics"
   | "attendance"
+  | "homework"
+  | "results"
   | "fees"
+  | "events"
+  | "resources"
   | "updates"
   | "notifications"
   | "transport"
@@ -158,15 +162,10 @@ export function ParentDashboardView({
     useState<ParentDrawerActionKey>("dashboard");
   const [childrenModalOpen, setChildrenModalOpen] = useState(false);
   const [messagesOpen, setMessagesOpen] = useState(false);
-  const [studyModalOpen, setStudyModalOpen] = useState(false);
   const [toastText, setToastText] = useState<string | null>(null);
   const dropdownMotion = useSmoothKeyTransition(dropdownOpen, 4);
 
   useHardwareBack(() => {
-    if (studyModalOpen) {
-      setStudyModalOpen(false);
-      return true;
-    }
     if (messagesOpen) {
       setMessagesOpen(false);
       return true;
@@ -203,19 +202,23 @@ export function ParentDashboardView({
         onNavigate("attendance");
         break;
       case "results":
+        onNavigate("results");
+        break;
       case "homework":
-        onNavigate("academics");
+        onNavigate("homework");
         break;
       case "fees":
         onNavigate("fees");
         break;
       case "study":
-        setStudyModalOpen(true);
+        onNavigate("resources");
         break;
       case "transport":
         onNavigate("transport");
         break;
       case "events":
+        onNavigate("events");
+        break;
       case "notices":
         onNavigate("updates");
         break;
@@ -271,7 +274,7 @@ export function ParentDashboardView({
       gradient: tokens.tileGradients.results,
       iconColor: tokens.tileIcons.results,
       Icon: BarChart3,
-      onPress: () => onNavigate("academics"),
+      onPress: () => onNavigate("results"),
     },
     {
       key: "fees",
@@ -287,7 +290,7 @@ export function ParentDashboardView({
       gradient: tokens.tileGradients.homework,
       iconColor: tokens.tileIcons.homework,
       Icon: BookOpen,
-      onPress: () => onNavigate("academics"),
+      onPress: () => onNavigate("homework"),
     },
     {
       key: "events",
@@ -295,7 +298,7 @@ export function ParentDashboardView({
       gradient: tokens.tileGradients.events,
       iconColor: tokens.tileIcons.events,
       Icon: Calendar,
-      onPress: () => onNavigate("updates"),
+      onPress: () => onNavigate("events"),
     },
     {
       key: "study",
@@ -303,7 +306,7 @@ export function ParentDashboardView({
       gradient: tokens.tileGradients.study,
       iconColor: tokens.tileIcons.study,
       Icon: BookOpenCheck,
-      onPress: () => setStudyModalOpen(true),
+      onPress: () => onNavigate("resources"),
     },
     {
       key: "transport",
@@ -937,53 +940,6 @@ export function ParentDashboardView({
                     </Text>
                     <Text style={[styles.cardSubText, { color: tokens.textMuted }]}>
                       {comm.body || comm.message}
-                    </Text>
-                  </View>
-                ))
-              )}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
-
-      {/* Study Resources Modal */}
-      <Modal
-        visible={studyModalOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setStudyModalOpen(false)}
-      >
-        <View style={styles.sheetOverlay}>
-          <View
-            style={[
-              styles.sheetCard,
-              { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
-            ]}
-          >
-            <View style={styles.sheetHeader}>
-              <Text style={[styles.sheetTitle, { color: tokens.textPrimary }]}>
-                {t("dashboard.studyMaterialTile")}
-              </Text>
-              <Pressable onPress={() => setStudyModalOpen(false)}>
-                <X size={20} color={tokens.textPrimary} />
-              </Pressable>
-            </View>
-            <ScrollView style={styles.sheetList}>
-              {(data.studyResources ?? []).length === 0 ? (
-                <Text style={[styles.cardSubText, { color: tokens.textMuted }]}>
-                  {t("common.noData")}
-                </Text>
-              ) : (
-                (data.studyResources ?? []).map((res) => (
-                  <View
-                    key={res.id}
-                    style={[styles.sheetItem, { borderColor: tokens.cardBorder }]}
-                  >
-                    <Text style={[styles.cardHeading, { color: tokens.textPrimary }]}>
-                      {res.title}
-                    </Text>
-                    <Text style={[styles.cardSubText, { color: tokens.textMuted }]}>
-                      {res.subject}
                     </Text>
                   </View>
                 ))

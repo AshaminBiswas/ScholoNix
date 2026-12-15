@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
   try {
     const resolved = await resolveApiTenantActor(req, {
       rateLimitBucket: "read",
-      allowedPortals: ["teacher", "parent", "admin"],
+      allowedPortals: ["student", "teacher", "parent", "admin"],
     });
     if ("response" in resolved) return resolved.response;
 
@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
     const academicYear = url.searchParams.get("academicYear")?.trim() || undefined;
     const primaryPortal = resolvePrimaryPortalForRole(resolved.ctx.role);
     const portal =
-      primaryPortal === "parent"
+      primaryPortal === "parent" || primaryPortal === "student"
         ? "parent"
         : primaryPortal === "teacher"
           ? "teacher"

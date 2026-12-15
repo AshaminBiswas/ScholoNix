@@ -50,6 +50,14 @@ export default function CampusHomeScreen() {
       router.push("/(tabs)/academics");
     } else if (target === "attendance") {
       router.push("/(tabs)/attendance");
+    } else if (target === "homework") {
+      router.push("/(tabs)/homework");
+    } else if (target === "events") {
+      router.push("/(tabs)/events");
+    } else if (target === "resources") {
+      router.push("/(tabs)/resources");
+    } else if (target === "results") {
+      router.push("/(tabs)/results");
     } else if (target === "fees") {
       router.push("/(tabs)/fees");
     } else if (target === "updates") {
