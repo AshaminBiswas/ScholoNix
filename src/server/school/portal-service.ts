@@ -106,9 +106,13 @@ function emptyAttendanceSummary(): StudentPortalPayload["attendanceSummary"] {
   return {
     presentDays: 0,
     absentDays: 0,
+    lateDays: 0,
     leaveDays: 0,
+    totalDays: 0,
     attendancePct: 100,
     recent: [],
+    records: [],
+    monthlyBreakdown: [],
   };
 }
 
@@ -126,19 +130,66 @@ function summarizeAttendanceRecords(
   const attendancePct =
     totalMarked > 0 ? Math.round((attendedPoints / totalMarked) * 1000) / 10 : 100;
 
+  const monthBuckets = new Map<
+    string,
+    { present: number; absent: number; late: number; leave: number; half: number; excused: number }
+  >();
+  for (const row of records) {
+    const key = row.attendanceDate.slice(0, 7);
+    if (!/^\d{4}-\d{2}$/.test(key)) continue;
+    const bucket = monthBuckets.get(key) ?? {
+      present: 0,
+      absent: 0,
+      late: 0,
+      leave: 0,
+      half: 0,
+      excused: 0,
+    };
+    if (row.status === "PRESENT") bucket.present += 1;
+    else if (row.status === "ABSENT") bucket.absent += 1;
+    else if (row.status === "LATE") bucket.late += 1;
+    else if (row.status === "LEAVE") bucket.leave += 1;
+    else if (row.status === "HALF_DAY") bucket.half += 1;
+    else if (row.status === "EXCUSED") bucket.excused += 1;
+    monthBuckets.set(key, bucket);
+  }
+
+  const monthlyBreakdown = Array.from(monthBuckets.entries())
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .slice(0, 6)
+    .map(([monthKey, b]) => {
+      const mTotal = b.present + b.absent + b.late + b.leave + b.half + b.excused;
+      const mAttended = b.present + b.late + b.excused + b.half * 0.5;
+      const mPct = mTotal > 0 ? Math.round((mAttended / mTotal) * 1000) / 10 : 100;
+      return {
+        monthKey,
+        presentDays: b.present,
+        absentDays: b.absent,
+        lateDays: b.late,
+        leaveDays: b.leave,
+        totalDays: mTotal,
+        attendancePct: mPct,
+      };
+    });
+
+  const mappedRecords = records.slice(0, 90).map((r) => ({
+    id: r.id,
+    date: r.attendanceDate,
+    status: r.status,
+    remarks: r.remarks ?? null,
+  }));
+
   return {
     presentDays,
     absentDays,
     lateDays,
     leaveDays,
+    totalDays: totalMarked,
     attendancePct,
     publishedToParents: true,
-    recent: records.slice(0, 15).map((r) => ({
-      id: r.id,
-      date: r.attendanceDate,
-      status: r.status,
-      remarks: r.remarks ?? null,
-    })),
+    recent: mappedRecords.slice(0, 15),
+    records: mappedRecords,
+    monthlyBreakdown,
   };
 }
 
@@ -172,7 +223,7 @@ async function loadStudentSubDetails(
       tx.studentAttendanceRecord.findMany({
         where: { schoolId, studentId: student.id },
         orderBy: { attendanceDate: "desc" },
-        take: 30,
+        take: 120,
       }),
       tx.studentExamResult.findMany({
         where: { schoolId, studentId: student.id },
@@ -250,17 +301,14 @@ async function loadStudentSubDetails(
     };
   }
 
-  const presentDays = attendanceRows.filter((r) => r.status === "PRESENT").length;
-  const absentDays = attendanceRows.filter((r) => r.status === "ABSENT").length;
-  const lateDays = attendanceRows.filter((r) => r.status === "LATE").length;
-  const leaveDays = attendanceRows.filter((r) => r.status === "LEAVE").length;
-  const halfDays = attendanceRows.filter((r) => r.status === "HALF_DAY").length;
-  const excusedDays = attendanceRows.filter((r) => r.status === "EXCUSED").length;
-  const totalMarked =
-    presentDays + absentDays + lateDays + leaveDays + halfDays + excusedDays;
-  const attendedPoints = presentDays + lateDays + excusedDays + halfDays * 0.5;
-  const attendancePct =
-    totalMarked > 0 ? Math.round((attendedPoints / totalMarked) * 1000) / 10 : 100;
+  const attendanceSummary = summarizeAttendanceRecords(
+    attendanceRows.map((r) => ({
+      id: r.id,
+      attendanceDate: r.attendanceDate.toISOString(),
+      status: r.status,
+      remarks: r.remarks,
+    })),
+  );
 
   const visibleEvents = calendarRows
     .map((ev) => {
@@ -303,20 +351,7 @@ async function loadStudentSubDetails(
       : [];
 
   return {
-    attendanceSummary: {
-      presentDays,
-      absentDays,
-      lateDays,
-      leaveDays,
-      attendancePct,
-      publishedToParents: true,
-      recent: attendanceRows.slice(0, 15).map((r) => ({
-        id: r.id,
-        date: r.attendanceDate.toISOString(),
-        status: r.status,
-        remarks: r.remarks,
-      })),
-    },
+    attendanceSummary,
     subjects,
     homework: homeworkRows.map((h) => ({
       id: h.id,

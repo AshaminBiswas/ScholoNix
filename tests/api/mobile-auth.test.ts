@@ -40,10 +40,11 @@ describe("Mobile Auth & Bearer Entitlements API (/api/mobile/auth)", () => {
     });
 
     const parentEmail = `mob-parent-${unique.toLowerCase()}@scholonix.example`;
-    await platformRepository.createSchoolUser(school.id, {
+    const parentPhone = `+9197${Math.floor(10000000 + Math.random() * 89999999)}`;
+    const parentUser = await platformRepository.createSchoolUser(school.id, {
       name: "Mobile Parent",
       email: parentEmail,
-      phone: `+9197${Math.floor(10000000 + Math.random() * 89999999)}`,
+      phone: parentPhone,
       password,
       role: "PARENT",
       status: "ACTIVE",
@@ -99,6 +100,40 @@ describe("Mobile Auth & Bearer Entitlements API (/api/mobile/auth)", () => {
     expect(loginJson.success).toBe(true);
     expect(typeof loginJson.token).toBe("string");
     expect(loginJson.entitlements.planTier).toBe("PROFESSIONAL");
+
+    // 3b. Phone + User ID (loginId) sign-in also resolve cleanly against SaaS auth
+    const phoneLoginRes = await mobileLogin(
+      new NextRequest("http://localhost/api/mobile/auth", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          identifier: parentPhone,
+          password,
+          schoolSlug: school.slug,
+          appSurface: "campus",
+        }),
+      }),
+    );
+    expect(phoneLoginRes.status).toBe(200);
+
+    const parentRecord = await authRepository.findUserById(parentUser.id);
+    const loginIdToTest =
+      (loginJson.user as { loginId?: string | null })?.loginId || parentRecord?.loginId;
+    if (loginIdToTest) {
+      const uidLoginRes = await mobileLogin(
+        new NextRequest("http://localhost/api/mobile/auth", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            identifier: loginIdToTest,
+            password,
+            schoolSlug: school.slug,
+            appSurface: "campus",
+          }),
+        }),
+      );
+      expect(uidLoginRes.status).toBe(200);
+    }
 
     // 4. Bearer token authenticates /api/school/entitlements without cookies
     const entRes = await entitlementsGet(

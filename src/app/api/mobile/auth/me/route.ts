@@ -47,6 +47,7 @@ export async function GET(req: NextRequest) {
         name: session.school.name,
         slug: session.school.slug,
         country: session.school.country,
+        logoUrl: session.school.logoUrl ?? null,
       },
       entitlements,
       lifecycle,

@@ -187,19 +187,22 @@ export const transportService = {
 
     const liveRoutes = enrichRoutes(state.routes, state.vehicles, state.allocations);
     const roleUpper = actor.role.toUpperCase();
+    const isDriver = roleUpper === "DRIVER";
 
     const visibleAllocations = isLeadership
       ? state.allocations
-      : roleUpper === "TEACHER"
-        ? []
-        : state.allocations.filter((a) => ownStudentIds.has(a.studentId));
+      : isDriver
+        ? state.allocations.filter((a) => a.status === "ACTIVE")
+        : roleUpper === "TEACHER"
+          ? []
+          : state.allocations.filter((a) => ownStudentIds.has(a.studentId));
 
     const ownRouteIds = new Set(visibleAllocations.map((a) => a.routeId));
-    const visibleRoutes = isLeadership || roleUpper === "TEACHER"
+    const visibleRoutes = isLeadership || roleUpper === "TEACHER" || isDriver
       ? liveRoutes
       : liveRoutes.filter((r) => ownRouteIds.has(r.id));
 
-    const visibleVehicles = isLeadership ? state.vehicles : [];
+    const visibleVehicles = isLeadership || isDriver ? state.vehicles : [];
 
     logger.info(
       {

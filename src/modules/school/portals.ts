@@ -171,9 +171,20 @@ export interface StudentPortalPayload {
     absentDays: number;
     lateDays?: number;
     leaveDays: number;
+    totalDays?: number;
     attendancePct: number;
     publishedToParents?: boolean;
     recent: Array<{ id: string; date: string; status: string; remarks: string | null }>;
+    records?: Array<{ id: string; date: string; status: string; remarks: string | null }>;
+    monthlyBreakdown?: Array<{
+      monthKey: string;
+      presentDays: number;
+      absentDays: number;
+      lateDays: number;
+      leaveDays: number;
+      totalDays: number;
+      attendancePct: number;
+    }>;
   };
   subjects: Array<{
     id: string;

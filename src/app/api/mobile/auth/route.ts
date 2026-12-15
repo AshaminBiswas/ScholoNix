@@ -286,6 +286,7 @@ export async function POST(req: NextRequest) {
         name: school.name,
         slug: school.slug,
         country: school.country,
+        logoUrl: school.logoUrl ?? null,
       },
       entitlements,
       lifecycle,

@@ -41,8 +41,18 @@ function applyMobileCorsHeaders(headers: Headers, origin: string | null) {
   headers.set("Vary", "Origin");
 }
 
+const MOBILE_AUTH_PUBLIC_PATHS = new Set([
+  "/api/auth/otp",
+  "/api/auth/otp/verify",
+  "/api/auth/reset-password",
+]);
+
+function isCorsEnabledApiPath(pathname: string): boolean {
+  return pathname.startsWith("/api/mobile") || MOBILE_AUTH_PUBLIC_PATHS.has(pathname);
+}
+
 export async function middleware(request: NextRequest) {
-  const isMobileApi = request.nextUrl.pathname.startsWith("/api/mobile");
+  const isMobileApi = isCorsEnabledApiPath(request.nextUrl.pathname);
   const requestOrigin = request.headers.get("origin");
 
   if (isMobileApi && request.method === "OPTIONS") {

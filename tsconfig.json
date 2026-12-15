@@ -22,7 +22,6 @@
         "name": "next"
       }
     ],
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }
@@ -43,6 +42,7 @@
     "coverage",
     "playwright-report",
     "test-results",
-    "apps"
+    "apps",
+    "packages/mobile-ui"
   ]
 }

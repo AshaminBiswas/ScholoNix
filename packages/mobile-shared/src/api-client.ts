@@ -1,0 +1,458 @@
+import type { LiveBusMutationInput, MobileLoginInput } from "./schemas";
+import type {
+  AuthorizedCampusRole,
+  LiveBusWorkspaceSnapshot,
+  MobileAuthResponse,
+  MobileFeePayResponse,
+  MobileLeaveRequestItem,
+  MobileMeResponse,
+  MobileSettingsState,
+  MobileSupportTicketItem,
+  MobileTransportResponse,
+  ParentPortalPayload,
+  StudentPortalPayload,
+  TeacherPortalPayload,
+  TransportWorkspaceSnapshot,
+} from "./types";
+
+export class MobileApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly details?: unknown;
+
+  constructor(params: { status: number; code: string; message: string; details?: unknown }) {
+    super(params.message);
+    this.name = "MobileApiError";
+    this.status = params.status;
+    this.code = params.code;
+    this.details = params.details;
+  }
+}
+
+export interface MobileClientOptions {
+  baseUrl: string;
+  getToken?: () => string | null | Promise<string | null>;
+  onUnauthorized?: () => void | Promise<void>;
+  fetchImpl?: typeof fetch;
+}
+
+function normalizeBaseUrl(raw: string): string {
+  return raw.trim().replace(/\/+$/, "");
+}
+
+function parseApiErrorPayload(status: number, body: unknown): MobileApiError {
+  if (body && typeof body === "object") {
+    const rec = body as Record<string, unknown>;
+    const errObj = rec.error;
+    if (errObj && typeof errObj === "object") {
+      const nested = errObj as Record<string, unknown>;
+      return new MobileApiError({
+        status,
+        code: typeof nested.code === "string" ? nested.code : `HTTP_${status}`,
+        message:
+          typeof nested.message === "string"
+            ? nested.message
+            : `Request failed with status ${status}`,
+        details: nested.details ?? nested,
+      });
+    }
+    if (typeof errObj === "string" && errObj.trim()) {
+      return new MobileApiError({
+        status,
+        code: `HTTP_${status}`,
+        message: errObj.trim(),
+      });
+    }
+    if (typeof rec.message === "string" && rec.message.trim()) {
+      return new MobileApiError({
+        status,
+        code: `HTTP_${status}`,
+        message: rec.message.trim(),
+      });
+    }
+  }
+  return new MobileApiError({
+    status,
+    code: `HTTP_${status}`,
+    message: `Request failed with status ${status}`,
+  });
+}
+
+export class ScholoNixMobileClient {
+  private readonly baseUrl: string;
+  private readonly getToken?: () => string | null | Promise<string | null>;
+  private readonly onUnauthorized?: () => void | Promise<void>;
+  private readonly fetchImpl: typeof fetch;
+
+  constructor(options: MobileClientOptions) {
+    this.baseUrl = normalizeBaseUrl(options.baseUrl);
+    this.getToken = options.getToken;
+    this.onUnauthorized = options.onUnauthorized;
+    const rawFetch =
+      options.fetchImpl ??
+      ((input: RequestInfo | URL, init?: RequestInit) =>
+        globalThis.fetch(input, init));
+    this.fetchImpl = (input, init) => rawFetch(input, init);
+  }
+
+  async getAuthHeaders(): Promise<Record<string, string>> {
+    const token = this.getToken ? await this.getToken() : null;
+    if (!token) return {};
+    return { Authorization: `Bearer ${token}` };
+  }
+
+  private async request<TResponse>(
+    path: string,
+    init: {
+      method?: "GET" | "POST" | "DELETE" | "PATCH";
+      body?: unknown;
+      skipAuth?: boolean;
+    } = {},
+  ): Promise<TResponse> {
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+    };
+
+    if (!init.skipAuth) {
+      const authHeaders = await this.getAuthHeaders();
+      Object.assign(headers, authHeaders);
+    }
+
+    let encodedBody: string | undefined;
+    if (init.body !== undefined) {
+      headers["Content-Type"] = "application/json";
+      encodedBody = JSON.stringify(init.body);
+    }
+
+    const fetchFn = this.fetchImpl;
+    const res = await fetchFn(`${this.baseUrl}${path}`, {
+      method: init.method ?? "GET",
+      headers,
+      body: encodedBody,
+    });
+
+    const text = await res.text();
+    let json: unknown = null;
+    if (text.trim()) {
+      try {
+        json = JSON.parse(text) as unknown;
+      } catch {
+        json = { message: text };
+      }
+    }
+
+    if (!res.ok) {
+      if (res.status === 401 && !init.skipAuth && this.onUnauthorized) {
+        await this.onUnauthorized();
+      }
+      throw parseApiErrorPayload(res.status, json);
+    }
+
+    return json as TResponse;
+  }
+
+  // ---- Authentication & Session Lifecycle ----
+
+  login(input: MobileLoginInput): Promise<MobileAuthResponse> {
+    return this.request<MobileAuthResponse>("/api/mobile/auth", {
+      method: "POST",
+      body: input,
+      skipAuth: true,
+    });
+  }
+
+  requestOtp(input: {
+    identifier: string;
+    channel?: "EMAIL" | "SMS";
+    purpose?: "LOGIN" | "PASSWORD_RESET";
+  }): Promise<{
+    success: true;
+    message: string;
+    data: {
+      channel: "EMAIL" | "SMS";
+      destinationMasked: string;
+      cooldownSeconds: number;
+      expiresInMinutes: number;
+    };
+  }> {
+    return this.request("/api/auth/otp", {
+      method: "POST",
+      body: {
+        identifier: input.identifier,
+        channel: input.channel,
+        purpose: input.purpose ?? "LOGIN",
+      },
+      skipAuth: true,
+    });
+  }
+
+  verifyOtp(input: {
+    identifier: string;
+    code: string;
+    channel?: "EMAIL" | "SMS";
+    purpose?: "LOGIN" | "PASSWORD_RESET";
+  }): Promise<{
+    success: true;
+    verified: true;
+    data: {
+      verified: true;
+      verificationToken: string;
+      channel: "EMAIL" | "SMS";
+    };
+  }> {
+    return this.request("/api/auth/otp/verify", {
+      method: "POST",
+      body: {
+        identifier: input.identifier,
+        code: input.code,
+        channel: input.channel,
+        purpose: input.purpose ?? "LOGIN",
+      },
+      skipAuth: true,
+    });
+  }
+
+  resetPassword(input: {
+    recipient: string;
+    channel: "email" | "phone";
+    verificationToken?: string;
+    otp?: string;
+    password: string;
+    confirmPassword: string;
+  }): Promise<{
+    success: true;
+    message: string;
+  }> {
+    return this.request("/api/auth/reset-password", {
+      method: "POST",
+      body: input,
+      skipAuth: true,
+    });
+  }
+
+  async logout(): Promise<{ success: boolean }> {
+    try {
+      return await this.request<{ success: boolean }>("/api/mobile/auth", {
+        method: "DELETE",
+      });
+    } catch (err) {
+      if (err instanceof MobileApiError && err.status === 404) {
+        return this.request<{ success: boolean }>("/api/mobile/auth/logout", {
+          method: "POST",
+        });
+      }
+      throw err;
+    }
+  }
+
+  me(): Promise<MobileMeResponse> {
+    return this.request<MobileMeResponse>("/api/mobile/auth/me");
+  }
+
+  switchRole(role: AuthorizedCampusRole): Promise<{
+    success: true;
+    activeRole: AuthorizedCampusRole;
+    authorizedRoles: AuthorizedCampusRole[];
+  }> {
+    return this.request("/api/mobile/auth/switch-role", {
+      method: "POST",
+      body: { role },
+    });
+  }
+
+  changePassword(input: {
+    currentPassword?: string;
+    activateToken?: string;
+    newPassword: string;
+  }): Promise<{
+    success: true;
+    mustChangePassword: boolean;
+    passwordStatus: string;
+  }> {
+    return this.request("/api/mobile/auth/change-password", {
+      method: "POST",
+      body: input,
+    });
+  }
+
+  // ---- Role-Scoped Campus Portal Data ----
+
+  async getParentPortal(studentId?: string): Promise<ParentPortalPayload> {
+    const qs = studentId ? `?studentId=${encodeURIComponent(studentId)}` : "";
+    const res = await this.request<{ success: true; data: ParentPortalPayload }>(
+      `/api/mobile/parent${qs}`,
+    );
+    return res.data;
+  }
+
+  async getStudentPortal(studentId?: string): Promise<StudentPortalPayload> {
+    const qs = studentId ? `?studentId=${encodeURIComponent(studentId)}` : "";
+    const res = await this.request<{ success: true; data: StudentPortalPayload }>(
+      `/api/mobile/student${qs}`,
+    );
+    return res.data;
+  }
+
+  async getTeacherPortal(teacherId?: string): Promise<TeacherPortalPayload> {
+    const qs = teacherId ? `?teacherId=${encodeURIComponent(teacherId)}` : "";
+    const res = await this.request<{ success: true; data: TeacherPortalPayload }>(
+      `/api/mobile/teacher${qs}`,
+    );
+    return res.data;
+  }
+
+  postPortalAction(
+    portal: "student" | "parent" | "teacher",
+    body: Record<string, unknown>,
+  ): Promise<{ success: true } & Record<string, unknown>> {
+    return this.request(`/api/school/portals/${portal}`, {
+      method: "POST",
+      body,
+    });
+  }
+
+  submitHomework(input: {
+    homeworkId: string;
+    fileName?: string;
+    fileSizeLabel?: string;
+    remarks?: string;
+  }): Promise<{
+    success: true;
+    submission: {
+      homeworkId: string;
+      status: string;
+      fileName: string;
+      fileSizeLabel: string;
+      remarks: string;
+      submittedAt: string;
+    };
+  }> {
+    return this.request("/api/mobile/homework", {
+      method: "POST",
+      body: input,
+    });
+  }
+
+  initiateFeePayment(input: {
+    studentId?: string;
+    feeLabels: string[];
+    amount: number;
+    paymentMethod: "UPI" | "CARD" | "NET_BANKING";
+    idempotencyKey?: string;
+    referenceNo?: string;
+  }): Promise<MobileFeePayResponse> {
+    return this.request("/api/mobile/fees/pay", {
+      method: "POST",
+      body: input,
+    });
+  }
+
+  // ---- Transport & Live Bus Operations ----
+
+  getCampusTransport(studentId?: string): Promise<MobileTransportResponse> {
+    const qs = studentId ? `?studentId=${encodeURIComponent(studentId)}` : "";
+    return this.request<MobileTransportResponse>(`/api/mobile/transport${qs}`);
+  }
+
+  async getTransportWorkspace(): Promise<TransportWorkspaceSnapshot> {
+    const res = await this.request<{ success: true; workspace: TransportWorkspaceSnapshot }>(
+      "/api/school/transport",
+    );
+    return res.workspace;
+  }
+
+  async getLiveBusSnapshot(historyTripId?: string): Promise<LiveBusWorkspaceSnapshot> {
+    const qs = historyTripId ? `?historyTripId=${encodeURIComponent(historyTripId)}` : "";
+    const res = await this.request<{ success: true; snapshot: LiveBusWorkspaceSnapshot }>(
+      `/api/school/transport/live${qs}`,
+    );
+    return res.snapshot;
+  }
+
+  mutateLiveBus(input: LiveBusMutationInput): Promise<{ success: true } & Record<string, unknown>> {
+    return this.request("/api/school/transport/live", {
+      method: "POST",
+      body: input,
+    });
+  }
+
+  buildLiveStreamUrl(tripId: string): string {
+    return `${this.baseUrl}/api/school/transport/live/stream?tripId=${encodeURIComponent(tripId)}`;
+  }
+
+  // ---- Leave, Events, Notices, Support, Preferences ----
+
+  getLeaveRequests(): Promise<{ success: true; requests: MobileLeaveRequestItem[] }> {
+    return this.request("/api/mobile/leave");
+  }
+
+  createLeaveRequest(input: {
+    studentId?: string;
+    fromDate: string;
+    toDate: string;
+    reason: string;
+  }): Promise<{ success: true; request: MobileLeaveRequestItem }> {
+    return this.request("/api/mobile/leave", {
+      method: "POST",
+      body: input,
+    });
+  }
+
+  getEvents(academicYear?: string): Promise<{
+    success: true;
+    portal: string;
+    snapshot: Record<string, unknown>;
+  }> {
+    const qs = academicYear ? `?academicYear=${encodeURIComponent(academicYear)}` : "";
+    return this.request(`/api/mobile/events${qs}`);
+  }
+
+  acknowledgeNotice(noticeId: string): Promise<{
+    success: true;
+    noticeId: string;
+    acknowledgedAt: string;
+  }> {
+    return this.request("/api/mobile/notices/acknowledge", {
+      method: "POST",
+      body: { noticeId },
+    });
+  }
+
+  getPreferences(): Promise<{ success: true; settings: MobileSettingsState }> {
+    return this.request("/api/mobile/preferences");
+  }
+
+  updatePreferences(
+    body: { action: string } & Record<string, unknown>,
+  ): Promise<{ success: true; settings?: MobileSettingsState } & Record<string, unknown>> {
+    return this.request("/api/mobile/preferences", {
+      method: "POST",
+      body,
+    });
+  }
+
+  getSupportTickets(): Promise<{ success: true; tickets: MobileSupportTicketItem[] }> {
+    return this.request("/api/mobile/support");
+  }
+
+  postSupportAction(
+    body:
+      | {
+          action: "CREATE_TICKET";
+          category: string;
+          subject: string;
+          description: string;
+          priority: "LOW" | "MEDIUM" | "HIGH";
+        }
+      | {
+          action: "REPLY_TICKET";
+          ticketCode: string;
+          message: string;
+        },
+  ): Promise<{ success: true; ticket?: MobileSupportTicketItem; reply?: Record<string, unknown> }> {
+    return this.request("/api/mobile/support", {
+      method: "POST",
+      body,
+    });
+  }
+}

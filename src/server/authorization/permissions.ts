@@ -8,6 +8,7 @@ export type Role =
   | "TEACHER"
   | "ACCOUNTANT"
   | "STAFF"
+  | "DRIVER"
   | "STUDENT"
   | "GUARDIAN"
   | "PARENT";
@@ -235,6 +236,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "settings:read",
     "reports:view",
   ],
+  DRIVER: ["notices:read", "transport:read"],
   STUDENT: ["attendance:read", "exams:read", "fees:read", "notices:read", "resources:read", "leaderboard:read", "documents:read", "certificates:read", "library:read", "transport:read"],
   GUARDIAN: ["parents:read", "attendance:read", "exams:read", "fees:read", "notices:read", "resources:read", "leaderboard:read", "documents:read", "certificates:read", "library:read", "transport:read"],
   PARENT: ["parents:read", "attendance:read", "exams:read", "fees:read", "notices:read", "resources:read", "leaderboard:read", "documents:read", "certificates:read", "library:read", "transport:read"],

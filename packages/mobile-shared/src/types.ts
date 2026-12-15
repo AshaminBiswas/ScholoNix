@@ -1,0 +1,734 @@
+export type SaaSPlanValue = "ESSENTIAL" | "PROFESSIONAL" | "ENTERPRISE" | "CUSTOM";
+
+export type AuthorizedCampusRole = "STUDENT" | "PARENT" | "TEACHER";
+export type MobileAppSurface = "campus" | "driver";
+export type MobileLocale = "en" | "hi" | "ar";
+export type ThemePreference = "light" | "dark" | "system";
+
+export type FeatureModuleKey =
+  | "admissions"
+  | "enquiries"
+  | "admittedStudents"
+  | "academics"
+  | "students"
+  | "parents"
+  | "teachers"
+  | "staff"
+  | "attendance"
+  | "feeLedgers"
+  | "examsResults"
+  | "reportsExport"
+  | "communications"
+  | "smsAlerts"
+  | "customFields"
+  | "crmIntegration"
+  | "portalAdmin"
+  | "portalTeacher"
+  | "portalParent"
+  | "portalStudent"
+  | "transportLiveGps"
+  | "resources"
+  | "library"
+  | "leaderboard"
+  | "documents"
+  | "idCards"
+  | "multiBranch"
+  | "apiAccess";
+
+export type ModuleEntitlementMap = Record<FeatureModuleKey, boolean>;
+
+export interface PortalEntitlementFlags {
+  portalAdmin: boolean;
+  portalTeacher: boolean;
+  portalParent: boolean;
+  portalStudent: boolean;
+}
+
+export interface TenantLimits {
+  maxStudents: number;
+  maxStaff: number;
+  maxTeachers: number;
+  maxBranches: number;
+  maxStorageMb: number;
+}
+
+export interface EffectiveTenantEntitlements {
+  planTier: SaaSPlanValue;
+  planCode: string;
+  planName: string;
+  modules: ModuleEntitlementMap;
+  portals: PortalEntitlementFlags;
+  limits: TenantLimits;
+  overriddenKeys: FeatureModuleKey[];
+}
+
+export interface MobileAuthUser {
+  id: string;
+  loginId: string | null;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  role: string;
+  activeRole?: string | null;
+  authorizedRoles: AuthorizedCampusRole[];
+  schoolId: string | null;
+  mustChangePassword: boolean;
+  passwordStatus: string;
+}
+
+export interface MobileSchoolSummary {
+  id: string;
+  name: string;
+  slug: string;
+  country?: string | null;
+  logoUrl?: string | null;
+}
+
+export interface MobileLifecycleSummary {
+  subscriptionStatus?: string;
+  status?: string;
+  expiresAt?: string | null;
+  trialEndsAt?: string | null;
+  isSuspended?: boolean;
+}
+
+export interface MobileAuthResponse {
+  success: true;
+  token: string;
+  expiresAt: string;
+  user: MobileAuthUser;
+  school: MobileSchoolSummary | null;
+  entitlements: EffectiveTenantEntitlements | null;
+  lifecycle?: MobileLifecycleSummary | null;
+}
+
+export interface MobileMeResponse {
+  success: true;
+  user: MobileAuthUser;
+  school: MobileSchoolSummary | null;
+  entitlements: EffectiveTenantEntitlements | null;
+  lifecycle?: MobileLifecycleSummary | null;
+}
+
+export interface PortalSchoolInfoSummary {
+  name: string;
+  code: string;
+  affiliationBoard: string;
+  category: string;
+  city?: string | null;
+  state?: string | null;
+}
+
+export interface PortalAttendanceMonthlyItem {
+  monthKey: string;
+  presentDays: number;
+  absentDays: number;
+  lateDays: number;
+  leaveDays: number;
+  totalDays: number;
+  attendancePct: number;
+}
+
+export interface PortalAttendanceRecordItem {
+  id: string;
+  date: string;
+  status: string;
+  remarks?: string | null;
+}
+
+export interface PortalAttendanceSummary {
+  attendancePct: number;
+  presentDays: number;
+  absentDays: number;
+  lateDays?: number;
+  leaveDays: number;
+  totalDays?: number;
+  publishedToParents?: boolean;
+  recent?: PortalAttendanceRecordItem[];
+  records?: PortalAttendanceRecordItem[];
+  monthlyBreakdown?: PortalAttendanceMonthlyItem[];
+}
+
+export interface PortalFeeReceiptItem {
+  id: string;
+  receiptNumber: string;
+  feeHead: string;
+  amountPaise: number;
+  paymentDate: string;
+  paymentMode: string;
+}
+
+export interface PortalFeeSummary {
+  totalFeePaise?: number;
+  totalDuePaise?: number;
+  concessionPaise?: number;
+  paidPaise: number;
+  outstandingPaise: number;
+  recentReceipts: PortalFeeReceiptItem[];
+}
+
+export interface PortalHomeworkItem {
+  id: string;
+  title: string;
+  subject: string;
+  dueDate: string;
+  status: string;
+  description?: string | null;
+}
+
+export interface PortalExamResultItem {
+  id: string;
+  term: string;
+  subject: string;
+  marksObtained: number;
+  maxMarks: number;
+  grade: string;
+}
+
+export interface PortalExamScheduleItem {
+  id: string;
+  examTitle: string;
+  subjectName: string;
+  examDate: string;
+  startTime: string;
+  endTime: string;
+  roomName?: string | null;
+  maxMarks: number;
+}
+
+export interface PortalTimetableSlotItem {
+  id: string;
+  dayOfWeek: string;
+  periodNumber: number;
+  startTime: string;
+  endTime: string;
+  subjectName: string;
+  teacherName?: string | null;
+  className?: string;
+  sectionName?: string;
+  roomNumber?: string | null;
+}
+
+export interface PortalEventItem {
+  id: string;
+  title: string;
+  eventType: string;
+  startDate: string;
+  startTime?: string | null;
+  endTime?: string | null;
+  venue?: string | null;
+  description?: string | null;
+  classScope?: string | null;
+}
+
+export interface PortalNotificationItem {
+  id: string;
+  title: string;
+  message: string;
+  createdAt: string;
+  read?: boolean;
+  isRead?: boolean;
+  category?: string;
+}
+
+export interface PortalStudentSummary {
+  id: string;
+  studentName: string;
+  admissionNumber: string;
+  currentGrade: string;
+  currentSection: string;
+  currentAcademicYear: string;
+  currentRollNumber?: string | null;
+  status: string;
+  email?: string | null;
+  phone?: string | null;
+  photoUrl?: string | null;
+}
+
+export interface StudentPortalPayload {
+  linked: boolean;
+  isPreviewMode?: boolean;
+  schoolInfo?: PortalSchoolInfoSummary | null;
+  student: PortalStudentSummary | null;
+  studentOptions?: Array<{
+    id: string;
+    studentName: string;
+    grade: string;
+  }>;
+  attendanceSummary: PortalAttendanceSummary;
+  subjects: Array<{
+    id: string;
+    name: string;
+    teacherName?: string | null;
+  }>;
+  homework: PortalHomeworkItem[];
+  examResults: PortalExamResultItem[];
+  examSchedules?: PortalExamScheduleItem[];
+  publishedExamSchedules?: PortalExamScheduleItem[];
+  feeSummary: PortalFeeSummary;
+  timetable?: PortalTimetableSlotItem[];
+  timetableSlots?: PortalTimetableSlotItem[];
+  events?: PortalEventItem[];
+  upcomingEvents?: PortalEventItem[];
+  notifications?: PortalNotificationItem[];
+  notices?: Array<{
+    id: string;
+    title: string;
+    body: string;
+    publishedAt: string;
+  }>;
+}
+
+export interface ParentWardSummary {
+  studentId: string;
+  studentName: string;
+  grade: string;
+  section: string;
+}
+
+export interface ParentPortalPayload {
+  linked: boolean;
+  isPreviewMode?: boolean;
+  schoolInfo?: PortalSchoolInfoSummary | null;
+  guardian: {
+    id: string;
+    fullName: string;
+    phone?: string | null;
+    email?: string | null;
+  } | null;
+  children: ParentWardSummary[];
+  selectedChild: PortalStudentSummary | null;
+  attendanceSummary: PortalAttendanceSummary;
+  feeSummary: PortalFeeSummary;
+  examResults: PortalExamResultItem[];
+  examSchedules?: PortalExamScheduleItem[];
+  publishedExamSchedules?: PortalExamScheduleItem[];
+  homework?: PortalHomeworkItem[];
+  studyResources?: Array<{
+    id: string;
+    title: string;
+    subject: string;
+    type?: string;
+    url?: string;
+  }>;
+  teachers: Array<{
+    id: string;
+    fullName?: string;
+    name?: string;
+    designation?: string;
+    subjectName?: string;
+    subject?: string;
+    phone?: string | null;
+    email?: string | null;
+  }>;
+  communications: Array<{
+    id: string;
+    subject?: string | null;
+    title?: string;
+    body?: string;
+    message?: string;
+    channel?: string;
+    createdAt?: string;
+    sentAt?: string;
+    senderName?: string | null;
+  }>;
+  timetable?: PortalTimetableSlotItem[];
+  timetableSlots?: PortalTimetableSlotItem[];
+  events?: PortalEventItem[];
+  upcomingEvents?: PortalEventItem[];
+  notifications?: PortalNotificationItem[];
+}
+
+export interface TeacherRosterStudentItem {
+  id: string;
+  studentId: string;
+  admissionNumber: string;
+  studentName: string;
+  className: string;
+  sectionName: string;
+  rollNumber: string | null;
+  guardianName: string | null;
+  guardianPhone: string | null;
+  subjectName?: string | null;
+  isClassTeacher?: boolean;
+}
+
+export interface TeacherAttendanceSessionSummary {
+  className: string;
+  sectionName: string;
+  attendanceDate: string;
+  totalStudents: number;
+  presentCount: number;
+  absentCount: number;
+  lateCount: number;
+  leaveCount: number;
+  statusByStudentId: Record<string, string>;
+}
+
+export interface TeacherExamPaperOption {
+  examId: string;
+  examTitle: string;
+  paperId: string;
+  subjectName: string;
+  className: string;
+  sectionName: string;
+  maxMarks: number;
+}
+
+export interface TeacherExamMarkItem {
+  examId: string;
+  paperId: string;
+  studentId: string;
+  marksObtained: number | null;
+  isAbsent: boolean;
+  remarks: string | null;
+}
+
+export interface TeacherLeaveRequestItem {
+  id: string;
+  leaveType: string;
+  startDate: string;
+  endDate: string;
+  reason: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface TeacherPortalPayload {
+  linked: boolean;
+  isPreviewMode?: boolean;
+  schoolInfo?: PortalSchoolInfoSummary | null;
+  attendanceDate?: string;
+  teacher: {
+    id: string;
+    fullName: string;
+    employeeCode: string;
+    designation: string;
+    department: string;
+    weeklyLoadPeriods: number;
+    assignedClasses: string[];
+  } | null;
+  teacherOptions?: Array<{
+    id: string;
+    fullName: string;
+    department: string;
+  }>;
+  classAssignments: Array<{
+    id: string;
+    className: string;
+    sectionName: string;
+    subjectName: string;
+    isClassTeacher?: boolean;
+  }>;
+  linkedStudents: Array<{
+    id: string;
+    studentId: string;
+    studentName: string;
+    className?: string;
+    sectionName?: string;
+    subjectName?: string;
+    isClassTeacher?: boolean;
+  }>;
+  rosterStudents?: TeacherRosterStudentItem[];
+  todayAttendanceSessions?: TeacherAttendanceSessionSummary[];
+  assignedExamPapers?: TeacherExamPaperOption[];
+  examMarks?: TeacherExamMarkItem[];
+  leaveRequests?: TeacherLeaveRequestItem[];
+  timetable?: PortalTimetableSlotItem[];
+  events?: PortalEventItem[];
+  notifications?: PortalNotificationItem[];
+}
+
+export interface MobileTransportStop {
+  id: string;
+  stopName: string;
+  pickupTime: string;
+  dropTime: string;
+  sequenceOrder: number;
+}
+
+export interface MobileActiveTripSummary {
+  id: string;
+  status: string;
+  currentLat: number | null;
+  currentLng: number | null;
+  speedKmh: number | null;
+  updatedAt: string;
+}
+
+export interface MobileTransportInfo {
+  assigned: boolean;
+  busNumber: string;
+  registrationNumber: string;
+  capacity: number;
+  routeName: string;
+  routeCode: string;
+  yourStop: string;
+  pickupTime: string;
+  dropTime: string;
+  driverName: string;
+  driverPhone: string | null;
+  attendantName: string | null;
+  attendantPhone: string | null;
+  stops: MobileTransportStop[];
+  activeTrip: MobileActiveTripSummary | null;
+}
+
+export interface MobileTransportResponse {
+  success: true;
+  transport: MobileTransportInfo;
+}
+
+export interface TransportVehicleRecord {
+  id: string;
+  schoolId: string;
+  vehicleCode: string;
+  registrationNumber: string;
+  vehicleType: "BUS" | "MINI_BUS" | "VAN";
+  seatingCapacity: number;
+  driverName: string;
+  driverPhone: string;
+  attendantName: string | null;
+  attendantPhone: string | null;
+  emergencyContact: string;
+  status: "ACTIVE" | "MAINTENANCE" | "INACTIVE";
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TransportStopRecord {
+  id: string;
+  stopOrder: number;
+  stopName: string;
+  pickupTime: string;
+  dropTime: string;
+  landmark: string | null;
+  monthlyFeeInr: number | null;
+}
+
+export interface TransportRouteRecord {
+  id: string;
+  schoolId: string;
+  routeCode: string;
+  routeName: string;
+  vehicleId: string | null;
+  vehicleCode: string | null;
+  registrationNumber: string | null;
+  driverName: string | null;
+  driverPhone: string | null;
+  attendantName: string | null;
+  emergencyContact: string | null;
+  seatingCapacity: number;
+  allocatedSeats: number;
+  status: "ACTIVE" | "SUSPENDED";
+  stops: TransportStopRecord[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StudentTransportAllocationRecord {
+  id: string;
+  schoolId: string;
+  allocationRef: string;
+  studentId: string;
+  studentName: string;
+  admissionNumber: string;
+  className: string;
+  sectionName: string;
+  routeId: string;
+  routeCode: string;
+  routeName: string;
+  stopId: string;
+  stopName: string;
+  pickupTime: string;
+  dropTime: string;
+  vehicleCode: string | null;
+  registrationNumber: string | null;
+  driverName: string | null;
+  driverPhone: string | null;
+  attendantName: string | null;
+  emergencyContact: string | null;
+  tripMode: "BOTH_WAYS" | "PICKUP_ONLY" | "DROP_ONLY";
+  status: "ACTIVE" | "RELEASED";
+  allocatedAt: string;
+  releasedAt: string | null;
+  remarks: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TransportWorkspaceSnapshot {
+  schoolId: string;
+  schoolName: string;
+  schoolSlug: string;
+  canManageTransport: boolean;
+  viewerRole: string;
+  summary: {
+    totalVehicles: number;
+    activeVehicles: number;
+    totalRoutes: number;
+    totalStops: number;
+    totalSeatCapacity: number;
+    activeAllocatedStudents: number;
+  };
+  vehicles: TransportVehicleRecord[];
+  routes: TransportRouteRecord[];
+  allocations: StudentTransportAllocationRecord[];
+}
+
+export type LiveBusTripMode = "PICKUP" | "DROP";
+export type LiveBusTripStatus = "IN_PROGRESS" | "SOS_ALERT" | "COMPLETED";
+export type LiveBusCheckpointAction = "BOARDED" | "DROPPED" | "ABSENT";
+
+export interface LiveBusCheckpointItem {
+  id: string;
+  studentId: string;
+  studentName: string;
+  stopName: string;
+  action: LiveBusCheckpointAction;
+  recordedAt: string;
+}
+
+export interface LiveBusTripRecord {
+  id: string;
+  schoolId: string;
+  routeId: string;
+  routeName: string;
+  vehicleId: string;
+  vehicleCode: string | null;
+  driverUserId: string;
+  driverName: string;
+  tripMode: LiveBusTripMode;
+  status: LiveBusTripStatus;
+  startedAt: string;
+  endedAt: string | null;
+  lastLat: number | null;
+  lastLng: number | null;
+  lastSpeedKmh: number | null;
+  lastHeading: number | null;
+  lastPingAt: string | null;
+  sosReason: string | null;
+  checkpoints: LiveBusCheckpointItem[];
+}
+
+export interface LiveBusPosition {
+  tripId: string;
+  schoolId: string;
+  vehicleId: string;
+  lat: number;
+  lng: number;
+  speedKmh: number | null;
+  heading: number | null;
+  recordedAt: string;
+  status: LiveBusTripStatus;
+}
+
+export interface LiveBusTripEvent {
+  type: "CONNECTED" | "LOCATION" | "CHECKPOINT" | "SOS" | "ENDED" | "HEARTBEAT";
+  tripId: string;
+  schoolId: string;
+  timestamp: string;
+  payload: Record<string, unknown>;
+}
+
+export interface LiveBusWorkspaceSnapshot {
+  schoolId: string;
+  activeTrips: LiveBusTripRecord[];
+  recentTrips: LiveBusTripRecord[];
+  livePositions: Record<string, LiveBusPosition>;
+  activeViewerCounts: Record<string, number>;
+}
+
+export interface MobileSettingsState {
+  preferences: {
+    locale: MobileLocale;
+    themeMode: ThemePreference;
+    fontSize: "small" | "medium" | "large";
+    wifiOnlyVideo: boolean;
+    downloadOverMobileData: boolean;
+  };
+  notifications: {
+    academicUpdates: boolean;
+    feeAlerts: boolean;
+    attendanceAlerts: boolean;
+    noticesAlerts: boolean;
+    transportAlerts: boolean;
+    supportUpdates: boolean;
+    pushChannel: boolean;
+    emailChannel: boolean;
+  };
+  security: {
+    twoFactorEnabled: boolean;
+    emailVerified: boolean;
+    phoneVerified: boolean;
+    devices: Array<{
+      id: string;
+      name: string;
+      platform: string;
+      lastActiveAt: string;
+      current: boolean;
+    }>;
+  };
+  privacy: {
+    profileVisibility: "school" | "class" | "private";
+    analyticsOptIn: boolean;
+    dataSharingConsent: boolean;
+  };
+  profileOverrides: {
+    displayName?: string;
+    phone?: string;
+    email?: string;
+    address?: string;
+    secondaryGuardian?: string;
+  };
+}
+
+export interface MobileLeaveRequestItem {
+  id: string;
+  studentId?: string;
+  studentName?: string;
+  fromDate: string;
+  toDate: string;
+  reason: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface MobileSupportTicketItem {
+  id: string;
+  ticketCode: string;
+  category: string;
+  subject: string;
+  description: string;
+  priority: "LOW" | "MEDIUM" | "HIGH";
+  status: "OPEN" | "IN_PROGRESS" | "RESOLVED";
+  createdAt: string;
+  messages: Array<{
+    id: string;
+    senderName: string;
+    body: string;
+    createdAt: string;
+  }>;
+}
+
+export interface MobileFeePayResponse {
+  success: true;
+  status: "SUCCESS" | "PENDING_GATEWAY_CONFIRMATION";
+  orderId?: string;
+  amountPaise?: number;
+  studentId?: string;
+  paymentMethod?: "UPI" | "CARD" | "NET_BANKING";
+  checkout?: {
+    orderId: string;
+    amountPaise: number;
+    amountRupees: number;
+    upiUri: string;
+    qrImage?: string;
+    pspPaymentUrl?: string;
+    intentLinks?: Record<string, string>;
+    vpa: string;
+    merchantName: string;
+  } | null;
+  receipt?: Record<string, unknown>;
+  message?: string;
+}

@@ -49,6 +49,8 @@ export interface MobileSettingsState {
     displayName?: string;
     phone?: string;
     email?: string;
+    address?: string;
+    secondaryGuardian?: string;
   };
 }
 
@@ -99,6 +101,8 @@ const actionSchema = z.discriminatedUnion("action", [
     displayName: z.string().trim().min(2).max(100).optional(),
     phone: z.string().trim().min(5).max(30).optional(),
     email: z.string().trim().email().max(120).optional(),
+    address: z.string().trim().max(260).optional(),
+    secondaryGuardian: z.string().trim().max(160).optional(),
   }),
   z.object({
     action: z.literal("EXPORT_DATA"),
@@ -264,6 +268,10 @@ async function loadSettingsForActor(
       if (typeof meta.displayName === "string") state.profileOverrides.displayName = meta.displayName;
       if (typeof meta.phone === "string") state.profileOverrides.phone = meta.phone;
       if (typeof meta.email === "string") state.profileOverrides.email = meta.email;
+      if (typeof meta.address === "string") state.profileOverrides.address = meta.address;
+      if (typeof meta.secondaryGuardian === "string") {
+        state.profileOverrides.secondaryGuardian = meta.secondaryGuardian;
+      }
     }
   }
 

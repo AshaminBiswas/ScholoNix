@@ -989,6 +989,9 @@ export const authRepository = {
 
     const userMatches = (users: Record<string, UserRecord>) =>
       Object.values(users).find((u) => {
+        if (!isEmail && u.loginId && u.loginId.trim().toLowerCase() === clean) {
+          return true;
+        }
         if (isEmail) {
           return Boolean(u.email && u.email.toLowerCase() === clean);
         }

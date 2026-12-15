@@ -13,6 +13,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import "maplibre-gl/dist/maplibre-gl.css";
+import type * as GeoJSON from "geojson";
 import { MAP_CONFIG, resolveMapStyleUrl } from "@/features/maps/services/map-config";
 import type {
   MapRouteGeometry,
