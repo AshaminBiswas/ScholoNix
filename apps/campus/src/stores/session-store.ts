@@ -3,7 +3,11 @@ import {
   MobileApiError,
   OfflineActionQueue,
   ScholoNixMobileClient,
+  isCleartextLocalhostUrl,
+  isNonDevRuntime,
   resolveActiveCampusRole,
+  resolveDefaultMobileApiUrl,
+  resolveHydratedMobileApiUrl,
   type AuthorizedCampusRole,
   type EffectiveTenantEntitlements,
   type MobileAuthUser,
@@ -19,8 +23,9 @@ const KEY_THEME = "scholonix_campus_theme";
 const KEY_LOCALE = "scholonix_campus_locale";
 const KEY_ONBOARDING = "scholonix_campus_onboarding_seen";
 
-const DEFAULT_API_URL =
-  process.env.EXPO_PUBLIC_API_URL?.trim() || "http://localhost:3000";
+const DEFAULT_API_URL = resolveDefaultMobileApiUrl({
+  envUrl: process.env.EXPO_PUBLIC_API_URL,
+});
 
 export const campusOfflineQueue = new OfflineActionQueue<{
   portal: "teacher" | "parent" | "student";
@@ -115,7 +120,13 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
         campusOfflineQueue.size(),
       ]);
 
-      const nextUrl = storedUrl?.trim() || DEFAULT_API_URL;
+      const { url: nextUrl, clearedStale } = resolveHydratedMobileApiUrl(
+        storedUrl,
+        DEFAULT_API_URL,
+      );
+      if (clearedStale) {
+        await deleteSecureValue(KEY_BASE_URL);
+      }
       const nextTheme: ThemePreference =
         storedTheme === "light" || storedTheme === "dark" || storedTheme === "system"
           ? storedTheme
@@ -157,7 +168,11 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
   },
 
   setBaseUrl: async (url: string) => {
-    const clean = url.trim().replace(/\/+$/, "") || DEFAULT_API_URL;
+    const cleaned = url.trim().replace(/\/+$/, "");
+    const clean =
+      !cleaned || (isNonDevRuntime() && isCleartextLocalhostUrl(cleaned))
+        ? DEFAULT_API_URL
+        : cleaned;
     await writeSecureValue(KEY_BASE_URL, clean);
     set({ baseUrl: clean });
   },

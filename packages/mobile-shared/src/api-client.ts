@@ -36,8 +36,77 @@ export interface MobileClientOptions {
   fetchImpl?: typeof fetch;
 }
 
+export const PRODUCTION_SAAS_API_URL = "https://www.scholonix.com";
+
+const CLEARTEXT_LOOPBACK_REGEX =
+  /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|10\.0\.2\.2)(?::\d+)?(?:\/|$)/i;
+
 function normalizeBaseUrl(raw: string): string {
   return raw.trim().replace(/\/+$/, "");
+}
+
+export function isCleartextLocalhostUrl(url: string): boolean {
+  return CLEARTEXT_LOOPBACK_REGEX.test(normalizeBaseUrl(url));
+}
+
+function readRuntimeEnv(key: string): string | undefined {
+  if (typeof globalThis === "undefined") return undefined;
+  const runtimeProcess = (
+    globalThis as { process?: { env?: Record<string, string | undefined> } }
+  ).process;
+  return runtimeProcess?.env?.[key];
+}
+
+export function isNonDevRuntime(): boolean {
+  if (typeof globalThis !== "undefined" && "__DEV__" in globalThis) {
+    const devFlag = (globalThis as { __DEV__?: unknown }).__DEV__;
+    if (typeof devFlag === "boolean") {
+      return !devFlag;
+    }
+  }
+  return readRuntimeEnv("NODE_ENV") === "production";
+}
+
+/**
+ * Resolves the default SaaS API base URL across dev and compiled APK builds.
+ * Never falls back to cleartext http://localhost in non-dev/production bundles
+ * because Android network security policy blocks cleartext HTTP traffic.
+ */
+export function resolveDefaultMobileApiUrl(options?: {
+  envUrl?: string;
+  isProduction?: boolean;
+}): string {
+  const prod = options?.isProduction ?? isNonDevRuntime();
+  const envCandidate = normalizeBaseUrl(
+    options?.envUrl ?? readRuntimeEnv("EXPO_PUBLIC_API_URL") ?? "",
+  );
+  if (envCandidate) {
+    if (prod && isCleartextLocalhostUrl(envCandidate)) {
+      return PRODUCTION_SAAS_API_URL;
+    }
+    return envCandidate;
+  }
+  return prod ? PRODUCTION_SAAS_API_URL : "http://localhost:3000";
+}
+
+/**
+ * Resolves a persisted SecureStore base URL on app startup and flags stale
+ * cleartext loopback URLs (such as http://localhost:3000) for cleanup in production.
+ */
+export function resolveHydratedMobileApiUrl(
+  storedUrl: string | null | undefined,
+  defaultUrl: string,
+  options?: { isProduction?: boolean },
+): { url: string; clearedStale: boolean } {
+  const prod = options?.isProduction ?? isNonDevRuntime();
+  const cleaned = normalizeBaseUrl(storedUrl ?? "");
+  if (!cleaned) {
+    return { url: defaultUrl, clearedStale: false };
+  }
+  if (prod && isCleartextLocalhostUrl(cleaned)) {
+    return { url: defaultUrl, clearedStale: true };
+  }
+  return { url: cleaned, clearedStale: false };
 }
 
 function parseApiErrorPayload(status: number, body: unknown): MobileApiError {

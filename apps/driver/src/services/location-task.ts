@@ -1,7 +1,11 @@
 import { Platform } from "react-native";
 import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
-import { ScholoNixMobileClient, type LiveBusMutationInput } from "@scholonix/mobile-shared";
+import {
+  ScholoNixMobileClient,
+  resolveHydratedMobileApiUrl,
+  type LiveBusMutationInput,
+} from "@scholonix/mobile-shared";
 import { readSecureValue } from "../lib/storage";
 import {
   DEFAULT_DRIVER_API_URL,
@@ -24,8 +28,12 @@ TaskManager.defineTask<{ locations?: Location.LocationObject[] }>(
     const state = useDriverStore.getState();
     const tripId = state.activeTripId ?? (await readSecureValue(KEY_DRIVER_ACTIVE_TRIP));
     const token = state.token ?? (await readSecureValue(DRIVER_BEARER_KEY));
-    const baseUrl =
-      state.baseUrl || (await readSecureValue(KEY_DRIVER_BASE_URL)) || DEFAULT_DRIVER_API_URL;
+    const baseUrl = state.hydrated && state.baseUrl
+      ? state.baseUrl
+      : resolveHydratedMobileApiUrl(
+          await readSecureValue(KEY_DRIVER_BASE_URL),
+          DEFAULT_DRIVER_API_URL,
+        ).url;
 
     if (!tripId || !token) return;
 

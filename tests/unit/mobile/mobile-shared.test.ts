@@ -7,6 +7,7 @@ import {
   MemoryQueueStorage,
   MobileApiError,
   OfflineActionQueue,
+  PRODUCTION_SAAS_API_URL,
   ScholoNixMobileClient,
   ar,
   contrastRatio,
@@ -22,12 +23,15 @@ import {
   getProfileThemeTokens,
   getRecoveryThemeTokens,
   hi,
+  isCleartextLocalhostUrl,
   isDriverSurfaceAuthorized,
   isModuleEnabled,
   isRtlLocale,
   liveBusMutationSchema,
   mobileLoginSchema,
   resolveActiveCampusRole,
+  resolveDefaultMobileApiUrl,
+  resolveHydratedMobileApiUrl,
   resolveLoginIdentifier,
   resolveRecoveryIdentifier,
   validateLoginCredential,
@@ -527,5 +531,50 @@ describe("password recovery flow contracts", () => {
       }),
     ).resolves.toEqual({ ok: true });
     expect(wasReceiverClient).toBe(false);
+  });
+
+  it("never resolves cleartext localhost in production APK builds and evicts stale persisted localhost URLs", () => {
+    expect(isCleartextLocalhostUrl("http://localhost:3000")).toBe(true);
+    expect(isCleartextLocalhostUrl("http://127.0.0.1:3000/")).toBe(true);
+    expect(isCleartextLocalhostUrl("http://10.0.2.2:3000")).toBe(true);
+    expect(isCleartextLocalhostUrl("https://www.scholonix.com")).toBe(false);
+
+    // Production fallback when EXPO_PUBLIC_API_URL is unset or accidentally localhost
+    expect(resolveDefaultMobileApiUrl({ envUrl: "", isProduction: true })).toBe(
+      PRODUCTION_SAAS_API_URL,
+    );
+    expect(
+      resolveDefaultMobileApiUrl({ envUrl: "http://localhost:3000", isProduction: true }),
+    ).toBe(PRODUCTION_SAAS_API_URL);
+    expect(
+      resolveDefaultMobileApiUrl({
+        envUrl: "https://www.scholonix.com/",
+        isProduction: true,
+      }),
+    ).toBe("https://www.scholonix.com");
+
+    // Local dev mode keeps http://localhost:3000
+    expect(resolveDefaultMobileApiUrl({ envUrl: "", isProduction: false })).toBe(
+      "http://localhost:3000",
+    );
+
+    // Hydration cleans stale SecureStore http://localhost:3000 in production builds
+    expect(
+      resolveHydratedMobileApiUrl("http://localhost:3000", PRODUCTION_SAAS_API_URL, {
+        isProduction: true,
+      }),
+    ).toEqual({ url: PRODUCTION_SAAS_API_URL, clearedStale: true });
+
+    expect(
+      resolveHydratedMobileApiUrl("https://school.scholonix.com/", PRODUCTION_SAAS_API_URL, {
+        isProduction: true,
+      }),
+    ).toEqual({ url: "https://school.scholonix.com", clearedStale: false });
+
+    expect(
+      resolveHydratedMobileApiUrl("http://localhost:3000", "http://localhost:3000", {
+        isProduction: false,
+      }),
+    ).toEqual({ url: "http://localhost:3000", clearedStale: false });
   });
 });

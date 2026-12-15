@@ -3,7 +3,11 @@ import {
   MobileApiError,
   OfflineActionQueue,
   ScholoNixMobileClient,
+  isCleartextLocalhostUrl,
   isDriverSurfaceAuthorized,
+  isNonDevRuntime,
+  resolveDefaultMobileApiUrl,
+  resolveHydratedMobileApiUrl,
   type EffectiveTenantEntitlements,
   type LiveBusMutationInput,
   type MobileAuthUser,
@@ -20,8 +24,9 @@ const KEY_DRIVER_THEME = "scholonix_driver_theme";
 const KEY_DRIVER_LOCALE = "scholonix_driver_locale";
 const KEY_DRIVER_ONBOARDING = "scholonix_driver_onboarding_seen";
 
-export const DEFAULT_DRIVER_API_URL =
-  process.env.EXPO_PUBLIC_API_URL?.trim() || "http://localhost:3000";
+export const DEFAULT_DRIVER_API_URL = resolveDefaultMobileApiUrl({
+  envUrl: process.env.EXPO_PUBLIC_API_URL,
+});
 
 export const driverOfflineQueue = new OfflineActionQueue<LiveBusMutationInput>({
   storageKey: "scholonix_driver_offline_queue",
@@ -122,7 +127,13 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
           driverOfflineQueue.size(),
         ]);
 
-      const nextUrl = storedUrl?.trim() || DEFAULT_DRIVER_API_URL;
+      const { url: nextUrl, clearedStale } = resolveHydratedMobileApiUrl(
+        storedUrl,
+        DEFAULT_DRIVER_API_URL,
+      );
+      if (clearedStale) {
+        await deleteSecureValue(KEY_DRIVER_BASE_URL);
+      }
       const nextTheme: ThemePreference =
         storedTheme === "light" || storedTheme === "dark" || storedTheme === "system"
           ? storedTheme
@@ -165,7 +176,11 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
   },
 
   setBaseUrl: async (url: string) => {
-    const clean = url.trim().replace(/\/+$/, "") || DEFAULT_DRIVER_API_URL;
+    const cleaned = url.trim().replace(/\/+$/, "");
+    const clean =
+      !cleaned || (isNonDevRuntime() && isCleartextLocalhostUrl(cleaned))
+        ? DEFAULT_DRIVER_API_URL
+        : cleaned;
     await writeSecureValue(KEY_DRIVER_BASE_URL, clean);
     set({ baseUrl: clean });
   },
