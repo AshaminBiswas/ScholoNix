@@ -18,7 +18,25 @@ import {
 import { DriverQueueStorage, deleteSecureValue, readSecureValue, writeSecureValue } from "../lib/storage";
 
 export const DRIVER_BEARER_KEY = "scholonix_driver_bearer";
+const KEY_DRIVER_SNAPSHOT = "scholonix_driver_session_snapshot";
 export const KEY_DRIVER_BASE_URL = "scholonix_driver_api_url";
+
+interface CachedDriverSnapshot {
+  user: MobileAuthUser;
+  school: MobileSchoolSummary | null;
+  entitlements: EffectiveTenantEntitlements | null;
+}
+
+async function persistDriverSnapshot(snapshot: CachedDriverSnapshot): Promise<void> {
+  try {
+    const serialized = JSON.stringify(snapshot);
+    if (serialized.length <= 1800) {
+      await writeSecureValue(KEY_DRIVER_SNAPSHOT, serialized);
+    }
+  } catch {
+    // Non-critical performance cache
+  }
+}
 export const KEY_DRIVER_ACTIVE_TRIP = "scholonix_driver_active_trip";
 const KEY_DRIVER_THEME = "scholonix_driver_theme";
 const KEY_DRIVER_LOCALE = "scholonix_driver_locale";
@@ -101,8 +119,11 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
       baseUrl: get().baseUrl,
       getToken: async () => get().token,
       onUnauthorized: async () => {
-        await deleteSecureValue(DRIVER_BEARER_KEY);
-        await deleteSecureValue(KEY_DRIVER_ACTIVE_TRIP);
+        await Promise.all([
+          deleteSecureValue(DRIVER_BEARER_KEY),
+          deleteSecureValue(KEY_DRIVER_SNAPSHOT),
+          deleteSecureValue(KEY_DRIVER_ACTIVE_TRIP),
+        ]);
         set({
           token: null,
           user: null,
@@ -116,16 +137,34 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
 
   hydrate: async () => {
     try {
-      const [storedToken, storedUrl, storedTripId, storedTheme, storedLocale, storedOnboarding, queueCount] =
-        await Promise.all([
-          readSecureValue(DRIVER_BEARER_KEY),
-          readSecureValue(KEY_DRIVER_BASE_URL),
-          readSecureValue(KEY_DRIVER_ACTIVE_TRIP),
-          readSecureValue(KEY_DRIVER_THEME),
-          readSecureValue(KEY_DRIVER_LOCALE),
-          readSecureValue(KEY_DRIVER_ONBOARDING),
-          driverOfflineQueue.size(),
-        ]);
+      const [
+        storedToken,
+        storedSnapshotRaw,
+        storedUrl,
+        storedTripId,
+        storedTheme,
+        storedLocale,
+        storedOnboarding,
+        queueCount,
+      ] = await Promise.all([
+        readSecureValue(DRIVER_BEARER_KEY),
+        readSecureValue(KEY_DRIVER_SNAPSHOT),
+        readSecureValue(KEY_DRIVER_BASE_URL),
+        readSecureValue(KEY_DRIVER_ACTIVE_TRIP),
+        readSecureValue(KEY_DRIVER_THEME),
+        readSecureValue(KEY_DRIVER_LOCALE),
+        readSecureValue(KEY_DRIVER_ONBOARDING),
+        driverOfflineQueue.size(),
+      ]);
+
+      let cachedSnapshot: CachedDriverSnapshot | null = null;
+      if (storedToken && storedSnapshotRaw) {
+        try {
+          cachedSnapshot = JSON.parse(storedSnapshotRaw) as CachedDriverSnapshot;
+        } catch {
+          cachedSnapshot = null;
+        }
+      }
 
       const { url: nextUrl, clearedStale } = resolveHydratedMobileApiUrl(
         storedUrl,
@@ -149,29 +188,54 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
         activeTripId: storedTripId,
         pendingSyncCount: queueCount,
         token: storedToken,
+        user: cachedSnapshot?.user ?? null,
+        school: cachedSnapshot?.school ?? null,
+        entitlements: cachedSnapshot?.entitlements ?? null,
+        hydrated: true,
       });
 
       if (storedToken) {
-        try {
-          const me = await get().getClient().me();
-          if (!isDriverSurfaceAuthorized(me.user)) {
-            await deleteSecureValue(DRIVER_BEARER_KEY);
-            set({ token: null, user: null, school: null, entitlements: null });
-          } else {
-            set({
-              user: me.user,
-              school: me.school,
-              entitlements: me.entitlements,
-              error: null,
-            });
-          }
-        } catch {
-          await deleteSecureValue(DRIVER_BEARER_KEY);
-          set({ token: null, user: null, school: null, entitlements: null });
-        }
+        void get()
+          .getClient()
+          .me()
+          .then(async (me) => {
+            if (!isDriverSurfaceAuthorized(me.user)) {
+              await Promise.all([
+                deleteSecureValue(DRIVER_BEARER_KEY),
+                deleteSecureValue(KEY_DRIVER_SNAPSHOT),
+              ]);
+              set({ token: null, user: null, school: null, entitlements: null });
+            } else {
+              await persistDriverSnapshot({
+                user: me.user,
+                school: me.school,
+                entitlements: me.entitlements,
+              });
+              set({
+                user: me.user,
+                school: me.school,
+                entitlements: me.entitlements,
+                error: null,
+              });
+            }
+          })
+          .catch(async (err) => {
+            if (
+              err instanceof MobileApiError &&
+              (err.status === 401 || err.status === 403)
+            ) {
+              await Promise.all([
+                deleteSecureValue(DRIVER_BEARER_KEY),
+                deleteSecureValue(KEY_DRIVER_SNAPSHOT),
+              ]);
+              set({ token: null, user: null, school: null, entitlements: null });
+            }
+          });
       }
     } finally {
-      set({ hydrated: true });
+      if (!get().hydrated) {
+        set({ hydrated: true });
+      }
     }
   },
 
@@ -279,7 +343,14 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
         schoolSlug: schoolSlug?.trim() || undefined,
         appSurface: "driver",
       });
-      await writeSecureValue(DRIVER_BEARER_KEY, res.token);
+      await Promise.all([
+        writeSecureValue(DRIVER_BEARER_KEY, res.token),
+        persistDriverSnapshot({
+          user: res.user,
+          school: res.school,
+          entitlements: res.entitlements,
+        }),
+      ]);
       set({
         token: res.token,
         user: res.user,
@@ -326,9 +397,12 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
     } catch {
       // Always wipe local token
     }
-    await deleteSecureValue(DRIVER_BEARER_KEY);
-    await deleteSecureValue(KEY_DRIVER_ACTIVE_TRIP);
-    await driverOfflineQueue.clear();
+    await Promise.all([
+      deleteSecureValue(DRIVER_BEARER_KEY),
+      deleteSecureValue(KEY_DRIVER_SNAPSHOT),
+      deleteSecureValue(KEY_DRIVER_ACTIVE_TRIP),
+      driverOfflineQueue.clear(),
+    ]);
     set({
       token: null,
       user: null,

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   Animated,
   LayoutAnimation,
   Modal,
@@ -44,7 +43,8 @@ import {
   type PortalNotificationItem,
   type ResolvedThemeMode,
 } from "@scholonix/mobile-shared";
-import { useSmoothFocusEntrance } from "./smooth-motion";
+import { NotificationsSkeleton } from "./skeleton";
+import { USE_NATIVE_DRIVER, useSmoothFocusEntrance } from "./smooth-motion";
 import { useHardwareBack } from "./use-hardware-back";
 
 export type NotificationFilterCategory =
@@ -292,7 +292,7 @@ export function NotificationsView({
     Animated.timing(listFadeAnim, {
       toValue: 1,
       duration: 200,
-      useNativeDriver: true,
+      useNativeDriver: USE_NATIVE_DRIVER,
     }).start();
   };
 
@@ -461,9 +461,7 @@ export function NotificationsView({
         }
       >
         {loading && notifications.length === 0 ? (
-          <View style={styles.centerBox}>
-            <ActivityIndicator size="large" color={tokens.modalAccentText} />
-          </View>
+          <NotificationsSkeleton mode={mode} />
         ) : null}
 
         {errorMessage ? (

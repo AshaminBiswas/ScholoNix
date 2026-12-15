@@ -1,7 +1,8 @@
 import React from "react";
 import { useIsFocused, useRouter } from "expo-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { NotificationsView } from "@scholonix/mobile-ui";
+import { invalidateCampusPortalQueries, useCampusPortalQuery } from "../src/lib/use-campus-portal";
 import { useAppTheme } from "../src/providers/app-providers";
 import { useCampusSessionStore } from "../src/stores/session-store";
 
@@ -15,23 +16,9 @@ export default function CampusNotificationsScreen() {
   const school = useCampusSessionStore((s) => s.school);
   const baseUrl = useCampusSessionStore((s) => s.baseUrl);
   const activeRole = useCampusSessionStore((s) => s.activeCampusRole());
-  const selectedChildId = useCampusSessionStore((s) => s.selectedChildId);
   const getClient = useCampusSessionStore((s) => s.getClient);
 
-  const portalQuery = useQuery({
-    queryKey: ["campus-notifications", activeRole, selectedChildId],
-    enabled: Boolean(activeRole),
-    queryFn: async () => {
-      const client = getClient();
-      if (activeRole === "PARENT") {
-        return client.getParentPortal(selectedChildId ?? undefined);
-      }
-      if (activeRole === "TEACHER") {
-        return client.getTeacherPortal();
-      }
-      return client.getStudentPortal();
-    },
-  });
+  const portalQuery = useCampusPortalQuery();
 
   const markReadMutation = useMutation({
     mutationFn: async (notificationId: string) => {
@@ -47,11 +34,7 @@ export default function CampusNotificationsScreen() {
       });
     },
     onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["campus-notifications"] }),
-        queryClient.invalidateQueries({ queryKey: ["campus-home"] }),
-        queryClient.invalidateQueries({ queryKey: ["campus-updates-portal"] }),
-      ]);
+      await invalidateCampusPortalQueries(queryClient);
     },
   });
 
@@ -61,8 +44,8 @@ export default function CampusNotificationsScreen() {
       locale={locale}
       school={school}
       baseUrl={baseUrl}
-      notifications={portalQuery.data?.notifications ?? []}
-      loading={portalQuery.isLoading}
+      notifications={portalQuery.data?.payload.notifications ?? []}
+      loading={portalQuery.isLoading && !portalQuery.data}
       refreshing={portalQuery.isRefetching}
       errorMessage={
         portalQuery.isError && portalQuery.error instanceof Error

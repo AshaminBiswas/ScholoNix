@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from "react";
 import {
-  ActivityIndicator,
   Animated,
   Pressable,
   ScrollView,
@@ -15,7 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { RefreshCw, WifiOff } from "lucide-react-native";
 import { RADII, SPACING, TYPOGRAPHY } from "@scholonix/mobile-shared";
-import { useSmoothFocusEntrance } from "@scholonix/mobile-ui";
+import { SkeletonBlock, useSmoothFocusEntrance } from "@scholonix/mobile-ui";
 import { useAppTheme } from "../providers/app-providers";
 import { useCampusSessionStore } from "../stores/session-store";
 
@@ -160,15 +159,11 @@ export function PrimaryButton({
         {
           backgroundColor: bg,
           borderColor: border,
-          opacity: disabled ? 0.5 : pressed ? 0.88 : 1,
+          opacity: disabled || loading ? 0.68 : pressed ? 0.88 : 1,
         },
       ]}
     >
-      {loading ? (
-        <ActivityIndicator color={fg} size="small" />
-      ) : (
-        <Text style={[styles.buttonText, { color: fg }]}>{label}</Text>
-      )}
+      <Text style={[styles.buttonText, { color: fg }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -222,18 +217,12 @@ export function OfflineBanner() {
 }
 
 export function LoadingSkeleton() {
-  const { colors } = useAppTheme();
+  const { mode } = useAppTheme();
   return (
     <View style={styles.skeletonStack}>
-      {[0, 1, 2].map((idx) => (
-        <View
-          key={idx}
-          style={[
-            styles.skeletonBox,
-            { backgroundColor: colors.skeletonBase, height: idx === 0 ? 96 : 72 },
-          ]}
-        />
-      ))}
+      <SkeletonBlock mode={mode} height={96} borderRadius={RADII.card} />
+      <SkeletonBlock mode={mode} height={72} borderRadius={RADII.card} />
+      <SkeletonBlock mode={mode} height={72} borderRadius={RADII.card} />
     </View>
   );
 }

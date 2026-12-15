@@ -15,6 +15,7 @@ import {
   StatusBadge,
   TopHeaderBar,
 } from "../../src/components/ui";
+import { invalidateCampusPortalQueries, useCampusPortalQuery } from "../../src/lib/use-campus-portal";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useCampusSessionStore } from "../../src/stores/session-store";
 
@@ -25,23 +26,9 @@ export default function CampusUpdatesScreen() {
   const queryClient = useQueryClient();
 
   const activeRole = useCampusSessionStore((s) => s.activeCampusRole());
-  const selectedChildId = useCampusSessionStore((s) => s.selectedChildId);
   const getClient = useCampusSessionStore((s) => s.getClient);
 
-  const portalQuery = useQuery({
-    queryKey: ["campus-updates-portal", activeRole, selectedChildId],
-    enabled: Boolean(activeRole),
-    queryFn: async () => {
-      const client = getClient();
-      if (activeRole === "PARENT") {
-        return client.getParentPortal(selectedChildId ?? undefined);
-      }
-      if (activeRole === "TEACHER") {
-        return client.getTeacherPortal();
-      }
-      return client.getStudentPortal();
-    },
-  });
+  const portalQuery = useCampusPortalQuery();
 
   const eventsQuery = useQuery({
     queryKey: ["campus-updates-events"],
@@ -52,7 +39,7 @@ export default function CampusUpdatesScreen() {
   const ackMutation = useMutation({
     mutationFn: (noticeId: string) => getClient().acknowledgeNotice(noticeId),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["campus-updates-portal"] });
+      await invalidateCampusPortalQueries(queryClient);
     },
   });
 
@@ -70,12 +57,11 @@ export default function CampusUpdatesScreen() {
         },
       ),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["campus-updates-portal"] });
-      await queryClient.invalidateQueries({ queryKey: ["campus-home"] });
+      await invalidateCampusPortalQueries(queryClient);
     },
   });
 
-  const payload = portalQuery.data;
+  const payload = portalQuery.data?.payload;
   const notifications = payload?.notifications ?? [];
   const upcomingEvents =
     (payload && "upcomingEvents" in payload ? payload.upcomingEvents : undefined) ??
@@ -99,8 +85,8 @@ export default function CampusUpdatesScreen() {
         variant="secondary"
       />
 
-      {portalQuery.isLoading ? <LoadingSkeleton /> : null}
-      {portalQuery.isError ? (
+      {portalQuery.isLoading && !payload ? <LoadingSkeleton /> : null}
+      {portalQuery.isError && !payload ? (
         <ErrorBanner
           message={
             portalQuery.error instanceof Error

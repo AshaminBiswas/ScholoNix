@@ -1,11 +1,11 @@
 import React, { useEffect } from "react";
-import { ActivityIndicator, View } from "react-native";
 import { Stack, useRouter, useSegments } from "expo-router";
+import { AppLaunchSkeleton } from "@scholonix/mobile-ui";
 import { AppProviders, useAppTheme } from "../src/providers/app-providers";
 import { useCampusSessionStore } from "../src/stores/session-store";
 
 function RootNavigator() {
-  const { colors } = useAppTheme();
+  const { mode } = useAppTheme();
   const hydrated = useCampusSessionStore((s) => s.hydrated);
   const token = useCampusSessionStore((s) => s.token);
   const user = useCampusSessionStore((s) => s.user);
@@ -32,18 +32,7 @@ function RootNavigator() {
   }, [hydrated, onboardingCompleted, router, segments, token, user]);
 
   if (!hydrated) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: colors.background,
-        }}
-      >
-        <ActivityIndicator size="large" color={colors.brandAccent} />
-      </View>
-    );
+    return <AppLaunchSkeleton mode={mode} />;
   }
 
   return (

@@ -15,13 +15,30 @@ import {
   type MobileSchoolSummary,
   type ThemePreference,
 } from "@scholonix/mobile-shared";
-import { CampusQueueStorage, deleteSecureValue, readSecureValue, writeSecureValue } from "../lib/storage";
+import {
+  CampusQueueStorage,
+  deleteCacheJson,
+  deleteSecureValue,
+  readCacheJson,
+  readCacheJsonSync,
+  readSecureValue,
+  writeCacheJson,
+  writeSecureValue,
+} from "../lib/storage";
 
 const CAMPUS_BEARER_KEY = "scholonix_campus_bearer";
+const CAMPUS_SESSION_SNAPSHOT_KEY = "scholonix_campus_session_snapshot";
 const KEY_BASE_URL = "scholonix_campus_api_url";
 const KEY_THEME = "scholonix_campus_theme";
 const KEY_LOCALE = "scholonix_campus_locale";
 const KEY_ONBOARDING = "scholonix_campus_onboarding_seen";
+
+interface CachedCampusSessionSnapshot {
+  user: MobileAuthUser;
+  school: MobileSchoolSummary | null;
+  entitlements: EffectiveTenantEntitlements | null;
+  selectedChildId?: string | null;
+}
 
 const DEFAULT_API_URL = resolveDefaultMobileApiUrl({
   envUrl: process.env.EXPO_PUBLIC_API_URL,
@@ -98,7 +115,10 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
       baseUrl: get().baseUrl,
       getToken: async () => get().token,
       onUnauthorized: async () => {
-        await deleteSecureValue(CAMPUS_BEARER_KEY);
+        await Promise.all([
+          deleteSecureValue(CAMPUS_BEARER_KEY),
+          deleteCacheJson(CAMPUS_SESSION_SNAPSHOT_KEY),
+        ]);
         set({
           token: null,
           user: null,
@@ -111,8 +131,22 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
 
   hydrate: async () => {
     try {
-      const [storedToken, storedUrl, storedTheme, storedLocale, storedOnboarding, queueCount] = await Promise.all([
+      const syncSnapshot = readCacheJsonSync<CachedCampusSessionSnapshot>(
+        CAMPUS_SESSION_SNAPSHOT_KEY,
+      );
+      const [
+        storedToken,
+        storedSnapshot,
+        storedUrl,
+        storedTheme,
+        storedLocale,
+        storedOnboarding,
+        queueCount,
+      ] = await Promise.all([
         readSecureValue(CAMPUS_BEARER_KEY),
+        syncSnapshot
+          ? Promise.resolve(syncSnapshot)
+          : readCacheJson<CachedCampusSessionSnapshot>(CAMPUS_SESSION_SNAPSHOT_KEY),
         readSecureValue(KEY_BASE_URL),
         readSecureValue(KEY_THEME),
         readSecureValue(KEY_LOCALE),
@@ -141,29 +175,55 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
         onboardingCompleted: storedOnboarding === "1",
         pendingSyncCount: queueCount,
         token: storedToken,
+        user: storedToken ? (storedSnapshot?.user ?? null) : null,
+        school: storedToken ? (storedSnapshot?.school ?? null) : null,
+        entitlements: storedToken ? (storedSnapshot?.entitlements ?? null) : null,
+        selectedChildId: storedToken ? (storedSnapshot?.selectedChildId ?? null) : null,
+        hydrated: true,
       });
 
       if (storedToken) {
-        try {
-          const me = await get().getClient().me();
-          set({
-            user: me.user,
-            school: me.school,
-            entitlements: me.entitlements,
-            error: null,
+        void get()
+          .getClient()
+          .me()
+          .then(async (me) => {
+            const nextChildId = get().selectedChildId;
+            await writeCacheJson(CAMPUS_SESSION_SNAPSHOT_KEY, {
+              user: me.user,
+              school: me.school,
+              entitlements: me.entitlements,
+              selectedChildId: nextChildId,
+            });
+            set({
+              user: me.user,
+              school: me.school,
+              entitlements: me.entitlements,
+              error: null,
+            });
+          })
+          .catch(async (err) => {
+            if (
+              err instanceof MobileApiError &&
+              (err.status === 401 || err.status === 403)
+            ) {
+              await Promise.all([
+                deleteSecureValue(CAMPUS_BEARER_KEY),
+                deleteCacheJson(CAMPUS_SESSION_SNAPSHOT_KEY),
+              ]);
+              set({
+                token: null,
+                user: null,
+                school: null,
+                entitlements: null,
+                selectedChildId: null,
+              });
+            }
           });
-        } catch {
-          await deleteSecureValue(CAMPUS_BEARER_KEY);
-          set({
-            token: null,
-            user: null,
-            school: null,
-            entitlements: null,
-          });
-        }
       }
     } finally {
-      set({ hydrated: true });
+      if (!get().hydrated) {
+        set({ hydrated: true });
+      }
     }
   },
 
@@ -199,6 +259,15 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
 
   setSelectedChildId: (studentId: string | null) => {
     set({ selectedChildId: studentId });
+    const { user, school, entitlements } = get();
+    if (user) {
+      void writeCacheJson(CAMPUS_SESSION_SNAPSHOT_KEY, {
+        user,
+        school,
+        entitlements,
+        selectedChildId: studentId,
+      });
+    }
   },
 
   setOnline: (online: boolean) => {
@@ -247,7 +316,15 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
         schoolSlug: schoolSlug?.trim() || undefined,
         appSurface: "campus",
       });
-      await writeSecureValue(CAMPUS_BEARER_KEY, res.token);
+      await Promise.all([
+        writeSecureValue(CAMPUS_BEARER_KEY, res.token),
+        writeCacheJson(CAMPUS_SESSION_SNAPSHOT_KEY, {
+          user: res.user,
+          school: res.school,
+          entitlements: res.entitlements,
+          selectedChildId: null,
+        }),
+      ]);
       set({
         token: res.token,
         user: res.user,
@@ -276,12 +353,19 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
       const res = await get().getClient().switchRole(role);
       const current = get().user;
       if (current) {
+        const nextUser = {
+          ...current,
+          activeRole: res.activeRole,
+          authorizedRoles: res.authorizedRoles,
+        };
+        await writeCacheJson(CAMPUS_SESSION_SNAPSHOT_KEY, {
+          user: nextUser,
+          school: get().school,
+          entitlements: get().entitlements,
+          selectedChildId: null,
+        });
         set({
-          user: {
-            ...current,
-            activeRole: res.activeRole,
-            authorizedRoles: res.authorizedRoles,
-          },
+          user: nextUser,
           selectedChildId: null,
         });
       }
@@ -297,12 +381,19 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
     });
     const current = get().user;
     if (current) {
+      const nextUser = {
+        ...current,
+        mustChangePassword: res.mustChangePassword,
+        passwordStatus: res.passwordStatus,
+      };
+      await writeCacheJson(CAMPUS_SESSION_SNAPSHOT_KEY, {
+        user: nextUser,
+        school: get().school,
+        entitlements: get().entitlements,
+        selectedChildId: get().selectedChildId,
+      });
       set({
-        user: {
-          ...current,
-          mustChangePassword: res.mustChangePassword,
-          passwordStatus: res.passwordStatus,
-        },
+        user: nextUser,
       });
     }
   },
@@ -315,8 +406,11 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
     } catch {
       // Clear local session regardless of network reachability
     }
-    await deleteSecureValue(CAMPUS_BEARER_KEY);
-    await campusOfflineQueue.clear();
+    await Promise.all([
+      deleteSecureValue(CAMPUS_BEARER_KEY),
+      deleteCacheJson(CAMPUS_SESSION_SNAPSHOT_KEY),
+      campusOfflineQueue.clear(),
+    ]);
     set({
       token: null,
       user: null,

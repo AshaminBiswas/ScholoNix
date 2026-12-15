@@ -581,6 +581,15 @@ export interface AttendanceThemeTokens {
   pillLeave: AttendanceStatusTone;
   pillHoliday: AttendanceStatusTone;
   pillWeekend: AttendanceStatusTone;
+  pillNotWorking: AttendanceStatusTone;
+  calArrowBtn: AttendanceStatusTone;
+  weekDefaultPill: { bg: string; fg: string };
+  weekWeekendPill: { bg: string; fg: string };
+  cellPresent: AttendanceStatusTone;
+  cellAbsent: AttendanceStatusTone;
+  cellLeave: AttendanceStatusTone;
+  cellNotWorking: AttendanceStatusTone;
+  cellNotWorkingWeekend: AttendanceStatusTone;
   barTrackBg: string;
 }
 
@@ -598,7 +607,7 @@ export function getAttendanceThemeTokens(mode: ResolvedThemeMode): AttendanceThe
       textPrimary: "#F8FAFC",
       textAccent: "#93C5FD",
       textMuted: "#CBD5E1",
-      activeTabGradient: ["#8B2BFF", "#6815F5", "#4A1AD9"],
+      activeTabGradient: ["#8B2BFF", "#6815F5", "#1535D9"],
       donutTrack: "#272B4D",
       donutPresent: "#22C55E",
       donutAbsent: "#FB7185",
@@ -618,6 +627,15 @@ export function getAttendanceThemeTokens(mode: ResolvedThemeMode): AttendanceThe
       pillLeave: { bg: "#78350F", fg: "#FDE68A", border: "#D97706" },
       pillHoliday: { bg: "#1E1B4B", fg: "#C7D2FE", border: "#4338CA" },
       pillWeekend: { bg: "#161938", fg: "#94A3B8", border: "#2E3363" },
+      pillNotWorking: { bg: "#1E1B4B", fg: "#C7D2FE", border: "#4338CA" },
+      calArrowBtn: { bg: "#1E2352", fg: "#93C5FD", border: "#323A78" },
+      weekDefaultPill: { bg: "#1E2352", fg: "#C7D2FE" },
+      weekWeekendPill: { bg: "#4C1D3D", fg: "#F9A8D4" },
+      cellPresent: { bg: "#052E16", fg: "#6EE7B7", border: "#065F46" },
+      cellAbsent: { bg: "#450A0A", fg: "#FCA5A5", border: "#7F1D1D" },
+      cellLeave: { bg: "#451A03", fg: "#FDE68A", border: "#78350F" },
+      cellNotWorking: { bg: "#181C42", fg: "#C7D2FE", border: "#2D336B" },
+      cellNotWorkingWeekend: { bg: "#2B1433", fg: "#F9A8D4", border: "#502159" },
       barTrackBg: "rgba(148, 163, 184, 0.18)",
     };
   }
@@ -634,7 +652,7 @@ export function getAttendanceThemeTokens(mode: ResolvedThemeMode): AttendanceThe
     textPrimary: "#080B63",
     textAccent: "#1535D9",
     textMuted: "#393E8D",
-    activeTabGradient: ["#8B2BFF", "#6815F5", "#4A1AD9"],
+    activeTabGradient: ["#8B2BFF", "#6815F5", "#1535D9"],
     donutTrack: "#ECEBFF",
     donutPresent: "#22C55E",
     donutAbsent: "#FF5A6E",
@@ -654,6 +672,15 @@ export function getAttendanceThemeTokens(mode: ResolvedThemeMode): AttendanceThe
     pillLeave: { bg: "#FEF3C7", fg: "#B45309", border: "#FCD34D" },
     pillHoliday: { bg: "#ECEBFF", fg: "#393E8D", border: "#D5D2FF" },
     pillWeekend: { bg: "#F4F3FF", fg: "#4B5563", border: "#E5E7EB" },
+    pillNotWorking: { bg: "#ECEBFF", fg: "#393E8D", border: "#D5D2FF" },
+    calArrowBtn: { bg: "#EEF0FF", fg: "#1535D9", border: "rgba(21, 53, 217, 0.12)" },
+    weekDefaultPill: { bg: "#EEF0FF", fg: "#080B63" },
+    weekWeekendPill: { bg: "#FCE7F3", fg: "#9D174D" },
+    cellPresent: { bg: "#E6F9ED", fg: "#15803D", border: "#DCFCE7" },
+    cellAbsent: { bg: "#FEE2E2", fg: "#B91C1C", border: "#FECACA" },
+    cellLeave: { bg: "#FEF3C7", fg: "#B45309", border: "#FDE68A" },
+    cellNotWorking: { bg: "#F4F3FF", fg: "#4C3F91", border: "#ECEBFF" },
+    cellNotWorkingWeekend: { bg: "#F9F5FF", fg: "#9D174D", border: "#F3E8FF" },
     barTrackBg: "rgba(8, 11, 99, 0.08)",
   };
 }

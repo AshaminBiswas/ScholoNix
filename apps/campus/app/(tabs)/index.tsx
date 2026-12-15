@@ -1,7 +1,6 @@
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useIsFocused, useRouter } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { BookOpen, Clock, GraduationCap, UserCheck, Users } from "lucide-react-native";
 import {
@@ -11,16 +10,16 @@ import {
   type StudentPortalPayload,
   type TeacherPortalPayload,
 } from "@scholonix/mobile-shared";
-import { ParentDashboardView, type CampusRouteTarget } from "@scholonix/mobile-ui";
+import { DashboardSkeleton, ParentDashboardView, type CampusRouteTarget } from "@scholonix/mobile-ui";
 import {
   AppCard,
   ErrorBanner,
-  LoadingSkeleton,
   OfflineBanner,
   ScreenScaffold,
   StatusBadge,
   TopHeaderBar,
 } from "../../src/components/ui";
+import { useCampusPortalQuery } from "../../src/lib/use-campus-portal";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useCampusSessionStore } from "../../src/stores/session-store";
 
@@ -41,25 +40,8 @@ export default function CampusHomeScreen() {
   const setLocale = useCampusSessionStore((s) => s.setLocale);
   const switchPortalRole = useCampusSessionStore((s) => s.switchPortalRole);
   const signOut = useCampusSessionStore((s) => s.signOut);
-  const getClient = useCampusSessionStore((s) => s.getClient);
 
-  const portalQuery = useQuery({
-    queryKey: ["campus-home", activeRole, selectedChildId],
-    enabled: Boolean(activeRole),
-    queryFn: async () => {
-      const client = getClient();
-      if (activeRole === "PARENT") {
-        return {
-          role: "PARENT" as const,
-          payload: await client.getParentPortal(selectedChildId ?? undefined),
-        };
-      }
-      if (activeRole === "TEACHER") {
-        return { role: "TEACHER" as const, payload: await client.getTeacherPortal() };
-      }
-      return { role: "STUDENT" as const, payload: await client.getStudentPortal() };
-    },
-  });
+  const portalQuery = useCampusPortalQuery();
 
   const handleNavigateTarget = (target: CampusRouteTarget) => {
     if (target === "index") {
@@ -81,13 +63,8 @@ export default function CampusHomeScreen() {
     }
   };
 
-  if (portalQuery.isLoading) {
-    return (
-      <ScreenScaffold>
-        <TopHeaderBar title={school?.name || t("tabs.home")} />
-        <LoadingSkeleton />
-      </ScreenScaffold>
-    );
+  if (portalQuery.isLoading && !portalQuery.data) {
+    return <DashboardSkeleton mode={mode} />;
   }
 
   if (portalQuery.isError) {

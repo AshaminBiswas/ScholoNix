@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
-import { Animated, Easing } from "react-native";
+import { Animated, Easing, Platform } from "react-native";
+
+export const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 /**
  * Provides a silky cubic fade + subtle lift entrance whenever a screen or tab
@@ -22,13 +24,13 @@ export function useSmoothFocusEntrance(isFocused = true) {
           toValue: 1,
           duration: 240,
           easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
         Animated.timing(translateY, {
           toValue: 0,
           duration: 240,
           easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
+          useNativeDriver: USE_NATIVE_DRIVER,
         }),
       ]).start();
     } else {
@@ -63,13 +65,13 @@ export function useSmoothKeyTransition(keyOrFlag: string | number | boolean, off
         toValue: 1,
         duration: 210,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }),
       Animated.timing(translateY, {
         toValue: 0,
         duration: 210,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }),
     ]).start();
   }, [keyOrFlag, offsetY, opacity, translateY]);

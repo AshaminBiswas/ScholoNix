@@ -117,7 +117,13 @@ function emptyAttendanceSummary(): StudentPortalPayload["attendanceSummary"] {
 }
 
 function summarizeAttendanceRecords(
-  records: Array<{ id: string; attendanceDate: string; status: string; remarks: string | null }>,
+  records: Array<{
+    id: string;
+    attendanceDate: string;
+    status: string;
+    remarks: string | null;
+    markedAt?: string | null;
+  }>,
 ): StudentPortalPayload["attendanceSummary"] {
   const presentDays = records.filter((r) => r.status === "PRESENT").length;
   const absentDays = records.filter((r) => r.status === "ABSENT").length;
@@ -172,11 +178,12 @@ function summarizeAttendanceRecords(
       };
     });
 
-  const mappedRecords = records.slice(0, 90).map((r) => ({
+  const mappedRecords = records.slice(0, 180).map((r) => ({
     id: r.id,
     date: r.attendanceDate,
     status: r.status,
     remarks: r.remarks ?? null,
+    markedAt: r.markedAt ?? null,
   }));
 
   return {
@@ -223,7 +230,7 @@ async function loadStudentSubDetails(
       tx.studentAttendanceRecord.findMany({
         where: { schoolId, studentId: student.id },
         orderBy: { attendanceDate: "desc" },
-        take: 120,
+        take: 180,
       }),
       tx.studentExamResult.findMany({
         where: { schoolId, studentId: student.id },
@@ -307,6 +314,7 @@ async function loadStudentSubDetails(
       attendanceDate: r.attendanceDate.toISOString(),
       status: r.status,
       remarks: r.remarks,
+      markedAt: (r.updatedAt ?? r.createdAt)?.toISOString() ?? null,
     })),
   );
 

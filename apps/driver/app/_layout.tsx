@@ -1,12 +1,12 @@
 import "../src/services/location-task";
 import React, { useEffect } from "react";
-import { ActivityIndicator, View } from "react-native";
 import { Stack, useRouter, useSegments } from "expo-router";
+import { AppLaunchSkeleton } from "@scholonix/mobile-ui";
 import { DriverProviders, useAppTheme } from "../src/providers/app-providers";
 import { useDriverStore } from "../src/stores/driver-store";
 
 function DriverAuthGate() {
-  const { colors } = useAppTheme();
+  const { mode } = useAppTheme();
   const hydrated = useDriverStore((s) => s.hydrated);
   const token = useDriverStore((s) => s.token);
   const user = useDriverStore((s) => s.user);
@@ -33,18 +33,7 @@ function DriverAuthGate() {
   }, [hydrated, onboardingCompleted, router, segments, token, user]);
 
   if (!hydrated) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: colors.background,
-        }}
-      >
-        <ActivityIndicator size="large" color={colors.brandAccent} />
-      </View>
-    );
+    return <AppLaunchSkeleton mode={mode} />;
   }
 
   return (

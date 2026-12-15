@@ -13,6 +13,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getParentDashboardTokens, type ResolvedThemeMode } from "@scholonix/mobile-shared";
+import { USE_NATIVE_DRIVER } from "./smooth-motion";
 
 export interface FloatingTabRoute {
   key: string;
@@ -115,7 +116,7 @@ export function FloatingTabBar({
       damping: 20,
       stiffness: 220,
       mass: 0.8,
-      useNativeDriver: true,
+      useNativeDriver: USE_NATIVE_DRIVER,
     }).start();
   }, [activeSlotIndex, pillX, slotWidth]);
 
@@ -243,12 +244,12 @@ function FloatingTabItem({
         toValue: isVisuallyActive ? 1.04 : 0.96,
         damping: 16,
         stiffness: 200,
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }),
       Animated.timing(opacityAnim, {
         toValue: isVisuallyActive ? 1 : 0.85,
         duration: 180,
-        useNativeDriver: true,
+        useNativeDriver: USE_NATIVE_DRIVER,
       }),
     ]).start();
   }, [isVisuallyActive, opacityAnim, scaleAnim]);

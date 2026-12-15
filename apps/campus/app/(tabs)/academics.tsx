@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Award, CheckCircle2, ClipboardCheck, Clock } from "lucide-react-native";
 import {
@@ -22,6 +22,7 @@ import {
   StatusBadge,
   TopHeaderBar,
 } from "../../src/components/ui";
+import { invalidateCampusPortalQueries, useCampusPortalQuery } from "../../src/lib/use-campus-portal";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { campusOfflineQueue, useCampusSessionStore } from "../../src/stores/session-store";
 
@@ -36,34 +37,16 @@ const ATTENDANCE_OPTIONS: readonly AttendanceStatusOption[] = [
 export default function AcademicsScreen() {
   const { t } = useTranslation();
   const activeRole = useCampusSessionStore((s) => s.activeCampusRole());
-  const selectedChildId = useCampusSessionStore((s) => s.selectedChildId);
-  const getClient = useCampusSessionStore((s) => s.getClient);
 
-  const query = useQuery({
-    queryKey: ["campus-academics", activeRole, selectedChildId],
-    enabled: Boolean(activeRole),
-    queryFn: async () => {
-      const client = getClient();
-      if (activeRole === "TEACHER") {
-        return { role: "TEACHER" as const, data: await client.getTeacherPortal() };
-      }
-      if (activeRole === "PARENT") {
-        return {
-          role: "PARENT" as const,
-          data: await client.getParentPortal(selectedChildId ?? undefined),
-        };
-      }
-      return { role: "STUDENT" as const, data: await client.getStudentPortal() };
-    },
-  });
+  const query = useCampusPortalQuery();
 
   return (
     <ScreenScaffold>
       <TopHeaderBar title={t("tabs.academics")} subtitle={activeRole ?? undefined} />
       <OfflineBanner />
 
-      {query.isLoading ? <LoadingSkeleton /> : null}
-      {query.isError ? (
+      {query.isLoading && !query.data ? <LoadingSkeleton /> : null}
+      {query.isError && !query.data ? (
         <ErrorBanner
           message={query.error instanceof Error ? query.error.message : t("common.retry")}
           onRetry={() => void query.refetch()}
@@ -71,12 +54,12 @@ export default function AcademicsScreen() {
       ) : null}
 
       {query.data?.role === "TEACHER" ? (
-        <TeacherAcademicsSection data={query.data.data} />
+        <TeacherAcademicsSection data={query.data.payload} />
       ) : null}
 
       {query.data && query.data.role !== "TEACHER" ? (
         <LearnerAcademicsSection
-          data={query.data.data}
+          data={query.data.payload}
           role={query.data.role}
           onRefresh={() => void query.refetch()}
         />
@@ -102,7 +85,7 @@ function LearnerAcademicsSection({
   const submitMutation = useMutation({
     mutationFn: (homeworkId: string) => getClient().submitHomework({ homeworkId }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["campus-academics"] });
+      await invalidateCampusPortalQueries(queryClient);
       onRefresh();
     },
   });
@@ -239,6 +222,7 @@ function LearnerAcademicsSection({
 function TeacherAcademicsSection({ data }: { data: TeacherPortalPayload }) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
+  const queryClient = useQueryClient();
   const getClient = useCampusSessionStore((s) => s.getClient);
   const isOnline = useCampusSessionStore((s) => s.isOnline);
   const refreshPendingCount = useCampusSessionStore((s) => s.refreshPendingCount);
@@ -299,6 +283,7 @@ function TeacherAcademicsSection({ data }: { data: TeacherPortalPayload }) {
       }
 
       await getClient().postPortalAction("teacher", payload);
+      await invalidateCampusPortalQueries(queryClient);
       setFeedback({
         ok: true,
         text: `${activeClass.className}-${activeClass.sectionName} (${roster.length})`,

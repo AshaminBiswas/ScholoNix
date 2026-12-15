@@ -134,6 +134,7 @@ export interface PortalAttendanceRecordItem {
   date: string;
   status: string;
   remarks?: string | null;
+  markedAt?: string | null;
 }
 
 export interface PortalAttendanceSummary {

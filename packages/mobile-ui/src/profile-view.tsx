@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   Animated,
   Image,
   LayoutAnimation,
@@ -245,14 +244,14 @@ export function ProfileView({
     Animated.timing(toastOpacity, {
       toValue: 1,
       duration: 180,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== "web",
     }).start();
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => {
       Animated.timing(toastOpacity, {
         toValue: 0,
         duration: 180,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== "web",
       }).start(() => setToastMessage(null));
     }, 2200);
   };
@@ -1016,9 +1015,6 @@ export function ProfileView({
                       end={{ x: 1, y: 0.5 }}
                       style={styles.saveEditGrad}
                     >
-                      {saveBusy ? (
-                        <ActivityIndicator size="small" color="#FFFFFF" />
-                      ) : null}
                       <Text style={styles.saveEditText}>
                         {saveBusy ? t("profile.saving") : t("profile.saveChanges")}
                       </Text>
@@ -1416,9 +1412,8 @@ export function ProfileView({
                 end={{ x: 1, y: 0.5 }}
                 style={styles.saveEditGrad}
               >
-                {pwdBusy ? <ActivityIndicator size="small" color="#FFFFFF" /> : null}
                 <Text style={styles.saveEditText}>
-                  {t("recovery.updatePassword")}
+                  {pwdBusy ? t("recovery.updatingPassword") : t("recovery.updatePassword")}
                 </Text>
               </LinearGradient>
             </Pressable>
@@ -1517,7 +1512,6 @@ export function ProfileView({
                 end={{ x: 1, y: 0.5 }}
                 style={styles.saveEditGrad}
               >
-                {leaveBusy ? <ActivityIndicator size="small" color="#FFFFFF" /> : null}
                 <Text style={styles.saveEditText}>{t("common.submit")}</Text>
               </LinearGradient>
             </Pressable>
@@ -1626,9 +1620,6 @@ export function ProfileView({
                     end={{ x: 1, y: 0.5 }}
                     style={styles.saveEditGrad}
                   >
-                    {ticketBusy ? (
-                      <ActivityIndicator size="small" color="#FFFFFF" />
-                    ) : null}
                     <Text style={styles.saveEditText}>
                       {t("campus.createTicket")}
                     </Text>

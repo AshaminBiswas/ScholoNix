@@ -138,6 +138,17 @@ describe("@scholonix/mobile-shared", () => {
     expect(contrastRatio(darkAtt.pillAbsent.fg, darkAtt.pillAbsent.bg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(darkAtt.pillLeave.fg, darkAtt.pillLeave.bg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(darkAtt.pillHoliday.fg, darkAtt.pillHoliday.bg)).toBeGreaterThanOrEqual(4.5);
+    for (const attTheme of [lightAtt, darkAtt]) {
+      expect(contrastRatio(attTheme.weekDefaultPill.fg, attTheme.weekDefaultPill.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(attTheme.weekWeekendPill.fg, attTheme.weekWeekendPill.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(attTheme.cellPresent.fg, attTheme.cellPresent.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(attTheme.cellAbsent.fg, attTheme.cellAbsent.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(attTheme.cellLeave.fg, attTheme.cellLeave.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(attTheme.cellNotWorking.fg, attTheme.cellNotWorking.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(attTheme.cellNotWorkingWeekend.fg, attTheme.cellNotWorkingWeekend.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(attTheme.pillNotWorking.fg, attTheme.pillNotWorking.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(attTheme.calArrowBtn.fg, attTheme.calArrowBtn.bg)).toBeGreaterThanOrEqual(4.5);
+    }
 
     // Password Recovery WCAG 2.2 AA contrast in Light & Dark modes
     const lightRec = getRecoveryThemeTokens("light");

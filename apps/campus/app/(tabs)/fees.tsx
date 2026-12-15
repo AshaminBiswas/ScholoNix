@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Linking, StyleSheet, Text, View } from "react-native";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { CreditCard, Receipt } from "lucide-react-native";
 import {
@@ -20,6 +20,7 @@ import {
   StatusBadge,
   TopHeaderBar,
 } from "../../src/components/ui";
+import { useCampusPortalQuery } from "../../src/lib/use-campus-portal";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useCampusSessionStore } from "../../src/stores/session-store";
 
@@ -32,36 +33,30 @@ export default function CampusFeesScreen() {
   const getClient = useCampusSessionStore((s) => s.getClient);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  const feeQuery = useQuery({
-    queryKey: ["campus-fees", activeRole, selectedChildId],
-    enabled: activeRole === "PARENT" || activeRole === "STUDENT",
-    queryFn: async () => {
-      const client = getClient();
-      if (activeRole === "PARENT") {
-        const res = await client.getParentPortal(selectedChildId ?? undefined);
-        return {
-          studentId: res.selectedChild?.id ?? selectedChildId ?? undefined,
-          feeSummary: res.feeSummary,
-        };
-      }
-      const res = await client.getStudentPortal();
-      return {
-        studentId: res.student?.id,
-        feeSummary: res.feeSummary,
-      };
-    },
-  });
+  const portalQuery = useCampusPortalQuery();
+  const feeData =
+    portalQuery.data?.role === "PARENT"
+      ? {
+          studentId: portalQuery.data.payload.selectedChild?.id ?? selectedChildId ?? undefined,
+          feeSummary: portalQuery.data.payload.feeSummary,
+        }
+      : portalQuery.data?.role === "STUDENT"
+        ? {
+            studentId: portalQuery.data.payload.student?.id,
+            feeSummary: portalQuery.data.payload.feeSummary,
+          }
+        : undefined;
 
   const payMutation = useMutation({
     mutationFn: async () => {
-      const outstandingPaise = feeQuery.data?.feeSummary.outstandingPaise ?? 0;
+      const outstandingPaise = feeData?.feeSummary.outstandingPaise ?? 0;
       const amountRupees = Math.round(outstandingPaise / 100);
       return getClient().initiateFeePayment({
-        studentId: feeQuery.data?.studentId,
+        studentId: feeData?.studentId,
         feeLabels: ["School Fee Dues"],
         amount: amountRupees,
         paymentMethod: "UPI",
-        idempotencyKey: `mob_upi_${feeQuery.data?.studentId || "self"}_${outstandingPaise}_${Math.floor(Date.now() / 60000)}`,
+        idempotencyKey: `mob_upi_${feeData?.studentId || "self"}_${outstandingPaise}_${Math.floor(Date.now() / 60000)}`,
       });
     },
     onSuccess: async (res) => {
@@ -101,18 +96,18 @@ export default function CampusFeesScreen() {
     );
   }
 
-  const summary = feeQuery.data?.feeSummary;
+  const summary = feeData?.feeSummary;
 
   return (
     <ScreenScaffold>
       <TopHeaderBar title={t("campus.feesTitle")} />
       <OfflineBanner />
 
-      {feeQuery.isLoading ? <LoadingSkeleton /> : null}
-      {feeQuery.isError ? (
+      {portalQuery.isLoading && !feeData ? <LoadingSkeleton /> : null}
+      {portalQuery.isError && !feeData ? (
         <ErrorBanner
-          message={feeQuery.error instanceof Error ? feeQuery.error.message : t("common.retry")}
-          onRetry={() => void feeQuery.refetch()}
+          message={portalQuery.error instanceof Error ? portalQuery.error.message : t("common.retry")}
+          onRetry={() => void portalQuery.refetch()}
         />
       ) : null}
 

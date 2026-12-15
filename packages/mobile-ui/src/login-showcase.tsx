@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import {
-  ActivityIndicator,
   Animated,
   KeyboardAvoidingView,
   Modal,
@@ -651,13 +650,9 @@ export function LoginShowcase({
                         webNoOutline,
                       ]}
                     >
-                      {otpBusy ? (
-                        <ActivityIndicator size="small" color={tokens.inputText} />
-                      ) : (
-                        <Text style={[styles.secondaryGlassText, { color: tokens.inputText }]}>
-                          {t("auth.sendOtp")}
-                        </Text>
-                      )}
+                      <Text style={[styles.secondaryGlassText, { color: tokens.inputText }]}>
+                        {otpBusy ? t("recovery.sendingOtp") : t("auth.sendOtp")}
+                      </Text>
                     </Pressable>
 
                     {otpSentTo ? (
@@ -757,9 +752,6 @@ export function LoginShowcase({
                     end={{ x: 1, y: 0.5 }}
                     style={styles.loginCtaBtn}
                   >
-                    {isLoading ? (
-                      <ActivityIndicator size="small" color="#FFFFFF" />
-                    ) : null}
                     <Text style={styles.loginCtaText}>
                       {isLoading ? t("auth.signingIn") : t("auth.loginButton")}
                     </Text>
@@ -939,8 +931,9 @@ export function LoginShowcase({
                 end={{ x: 1, y: 0.5 }}
                 style={styles.loginCtaBtn}
               >
-                {pwdChangeBusy ? <ActivityIndicator size="small" color="#FFFFFF" /> : null}
-                <Text style={styles.loginCtaText}>{t("auth.updatePasswordCta")}</Text>
+                <Text style={styles.loginCtaText}>
+                  {pwdChangeBusy ? t("recovery.updatingPassword") : t("auth.updatePasswordCta")}
+                </Text>
               </LinearGradient>
             </Pressable>
           </View>
@@ -1012,13 +1005,9 @@ export function LoginShowcase({
                 webNoOutline,
               ]}
             >
-              {resetBusy ? (
-                <ActivityIndicator size="small" color={tokens.inputText} />
-              ) : (
-                <Text style={[styles.secondaryGlassText, { color: tokens.inputText }]}>
-                  {t("auth.sendOtp")}
-                </Text>
-              )}
+              <Text style={[styles.secondaryGlassText, { color: tokens.inputText }]}>
+                {resetBusy ? t("recovery.sendingOtp") : t("auth.sendOtp")}
+              </Text>
             </Pressable>
 
             {resetOtpSentTo ? (
@@ -1101,8 +1090,9 @@ export function LoginShowcase({
                   end={{ x: 1, y: 0.5 }}
                   style={styles.loginCtaBtn}
                 >
-                  {resetBusy ? <ActivityIndicator size="small" color="#FFFFFF" /> : null}
-                  <Text style={styles.loginCtaText}>{t("auth.resetPasswordCta")}</Text>
+                  <Text style={styles.loginCtaText}>
+                    {resetBusy ? t("recovery.updatingPassword") : t("auth.resetPasswordCta")}
+                  </Text>
                 </LinearGradient>
               </Pressable>
             ) : null}

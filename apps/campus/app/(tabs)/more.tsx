@@ -2,6 +2,7 @@ import React from "react";
 import { useIsFocused, useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ProfileView } from "@scholonix/mobile-ui";
+import { invalidateCampusPortalQueries, useCampusPortalQuery } from "../../src/lib/use-campus-portal";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useCampusSessionStore } from "../../src/stores/session-store";
 
@@ -20,23 +21,7 @@ export default function CampusProfileScreen() {
   const signOut = useCampusSessionStore((s) => s.signOut);
   const getClient = useCampusSessionStore((s) => s.getClient);
 
-  const portalQuery = useQuery({
-    queryKey: ["campus-profile-portal", activeRole, selectedChildId],
-    enabled: Boolean(activeRole),
-    queryFn: async () => {
-      const client = getClient();
-      if (activeRole === "TEACHER") {
-        return { role: "TEACHER" as const, data: await client.getTeacherPortal() };
-      }
-      if (activeRole === "STUDENT") {
-        return { role: "STUDENT" as const, data: await client.getStudentPortal() };
-      }
-      return {
-        role: "PARENT" as const,
-        data: await client.getParentPortal(selectedChildId ?? undefined),
-      };
-    },
-  });
+  const portalQuery = useCampusPortalQuery();
 
   const prefsQuery = useQuery({
     queryKey: ["campus-preferences"],
@@ -70,8 +55,7 @@ export default function CampusProfileScreen() {
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["campus-preferences"] }),
-        queryClient.invalidateQueries({ queryKey: ["campus-profile-portal"] }),
-        queryClient.invalidateQueries({ queryKey: ["campus-home"] }),
+        invalidateCampusPortalQueries(queryClient),
       ]);
     },
   });
@@ -132,9 +116,9 @@ export default function CampusProfileScreen() {
   const overrides = settings?.profileOverrides;
   const portalRes = portalQuery.data;
 
-  const parentData = portalRes?.role === "PARENT" ? portalRes.data : null;
-  const studentData = portalRes?.role === "STUDENT" ? portalRes.data : null;
-  const teacherData = portalRes?.role === "TEACHER" ? portalRes.data : null;
+  const parentData = portalRes?.role === "PARENT" ? portalRes.payload : null;
+  const studentData = portalRes?.role === "STUDENT" ? portalRes.payload : null;
+  const teacherData = portalRes?.role === "TEACHER" ? portalRes.payload : null;
 
   const displayName =
     overrides?.displayName ||

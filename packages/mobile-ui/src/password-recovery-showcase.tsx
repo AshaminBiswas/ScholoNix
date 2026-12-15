@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   Animated,
   KeyboardAvoidingView,
   Modal,
@@ -171,12 +170,12 @@ export function PasswordRecoveryShowcase({
       Animated.timing(stepFadeAnim, {
         toValue: 1,
         duration: 220,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== "web",
       }),
       Animated.timing(stepSlideAnim, {
         toValue: 0,
         duration: 220,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== "web",
       }),
     ]).start();
   }, [step, stepFadeAnim, stepSlideAnim]);
@@ -206,12 +205,12 @@ export function PasswordRecoveryShowcase({
         Animated.timing(floatAnim, {
           toValue: -5,
           duration: 1500,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== "web",
         }),
         Animated.timing(floatAnim, {
           toValue: 0,
           duration: 1500,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== "web",
         }),
       ]),
     );
@@ -714,7 +713,6 @@ export function PasswordRecoveryShowcase({
                       end={{ x: 1, y: 0.5 }}
                       style={styles.ctaBtn}
                     >
-                      {sendBusy ? <ActivityIndicator size="small" color="#FFFFFF" /> : null}
                       <Text style={styles.ctaText}>
                         {sendBusy ? t("recovery.sendingOtp") : t("recovery.sendOtp")}
                       </Text>
@@ -852,7 +850,6 @@ export function PasswordRecoveryShowcase({
                       end={{ x: 1, y: 0.5 }}
                       style={styles.ctaBtn}
                     >
-                      {verifyBusy ? <ActivityIndicator size="small" color="#FFFFFF" /> : null}
                       <Text style={styles.ctaText}>
                         {verifyBusy ? t("recovery.verifyingOtp") : t("recovery.verifyOtp")}
                       </Text>
@@ -1118,7 +1115,6 @@ export function PasswordRecoveryShowcase({
                       end={{ x: 1, y: 0.5 }}
                       style={styles.ctaBtn}
                     >
-                      {updateBusy ? <ActivityIndicator size="small" color="#FFFFFF" /> : null}
                       <Text style={styles.ctaText}>
                         {updateBusy
                           ? t("recovery.updatingPassword")
@@ -1162,7 +1158,6 @@ export function PasswordRecoveryShowcase({
                         },
                       ]}
                     >
-                      <ActivityIndicator size="small" color={tokens.linkAccent} />
                       <Text style={[styles.redirectText, { color: tokens.headlineText }]}>
                         {t("recovery.openingDashboard", { portal: portalTargetLabel })}
                       </Text>
