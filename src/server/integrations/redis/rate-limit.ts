@@ -13,6 +13,23 @@ export interface RateLimitResult {
 }
 
 const memoryWindows = new Map<string, { count: number; expiresAt: number }>();
+const globalForRateLimit = globalThis as unknown as {
+  __scholonixRateLimitRedisDisabledUntil?: number;
+};
+
+async function withTimeout<T>(promise: Promise<T>, ms = 1000): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Redis rate-limit timeout")), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
 function checkMemoryRateLimit(
   key: string,
@@ -55,7 +72,12 @@ export async function checkRateLimit(
   }
 
   const upstash = getUpstashRedis();
-  if (!upstash && (isServerlessWithoutTcpRedis() || redis.status === "end")) {
+  if (
+    !upstash &&
+    (isServerlessWithoutTcpRedis() ||
+      redis.status === "end" ||
+      (globalForRateLimit.__scholonixRateLimitRedisDisabledUntil ?? 0) > Date.now())
+  ) {
     return checkMemoryRateLimit(redisKey, limit, windowSeconds);
   }
 
@@ -64,24 +86,22 @@ export async function checkRateLimit(
     let ttl: number;
 
     if (upstash) {
-      const [nextCount, existingTtl] = await upstash
-        .pipeline()
-        .incr(redisKey)
-        .ttl(redisKey)
-        .exec<[number, number]>();
+      const [nextCount, existingTtl] = await withTimeout(
+        upstash.pipeline().incr(redisKey).ttl(redisKey).exec<[number, number]>(),
+      );
 
       current = nextCount;
       ttl = existingTtl;
       if (current === 1 || ttl < 0) {
-        await upstash.expire(redisKey, windowSeconds);
+        await withTimeout(upstash.expire(redisKey, windowSeconds));
         ttl = windowSeconds;
       }
     } else {
-      current = await redis.incr(redisKey);
+      current = await withTimeout(redis.incr(redisKey));
       if (current === 1) {
-        await redis.expire(redisKey, windowSeconds);
+        await withTimeout(redis.expire(redisKey, windowSeconds));
       }
-      ttl = await redis.ttl(redisKey);
+      ttl = await withTimeout(redis.ttl(redisKey));
     }
 
     return {
@@ -91,6 +111,9 @@ export async function checkRateLimit(
       resetInSeconds: ttl > 0 ? ttl : windowSeconds,
     };
   } catch {
+    if (!upstash) {
+      globalForRateLimit.__scholonixRateLimitRedisDisabledUntil = Date.now() + 60_000;
+    }
     return checkMemoryRateLimit(redisKey, limit, windowSeconds);
   }
 }

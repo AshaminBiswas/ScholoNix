@@ -89,6 +89,8 @@ export interface SchoolNoticeViewItem {
   acknowledgementCount: number;
   isReadByMe: boolean;
   isAcknowledgedByMe: boolean;
+  isImportantByMe?: boolean;
+  isArchivedByMe?: boolean;
   isExpired: boolean;
   createdAt: string;
   updatedAt: string;

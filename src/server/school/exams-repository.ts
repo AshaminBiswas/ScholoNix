@@ -1,6 +1,11 @@
 import { Prisma } from "@prisma/client";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
+import {
+  singleFlightCache,
+  tenantCache,
+  withCacheTtlJitter,
+} from "@/server/integrations/redis";
 import { createDefaultGradingScale } from "@/modules/exams/calculator";
 import type {
   CalculatedStudentExamResult,
@@ -109,8 +114,11 @@ export function normalizeExamsState(
   };
 }
 
+const EXAMS_STATE_CACHE_KEY = "exams:state:v1";
+
 const globalForExams = globalThis as unknown as {
   __scholonixExamsStore?: Record<string, TenantExamsModuleState>;
+  __scholonixExamTablesReady?: { ready: boolean; checkedAtMs: number };
 };
 
 function getMemoryState(schoolId: string): TenantExamsModuleState {
@@ -125,6 +133,10 @@ function getMemoryState(schoolId: string): TenantExamsModuleState {
 
 async function canUseNormalizedExamTables(): Promise<boolean> {
   if (process.env.NODE_ENV === "test" || !hasConfiguredDatabaseUrl()) return false;
+  const cached = globalForExams.__scholonixExamTablesReady;
+  if (cached && Date.now() - cached.checkedAtMs < 60_000) {
+    return cached.ready;
+  }
   if (!(await authRepository.canUsePrismaForPlatform())) return false;
   try {
     const rows = await db.$queryRaw<
@@ -148,7 +160,7 @@ async function canUseNormalizedExamTables(): Promise<boolean> {
         to_regclass('public.exam_audit_logs')::text AS logs_tbl
     `;
     const r = rows[0];
-    return Boolean(
+    const ready = Boolean(
       r?.exams_tbl &&
         r?.papers_tbl &&
         r?.marks_tbl &&
@@ -157,6 +169,8 @@ async function canUseNormalizedExamTables(): Promise<boolean> {
         r?.types_tbl &&
         r?.logs_tbl,
     );
+    globalForExams.__scholonixExamTablesReady = { ready, checkedAtMs: Date.now() };
+    return ready;
   } catch {
     return false;
   }
@@ -323,9 +337,19 @@ async function readStateInTx(
 export const examsRepository = {
   async getState(schoolId: string): Promise<TenantExamsModuleState> {
     if (await canUseNormalizedExamTables()) {
-      return db.$transaction(async (tx: Prisma.TransactionClient) => {
-        await tx.$executeRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
-        return readStateInTx(tx, schoolId);
+      const cached = await tenantCache.get<TenantExamsModuleState>(schoolId, EXAMS_STATE_CACHE_KEY);
+      if (cached && cached.examSettings) {
+        return cached;
+      }
+      return singleFlightCache(`exams_state:${schoolId}`, async () => {
+        const state = await db.$transaction(async (tx: Prisma.TransactionClient) => {
+          await tx.$executeRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
+          return readStateInTx(tx, schoolId);
+        });
+        await tenantCache
+          .set(schoolId, EXAMS_STATE_CACHE_KEY, state, withCacheTtlJitter(15))
+          .catch(() => {});
+        return state;
       });
     }
     return normalizeExamsState(getMemoryState(schoolId));
@@ -336,7 +360,7 @@ export const examsRepository = {
     updater: (current: TenantExamsModuleState) => TenantExamsModuleState,
   ): Promise<TenantExamsModuleState> {
     if (await canUseNormalizedExamTables()) {
-      return db.$transaction(async (tx: Prisma.TransactionClient) => {
+      const saved = await db.$transaction(async (tx: Prisma.TransactionClient) => {
         await tx.$executeRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
         const current = await readStateInTx(tx, schoolId);
         const next = normalizeExamsState(updater(current));
@@ -557,6 +581,8 @@ export const examsRepository = {
 
         return next;
       });
+      await tenantCache.del(schoolId, EXAMS_STATE_CACHE_KEY).catch(() => {});
+      return saved;
     }
 
     const mem = getMemoryState(schoolId);

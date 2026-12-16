@@ -1,4 +1,4 @@
-import React from "react";
+import React, { startTransition, useCallback } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useIsFocused, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,12 @@ import {
   type StudentPortalPayload,
   type TeacherPortalPayload,
 } from "@scholonix/mobile-shared";
-import { DashboardSkeleton, ParentDashboardView, type CampusRouteTarget } from "@scholonix/mobile-ui";
+import {
+  DashboardSkeleton,
+  ParentDashboardView,
+  useTabBarScrollVisibility,
+  type CampusRouteTarget,
+} from "@scholonix/mobile-ui";
 import {
   AppCard,
   ErrorBanner,
@@ -43,33 +48,58 @@ export default function CampusHomeScreen() {
 
   const portalQuery = useCampusPortalQuery();
 
-  const handleNavigateTarget = (target: CampusRouteTarget) => {
-    if (target === "index") {
-      router.push("/(tabs)");
-    } else if (target === "academics") {
-      router.push("/(tabs)/academics");
-    } else if (target === "attendance") {
-      router.push("/(tabs)/attendance");
-    } else if (target === "homework") {
-      router.push("/(tabs)/homework");
-    } else if (target === "events") {
-      router.push("/(tabs)/events");
-    } else if (target === "resources") {
-      router.push("/(tabs)/resources");
-    } else if (target === "results") {
-      router.push("/(tabs)/results");
-    } else if (target === "fees") {
-      router.push("/(tabs)/fees");
-    } else if (target === "updates") {
-      router.push("/(tabs)/updates");
-    } else if (target === "notifications") {
-      router.push("/notifications");
-    } else if (target === "transport") {
-      router.push("/(tabs)/transport");
-    } else {
-      router.push("/(tabs)/more");
-    }
-  };
+  const handleNavigateTarget = useCallback(
+    (target: CampusRouteTarget) => {
+      startTransition(() => {
+        if (target === "index") {
+          router.push("/(tabs)");
+        } else if (target === "academics") {
+          router.push("/(tabs)/academics");
+        } else if (target === "attendance") {
+          router.push("/(tabs)/attendance");
+        } else if (target === "homework") {
+          router.push("/(tabs)/homework");
+        } else if (target === "events") {
+          router.push("/(tabs)/events");
+        } else if (target === "resources") {
+          router.push("/(tabs)/resources");
+        } else if (target === "results") {
+          router.push("/(tabs)/results");
+        } else if (target === "fees") {
+          router.push("/(tabs)/fees");
+        } else if (target === "updates") {
+          router.push("/(tabs)/updates");
+        } else if (target === "notifications") {
+          router.push("/notifications");
+        } else if (target === "transport") {
+          router.push("/(tabs)/transport");
+        } else {
+          router.push("/(tabs)/more");
+        }
+      });
+    },
+    [router],
+  );
+
+  const handleSelectChild = useCallback(
+    (id: string) => setSelectedChildId(id),
+    [setSelectedChildId],
+  );
+  const handleSwitchRole = useCallback(
+    (role: Parameters<typeof switchPortalRole>[0]) => {
+      void switchPortalRole(role);
+    },
+    [switchPortalRole],
+  );
+  const handleChangeLocale = useCallback(
+    (loc: Parameters<typeof setLocale>[0]) => {
+      void setLocale(loc);
+    },
+    [setLocale],
+  );
+  const handleSignOut = useCallback(() => {
+    void signOut();
+  }, [signOut]);
 
   if (portalQuery.isLoading && !portalQuery.data) {
     return <DashboardSkeleton mode={mode} />;
@@ -102,12 +132,12 @@ export default function CampusHomeScreen() {
         entitlements={entitlements}
         data={portalQuery.data.payload}
         selectedChildId={selectedChildId}
-        onSelectChild={(id) => setSelectedChildId(id)}
-        onSwitchRole={(role) => void switchPortalRole(role)}
+        onSelectChild={handleSelectChild}
+        onSwitchRole={handleSwitchRole}
         onNavigate={handleNavigateTarget}
         onToggleTheme={toggleTheme}
-        onChangeLocale={(loc) => void setLocale(loc)}
-        onSignOut={() => void signOut()}
+        onChangeLocale={handleChangeLocale}
+        onSignOut={handleSignOut}
         isFocused={isFocused}
       />
     );
@@ -219,6 +249,8 @@ function StudentHomeSection({ data }: { data: StudentPortalPayload }) {
 function TeacherHomeSection({ data }: { data: TeacherPortalPayload }) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
+  const isFocused = useIsFocused();
+  const handleTabBarScroll = useTabBarScrollVisibility(isFocused);
 
   if (!data.linked || !data.teacher) {
     return (
@@ -231,7 +263,12 @@ function TeacherHomeSection({ data }: { data: TeacherPortalPayload }) {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.stack} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      contentContainerStyle={styles.stack}
+      showsVerticalScrollIndicator={false}
+      onScroll={handleTabBarScroll}
+      scrollEventThrottle={16}
+    >
       <AppCard style={{ backgroundColor: colors.brandSoftBg, borderColor: colors.brandSoftBorder }}>
         <StatusBadge label={data.teacher.department} tone="brand" />
         <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>

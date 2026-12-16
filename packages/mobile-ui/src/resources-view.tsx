@@ -1,8 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   Image,
-  LayoutAnimation,
   Modal,
   Platform,
   Pressable,
@@ -69,8 +68,10 @@ import {
 import { ResourcesSkeleton } from "./skeleton";
 import {
   USE_NATIVE_DRIVER,
+  configureSmoothLayout,
   useSmoothFocusEntrance,
   useSmoothKeyTransition,
+  useTabBarScrollVisibility,
 } from "./smooth-motion";
 import { StudentAvatar } from "./student-avatar";
 import { useHardwareBack } from "./use-hardware-back";
@@ -109,6 +110,7 @@ export interface ResourcesViewProps {
   refreshing?: boolean;
   errorMessage?: string | null;
   downloadingId?: string | null;
+  initialSubject?: string | null;
   onRefresh?: () => void;
   onSelectChild?: (studentId: string) => void;
   onToggleBookmark?: (resourceId: string, nextSaved: boolean) => void;
@@ -372,6 +374,7 @@ export function ResourcesView({
   refreshing = false,
   errorMessage = null,
   downloadingId = null,
+  initialSubject = null,
   onRefresh,
   onSelectChild,
   onToggleBookmark,
@@ -386,6 +389,7 @@ export function ResourcesView({
   const tokens = getResourcesThemeTokens(mode);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const focusEntrance = useSmoothFocusEntrance(isFocused);
+  const handleTabBarScroll = useTabBarScrollVisibility(isFocused);
 
   useEffect(() => {
     if (
@@ -404,6 +408,13 @@ export function ResourcesView({
 
   const [activeTab, setActiveTab] = useState<ResourcesTabKey>("all");
   const [subjectFilter, setSubjectFilter] = useState<string>("All");
+
+  useEffect(() => {
+    const clean = initialSubject?.trim();
+    if (clean) {
+      setSubjectFilter(clean);
+    }
+  }, [initialSubject]);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortOrder, setSortOrder] = useState<ResourceSortKey>("newest");
   const [durationFilter, setDurationFilter] = useState<"All" | "short" | "medium">("All");
@@ -764,7 +775,7 @@ export function ResourcesView({
   };
 
   const handleResetFilters = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    configureSmoothLayout();
     setSubjectFilter("All");
     setSearchQuery("");
     setSortOrder("newest");
@@ -776,14 +787,16 @@ export function ResourcesView({
   };
 
   const handleSelectTab = (tab: ResourcesTabKey) => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setActiveTab(tab);
-    setSortDropdownOpen(false);
-    setSortOrder("newest");
+    configureSmoothLayout();
+    startTransition(() => {
+      setActiveTab(tab);
+      setSortDropdownOpen(false);
+      setSortOrder("newest");
+    });
   };
 
   const handleToggleSubject = (subject: string) => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    configureSmoothLayout();
     setSubjectFilter((prev) =>
       prev.toLowerCase() === subject.toLowerCase() ? "All" : subject,
     );
@@ -1355,6 +1368,8 @@ export function ResourcesView({
         ref={scrollRef}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        onScroll={handleTabBarScroll}
+        scrollEventThrottle={16}
         refreshControl={
           onRefresh ? (
             <RefreshControl
@@ -1451,7 +1466,7 @@ export function ResourcesView({
               accessibilityLabel={t("dashboard.selectChild")}
               onPress={() => {
                 if (childrenList.length > 1) {
-                  LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                  configureSmoothLayout();
                   setStudentDropdownOpen((v) => !v);
                 }
               }}

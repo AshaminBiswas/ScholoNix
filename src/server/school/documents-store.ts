@@ -2,6 +2,10 @@
 import "server-only";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
+import {
+  invalidateTenantExtendedConfig,
+  readTenantExtendedConfig,
+} from "@/server/school/extended-config-cache";
 import type {
   CertificateTemplateRecord,
   IssuedCertificateRecord,
@@ -61,18 +65,8 @@ export const documentsStore = {
   async getState(schoolId: string): Promise<TenantDocumentsState> {
     if (await canUseDb()) {
       try {
-        const raw = await db.$transaction(async (tx) => {
-          await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
-          const setting = await (tx as any).admissionSetting.findUnique({
-            where: { schoolId },
-            select: { extendedConfig: true },
-          });
-          const ext =
-            setting?.extendedConfig && typeof setting.extendedConfig === "object"
-              ? (setting.extendedConfig as Record<string, unknown>)
-              : null;
-          return ext?.documentsCertificatesV1 as Partial<TenantDocumentsState> | undefined;
-        });
+        const ext = await readTenantExtendedConfig(schoolId);
+        const raw = ext?.documentsCertificatesV1 as Partial<TenantDocumentsState> | undefined;
         return normalizeState(raw);
       } catch {
         return getMemoryState(schoolId);
@@ -119,6 +113,9 @@ export const documentsStore = {
             });
           }
           return next;
+        }).then(async (saved) => {
+          await invalidateTenantExtendedConfig(schoolId);
+          return saved;
         });
       } catch {
         // Fallback to memory state cleanly

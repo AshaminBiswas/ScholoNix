@@ -3,12 +3,18 @@ import "server-only";
 import { randomUUID } from "crypto";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
+import {
+  invalidateTenantExtendedConfig,
+  readTenantExtendedConfig,
+} from "@/server/school/extended-config-cache";
 import { NotFoundError } from "@/lib/errors";
 import type {
   PortalHelpdeskCategory,
   PortalHelpdeskRequestItem,
   PortalHelpdeskStatus,
   PortalNotificationItem,
+  StudentLeaveApplicationItem,
+  StudentLeaveStatus,
   TeacherLeaveRequestItem,
   TeacherLeaveStatus,
   TeacherLeaveType,
@@ -28,6 +34,7 @@ interface TenantPortalCoreState {
   helpdeskRequests: PortalHelpdeskRequestItem[];
   notifications: StoredPortalNotification[];
   teacherLeaveRequests: TeacherLeaveRequestItem[];
+  studentLeaveRequests: StudentLeaveApplicationItem[];
 }
 
 const globalForPortalCore = globalThis as unknown as {
@@ -39,6 +46,7 @@ function defaultState(): TenantPortalCoreState {
     helpdeskRequests: [],
     notifications: [],
     teacherLeaveRequests: [],
+    studentLeaveRequests: [],
   };
 }
 
@@ -49,6 +57,7 @@ function normalizeState(raw: Partial<TenantPortalCoreState> | null | undefined):
     helpdeskRequests: Array.isArray(raw.helpdeskRequests) ? raw.helpdeskRequests : [],
     notifications: Array.isArray(raw.notifications) ? raw.notifications : [],
     teacherLeaveRequests: Array.isArray(raw.teacherLeaveRequests) ? raw.teacherLeaveRequests : [],
+    studentLeaveRequests: Array.isArray(raw.studentLeaveRequests) ? raw.studentLeaveRequests : [],
   };
 }
 
@@ -70,18 +79,8 @@ async function canUseDb(): Promise<boolean> {
 async function getState(schoolId: string): Promise<TenantPortalCoreState> {
   if (await canUseDb()) {
     try {
-      const res = await db.$transaction(async (tx) => {
-        await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
-        const setting = await (tx as any).admissionSetting.findUnique({
-          where: { schoolId },
-          select: { extendedConfig: true },
-        });
-        const ext =
-          setting?.extendedConfig && typeof setting.extendedConfig === "object"
-            ? (setting.extendedConfig as Record<string, unknown>)
-            : null;
-        return ext?.portalCoreV1 as Partial<TenantPortalCoreState> | undefined;
-      });
+      const ext = await readTenantExtendedConfig(schoolId);
+      const res = ext?.portalCoreV1 as Partial<TenantPortalCoreState> | undefined;
       return normalizeState(res);
     } catch {
       return getMemoryState(schoolId);
@@ -128,6 +127,9 @@ async function saveState(
           });
         }
         return next;
+      }).then(async (saved) => {
+        await invalidateTenantExtendedConfig(schoolId);
+        return saved;
       });
     } catch {
       // Fallback cleanly to ephemeral store
@@ -370,6 +372,186 @@ export const portalCoreStore = {
             targetUserId: prev.requesterUserId,
             title: `Leave Request ${params.status}: ${prev.fromDate} to ${prev.toDate}`,
             message: updated.reviewerNote || `Your leave request was ${params.status.toLowerCase()}.`,
+            category: "LEAVE",
+            createdAt: nowIso,
+            readByUserIds: [],
+          },
+          ...state.notifications,
+        ].slice(0, 120),
+      };
+    });
+
+    return updated;
+  },
+
+  async listStudentLeaveRequests(params: {
+    schoolId: string;
+    studentId?: string | null;
+    studentIds?: string[];
+    requesterUserId?: string | null;
+    isLeadership?: boolean;
+  }): Promise<StudentLeaveApplicationItem[]> {
+    const state = await getState(params.schoolId);
+    const items = state.studentLeaveRequests.filter((item) => {
+      if (params.studentId) {
+        return item.studentId === params.studentId;
+      }
+      if (params.studentIds && params.studentIds.length > 0) {
+        return params.studentIds.includes(item.studentId);
+      }
+      if (params.isLeadership) return true;
+      if (params.requesterUserId) {
+        return item.requesterUserId === params.requesterUserId;
+      }
+      return false;
+    });
+    return items.slice(0, 60);
+  },
+
+  async createStudentLeaveRequest(params: {
+    schoolId: string;
+    studentId: string;
+    studentName: string;
+    className: string;
+    sectionName: string;
+    requesterUserId: string;
+    requesterRole: string;
+    requesterName: string;
+    leaveType: string;
+    startDate: string;
+    endDate: string;
+    daysCount: number;
+    reason: string;
+    attachmentName?: string | null;
+    attachmentMimeType?: string | null;
+    attachmentSizeBytes?: number | null;
+    attachmentDataUrl?: string | null;
+  }): Promise<StudentLeaveApplicationItem> {
+    const nowIso = new Date().toISOString();
+    const year = params.startDate.slice(0, 4) || String(new Date().getFullYear());
+    let created!: StudentLeaveApplicationItem;
+
+    await saveState(params.schoolId, (state) => {
+      const seq = state.studentLeaveRequests.length + 1;
+      created = {
+        id: randomUUID(),
+        applicationCode: `LV-${year}-${String(seq).padStart(3, "0")}`,
+        schoolId: params.schoolId,
+        studentId: params.studentId,
+        studentName: params.studentName,
+        className: params.className,
+        sectionName: params.sectionName,
+        requesterUserId: params.requesterUserId,
+        requesterRole: params.requesterRole,
+        requesterName: params.requesterName,
+        leaveType: params.leaveType.trim(),
+        startDate: params.startDate,
+        endDate: params.endDate,
+        daysCount: params.daysCount,
+        reason: params.reason.trim(),
+        attachmentName: params.attachmentName?.trim() || null,
+        attachmentMimeType: params.attachmentMimeType?.trim() || null,
+        attachmentSizeBytes:
+          typeof params.attachmentSizeBytes === "number" ? params.attachmentSizeBytes : null,
+        attachmentDataUrl: params.attachmentDataUrl ?? null,
+        status: "PENDING",
+        reviewerName: null,
+        reviewerNote: null,
+        reviewedAt: null,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      return {
+        ...state,
+        studentLeaveRequests: [created, ...state.studentLeaveRequests].slice(0, 250),
+        notifications: [
+          {
+            id: randomUUID(),
+            targetUserId: params.requesterUserId,
+            title: `Leave Submitted (${created.applicationCode})`,
+            message: `${created.studentName}'s ${created.leaveType} request (${created.startDate}${created.endDate !== created.startDate ? ` to ${created.endDate}` : ""}) is pending review.`,
+            category: "LEAVE",
+            createdAt: nowIso,
+            readByUserIds: [],
+          },
+          ...state.notifications,
+        ].slice(0, 120),
+      };
+    });
+
+    return created;
+  },
+
+  async findStudentLeaveRequestById(params: {
+    schoolId: string;
+    requestId: string;
+  }): Promise<StudentLeaveApplicationItem | null> {
+    const state = await getState(params.schoolId);
+    return state.studentLeaveRequests.find((r) => r.id === params.requestId) ?? null;
+  },
+
+  async cancelStudentLeaveRequest(params: {
+    schoolId: string;
+    requestId: string;
+  }): Promise<StudentLeaveApplicationItem> {
+    const nowIso = new Date().toISOString();
+    let updated!: StudentLeaveApplicationItem;
+
+    await saveState(params.schoolId, (state) => {
+      const idx = state.studentLeaveRequests.findIndex((r) => r.id === params.requestId);
+      if (idx < 0) throw new NotFoundError("Student leave application not found.");
+      const prev = state.studentLeaveRequests[idx]!;
+      updated = {
+        ...prev,
+        status: "CANCELLED",
+        updatedAt: nowIso,
+      };
+      const nextList = [...state.studentLeaveRequests];
+      nextList[idx] = updated;
+      return {
+        ...state,
+        studentLeaveRequests: nextList,
+      };
+    });
+
+    return updated;
+  },
+
+  async reviewStudentLeaveRequest(params: {
+    schoolId: string;
+    requestId: string;
+    status: Extract<StudentLeaveStatus, "APPROVED" | "REJECTED">;
+    reviewerName: string;
+    reviewerNote?: string | null;
+  }): Promise<StudentLeaveApplicationItem> {
+    const nowIso = new Date().toISOString();
+    let updated!: StudentLeaveApplicationItem;
+
+    await saveState(params.schoolId, (state) => {
+      const idx = state.studentLeaveRequests.findIndex((r) => r.id === params.requestId);
+      if (idx < 0) throw new NotFoundError("Student leave application not found.");
+      const prev = state.studentLeaveRequests[idx]!;
+      updated = {
+        ...prev,
+        status: params.status,
+        reviewerName: params.reviewerName,
+        reviewerNote: params.reviewerNote?.trim() || prev.reviewerNote,
+        reviewedAt: nowIso,
+        updatedAt: nowIso,
+      };
+      const nextList = [...state.studentLeaveRequests];
+      nextList[idx] = updated;
+      return {
+        ...state,
+        studentLeaveRequests: nextList,
+        notifications: [
+          {
+            id: randomUUID(),
+            targetUserId: prev.requesterUserId,
+            title: `Leave ${params.status}: ${prev.applicationCode}`,
+            message:
+              updated.reviewerNote ||
+              `${prev.studentName}'s leave application (${prev.startDate}) was ${params.status.toLowerCase()}.`,
             category: "LEAVE",
             createdAt: nowIso,
             readByUserIds: [],

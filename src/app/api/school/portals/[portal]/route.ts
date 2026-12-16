@@ -77,6 +77,28 @@ const portalActionSchema = z.discriminatedUnion("action", [
     status: z.enum(["APPROVED", "REJECTED"]),
     reviewerNote: z.string().trim().max(400).optional().nullable(),
   }),
+  z.object({
+    action: z.literal("SUBMIT_STUDENT_LEAVE_REQUEST"),
+    studentId: z.string().trim().optional().nullable(),
+    leaveType: z.string().trim().min(2).max(60),
+    startDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
+    endDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
+    reason: z.string().trim().min(5, "Please explain the leave reason (min 5 chars).").max(250),
+    attachmentName: z.string().trim().max(180).optional().nullable(),
+    attachmentMimeType: z.string().trim().max(120).optional().nullable(),
+    attachmentSizeBytes: z.number().int().min(0).max(5 * 1024 * 1024).optional().nullable(),
+    attachmentDataUrl: z.string().max(2_500_000).optional().nullable(),
+  }),
+  z.object({
+    action: z.literal("CANCEL_STUDENT_LEAVE_REQUEST"),
+    requestId: z.string().trim().min(1),
+  }),
+  z.object({
+    action: z.literal("REVIEW_STUDENT_LEAVE_REQUEST"),
+    requestId: z.string().trim().min(1),
+    status: z.enum(["APPROVED", "REJECTED"]),
+    reviewerNote: z.string().trim().max(400).optional().nullable(),
+  }),
 ]);
 
 export const dynamic = "force-dynamic";
@@ -204,11 +226,16 @@ export async function POST(
 
     const isAdminOnlyAction =
       parsed.action === "UPDATE_HELPDESK_STATUS" || parsed.action === "REVIEW_LEAVE_REQUEST";
+    const isReviewerAction = parsed.action === "REVIEW_STUDENT_LEAVE_REQUEST";
 
     const resolved = await resolveApiTenantActor(req, {
       rateLimitBucket: "write",
-      requiredModule,
-      allowedPortals: isAdminOnlyAction ? ["admin"] : [normalized, "admin"],
+      requiredModule: isReviewerAction ? undefined : requiredModule,
+      allowedPortals: isAdminOnlyAction
+        ? ["admin"]
+        : isReviewerAction
+          ? ["admin", "teacher"]
+          : [normalized, "admin"],
     });
     if ("response" in resolved) return resolved.response;
 
@@ -273,6 +300,37 @@ export async function POST(
 
     if (parsed.action === "REVIEW_LEAVE_REQUEST") {
       const leaveRequest = await portalService.reviewTeacherLeaveRequest(actor, {
+        requestId: parsed.requestId,
+        status: parsed.status,
+        reviewerNote: parsed.reviewerNote,
+      });
+      return NextResponse.json({ success: true, leaveRequest });
+    }
+
+    if (parsed.action === "SUBMIT_STUDENT_LEAVE_REQUEST") {
+      const leaveRequest = await portalService.submitStudentLeaveRequest(actor, {
+        studentId: parsed.studentId,
+        leaveType: parsed.leaveType,
+        startDate: parsed.startDate,
+        endDate: parsed.endDate,
+        reason: parsed.reason,
+        attachmentName: parsed.attachmentName,
+        attachmentMimeType: parsed.attachmentMimeType,
+        attachmentSizeBytes: parsed.attachmentSizeBytes,
+        attachmentDataUrl: parsed.attachmentDataUrl,
+      });
+      return NextResponse.json({ success: true, leaveRequest }, { status: 201 });
+    }
+
+    if (parsed.action === "CANCEL_STUDENT_LEAVE_REQUEST") {
+      const leaveRequest = await portalService.cancelStudentLeaveRequest(actor, {
+        requestId: parsed.requestId,
+      });
+      return NextResponse.json({ success: true, leaveRequest });
+    }
+
+    if (parsed.action === "REVIEW_STUDENT_LEAVE_REQUEST") {
+      const leaveRequest = await portalService.reviewStudentLeaveRequest(actor, {
         requestId: parsed.requestId,
         status: parsed.status,
         reviewerNote: parsed.reviewerNote,

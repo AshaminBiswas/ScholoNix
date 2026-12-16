@@ -272,7 +272,8 @@ function isTransientConnectionError(err: unknown): boolean {
     message.includes("timeout after") ||
     message.includes("ECONNRESET") ||
     message.includes("ETIMEDOUT") ||
-    message.includes("Connection terminated")
+    message.includes("Connection terminated") ||
+    message.includes("Closed")
   );
 }
 
@@ -1683,6 +1684,7 @@ export const authRepository = {
     userId: string;
     version: string;
     ipAddress?: string | null;
+    lastLoginAt?: Date;
   }): Promise<UserRecord | null> {
     const now = new Date();
     const cleanVersion = params.version.trim().slice(0, 40) || "2026-12";
@@ -1696,12 +1698,10 @@ export const authRepository = {
             termsAcceptedAt: now,
             termsAcceptedVersion: cleanVersion,
             termsAcceptedIp: cleanIp,
+            ...(params.lastLoginAt ? { lastLoginAt: params.lastLoginAt } : {}),
           },
-          include: { school: true },
         });
         if (updated) {
-          storeMemory.users[params.userId] = updated as unknown as UserRecord;
-          if (!isStrictDbRuntime()) saveStore(storeMemory);
           return updated as unknown as UserRecord;
         }
       } catch {
@@ -1924,10 +1924,6 @@ export const authRepository = {
           }),
         );
         const createdRecord = created as unknown as SessionRecord;
-        if (!isStrictDbRuntime()) {
-          storeMemory.sessions[id] = createdRecord;
-          saveStore(storeMemory);
-        }
         return createdRecord;
       } catch (err) {
         handlePrismaRuntimeError("createSession", err);

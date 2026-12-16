@@ -60,7 +60,11 @@ import {
   type ResolvedThemeMode,
   type ThemePreference,
 } from "@scholonix/mobile-shared";
-import { useSmoothFocusEntrance, useSmoothKeyTransition } from "./smooth-motion";
+import {
+  useSmoothFocusEntrance,
+  useSmoothKeyTransition,
+  useTabBarScrollVisibility,
+} from "./smooth-motion";
 import { StudentAvatar } from "./student-avatar";
 import { useHardwareBack } from "./use-hardware-back";
 
@@ -146,6 +150,7 @@ export function ProfileView({
   const tokens = getProfileThemeTokens(mode);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const focusEntrance = useSmoothFocusEntrance(isFocused);
+  const handleTabBarScroll = useTabBarScrollVisibility(isFocused);
   const webNoOutline =
     Platform.OS === "web"
       ? ({ outlineStyle: "none", outlineWidth: 0 } as never)
@@ -433,6 +438,8 @@ export function ProfileView({
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        onScroll={handleTabBarScroll}
+        scrollEventThrottle={16}
         refreshControl={
           onRefresh ? (
             <RefreshControl

@@ -53,6 +53,8 @@ export const campusOfflineQueue = new OfflineActionQueue<{
   maxItems: 40,
 });
 
+let cachedCampusClient: { baseUrl: string; client: ScholoNixMobileClient } | null = null;
+
 interface CampusSessionState {
   hydrated: boolean;
   isLoading: boolean;
@@ -112,10 +114,19 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
   onboardingCompleted: false,
   error: null,
 
-  getClient: () =>
-    new ScholoNixMobileClient({
-      baseUrl: get().baseUrl,
+  getClient: () => {
+    const baseUrl = get().baseUrl;
+    if (cachedCampusClient && cachedCampusClient.baseUrl === baseUrl) {
+      return cachedCampusClient.client;
+    }
+    const client = new ScholoNixMobileClient({
+      baseUrl,
       getToken: async () => get().token,
+      onOnlineConfirmed: () => {
+        if (!get().isOnline) {
+          set({ isOnline: true });
+        }
+      },
       onUnauthorized: async () => {
         await Promise.all([
           deleteSecureValue(CAMPUS_BEARER_KEY),
@@ -129,7 +140,10 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
           selectedChildId: null,
         });
       },
-    }),
+    });
+    cachedCampusClient = { baseUrl, client };
+    return client;
+  },
 
   hydrate: async () => {
     try {
@@ -189,7 +203,22 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
           .getClient()
           .me()
           .then(async (me) => {
-            const nextChildId = get().selectedChildId;
+            const state = get();
+            const unchanged =
+              state.user?.id === me.user.id &&
+              state.user?.name === me.user.name &&
+              state.user?.role === me.user.role &&
+              state.user?.activeRole === me.user.activeRole &&
+              state.user?.mustChangePassword === me.user.mustChangePassword &&
+              state.user?.passwordStatus === me.user.passwordStatus &&
+              state.school?.id === me.school?.id &&
+              state.school?.name === me.school?.name &&
+              JSON.stringify(state.entitlements ?? null) ===
+                JSON.stringify(me.entitlements ?? null);
+            if (unchanged) {
+              return;
+            }
+            const nextChildId = state.selectedChildId;
             await writeCacheJson(CAMPUS_SESSION_SNAPSHOT_KEY, {
               user: me.user,
               school: me.school,
@@ -273,15 +302,24 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
   },
 
   setOnline: (online: boolean) => {
+    if (get().isOnline === online) return;
     set({ isOnline: online });
   },
 
   refreshPendingCount: async () => {
     const count = await campusOfflineQueue.size();
+    if (get().pendingSyncCount === count) return;
     set({ pendingSyncCount: count });
   },
 
   flushOfflineQueue: async () => {
+    const queueSize = await campusOfflineQueue.size();
+    if (queueSize === 0) {
+      if (get().pendingSyncCount !== 0) {
+        set({ pendingSyncCount: 0 });
+      }
+      return { processed: 0, dropped: 0, remaining: 0 };
+    }
     const client = get().getClient();
     const summary = await campusOfflineQueue.flush(async (item) => {
       if (!get().token) {
@@ -335,6 +373,7 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
         school: res.school,
         entitlements: res.entitlements,
         selectedChildId: null,
+        isOnline: true,
         error: null,
       });
     } catch (err) {

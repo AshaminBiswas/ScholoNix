@@ -3,28 +3,58 @@ import { File, Paths } from "expo-file-system";
 import * as SecureStore from "expo-secure-store";
 import type { QueueStorageAdapter } from "@scholonix/mobile-shared";
 
+type PendingWriteHandle =
+  | { kind: "idle"; id: number }
+  | { kind: "timeout"; id: ReturnType<typeof setTimeout> };
+
 const memoryFallback = new Map<string, string>();
+const parsedMemoryCache = new Map<string, unknown>();
+const pendingDiskWrites = new Map<string, PendingWriteHandle>();
+
+function cancelPendingWrite(handle: PendingWriteHandle) {
+  if (handle.kind === "idle") {
+    const cancelIdle = (
+      globalThis as unknown as { cancelIdleCallback?: (id: number) => void }
+    ).cancelIdleCallback;
+    cancelIdle?.(handle.id);
+  } else {
+    clearTimeout(handle.id);
+  }
+}
 
 function sanitizeCacheFileName(key: string): string {
   return `${key.replace(/[^a-zA-Z0-9._-]/g, "_")}.json`;
 }
 
 export function readCacheJsonSync<T>(key: string): T | null {
+  if (parsedMemoryCache.has(key)) {
+    return parsedMemoryCache.get(key) as T;
+  }
   try {
     if (Platform.OS === "web") {
       if (typeof window === "undefined") return null;
       const raw = window.localStorage.getItem(key);
-      return raw ? (JSON.parse(raw) as T) : null;
+      if (!raw) return null;
+      memoryFallback.set(key, raw);
+      const parsed = JSON.parse(raw) as T;
+      parsedMemoryCache.set(key, parsed);
+      return parsed;
     }
     const file = new File(Paths.cache, sanitizeCacheFileName(key));
     if (!file.exists) return null;
     const raw = file.textSync();
-    return raw ? (JSON.parse(raw) as T) : null;
+    if (!raw) return null;
+    memoryFallback.set(key, raw);
+    const parsed = JSON.parse(raw) as T;
+    parsedMemoryCache.set(key, parsed);
+    return parsed;
   } catch {
     const raw = memoryFallback.get(key);
     if (!raw) return null;
     try {
-      return JSON.parse(raw) as T;
+      const parsed = JSON.parse(raw) as T;
+      parsedMemoryCache.set(key, parsed);
+      return parsed;
     } catch {
       return null;
     }
@@ -36,26 +66,59 @@ export async function readCacheJson<T>(key: string): Promise<T | null> {
 }
 
 export async function writeCacheJson(key: string, value: unknown): Promise<void> {
-  const serialized = JSON.stringify(value);
-  memoryFallback.set(key, serialized);
-  try {
-    if (Platform.OS === "web") {
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(key, serialized);
+  parsedMemoryCache.set(key, value);
+  const prev = pendingDiskWrites.get(key);
+  if (prev) {
+    cancelPendingWrite(prev);
+    pendingDiskWrites.delete(key);
+  }
+
+  const flushToDisk = () => {
+    pendingDiskWrites.delete(key);
+    try {
+      const serialized = JSON.stringify(value);
+      if (memoryFallback.get(key) === serialized) return;
+      memoryFallback.set(key, serialized);
+      if (Platform.OS === "web") {
+        if (typeof window !== "undefined") {
+          window.localStorage.setItem(key, serialized);
+        }
+        return;
       }
+      const file = new File(Paths.cache, sanitizeCacheFileName(key));
+      if (!file.exists) {
+        file.create({ intermediates: true, overwrite: true });
+      }
+      file.writeSync(serialized);
+    } catch {
+      // Fallback to memory cache if disk cache is unavailable
+    }
+  };
+
+  if (Platform.OS === "web") {
+    const reqIdle = (
+      globalThis as unknown as {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      }
+    ).requestIdleCallback;
+    if (typeof reqIdle === "function") {
+      const id = reqIdle(flushToDisk, { timeout: 1500 });
+      pendingDiskWrites.set(key, { kind: "idle", id });
       return;
     }
-    const file = new File(Paths.cache, sanitizeCacheFileName(key));
-    if (!file.exists) {
-      file.create({ intermediates: true, overwrite: true });
-    }
-    file.writeSync(serialized);
-  } catch {
-    // Fallback to memory cache if disk cache is unavailable
   }
+
+  const id = setTimeout(flushToDisk, 120);
+  pendingDiskWrites.set(key, { kind: "timeout", id });
 }
 
 export async function deleteCacheJson(key: string): Promise<void> {
+  const prev = pendingDiskWrites.get(key);
+  if (prev) {
+    cancelPendingWrite(prev);
+    pendingDiskWrites.delete(key);
+  }
+  parsedMemoryCache.delete(key);
   memoryFallback.delete(key);
   try {
     if (Platform.OS === "web") {

@@ -16,13 +16,12 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const authorizedRoles = await resolveAuthorizedCampusRoles({
-      userId: session.user.id,
-      schoolId: session.school.id,
-      primaryRole: session.user.role,
-    });
-
-    const [entitlements, lifecycle] = await Promise.all([
+    const [authorizedRoles, entitlements, lifecycle] = await Promise.all([
+      resolveAuthorizedCampusRoles({
+        userId: session.user.id,
+        schoolId: session.school.id,
+        primaryRole: session.user.role,
+      }),
       entitlementService.getEffectiveEntitlementsForSchool(session.school),
       Promise.resolve(entitlementService.getSubscriptionLifecycle(session.school)),
     ]);

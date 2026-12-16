@@ -1,283 +1,227 @@
 import React, { useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { useQuery } from "@tanstack/react-query";
+import { useIsFocused, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { BookOpen, Clock, GraduationCap, User } from "lucide-react-native";
 import {
-  RADII,
-  SPACING,
-  TYPOGRAPHY,
-  type ParentPortalPayload,
-  type StudentPortalPayload,
-  type TeacherPortalPayload,
-} from "@scholonix/mobile-shared";
-import {
-  AppCard,
-  ErrorBanner,
-  LoadingSkeleton,
-  OfflineBanner,
-  ScreenScaffold,
-  StatusBadge,
-  TopHeaderBar,
-} from "../../src/components/ui";
+  SubjectsView,
+  type SubjectCurriculumInput,
+} from "@scholonix/mobile-ui";
+import { useCampusPortalQuery } from "../../src/lib/use-campus-portal";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useCampusSessionStore } from "../../src/stores/session-store";
 
-interface DerivedSubjectRow {
-  key: string;
-  name: string;
-  teacherName: string | null;
-  periodsCount: number;
-  homeworkCount: number;
-}
-
 export default function SubjectsScreen() {
+  const router = useRouter();
+  const isFocused = useIsFocused();
   const { t } = useTranslation();
+  const { mode } = useAppTheme();
+
+  const user = useCampusSessionStore((s) => s.user);
+  const locale = useCampusSessionStore((s) => s.locale);
   const activeRole = useCampusSessionStore((s) => s.activeCampusRole());
   const selectedChildId = useCampusSessionStore((s) => s.selectedChildId);
-  const getClient = useCampusSessionStore((s) => s.getClient);
+  const setSelectedChildId = useCampusSessionStore((s) => s.setSelectedChildId);
 
-  const query = useQuery({
-    queryKey: ["campus-subjects", activeRole, selectedChildId],
-    enabled: Boolean(activeRole),
-    queryFn: async () => {
-      const client = getClient();
-      if (activeRole === "TEACHER") {
-        return { role: "TEACHER" as const, data: await client.getTeacherPortal() };
-      }
-      if (activeRole === "PARENT") {
-        return {
-          role: "PARENT" as const,
-          data: await client.getParentPortal(selectedChildId ?? undefined),
-        };
-      }
-      return { role: "STUDENT" as const, data: await client.getStudentPortal() };
-    },
-  });
+  const portalQuery = useCampusPortalQuery();
+  const res = portalQuery.data;
 
-  const subtitle =
-    query.data?.role === "PARENT" && query.data.data.selectedChild
-      ? `${query.data.data.selectedChild.studentName} · ${query.data.data.selectedChild.currentGrade}`
-      : activeRole ?? undefined;
+  const isParent = res?.role === "PARENT";
+  const selectedChild =
+    res?.role === "PARENT"
+      ? res.payload.selectedChild
+      : res?.role === "STUDENT"
+        ? res.payload.student
+        : null;
 
-  return (
-    <ScreenScaffold>
-      <TopHeaderBar title={t("tabs.subjects")} subtitle={subtitle} />
-      <OfflineBanner />
-
-      {query.isLoading ? <LoadingSkeleton /> : null}
-      {query.isError ? (
-        <ErrorBanner
-          message={query.error instanceof Error ? query.error.message : t("common.retry")}
-          onRetry={() => void query.refetch()}
-        />
-      ) : null}
-
-      {query.data?.role === "TEACHER" ? (
-        <TeacherSubjectsSection data={query.data.data} />
-      ) : null}
-
-      {query.data && query.data.role !== "TEACHER" ? (
-        <LearnerSubjectsSection data={query.data.data} role={query.data.role} />
-      ) : null}
-    </ScreenScaffold>
+  const childrenList = useMemo(
+    () =>
+      res?.role === "PARENT"
+        ? res.payload.children.map((w) => ({
+            studentId: w.studentId,
+            studentName: w.studentName,
+            grade: w.grade,
+            section: w.section,
+          }))
+        : [],
+    [res],
   );
-}
 
-function LearnerSubjectsSection({
-  data,
-  role,
-}: {
-  data: ParentPortalPayload | StudentPortalPayload;
-  role: "PARENT" | "STUDENT";
-}) {
-  const { t } = useTranslation();
-  const { colors } = useAppTheme();
+  const guardianName = useMemo(() => {
+    if (res?.role === "PARENT" && res.payload.guardian?.fullName) {
+      return res.payload.guardian.fullName;
+    }
+    if (res?.role === "TEACHER" && res.payload.teacher?.fullName) {
+      return res.payload.teacher.fullName;
+    }
+    if (res?.role === "STUDENT" && res.payload.student?.studentName) {
+      return res.payload.student.studentName;
+    }
+    return user?.name || t("dashboard.campusUserFallback");
+  }, [res, t, user?.name]);
 
-  const subjects = useMemo<DerivedSubjectRow[]>(() => {
-    const byName = new Map<string, DerivedSubjectRow>();
+  const roleLabel =
+    activeRole === "STUDENT"
+      ? t("common.student")
+      : activeRole === "TEACHER"
+        ? t("common.teacher")
+        : t("dashboard.parentRole");
 
-    const upsert = (
-      rawName: string | null | undefined,
-      teacher?: string | null,
-      addPeriod = 0,
-      addHomework = 0,
-    ) => {
-      const cleaned = rawName?.trim();
-      if (!cleaned) return;
-      const key = cleaned.toLowerCase();
-      const existing = byName.get(key);
-      if (existing) {
-        if (!existing.teacherName && teacher?.trim()) {
-          existing.teacherName = teacher.trim();
+  const subjectsList = useMemo<SubjectCurriculumInput[]>(() => {
+    if (!res) return [];
+
+    if (res.role === "TEACHER") {
+      const teacherName = res.payload.teacher?.fullName ?? null;
+      const bySubject = new Map<string, SubjectCurriculumInput>();
+      for (const ca of res.payload.classAssignments ?? []) {
+        const cleanName = ca.subjectName.trim();
+        if (!cleanName) continue;
+        const key = cleanName.toLowerCase();
+        const classLabel = ca.sectionName
+          ? `${ca.className} • ${ca.sectionName}`
+          : ca.className;
+        const existing = bySubject.get(key);
+        if (!existing) {
+          bySubject.set(key, {
+            id: ca.id,
+            code: ca.subjectCode ?? null,
+            name: cleanName,
+            category: ca.subjectCategory ?? null,
+            teacherName,
+            weeklyPeriods: ca.weeklyPeriods ?? 0,
+            assignedClasses: classLabel ? [classLabel] : [],
+          });
+        } else {
+          existing.weeklyPeriods =
+            (existing.weeklyPeriods ?? 0) + (ca.weeklyPeriods ?? 0);
+          if (classLabel && !existing.assignedClasses?.includes(classLabel)) {
+            existing.assignedClasses = [
+              ...(existing.assignedClasses ?? []),
+              classLabel,
+            ];
+          }
         }
-        existing.periodsCount += addPeriod;
-        existing.homeworkCount += addHomework;
-      } else {
-        byName.set(key, {
-          key,
-          name: cleaned,
-          teacherName: teacher?.trim() || null,
-          periodsCount: addPeriod,
-          homeworkCount: addHomework,
+      }
+      return Array.from(bySubject.values());
+    }
+
+    if (res.role === "STUDENT") {
+      return (res.payload.subjects ?? []).map((s) => ({
+        id: s.id,
+        code: s.code ?? null,
+        name: s.name,
+        category: s.category ?? null,
+        teacherName: s.teacherName ?? null,
+        weeklyPeriods: s.weeklyPeriods ?? 0,
+      }));
+    }
+
+    // Parent role: start from class curriculum subjects and backfill teachers from guardian links
+    const teacherBySubject = new Map<string, string>();
+    for (const tr of res.payload.teachers ?? []) {
+      const sName = (tr.subjectName ?? tr.subject ?? "").trim().toLowerCase();
+      const tName = (tr.fullName ?? tr.name ?? "").trim();
+      if (sName && tName && !teacherBySubject.has(sName)) {
+        teacherBySubject.set(sName, tName);
+      }
+    }
+
+    const baseSubjects: SubjectCurriculumInput[] = (
+      res.payload.subjects ?? []
+    ).map((s) => ({
+      id: s.id,
+      code: s.code ?? null,
+      name: s.name,
+      category: s.category ?? null,
+      teacherName:
+        s.teacherName ||
+        teacherBySubject.get(s.name.trim().toLowerCase()) ||
+        null,
+      weeklyPeriods: s.weeklyPeriods ?? 0,
+    }));
+
+    for (const tr of res.payload.teachers ?? []) {
+      const sName = (tr.subjectName ?? tr.subject ?? "").trim();
+      const tName = (tr.fullName ?? tr.name ?? "").trim();
+      if (!sName) continue;
+      if (
+        !baseSubjects.some(
+          (b) => b.name.trim().toLowerCase() === sName.toLowerCase(),
+        )
+      ) {
+        baseSubjects.push({
+          id: `tr_${tr.id}`,
+          name: sName,
+          teacherName: tName || null,
         });
       }
-    };
-
-    if (role === "STUDENT") {
-      const sData = data as StudentPortalPayload;
-      for (const s of sData.subjects ?? []) {
-        upsert(s.name, s.teacherName);
-      }
-    } else {
-      const pData = data as ParentPortalPayload;
-      for (const tr of pData.teachers ?? []) {
-        upsert(tr.subjectName ?? tr.subject, tr.fullName ?? tr.name);
-      }
-      for (const sr of pData.studyResources ?? []) {
-        upsert(sr.subject, null);
-      }
     }
 
-    const slots = data.timetableSlots ?? data.timetable ?? [];
-    for (const slot of slots) {
-      upsert(slot.subjectName, slot.teacherName, 1, 0);
-    }
+    return baseSubjects;
+  }, [res]);
 
-    for (const hw of data.homework ?? []) {
-      upsert(hw.subject, null, 0, 1);
-    }
-
-    for (const ex of data.examResults ?? []) {
-      upsert(ex.subject, null, 0, 0);
-    }
-
-    return Array.from(byName.values()).sort((a, b) => a.name.localeCompare(b.name));
-  }, [data, role]);
+  const homeworkItems =
+    res && res.role !== "TEACHER" ? res.payload.homework ?? [] : [];
+  const studyResources =
+    res && res.role !== "TEACHER" ? res.payload.studyResources ?? [] : [];
+  const examResults =
+    res && res.role !== "TEACHER" ? res.payload.examResults ?? [] : [];
+  const timetableSlots = res
+    ? res.role === "TEACHER"
+      ? res.payload.timetable ?? []
+      : res.payload.timetableSlots ?? res.payload.timetable ?? []
+    : [];
 
   return (
-    <View style={styles.stack}>
-      <AppCard>
-        <View style={styles.titleIconRow}>
-          <BookOpen size={17} color={colors.brandAccent} />
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-            {t("tabs.subjects")} ({subjects.length})
-          </Text>
-        </View>
-
-        {subjects.length === 0 ? (
-          <Text style={[styles.muted, { color: colors.textMuted }]}>{t("common.noData")}</Text>
-        ) : (
-          subjects.map((sub) => (
-            <View
-              key={sub.key}
-              style={[
-                styles.itemBox,
-                { backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
-              ]}
-            >
-              <View style={styles.itemHeader}>
-                <View style={styles.textCol}>
-                  <Text style={[styles.itemTitle, { color: colors.textPrimary }]} numberOfLines={1}>
-                    {sub.name}
-                  </Text>
-                  {sub.teacherName ? (
-                    <View style={styles.metaRow}>
-                      <User size={13} color={colors.textMuted} />
-                      <Text style={[styles.muted, { color: colors.textMuted }]} numberOfLines={1}>
-                        {sub.teacherName}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-
-                <View style={styles.badgeCol}>
-                  {sub.periodsCount > 0 ? (
-                    <StatusBadge label={`${sub.periodsCount}x`} tone="brand" />
-                  ) : null}
-                  {sub.homeworkCount > 0 ? (
-                    <StatusBadge
-                      label={`${sub.homeworkCount} ${t("dashboard.homeworkTile")}`}
-                      tone="info"
-                    />
-                  ) : null}
-                </View>
-              </View>
-            </View>
-          ))
-        )}
-      </AppCard>
-    </View>
+    <SubjectsView
+      mode={mode}
+      locale={locale}
+      role={
+        res?.role === "TEACHER"
+          ? "TEACHER"
+          : res?.role === "STUDENT"
+            ? "STUDENT"
+            : "PARENT"
+      }
+      guardianName={guardianName}
+      roleLabel={roleLabel}
+      selectedChild={selectedChild}
+      childrenList={childrenList}
+      selectedChildId={selectedChildId}
+      subjects={subjectsList}
+      homeworkItems={homeworkItems}
+      studyResources={studyResources}
+      examResults={examResults}
+      timetableSlots={timetableSlots}
+      loading={portalQuery.isLoading && !portalQuery.data}
+      refreshing={portalQuery.isRefetching}
+      errorMessage={
+        portalQuery.isError && !portalQuery.data
+          ? portalQuery.error instanceof Error
+            ? portalQuery.error.message
+            : t("common.retry")
+          : null
+      }
+      onRefresh={() => void portalQuery.refetch()}
+      onSelectChild={isParent ? (id) => setSelectedChildId(id) : undefined}
+      onOpenStudyMaterial={(subjectName) =>
+        router.push({
+          pathname: "/(tabs)/resources",
+          params: { subject: subjectName },
+        })
+      }
+      onOpenAssignments={(subjectName) =>
+        router.push({
+          pathname: "/(tabs)/homework",
+          params: { subject: subjectName },
+        })
+      }
+      onBack={() => {
+        if (router.canGoBack()) {
+          router.back();
+        } else {
+          router.replace("/(tabs)");
+        }
+      }}
+      isFocused={isFocused}
+    />
   );
 }
-
-function TeacherSubjectsSection({ data }: { data: TeacherPortalPayload }) {
-  const { t } = useTranslation();
-  const { colors } = useAppTheme();
-  const assignments = data.classAssignments ?? [];
-
-  return (
-    <View style={styles.stack}>
-      <AppCard>
-        <View style={styles.titleIconRow}>
-          <GraduationCap size={17} color={colors.brandAccent} />
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-            {t("tabs.subjects")} ({assignments.length})
-          </Text>
-        </View>
-
-        {assignments.length === 0 ? (
-          <Text style={[styles.muted, { color: colors.textMuted }]}>{t("common.noData")}</Text>
-        ) : (
-          assignments.map((ca) => (
-            <View
-              key={ca.id}
-              style={[
-                styles.itemBox,
-                { backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
-              ]}
-            >
-              <View style={styles.itemHeader}>
-                <View style={styles.textCol}>
-                  <Text style={[styles.itemTitle, { color: colors.textPrimary }]} numberOfLines={1}>
-                    {ca.subjectName}
-                  </Text>
-                  <View style={styles.metaRow}>
-                    <Clock size={13} color={colors.textMuted} />
-                    <Text style={[styles.muted, { color: colors.textMuted }]} numberOfLines={1}>
-                      {ca.className} • {ca.sectionName}
-                    </Text>
-                  </View>
-                </View>
-                {ca.isClassTeacher ? <StatusBadge label="Class Teacher" tone="brand" /> : null}
-              </View>
-            </View>
-          ))
-        )}
-      </AppCard>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  stack: { gap: SPACING.md },
-  titleIconRow: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
-  sectionTitle: { fontSize: TYPOGRAPHY.headingSize, fontWeight: "800" },
-  itemBox: {
-    borderWidth: 1,
-    borderRadius: RADII.input,
-    padding: SPACING.md,
-    gap: SPACING.xs,
-  },
-  itemHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: SPACING.sm,
-  },
-  textCol: { flex: 1, minWidth: 0, gap: 3 },
-  badgeCol: { flexDirection: "row", alignItems: "center", gap: SPACING.xs, flexShrink: 0 },
-  metaRow: { flexDirection: "row", alignItems: "center", gap: 5 },
-  itemTitle: { fontSize: TYPOGRAPHY.bodySize, fontWeight: "700" },
-  muted: { fontSize: TYPOGRAPHY.captionSize },
-});

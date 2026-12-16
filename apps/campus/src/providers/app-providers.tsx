@@ -33,7 +33,7 @@ export function useAppTheme(): ThemeContextValue {
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: 1,
+      retry: 0,
       staleTime: 2 * 60_000,
       gcTime: 30 * 60_000,
       refetchOnWindowFocus: false,
@@ -72,7 +72,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void i18n.changeLanguage(locale);
+    if (i18n.language !== locale) {
+      void i18n.changeLanguage(locale);
+    }
     const rtl = isRtlLocale(locale);
     if (I18nManager.isRTL !== rtl) {
       I18nManager.allowRTL(rtl);
@@ -81,9 +83,12 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const unsub = NetInfo.addEventListener((state) => {
-      const online = Boolean(state.isConnected && state.isInternetReachable !== false);
+      const online =
+        Platform.OS === "web"
+          ? typeof navigator === "undefined" || navigator.onLine !== false
+          : state.isConnected !== false;
       setOnline(online);
-      if (online && token) {
+      if (online && token && useCampusSessionStore.getState().pendingSyncCount > 0) {
         void flushOfflineQueue();
       }
     });

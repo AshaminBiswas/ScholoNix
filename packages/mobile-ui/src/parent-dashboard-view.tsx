@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { startTransition, useEffect, useRef, useState } from "react";
 import {
   Animated,
   LayoutAnimation,
@@ -60,7 +60,11 @@ import {
   ParentMenuDrawer,
   type ParentDrawerActionKey,
 } from "./parent-menu-drawer";
-import { useSmoothFocusEntrance, useSmoothKeyTransition } from "./smooth-motion";
+import {
+  useSmoothFocusEntrance,
+  useSmoothKeyTransition,
+  useTabBarScrollVisibility,
+} from "./smooth-motion";
 import { StudentAvatar } from "./student-avatar";
 import { useHardwareBack } from "./use-hardware-back";
 
@@ -113,7 +117,7 @@ function getInitials(name: string): string {
     .toUpperCase();
 }
 
-export function ParentDashboardView({
+export const ParentDashboardView = React.memo(function ParentDashboardView({
   mode,
   locale,
   user,
@@ -134,6 +138,7 @@ export function ParentDashboardView({
   const accentBlue = mode === "dark" ? "#8BA6FF" : "#1535D9";
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const focusEntrance = useSmoothFocusEntrance(isFocused);
+  const handleTabBarScroll = useTabBarScrollVisibility(isFocused);
 
   useEffect(() => {
     if (
@@ -158,6 +163,7 @@ export function ParentDashboardView({
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerMounted, setDrawerMounted] = useState(false);
   const [drawerActiveKey, setDrawerActiveKey] =
     useState<ParentDrawerActionKey>("dashboard");
   const [childrenModalOpen, setChildrenModalOpen] = useState(false);
@@ -193,41 +199,41 @@ export function ParentDashboardView({
     setDrawerActiveKey(key);
     switch (key) {
       case "dashboard":
-        onNavigate("index");
+        startTransition(() => onNavigate("index"));
         break;
       case "children":
         setChildrenModalOpen(true);
         break;
       case "attendance":
-        onNavigate("attendance");
+        startTransition(() => onNavigate("attendance"));
         break;
       case "results":
-        onNavigate("results");
+        startTransition(() => onNavigate("results"));
         break;
       case "homework":
-        onNavigate("homework");
+        startTransition(() => onNavigate("homework"));
         break;
       case "fees":
-        onNavigate("fees");
+        startTransition(() => onNavigate("fees"));
         break;
       case "study":
-        onNavigate("resources");
+        startTransition(() => onNavigate("resources"));
         break;
       case "transport":
-        onNavigate("transport");
+        startTransition(() => onNavigate("transport"));
         break;
       case "events":
-        onNavigate("events");
+        startTransition(() => onNavigate("events"));
         break;
       case "notices":
-        onNavigate("updates");
+        startTransition(() => onNavigate("updates"));
         break;
       case "messages":
         setMessagesOpen(true);
         break;
       case "settings":
       case "help":
-        onNavigate("more");
+        startTransition(() => onNavigate("more"));
         break;
     }
   };
@@ -339,6 +345,8 @@ export function ParentDashboardView({
         ref={scrollRef}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        onScroll={handleTabBarScroll}
+        scrollEventThrottle={16}
       >
         {/* Cosmic Header */}
         <LinearGradient
@@ -377,7 +385,10 @@ export function ParentDashboardView({
             {/* Top School Bar: Menu + School Logo & School Name */}
             <View style={styles.topAppBar}>
               <Pressable
-                onPress={() => setDrawerOpen(true)}
+                onPress={() => {
+                  setDrawerMounted(true);
+                  setDrawerOpen(true);
+                }}
                 accessibilityRole="button"
                 accessibilityLabel="Menu"
                 style={({ pressed }) => [
@@ -791,33 +802,36 @@ export function ParentDashboardView({
       ) : null}
 
       {/* Slide-Over Parent Menu Drawer */}
-      <ParentMenuDrawer
-        visible={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        mode={mode}
-        locale={locale}
-        user={user}
-        school={school}
-        baseUrl={baseUrl}
-        guardianName={guardianName}
-        unreadNoticesCount={unreadCount}
-        messagesCount={data.communications.length}
-        activeKey={drawerActiveKey}
-        onSelectAction={handleDrawerSelectAction}
-        onOpenProfile={() => onNavigate("more")}
-        onSwitchRole={onSwitchRole}
-        onToggleTheme={onToggleTheme}
-        onChangeLocale={onChangeLocale}
-        onSignOut={onSignOut}
-      />
+      {drawerMounted || drawerOpen ? (
+        <ParentMenuDrawer
+          visible={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          mode={mode}
+          locale={locale}
+          user={user}
+          school={school}
+          baseUrl={baseUrl}
+          guardianName={guardianName}
+          unreadNoticesCount={unreadCount}
+          messagesCount={data.communications.length}
+          activeKey={drawerActiveKey}
+          onSelectAction={handleDrawerSelectAction}
+          onOpenProfile={() => startTransition(() => onNavigate("more"))}
+          onSwitchRole={onSwitchRole}
+          onToggleTheme={onToggleTheme}
+          onChangeLocale={onChangeLocale}
+          onSignOut={onSignOut}
+        />
+      ) : null}
 
       {/* My Children Ward Picker Modal */}
-      <Modal
-        visible={childrenModalOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setChildrenModalOpen(false)}
-      >
+      {childrenModalOpen ? (
+        <Modal
+          visible
+          transparent
+          animationType="slide"
+          onRequestClose={() => setChildrenModalOpen(false)}
+        >
         <View style={styles.sheetOverlay}>
           <View
             style={[
@@ -893,15 +907,17 @@ export function ParentDashboardView({
             </ScrollView>
           </View>
         </View>
-      </Modal>
+        </Modal>
+      ) : null}
 
       {/* Messages / Guardian Communications Modal */}
-      <Modal
-        visible={messagesOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setMessagesOpen(false)}
-      >
+      {messagesOpen ? (
+        <Modal
+          visible
+          transparent
+          animationType="slide"
+          onRequestClose={() => setMessagesOpen(false)}
+        >
         <View style={styles.sheetOverlay}>
           <View
             style={[
@@ -940,10 +956,11 @@ export function ParentDashboardView({
             </ScrollView>
           </View>
         </View>
-      </Modal>
+        </Modal>
+      ) : null}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   root: { flex: 1 },

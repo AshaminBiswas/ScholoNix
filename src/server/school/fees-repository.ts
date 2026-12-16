@@ -3,6 +3,11 @@ import { Prisma } from "@prisma/client";
 import { ServiceUnavailableError, ValidationError } from "@/lib/errors";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
+import {
+  singleFlightCache,
+  tenantCache,
+  withCacheTtlJitter,
+} from "@/server/integrations/redis";
 import type {
   FeeActivityRecord,
   FeeCategoryRecord,
@@ -176,8 +181,11 @@ export function normalizeFeesState(
   };
 }
 
+const FEES_STATE_CACHE_KEY = "fees:state:v1";
+
 const globalForFees = globalThis as unknown as {
   __scholonixFeesStore?: Record<string, TenantFeesModuleState>;
+  __scholonixFeeTablesReady?: { ready: boolean; checkedAtMs: number };
 };
 
 function getMemoryState(schoolId: string): TenantFeesModuleState {
@@ -192,6 +200,10 @@ function getMemoryState(schoolId: string): TenantFeesModuleState {
 
 async function canUseNormalizedFeeTables(): Promise<boolean> {
   if (process.env.NODE_ENV === "test" || !hasConfiguredDatabaseUrl()) return false;
+  const cached = globalForFees.__scholonixFeeTablesReady;
+  if (cached && Date.now() - cached.checkedAtMs < 60_000) {
+    return cached.ready;
+  }
   if (!(await authRepository.canUsePrismaForPlatform())) return false;
   try {
     const rows = await db.$queryRaw<
@@ -217,7 +229,7 @@ async function canUseNormalizedFeeTables(): Promise<boolean> {
         to_regclass('public.fee_settings')::text AS settings_tbl
     `;
     const r = rows[0];
-    return Boolean(
+    const ready = Boolean(
       r?.categories_tbl &&
         r?.heads_tbl &&
         r?.structures_tbl &&
@@ -227,6 +239,8 @@ async function canUseNormalizedFeeTables(): Promise<boolean> {
         r?.payments_tbl &&
         r?.settings_tbl,
     );
+    globalForFees.__scholonixFeeTablesReady = { ready, checkedAtMs: Date.now() };
+    return ready;
   } catch {
     return false;
   }
@@ -735,9 +749,19 @@ export const feesRepository = {
       if (!UUID_REGEX.test(schoolId)) {
         throw new ValidationError("Invalid tenant school identifier for fee ledger read.");
       }
-      return db.$transaction(async (tx) => {
-        await tx.$executeRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
-        return readStateInTx(tx, schoolId);
+      const cached = await tenantCache.get<TenantFeesModuleState>(schoolId, FEES_STATE_CACHE_KEY);
+      if (cached && cached.feeSettings) {
+        return cached;
+      }
+      return singleFlightCache(`fees_state:${schoolId}`, async () => {
+        const state = await db.$transaction(async (tx) => {
+          await tx.$executeRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
+          return readStateInTx(tx, schoolId);
+        });
+        await tenantCache
+          .set(schoolId, FEES_STATE_CACHE_KEY, state, withCacheTtlJitter(15))
+          .catch(() => {});
+        return state;
       });
     }
 
@@ -765,13 +789,15 @@ export const feesRepository = {
       if (!UUID_REGEX.test(schoolId)) {
         throw new ValidationError("Invalid tenant school identifier for fee ledger write.");
       }
-      return db.$transaction(async (tx) => {
+      const next = await db.$transaction(async (tx) => {
         await tx.$executeRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
         const current = await readStateInTx(tx, schoolId);
-        const next = normalizeFeesState(updater(current));
-        await writeStateInTx(tx, schoolId, current, next);
-        return next;
+        const updated = normalizeFeesState(updater(current));
+        await writeStateInTx(tx, schoolId, current, updated);
+        return updated;
       });
+      await tenantCache.del(schoolId, FEES_STATE_CACHE_KEY).catch(() => {});
+      return next;
     }
 
     if (process.env.NODE_ENV === "production" || hasConfiguredDatabaseUrl()) {

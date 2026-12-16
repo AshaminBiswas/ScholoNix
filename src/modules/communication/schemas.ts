@@ -131,6 +131,16 @@ const rawCommunicationActionSchema = z.discriminatedUnion("action", [
     note: z.string().trim().max(300).optional().nullable(),
   }),
   z.object({
+    action: z.literal("TOGGLE_NOTICE_IMPORTANT"),
+    noticeId: z.string().trim().min(1),
+    important: z.boolean(),
+  }),
+  z.object({
+    action: z.literal("TOGGLE_NOTICE_ARCHIVE"),
+    noticeId: z.string().trim().min(1),
+    archived: z.boolean(),
+  }),
+  z.object({
     action: z.literal("MARK_NOTIFICATION_READ"),
     notificationId: z.string().trim().optional().nullable(),
   }),

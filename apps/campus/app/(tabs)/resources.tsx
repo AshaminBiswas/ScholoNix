@@ -3,7 +3,7 @@ import { Linking, Platform, Share } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
-import { useIsFocused, useRouter } from "expo-router";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { PortalStudyResourceItem } from "@scholonix/mobile-shared";
 import { ResourcesView } from "@scholonix/mobile-ui";
@@ -22,6 +22,7 @@ function sanitizeFilename(raw: string, fallback = "study_resource.txt"): string 
 
 export default function CampusResourcesScreen() {
   const router = useRouter();
+  const { subject: subjectParam } = useLocalSearchParams<{ subject?: string }>();
   const isFocused = useIsFocused();
   const { t } = useTranslation();
   const { mode } = useAppTheme();
@@ -302,6 +303,7 @@ export default function CampusResourcesScreen() {
         portalQuery.isRefetching || resourcesWorkspaceQuery.isRefetching
       }
       downloadingId={downloadingId}
+      initialSubject={typeof subjectParam === "string" ? subjectParam : null}
       errorMessage={
         portalQuery.isError && !portalQuery.data
           ? portalQuery.error instanceof Error

@@ -33,6 +33,7 @@ const mobileLoginSchema = z
   });
 
 export async function POST(req: NextRequest) {
+  const perfT0 = performance.now();
   try {
     const ip =
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
@@ -40,6 +41,7 @@ export async function POST(req: NextRequest) {
       "unknown";
 
     const rl = await checkRateLimit(`mobile_login:${ip}`, 30, 300);
+    const perfRlMs = Math.round(performance.now() - perfT0);
     if (!rl.allowed) {
       throw new RateLimitExceededError(
         "Too many mobile login attempts. Please try again later.",
@@ -61,7 +63,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const perfUserT0 = performance.now();
     const user = await authRepository.findUserByIdentifier(parsed.identifier);
+    const perfUserMs = Math.round(performance.now() - perfUserT0);
     if (!user) {
       if (parsed.password) {
         await verifyPassword(parsed.password, await getDummyPasswordHash());
@@ -244,32 +248,43 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const session = await sessionService.createSession(
-      { ...user, school },
-      { ipAddress: ip, userAgent: req.headers.get("user-agent") || "mobile-app" },
-    );
-
-    const entitlements = await entitlementService.getEffectiveEntitlementsForSchool(school);
+    const perfSessionT0 = performance.now();
     const lifecycle = entitlementService.getSubscriptionLifecycle(school);
-    const authorizedRoles =
+    const [session, entitlements, authorizedRoles] = await Promise.all([
+      sessionService.createSession(
+        { ...user, school },
+        { ipAddress: ip, userAgent: req.headers.get("user-agent") || "mobile-app" },
+      ),
+      entitlementService.getEffectiveEntitlementsForSchool(school),
       parsed.appSurface === "campus"
-        ? await resolveAuthorizedCampusRoles({
+        ? resolveAuthorizedCampusRoles({
             userId: user.id,
             schoolId: school.id,
             primaryRole: user.role,
           })
-        : [user.role];
+        : Promise.resolve([user.role]),
+    ]);
+    const perfSessionMs = Math.round(performance.now() - perfSessionT0);
 
     let consentUpdatedUser = user;
+    const nowLogin = new Date();
+    const postAuthBlockingOps: Array<Promise<unknown>> = [];
+
     if (parsed.acceptedTerms === true) {
       const termsVersion = parsed.termsVersion || "2026-12";
-      consentUpdatedUser =
-        (await authRepository.recordTermsConsent({
-          userId: user.id,
-          version: termsVersion,
-          ipAddress: ip,
-        })) ?? user;
-      await logAuditEvent({
+      postAuthBlockingOps.push(
+        authRepository
+          .recordTermsConsent({
+            userId: user.id,
+            version: termsVersion,
+            ipAddress: ip,
+            lastLoginAt: nowLogin,
+          })
+          .then((res) => {
+            if (res) consentUpdatedUser = res;
+          }),
+      );
+      void logAuditEvent({
         schoolId: school.id,
         actorId: user.id,
         action: "TERMS_CONSENT_ACCEPTED",
@@ -277,19 +292,17 @@ export async function POST(req: NextRequest) {
         entityId: user.id,
         ipAddress: ip,
         details: { appSurface: parsed.appSurface, termsVersion },
-      });
-    }
-
-    if (hasConfiguredDatabaseUrl() && process.env.NODE_ENV !== "test") {
-      await db.user
+      }).catch(() => {});
+    } else if (hasConfiguredDatabaseUrl() && process.env.NODE_ENV !== "test") {
+      void db.user
         .update({
           where: { id: user.id },
-          data: { lastLoginAt: new Date() },
+          data: { lastLoginAt: nowLogin },
         })
         .catch(() => {});
     }
 
-    await logAuditEvent({
+    void logAuditEvent({
       schoolId: school.id,
       actorId: user.id,
       action: "MOBILE_LOGIN_SUCCEEDED",
@@ -297,7 +310,19 @@ export async function POST(req: NextRequest) {
       entityId: user.id,
       ipAddress: ip,
       details: { appSurface: parsed.appSurface, role: user.role },
-    });
+    }).catch(() => {});
+
+    const perfPostT0 = performance.now();
+    if (postAuthBlockingOps.length > 0) {
+      await Promise.all(postAuthBlockingOps);
+    }
+    const perfPostMs = Math.round(performance.now() - perfPostT0);
+    const perfTotalMs = Math.round(performance.now() - perfT0);
+    if (perfTotalMs > 300 || process.env.SCHOLONIX_PERF_LOG === "1") {
+      console.info(
+        `[PERF] POST /api/mobile/auth: total=${perfTotalMs}ms rl=${perfRlMs}ms user=${perfUserMs}ms sessionRoles=${perfSessionMs}ms postOps=${perfPostMs}ms`,
+      );
+    }
 
     return NextResponse.json({
       success: true,

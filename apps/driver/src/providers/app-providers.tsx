@@ -81,7 +81,10 @@ export function DriverProviders({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const unsub = NetInfo.addEventListener((state) => {
-      const online = Boolean(state.isConnected && state.isInternetReachable !== false);
+      const online =
+        Platform.OS === "web"
+          ? typeof navigator === "undefined" || navigator.onLine !== false
+          : state.isConnected !== false;
       setOnline(online);
       if (online && token) {
         void flushOfflineQueue();

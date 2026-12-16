@@ -1,11 +1,13 @@
 import React, { useEffect, useRef } from "react";
-import { Animated, StyleSheet, View, type DimensionValue, type StyleProp, type ViewStyle } from "react-native";
+import { Animated, Platform, StyleSheet, View, type DimensionValue, type StyleProp, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   RADII,
   SPACING,
+  getAcademicsThemeTokens,
   getAttendanceThemeTokens,
+  getSubjectsThemeTokens,
   getThemeColors,
   getTransportThemeTokens,
   type ResolvedThemeMode,
@@ -29,6 +31,7 @@ export function SkeletonBlock({
   const isDark = mode === "dark";
 
   useEffect(() => {
+    if (Platform.OS === "web") return;
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(opacity, {
@@ -46,6 +49,23 @@ export function SkeletonBlock({
     loop.start();
     return () => loop.stop();
   }, [opacity]);
+
+  if (Platform.OS === "web") {
+    return (
+      <View
+        style={[
+          {
+            width,
+            height,
+            borderRadius,
+            backgroundColor: isDark ? "#232957" : "#DCE0FA",
+            opacity: 0.72,
+          },
+          style,
+        ]}
+      />
+    );
+  }
 
   return (
     <Animated.View
@@ -485,6 +505,169 @@ export function TransportSkeleton({ mode }: { mode: ResolvedThemeMode }) {
           <SkeletonBlock mode={mode} width="48%" height={64} borderRadius={14} />
           <SkeletonBlock mode={mode} width="48%" height={64} borderRadius={14} />
         </View>
+      </View>
+    </View>
+  );
+}
+
+export function SubjectsSkeleton({ mode }: { mode: ResolvedThemeMode }) {
+  const colors = getThemeColors(mode);
+  const tokens = getSubjectsThemeTokens(mode);
+
+  return (
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <LinearGradient
+        colors={tokens.headerGradient}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        style={styles.heroHeader}
+      >
+        <SafeAreaView edges={["top"]}>
+          <SkeletonBlock mode={mode} width={110} height={14} borderRadius={7} style={styles.heroPulse} />
+          <View style={{ marginTop: 6 }}>
+            <SkeletonBlock mode={mode} width={185} height={24} borderRadius={10} style={styles.heroPulse} />
+          </View>
+          <View style={{ marginTop: 8 }}>
+            <SkeletonBlock mode={mode} width={74} height={22} borderRadius={999} style={styles.heroPulse} />
+          </View>
+        </SafeAreaView>
+      </LinearGradient>
+
+      <View style={styles.overlapWrap}>
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: tokens.glassCardBg, borderColor: tokens.glassCardBorder },
+          ]}
+        >
+          <View style={styles.row}>
+            <SkeletonBlock mode={mode} width={46} height={46} borderRadius={23} />
+            <View style={styles.flexCol}>
+              <SkeletonBlock mode={mode} width={150} height={16} borderRadius={8} />
+              <SkeletonBlock mode={mode} width={105} height={12} borderRadius={6} />
+            </View>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.body}>
+        {/* Back + Title */}
+        <View style={styles.row}>
+          <SkeletonBlock mode={mode} width={36} height={36} borderRadius={18} />
+          <SkeletonBlock mode={mode} width={120} height={22} borderRadius={10} />
+        </View>
+
+        {/* Category Pills */}
+        <View style={styles.filterRow}>
+          <SkeletonBlock mode={mode} width={58} height={34} borderRadius={999} />
+          <SkeletonBlock mode={mode} width={68} height={34} borderRadius={999} />
+          <SkeletonBlock mode={mode} width={86} height={34} borderRadius={999} />
+          <SkeletonBlock mode={mode} width={82} height={34} borderRadius={999} />
+        </View>
+
+        {/* Search + View Toggle */}
+        <View style={styles.betweenRow}>
+          <SkeletonBlock mode={mode} width="72%" height={42} borderRadius={999} />
+          <SkeletonBlock mode={mode} width="24%" height={42} borderRadius={999} />
+        </View>
+
+        {/* 3x2 Subject Grid Cards */}
+        {[0, 1].map((rowIdx) => (
+          <View key={rowIdx} style={{ flexDirection: "row", gap: 8 }}>
+            {[0, 1, 2].map((colIdx) => (
+              <View
+                key={colIdx}
+                style={[
+                  styles.card,
+                  {
+                    flex: 1,
+                    padding: 12,
+                    borderRadius: 16,
+                    backgroundColor: tokens.cardBg,
+                    borderColor: tokens.cardBorder,
+                  },
+                ]}
+              >
+                <View style={styles.betweenRow}>
+                  <SkeletonBlock mode={mode} width={34} height={34} borderRadius={10} />
+                  <SkeletonBlock mode={mode} width={22} height={22} borderRadius={11} />
+                </View>
+                <SkeletonBlock mode={mode} width="82%" height={13} borderRadius={6} />
+                <SkeletonBlock mode={mode} width="64%" height={10} borderRadius={5} />
+                <SkeletonBlock mode={mode} width="100%" height={6} borderRadius={3} />
+              </View>
+            ))}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+export function AcademicsSkeleton({ mode }: { mode: ResolvedThemeMode }) {
+  const colors = getThemeColors(mode);
+  const tokens = getAcademicsThemeTokens(mode);
+
+  return (
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <LinearGradient
+        colors={tokens.headerGradient}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        style={styles.heroHeader}
+      >
+        <SafeAreaView edges={["top"]}>
+          <SkeletonBlock mode={mode} width={110} height={14} borderRadius={7} style={styles.heroPulse} />
+          <View style={{ marginTop: 6 }}>
+            <SkeletonBlock mode={mode} width={185} height={24} borderRadius={10} style={styles.heroPulse} />
+          </View>
+          <View style={{ marginTop: 8 }}>
+            <SkeletonBlock mode={mode} width={74} height={22} borderRadius={999} style={styles.heroPulse} />
+          </View>
+        </SafeAreaView>
+      </LinearGradient>
+
+      <View style={styles.overlapWrap}>
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: tokens.glassCardBg, borderColor: tokens.glassCardBorder },
+          ]}
+        >
+          <View style={styles.row}>
+            <SkeletonBlock mode={mode} width={46} height={46} borderRadius={23} />
+            <View style={styles.flexCol}>
+              <SkeletonBlock mode={mode} width={150} height={16} borderRadius={8} />
+              <SkeletonBlock mode={mode} width={105} height={12} borderRadius={6} />
+            </View>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.body}>
+        <View style={styles.row}>
+          <SkeletonBlock mode={mode} width={44} height={44} borderRadius={22} />
+          <SkeletonBlock mode={mode} width={135} height={24} borderRadius={10} />
+        </View>
+
+        {[0, 1].map((idx) => (
+          <View
+            key={idx}
+            style={[
+              styles.card,
+              { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
+            ]}
+          >
+            <View style={styles.row}>
+              <SkeletonBlock mode={mode} width={44} height={44} borderRadius={12} />
+              <View style={styles.flexCol}>
+                <SkeletonBlock mode={mode} width="65%" height={16} borderRadius={8} />
+                <SkeletonBlock mode={mode} width="92%" height={12} borderRadius={6} />
+              </View>
+              <SkeletonBlock mode={mode} width={28} height={28} borderRadius={14} />
+            </View>
+          </View>
+        ))}
       </View>
     </View>
   );

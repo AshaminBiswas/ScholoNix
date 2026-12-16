@@ -20,6 +20,7 @@ import { teacherRepository } from "@/server/school/teacher-repository";
 import { AuthorizationError, ValidationError } from "@/lib/errors";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { logger } from "@/lib/logger";
+import { singleFlightCache } from "@/server/integrations/redis";
 import { getObjectStorageAdapter } from "@/server/storage/storage-registry";
 import { isCalendarEventVisibleToRole } from "@/modules/academics/calendar-utils";
 import { academicStructureStore } from "./academic-structure-store";
@@ -51,6 +52,8 @@ import type {
   PortalHelpdeskCategory,
   PortalHelpdeskStatus,
   PortalSchoolInfoSummary,
+  StudentLeaveApplicationItem,
+  StudentLeaveStatus,
   StudentPortalPayload,
   TeacherAttendanceSessionSummary,
   TeacherExamMarkItem,
@@ -274,18 +277,22 @@ function summarizeAttendanceRecords(
   };
 }
 
+type PortalTxClient = Parameters<Parameters<typeof db.$transaction>[0]>[0];
+
 async function runTenantPortalTx<T>(
   schoolId: string,
-  fn: (tx: Parameters<Parameters<typeof db.$transaction>[0]>[0]) => Promise<T>,
+  fn: (tx: PortalTxClient) => Promise<T>,
 ): Promise<T> {
-  return db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
-    return fn(tx);
-  });
+  return db.$transaction(
+    async (tx) => {
+      await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
+      return fn(tx);
+    },
+    { maxWait: 10_000, timeout: 25_000 },
+  );
 }
 
-async function loadStudentSubDetails(
-  tx: Parameters<Parameters<typeof db.$transaction>[0]>[0],
+async function loadStudentSubDetailsParallel(
   schoolId: string,
   student: {
     id: string;
@@ -299,69 +306,148 @@ async function loadStudentSubDetails(
   const now = new Date();
   const todayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 
-  const [attendanceRows, examRows, homeworkRows, commRows, calendarRows, academicClass, structure] =
-    await Promise.all([
-      tx.studentAttendanceRecord.findMany({
-        where: { schoolId, studentId: student.id },
-        orderBy: { attendanceDate: "desc" },
-        take: 180,
-      }),
-      tx.studentExamResult.findMany({
-        where: { schoolId, studentId: student.id },
-        orderBy: [{ academicYear: "desc" }, { term: "desc" }, { subject: "asc" }],
-        take: 60,
-      }),
-      tx.studentHomeworkItem.findMany({
-        where: { schoolId, studentId: student.id },
-        orderBy: { dueDate: "desc" },
-        take: 40,
-      }),
-      tx.studentCommunication.findMany({
-        where: { schoolId, studentId: student.id },
-        orderBy: { createdAt: "desc" },
-        take: 10,
-      }),
-      tx.schoolCalendarEvent.findMany({
-        where: { schoolId, endDate: { gte: todayStart } },
-        orderBy: { startDate: "asc" },
-        take: 20,
-      }),
-      tx.academicClass.findFirst({
-        where: { schoolId, name: student.currentGrade },
-        select: { id: true },
-      }),
-      academicStructureStore.getState(schoolId),
-    ]);
+  const [primaryBatch, secondaryBatch, structure] = await Promise.all([
+    runTenantPortalTx(schoolId, async (tx) => {
+      const [attendanceRows, examRows, homeworkRows, commRows] = await Promise.all([
+        tx.studentAttendanceRecord.findMany({
+          where: { schoolId, studentId: student.id },
+          orderBy: { attendanceDate: "desc" },
+          take: 180,
+        }),
+        tx.studentExamResult.findMany({
+          where: { schoolId, studentId: student.id },
+          orderBy: [{ academicYear: "desc" }, { term: "desc" }, { subject: "asc" }],
+          take: 60,
+        }),
+        tx.studentHomeworkItem.findMany({
+          where: { schoolId, studentId: student.id },
+          orderBy: { dueDate: "desc" },
+          take: 40,
+        }),
+        tx.studentCommunication.findMany({
+          where: { schoolId, studentId: student.id },
+          orderBy: { createdAt: "desc" },
+          take: 10,
+        }),
+      ]);
+      return { attendanceRows, examRows, homeworkRows, commRows };
+    }),
+    runTenantPortalTx(schoolId, async (tx) => {
+      const [calendarRows, academicClass, ledgerPayments] = await Promise.all([
+        tx.schoolCalendarEvent.findMany({
+          where: { schoolId, endDate: { gte: todayStart } },
+          orderBy: { startDate: "asc" },
+          take: 20,
+        }),
+        tx.academicClass.findFirst({
+          where: { schoolId, name: student.currentGrade },
+          select: { id: true },
+        }),
+        student.applicationId
+          ? Promise.all([
+              tx.admissionFeeLedger.findFirst({
+                where: { schoolId, applicationId: student.applicationId },
+              }),
+              tx.admissionFeePayment.findMany({
+                where: { schoolId, applicationId: student.applicationId },
+                orderBy: { paymentDate: "desc" },
+                take: 10,
+              }),
+            ])
+          : Promise.resolve([
+              null,
+              [] as Awaited<ReturnType<PortalTxClient["admissionFeePayment"]["findMany"]>>,
+            ] as [
+              Awaited<ReturnType<PortalTxClient["admissionFeeLedger"]["findFirst"]>>,
+              Awaited<ReturnType<PortalTxClient["admissionFeePayment"]["findMany"]>>,
+            ]),
+      ]);
+      const assignments = academicClass
+        ? await tx.classSubjectAssignment.findMany({
+            where: { schoolId, classId: academicClass.id, isActive: true },
+            include: { subject: true },
+            orderBy: { createdAt: "asc" },
+          })
+        : [];
+      return {
+        calendarRows,
+        assignments,
+        ledger: ledgerPayments[0],
+        payments: ledgerPayments[1],
+      };
+    }),
+    academicStructureStore.getState(schoolId),
+  ]);
 
-  let subjects: StudentPortalPayload["subjects"] = [];
-  if (academicClass) {
-    const assignments = await tx.classSubjectAssignment.findMany({
-      where: { schoolId, classId: academicClass.id, isActive: true },
-      include: { subject: true },
-      orderBy: { createdAt: "asc" },
-    });
-    subjects = assignments.map((a) => ({
-      id: a.id,
-      code: a.subject.code,
-      name: a.subject.name,
-      category: a.subject.category,
-      teacherName: a.teacherName,
-      weeklyPeriods: a.weeklyPeriods,
-    }));
-  }
+  return formatStudentSubDetails({
+    student,
+    viewerRole,
+    todayStart,
+    attendanceRows: primaryBatch.attendanceRows,
+    examRows: primaryBatch.examRows,
+    homeworkRows: primaryBatch.homeworkRows,
+    commRows: primaryBatch.commRows,
+    calendarRows: secondaryBatch.calendarRows,
+    assignments: secondaryBatch.assignments,
+    ledger: secondaryBatch.ledger,
+    payments: secondaryBatch.payments,
+    structure,
+  });
+}
+
+function formatStudentSubDetails(params: {
+  student: {
+    id: string;
+    applicationId: string | null;
+    currentGrade: string;
+    currentSection?: string;
+    currentAcademicYear: string;
+  };
+  viewerRole: string;
+  todayStart: Date;
+  attendanceRows: Awaited<ReturnType<PortalTxClient["studentAttendanceRecord"]["findMany"]>>;
+  examRows: Awaited<ReturnType<PortalTxClient["studentExamResult"]["findMany"]>>;
+  homeworkRows: Awaited<ReturnType<PortalTxClient["studentHomeworkItem"]["findMany"]>>;
+  commRows: Awaited<ReturnType<PortalTxClient["studentCommunication"]["findMany"]>>;
+  calendarRows: Awaited<ReturnType<PortalTxClient["schoolCalendarEvent"]["findMany"]>>;
+  assignments: Array<{
+    id: string;
+    teacherName: string | null;
+    weeklyPeriods: number;
+    subject: { code: string; name: string; category: string };
+  }>;
+  ledger: Awaited<ReturnType<PortalTxClient["admissionFeeLedger"]["findFirst"]>>;
+  payments: ReadonlyArray<
+    Awaited<ReturnType<PortalTxClient["admissionFeePayment"]["findMany"]>>[number]
+  >;
+  structure: Awaited<ReturnType<typeof academicStructureStore.getState>>;
+}) {
+  const {
+    student,
+    viewerRole,
+    todayStart,
+    attendanceRows,
+    examRows,
+    homeworkRows,
+    commRows,
+    calendarRows,
+    assignments,
+    ledger,
+    payments,
+    structure,
+  } = params;
+
+  const subjects: StudentPortalPayload["subjects"] = assignments.map((a) => ({
+    id: a.id,
+    code: a.subject.code,
+    name: a.subject.name,
+    category: a.subject.category,
+    teacherName: a.teacherName,
+    weeklyPeriods: a.weeklyPeriods,
+  }));
 
   let feeSummary = emptyFeeSummary();
   if (student.applicationId) {
-    const [ledger, payments] = await Promise.all([
-      tx.admissionFeeLedger.findFirst({
-        where: { schoolId, applicationId: student.applicationId },
-      }),
-      tx.admissionFeePayment.findMany({
-        where: { schoolId, applicationId: student.applicationId },
-        orderBy: { paymentDate: "desc" },
-        take: 10,
-      }),
-    ]);
     const paidPaise = payments.reduce((sum, p) => sum + p.amountPaise, 0);
     const totalFeePaise = ledger?.totalFeePaise ?? 0;
     const concessionPaise = ledger?.concessionPaise ?? 0;
@@ -380,7 +466,8 @@ async function loadStudentSubDetails(
       createdAt: p.paymentDate.toISOString(),
     }));
     const netTotal = Math.max(0, totalFeePaise - concessionPaise);
-    const baseDueDate = ledger?.updatedAt?.toISOString().slice(0, 10) ?? todayStart.toISOString().slice(0, 10);
+    const baseDueDate =
+      ledger?.updatedAt?.toISOString().slice(0, 10) ?? todayStart.toISOString().slice(0, 10);
     const baseAlloc =
       netTotal > 0
         ? buildFeeBreakdownAndInvoices({
@@ -531,6 +618,95 @@ async function loadStudentSubDetails(
   };
 }
 
+async function loadStudentSubDetails(
+  tx: Parameters<Parameters<typeof db.$transaction>[0]>[0],
+  schoolId: string,
+  student: {
+    id: string;
+    applicationId: string | null;
+    currentGrade: string;
+    currentSection?: string;
+    currentAcademicYear: string;
+  },
+  viewerRole: string,
+) {
+  const now = new Date();
+  const todayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+
+  const [attendanceRows, examRows, homeworkRows, commRows, calendarRows, academicClass, structure] =
+    await Promise.all([
+      tx.studentAttendanceRecord.findMany({
+        where: { schoolId, studentId: student.id },
+        orderBy: { attendanceDate: "desc" },
+        take: 180,
+      }),
+      tx.studentExamResult.findMany({
+        where: { schoolId, studentId: student.id },
+        orderBy: [{ academicYear: "desc" }, { term: "desc" }, { subject: "asc" }],
+        take: 60,
+      }),
+      tx.studentHomeworkItem.findMany({
+        where: { schoolId, studentId: student.id },
+        orderBy: { dueDate: "desc" },
+        take: 40,
+      }),
+      tx.studentCommunication.findMany({
+        where: { schoolId, studentId: student.id },
+        orderBy: { createdAt: "desc" },
+        take: 10,
+      }),
+      tx.schoolCalendarEvent.findMany({
+        where: { schoolId, endDate: { gte: todayStart } },
+        orderBy: { startDate: "asc" },
+        take: 20,
+      }),
+      tx.academicClass.findFirst({
+        where: { schoolId, name: student.currentGrade },
+        select: { id: true },
+      }),
+      academicStructureStore.getState(schoolId),
+    ]);
+
+  const assignments = academicClass
+    ? await tx.classSubjectAssignment.findMany({
+        where: { schoolId, classId: academicClass.id, isActive: true },
+        include: { subject: true },
+        orderBy: { createdAt: "asc" },
+      })
+    : [];
+
+  const [ledger, payments] = student.applicationId
+    ? await Promise.all([
+        tx.admissionFeeLedger.findFirst({
+          where: { schoolId, applicationId: student.applicationId },
+        }),
+        tx.admissionFeePayment.findMany({
+          where: { schoolId, applicationId: student.applicationId },
+          orderBy: { paymentDate: "desc" },
+          take: 10,
+        }),
+      ])
+    : ([null, []] as [
+        Awaited<ReturnType<PortalTxClient["admissionFeeLedger"]["findFirst"]>>,
+        Awaited<ReturnType<PortalTxClient["admissionFeePayment"]["findMany"]>>,
+      ]);
+
+  return formatStudentSubDetails({
+    student,
+    viewerRole,
+    todayStart,
+    attendanceRows,
+    examRows,
+    homeworkRows,
+    commRows,
+    calendarRows,
+    assignments,
+    ledger,
+    payments,
+    structure,
+  });
+}
+
 async function resolveSchoolInfo(schoolId: string, fallbackName: string): Promise<PortalSchoolInfoSummary> {
   const school = await authRepository.findSchoolById(schoolId).catch(() => null);
   return {
@@ -563,6 +739,7 @@ async function buildPortalEnrichment(params: {
   transportAssignment: StudentPortalPayload["transportAssignment"];
   notifications: NonNullable<StudentPortalPayload["notifications"]>;
   helpdeskRequests: NonNullable<StudentPortalPayload["helpdeskRequests"]>;
+  leaveRequests: NonNullable<StudentPortalPayload["leaveRequests"]>;
 }> {
   const [
     schoolInfo,
@@ -575,6 +752,7 @@ async function buildPortalEnrichment(params: {
     docsBundle,
     libraryBooks,
     transportAssignment,
+    leaveRequests,
   ] = await Promise.all([
     resolveSchoolInfo(params.actor.schoolId, params.actor.schoolName),
     examsService
@@ -652,6 +830,14 @@ async function buildPortalEnrichment(params: {
         studentId: params.studentId,
       })
       .catch(() => null),
+    params.studentId
+      ? portalCoreStore
+          .listStudentLeaveRequests({
+            schoolId: params.actor.schoolId,
+            studentId: params.studentId,
+          })
+          .catch(() => [])
+      : Promise.resolve([]),
   ]);
 
   // Published Exam Schedules matching student's class (or ALL)
@@ -807,6 +993,7 @@ async function buildPortalEnrichment(params: {
       ...coreFeed.notifications,
     ].slice(0, 20),
     helpdeskRequests: coreFeed.helpdeskRequests,
+    leaveRequests,
   };
 }
 
@@ -1433,6 +1620,7 @@ export const portalService = {
         timetableSlots: publishedSlots,
         notifications: enrichment.notifications,
         helpdeskRequests: enrichment.helpdeskRequests,
+        leaveRequests: enrichment.leaveRequests,
       };
     }
 
@@ -1536,6 +1724,7 @@ export const portalService = {
           timetableSlots: subDetails.timetableSlots,
           notifications: enrichment.notifications,
           helpdeskRequests: enrichment.helpdeskRequests,
+          leaveRequests: enrichment.leaveRequests,
         };
       });
     } catch (err) {
@@ -1561,7 +1750,7 @@ export const portalService = {
     const isPreviewMode = isSchoolLeadership(actor.role);
 
     if (!canUseDb()) {
-      const [parentSnap, studentSnap, attSnap, structure] = await Promise.all([
+      const [parentSnap, studentSnap, attSnap, structure, acadSnap] = await Promise.all([
         parentRepository.getSnapshot(actor.schoolId),
         studentRepository.getSnapshot(actor.schoolId),
         attendanceRepository.getSnapshot({
@@ -1571,6 +1760,7 @@ export const portalService = {
           asPlatformAdmin: isPreviewMode,
         }),
         academicStructureStore.getState(actor.schoolId),
+        academicsRepository.getSnapshot(actor.schoolId),
       ]);
 
       const actorEmail = (actor.email ?? "").trim().toLowerCase();
@@ -1627,6 +1817,7 @@ export const portalService = {
           children: [],
           selectedChild: null,
           attendanceSummary: emptyAttendanceSummary(),
+          subjects: [],
           examResults: [],
           homework: [],
           feeSummary: emptyFeeSummary(),
@@ -1701,6 +1892,22 @@ export const portalService = {
         }),
       );
 
+      const classNode = selectedStudentRecord
+        ? acadSnap.classes.find(
+            (c) => c.name.toLowerCase() === selectedStudentRecord.currentGrade.toLowerCase(),
+          )
+        : null;
+      const subjects: NonNullable<ParentPortalPayload["subjects"]> = (classNode?.subjects ?? [])
+        .filter((s) => s.isActive)
+        .map((s) => ({
+          id: s.id,
+          code: s.subjectCode,
+          name: s.subjectName,
+          category: s.subjectCategory,
+          teacherName: s.teacherName,
+          weeklyPeriods: s.weeklyPeriods,
+        }));
+
       return {
         linked: true,
         isPreviewMode,
@@ -1736,6 +1943,7 @@ export const portalService = {
         attendanceSummary: dossier
           ? summarizeAttendanceRecords(dossier.attendanceRecords)
           : emptyAttendanceSummary(),
+        subjects,
         examResults: enrichment.examResults,
         publishedExamSchedules: enrichment.publishedExamSchedules,
         leaderboardSummary: enrichment.leaderboardSummary,
@@ -1773,193 +1981,250 @@ export const portalService = {
         timetableSlots: publishedSlots,
         notifications: enrichment.notifications,
         helpdeskRequests: enrichment.helpdeskRequests,
+        leaveRequests: enrichment.leaveRequests,
       };
     }
 
-    try {
-      return await runTenantPortalTx(actor.schoolId, async (tx) => {
-        const guardian = isPreviewMode
-          ? await tx.guardian.findFirst({
-              where: { schoolId: actor.schoolId, status: "ACTIVE" },
-              orderBy: { createdAt: "asc" },
-            })
-          : await tx.guardian.findFirst({
-              where: {
-                schoolId: actor.schoolId,
-                OR: [
-                  { userId: actor.userId },
-                  ...(actor.email ? [{ email: actor.email }] : []),
-                  ...(actor.phone ? [{ phone: actor.phone }] : []),
-                ],
-              },
+    return singleFlightCache(
+      `parent_portal:${actor.schoolId}:${actor.userId}:${requestedStudentId ?? "default"}`,
+      async () => {
+        try {
+          const perfPortalT0 = performance.now();
+          const baseTx = await runTenantPortalTx(actor.schoolId, async (tx) => {
+            const guardian = isPreviewMode
+              ? await tx.guardian.findFirst({
+                  where: { schoolId: actor.schoolId, status: "ACTIVE" },
+                  orderBy: { createdAt: "asc" },
+                })
+              : await tx.guardian.findFirst({
+                  where: {
+                    schoolId: actor.schoolId,
+                    OR: [
+                      { userId: actor.userId },
+                      ...(actor.email ? [{ email: actor.email }] : []),
+                      ...(actor.phone ? [{ phone: actor.phone }] : []),
+                    ],
+                  },
+                });
+
+            if (!guardian) {
+              return { kind: "UNLINKED" as const };
+            }
+
+            const links = await tx.studentGuardianLink.findMany({
+              where: { schoolId: actor.schoolId, guardianId: guardian.id, isActive: true },
+              include: { student: true },
+              orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
             });
 
-        if (!guardian) {
-          return {
-            linked: false,
-            isPreviewMode,
-            guardian: null,
-            children: [],
-            selectedChild: null,
-            attendanceSummary: emptyAttendanceSummary(),
-            examResults: [],
-            homework: [],
-            feeSummary: emptyFeeSummary(),
-            communications: [],
-            teachers: [],
-          };
-        }
+            const children = links.map((l) => ({
+              studentId: l.student.id,
+              studentName: l.student.studentName,
+              admissionNumber: l.student.admissionNumber,
+              grade: l.student.currentGrade,
+              section: l.student.currentSection,
+              relation: l.relation,
+            }));
 
-        const links = await tx.studentGuardianLink.findMany({
-          where: { schoolId: actor.schoolId, guardianId: guardian.id, isActive: true },
-          include: { student: true },
-          orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
-        });
+            const activeLink =
+              (requestedStudentId ? links.find((l) => l.student.id === requestedStudentId) : null) ??
+              links[0] ??
+              null;
 
-        const children = links.map((l) => ({
-          studentId: l.student.id,
-          studentName: l.student.studentName,
-          admissionNumber: l.student.admissionNumber,
-          grade: l.student.currentGrade,
-          section: l.student.currentSection,
-          relation: l.relation,
-        }));
+            return {
+              kind: activeLink ? ("LINKED" as const) : ("NO_WARD" as const),
+              guardian,
+              children,
+              activeStudent: activeLink?.student ?? null,
+            };
+          });
+          const perfPhase1Ms = Math.round(performance.now() - perfPortalT0);
 
-        // Strictly verify requestedStudentId belongs to this guardian's linked children
-        const activeLink =
-          (requestedStudentId ? links.find((l) => l.student.id === requestedStudentId) : null) ??
-          links[0] ??
-          null;
+          if (baseTx.kind === "UNLINKED") {
+            return {
+              linked: false,
+              isPreviewMode,
+              guardian: null,
+              children: [],
+              selectedChild: null,
+              attendanceSummary: emptyAttendanceSummary(),
+              subjects: [],
+              examResults: [],
+              homework: [],
+              feeSummary: emptyFeeSummary(),
+              communications: [],
+              teachers: [],
+            };
+          }
 
-        const [commRows, teacherLinks] = await Promise.all([
-          tx.guardianCommunication.findMany({
-            where: { schoolId: actor.schoolId, guardianId: guardian.id },
-            orderBy: { createdAt: "desc" },
-            take: 15,
-          }),
-          tx.teacherGuardianLink.findMany({
-            where: { schoolId: actor.schoolId, guardianId: guardian.id, isActive: true },
-            include: { teacher: true },
-          }),
-        ]);
+          if (baseTx.kind === "NO_WARD" || !baseTx.activeStudent) {
+            const commRows = await runTenantPortalTx(actor.schoolId, (tx) =>
+              tx.guardianCommunication.findMany({
+                where: { schoolId: actor.schoolId, guardianId: baseTx.guardian.id },
+                orderBy: { createdAt: "desc" },
+                take: 15,
+              }),
+            );
+            return {
+              linked: true,
+              isPreviewMode,
+              guardian: {
+                id: baseTx.guardian.id,
+                fullName: baseTx.guardian.fullName,
+                phone: baseTx.guardian.phone,
+                email: baseTx.guardian.email,
+              },
+              children: baseTx.children,
+              selectedChild: null,
+              attendanceSummary: emptyAttendanceSummary(),
+              subjects: [],
+              examResults: [],
+              homework: [],
+              feeSummary: emptyFeeSummary(),
+              communications: commRows.map((c) => ({
+                id: c.id,
+                senderName: c.senderName,
+                subject: c.subject,
+                body: c.body,
+                channel: c.channel,
+                createdAt: c.createdAt.toISOString(),
+              })),
+              teachers: [],
+            };
+          }
 
-        if (!activeLink) {
-          return {
-            linked: true,
-            isPreviewMode,
-            guardian: {
-              id: guardian.id,
-              fullName: guardian.fullName,
-              phone: guardian.phone,
-              email: guardian.email,
-            },
-            children,
-            selectedChild: null,
-            attendanceSummary: emptyAttendanceSummary(),
-            examResults: [],
-            homework: [],
-            feeSummary: emptyFeeSummary(),
-            communications: commRows.map((c) => ({
-              id: c.id,
-              senderName: c.senderName,
-              subject: c.subject,
-              body: c.body,
-              channel: c.channel,
-              createdAt: c.createdAt.toISOString(),
-            })),
-            teachers: [],
-          };
-        }
-
-        const subDetails = await loadStudentSubDetails(
-          tx,
-          actor.schoolId,
-          activeLink.student,
-          isPreviewMode ? "PARENT" : actor.role,
-        );
-        const enrichment = await buildPortalEnrichment({
-          actor,
-          studentId: activeLink.student.id,
-          className: activeLink.student.currentGrade,
-          sectionName: activeLink.student.currentSection || "A",
-          baseExamResults: subDetails.examResults,
-          baseFeeSummary: subDetails.feeSummary,
-        });
-        return {
-          linked: true,
-          isPreviewMode,
-          schoolInfo: enrichment.schoolInfo,
-          guardian: {
-            id: guardian.id,
-            fullName: guardian.fullName,
-            phone: guardian.phone,
-            email: guardian.email,
-          },
-          children,
-          selectedChild: {
-            id: activeLink.student.id,
-            admissionNumber: activeLink.student.admissionNumber,
-            studentName: activeLink.student.studentName,
-            currentGrade: activeLink.student.currentGrade,
-            currentSection: activeLink.student.currentSection,
-            currentAcademicYear: activeLink.student.currentAcademicYear,
-            currentRollNumber: activeLink.student.currentRollNumber,
-            status: activeLink.student.status,
-            guardianName: activeLink.student.guardianName,
-            guardianPhone: activeLink.student.guardianPhone,
-            photoUrl: await resolveStudentPhotoUrl(
-              activeLink.student.id,
-              activeLink.student.photoKey,
+          const activeStudent = baseTx.activeStudent;
+          const perfPhase2T0 = performance.now();
+          const [commAndTeachers, subDetails, photoUrl] = await Promise.all([
+            runTenantPortalTx(actor.schoolId, async (tx) => {
+              const [commRows, teacherLinks] = await Promise.all([
+                tx.guardianCommunication.findMany({
+                  where: { schoolId: actor.schoolId, guardianId: baseTx.guardian.id },
+                  orderBy: { createdAt: "desc" },
+                  take: 15,
+                }),
+                tx.teacherGuardianLink.findMany({
+                  where: {
+                    schoolId: actor.schoolId,
+                    guardianId: baseTx.guardian.id,
+                    isActive: true,
+                  },
+                  include: { teacher: true },
+                }),
+              ]);
+              return { commRows, teacherLinks };
+            }),
+            loadStudentSubDetailsParallel(
+              actor.schoolId,
+              activeStudent,
+              isPreviewMode ? "PARENT" : actor.role,
             ),
-          },
-          attendanceSummary: subDetails.attendanceSummary,
-          examResults: enrichment.examResults,
-          publishedExamSchedules: enrichment.publishedExamSchedules,
-          leaderboardSummary: enrichment.leaderboardSummary,
-          issuedCertificates: enrichment.issuedCertificates,
-          studentDocuments: enrichment.studentDocuments,
-          libraryBooks: enrichment.libraryBooks,
-          transportAssignment: enrichment.transportAssignment,
-          studyResources: enrichment.studyResources,
-          homework: subDetails.homework,
-          feeSummary: enrichment.feeSummary,
-          communications: commRows.map((c) => ({
-            id: c.id,
-            senderName: c.senderName,
-            subject: c.subject,
-            body: c.body,
-            channel: c.channel,
-            createdAt: c.createdAt.toISOString(),
-          })),
-          teachers: teacherLinks.map((tl) => ({
-            id: tl.id,
-            fullName: tl.teacher.fullName,
-            designation: tl.teacher.designation,
-            subjectName: tl.relationType,
-            canCommunicate: tl.canCommunicate,
-          })),
-          upcomingEvents: subDetails.upcomingEvents,
-          timetableSlots: subDetails.timetableSlots,
+            resolveStudentPhotoUrl(activeStudent.id, activeStudent.photoKey),
+          ]);
+          const perfPhase2Ms = Math.round(performance.now() - perfPhase2T0);
+
+          const perfEnrichT0 = performance.now();
+          const enrichment = await buildPortalEnrichment({
+            actor,
+            studentId: activeStudent.id,
+            className: activeStudent.currentGrade,
+            sectionName: activeStudent.currentSection || "A",
+            baseExamResults: subDetails.examResults,
+            baseFeeSummary: subDetails.feeSummary,
+          });
+          const perfEnrichMs = Math.round(performance.now() - perfEnrichT0);
+          const perfTotalMs = Math.round(performance.now() - perfPortalT0);
+          if (perfTotalMs > 300 || process.env.SCHOLONIX_PERF_LOG === "1") {
+            console.info(
+              `[PERF] getParentPortalData: total=${perfTotalMs}ms phase1=${perfPhase1Ms}ms phase2=${perfPhase2Ms}ms enrich=${perfEnrichMs}ms`,
+            );
+          }
+
+          const txResult = {
+            guardian: baseTx.guardian,
+            children: baseTx.children,
+            activeStudent,
+            commRows: commAndTeachers.commRows,
+            teacherLinks: commAndTeachers.teacherLinks,
+            subDetails,
+          };
+
+          return {
+        linked: true,
+        isPreviewMode,
+        schoolInfo: enrichment.schoolInfo,
+        guardian: {
+          id: txResult.guardian.id,
+          fullName: txResult.guardian.fullName,
+          phone: txResult.guardian.phone,
+          email: txResult.guardian.email,
+        },
+        children: txResult.children,
+        selectedChild: {
+          id: txResult.activeStudent.id,
+          admissionNumber: txResult.activeStudent.admissionNumber,
+          studentName: txResult.activeStudent.studentName,
+          currentGrade: txResult.activeStudent.currentGrade,
+          currentSection: txResult.activeStudent.currentSection,
+          currentAcademicYear: txResult.activeStudent.currentAcademicYear,
+          currentRollNumber: txResult.activeStudent.currentRollNumber,
+          status: txResult.activeStudent.status,
+          guardianName: txResult.activeStudent.guardianName,
+          guardianPhone: txResult.activeStudent.guardianPhone,
+          photoUrl,
+        },
+        attendanceSummary: txResult.subDetails.attendanceSummary,
+        subjects: txResult.subDetails.subjects,
+        examResults: enrichment.examResults,
+        publishedExamSchedules: enrichment.publishedExamSchedules,
+        leaderboardSummary: enrichment.leaderboardSummary,
+        issuedCertificates: enrichment.issuedCertificates,
+        studentDocuments: enrichment.studentDocuments,
+        libraryBooks: enrichment.libraryBooks,
+        transportAssignment: enrichment.transportAssignment,
+        studyResources: enrichment.studyResources,
+        homework: txResult.subDetails.homework,
+        feeSummary: enrichment.feeSummary,
+        communications: txResult.commRows.map((c) => ({
+          id: c.id,
+          senderName: c.senderName,
+          subject: c.subject,
+          body: c.body,
+          channel: c.channel,
+          createdAt: c.createdAt.toISOString(),
+        })),
+        teachers: txResult.teacherLinks.map((tl) => ({
+          id: tl.id,
+          fullName: tl.teacher.fullName,
+          designation: tl.teacher.designation,
+          subjectName: tl.relationType,
+          canCommunicate: tl.canCommunicate,
+        })),
+          upcomingEvents: txResult.subDetails.upcomingEvents,
+          timetableSlots: txResult.subDetails.timetableSlots,
           notifications: enrichment.notifications,
           helpdeskRequests: enrichment.helpdeskRequests,
+          leaveRequests: enrichment.leaveRequests,
         };
-      });
-    } catch (err) {
-      logger.warn({ err, schoolId: actor.schoolId }, "Parent portal data lookup failed");
-      return {
-        linked: false,
-        isPreviewMode,
-        guardian: null,
-        children: [],
-        selectedChild: null,
-        attendanceSummary: emptyAttendanceSummary(),
-        examResults: [],
-        homework: [],
-        feeSummary: emptyFeeSummary(),
-        communications: [],
-        teachers: [],
-      };
-    }
+      } catch (err) {
+        logger.warn({ err, schoolId: actor.schoolId }, "Parent portal data lookup failed");
+        return {
+          linked: false,
+          isPreviewMode,
+          guardian: null,
+          children: [],
+          selectedChild: null,
+          attendanceSummary: emptyAttendanceSummary(),
+          subjects: [],
+          examResults: [],
+          homework: [],
+          feeSummary: emptyFeeSummary(),
+          communications: [],
+          teachers: [],
+        };
+      }
+    },
+    );
   },
 
   async getTeacherPortalData(
@@ -2282,7 +2547,9 @@ export const portalService = {
           classAssignments: assignments.map((a) => ({
             id: a.id,
             className: a.academicClass.name,
+            subjectCode: a.subject.code,
             subjectName: a.subject.name,
+            subjectCategory: a.subject.category,
             academicYear: a.academicYear,
             weeklyPeriods: a.weeklyPeriods,
           })),
@@ -2727,6 +2994,451 @@ export const portalService = {
       entityType: "teacher_leave_requests",
       entityId: updated.id,
       details: { status: updated.status, teacherId: updated.teacherId },
+    });
+
+    return updated;
+  },
+
+  async listAuthorizedStudentLeaveRequests(
+    actor: PortalActorContext,
+    requestedStudentId?: string | null,
+  ): Promise<StudentLeaveApplicationItem[]> {
+    const upperRole = actor.role.toUpperCase();
+    const isLeadership = isSchoolLeadership(upperRole) || upperRole === "TEACHER";
+
+    if (isLeadership) {
+      return portalCoreStore.listStudentLeaveRequests({
+        schoolId: actor.schoolId,
+        studentId: requestedStudentId?.trim() || null,
+        isLeadership: true,
+      });
+    }
+
+    const authorizedStudentIds: string[] = [];
+    const actorEmail = (actor.email ?? "").trim().toLowerCase();
+    const actorPhone = (actor.phone ?? "").trim();
+
+    if (canUseDb()) {
+      await runTenantPortalTx(actor.schoolId, async (tx) => {
+        if (upperRole === "STUDENT") {
+          const stu = await tx.student.findFirst({
+            where: {
+              schoolId: actor.schoolId,
+              OR: [
+                { userId: actor.userId },
+                ...(actorEmail ? [{ email: actorEmail }] : []),
+                ...(actorPhone ? [{ phone: actorPhone }] : []),
+              ],
+            },
+            select: { id: true },
+          });
+          if (stu) authorizedStudentIds.push(stu.id);
+        } else {
+          const guardian = await tx.guardian.findFirst({
+            where: {
+              schoolId: actor.schoolId,
+              OR: [
+                { userId: actor.userId },
+                ...(actorEmail ? [{ email: actorEmail }] : []),
+                ...(actorPhone ? [{ phone: actorPhone }] : []),
+              ],
+            },
+            select: { id: true },
+          });
+          if (guardian) {
+            const links = await tx.studentGuardianLink.findMany({
+              where: { schoolId: actor.schoolId, guardianId: guardian.id, isActive: true },
+              select: { studentId: true },
+            });
+            for (const l of links) authorizedStudentIds.push(l.studentId);
+          }
+          if (authorizedStudentIds.length === 0 && (actorEmail || actorPhone)) {
+            const fallback = await tx.student.findMany({
+              where: {
+                schoolId: actor.schoolId,
+                OR: [
+                  ...(actorEmail ? [{ guardianEmail: actorEmail }] : []),
+                  ...(actorPhone ? [{ guardianPhone: actorPhone }] : []),
+                ],
+              },
+              select: { id: true },
+              take: 10,
+            });
+            for (const s of fallback) authorizedStudentIds.push(s.id);
+          }
+        }
+      });
+    } else {
+      const [studentSnap, parentSnap] = await Promise.all([
+        studentRepository.getSnapshot(actor.schoolId),
+        parentRepository.getSnapshot(actor.schoolId),
+      ]);
+      if (upperRole === "STUDENT") {
+        const stu = studentSnap.students.find(
+          (s) =>
+            (actorEmail && s.email && s.email.trim().toLowerCase() === actorEmail) ||
+            (actorPhone && s.phone && s.phone.trim() === actorPhone),
+        );
+        if (stu) authorizedStudentIds.push(stu.id);
+      } else {
+        const guardian = parentSnap.guardians.find(
+          (g) =>
+            g.userId === actor.userId ||
+            (actorEmail && g.email && g.email.trim().toLowerCase() === actorEmail) ||
+            (actorPhone && g.phone && g.phone.trim() === actorPhone),
+        );
+        if (guardian) {
+          for (const w of guardian.wards) authorizedStudentIds.push(w.studentId);
+        }
+        for (const s of studentSnap.students) {
+          if (
+            (actorEmail && s.guardianEmail && s.guardianEmail.trim().toLowerCase() === actorEmail) ||
+            (actorPhone && s.guardianPhone && s.guardianPhone.trim() === actorPhone)
+          ) {
+            if (!authorizedStudentIds.includes(s.id)) authorizedStudentIds.push(s.id);
+          }
+        }
+      }
+    }
+
+    if (requestedStudentId?.trim()) {
+      if (!authorizedStudentIds.includes(requestedStudentId.trim())) {
+        throw new AuthorizationError(
+          "Forbidden: You can only view leave requests for your own or linked child profile.",
+        );
+      }
+      return portalCoreStore.listStudentLeaveRequests({
+        schoolId: actor.schoolId,
+        studentId: requestedStudentId.trim(),
+      });
+    }
+
+    return portalCoreStore.listStudentLeaveRequests({
+      schoolId: actor.schoolId,
+      studentIds: authorizedStudentIds,
+      requesterUserId: actor.userId,
+    });
+  },
+
+  async submitStudentLeaveRequest(
+    actor: PortalActorContext,
+    input: {
+      studentId?: string | null;
+      leaveType: string;
+      startDate: string;
+      endDate: string;
+      reason: string;
+      attachmentName?: string | null;
+      attachmentMimeType?: string | null;
+      attachmentSizeBytes?: number | null;
+      attachmentDataUrl?: string | null;
+    },
+  ): Promise<StudentLeaveApplicationItem> {
+    const upperRole = actor.role.toUpperCase();
+    const isLeadership = isSchoolLeadership(upperRole);
+    const actorEmail = (actor.email ?? "").trim().toLowerCase();
+    const actorPhone = (actor.phone ?? "").trim();
+    const reqStudentId = input.studentId?.trim() || null;
+
+    let targetStudent: {
+      id: string;
+      studentName: string;
+      currentGrade: string;
+      currentSection: string;
+    } | null = null;
+
+    if (canUseDb()) {
+      targetStudent = await runTenantPortalTx(actor.schoolId, async (tx) => {
+        if (upperRole === "STUDENT" && !isLeadership) {
+          const self = await tx.student.findFirst({
+            where: {
+              schoolId: actor.schoolId,
+              OR: [
+                { userId: actor.userId },
+                ...(actorEmail ? [{ email: actorEmail }] : []),
+                ...(actorPhone ? [{ phone: actorPhone }] : []),
+              ],
+            },
+          });
+          if (!self) {
+            throw new AuthorizationError("No linked student profile found.");
+          }
+          if (reqStudentId && reqStudentId !== self.id) {
+            throw new AuthorizationError(
+              "Forbidden: Students can only submit leave requests for their own profile.",
+            );
+          }
+          return {
+            id: self.id,
+            studentName: self.studentName,
+            currentGrade: self.currentGrade,
+            currentSection: self.currentSection || "A",
+          };
+        }
+
+        if (isLeadership) {
+          const stu = reqStudentId
+            ? await tx.student.findFirst({ where: { schoolId: actor.schoolId, id: reqStudentId } })
+            : await tx.student.findFirst({
+                where: { schoolId: actor.schoolId },
+                orderBy: { studentName: "asc" },
+              });
+          if (!stu) throw new AuthorizationError("Student not found in your school.");
+          return {
+            id: stu.id,
+            studentName: stu.studentName,
+            currentGrade: stu.currentGrade,
+            currentSection: stu.currentSection || "A",
+          };
+        }
+
+        const guardian = await tx.guardian.findFirst({
+          where: {
+            schoolId: actor.schoolId,
+            OR: [
+              { userId: actor.userId },
+              ...(actorEmail ? [{ email: actorEmail }] : []),
+              ...(actorPhone ? [{ phone: actorPhone }] : []),
+            ],
+          },
+        });
+        const links = guardian
+          ? await tx.studentGuardianLink.findMany({
+              where: { schoolId: actor.schoolId, guardianId: guardian.id, isActive: true },
+              include: { student: true },
+              orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
+            })
+          : [];
+        const matchedLink = reqStudentId
+          ? links.find((l) => l.student.id === reqStudentId)
+          : links[0];
+        if (matchedLink) {
+          return {
+            id: matchedLink.student.id,
+            studentName: matchedLink.student.studentName,
+            currentGrade: matchedLink.student.currentGrade,
+            currentSection: matchedLink.student.currentSection || "A",
+          };
+        }
+        const fallbackStu = await tx.student.findFirst({
+          where: {
+            schoolId: actor.schoolId,
+            ...(reqStudentId ? { id: reqStudentId } : {}),
+            OR: [
+              ...(actorEmail ? [{ guardianEmail: actorEmail }] : []),
+              ...(actorPhone ? [{ guardianPhone: actorPhone }] : []),
+            ],
+          },
+        });
+        if (!fallbackStu) {
+          throw new AuthorizationError(
+            "Forbidden: You may only submit leave requests for your linked children.",
+          );
+        }
+        return {
+          id: fallbackStu.id,
+          studentName: fallbackStu.studentName,
+          currentGrade: fallbackStu.currentGrade,
+          currentSection: fallbackStu.currentSection || "A",
+        };
+      });
+    } else {
+      const [studentSnap, parentSnap] = await Promise.all([
+        studentRepository.getSnapshot(actor.schoolId),
+        parentRepository.getSnapshot(actor.schoolId),
+      ]);
+      if (upperRole === "STUDENT" && !isLeadership) {
+        const self = studentSnap.students.find(
+          (s) =>
+            (actorEmail && s.email && s.email.trim().toLowerCase() === actorEmail) ||
+            (actorPhone && s.phone && s.phone.trim() === actorPhone),
+        );
+        if (!self) throw new AuthorizationError("No linked student profile found.");
+        if (reqStudentId && reqStudentId !== self.id) {
+          throw new AuthorizationError(
+            "Forbidden: Students can only submit leave requests for their own profile.",
+          );
+        }
+        targetStudent = {
+          id: self.id,
+          studentName: self.studentName,
+          currentGrade: self.currentGrade,
+          currentSection: self.currentSection || "A",
+        };
+      } else if (isLeadership) {
+        const stu = reqStudentId
+          ? studentSnap.students.find((s) => s.id === reqStudentId)
+          : studentSnap.students[0];
+        if (!stu) throw new AuthorizationError("Student not found in your school.");
+        targetStudent = {
+          id: stu.id,
+          studentName: stu.studentName,
+          currentGrade: stu.currentGrade,
+          currentSection: stu.currentSection || "A",
+        };
+      } else {
+        const guardian = parentSnap.guardians.find(
+          (g) =>
+            g.userId === actor.userId ||
+            (actorEmail && g.email && g.email.trim().toLowerCase() === actorEmail) ||
+            (actorPhone && g.phone && g.phone.trim() === actorPhone),
+        );
+        const wardIds = new Set((guardian?.wards ?? []).map((w) => w.studentId));
+        for (const s of studentSnap.students) {
+          if (
+            (actorEmail && s.guardianEmail && s.guardianEmail.trim().toLowerCase() === actorEmail) ||
+            (actorPhone && s.guardianPhone && s.guardianPhone.trim() === actorPhone)
+          ) {
+            wardIds.add(s.id);
+          }
+        }
+        const chosenId = reqStudentId ?? Array.from(wardIds)[0] ?? null;
+        if (!chosenId || !wardIds.has(chosenId)) {
+          throw new AuthorizationError(
+            "Forbidden: You may only submit leave requests for your linked children.",
+          );
+        }
+        const match = studentSnap.students.find((s) => s.id === chosenId);
+        if (!match) throw new AuthorizationError("Linked student record not found.");
+        targetStudent = {
+          id: match.id,
+          studentName: match.studentName,
+          currentGrade: match.currentGrade,
+          currentSection: match.currentSection || "A",
+        };
+      }
+    }
+
+    if (!targetStudent) {
+      throw new AuthorizationError("Student profile could not be resolved.");
+    }
+
+    const daysCount = computeInclusiveDays(input.startDate, input.endDate);
+    if (
+      typeof input.attachmentSizeBytes === "number" &&
+      input.attachmentSizeBytes > 5 * 1024 * 1024
+    ) {
+      throw new ValidationError("Attachment size must not exceed 5 MB.");
+    }
+
+    const record = await portalCoreStore.createStudentLeaveRequest({
+      schoolId: actor.schoolId,
+      studentId: targetStudent.id,
+      studentName: targetStudent.studentName,
+      className: targetStudent.currentGrade,
+      sectionName: targetStudent.currentSection,
+      requesterUserId: actor.userId,
+      requesterRole: actor.role,
+      requesterName: actor.userName,
+      leaveType: input.leaveType,
+      startDate: input.startDate,
+      endDate: input.endDate,
+      daysCount,
+      reason: input.reason,
+      attachmentName: input.attachmentName ?? null,
+      attachmentMimeType: input.attachmentMimeType ?? null,
+      attachmentSizeBytes: input.attachmentSizeBytes ?? null,
+      attachmentDataUrl:
+        input.attachmentDataUrl && input.attachmentDataUrl.length <= 2_500_000
+          ? input.attachmentDataUrl
+          : null,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_STUDENT_LEAVE_SUBMITTED",
+      entityType: "student_leave_requests",
+      entityId: record.id,
+      details: {
+        applicationCode: record.applicationCode,
+        studentId: record.studentId,
+        leaveType: record.leaveType,
+        startDate: record.startDate,
+        endDate: record.endDate,
+        daysCount: record.daysCount,
+      },
+    });
+
+    return record;
+  },
+
+  async cancelStudentLeaveRequest(
+    actor: PortalActorContext,
+    input: { requestId: string },
+  ): Promise<StudentLeaveApplicationItem> {
+    const existing = await portalCoreStore.findStudentLeaveRequestById({
+      schoolId: actor.schoolId,
+      requestId: input.requestId,
+    });
+    if (!existing) {
+      throw new ValidationError("Leave application not found.");
+    }
+    if (existing.status !== "PENDING") {
+      throw new ValidationError("Only pending leave applications can be cancelled.");
+    }
+
+    const isLeadership = isSchoolLeadership(actor.role);
+    if (!isLeadership && existing.requesterUserId !== actor.userId) {
+      const authorized = await this.listAuthorizedStudentLeaveRequests(actor, existing.studentId).catch(
+        () => [],
+      );
+      if (!authorized.some((r) => r.id === existing.id)) {
+        throw new AuthorizationError("Forbidden: You cannot cancel another user's leave application.");
+      }
+    }
+
+    const updated = await portalCoreStore.cancelStudentLeaveRequest({
+      schoolId: actor.schoolId,
+      requestId: input.requestId,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_STUDENT_LEAVE_CANCELLED",
+      entityType: "student_leave_requests",
+      entityId: updated.id,
+      details: { applicationCode: updated.applicationCode, studentId: updated.studentId },
+    });
+
+    return updated;
+  },
+
+  async reviewStudentLeaveRequest(
+    actor: PortalActorContext,
+    input: {
+      requestId: string;
+      status: Extract<StudentLeaveStatus, "APPROVED" | "REJECTED">;
+      reviewerNote?: string | null;
+    },
+  ): Promise<StudentLeaveApplicationItem> {
+    const upperRole = actor.role.toUpperCase();
+    if (!isSchoolLeadership(upperRole) && upperRole !== "TEACHER") {
+      throw new AuthorizationError(
+        "Forbidden: Only School Administrators or Teachers can review student leave applications.",
+      );
+    }
+
+    const updated = await portalCoreStore.reviewStudentLeaveRequest({
+      schoolId: actor.schoolId,
+      requestId: input.requestId,
+      status: input.status,
+      reviewerName: actor.userName,
+      reviewerNote: input.reviewerNote,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_STUDENT_LEAVE_REVIEWED",
+      entityType: "student_leave_requests",
+      entityId: updated.id,
+      details: {
+        applicationCode: updated.applicationCode,
+        studentId: updated.studentId,
+        status: updated.status,
+      },
     });
 
     return updated;

@@ -2,6 +2,11 @@
 import "server-only";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
+import { singleFlightCache } from "@/server/integrations/redis";
+import {
+  invalidateTenantExtendedConfig,
+  readTenantExtendedConfig,
+} from "@/server/school/extended-config-cache";
 import {
   CONFIGURABLE_ROLES,
   ROLE_PERMISSIONS,
@@ -34,27 +39,19 @@ async function canUseDb(): Promise<boolean> {
 export const rolePermissionsStore = {
   async ensureLoaded(schoolId: string): Promise<SchoolRoleOverridesMap> {
     if (await canUseDb()) {
-      try {
-        const raw = await db.$transaction(async (tx) => {
-          await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
-          const setting = await (tx as any).admissionSetting.findUnique({
-            where: { schoolId },
-            select: { extendedConfig: true },
-          });
-          const ext =
-            setting?.extendedConfig && typeof setting.extendedConfig === "object"
-              ? (setting.extendedConfig as Record<string, unknown>)
-              : null;
-          return ext?.rolePermissionsV1 as SchoolRoleOverridesMap | undefined;
-        });
-        const clean: SchoolRoleOverridesMap = raw && typeof raw === "object" ? raw : {};
-        setSchoolRoleOverridesCache(schoolId, clean);
-        return clean;
-      } catch {
-        const mem = getMemoryMap(schoolId);
-        setSchoolRoleOverridesCache(schoolId, mem);
-        return mem;
-      }
+      return singleFlightCache(`roleperms:${schoolId}`, async () => {
+        try {
+          const ext = await readTenantExtendedConfig(schoolId);
+          const raw = ext?.rolePermissionsV1 as SchoolRoleOverridesMap | undefined;
+          const clean: SchoolRoleOverridesMap = raw && typeof raw === "object" ? raw : {};
+          setSchoolRoleOverridesCache(schoolId, clean);
+          return clean;
+        } catch {
+          const mem = getMemoryMap(schoolId);
+          setSchoolRoleOverridesCache(schoolId, mem);
+          return mem;
+        }
+      });
     }
     const mem = getMemoryMap(schoolId);
     setSchoolRoleOverridesCache(schoolId, mem);
@@ -110,6 +107,7 @@ export const rolePermissionsStore = {
             });
           }
         });
+        await invalidateTenantExtendedConfig(schoolId).catch(() => {});
       } catch {
         if (!globalForRolePermStore.__scholonixRolePermissionsStore) {
           globalForRolePermStore.__scholonixRolePermissionsStore = {};
@@ -149,6 +147,7 @@ export const rolePermissionsStore = {
             });
           }
         });
+        await invalidateTenantExtendedConfig(schoolId).catch(() => {});
       } catch {
         // Fallback below
       }

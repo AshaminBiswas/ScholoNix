@@ -3,13 +3,16 @@ import type {
   AuthorizedCampusRole,
   LiveBusWorkspaceSnapshot,
   MobileAuthResponse,
+  MobileCommunicationsWorkspace,
   MobileFeePayResponse,
   MobileLeaveRequestItem,
   MobileMeResponse,
+  MobileSchoolNoticeItem,
   MobileSettingsState,
   MobileSupportTicketItem,
   MobileTransportResponse,
   ParentPortalPayload,
+  StudentLeaveApplicationItem,
   StudentPortalPayload,
   TeacherPortalPayload,
   TransportWorkspaceSnapshot,
@@ -33,6 +36,8 @@ export interface MobileClientOptions {
   baseUrl: string;
   getToken?: () => string | null | Promise<string | null>;
   onUnauthorized?: () => void | Promise<void>;
+  onOnlineConfirmed?: () => void;
+  timeoutMs?: number;
   fetchImpl?: typeof fetch;
 }
 
@@ -194,12 +199,16 @@ export class ScholoNixMobileClient {
   private readonly baseUrl: string;
   private readonly getToken?: () => string | null | Promise<string | null>;
   private readonly onUnauthorized?: () => void | Promise<void>;
+  private readonly onOnlineConfirmed?: () => void;
+  private readonly timeoutMs: number;
   private readonly fetchImpl: typeof fetch;
 
   constructor(options: MobileClientOptions) {
     this.baseUrl = normalizeBaseUrl(options.baseUrl);
     this.getToken = options.getToken;
     this.onUnauthorized = options.onUnauthorized;
+    this.onOnlineConfirmed = options.onOnlineConfirmed;
+    this.timeoutMs = options.timeoutMs ?? 30_000;
     const rawFetch =
       options.fetchImpl ??
       ((input: RequestInfo | URL, init?: RequestInit) =>
@@ -237,11 +246,34 @@ export class ScholoNixMobileClient {
     }
 
     const fetchFn = this.fetchImpl;
-    const res = await fetchFn(`${this.baseUrl}${path}`, {
-      method: init.method ?? "GET",
-      headers,
-      body: encodedBody,
-    });
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer =
+      controller && this.timeoutMs > 0
+        ? setTimeout(() => controller.abort(), this.timeoutMs)
+        : null;
+
+    let res: Response;
+    try {
+      res = await fetchFn(`${this.baseUrl}${path}`, {
+        method: init.method ?? "GET",
+        headers,
+        body: encodedBody,
+        ...(controller ? { signal: controller.signal } : {}),
+      });
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") {
+        throw new MobileApiError({
+          status: 408,
+          code: "REQUEST_TIMEOUT",
+          message: "Request timed out. Please check your connection and try again.",
+        });
+      }
+      throw err;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+
+    this.onOnlineConfirmed?.();
 
     const text = await res.text();
     let json: unknown = null;
@@ -532,20 +564,50 @@ export class ScholoNixMobileClient {
 
   // ---- Leave, Events, Notices, Support, Preferences ----
 
-  getLeaveRequests(): Promise<{ success: true; requests: MobileLeaveRequestItem[] }> {
-    return this.request("/api/mobile/leave");
+  getLeaveRequests(studentId?: string): Promise<{
+    success: true;
+    requests: MobileLeaveRequestItem[];
+    applications?: StudentLeaveApplicationItem[];
+  }> {
+    const qs = studentId ? `?studentId=${encodeURIComponent(studentId)}` : "";
+    return this.request(`/api/mobile/leave${qs}`);
   }
 
   createLeaveRequest(input: {
-    studentId?: string;
+    studentId?: string | null;
+    leaveType?: string;
     fromDate: string;
     toDate: string;
     reason: string;
-  }): Promise<{ success: true; request: MobileLeaveRequestItem }> {
+    attachmentName?: string | null;
+    attachmentMimeType?: string | null;
+    attachmentSizeBytes?: number | null;
+    attachmentDataUrl?: string | null;
+  }): Promise<{
+    success: true;
+    request: MobileLeaveRequestItem;
+    application?: StudentLeaveApplicationItem;
+  }> {
     return this.request("/api/mobile/leave", {
       method: "POST",
       body: input,
     });
+  }
+
+  cancelStudentLeaveRequest(
+    portal: "parent" | "student",
+    requestId: string,
+  ): Promise<{ success: true; leaveRequest: StudentLeaveApplicationItem }> {
+    return this.request<{ success: true; leaveRequest: StudentLeaveApplicationItem }>(
+      `/api/school/portals/${portal}`,
+      {
+        method: "POST",
+        body: {
+          action: "CANCEL_STUDENT_LEAVE_REQUEST",
+          requestId,
+        },
+      },
+    );
   }
 
   getEvents(academicYear?: string): Promise<{
@@ -607,6 +669,34 @@ export class ScholoNixMobileClient {
     return this.request("/api/mobile/notices/acknowledge", {
       method: "POST",
       body: { noticeId },
+    });
+  }
+
+  async getCommunicationsWorkspace(params?: {
+    includeArchived?: boolean;
+    studentId?: string;
+  }): Promise<MobileCommunicationsWorkspace> {
+    const query = new URLSearchParams();
+    if (params?.includeArchived) query.set("includeArchived", "1");
+    if (params?.studentId) query.set("studentId", params.studentId);
+    const qs = query.toString();
+    const res = await this.request<{
+      success: true;
+      workspace: MobileCommunicationsWorkspace;
+    }>(`/api/school/communications${qs ? `?${qs}` : ""}`);
+    return res.workspace;
+  }
+
+  postNoticeAction(
+    body:
+      | { action: "MARK_NOTICE_READ"; noticeId: string }
+      | { action: "ACKNOWLEDGE_NOTICE"; noticeId: string; note?: string | null }
+      | { action: "TOGGLE_NOTICE_IMPORTANT"; noticeId: string; important: boolean }
+      | { action: "TOGGLE_NOTICE_ARCHIVE"; noticeId: string; archived: boolean },
+  ): Promise<{ success: true; notice?: MobileSchoolNoticeItem }> {
+    return this.request("/api/school/communications", {
+      method: "POST",
+      body,
     });
   }
 

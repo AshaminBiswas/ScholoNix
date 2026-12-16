@@ -14,7 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { RefreshCw, WifiOff } from "lucide-react-native";
 import { RADII, SPACING, TYPOGRAPHY } from "@scholonix/mobile-shared";
-import { SkeletonBlock, useSmoothFocusEntrance } from "@scholonix/mobile-ui";
+import { SkeletonBlock, useSmoothFocusEntrance, useTabBarScrollVisibility } from "@scholonix/mobile-ui";
 import { useAppTheme } from "../providers/app-providers";
 import { useCampusSessionStore } from "../stores/session-store";
 
@@ -29,6 +29,7 @@ export function ScreenScaffold({
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const isFocused = useIsFocused();
   const focusEntrance = useSmoothFocusEntrance(isFocused);
+  const handleTabBarScroll = useTabBarScrollVisibility(isFocused);
 
   useEffect(() => {
     if (isFocused && scroll) {
@@ -44,6 +45,8 @@ export function ScreenScaffold({
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          onScroll={handleTabBarScroll}
+          scrollEventThrottle={16}
         >
           <Animated.View style={[{ gap: SPACING.md }, focusEntrance]}>{children}</Animated.View>
         </ScrollView>

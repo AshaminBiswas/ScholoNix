@@ -1,11 +1,141 @@
-import { useEffect, useRef } from "react";
-import { Animated, Easing, Platform } from "react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Animated,
+  Easing,
+  LayoutAnimation,
+  Platform,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ViewStyle,
+} from "react-native";
 
 export const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
 /**
+ * Triggers a smooth layout transition on native platforms while avoiding
+ * synchronous DOM layout thrashing on React Native Web.
+ */
+export function configureSmoothLayout() {
+  if (Platform.OS !== "web") {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+  }
+}
+
+let tabBarVisibleState = true;
+const tabBarVisibilityListeners = new Set<(visible: boolean) => void>();
+
+/**
+ * Sets global visibility of the floating bottom tab bar across active Campus screens.
+ */
+export function setBottomTabBarVisible(visible: boolean) {
+  if (tabBarVisibleState === visible) return;
+  tabBarVisibleState = visible;
+  for (const listener of tabBarVisibilityListeners) {
+    listener(visible);
+  }
+}
+
+/**
+ * Subscribes a component (such as FloatingTabBar) to shared scroll-driven visibility.
+ */
+export function useBottomTabBarVisible(): boolean {
+  const [visible, setVisible] = useState(tabBarVisibleState);
+
+  useEffect(() => {
+    setVisible(tabBarVisibleState);
+    const handler = (next: boolean) => setVisible(next);
+    tabBarVisibilityListeners.add(handler);
+    return () => {
+      tabBarVisibilityListeners.delete(handler);
+    };
+  }, []);
+
+  return visible;
+}
+
+/**
+ * Returns an `onScroll` callback that hides the floating bottom tab bar immediately
+ * when scrolling down and smoothly shows it when scrolling up or returning to the top.
+ */
+export function useTabBarScrollVisibility(isFocused = true) {
+  const lastYRef = useRef(0);
+  const anchorYRef = useRef(0);
+  const dirRef = useRef<"up" | "down" | null>(null);
+
+  useEffect(() => {
+    if (isFocused) {
+      lastYRef.current = 0;
+      anchorYRef.current = 0;
+      dirRef.current = null;
+      setBottomTabBarVisible(true);
+    }
+  }, [isFocused]);
+
+  return useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+    const y = Math.max(0, contentOffset.y);
+    const dy = y - lastYRef.current;
+
+    if (y <= 16) {
+      lastYRef.current = y;
+      anchorYRef.current = y;
+      dirRef.current = null;
+      setBottomTabBarVisible(true);
+      return;
+    }
+
+    const maxScrollY = Math.max(
+      0,
+      (contentSize?.height ?? 0) - (layoutMeasurement?.height ?? 0),
+    );
+    const atBottomOverscroll = maxScrollY > 0 && y >= maxScrollY - 2;
+
+    if (dy > 0.5) {
+      if (dirRef.current !== "down") {
+        dirRef.current = "down";
+        anchorYRef.current = lastYRef.current;
+      }
+      if (y > 24 && y - anchorYRef.current > 8) {
+        setBottomTabBarVisible(false);
+      }
+    } else if (dy < -0.5) {
+      if (dirRef.current !== "up") {
+        dirRef.current = "up";
+        anchorYRef.current = lastYRef.current;
+      }
+      if (!atBottomOverscroll && anchorYRef.current - y > 6) {
+        setBottomTabBarVisible(true);
+      }
+    }
+
+    lastYRef.current = y;
+  }, []);
+}
+
+const WEB_ENTRANCE_ACTIVE = {
+  opacity: 1,
+  transform: [{ translateY: 0 }],
+  transitionProperty: "opacity, transform",
+  transitionDuration: "180ms",
+  transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+} as unknown as ViewStyle;
+
+const WEB_ENTRANCE_IDLE = {
+  opacity: 0.85,
+  transform: [{ translateY: 4 }],
+  transitionProperty: "opacity, transform",
+  transitionDuration: "140ms",
+  transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+} as unknown as ViewStyle;
+
+const WEB_STATIC_PANEL = {
+  opacity: 1,
+  transform: [{ translateY: 0 }],
+} as const;
+
+/**
  * Provides a silky cubic fade + subtle lift entrance whenever a screen or tab
- * becomes focused, ensuring smooth transitions on Android, iOS, and Web.
+ * becomes focused. On Web, delegates to GPU CSS transitions instead of JS timer loops.
  */
 export function useSmoothFocusEntrance(isFocused = true) {
   const opacity = useRef(new Animated.Value(isFocused ? 1 : 0.72)).current;
@@ -13,6 +143,7 @@ export function useSmoothFocusEntrance(isFocused = true) {
   const hasMountedRef = useRef(false);
 
   useEffect(() => {
+    if (Platform.OS === "web") return;
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
       opacity.setValue(0.6);
@@ -24,13 +155,13 @@ export function useSmoothFocusEntrance(isFocused = true) {
           toValue: 1,
           duration: 240,
           easing: Easing.out(Easing.cubic),
-          useNativeDriver: USE_NATIVE_DRIVER,
+          useNativeDriver: true,
         }),
         Animated.timing(translateY, {
           toValue: 0,
           duration: 240,
           easing: Easing.out(Easing.cubic),
-          useNativeDriver: USE_NATIVE_DRIVER,
+          useNativeDriver: true,
         }),
       ]).start();
     } else {
@@ -39,14 +170,23 @@ export function useSmoothFocusEntrance(isFocused = true) {
     }
   }, [isFocused, opacity, translateY]);
 
-  return {
-    opacity,
-    transform: [{ translateY }],
-  };
+  return useMemo(
+    () =>
+      Platform.OS === "web"
+        ? isFocused
+          ? WEB_ENTRANCE_ACTIVE
+          : WEB_ENTRANCE_IDLE
+        : {
+            opacity,
+            transform: [{ translateY }],
+          },
+    [isFocused, opacity, translateY],
+  );
 }
 
 /**
  * Animates an inline panel or mode switch cleanly whenever `keyOrFlag` changes.
+ * Runs via native driver on iOS/Android and avoids JS-frame overhead on Web.
  */
 export function useSmoothKeyTransition(keyOrFlag: string | number | boolean, offsetY = 6) {
   const opacity = useRef(new Animated.Value(1)).current;
@@ -54,6 +194,7 @@ export function useSmoothKeyTransition(keyOrFlag: string | number | boolean, off
   const initializedRef = useRef(false);
 
   useEffect(() => {
+    if (Platform.OS === "web") return;
     if (!initializedRef.current) {
       initializedRef.current = true;
       return;
@@ -65,19 +206,25 @@ export function useSmoothKeyTransition(keyOrFlag: string | number | boolean, off
         toValue: 1,
         duration: 210,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: USE_NATIVE_DRIVER,
+        useNativeDriver: true,
       }),
       Animated.timing(translateY, {
         toValue: 0,
         duration: 210,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: USE_NATIVE_DRIVER,
+        useNativeDriver: true,
       }),
     ]).start();
   }, [keyOrFlag, offsetY, opacity, translateY]);
 
-  return {
-    opacity,
-    transform: [{ translateY }],
-  };
+  return useMemo(
+    () =>
+      Platform.OS === "web"
+        ? WEB_STATIC_PANEL
+        : {
+            opacity,
+            transform: [{ translateY }],
+          },
+    [opacity, translateY],
+  );
 }

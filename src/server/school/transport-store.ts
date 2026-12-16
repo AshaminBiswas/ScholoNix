@@ -2,6 +2,10 @@
 import "server-only";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
+import {
+  invalidateTenantExtendedConfig,
+  readTenantExtendedConfig,
+} from "@/server/school/extended-config-cache";
 import type {
   StudentTransportAllocationRecord,
   TransportAlertRecord,
@@ -79,18 +83,8 @@ export const transportStore = {
   async getState(schoolId: string): Promise<TenantTransportState> {
     if (await canUseDb()) {
       try {
-        const raw = await db.$transaction(async (tx) => {
-          await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
-          const setting = await (tx as any).admissionSetting.findUnique({
-            where: { schoolId },
-            select: { extendedConfig: true },
-          });
-          const ext =
-            setting?.extendedConfig && typeof setting.extendedConfig === "object"
-              ? (setting.extendedConfig as Record<string, unknown>)
-              : null;
-          return ext?.transportBasicV1 as Partial<TenantTransportState> | undefined;
-        });
+        const ext = await readTenantExtendedConfig(schoolId);
+        const raw = ext?.transportBasicV1 as Partial<TenantTransportState> | undefined;
         return normalizeState(raw);
       } catch {
         return getMemoryState(schoolId);
@@ -137,6 +131,9 @@ export const transportStore = {
             });
           }
           return next;
+        }).then(async (saved) => {
+          await invalidateTenantExtendedConfig(schoolId);
+          return saved;
         });
       } catch {
         const next = updater(getMemoryState(schoolId));

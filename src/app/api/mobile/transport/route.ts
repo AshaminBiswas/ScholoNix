@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { AuthorizationError, toErrorResponse } from "@/lib/errors";
 import { z } from "zod";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
-import { sessionService } from "@/server/auth/session-service";
 import { entitlementService } from "@/server/authorization/entitlement-service";
 import { resolveOwnedStudentIdsForPortalActor } from "@/server/school/fees-service";
 import { liveBusGateway } from "@/server/school/live-bus-gateway";
@@ -22,6 +21,7 @@ const registerPushSchema = z.object({
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  const perfT0 = performance.now();
   try {
     const resolved = await resolveApiTenantActor(req, {
       rateLimitBucket: "read",
@@ -30,38 +30,100 @@ export async function GET(req: NextRequest) {
       allowedPortals: ["student", "parent", "admin"],
     });
     if ("response" in resolved) return resolved.response;
+    const perfActorMs = Math.round(performance.now() - perfT0);
 
     const url = new URL(req.url);
     const studentId = url.searchParams.get("studentId")?.trim() || undefined;
     const schoolId = resolved.ctx.schoolId;
-    const [session, entitlements] = await Promise.all([
-      sessionService.getSessionFromRequest(req),
+    const upperRole = String(resolved.ctx.role || "").toUpperCase();
+    const isPortalStudentOrParent =
+      upperRole === "STUDENT" || upperRole === "PARENT" || upperRole === "GUARDIAN";
+    const actorEmail = resolved.ctx.userEmail ?? null;
+    const actorPhone = resolved.ctx.userPhone ?? null;
+
+    const perfParallelT0 = performance.now();
+    const [entitlements, snapshot] = await Promise.all([
       entitlementService.getEffectiveEntitlementsForSchool(schoolId).catch(() => null),
+      transportStore.getState(schoolId).catch(() => null),
     ]);
+    const perfParallelMs = Math.round(performance.now() - perfParallelT0);
     const liveGpsEnabled =
       resolved.ctx.role === "PLATFORM_SUPER_ADMIN" ||
       Boolean(entitlements?.modules.transportLiveGps);
-    const ownedStudentIds = await resolveOwnedStudentIdsForPortalActor({
-      schoolId,
-      actor: {
-        userId: resolved.ctx.userId,
-        userName: resolved.ctx.userName,
-        role: resolved.ctx.role,
-        schoolId,
-        schoolSlug: resolved.ctx.schoolSlug,
-        schoolName: resolved.ctx.schoolName,
-        userEmail: session?.user?.email ?? null,
-        userPhone: session?.user?.phone ?? null,
-      },
-    });
+
+    const perfOwnershipT0 = performance.now();
+    let ownedStudentIds: Set<string> | null = null;
+    if (isPortalStudentOrParent) {
+      let fastVerifiedOwned: Set<string> | null = null;
+      if (
+        studentId &&
+        process.env.NODE_ENV !== "test" &&
+        hasConfiguredDatabaseUrl()
+      ) {
+        const linkedId = await db
+          .$transaction(async (tx) => {
+            await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
+            if (upperRole === "STUDENT") {
+              const stu = await tx.student.findFirst({
+                where: {
+                  schoolId,
+                  id: studentId,
+                  OR: [
+                    { userId: resolved.ctx.userId },
+                    ...(actorEmail ? [{ email: actorEmail }] : []),
+                    ...(actorPhone ? [{ phone: actorPhone }] : []),
+                  ],
+                },
+                select: { id: true },
+              });
+              return stu?.id ?? null;
+            }
+            const link = await tx.studentGuardianLink.findFirst({
+              where: {
+                schoolId,
+                studentId,
+                isActive: true,
+                guardian: {
+                  OR: [
+                    { userId: resolved.ctx.userId },
+                    ...(actorEmail ? [{ email: actorEmail }] : []),
+                    ...(actorPhone ? [{ phone: actorPhone }] : []),
+                  ],
+                },
+              },
+              select: { studentId: true },
+            });
+            return link?.studentId ?? null;
+          })
+          .catch(() => null);
+        if (linkedId) {
+          fastVerifiedOwned = new Set([linkedId]);
+        }
+      }
+
+      ownedStudentIds =
+        fastVerifiedOwned ??
+        (await resolveOwnedStudentIdsForPortalActor({
+          schoolId,
+          actor: {
+            userId: resolved.ctx.userId,
+            userName: resolved.ctx.userName,
+            role: resolved.ctx.role,
+            schoolId,
+            schoolSlug: resolved.ctx.schoolSlug,
+            schoolName: resolved.ctx.schoolName,
+            userEmail: actorEmail,
+            userPhone: actorPhone,
+          },
+        }));
+    }
+    const perfOwnershipMs = Math.round(performance.now() - perfOwnershipT0);
 
     if (ownedStudentIds !== null && studentId && !ownedStudentIds.has(studentId)) {
       throw new AuthorizationError(
         "Forbidden: You may only view transport details for your linked student profile.",
       );
     }
-
-    const snapshot = await transportStore.getState(schoolId).catch(() => null);
     const allocation = snapshot
       ? (studentId
           ? snapshot.allocations.find((a) => a.studentId === studentId && a.status === "ACTIVE")
@@ -73,6 +135,12 @@ export async function GET(req: NextRequest) {
       : null;
 
     if (ownedStudentIds !== null && !allocation) {
+      const perfTotalMs = Math.round(performance.now() - perfT0);
+      if (perfTotalMs > 300 || process.env.SCHOLONIX_PERF_LOG === "1") {
+        console.info(
+          `[PERF] GET /api/mobile/transport (unassigned): total=${perfTotalMs}ms actor=${perfActorMs}ms parallel=${perfParallelMs}ms ownership=${perfOwnershipMs}ms`,
+        );
+      }
       return NextResponse.json({
         success: true,
         transport: {
@@ -300,6 +368,13 @@ export async function GET(req: NextRequest) {
       snapshot?.allocations.filter((a) => a.routeId === route?.id && a.status === "ACTIVE").length ??
       route?.allocatedSeats ??
       (allocation ? 1 : 0);
+
+    const perfTotalMs = Math.round(performance.now() - perfT0);
+    if (perfTotalMs > 300 || process.env.SCHOLONIX_PERF_LOG === "1") {
+      console.info(
+        `[PERF] GET /api/mobile/transport: total=${perfTotalMs}ms actor=${perfActorMs}ms parallel=${perfParallelMs}ms ownership=${perfOwnershipMs}ms`,
+      );
+    }
 
     return NextResponse.json({
       success: true,

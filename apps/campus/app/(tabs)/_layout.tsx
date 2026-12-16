@@ -1,5 +1,5 @@
-import React from "react";
-import { Easing } from "react-native";
+import React, { useCallback } from "react";
+import { Easing, Platform } from "react-native";
 import { Tabs } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { BookOpen, Bus, Coins, GraduationCap, Home, User } from "lucide-react-native";
@@ -22,20 +22,34 @@ export default function CampusTabsLayout() {
     isModuleEnabled(entitlements, "students") ||
     isModuleEnabled(entitlements, "transportLiveGps");
 
+  const renderTabBar = useCallback(
+    (
+      props: Parameters<
+        NonNullable<React.ComponentProps<typeof Tabs>["tabBar"]>
+      >[0],
+    ) => <FloatingTabBar {...props} mode={mode} />,
+    [mode],
+  );
+
   return (
     <Tabs
       backBehavior="history"
-      tabBar={(props) => <FloatingTabBar {...props} mode={mode} />}
+      tabBar={renderTabBar}
       screenOptions={{
         headerShown: false,
-        animation: "shift",
-        transitionSpec: {
-          animation: "timing",
-          config: {
-            duration: 240,
-            easing: Easing.out(Easing.cubic),
-          },
-        },
+        lazy: true,
+        freezeOnBlur: true,
+        animation: Platform.OS === "web" ? "none" : "shift",
+        transitionSpec:
+          Platform.OS === "web"
+            ? undefined
+            : {
+                animation: "timing",
+                config: {
+                  duration: 240,
+                  easing: Easing.out(Easing.cubic),
+                },
+              },
       }}
     >
       <Tabs.Screen

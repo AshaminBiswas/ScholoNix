@@ -17,12 +17,17 @@ export async function GET(req: NextRequest) {
     });
     if ("response" in resolved) return resolved.response;
 
+    const includeArchived = req.nextUrl.searchParams.get("includeArchived") === "1";
+    const studentId = req.nextUrl.searchParams.get("studentId")?.trim() || undefined;
     const session = await sessionService.getSessionFromRequest(req);
-    const workspace = await communicationService.getWorkspace({
-      ...resolved.ctx,
-      userEmail: session?.user?.email ?? null,
-      userPhone: session?.user?.phone ?? null,
-    });
+    const workspace = await communicationService.getWorkspace(
+      {
+        ...resolved.ctx,
+        userEmail: session?.user?.email ?? null,
+        userPhone: session?.user?.phone ?? null,
+      },
+      { includeArchived, studentId },
+    );
     return NextResponse.json({ success: true, workspace });
   } catch (error) {
     return toErrorResponse(error);
@@ -37,6 +42,8 @@ export async function POST(req: NextRequest) {
     const isReadOrAck =
       parsed.action === "MARK_NOTICE_READ" ||
       parsed.action === "ACKNOWLEDGE_NOTICE" ||
+      parsed.action === "TOGGLE_NOTICE_IMPORTANT" ||
+      parsed.action === "TOGGLE_NOTICE_ARCHIVE" ||
       parsed.action === "MARK_NOTIFICATION_READ";
 
     const resolved = await resolveApiTenantActor(req, {

@@ -79,6 +79,7 @@ import { StudentAvatar } from "./student-avatar";
 import {
   useSmoothFocusEntrance,
   useSmoothKeyTransition,
+  useTabBarScrollVisibility,
 } from "./smooth-motion";
 import { useHardwareBack } from "./use-hardware-back";
 
@@ -123,7 +124,21 @@ export interface FeesViewProps {
 
 const DONUT_RADIUS = 46;
 const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+class SafeSvgCircle extends React.Component<
+  React.ComponentProps<typeof Circle> & {
+    collapsable?: boolean;
+    style?: unknown;
+  }
+> {
+  render() {
+    const restProps = { ...this.props };
+    delete restProps.collapsable;
+    return <Circle {...(restProps as React.ComponentProps<typeof Circle>)} />;
+  }
+}
+
+const AnimatedCircle = Animated.createAnimatedComponent(SafeSvgCircle);
 
 function getInitials(name: string): string {
   return name
@@ -233,6 +248,7 @@ export function FeesView({
   const tokens = getFeesThemeTokens(mode);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const focusEntrance = useSmoothFocusEntrance(isFocused);
+  const handleTabBarScroll = useTabBarScrollVisibility(isFocused);
 
   useEffect(() => {
     if (
@@ -455,9 +471,13 @@ export function FeesView({
     return { totalPaise, paidPaise, duePaise, pct };
   }, [activeMonth, activeYear, fallbackYear, feeSummary, overviewHeads, yearAssignments.length]);
 
-  // Smooth Donut Arc Animation
+  // Smooth Donut Arc Animation (CSS transition on Web; native-compatible Animated on iOS/Android)
+  const staticDashOffset = Number(
+    (((100 - overviewTotals.pct) / 100) * DONUT_CIRCUMFERENCE).toFixed(2),
+  );
   const donutAnim = useRef(new Animated.Value(overviewTotals.pct)).current;
   useEffect(() => {
+    if (Platform.OS === "web") return;
     Animated.timing(donutAnim, {
       toValue: overviewTotals.pct,
       duration: 520,
@@ -715,6 +735,8 @@ export function FeesView({
         ref={scrollRef}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        onScroll={handleTabBarScroll}
+        scrollEventThrottle={16}
         refreshControl={
           onRefresh ? (
             <RefreshControl
@@ -1053,7 +1075,7 @@ export function FeesView({
                     <View style={styles.donutSplitRow}>
                       <View style={styles.donutWrap}>
                         <Svg width={124} height={124} viewBox="0 0 120 120">
-                          <G rotation={-90} origin="60, 60">
+                          <G transform="rotate(-90 60 60)">
                             <Circle
                               cx={60}
                               cy={60}
@@ -1062,17 +1084,35 @@ export function FeesView({
                               stroke={tokens.donutTrack}
                               strokeWidth={13}
                             />
-                            <AnimatedCircle
-                              cx={60}
-                              cy={60}
-                              r={DONUT_RADIUS}
-                              fill="none"
-                              stroke={tokens.donutPaid}
-                              strokeWidth={13}
-                              strokeLinecap="round"
-                              strokeDasharray={`${DONUT_CIRCUMFERENCE.toFixed(2)} ${DONUT_CIRCUMFERENCE.toFixed(2)}`}
-                              strokeDashoffset={animatedDashOffset}
-                            />
+                            {Platform.OS === "web" ? (
+                              <SafeSvgCircle
+                                cx={60}
+                                cy={60}
+                                r={DONUT_RADIUS}
+                                fill="none"
+                                stroke={tokens.donutPaid}
+                                strokeWidth={13}
+                                strokeLinecap="round"
+                                strokeDasharray={`${DONUT_CIRCUMFERENCE.toFixed(2)} ${DONUT_CIRCUMFERENCE.toFixed(2)}`}
+                                strokeDashoffset={staticDashOffset}
+                                style={{
+                                  transition:
+                                    "stroke-dashoffset 520ms cubic-bezier(0.22, 1, 0.36, 1)",
+                                }}
+                              />
+                            ) : (
+                              <AnimatedCircle
+                                cx={60}
+                                cy={60}
+                                r={DONUT_RADIUS}
+                                fill="none"
+                                stroke={tokens.donutPaid}
+                                strokeWidth={13}
+                                strokeLinecap="round"
+                                strokeDasharray={`${DONUT_CIRCUMFERENCE.toFixed(2)} ${DONUT_CIRCUMFERENCE.toFixed(2)}`}
+                                strokeDashoffset={animatedDashOffset}
+                              />
+                            )}
                           </G>
                         </Svg>
                         <View style={styles.donutCenterText}>

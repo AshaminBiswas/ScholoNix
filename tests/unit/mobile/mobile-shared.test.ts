@@ -17,6 +17,7 @@ import {
   en,
   evaluatePasswordStrength,
   formatInrFromPaise,
+  getAcademicsThemeTokens,
   getAttendanceThemeTokens,
   getEventsThemeTokens,
   getFeesThemeTokens,
@@ -29,6 +30,7 @@ import {
   getRecoveryThemeTokens,
   getResourcesThemeTokens,
   getResultsThemeTokens,
+  getSubjectsThemeTokens,
   getTransportThemeTokens,
   hi,
   isCleartextLocalhostUrl,
@@ -321,6 +323,49 @@ describe("@scholonix/mobile-shared", () => {
       expect(contrastRatio(trTheme.secondaryBtnFg, trTheme.secondaryBtnBg)).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(trTheme.mapLabelFg, trTheme.mapLabelBg)).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(trTheme.toastFg, trTheme.toastBg)).toBeGreaterThanOrEqual(4.5);
+    }
+
+    // Subjects WCAG 2.2 AA contrast in Light & Dark modes
+    const lightSubjects = getSubjectsThemeTokens("light");
+    const darkSubjects = getSubjectsThemeTokens("dark");
+    for (const subjTheme of [lightSubjects, darkSubjects]) {
+      const surfaceHex = subjTheme.mode === "dark" ? "#141731" : "#FFFFFF";
+      expect(contrastRatio(subjTheme.textPrimary, surfaceHex)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(subjTheme.textRoyal, surfaceHex)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(subjTheme.textMuted, surfaceHex)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(subjTheme.statusGreen, surfaceHex)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(subjTheme.textPurple, surfaceHex)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(subjTheme.textPrimary, subjTheme.modalBg)).toBeGreaterThanOrEqual(4.5);
+      for (const pal of Object.values(subjTheme.palettes)) {
+        expect(contrastRatio(pal.fg, pal.bg)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+
+    // Academics WCAG 2.2 AA contrast in Light & Dark modes
+    const lightAcademics = getAcademicsThemeTokens("light");
+    const darkAcademics = getAcademicsThemeTokens("dark");
+    for (const acadTheme of [lightAcademics, darkAcademics]) {
+      const surfaceHex = acadTheme.mode === "dark" ? "#151936" : "#FFFFFF";
+      expect(contrastRatio(acadTheme.textPrimary, surfaceHex)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(acadTheme.textRoyal, surfaceHex)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(acadTheme.textMuted, surfaceHex)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(acadTheme.textPurple, surfaceHex)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(acadTheme.textPrimary, acadTheme.modalBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(acadTheme.periodBadge.fg, acadTheme.periodBadge.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(acadTheme.classBadge.fg, acadTheme.classBadge.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(acadTheme.breakBanner.iconFg, acadTheme.breakBanner.iconBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(acadTheme.feedbackSuccess.fg, acadTheme.feedbackSuccess.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(acadTheme.feedbackError.fg, acadTheme.feedbackError.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(acadTheme.dangerChip.fg, acadTheme.dangerChip.bg)).toBeGreaterThanOrEqual(4.5);
+      for (const fc of Object.values(acadTheme.featureCards)) {
+        expect(contrastRatio(fc.iconFg, fc.iconBg)).toBeGreaterThanOrEqual(4.5);
+      }
+      for (const tile of Object.values(acadTheme.subjectTiles)) {
+        expect(contrastRatio(tile.fg, tile.bg)).toBeGreaterThanOrEqual(4.5);
+      }
+      for (const badge of Object.values(acadTheme.leaveBadges)) {
+        expect(contrastRatio(badge.fg, badge.bg)).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 

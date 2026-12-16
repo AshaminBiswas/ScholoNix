@@ -2,6 +2,11 @@ import "server-only";
 import { randomUUID } from "crypto";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
+import {
+  singleFlightCache,
+  tenantCache,
+  withCacheTtlJitter,
+} from "@/server/integrations/redis";
 import type {
   AddonCatalogRecord,
   AddonType,
@@ -74,7 +79,10 @@ const SEEDED_ADDONS: AddonCatalogRecord[] = [
 
 const globalForBilling = globalThis as unknown as {
   __scholonixBillingLifecycleStore?: InMemoryBillingLifecycleStore;
+  __scholonixBillingTablesReady?: { ready: boolean; checkedAtMs: number };
 };
+
+const SCHOOL_ADDONS_CACHE_KEY = "billing:school_addons:v1";
 
 function getMemoryStore(): InMemoryBillingLifecycleStore {
   if (!globalForBilling.__scholonixBillingLifecycleStore) {
@@ -96,6 +104,10 @@ async function canUseBillingTables(): Promise<boolean> {
   if (process.env.NODE_ENV === "test" || !hasConfiguredDatabaseUrl()) {
     return false;
   }
+  const cached = globalForBilling.__scholonixBillingTablesReady;
+  if (cached && Date.now() - cached.checkedAtMs < 60_000) {
+    return cached.ready;
+  }
   try {
     const rows = await db.$queryRaw<Array<{ exists: boolean }>>`
       SELECT (to_regclass('public.addons') IS NOT NULL
@@ -103,7 +115,9 @@ async function canUseBillingTables(): Promise<boolean> {
         AND to_regclass('public.tenant_usage_counters') IS NOT NULL
         AND to_regclass('public.billing_webhook_events') IS NOT NULL) AS exists
     `;
-    return Boolean(rows[0]?.exists);
+    const ready = Boolean(rows[0]?.exists);
+    globalForBilling.__scholonixBillingTablesReady = { ready, checkedAtMs: Date.now() };
+    return ready;
   } catch {
     return false;
   }
@@ -215,29 +229,39 @@ export const billingLifecycleRepository = {
 
   async listSchoolAddons(schoolId: string): Promise<SchoolAddonRecord[]> {
     if (await canUseBillingTables()) {
-      const rows = await db.$transaction(async (tx) => {
-        await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
-        return tx.schoolAddon.findMany({
-          where: { schoolId },
-          include: { addon: true },
-          orderBy: { activatedAt: "desc" },
+      const cached = await tenantCache.get<SchoolAddonRecord[]>(schoolId, SCHOOL_ADDONS_CACHE_KEY);
+      if (Array.isArray(cached)) {
+        return cached;
+      }
+      return singleFlightCache(`school_addons:${schoolId}`, async () => {
+        const rows = await db.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
+          return tx.schoolAddon.findMany({
+            where: { schoolId },
+            include: { addon: true },
+            orderBy: { activatedAt: "desc" },
+          });
         });
+        const mapped = rows.map((r) => ({
+          id: r.id,
+          schoolId: r.schoolId,
+          addonId: r.addonId,
+          addonCode: r.addon.code,
+          addonName: r.addon.name,
+          addonType: r.addon.addonType as AddonType,
+          targetKey: r.addon.targetKey,
+          quotaDelta: r.addon.quotaDelta,
+          quantity: r.quantity,
+          status: r.status as SchoolAddonRecord["status"],
+          activatedAt: r.activatedAt.toISOString(),
+          expiresAt: r.expiresAt ? r.expiresAt.toISOString() : null,
+          invoiceId: r.invoiceId,
+        }));
+        await tenantCache
+          .set(schoolId, SCHOOL_ADDONS_CACHE_KEY, mapped, withCacheTtlJitter(60))
+          .catch(() => {});
+        return mapped;
       });
-      return rows.map((r) => ({
-        id: r.id,
-        schoolId: r.schoolId,
-        addonId: r.addonId,
-        addonCode: r.addon.code,
-        addonName: r.addon.name,
-        addonType: r.addon.addonType as AddonType,
-        targetKey: r.addon.targetKey,
-        quotaDelta: r.addon.quotaDelta,
-        quantity: r.quantity,
-        status: r.status as SchoolAddonRecord["status"],
-        activatedAt: r.activatedAt.toISOString(),
-        expiresAt: r.expiresAt ? r.expiresAt.toISOString() : null,
-        invoiceId: r.invoiceId,
-      }));
     }
 
     return [...(getMemoryStore().schoolAddons[schoolId] ?? [])];
@@ -271,6 +295,7 @@ export const billingLifecycleRepository = {
           include: { addon: true },
         });
       });
+      await tenantCache.del(schoolId, SCHOOL_ADDONS_CACHE_KEY).catch(() => {});
       return {
         id: row.id,
         schoolId: row.schoolId,

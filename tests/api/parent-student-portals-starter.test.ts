@@ -2,6 +2,7 @@ import { randomBytes } from "crypto";
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { GET as portalGet, POST as portalPost } from "@/app/api/school/portals/[portal]/route";
+import { GET as leaveGet, POST as leavePost } from "@/app/api/mobile/leave/route";
 import { POST as loginPost } from "@/app/api/auth/login/route";
 import { POST as studentsPost } from "@/app/api/school/students/route";
 import { POST as academicsPost } from "@/app/api/school/academics/route";
@@ -370,6 +371,7 @@ describe("Starter Plan 8: Parent & Student Portals API, Multi-Child Linking, Not
     const parentData = (await parentRes.json()).data;
     expect(parentData.children).toHaveLength(2);
     expect(parentData.selectedChild.id).toBe(tenant.child2Id);
+    expect(Array.isArray(parentData.subjects)).toBe(true);
 
     const parentSafeRes = await portalGet(
       new NextRequest(
@@ -464,5 +466,166 @@ describe("Starter Plan 8: Parent & Student Portals API, Multi-Child Linking, Not
     const updatedFeed = (await updatedFeedRes.json()).data;
     expect(updatedFeed.helpdeskRequests[0].status).toBe("RESOLVED");
     expect(updatedFeed.notifications.every((n: { isRead: boolean }) => n.isRead)).toBe(true);
+  });
+
+  it("supports end-to-end student leave application, ward isolation, approval, and cancellation", async () => {
+    const tenant = await seedPortalTenant("leave");
+    const otherTenant = await seedPortalTenant("leave-other");
+
+    // 1. Parent submits a leave application with attachment for linked child1
+    const submitRes = await leavePost(
+      new NextRequest("http://localhost:3000/api/mobile/leave", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.parentCookie },
+        body: JSON.stringify({
+          studentId: tenant.child1Id,
+          leaveType: "Medical Leave",
+          fromDate: "2026-12-18",
+          toDate: "2026-12-19",
+          reason: "High fever and physician advised two days of rest.",
+          attachmentName: "doctor-note.pdf",
+          attachmentMimeType: "application/pdf",
+          attachmentSizeBytes: 24500,
+        }),
+      }),
+    );
+    expect(submitRes.status).toBe(201);
+    const submitJson = await submitRes.json();
+    expect(submitJson.success).toBe(true);
+    expect(submitJson.application.studentId).toBe(tenant.child1Id);
+    expect(submitJson.application.daysCount).toBe(2);
+    expect(submitJson.application.status).toBe("PENDING");
+    expect(submitJson.application.attachmentName).toBe("doctor-note.pdf");
+    const firstLeaveId = String(submitJson.application.id);
+
+    // 2. Parent cannot submit leave for an unlinked child
+    const unlinkedRes = await leavePost(
+      new NextRequest("http://localhost:3000/api/mobile/leave", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.parentCookie },
+        body: JSON.stringify({
+          studentId: tenant.unlinkedChildId,
+          leaveType: "Casual Leave",
+          fromDate: "2026-12-20",
+          toDate: "2026-12-20",
+          reason: "Unauthorized ward test",
+        }),
+      }),
+    );
+    expect(unlinkedRes.status).toBe(403);
+
+    // 3. Ward-scoped GET returns child1 leave only for child1, not child2
+    const listChild1Res = await leaveGet(
+      new NextRequest(`http://localhost:3000/api/mobile/leave?studentId=${tenant.child1Id}`, {
+        headers: { cookie: tenant.parentCookie },
+      }),
+    );
+    expect(listChild1Res.status).toBe(200);
+    const listChild1 = await listChild1Res.json();
+    expect(listChild1.applications.length).toBe(1);
+    expect(listChild1.applications[0].id).toBe(firstLeaveId);
+
+    const listChild2Res = await leaveGet(
+      new NextRequest(`http://localhost:3000/api/mobile/leave?studentId=${tenant.child2Id}`, {
+        headers: { cookie: tenant.parentCookie },
+      }),
+    );
+    expect(listChild2Res.status).toBe(200);
+    expect((await listChild2Res.json()).applications.length).toBe(0);
+
+    // 4. Student submits a second leave request via portal action and Admin approves it
+    const stuSubmitRes = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/student", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.student1Cookie },
+        body: JSON.stringify({
+          action: "SUBMIT_STUDENT_LEAVE_REQUEST",
+          leaveType: "Family Event",
+          startDate: "2026-12-22",
+          endDate: "2026-12-22",
+          reason: "Attending family wedding out of town.",
+        }),
+      }),
+      { params: Promise.resolve({ portal: "student" }) },
+    );
+    expect(stuSubmitRes.status).toBe(201);
+    const secondLeaveId = String((await stuSubmitRes.json()).leaveRequest.id);
+
+    // Parent cannot approve leave (403)
+    const parentApproveAttempt = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/parent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.parentCookie },
+        body: JSON.stringify({
+          action: "REVIEW_STUDENT_LEAVE_REQUEST",
+          requestId: secondLeaveId,
+          status: "APPROVED",
+        }),
+      }),
+      { params: Promise.resolve({ portal: "parent" }) },
+    );
+    expect(parentApproveAttempt.status).toBe(403);
+
+    // Other-school admin cannot review this tenant's leave (403)
+    const crossAdminAttempt = await portalPost(
+      new NextRequest(`http://localhost:3000/api/school/portals/parent?schoolId=${tenant.school.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: otherTenant.adminCookie },
+        body: JSON.stringify({
+          action: "REVIEW_STUDENT_LEAVE_REQUEST",
+          requestId: secondLeaveId,
+          status: "APPROVED",
+        }),
+      }),
+      { params: Promise.resolve({ portal: "parent" }) },
+    );
+    expect(crossAdminAttempt.status).toBe(403);
+
+    // School admin approves secondLeaveId and Parent cancels firstLeaveId
+    const adminApprove = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/student", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          action: "REVIEW_STUDENT_LEAVE_REQUEST",
+          requestId: secondLeaveId,
+          status: "APPROVED",
+          reviewerNote: "Approved by coordinator.",
+        }),
+      }),
+      { params: Promise.resolve({ portal: "student" }) },
+    );
+    expect(adminApprove.status).toBe(200);
+    expect((await adminApprove.json()).leaveRequest.status).toBe("APPROVED");
+
+    const cancelRes = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/parent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.parentCookie },
+        body: JSON.stringify({
+          action: "CANCEL_STUDENT_LEAVE_REQUEST",
+          requestId: firstLeaveId,
+        }),
+      }),
+      { params: Promise.resolve({ portal: "parent" }) },
+    );
+    expect(cancelRes.status).toBe(200);
+    expect((await cancelRes.json()).leaveRequest.status).toBe("CANCELLED");
+
+    // 5. Parent portal feed reflects both leaveRequests accurately
+    const parentFeedRes = await portalGet(
+      new NextRequest(`http://localhost:3000/api/school/portals/parent?studentId=${tenant.child1Id}`, {
+        headers: { cookie: tenant.parentCookie },
+      }),
+      { params: Promise.resolve({ portal: "parent" }) },
+    );
+    expect(parentFeedRes.status).toBe(200);
+    const parentFeed = (await parentFeedRes.json()).data;
+    expect(Array.isArray(parentFeed.leaveRequests)).toBe(true);
+    const statusesById = Object.fromEntries(
+      parentFeed.leaveRequests.map((r: { id: string; status: string }) => [r.id, r.status]),
+    );
+    expect(statusesById[firstLeaveId]).toBe("CANCELLED");
+    expect(statusesById[secondLeaveId]).toBe("APPROVED");
   });
 });

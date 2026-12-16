@@ -67,7 +67,11 @@ import {
 import { HeaderSchoolBuildingSvg } from "./cosmic-artwork";
 import { EventsSkeleton } from "./skeleton";
 import { StudentAvatar } from "./student-avatar";
-import { useSmoothFocusEntrance, useSmoothKeyTransition } from "./smooth-motion";
+import {
+  useSmoothFocusEntrance,
+  useSmoothKeyTransition,
+  useTabBarScrollVisibility,
+} from "./smooth-motion";
 import { useHardwareBack } from "./use-hardware-back";
 
 export type EventsTabKey = "all" | "upcoming" | "ongoing" | "past";
@@ -241,6 +245,7 @@ export function EventsView({
   const tokens = getEventsThemeTokens(mode);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const focusEntrance = useSmoothFocusEntrance(isFocused);
+  const handleTabBarScroll = useTabBarScrollVisibility(isFocused);
 
   useEffect(() => {
     if (
@@ -659,6 +664,8 @@ export function EventsView({
         ref={scrollRef}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        onScroll={handleTabBarScroll}
+        scrollEventThrottle={16}
         refreshControl={
           onRefresh ? (
             <RefreshControl

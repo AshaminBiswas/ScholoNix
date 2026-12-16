@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
+  Easing,
   Platform,
   Pressable,
   StyleSheet,
@@ -13,7 +14,11 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getParentDashboardTokens, type ResolvedThemeMode } from "@scholonix/mobile-shared";
-import { USE_NATIVE_DRIVER } from "./smooth-motion";
+import {
+  USE_NATIVE_DRIVER,
+  setBottomTabBarVisible,
+  useBottomTabBarVisible,
+} from "./smooth-motion";
 
 export interface FloatingTabRoute {
   key: string;
@@ -55,7 +60,7 @@ export interface FloatingTabBarProps {
   navigateToTab?: (routeKey: string) => void;
 }
 
-export function FloatingTabBar({
+export const FloatingTabBar = React.memo(function FloatingTabBar({
   state,
   descriptors,
   navigation,
@@ -64,23 +69,27 @@ export function FloatingTabBar({
   mode,
 }: FloatingTabBarProps) {
   const insets = useSafeAreaInsets();
-  const tokens = getParentDashboardTokens(mode);
+  const tokens = useMemo(() => getParentDashboardTokens(mode), [mode]);
   const webNoOutline =
     Platform.OS === "web"
       ? ({ outlineStyle: "none", outlineWidth: 0 } as never)
       : undefined;
 
-  const visibleRoutes = state.routes.filter((route) => {
-    const desc = descriptors[route.key];
-    const opts = desc?.options;
-    if (!opts) return false;
-    if (opts.href === null) return false;
-    const flattenedItemStyle = opts.tabBarItemStyle
-      ? StyleSheet.flatten(opts.tabBarItemStyle)
-      : undefined;
-    if (flattenedItemStyle?.display === "none") return false;
-    return true;
-  });
+  const visibleRoutes = useMemo(
+    () =>
+      state.routes.filter((route) => {
+        const desc = descriptors[route.key];
+        const opts = desc?.options;
+        if (!opts) return false;
+        if (opts.href === null) return false;
+        if (opts.tabBarItemStyle) {
+          const flattenedItemStyle = StyleSheet.flatten(opts.tabBarItemStyle);
+          if (flattenedItemStyle?.display === "none") return false;
+        }
+        return true;
+      }),
+    [descriptors, state.routes],
+  );
 
   const currentRouteName = state.routes[state.index]?.name;
   const activeRouteKey = state.routes[state.index]?.key;
@@ -102,8 +111,41 @@ export function FloatingTabBar({
 
   const pillX = useRef(new Animated.Value(0)).current;
   const hasMeasuredRef = useRef(false);
+  const barVisible = useBottomTabBarVisible();
+  const barTranslateY = useRef(new Animated.Value(0)).current;
+  const barOpacity = useRef(new Animated.Value(1)).current;
+  const hideOffset = 104 + Math.max(insets.bottom, 12);
+
+  const barMountedRef = useRef(false);
 
   useEffect(() => {
+    setBottomTabBarVisible(true);
+  }, [activeRouteKey]);
+
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    if (!barMountedRef.current) {
+      barMountedRef.current = true;
+      return;
+    }
+    Animated.parallel([
+      Animated.timing(barTranslateY, {
+        toValue: barVisible ? 0 : hideOffset,
+        duration: barVisible ? 220 : 190,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+      Animated.timing(barOpacity, {
+        toValue: barVisible ? 1 : 0,
+        duration: barVisible ? 200 : 160,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+    ]).start();
+  }, [barOpacity, barTranslateY, barVisible, hideOffset]);
+
+  useEffect(() => {
+    if (Platform.OS === "web") return;
     if (slotWidth <= 0 || activeSlotIndex < 0) return;
     const targetX = activeSlotIndex * slotWidth;
     if (!hasMeasuredRef.current) {
@@ -122,17 +164,46 @@ export function FloatingTabBar({
 
   const handleTrackLayout = (e: LayoutChangeEvent) => {
     const w = e.nativeEvent.layout.width;
-    if (w > 0 && Math.abs(w - trackWidth) > 0.5) {
+    if (w > 0 && Math.abs(w - trackWidth) > 2) {
       setTrackWidth(w);
     }
   };
 
+  const webWrapperMotion =
+    Platform.OS === "web"
+      ? ({
+          opacity: barVisible ? 1 : 0,
+          transform: [{ translateY: barVisible ? 0 : hideOffset }],
+          transitionProperty: "transform, opacity",
+          transitionDuration: "200ms",
+          transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+        } as unknown as StyleProp<ViewStyle>)
+      : undefined;
+
+  const webPillMotion =
+    Platform.OS === "web" && slotWidth > 0 && activeSlotIndex >= 0
+      ? ({
+          transform: [{ translateX: activeSlotIndex * slotWidth }],
+          transitionProperty: "transform",
+          transitionDuration: "210ms",
+          transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+        } as unknown as StyleProp<ViewStyle>)
+      : undefined;
+
   return (
-    <View
-      pointerEvents="box-none"
+    <Animated.View
+      pointerEvents={barVisible ? "box-none" : "none"}
       style={[
         styles.wrapper,
-        { bottom: Math.max(insets.bottom, 12) },
+        {
+          bottom: Math.max(insets.bottom, 12),
+        },
+        Platform.OS === "web"
+          ? webWrapperMotion
+          : {
+              opacity: barOpacity,
+              transform: [{ translateY: barTranslateY }],
+            },
       ]}
     >
       <View
@@ -150,10 +221,8 @@ export function FloatingTabBar({
               pointerEvents="none"
               style={[
                 styles.slidingPillWrap,
-                {
-                  width: slotWidth,
-                  transform: [{ translateX: pillX }],
-                },
+                { width: slotWidth },
+                Platform.OS === "web" ? webPillMotion : { transform: [{ translateX: pillX }] },
               ]}
             >
               <LinearGradient
@@ -182,11 +251,13 @@ export function FloatingTabBar({
                 canPreventDefault: true,
               });
               if (!isFocused && !event?.defaultPrevented) {
-                if (navigateToTab) {
-                  navigateToTab(route.key);
-                } else {
-                  navigation?.navigate(route.name);
-                }
+                startTransition(() => {
+                  if (navigateToTab) {
+                    navigateToTab(route.key);
+                  } else {
+                    navigation?.navigate(route.name);
+                  }
+                });
               }
             };
 
@@ -214,11 +285,11 @@ export function FloatingTabBar({
           })}
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
-}
+});
 
-function FloatingTabItem({
+const FloatingTabItem = React.memo(function FloatingTabItem({
   label,
   isFocused,
   isVisuallyActive,
@@ -237,8 +308,14 @@ function FloatingTabItem({
 }) {
   const scaleAnim = useRef(new Animated.Value(isVisuallyActive ? 1.04 : 0.96)).current;
   const opacityAnim = useRef(new Animated.Value(isVisuallyActive ? 1 : 0.85)).current;
+  const mountedRef = useRef(false);
 
   useEffect(() => {
+    if (Platform.OS === "web") return;
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
     Animated.parallel([
       Animated.spring(scaleAnim, {
         toValue: isVisuallyActive ? 1.04 : 0.96,
@@ -253,6 +330,17 @@ function FloatingTabItem({
       }),
     ]).start();
   }, [isVisuallyActive, opacityAnim, scaleAnim]);
+
+  const webTabInnerStyle =
+    Platform.OS === "web"
+      ? ({
+          transform: [{ scale: isVisuallyActive ? 1.04 : 0.96 }],
+          opacity: isVisuallyActive ? 1 : 0.85,
+          transitionProperty: "transform, opacity",
+          transitionDuration: "180ms",
+          transitionTimingFunction: "ease-out",
+        } as unknown as StyleProp<ViewStyle>)
+      : undefined;
 
   return (
     <Pressable
@@ -269,7 +357,9 @@ function FloatingTabItem({
       <Animated.View
         style={[
           styles.tabInner,
-          { transform: [{ scale: scaleAnim }], opacity: opacityAnim },
+          Platform.OS === "web"
+            ? webTabInnerStyle
+            : { transform: [{ scale: scaleAnim }], opacity: opacityAnim },
         ]}
       >
         {renderedIcon}
@@ -285,7 +375,7 @@ function FloatingTabItem({
       </Animated.View>
     </Pressable>
   );
-}
+});
 
 const styles = StyleSheet.create({
   wrapper: {

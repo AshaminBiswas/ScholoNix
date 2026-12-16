@@ -2,6 +2,10 @@
 import "server-only";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
+import {
+  invalidateTenantExtendedConfig,
+  readTenantExtendedConfig,
+} from "@/server/school/extended-config-cache";
 import type {
   AnnouncementHistoryEventRecord,
   InAppNotificationFeedItem,
@@ -24,11 +28,17 @@ export interface StoredInAppNotificationRecord {
   readByUserIds: string[];
 }
 
+export interface UserNoticePrefsRecord {
+  importantIds: string[];
+  archivedIds: string[];
+}
+
 export interface TenantCommunicationsState {
   nextCircularSequence: number;
   notices: SchoolNoticeRecord[];
   inAppNotifications: StoredInAppNotificationRecord[];
   announcementHistory: AnnouncementHistoryEventRecord[];
+  userNoticePrefsByUserId?: Record<string, UserNoticePrefsRecord>;
 }
 
 const globalForComms = globalThis as unknown as {
@@ -41,7 +51,23 @@ function defaultState(): TenantCommunicationsState {
     notices: [],
     inAppNotifications: [],
     announcementHistory: [],
+    userNoticePrefsByUserId: {},
   };
+}
+
+function normalizeUserPrefs(
+  raw: Record<string, Partial<UserNoticePrefsRecord>> | null | undefined,
+): Record<string, UserNoticePrefsRecord> {
+  if (!raw || typeof raw !== "object") return {};
+  const result: Record<string, UserNoticePrefsRecord> = {};
+  for (const [uid, prefs] of Object.entries(raw)) {
+    if (!prefs || typeof prefs !== "object") continue;
+    result[uid] = {
+      importantIds: Array.isArray(prefs.importantIds) ? prefs.importantIds.slice(0, 300) : [],
+      archivedIds: Array.isArray(prefs.archivedIds) ? prefs.archivedIds.slice(0, 300) : [],
+    };
+  }
+  return result;
 }
 
 function normalizeState(
@@ -61,6 +87,7 @@ function normalizeState(
     announcementHistory: Array.isArray(raw.announcementHistory)
       ? raw.announcementHistory.slice(0, 300)
       : [],
+    userNoticePrefsByUserId: normalizeUserPrefs(raw.userNoticePrefsByUserId),
   };
 }
 
@@ -83,18 +110,8 @@ export const communicationStore = {
   async getState(schoolId: string): Promise<TenantCommunicationsState> {
     if (await canUseDb()) {
       try {
-        const raw = await db.$transaction(async (tx) => {
-          await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
-          const setting = await (tx as any).admissionSetting.findUnique({
-            where: { schoolId },
-            select: { extendedConfig: true },
-          });
-          const ext =
-            setting?.extendedConfig && typeof setting.extendedConfig === "object"
-              ? (setting.extendedConfig as Record<string, unknown>)
-              : null;
-          return ext?.communicationsCoreV1 as Partial<TenantCommunicationsState> | undefined;
-        });
+        const ext = await readTenantExtendedConfig(schoolId);
+        const raw = ext?.communicationsCoreV1 as Partial<TenantCommunicationsState> | undefined;
         return normalizeState(raw);
       } catch {
         return getMemoryState(schoolId);
@@ -141,6 +158,9 @@ export const communicationStore = {
             });
           }
           return next;
+        }).then(async (saved) => {
+          await invalidateTenantExtendedConfig(schoolId);
+          return saved;
         });
       } catch {
         // Fallback to memory state cleanly

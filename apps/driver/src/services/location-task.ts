@@ -1,6 +1,5 @@
 import { Linking, Platform } from "react-native";
 import * as Location from "expo-location";
-import * as Notifications from "expo-notifications";
 import * as TaskManager from "expo-task-manager";
 import {
   ScholoNixMobileClient,
@@ -160,7 +159,9 @@ export async function getDriverPermissionState(): Promise<DriverPermissionSnapsh
       status: Location.PermissionStatus.UNDETERMINED,
       canAskAgain: true,
     })),
-    Notifications.getPermissionsAsync().catch(() => ({ status: "undetermined" })),
+    import("expo-notifications")
+      .then((Notifications) => Notifications.getPermissionsAsync())
+      .catch(() => ({ status: "undetermined" })),
     Location.hasServicesEnabledAsync().catch(() => true),
   ]);
   return {
@@ -188,7 +189,9 @@ export async function ensureDriverLocationPermissions(): Promise<{
     Location.requestBackgroundPermissionsAsync().catch(() => ({
       status: Location.PermissionStatus.DENIED,
     })),
-    Notifications.requestPermissionsAsync().catch(() => ({ status: "denied" })),
+    import("expo-notifications")
+      .then((Notifications) => Notifications.requestPermissionsAsync())
+      .catch(() => ({ status: "denied" })),
   ]);
   return {
     foreground: true,

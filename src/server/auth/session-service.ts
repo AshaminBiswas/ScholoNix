@@ -1,13 +1,46 @@
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { generateSecureToken, hashToken } from "@/server/security/crypto";
-import { systemCache } from "@/server/integrations/redis";
+import { singleFlightCache, systemCache } from "@/server/integrations/redis";
 import { authRepository, UserRecord, SchoolRecord } from "./auth-repository";
 
 const parsedSessionTtl = Number.parseInt(process.env.AUTH_SESSION_TTL_SECONDS || "", 10);
 const SESSION_TTL_SECONDS =
   Number.isFinite(parsedSessionTtl) && parsedSessionTtl > 0 ? parsedSessionTtl : 2592000; // 30 days default
-const SESSION_CACHE_TTL_SECONDS = 120;
+const SESSION_CACHE_TTL_SECONDS = 900;
+const SESSION_L1_TTL_MS = 5_000;
+
+interface L1VerifiedSessionEntry {
+  ctx: SessionContext;
+  expiresAtMs: number;
+  sessionExpiresAtMs: number;
+}
+
+const globalForSessionVerify = globalThis as unknown as {
+  __scholonixL1VerifiedSessions?: Map<string, L1VerifiedSessionEntry>;
+};
+
+function getL1VerifiedMap(): Map<string, L1VerifiedSessionEntry> | null {
+  if (process.env.NODE_ENV === "test") return null;
+  if (!globalForSessionVerify.__scholonixL1VerifiedSessions) {
+    globalForSessionVerify.__scholonixL1VerifiedSessions = new Map();
+  }
+  return globalForSessionVerify.__scholonixL1VerifiedSessions;
+}
+
+function setL1VerifiedSession(tokenHash: string, ctx: SessionContext, sessionExpiresAtMs: number): void {
+  const map = getL1VerifiedMap();
+  if (!map) return;
+  if (map.size > 500 && !map.has(tokenHash)) {
+    const firstKey = map.keys().next().value;
+    if (firstKey) map.delete(firstKey);
+  }
+  map.set(tokenHash, {
+    ctx,
+    expiresAtMs: Date.now() + SESSION_L1_TTL_MS,
+    sessionExpiresAtMs,
+  });
+}
 
 interface CachedSessionPayload {
   sessionId: string;
@@ -41,6 +74,17 @@ export interface SessionContext {
   user: UserRecord;
   school: SchoolRecord | null;
   sessionId: string;
+}
+
+const globalForSessionReq = globalThis as unknown as {
+  __scholonixRequestSessions?: WeakMap<NextRequest, Promise<SessionContext | null>>;
+};
+
+function getRequestSessionMemo(): WeakMap<NextRequest, Promise<SessionContext | null>> {
+  if (!globalForSessionReq.__scholonixRequestSessions) {
+    globalForSessionReq.__scholonixRequestSessions = new WeakMap();
+  }
+  return globalForSessionReq.__scholonixRequestSessions;
 }
 
 export const sessionService = {
@@ -85,6 +129,15 @@ export const sessionService = {
       },
       ttl,
       { skipL1: true },
+    );
+    setL1VerifiedSession(
+      tokenHash,
+      {
+        user: { ...user, passwordHash: "" },
+        school: resolvedSchool,
+        sessionId: created.id,
+      },
+      expiresAt.getTime(),
     );
 
     return {
@@ -135,17 +188,26 @@ export const sessionService = {
    * (supports HTTP-only web cookies and mobile Authorization Bearer tokens).
    */
   async getSessionFromRequest(req: NextRequest): Promise<SessionContext | null> {
-    const cookieName = getSessionCookieName();
-    const cookieToken = req.cookies.get(cookieName)?.value;
-    const authHeader = req.headers.get("authorization");
-    const bearerToken =
-      authHeader && authHeader.toLowerCase().startsWith("bearer ")
-        ? authHeader.slice(7).trim()
-        : null;
-    const token = cookieToken || bearerToken;
-    if (!token) return null;
+    const memo = getRequestSessionMemo();
+    const existing = memo.get(req);
+    if (existing) return existing;
 
-    return this.verifyToken(token);
+    const promise = (async () => {
+      const cookieName = getSessionCookieName();
+      const cookieToken = req.cookies.get(cookieName)?.value;
+      const authHeader = req.headers.get("authorization");
+      const bearerToken =
+        authHeader && authHeader.toLowerCase().startsWith("bearer ")
+          ? authHeader.slice(7).trim()
+          : null;
+      const token = cookieToken || bearerToken;
+      if (!token) return null;
+
+      return this.verifyToken(token);
+    })();
+
+    memo.set(req, promise);
+    return promise;
   },
 
   /**
@@ -154,63 +216,79 @@ export const sessionService = {
    */
   async verifyToken(token: string): Promise<SessionContext | null> {
     const tokenHash = hashToken(token);
-    const cached = await systemCache.get<CachedSessionPayload>(sessionCacheKey(tokenHash), {
-      skipL1: true,
-    });
-    if (cached && cached.user && cached.expiresAtMs > Date.now()) {
-      const issuedAtMs = cached.issuedAtMs ?? 0;
-      const [userRevokedAt, schoolRevokedAt] = await Promise.all([
-        systemCache.get<number>(userRevokedAfterKey(cached.user.id), { skipL1: true }),
-        cached.user.schoolId
-          ? systemCache.get<number>(schoolRevokedAfterKey(cached.user.schoolId), { skipL1: true })
-          : Promise.resolve(null),
-      ]);
-      const isStale =
-        (typeof userRevokedAt === "number" && issuedAtMs <= userRevokedAt) ||
-        (typeof schoolRevokedAt === "number" && issuedAtMs <= schoolRevokedAt);
-
-      if (!isStale) {
-        return {
-          user: { ...(cached.user as UserRecord), passwordHash: "" },
-          school: cached.school || null,
-          sessionId: cached.sessionId,
-        };
+    const l1Map = getL1VerifiedMap();
+    const l1Entry = l1Map?.get(tokenHash);
+    const nowMs = Date.now();
+    if (l1Entry) {
+      if (l1Entry.expiresAtMs > nowMs && l1Entry.sessionExpiresAtMs > nowMs) {
+        return l1Entry.ctx;
       }
-      await systemCache.del(sessionCacheKey(tokenHash));
+      l1Map?.delete(tokenHash);
     }
 
-    const session = await authRepository.findSessionByTokenHash(tokenHash);
-    if (!session || !session.user) return null;
+    return singleFlightCache(`verify_session:${tokenHash}`, async () => {
+      const cached = await systemCache.get<CachedSessionPayload>(sessionCacheKey(tokenHash), {
+        skipL1: true,
+      });
+      if (cached && cached.user && cached.expiresAtMs > Date.now()) {
+        const issuedAtMs = cached.issuedAtMs ?? 0;
+        const [userRevokedAt, schoolRevokedAt] = await Promise.all([
+          systemCache.get<number>(userRevokedAfterKey(cached.user.id), { skipL1: true }),
+          cached.user.schoolId
+            ? systemCache.get<number>(schoolRevokedAfterKey(cached.user.schoolId), { skipL1: true })
+            : Promise.resolve(null),
+        ]);
+        const isStale =
+          (typeof userRevokedAt === "number" && issuedAtMs <= userRevokedAt) ||
+          (typeof schoolRevokedAt === "number" && issuedAtMs <= schoolRevokedAt);
 
-    const expiresAtMs = new Date(session.expiresAt).getTime();
-    if (!Number.isFinite(expiresAtMs) || expiresAtMs <= Date.now()) {
-      return null;
-    }
+        if (!isStale) {
+          const ctx: SessionContext = {
+            user: { ...(cached.user as UserRecord), passwordHash: "" },
+            school: cached.school || null,
+            sessionId: cached.sessionId,
+          };
+          setL1VerifiedSession(tokenHash, ctx, cached.expiresAtMs);
+          return ctx;
+        }
+        await systemCache.del(sessionCacheKey(tokenHash));
+      }
 
-    const { passwordHash: _omitted, ...safeUser } = session.user;
-    void _omitted;
-    const ttl = Math.min(
-      SESSION_CACHE_TTL_SECONDS,
-      Math.max(5, Math.floor((expiresAtMs - Date.now()) / 1000)),
-    );
-    await systemCache.set<CachedSessionPayload>(
-      sessionCacheKey(tokenHash),
-      {
-        sessionId: session.id,
-        issuedAtMs: Date.now(),
-        expiresAtMs,
-        user: safeUser,
+      const session = await authRepository.findSessionByTokenHash(tokenHash);
+      if (!session || !session.user) return null;
+
+      const expiresAtMs = new Date(session.expiresAt).getTime();
+      if (!Number.isFinite(expiresAtMs) || expiresAtMs <= Date.now()) {
+        return null;
+      }
+
+      const { passwordHash: _omitted, ...safeUser } = session.user;
+      void _omitted;
+      const ttl = Math.min(
+        SESSION_CACHE_TTL_SECONDS,
+        Math.max(5, Math.floor((expiresAtMs - Date.now()) / 1000)),
+      );
+      await systemCache.set<CachedSessionPayload>(
+        sessionCacheKey(tokenHash),
+        {
+          sessionId: session.id,
+          issuedAtMs: Date.now(),
+          expiresAtMs,
+          user: safeUser,
+          school: session.user.school || null,
+        },
+        ttl,
+        { skipL1: true },
+      );
+
+      const ctx: SessionContext = {
+        user: session.user,
         school: session.user.school || null,
-      },
-      ttl,
-      { skipL1: true },
-    );
-
-    return {
-      user: session.user,
-      school: session.user.school || null,
-      sessionId: session.id,
-    };
+        sessionId: session.id,
+      };
+      setL1VerifiedSession(tokenHash, ctx, expiresAtMs);
+      return ctx;
+    });
   },
 
   /**
@@ -218,6 +296,7 @@ export const sessionService = {
    */
   async revokeSession(token: string): Promise<void> {
     const tokenHash = hashToken(token);
+    getL1VerifiedMap()?.delete(tokenHash);
     await authRepository.revokeSession(tokenHash);
     await systemCache.del(sessionCacheKey(tokenHash));
   },
@@ -227,6 +306,8 @@ export const sessionService = {
    */
   async invalidateSessionsByTokenHashes(tokenHashes: string[]): Promise<void> {
     if (tokenHashes.length === 0) return;
+    const map = getL1VerifiedMap();
+    for (const hash of tokenHashes) map?.delete(hash);
     await Promise.all(tokenHashes.map((hash) => systemCache.del(sessionCacheKey(hash))));
   },
 
@@ -235,6 +316,12 @@ export const sessionService = {
    */
   async invalidateUserSessionsCache(userId: string): Promise<void> {
     if (!userId) return;
+    const map = getL1VerifiedMap();
+    if (map) {
+      for (const [key, entry] of map.entries()) {
+        if (entry.ctx.user.id === userId) map.delete(key);
+      }
+    }
     await systemCache.set<number>(
       userRevokedAfterKey(userId),
       Date.now(),
@@ -248,6 +335,14 @@ export const sessionService = {
    */
   async invalidateSchoolSessionsCache(schoolId: string): Promise<void> {
     if (!schoolId) return;
+    const map = getL1VerifiedMap();
+    if (map) {
+      for (const [key, entry] of map.entries()) {
+        if (entry.ctx.user.schoolId === schoolId || entry.ctx.school?.id === schoolId) {
+          map.delete(key);
+        }
+      }
+    }
     await systemCache.set<number>(
       schoolRevokedAfterKey(schoolId),
       Date.now(),

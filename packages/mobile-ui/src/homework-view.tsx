@@ -60,7 +60,11 @@ import {
 import { HeaderSchoolBuildingSvg } from "./cosmic-artwork";
 import { HomeworkSkeleton } from "./skeleton";
 import { StudentAvatar } from "./student-avatar";
-import { useSmoothFocusEntrance, useSmoothKeyTransition } from "./smooth-motion";
+import {
+  useSmoothFocusEntrance,
+  useSmoothKeyTransition,
+  useTabBarScrollVisibility,
+} from "./smooth-motion";
 import { useHardwareBack } from "./use-hardware-back";
 
 export type HomeworkTabKey = "all" | "pending" | "completed";
@@ -86,6 +90,7 @@ export interface HomeworkViewProps {
   refreshing?: boolean;
   submittingId?: string | null;
   errorMessage?: string | null;
+  initialSubject?: string | null;
   onRefresh?: () => void;
   onSelectChild?: (studentId: string) => void;
   onMarkCompleted?: (homeworkId: string) => Promise<void> | void;
@@ -219,6 +224,7 @@ export function HomeworkView({
   refreshing = false,
   submittingId = null,
   errorMessage,
+  initialSubject = null,
   onRefresh,
   onSelectChild,
   onMarkCompleted,
@@ -231,6 +237,7 @@ export function HomeworkView({
   const tokens = getHomeworkThemeTokens(mode);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const focusEntrance = useSmoothFocusEntrance(isFocused);
+  const handleTabBarScroll = useTabBarScrollVisibility(isFocused);
 
   useEffect(() => {
     if (
@@ -254,6 +261,13 @@ export function HomeworkView({
   const [searchQuery, setSearchQuery] = useState("");
   const [detailItemId, setDetailItemId] = useState<string | null>(null);
   const [toastText, setToastText] = useState<string | null>(null);
+
+  useEffect(() => {
+    const clean = initialSubject?.trim();
+    if (clean) {
+      setSelectedSubject(clean);
+    }
+  }, [initialSubject]);
 
   const tabTransition = useSmoothKeyTransition(activeTab, 8);
 
@@ -350,7 +364,8 @@ export function HomeworkView({
             ? !it.isCompleted
             : it.isCompleted;
       const matchesSubject =
-        selectedSubject === "ALL" || it.subject === selectedSubject;
+        selectedSubject === "ALL" ||
+        it.subject.trim().toLowerCase() === selectedSubject.trim().toLowerCase();
       const matchesSearch =
         !q ||
         it.subject.toLowerCase().includes(q) ||
@@ -454,6 +469,8 @@ export function HomeworkView({
         ref={scrollRef}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        onScroll={handleTabBarScroll}
+        scrollEventThrottle={16}
         refreshControl={
           onRefresh ? (
             <RefreshControl

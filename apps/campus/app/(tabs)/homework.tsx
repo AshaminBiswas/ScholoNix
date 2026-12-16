@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useIsFocused, useRouter } from "expo-router";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { HomeworkView } from "@scholonix/mobile-ui";
 import {
@@ -12,6 +12,7 @@ import { useCampusSessionStore } from "../../src/stores/session-store";
 
 export default function CampusHomeworkScreen() {
   const router = useRouter();
+  const { subject: subjectParam } = useLocalSearchParams<{ subject?: string }>();
   const isFocused = useIsFocused();
   const { t } = useTranslation();
   const { mode } = useAppTheme();
@@ -88,6 +89,7 @@ export default function CampusHomeworkScreen() {
       loading={portalQuery.isLoading && !portalQuery.data}
       refreshing={portalQuery.isRefetching}
       submittingId={submittingId}
+      initialSubject={typeof subjectParam === "string" ? subjectParam : null}
       errorMessage={
         portalQuery.isError && portalQuery.error instanceof Error
           ? portalQuery.error.message

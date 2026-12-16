@@ -372,6 +372,7 @@ export interface StudentPortalPayload {
   }>;
   notifications?: PortalNotificationItem[];
   helpdeskRequests?: PortalHelpdeskRequestItem[];
+  leaveRequests?: StudentLeaveApplicationItem[];
 }
 
 export interface ParentPortalPayload {
@@ -394,6 +395,7 @@ export interface ParentPortalPayload {
   }>;
   selectedChild: StudentPortalPayload["student"];
   attendanceSummary: StudentPortalPayload["attendanceSummary"];
+  subjects?: StudentPortalPayload["subjects"];
   examResults: StudentPortalPayload["examResults"];
   homework: StudentPortalPayload["homework"];
   feeSummary: StudentPortalPayload["feeSummary"];
@@ -500,6 +502,37 @@ export interface ParentPortalPayload {
   }>;
   notifications?: PortalNotificationItem[];
   helpdeskRequests?: PortalHelpdeskRequestItem[];
+  leaveRequests?: StudentLeaveApplicationItem[];
+}
+
+export type StudentLeaveStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+
+export interface StudentLeaveApplicationItem {
+  id: string;
+  applicationCode: string;
+  schoolId: string;
+  studentId: string;
+  studentName: string;
+  className: string;
+  sectionName: string;
+  requesterUserId: string;
+  requesterRole: string;
+  requesterName: string;
+  leaveType: string;
+  startDate: string;
+  endDate: string;
+  daysCount: number;
+  reason: string;
+  attachmentName: string | null;
+  attachmentMimeType?: string | null;
+  attachmentSizeBytes?: number | null;
+  attachmentDataUrl?: string | null;
+  status: StudentLeaveStatus;
+  reviewerName: string | null;
+  reviewerNote: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type TeacherLeaveType = "CASUAL" | "SICK" | "EARNED" | "DUTY" | "UNPAID";
@@ -603,7 +636,9 @@ export interface TeacherPortalPayload {
     id: string;
     className: string;
     sectionName?: string;
+    subjectCode?: string;
     subjectName: string;
+    subjectCategory?: string;
     academicYear: string;
     weeklyPeriods: number;
     isClassTeacher?: boolean;

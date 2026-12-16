@@ -57,7 +57,9 @@ export async function resolveApiTenantActor(
   req: NextRequest,
   options?: ResolveApiTenantOptions,
 ): Promise<{ ctx: AdmissionsActorContext } | { response: NextResponse }> {
+  const perfT0 = performance.now();
   const session = await sessionService.getSessionFromRequest(req);
+  const perfSessionMs = Math.round(performance.now() - perfT0);
   if (!session || !session.user) {
     return {
       response: NextResponse.json(
@@ -180,7 +182,22 @@ export async function resolveApiTenantActor(
       }
     }
 
-    await rolePermissionsStore.ensureLoaded(school.id);
+    const perfChecksT0 = performance.now();
+    const policy = inferRateLimitPolicy(req, url.pathname, options);
+    const [, preloadedEntitlements, rl] = await Promise.all([
+      rolePermissionsStore.ensureLoaded(school.id),
+      options?.requiredModule
+        ? entitlementService
+            .getEffectiveEntitlementsForSchool(school)
+            .catch(() => null)
+        : Promise.resolve(null),
+      checkRateLimit(
+        `school:${school.id}:user:${session.user.id}:${policy.bucket}`,
+        policy.limit,
+        policy.windowSeconds,
+      ),
+    ]);
+    const perfChecksMs = Math.round(performance.now() - perfChecksT0);
 
     if (
       options?.requiredPermission &&
@@ -204,37 +221,33 @@ export async function resolveApiTenantActor(
 
     // Layer 2: Feature Entitlement Verification
     if (options?.requiredModule) {
-      try {
-        await entitlementService.assertModuleEntitled(school, options.requiredModule, {
-          userId: session.user.id,
-          role: session.user.role,
-        });
-      } catch (entErr: unknown) {
-        const message =
-          entErr instanceof Error
-            ? entErr.message
-            : "This module is not enabled in your school subscription plan.";
-        return {
-          response: NextResponse.json(
-            {
-              error: {
-                code: "FEATURE_NOT_ENTITLED",
-                moduleKey: options.requiredModule,
-                message,
+      if (!preloadedEntitlements || !preloadedEntitlements.modules[options.requiredModule]) {
+        try {
+          await entitlementService.assertModuleEntitled(school, options.requiredModule, {
+            userId: session.user.id,
+            role: session.user.role,
+          });
+        } catch (entErr: unknown) {
+          const message =
+            entErr instanceof Error
+              ? entErr.message
+              : "This module is not enabled in your school subscription plan.";
+          return {
+            response: NextResponse.json(
+              {
+                error: {
+                  code: "FEATURE_NOT_ENTITLED",
+                  moduleKey: options.requiredModule,
+                  message,
+                },
               },
-            },
-            { status: 403 },
-          ),
-        };
+              { status: 403 },
+            ),
+          };
+        }
       }
     }
 
-    const policy = inferRateLimitPolicy(req, url.pathname, options);
-    const rl = await checkRateLimit(
-      `school:${school.id}:user:${session.user.id}:${policy.bucket}`,
-      policy.limit,
-      policy.windowSeconds,
-    );
     if (!rl.allowed) {
       return {
         response: NextResponse.json(
@@ -257,10 +270,19 @@ export async function resolveApiTenantActor(
       };
     }
 
+    const perfTotalMs = Math.round(performance.now() - perfT0);
+    if (perfTotalMs > 300 || process.env.SCHOLONIX_PERF_LOG === "1") {
+      console.info(
+        `[PERF] resolveApiTenantActor ${url.pathname}: total=${perfTotalMs}ms session=${perfSessionMs}ms checks=${perfChecksMs}ms`,
+      );
+    }
+
     return {
       ctx: {
         userId: session.user.id,
         userName: session.user.name,
+        userEmail: session.user.email ?? null,
+        userPhone: session.user.phone ?? null,
         role: session.user.role,
         schoolId: school.id,
         schoolSlug: school.slug,
@@ -292,6 +314,8 @@ export async function resolveApiTenantActor(
     ctx: {
       userId: session.user.id,
       userName: session.user.name,
+      userEmail: session.user.email ?? null,
+      userPhone: session.user.phone ?? null,
       role: session.user.role,
       schoolId: targetSchool.id,
       schoolSlug: targetSchool.slug,

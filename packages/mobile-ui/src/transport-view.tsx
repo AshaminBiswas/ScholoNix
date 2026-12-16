@@ -1,8 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   Easing,
-  LayoutAnimation,
   Modal,
   Platform,
   Pressable,
@@ -33,7 +32,6 @@ import {
   ArrowLeft,
   ArrowRight,
   BadgeCheck,
-  Bell,
   BellRing,
   Bus,
   Calendar,
@@ -49,7 +47,6 @@ import {
   MapPin,
   Maximize2,
   Megaphone,
-  Menu,
   Minus,
   Navigation,
   Phone,
@@ -78,8 +75,10 @@ import { TransportSkeleton } from "./skeleton";
 import { MapLibreMobileMap } from "./maplibre-mobile-map";
 import {
   USE_NATIVE_DRIVER,
+  configureSmoothLayout,
   useSmoothFocusEntrance,
   useSmoothKeyTransition,
+  useTabBarScrollVisibility,
 } from "./smooth-motion";
 import { StudentAvatar } from "./student-avatar";
 import { useHardwareBack } from "./use-hardware-back";
@@ -114,7 +113,6 @@ export interface TransportViewProps {
   locale: MobileLocale;
   guardianName: string;
   roleLabel: string;
-  unreadCount?: number;
   selectedChild: PortalStudentSummary | null;
   childrenList?: TransportWardOption[];
   onSelectChild?: (studentId: string) => void;
@@ -131,8 +129,6 @@ export interface TransportViewProps {
   onRequestNotificationPermission?: () => Promise<boolean> | boolean;
   isFocused?: boolean;
   onRefresh: () => void;
-  onOpenMenu?: () => void;
-  onOpenNotifications?: () => void;
   onCallPhone?: (phoneNumber: string, label?: string) => void;
   onCopyText?: (value: string) => Promise<boolean> | boolean;
   onSubmitSupportIssue?: (payload: {
@@ -630,7 +626,6 @@ export function TransportView({
   locale,
   guardianName,
   roleLabel,
-  unreadCount = 0,
   selectedChild,
   childrenList = [],
   onSelectChild,
@@ -647,8 +642,6 @@ export function TransportView({
   onRequestNotificationPermission,
   isFocused = true,
   onRefresh,
-  onOpenMenu,
-  onOpenNotifications,
   onCallPhone,
   onCopyText,
   onSubmitSupportIssue,
@@ -677,6 +670,7 @@ export function TransportView({
   const trackingCardYRef = useRef(0);
 
   const focusEntrance = useSmoothFocusEntrance(isFocused);
+  const handleTabBarScroll = useTabBarScrollVisibility(isFocused);
   const transitionAnim = useSmoothKeyTransition(`${subView}-${selectedChild?.id ?? "none"}`);
 
   useEffect(() => {
@@ -699,8 +693,10 @@ export function TransportView({
   };
 
   const navigateSubView = (target: TransportSubView) => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setSubView(target);
+    configureSmoothLayout();
+    startTransition(() => {
+      setSubView(target);
+    });
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
 
@@ -933,6 +929,8 @@ export function TransportView({
           ref={scrollRef}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
+          onScroll={handleTabBarScroll}
+          scrollEventThrottle={16}
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}
@@ -950,38 +948,26 @@ export function TransportView({
             style={styles.heroHeader}
           >
             <SafeAreaView edges={["top"]} style={styles.heroSafeArea}>
-              <View style={[styles.heroTopRow, isRtl && styles.rowReverse]}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={subView !== "hub" ? t("common.back") : "Menu"}
-                  onPress={() => {
-                    if (subView !== "hub") {
-                      navigateSubView("hub");
-                    } else if (onOpenMenu) {
-                      onOpenMenu();
-                    }
-                  }}
-                  style={styles.heroIconBtn}
-                >
-                  {subView !== "hub" ? (
+              {subView !== "hub" ? (
+                <View style={[styles.heroTopRow, isRtl && styles.rowReverse]}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t("common.back")}
+                    onPress={() => navigateSubView("hub")}
+                    style={styles.heroIconBtn}
+                  >
                     <BackChevron size={20} color="#FFFFFF" />
-                  ) : (
-                    <Menu size={20} color="#FFFFFF" />
-                  )}
-                </Pressable>
+                  </Pressable>
+                </View>
+              ) : null}
 
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t("dashboard.notificationsTitle")}
-                  onPress={onOpenNotifications}
-                  style={styles.heroIconBtn}
-                >
-                  <Bell size={20} color="#FFFFFF" />
-                  {unreadCount > 0 ? <View style={styles.bellDot} /> : null}
-                </Pressable>
-              </View>
-
-              <View style={[styles.heroMainRow, isRtl && styles.rowReverse]}>
+              <View
+                style={[
+                  styles.heroMainRow,
+                  subView === "hub" && styles.heroMainRowStandalone,
+                  isRtl && styles.rowReverse,
+                ]}
+              >
                 <View style={styles.heroTextCol}>
                   <Text style={styles.greetingSub}>{greetingText}</Text>
                   <Text style={styles.greetingName} numberOfLines={1}>
@@ -1002,7 +988,7 @@ export function TransportView({
               disabled={childrenList.length <= 1}
               onPress={() => {
                 if (childrenList.length > 1) {
-                  LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                  configureSmoothLayout();
                   setWardDropdownOpen((prev) => !prev);
                 }
               }}
@@ -1251,7 +1237,6 @@ export function TransportView({
                 <TransportAssistanceCard
                   tokens={tokens}
                   t={t}
-                  supportPhone={supportPhone}
                   onCallPhone={(label) => handleCall(supportPhone, label)}
                   onOpenReport={() => setReportModalOpen(true)}
                 />
@@ -1679,7 +1664,6 @@ export function TransportView({
                     <TransportAssistanceCard
                       tokens={tokens}
                       t={t}
-                      supportPhone={supportPhone}
                       onCallPhone={(label) => handleCall(supportPhone, label)}
                       onOpenReport={() => setReportModalOpen(true)}
                     />
@@ -2401,7 +2385,6 @@ export function TransportView({
                     <TransportAssistanceCard
                       tokens={tokens}
                       t={t}
-                      supportPhone={supportPhone}
                       onCallPhone={(label) => handleCall(supportPhone, label)}
                       onOpenReport={() => setReportModalOpen(true)}
                     />
@@ -2900,13 +2883,11 @@ function VerificationBadgeCard({
 function TransportAssistanceCard({
   tokens,
   t,
-  supportPhone,
   onCallPhone,
   onOpenReport,
 }: {
   tokens: TransportThemeTokens;
   t: (key: string) => string;
-  supportPhone?: string | null;
   onCallPhone: (label: string) => void;
   onOpenReport: () => void;
 }) {
@@ -2942,7 +2923,7 @@ function TransportAssistanceCard({
         >
           <Headset size={15} color={tokens.textAccent} />
           <Text style={[styles.assistBtnLabel, { color: tokens.textPrimary }]} numberOfLines={1}>
-            {supportPhone ? t("transport.transportOfficeBtn") : t("transport.callSchoolBtn")}
+            {t("transport.transportOfficeBtn")}
           </Text>
         </Pressable>
 
@@ -3009,22 +2990,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  bellDot: {
-    position: "absolute",
-    top: 8,
-    right: 9,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "#FB7185",
-    borderWidth: 1.5,
-    borderColor: "#1535D9",
-  },
   heroMainRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: SPACING.sm,
+  },
+  heroMainRowStandalone: {
+    paddingTop: SPACING.sm,
   },
   heroTextCol: { flex: 1, gap: 3 },
   greetingSub: {

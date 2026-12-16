@@ -1,28 +1,24 @@
 import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Award, CheckCircle2, ClipboardCheck, Clock } from "lucide-react-native";
+import { CheckCircle2, ClipboardCheck } from "lucide-react-native";
 import {
   MobileApiError,
   RADII,
   SPACING,
   TYPOGRAPHY,
-  type ParentPortalPayload,
-  type StudentPortalPayload,
+  type StudentLeaveApplicationItem,
+  type StudentLeaveStatus,
   type TeacherPortalPayload,
 } from "@scholonix/mobile-shared";
 import {
-  AppCard,
-  ErrorBanner,
-  LoadingSkeleton,
-  OfflineBanner,
-  PrimaryButton,
-  ScreenScaffold,
-  StatusBadge,
-  TopHeaderBar,
-} from "../../src/components/ui";
+  AcademicsView,
+  type AcademicsSectionKey,
+  type SubmitLeaveFormPayload,
+} from "@scholonix/mobile-ui";
+import { AppCard, PrimaryButton } from "../../src/components/ui";
 import { invalidateCampusPortalQueries, useCampusPortalQuery } from "../../src/lib/use-campus-portal";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { campusOfflineQueue, useCampusSessionStore } from "../../src/stores/session-store";
@@ -35,203 +31,263 @@ const ATTENDANCE_OPTIONS: readonly AttendanceStatusOption[] = [
   "LEAVE",
 ];
 
-export default function AcademicsScreen() {
-  const { t } = useTranslation();
-  const activeRole = useCampusSessionStore((s) => s.activeCampusRole());
-
-  const query = useCampusPortalQuery();
-
-  return (
-    <ScreenScaffold>
-      <TopHeaderBar title={t("tabs.academics")} subtitle={activeRole ?? undefined} />
-      <OfflineBanner />
-
-      {query.isLoading && !query.data ? <LoadingSkeleton /> : null}
-      {query.isError && !query.data ? (
-        <ErrorBanner
-          message={query.error instanceof Error ? query.error.message : t("common.retry")}
-          onRetry={() => void query.refetch()}
-        />
-      ) : null}
-
-      {query.data?.role === "TEACHER" ? (
-        <TeacherAcademicsSection data={query.data.payload} />
-      ) : null}
-
-      {query.data && query.data.role !== "TEACHER" ? (
-        <LearnerAcademicsSection
-          data={query.data.payload}
-          role={query.data.role}
-          onRefresh={() => void query.refetch()}
-        />
-      ) : null}
-    </ScreenScaffold>
-  );
+function computeDaysInclusive(startIso: string, endIso: string): number {
+  const s = new Date(`${startIso}T00:00:00Z`).getTime();
+  const e = new Date(`${endIso}T00:00:00Z`).getTime();
+  if (!Number.isFinite(s) || !Number.isFinite(e) || e < s) return 1;
+  return Math.max(1, Math.round((e - s) / 86_400_000) + 1);
 }
 
-function LearnerAcademicsSection({
-  data,
-  role,
-  onRefresh,
-}: {
-  data: StudentPortalPayload | ParentPortalPayload;
-  role: "STUDENT" | "PARENT";
-  onRefresh: () => void;
-}) {
+function normalizeLeaveStatus(raw: string): StudentLeaveStatus {
+  const upper = raw.trim().toUpperCase();
+  if (upper === "APPROVED") return "APPROVED";
+  if (upper === "REJECTED") return "REJECTED";
+  if (upper === "CANCELLED" || upper === "CANCELED") return "CANCELLED";
+  return "PENDING";
+}
+
+export default function AcademicsScreen() {
   const router = useRouter();
+  const isFocused = useIsFocused();
+  const params = useLocalSearchParams<{ section?: string }>();
   const { t } = useTranslation();
-  const { colors } = useAppTheme();
+  const { mode } = useAppTheme();
   const queryClient = useQueryClient();
+
+  const user = useCampusSessionStore((s) => s.user);
+  const locale = useCampusSessionStore((s) => s.locale);
+  const activeRole = useCampusSessionStore((s) => s.activeCampusRole());
+  const selectedChildId = useCampusSessionStore((s) => s.selectedChildId);
+  const setSelectedChildId = useCampusSessionStore((s) => s.setSelectedChildId);
   const getClient = useCampusSessionStore((s) => s.getClient);
 
-  const submitMutation = useMutation({
-    mutationFn: (homeworkId: string) => getClient().submitHomework({ homeworkId }),
-    onSuccess: async () => {
+  const portalQuery = useCampusPortalQuery();
+  const res = portalQuery.data;
+
+  const isParent = res?.role === "PARENT";
+  const selectedChild =
+    res?.role === "PARENT"
+      ? res.payload.selectedChild
+      : res?.role === "STUDENT"
+        ? res.payload.student
+        : null;
+
+  const childrenList = useMemo(
+    () =>
+      res?.role === "PARENT"
+        ? res.payload.children.map((w) => ({
+            studentId: w.studentId,
+            studentName: w.studentName,
+            grade: w.grade,
+            section: w.section,
+          }))
+        : [],
+    [res],
+  );
+
+  const guardianName = useMemo(() => {
+    if (res?.role === "PARENT" && res.payload.guardian?.fullName) {
+      return res.payload.guardian.fullName;
+    }
+    if (res?.role === "TEACHER" && res.payload.teacher?.fullName) {
+      return res.payload.teacher.fullName;
+    }
+    if (res?.role === "STUDENT" && res.payload.student?.studentName) {
+      return res.payload.student.studentName;
+    }
+    return user?.name || t("dashboard.campusUserFallback");
+  }, [res, t, user?.name]);
+
+  const roleLabel =
+    activeRole === "STUDENT"
+      ? t("common.student")
+      : activeRole === "TEACHER"
+        ? t("common.teacher")
+        : t("dashboard.parentRole");
+
+  const timetableSlots = useMemo(() => {
+    if (!res) return [];
+    if (res.role === "TEACHER") return res.payload.timetable ?? [];
+    return res.payload.timetableSlots ?? res.payload.timetable ?? [];
+  }, [res]);
+
+  const upcomingEvents = useMemo(() => {
+    if (!res) return [];
+    if (res.role === "TEACHER") return res.payload.events ?? [];
+    return res.payload.events ?? res.payload.upcomingEvents ?? [];
+  }, [res]);
+
+  const subjectTopicsMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    if (!res || res.role === "TEACHER") return map;
+    for (const hw of res.payload.homework ?? []) {
+      const key = (hw.subject || "").trim().toLowerCase();
+      if (key && hw.title && !map[key]) {
+        map[key] = hw.title;
+      }
+    }
+    for (const sr of res.payload.studyResources ?? []) {
+      const key = (sr.subjectName || sr.subject || "").trim().toLowerCase();
+      if (key && sr.title && !map[key]) {
+        map[key] = sr.title;
+      }
+    }
+    return map;
+  }, [res]);
+
+  const leaveRequests = useMemo<StudentLeaveApplicationItem[]>(() => {
+    if (!res) return [];
+    if (res.role === "TEACHER") {
+      return (res.payload.leaveRequests ?? []).map((item) => ({
+        id: item.id,
+        applicationCode: `LV-${item.id.slice(-6).toUpperCase()}`,
+        schoolId: user?.schoolId ?? "",
+        studentId: res.payload.teacher?.id ?? "",
+        studentName: res.payload.teacher?.fullName ?? guardianName,
+        className: res.payload.teacher?.department ?? "Faculty",
+        sectionName: res.payload.teacher?.designation ?? "",
+        requesterUserId: user?.id ?? "",
+        requesterRole: "TEACHER",
+        requesterName: guardianName,
+        leaveType: item.leaveType,
+        startDate: item.startDate,
+        endDate: item.endDate,
+        daysCount: computeDaysInclusive(item.startDate, item.endDate),
+        reason: item.reason,
+        attachmentName: null,
+        status: normalizeLeaveStatus(item.status),
+        reviewerName: null,
+        reviewerNote: null,
+        reviewedAt: null,
+        createdAt: item.createdAt,
+        updatedAt: item.createdAt,
+      }));
+    }
+    return res.payload.leaveRequests ?? [];
+  }, [guardianName, res, user?.id, user?.schoolId]);
+
+  const submitLeaveMutation = useMutation({
+    mutationFn: async (payload: SubmitLeaveFormPayload) => {
+      if (res?.role === "TEACHER") {
+        await getClient().postPortalAction("teacher", {
+          action: "SUBMIT_LEAVE_REQUEST",
+          teacherId: res.payload.teacher?.id,
+          leaveType: payload.leaveType,
+          fromDate: payload.startDate,
+          toDate: payload.endDate,
+          reason: payload.reason,
+        });
+      } else {
+        const targetStudentId =
+          res?.role === "PARENT"
+            ? res.payload.selectedChild?.id ?? selectedChildId ?? undefined
+            : res?.role === "STUDENT"
+              ? res.payload.student?.id ?? undefined
+              : undefined;
+        await getClient().createLeaveRequest({
+          studentId: targetStudentId ?? null,
+          leaveType: payload.leaveType,
+          fromDate: payload.startDate,
+          toDate: payload.endDate,
+          reason: payload.reason,
+          attachmentName: payload.attachmentName ?? null,
+          attachmentMimeType: payload.attachmentMimeType ?? null,
+          attachmentSizeBytes: payload.attachmentSizeBytes ?? null,
+          attachmentDataUrl: payload.attachmentDataUrl ?? null,
+        });
+      }
       await invalidateCampusPortalQueries(queryClient);
-      onRefresh();
     },
   });
 
-  const homework = data.homework ?? [];
-  const results = data.examResults ?? [];
-  const timetable = data.timetableSlots ?? data.timetable ?? [];
+  const [cancellingLeaveId, setCancellingLeaveId] = useState<string | null>(null);
+  const cancelLeaveMutation = useMutation({
+    mutationFn: async (requestId: string) => {
+      if (res?.role === "TEACHER") return;
+      setCancellingLeaveId(requestId);
+      try {
+        const portal = res?.role === "STUDENT" ? "student" : "parent";
+        await getClient().cancelStudentLeaveRequest(portal, requestId);
+        await invalidateCampusPortalQueries(queryClient);
+      } finally {
+        setCancellingLeaveId(null);
+      }
+    },
+  });
+
+  const initialSection: AcademicsSectionKey =
+    params.section === "routine"
+      ? "routine"
+      : params.section === "leave"
+        ? "leave"
+        : "hub";
 
   return (
-    <View style={styles.stack}>
-      <AppCard>
-        <View style={styles.itemHeader}>
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-            {t("campus.homeworkTitle")} ({homework.length})
-          </Text>
-          <Pressable onPress={() => router.push("/(tabs)/homework")} hitSlop={8}>
-            <Text style={[styles.gradeText, { color: colors.brandAccent }]}>
-              {t("results.viewDetails")} →
-            </Text>
-          </Pressable>
-        </View>
-        {homework.length === 0 ? (
-          <Text style={[styles.muted, { color: colors.textMuted }]}>{t("common.noData")}</Text>
-        ) : (
-          homework.slice(0, 8).map((hw) => {
-            const isSubmitted = hw.status === "SUBMITTED";
-            return (
-              <View
-                key={hw.id}
-                style={[
-                  styles.itemBox,
-                  { backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
-                ]}
-              >
-                <View style={styles.itemHeader}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
-                      {hw.title}
-                    </Text>
-                    <Text style={[styles.muted, { color: colors.textMuted }]}>
-                      {hw.subject} · {hw.dueDate.slice(0, 10)}
-                    </Text>
-                  </View>
-                  <StatusBadge
-                    label={isSubmitted ? t("campus.submitted") : hw.status}
-                    tone={isSubmitted ? "success" : "warning"}
-                  />
-                </View>
-
-                {!isSubmitted && role === "STUDENT" ? (
-                  <PrimaryButton
-                    label={t("campus.submitHomework")}
-                    onPress={() => submitMutation.mutate(hw.id)}
-                    loading={submitMutation.isPending && submitMutation.variables === hw.id}
-                    variant="secondary"
-                  />
-                ) : null}
-              </View>
-            );
-          })
-        )}
-      </AppCard>
-
-      <AppCard>
-        <View style={styles.itemHeader}>
-          <View style={styles.titleIconRow}>
-            <Award size={17} color={colors.successText} />
-            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-              {t("campus.examResults")} ({results.length})
-            </Text>
-          </View>
-          <Pressable onPress={() => router.push("/(tabs)/results")} hitSlop={8}>
-            <Text style={[styles.gradeText, { color: colors.brandAccent }]}>
-              {t("results.viewDetails")} →
-            </Text>
-          </Pressable>
-        </View>
-        {results.length === 0 ? (
-          <Text style={[styles.muted, { color: colors.textMuted }]}>{t("common.noData")}</Text>
-        ) : (
-          results.slice(0, 8).map((res) => (
-            <View
-              key={res.id}
-              style={[
-                styles.itemBox,
-                { backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
-              ]}
-            >
-              <View style={styles.itemHeader}>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
-                    {res.subject}
-                  </Text>
-                  <Text style={[styles.muted, { color: colors.textMuted }]}>{res.term}</Text>
-                </View>
-                <View style={{ alignItems: "flex-end" }}>
-                  <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
-                    {res.marksObtained}/{res.maxMarks}
-                  </Text>
-                  <Text style={[styles.gradeText, { color: colors.successText }]}>
-                    {res.grade}
-                  </Text>
-                </View>
-              </View>
-            </View>
-          ))
-        )}
-      </AppCard>
-
-      <AppCard>
-        <View style={styles.titleIconRow}>
-          <Clock size={17} color={colors.brandAccent} />
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-            {t("campus.timetable")} ({timetable.length})
-          </Text>
-        </View>
-        {timetable.length === 0 ? (
-          <Text style={[styles.muted, { color: colors.textMuted }]}>{t("common.noData")}</Text>
-        ) : (
-          timetable.slice(0, 10).map((slot) => (
-            <View
-              key={slot.id}
-              style={[
-                styles.itemBox,
-                { backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
-              ]}
-            >
-              <View style={styles.itemHeader}>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
-                    {slot.subjectName}
-                  </Text>
-                  <Text style={[styles.muted, { color: colors.textMuted }]}>
-                    {slot.dayOfWeek} · {slot.startTime}–{slot.endTime}
-                    {slot.roomNumber ? ` · ${slot.roomNumber}` : ""}
-                  </Text>
-                </View>
-                <StatusBadge label={`P${slot.periodNumber}`} tone="brand" />
-              </View>
-            </View>
-          ))
-        )}
-      </AppCard>
-    </View>
+    <AcademicsView
+      mode={mode}
+      locale={locale}
+      role={
+        res?.role === "TEACHER"
+          ? "TEACHER"
+          : res?.role === "STUDENT"
+            ? "STUDENT"
+            : "PARENT"
+      }
+      guardianName={guardianName}
+      roleLabel={roleLabel}
+      selectedChild={selectedChild}
+      childrenList={childrenList}
+      selectedChildId={selectedChildId}
+      timetableSlots={timetableSlots}
+      subjectTopicsMap={subjectTopicsMap}
+      upcomingEvents={upcomingEvents}
+      leaveRequests={leaveRequests}
+      teacherSlotExtra={
+        res?.role === "TEACHER" ? (
+          <TeacherAcademicsSection data={res.payload} />
+        ) : undefined
+      }
+      loading={portalQuery.isLoading && !portalQuery.data}
+      refreshing={portalQuery.isRefetching}
+      submittingLeave={submitLeaveMutation.isPending}
+      cancellingLeaveId={cancellingLeaveId}
+      errorMessage={
+        portalQuery.isError && !portalQuery.data
+          ? portalQuery.error instanceof Error
+            ? portalQuery.error.message
+            : t("common.retry")
+          : null
+      }
+      initialSection={initialSection}
+      onRefresh={() => void portalQuery.refetch()}
+      onSelectChild={isParent ? (id) => setSelectedChildId(id) : undefined}
+      onSubmitLeave={(payload) => submitLeaveMutation.mutateAsync(payload)}
+      onCancelLeave={
+        res?.role !== "TEACHER"
+          ? (requestId) => cancelLeaveMutation.mutateAsync(requestId)
+          : undefined
+      }
+      onOpenStudyMaterial={(subjectName) =>
+        router.push({
+          pathname: "/(tabs)/resources",
+          params: { subject: subjectName },
+        })
+      }
+      onOpenHomework={(subjectName) =>
+        router.push({
+          pathname: "/(tabs)/homework",
+          params: { subject: subjectName },
+        })
+      }
+      onBack={() => {
+        if (router.canGoBack()) {
+          router.back();
+        } else {
+          router.replace("/(tabs)");
+        }
+      }}
+      isFocused={isFocused}
+    />
   );
 }
 
@@ -456,15 +512,8 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     gap: SPACING.sm,
   },
-  itemHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: SPACING.sm,
-  },
   itemTitle: { fontSize: TYPOGRAPHY.bodySize, fontWeight: "700" },
   muted: { fontSize: TYPOGRAPHY.captionSize },
-  gradeText: { fontSize: TYPOGRAPHY.captionSize, fontWeight: "800" },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm },
   chip: {
     borderWidth: 1,

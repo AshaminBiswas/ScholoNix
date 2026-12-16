@@ -414,5 +414,73 @@ describe("Starter Plan 10: Notice & Communication Core API, Targeting, Lifecycle
     );
     expect(archiveRes.status).toBe(200);
     expect((await archiveRes.json()).notice.status).toBe("ARCHIVED");
+
+    // 6. Recipient can toggle personal Important & Archive preferences without mutating school notice status,
+    //    and includeArchived=1 exposes school-archived notices read-only
+    const wholeId = (await wholeRes.json()).notice.id as string;
+    const stuForbiddenGlobalArchive = await commsPost(
+      new NextRequest("http://localhost:3000/api/school/communications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.stu5Cookie },
+        body: JSON.stringify({ action: "ARCHIVE_NOTICE", noticeId: wholeId }),
+      }),
+    );
+    expect(stuForbiddenGlobalArchive.status).toBe(403);
+
+    const impRes = await commsPost(
+      new NextRequest("http://localhost:3000/api/school/communications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.stu5Cookie },
+        body: JSON.stringify({
+          action: "TOGGLE_NOTICE_IMPORTANT",
+          noticeId: wholeId,
+          important: true,
+        }),
+      }),
+    );
+    expect(impRes.status).toBe(200);
+    expect((await impRes.json()).notice.isImportantByMe).toBe(true);
+
+    const personalArchRes = await commsPost(
+      new NextRequest("http://localhost:3000/api/school/communications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.stu5Cookie },
+        body: JSON.stringify({
+          action: "TOGGLE_NOTICE_ARCHIVE",
+          noticeId: wholeId,
+          archived: true,
+        }),
+      }),
+    );
+    expect(personalArchRes.status).toBe(200);
+    const personalArchJson = await personalArchRes.json();
+    expect(personalArchJson.notice.isArchivedByMe).toBe(true);
+    expect(personalArchJson.notice.status).toBe("PUBLISHED");
+
+    const stu5ArchWs = await (
+      await commsGet(
+        new NextRequest("http://localhost:3000/api/school/communications?includeArchived=1", {
+          headers: { cookie: tenant.stu5Cookie },
+        }),
+      )
+    ).json();
+    const fetchedArchived = stu5ArchWs.workspace.notices.find(
+      (n: { id: string }) => n.id === draftNotice.id,
+    );
+    expect(fetchedArchived?.status).toBe("ARCHIVED");
+
+    // Other student's preferences stay completely isolated
+    const stu8Isolated = stu5ArchWs.workspace.notices.find((n: { id: string }) => n.id === wholeId);
+    expect(stu8Isolated?.isImportantByMe).toBe(true);
+    const stu8Check = await (
+      await commsGet(
+        new NextRequest("http://localhost:3000/api/school/communications", {
+          headers: { cookie: tenant.stu8Cookie },
+        }),
+      )
+    ).json();
+    const stu8Whole = stu8Check.workspace.notices.find((n: { id: string }) => n.id === wholeId);
+    expect(stu8Whole?.isImportantByMe).toBe(false);
+    expect(stu8Whole?.isArchivedByMe).toBe(false);
   });
 });

@@ -1,221 +1,216 @@
-import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import React, { useState } from "react";
+import { useIsFocused, useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Bell, Calendar, CheckCircle2 } from "lucide-react-native";
-import { RADII, SPACING, TYPOGRAPHY } from "@scholonix/mobile-shared";
-import {
-  AppCard,
-  ErrorBanner,
-  LoadingSkeleton,
-  OfflineBanner,
-  PrimaryButton,
-  ScreenScaffold,
-  StatusBadge,
-  TopHeaderBar,
-} from "../../src/components/ui";
+import type { ParentPortalPayload } from "@scholonix/mobile-shared";
+import { NoticesView, ParentMenuDrawer, type ParentDrawerActionKey } from "@scholonix/mobile-ui";
 import { invalidateCampusPortalQueries, useCampusPortalQuery } from "../../src/lib/use-campus-portal";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useCampusSessionStore } from "../../src/stores/session-store";
 
 export default function CampusUpdatesScreen() {
   const router = useRouter();
+  const isFocused = useIsFocused();
   const { t } = useTranslation();
-  const { colors } = useAppTheme();
+  const { mode, toggleTheme } = useAppTheme();
   const queryClient = useQueryClient();
 
+  const user = useCampusSessionStore((s) => s.user);
+  const school = useCampusSessionStore((s) => s.school);
+  const baseUrl = useCampusSessionStore((s) => s.baseUrl);
+  const locale = useCampusSessionStore((s) => s.locale);
+  const selectedChildId = useCampusSessionStore((s) => s.selectedChildId);
+  const setSelectedChildId = useCampusSessionStore((s) => s.setSelectedChildId);
+  const setLocale = useCampusSessionStore((s) => s.setLocale);
+  const switchPortalRole = useCampusSessionStore((s) => s.switchPortalRole);
+  const signOut = useCampusSessionStore((s) => s.signOut);
   const activeRole = useCampusSessionStore((s) => s.activeCampusRole());
   const getClient = useCampusSessionStore((s) => s.getClient);
 
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   const portalQuery = useCampusPortalQuery();
 
-  const eventsQuery = useQuery({
-    queryKey: ["campus-updates-events"],
-    enabled: activeRole !== "STUDENT",
-    queryFn: () => getClient().getEvents(),
+  const noticesQuery = useQuery({
+    queryKey: ["campus-notices-workspace", selectedChildId ?? "all"],
+    queryFn: () =>
+      getClient().getCommunicationsWorkspace({
+        includeArchived: true,
+        studentId: selectedChildId ?? undefined,
+      }),
   });
 
-  const ackMutation = useMutation({
-    mutationFn: (noticeId: string) => getClient().acknowledgeNotice(noticeId),
+  const markNoticeReadMutation = useMutation({
+    mutationFn: ({ noticeId, isFallback }: { noticeId: string; isFallback?: boolean }) =>
+      isFallback
+        ? getClient().postPortalAction(
+            activeRole === "TEACHER"
+              ? "teacher"
+              : activeRole === "STUDENT"
+                ? "student"
+                : "parent",
+            {
+              action: "MARK_NOTIFICATION_READ",
+              notificationId: noticeId,
+            },
+          )
+        : getClient().postNoticeAction({ action: "MARK_NOTICE_READ", noticeId }),
     onSuccess: async () => {
-      await invalidateCampusPortalQueries(queryClient);
+      await Promise.all([
+        invalidateCampusPortalQueries(queryClient),
+        queryClient.invalidateQueries({ queryKey: ["campus-notices-workspace"] }),
+      ]);
     },
   });
 
-  const markReadMutation = useMutation({
-    mutationFn: (notificationId: string) =>
-      getClient().postPortalAction(
-        activeRole === "TEACHER"
-          ? "teacher"
-          : activeRole === "STUDENT"
-            ? "student"
-            : "parent",
-        {
-          action: "MARK_NOTIFICATION_READ",
-          notificationId,
-        },
-      ),
+  const acknowledgeMutation = useMutation({
+    mutationFn: async (noticeId: string) => {
+      const res = await getClient().postNoticeAction({
+        action: "ACKNOWLEDGE_NOTICE",
+        noticeId,
+      });
+      await getClient().acknowledgeNotice(noticeId).catch(() => {});
+      return res;
+    },
     onSuccess: async () => {
-      await invalidateCampusPortalQueries(queryClient);
+      await Promise.all([
+        invalidateCampusPortalQueries(queryClient),
+        queryClient.invalidateQueries({ queryKey: ["campus-notices-workspace"] }),
+      ]);
+    },
+  });
+
+  const toggleImportantMutation = useMutation({
+    mutationFn: ({ noticeId, important }: { noticeId: string; important: boolean }) =>
+      getClient().postNoticeAction({
+        action: "TOGGLE_NOTICE_IMPORTANT",
+        noticeId,
+        important,
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["campus-notices-workspace"] });
+    },
+  });
+
+  const toggleArchiveMutation = useMutation({
+    mutationFn: ({ noticeId, archived }: { noticeId: string; archived: boolean }) =>
+      getClient().postNoticeAction({
+        action: "TOGGLE_NOTICE_ARCHIVE",
+        noticeId,
+        archived,
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["campus-notices-workspace"] });
     },
   });
 
   const payload = portalQuery.data?.payload;
+  const parentPayload =
+    portalQuery.data?.role === "PARENT" ? (payload as ParentPortalPayload) : null;
+
   const notifications = payload?.notifications ?? [];
-  const upcomingEvents =
-    (payload && "upcomingEvents" in payload ? payload.upcomingEvents : undefined) ??
-    (payload && "events" in payload ? payload.events : undefined) ??
-    [];
+  const unreadBellCount = notifications.filter((n) => !(n.read ?? n.isRead)).length;
 
-  const snapshotEvents =
-    ((eventsQuery.data?.snapshot as { events?: Array<{ id: string; title: string; startDate: string; eventType?: string; venueName?: string | null }> } | undefined)?.events) ??
-    [];
+  const roleTag =
+    activeRole === "TEACHER"
+      ? t("dashboard.teacherRole")
+      : activeRole === "STUDENT"
+        ? t("dashboard.studentRole")
+        : t("dashboard.parentRole");
 
-  const combinedEvents = upcomingEvents.length > 0 ? upcomingEvents : snapshotEvents;
+  const handleDrawerAction = (key: ParentDrawerActionKey) => {
+    if (key === "dashboard") router.push("/(tabs)");
+    else if (key === "attendance") router.push("/(tabs)/attendance");
+    else if (key === "results") router.push("/(tabs)/results");
+    else if (key === "fees") router.push("/(tabs)/fees");
+    else if (key === "homework") router.push("/(tabs)/homework");
+    else if (key === "study") router.push("/(tabs)/resources");
+    else if (key === "transport") router.push("/(tabs)/transport");
+    else if (key === "events") router.push("/(tabs)/events");
+    else if (key === "notices") setDrawerOpen(false);
+    else router.push("/(tabs)/more");
+  };
 
   return (
-    <ScreenScaffold>
-      <TopHeaderBar title={t("tabs.updates")} subtitle={activeRole ?? undefined} />
-      <OfflineBanner />
-
-      <PrimaryButton
-        label={`${t("notifications.title")} (${notifications.filter((n) => !(n.read ?? n.isRead)).length})`}
-        onPress={() => router.push("/notifications")}
-        variant="secondary"
+    <>
+      <NoticesView
+        mode={mode}
+        locale={locale}
+        guardianName={parentPayload?.guardian?.fullName || user?.name || roleTag}
+        roleLabel={roleTag}
+        unreadBellCount={unreadBellCount}
+        selectedChild={
+          parentPayload?.selectedChild
+            ? {
+                id: parentPayload.selectedChild.id,
+                studentName: parentPayload.selectedChild.studentName,
+                currentGrade: parentPayload.selectedChild.currentGrade,
+                currentSection: parentPayload.selectedChild.currentSection,
+                photoUrl: parentPayload.selectedChild.photoUrl ?? null,
+              }
+            : null
+        }
+        childrenList={(parentPayload?.children ?? []).map((w) => ({
+          id: w.studentId,
+          studentName: w.studentName,
+          currentGrade: w.grade,
+          currentSection: w.section,
+          photoUrl:
+            parentPayload?.selectedChild?.id === w.studentId
+              ? parentPayload.selectedChild.photoUrl ?? null
+              : null,
+        }))}
+        notices={noticesQuery.data?.notices ?? []}
+        fallbackNotifications={notifications}
+        loading={
+          (noticesQuery.isLoading && !noticesQuery.data) ||
+          (portalQuery.isLoading && !payload)
+        }
+        refreshing={noticesQuery.isRefetching || portalQuery.isRefetching}
+        onRefresh={() => {
+          void noticesQuery.refetch();
+          void portalQuery.refetch();
+        }}
+        onBack={() => router.push("/(tabs)")}
+        onOpenMenu={() => setDrawerOpen(true)}
+        onOpenNotifications={() => router.push("/notifications")}
+        onSelectChild={(id) => setSelectedChildId(id)}
+        onMarkRead={(noticeId, isFallback) =>
+          markNoticeReadMutation.mutateAsync({ noticeId, isFallback }).then(() => undefined)
+        }
+        onAcknowledge={(noticeId) =>
+          acknowledgeMutation.mutateAsync(noticeId).then(() => undefined)
+        }
+        onToggleImportant={(noticeId, important) =>
+          toggleImportantMutation.mutateAsync({ noticeId, important }).then(() => undefined)
+        }
+        onToggleArchive={(noticeId, archived) =>
+          toggleArchiveMutation.mutateAsync({ noticeId, archived }).then(() => undefined)
+        }
+        isFocused={isFocused}
       />
 
-      {portalQuery.isLoading && !payload ? <LoadingSkeleton /> : null}
-      {portalQuery.isError && !payload ? (
-        <ErrorBanner
-          message={
-            portalQuery.error instanceof Error
-              ? portalQuery.error.message
-              : t("common.retry")
-          }
-          onRetry={() => void portalQuery.refetch()}
+      {user ? (
+        <ParentMenuDrawer
+          visible={drawerOpen}
+          mode={mode}
+          locale={locale}
+          user={user}
+          school={school}
+          baseUrl={baseUrl}
+          guardianName={parentPayload?.guardian?.fullName || user.name || roleTag}
+          activeKey="notices"
+          unreadNoticesCount={unreadBellCount}
+          messagesCount={parentPayload?.communications?.length ?? 0}
+          onClose={() => setDrawerOpen(false)}
+          onOpenProfile={() => router.push("/(tabs)/more")}
+          onSelectAction={handleDrawerAction}
+          onSwitchRole={(r) => void switchPortalRole(r)}
+          onToggleTheme={toggleTheme}
+          onChangeLocale={(loc) => void setLocale(loc)}
+          onSignOut={() => void signOut()}
         />
       ) : null}
-
-      <AppCard>
-        <View style={styles.titleRow}>
-          <Bell size={17} color={colors.brandAccent} />
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-            {t("campus.noticesTitle")} ({notifications.length})
-          </Text>
-        </View>
-
-        {notifications.length === 0 ? (
-          <Text style={[styles.muted, { color: colors.textMuted }]}>{t("common.noData")}</Text>
-        ) : (
-          notifications.map((item) => (
-            <View
-              key={item.id}
-              style={[
-                styles.itemCard,
-                { backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
-              ]}
-            >
-              <View style={styles.rowBetween}>
-                <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
-                  {item.title}
-                </Text>
-                <StatusBadge
-                  label={(item.read ?? item.isRead) ? t("campus.acknowledged") : "NEW"}
-                  tone={(item.read ?? item.isRead) ? "success" : "brand"}
-                />
-              </View>
-              <Text style={[styles.muted, { color: colors.textSecondary }]}>
-                {item.message}
-              </Text>
-              {!(item.read ?? item.isRead) ? (
-                <PrimaryButton
-                  label={t("campus.acknowledge")}
-                  onPress={() => {
-                    markReadMutation.mutate(item.id);
-                    ackMutation.mutate(item.id);
-                  }}
-                  loading={markReadMutation.isPending && markReadMutation.variables === item.id}
-                  variant="secondary"
-                />
-              ) : (
-                <View style={styles.ackDoneRow}>
-                  <CheckCircle2 size={14} color={colors.successText} />
-                  <Text style={[styles.muted, { color: colors.successText }]}>
-                    {t("campus.acknowledged")}
-                  </Text>
-                </View>
-              )}
-            </View>
-          ))
-        )}
-      </AppCard>
-
-      <AppCard>
-        <View style={styles.rowBetween}>
-          <View style={styles.titleRow}>
-            <Calendar size={17} color={colors.infoText} />
-            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-              {t("dashboard.eventsTile")} ({combinedEvents.length})
-            </Text>
-          </View>
-          <Pressable
-            onPress={() => router.push("/(tabs)/events")}
-            accessibilityRole="button"
-            hitSlop={8}
-          >
-            <Text style={[styles.muted, { color: colors.brandAccent, fontWeight: "700" }]}>
-              {t("events.viewDetails")} →
-            </Text>
-          </Pressable>
-        </View>
-
-        {combinedEvents.length === 0 ? (
-          <Text style={[styles.muted, { color: colors.textMuted }]}>
-            {t("dashboard.noUpcomingEvents")}
-          </Text>
-        ) : (
-          combinedEvents.map((ev) => (
-            <View
-              key={ev.id}
-              style={[
-                styles.itemCard,
-                { backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
-              ]}
-            >
-              <View style={styles.rowBetween}>
-                <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
-                  {ev.title}
-                </Text>
-                {ev.eventType ? <StatusBadge label={ev.eventType} tone="info" /> : null}
-              </View>
-              <Text style={[styles.muted, { color: colors.textMuted }]}>
-                {String(ev.startDate).slice(0, 10)}
-              </Text>
-            </View>
-          ))
-        )}
-      </AppCard>
-    </ScreenScaffold>
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  titleRow: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
-  sectionTitle: { fontSize: TYPOGRAPHY.headingSize, fontWeight: "800" },
-  itemCard: {
-    borderRadius: RADII.input,
-    borderWidth: 1,
-    padding: SPACING.md,
-    gap: 6,
-  },
-  rowBetween: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: SPACING.sm,
-  },
-  itemTitle: { flex: 1, fontSize: TYPOGRAPHY.bodySize, fontWeight: "700" },
-  muted: { fontSize: TYPOGRAPHY.captionSize },
-  ackDoneRow: { flexDirection: "row", alignItems: "center", gap: 5 },
-});

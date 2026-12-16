@@ -13,12 +13,12 @@ function RootNavigator() {
   const segments = useSegments();
   const router = useRouter();
 
+  const inAuthGroup = segments[0] === "(auth)";
+  const currentLeaf = segments[1] ?? null;
+  const isAuthenticated = Boolean(token && user && !user.mustChangePassword);
+
   useEffect(() => {
     if (!hydrated) return;
-    const segmentList: readonly string[] = segments;
-    const inAuthGroup = segmentList[0] === "(auth)";
-    const currentLeaf = segmentList[1];
-    const isAuthenticated = Boolean(token && user && !user.mustChangePassword);
 
     if (isAuthenticated && inAuthGroup) {
       router.replace("/(tabs)");
@@ -29,7 +29,7 @@ function RootNavigator() {
         router.replace("/(auth)/login");
       }
     }
-  }, [hydrated, onboardingCompleted, router, segments, token, user]);
+  }, [currentLeaf, hydrated, inAuthGroup, isAuthenticated, onboardingCompleted, router]);
 
   if (!hydrated) {
     return <AppLaunchSkeleton mode={mode} />;

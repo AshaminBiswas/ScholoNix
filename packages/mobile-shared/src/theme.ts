@@ -1842,6 +1842,507 @@ export function getTransportThemeTokens(mode: ResolvedThemeMode): TransportTheme
   };
 }
 
+export interface NoticesThemeTokens {
+  mode: ResolvedThemeMode;
+  canvasGradient: [string, string, string];
+  headerGradient: [string, string, string];
+  cardBg: string;
+  cardBorder: string;
+  glassCardBg: string;
+  glassCardBorder: string;
+  summaryGradient: [string, string];
+  summaryBorder: string;
+  textPrimary: string;
+  textAccent: string;
+  textMuted: string;
+  textPurple: string;
+  activeTabGradient: [string, string, string];
+  inactiveTabBg: string;
+  inactiveTabBorder: string;
+  unreadBadgeActiveBg: string;
+  unreadBadgeActiveFg: string;
+  unreadBadgeIdleBg: string;
+  unreadBadgeIdleFg: string;
+  unreadDotColor: string;
+  starGold: string;
+  modalBg: string;
+  inputBg: string;
+  inputBorder: string;
+  attachmentBg: string;
+  attachmentBorder: string;
+  variants: {
+    pink: { bar: string; iconBg: string; iconFg: string };
+    purple: { bar: string; iconBg: string; iconFg: string };
+    green: { bar: string; iconBg: string; iconFg: string };
+    blue: { bar: string; iconBg: string; iconFg: string };
+    amber: { bar: string; iconBg: string; iconFg: string };
+  };
+  pills: {
+    important: { bg: string; fg: string };
+    event: { bg: string; fg: string };
+    announcement: { bg: string; fg: string };
+    holiday: { bg: string; fg: string };
+    academics: { bg: string; fg: string };
+    exam: { bg: string; fg: string };
+    fees: { bg: string; fg: string };
+    meeting: { bg: string; fg: string };
+    archived: { bg: string; fg: string };
+    newTag: { bg: string; fg: string };
+  };
+}
+
+export function getNoticesThemeTokens(mode: ResolvedThemeMode): NoticesThemeTokens {
+  if (mode === "dark") {
+    return {
+      mode: "dark",
+      canvasGradient: ["#090A1A", "#10122A", "#0C0E24"],
+      headerGradient: ["#0B0F47", "#161F8F", "#38129A"],
+      cardBg: "rgba(20, 23, 49, 0.94)",
+      cardBorder: "#2E3360",
+      glassCardBg: "rgba(20, 23, 49, 0.94)",
+      glassCardBorder: "#2E3360",
+      summaryGradient: ["rgba(38, 27, 84, 0.95)", "rgba(26, 20, 62, 0.95)"],
+      summaryBorder: "#362C7A",
+      textPrimary: "#F3F5FF",
+      textAccent: "#93C5FD",
+      textMuted: "#B8BEE0",
+      textPurple: "#C4B5FD",
+      activeTabGradient: ["#813BFF", "#6815F5", "#4310C8"],
+      inactiveTabBg: "rgba(20, 23, 49, 0.94)",
+      inactiveTabBorder: "#2E3360",
+      unreadBadgeActiveBg: "#FFFFFF",
+      unreadBadgeActiveFg: "#BE185D",
+      unreadBadgeIdleBg: "#E11D48",
+      unreadBadgeIdleFg: "#FFFFFF",
+      unreadDotColor: "#A855F7",
+      starGold: "#FBBF24",
+      modalBg: "#141731",
+      inputBg: "#141731",
+      inputBorder: "#2E3360",
+      attachmentBg: "rgba(129, 59, 255, 0.14)",
+      attachmentBorder: "rgba(167, 139, 250, 0.35)",
+      variants: {
+        pink: { bar: "#EC4899", iconBg: "#2C184A", iconFg: "#E879F9" },
+        purple: { bar: "#813BFF", iconBg: "#251C54", iconFg: "#C4B5FD" },
+        green: { bar: "#22C55E", iconBg: "#0A3222", iconFg: "#4ADE80" },
+        blue: { bar: "#38BDF8", iconBg: "#0E294A", iconFg: "#60A5FA" },
+        amber: { bar: "#F59E0B", iconBg: "#38240B", iconFg: "#FBBF24" },
+      },
+      pills: {
+        important: { bg: "#4C1D29", fg: "#FDA4AF" },
+        event: { bg: "#2E1F5E", fg: "#DDD6FE" },
+        announcement: { bg: "#0C3554", fg: "#7DD3FC" },
+        holiday: { bg: "#0E3B28", fg: "#86EFAC" },
+        academics: { bg: "#2E1F5E", fg: "#DDD6FE" },
+        exam: { bg: "#0C3554", fg: "#7DD3FC" },
+        fees: { bg: "#422709", fg: "#FCD34D" },
+        meeting: { bg: "#172E66", fg: "#93C5FD" },
+        archived: { bg: "#262B45", fg: "#CBD5E1" },
+        newTag: { bg: "#4C1634", fg: "#F9A8D4" },
+      },
+    };
+  }
+
+  return {
+    mode: "light",
+    canvasGradient: ["#ECEBFF", "#F4F3FF", "#EAE9FF"],
+    headerGradient: ["#10167A", "#1725B8", "#4310C8"],
+    cardBg: "rgba(255, 255, 255, 0.94)",
+    cardBorder: "#FFFFFF",
+    glassCardBg: "rgba(255, 255, 255, 0.94)",
+    glassCardBorder: "#FFFFFF",
+    summaryGradient: ["#F4F2FF", "#EAE7FF"],
+    summaryBorder: "#FFFFFF",
+    textPrimary: "#080B63",
+    textAccent: "#1535D9",
+    textMuted: "#55547A",
+    textPurple: "#6815F5",
+    activeTabGradient: ["#813BFF", "#6815F5", "#4310C8"],
+    inactiveTabBg: "rgba(255, 255, 255, 0.94)",
+    inactiveTabBorder: "#FFFFFF",
+    unreadBadgeActiveBg: "#FFFFFF",
+    unreadBadgeActiveFg: "#BE185D",
+    unreadBadgeIdleBg: "#E11D48",
+    unreadBadgeIdleFg: "#FFFFFF",
+    unreadDotColor: "#6815F5",
+    starGold: "#F59E0B",
+    modalBg: "#FFFFFF",
+    inputBg: "rgba(255, 255, 255, 0.94)",
+    inputBorder: "#FFFFFF",
+    attachmentBg: "rgba(104, 21, 245, 0.06)",
+    attachmentBorder: "rgba(104, 21, 245, 0.16)",
+    variants: {
+      pink: { bar: "#EC4899", iconBg: "#EFEAFF", iconFg: "#6815F5" },
+      purple: { bar: "#813BFF", iconBg: "#EFEAFF", iconFg: "#5B21B6" },
+      green: { bar: "#16B95A", iconBg: "#E4F9EB", iconFg: "#0B6E34" },
+      blue: { bar: "#0EA5E9", iconBg: "#E5F4FF", iconFg: "#1D4ED8" },
+      amber: { bar: "#F59E0B", iconBg: "#FFF4DC", iconFg: "#B45309" },
+    },
+    pills: {
+      important: { bg: "#FFE4E9", fg: "#B91C1C" },
+      event: { bg: "#EDE8FF", fg: "#5B21B6" },
+      announcement: { bg: "#E0F2FE", fg: "#0369A1" },
+      holiday: { bg: "#DCFCE7", fg: "#0B6E34" },
+      academics: { bg: "#EDE8FF", fg: "#5B21B6" },
+      exam: { bg: "#E0F2FE", fg: "#0369A1" },
+      fees: { bg: "#FEF3C7", fg: "#B45309" },
+      meeting: { bg: "#E0F2FE", fg: "#1D4ED8" },
+      archived: { bg: "#E5E7EB", fg: "#374151" },
+      newTag: { bg: "#FFE4ED", fg: "#BE185D" },
+    },
+  };
+}
+
+export type SubjectPaletteVariant =
+  | "purple"
+  | "blue"
+  | "green"
+  | "cyan"
+  | "pink"
+  | "violet"
+  | "orange";
+
+export interface SubjectsThemeTokens {
+  mode: ResolvedThemeMode;
+  canvasGradient: [string, string, string];
+  headerGradient: [string, string, string];
+  cardBg: string;
+  cardBorder: string;
+  glassCardBg: string;
+  glassCardBorder: string;
+  summaryBannerGradient: [string, string];
+  summaryBannerBorder: string;
+  textPrimary: string;
+  textRoyal: string;
+  textMuted: string;
+  textPurple: string;
+  statusGreen: string;
+  activeTabGradient: [string, string, string];
+  inactiveTabBg: string;
+  inactiveTabBorder: string;
+  progressTrackBg: string;
+  progressFillGradient: [string, string, string];
+  chevronBg: string;
+  chevronFg: string;
+  inputBg: string;
+  inputBorder: string;
+  placeholderText: string;
+  modalOverlayBg: string;
+  modalBg: string;
+  modalBorder: string;
+  modalSummaryBg: string;
+  modalSummaryBorder: string;
+  outlineBtnBg: string;
+  outlineBtnBorder: string;
+  palettes: Record<SubjectPaletteVariant, { bg: string; fg: string }>;
+}
+
+export function getSubjectsThemeTokens(mode: ResolvedThemeMode): SubjectsThemeTokens {
+  if (mode === "dark") {
+    return {
+      mode: "dark",
+      canvasGradient: ["#090A1A", "#10122A", "#0C0E24"],
+      headerGradient: ["#0B0F47", "#161F8F", "#38129A"],
+      cardBg: "rgba(20, 23, 49, 0.94)",
+      cardBorder: "#2E3360",
+      glassCardBg: "rgba(20, 23, 49, 0.94)",
+      glassCardBorder: "#2E3360",
+      summaryBannerGradient: ["rgba(38, 27, 84, 0.95)", "rgba(26, 20, 62, 0.95)"],
+      summaryBannerBorder: "#362C7A",
+      textPrimary: "#F3F5FF",
+      textRoyal: "#93C5FD",
+      textMuted: "#B8BEE0",
+      textPurple: "#C4B5FD",
+      statusGreen: "#4ADE80",
+      activeTabGradient: ["#813BFF", "#6815F5", "#4310C8"],
+      inactiveTabBg: "rgba(20, 23, 49, 0.94)",
+      inactiveTabBorder: "#2E3360",
+      progressTrackBg: "#23274D",
+      progressFillGradient: ["#813BFF", "#38BDF8", "#00CFFF"],
+      chevronBg: "rgba(167, 139, 250, 0.16)",
+      chevronFg: "#C4B5FD",
+      inputBg: "#141731",
+      inputBorder: "#2E3360",
+      placeholderText: "#8C93BA",
+      modalOverlayBg: "rgba(9, 10, 26, 0.72)",
+      modalBg: "#141731",
+      modalBorder: "#2E3360",
+      modalSummaryBg: "rgba(129, 59, 255, 0.12)",
+      modalSummaryBorder: "rgba(167, 139, 250, 0.28)",
+      outlineBtnBg: "rgba(20, 23, 49, 0.96)",
+      outlineBtnBorder: "rgba(167, 139, 250, 0.36)",
+      palettes: {
+        purple: { bg: "#291E5A", fg: "#C4B5FD" },
+        blue: { bg: "#132954", fg: "#60A5FA" },
+        green: { bg: "#0D3523", fg: "#4ADE80" },
+        cyan: { bg: "#0D334D", fg: "#38BDF8" },
+        pink: { bg: "#451934", fg: "#F472B6" },
+        violet: { bg: "#321C58", fg: "#D8B4FE" },
+        orange: { bg: "#3F260B", fg: "#FBBF24" },
+      },
+    };
+  }
+
+  return {
+    mode: "light",
+    canvasGradient: ["#ECEBFF", "#F4F3FF", "#EAE9FF"],
+    headerGradient: ["#10167A", "#1725B8", "#4310C8"],
+    cardBg: "rgba(255, 255, 255, 0.94)",
+    cardBorder: "#FFFFFF",
+    glassCardBg: "rgba(255, 255, 255, 0.94)",
+    glassCardBorder: "#FFFFFF",
+    summaryBannerGradient: ["#EBE8FF", "#F4F3FF"],
+    summaryBannerBorder: "#FFFFFF",
+    textPrimary: "#080B63",
+    textRoyal: "#1535D9",
+    textMuted: "#55547A",
+    textPurple: "#6815F5",
+    statusGreen: "#0B6E34",
+    activeTabGradient: ["#813BFF", "#6815F5", "#4310C8"],
+    inactiveTabBg: "rgba(255, 255, 255, 0.94)",
+    inactiveTabBorder: "#FFFFFF",
+    progressTrackBg: "#E6E4FA",
+    progressFillGradient: ["#6815F5", "#075BFF", "#00CFFF"],
+    chevronBg: "rgba(129, 59, 255, 0.1)",
+    chevronFg: "#1535D9",
+    inputBg: "rgba(255, 255, 255, 0.94)",
+    inputBorder: "#FFFFFF",
+    placeholderText: "#6E6D96",
+    modalOverlayBg: "rgba(8, 11, 99, 0.42)",
+    modalBg: "#FFFFFF",
+    modalBorder: "#EAE8FF",
+    modalSummaryBg: "rgba(129, 59, 255, 0.06)",
+    modalSummaryBorder: "rgba(129, 59, 255, 0.18)",
+    outlineBtnBg: "#FFFFFF",
+    outlineBtnBorder: "rgba(129, 59, 255, 0.28)",
+    palettes: {
+      purple: { bg: "#EFEAFF", fg: "#6815F5" },
+      blue: { bg: "#E5F2FF", fg: "#1D4ED8" },
+      green: { bg: "#E4F9EB", fg: "#0B6E34" },
+      cyan: { bg: "#E0F7FF", fg: "#0369A1" },
+      pink: { bg: "#FFE4EF", fg: "#BE185D" },
+      violet: { bg: "#F3E8FF", fg: "#7E22CE" },
+      orange: { bg: "#FFF2E0", fg: "#B45309" },
+    },
+  };
+}
+
+export type AcademicsSubjectColorKey =
+  | "blue"
+  | "pink"
+  | "green"
+  | "purple"
+  | "cyan"
+  | "teal"
+  | "orange";
+
+export interface AcademicsThemeTokens {
+  mode: ResolvedThemeMode;
+  canvasGradient: [string, string, string];
+  headerGradient: [string, string, string];
+  cardBg: string;
+  cardBorder: string;
+  glassCardBg: string;
+  glassCardBorder: string;
+  innerCardBg: string;
+  innerCardBorder: string;
+  textPrimary: string;
+  textRoyal: string;
+  textMuted: string;
+  textPurple: string;
+  activeTabGradient: [string, string, string];
+  inactiveTabBg: string;
+  inactiveTabBorder: string;
+  chevronBtnBg: string;
+  chevronBtnFg: string;
+  inputBg: string;
+  inputBorder: string;
+  placeholderText: string;
+  modalOverlayBg: string;
+  modalBg: string;
+  modalBorder: string;
+  modalSummaryBg: string;
+  modalSummaryBorder: string;
+  outlineBtnBg: string;
+  outlineBtnBorder: string;
+  featureCards: {
+    purple: { gradient: [string, string, string]; border: string; iconBg: string; iconFg: string };
+    blue: { gradient: [string, string, string]; border: string; iconBg: string; iconFg: string };
+    green: { gradient: [string, string, string]; border: string; iconBg: string; iconFg: string };
+  };
+  periodBadge: { bg: string; fg: string };
+  classBadge: { bg: string; fg: string };
+  breakBanner: { gradient: [string, string]; border: string; iconBg: string; iconFg: string };
+  subjectTiles: Record<AcademicsSubjectColorKey, { bg: string; fg: string }>;
+  leaveBadges: {
+    pending: { bg: string; fg: string };
+    approved: { bg: string; fg: string };
+    rejected: { bg: string; fg: string };
+    cancelled: { bg: string; fg: string };
+  };
+  feedbackSuccess: { bg: string; border: string; fg: string };
+  feedbackError: { bg: string; border: string; fg: string };
+  dangerChip: { bg: string; border: string; fg: string };
+}
+
+export function getAcademicsThemeTokens(mode: ResolvedThemeMode): AcademicsThemeTokens {
+  if (mode === "dark") {
+    return {
+      mode: "dark",
+      canvasGradient: ["#090A1A", "#10122A", "#0C0E24"],
+      headerGradient: ["#0B0F47", "#161F8F", "#38129A"],
+      cardBg: "rgba(20, 23, 49, 0.94)",
+      cardBorder: "#2E3360",
+      glassCardBg: "rgba(20, 23, 49, 0.94)",
+      glassCardBorder: "#2E3360",
+      innerCardBg: "#191E40",
+      innerCardBorder: "#2E3566",
+      textPrimary: "#F3F5FF",
+      textRoyal: "#93C5FD",
+      textMuted: "#B8BEE0",
+      textPurple: "#C4B5FD",
+      activeTabGradient: ["#813BFF", "#6815F5", "#4310C8"],
+      inactiveTabBg: "rgba(20, 23, 49, 0.94)",
+      inactiveTabBorder: "#2E3360",
+      chevronBtnBg: "#252B54",
+      chevronBtnFg: "#93C5FD",
+      inputBg: "#181C3E",
+      inputBorder: "#323A6F",
+      placeholderText: "#8E96C0",
+      modalOverlayBg: "rgba(9, 10, 26, 0.72)",
+      modalBg: "#141731",
+      modalBorder: "#2E3360",
+      modalSummaryBg: "rgba(129, 59, 255, 0.12)",
+      modalSummaryBorder: "rgba(167, 139, 250, 0.28)",
+      outlineBtnBg: "#1A1F42",
+      outlineBtnBorder: "#3E377D",
+      featureCards: {
+        purple: {
+          gradient: ["#1A173B", "#231B50", "#291E5A"],
+          border: "#362C7A",
+          iconBg: "#2E2268",
+          iconFg: "#C4B5FD",
+        },
+        blue: {
+          gradient: ["#131C3D", "#16244F", "#172B5E"],
+          border: "#28407A",
+          iconBg: "#1A326B",
+          iconFg: "#93C5FD",
+        },
+        green: {
+          gradient: ["#102424", "#123029", "#13382D"],
+          border: "#225444",
+          iconBg: "#134230",
+          iconFg: "#6EE7B7",
+        },
+      },
+      periodBadge: { bg: "#291E5A", fg: "#DDD6FE" },
+      classBadge: { bg: "#0D3523", fg: "#86EFAC" },
+      breakBanner: {
+        gradient: ["#2E2209", "#3B2B0D"],
+        border: "#785312",
+        iconBg: "#4A340E",
+        iconFg: "#FDE68A",
+      },
+      subjectTiles: {
+        blue: { bg: "#132954", fg: "#60A5FA" },
+        pink: { bg: "#451934", fg: "#F472B6" },
+        green: { bg: "#0D3523", fg: "#4ADE80" },
+        purple: { bg: "#291E5A", fg: "#C4B5FD" },
+        cyan: { bg: "#0D334D", fg: "#38BDF8" },
+        teal: { bg: "#0C3535", fg: "#2DD4BF" },
+        orange: { bg: "#3F260B", fg: "#FBBF24" },
+      },
+      leaveBadges: {
+        pending: { bg: "#3F260B", fg: "#FCD34D" },
+        approved: { bg: "#0D3523", fg: "#86EFAC" },
+        rejected: { bg: "#4A1620", fg: "#FCA5A5" },
+        cancelled: { bg: "#262B45", fg: "#CBD5E1" },
+      },
+      feedbackSuccess: { bg: "#0D3523", border: "#1E5C3D", fg: "#86EFAC" },
+      feedbackError: { bg: "#4A1620", border: "#7F2333", fg: "#FECACA" },
+      dangerChip: { bg: "#451621", border: "#7F2333", fg: "#FCA5A5" },
+    };
+  }
+
+  return {
+    mode: "light",
+    canvasGradient: ["#ECEBFF", "#F4F3FF", "#EAE9FF"],
+    headerGradient: ["#10167A", "#1725B8", "#4310C8"],
+    cardBg: "rgba(255, 255, 255, 0.94)",
+    cardBorder: "#FFFFFF",
+    glassCardBg: "rgba(255, 255, 255, 0.94)",
+    glassCardBorder: "#FFFFFF",
+    innerCardBg: "#FFFFFF",
+    innerCardBorder: "#E9E3FF",
+    textPrimary: "#080B63",
+    textRoyal: "#1535D9",
+    textMuted: "#55547A",
+    textPurple: "#6815F5",
+    activeTabGradient: ["#813BFF", "#6815F5", "#4310C8"],
+    inactiveTabBg: "rgba(255, 255, 255, 0.94)",
+    inactiveTabBorder: "#FFFFFF",
+    chevronBtnBg: "#FFFFFF",
+    chevronBtnFg: "#1535D9",
+    inputBg: "#FFFFFF",
+    inputBorder: "#DDD6FE",
+    placeholderText: "#6E6D96",
+    modalOverlayBg: "rgba(8, 11, 99, 0.42)",
+    modalBg: "#FFFFFF",
+    modalBorder: "#EAE8FF",
+    modalSummaryBg: "rgba(129, 59, 255, 0.06)",
+    modalSummaryBorder: "rgba(129, 59, 255, 0.18)",
+    outlineBtnBg: "#FFFFFF",
+    outlineBtnBorder: "#CFC2FF",
+    featureCards: {
+      purple: {
+        gradient: ["#FFFFFF", "#F4F0FF", "#E9E0FF"],
+        border: "#FFFFFF",
+        iconBg: "#EFEAFF",
+        iconFg: "#6815F5",
+      },
+      blue: {
+        gradient: ["#FFFFFF", "#EFF6FF", "#E0EFFF"],
+        border: "#FFFFFF",
+        iconBg: "#E5F2FF",
+        iconFg: "#1D4ED8",
+      },
+      green: {
+        gradient: ["#FFFFFF", "#ECFDF5", "#D9F9E8"],
+        border: "#FFFFFF",
+        iconBg: "#E4F9EB",
+        iconFg: "#0B6E34",
+      },
+    },
+    periodBadge: { bg: "#EFEAFF", fg: "#4310C8" },
+    classBadge: { bg: "#E4F9EB", fg: "#0B6E34" },
+    breakBanner: {
+      gradient: ["#FEF3C7", "#FFFBEB"],
+      border: "#FDE68A",
+      iconBg: "#FDE68A",
+      iconFg: "#92400E",
+    },
+    subjectTiles: {
+      blue: { bg: "#E5F2FF", fg: "#1D4ED8" },
+      pink: { bg: "#FFE4EF", fg: "#BE185D" },
+      green: { bg: "#E4F9EB", fg: "#0B6E34" },
+      purple: { bg: "#EFEAFF", fg: "#6815F5" },
+      cyan: { bg: "#E0F7FF", fg: "#0369A1" },
+      teal: { bg: "#E6FFFA", fg: "#0F766E" },
+      orange: { bg: "#FFF2E0", fg: "#B45309" },
+    },
+    leaveBadges: {
+      pending: { bg: "#FFF2E0", fg: "#9A3412" },
+      approved: { bg: "#E4F9EB", fg: "#0B6E34" },
+      rejected: { bg: "#FEE2E2", fg: "#B91C1C" },
+      cancelled: { bg: "#EEF0F5", fg: "#334155" },
+    },
+    feedbackSuccess: { bg: "#ECFDF5", border: "#A7F3D0", fg: "#065F46" },
+    feedbackError: { bg: "#FEF2F2", border: "#FECACA", fg: "#991B1B" },
+    dangerChip: { bg: "#FEF2F2", border: "#FECACA", fg: "#B91C1C" },
+  };
+}
+
 export const SPACING = {
   xs: 4,
   sm: 8,

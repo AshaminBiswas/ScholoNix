@@ -36,16 +36,18 @@ export function isNoticeVisibleToRecipient(params: {
   viewerRole: string;
   viewerClasses?: Array<{ className: string; sectionName?: string | null }>;
   todayIso?: string;
+  allowArchived?: boolean;
 }): boolean {
   const todayIso = params.todayIso ?? new Date().toISOString().slice(0, 10);
   if (isNoticeLeadershipRole(params.viewerRole)) {
     return true;
   }
 
-  const { notice } = params;
-  if (notice.status !== "PUBLISHED") return false;
+  const { notice, allowArchived } = params;
+  const isArchivedAllowed = Boolean(allowArchived && notice.status === "ARCHIVED");
+  if (notice.status !== "PUBLISHED" && !isArchivedAllowed) return false;
   if (notice.publishDate > todayIso) return false;
-  if (notice.expiryDate && notice.expiryDate < todayIso) return false;
+  if (!isArchivedAllowed && notice.expiryDate && notice.expiryDate < todayIso) return false;
 
   const audience = notice.audienceRoles.length > 0 ? notice.audienceRoles : (["ALL"] as NoticeAudienceRole[]);
   const mappedRole = normalizeNoticeViewerRole(params.viewerRole);
@@ -95,8 +97,9 @@ export function toSchoolNoticeViewItem(params: {
   viewerUserId: string;
   includeRecipientLists: boolean;
   todayIso?: string;
+  userPrefs?: { importantIds?: string[]; archivedIds?: string[] } | null;
 }): SchoolNoticeViewItem {
-  const { notice, viewerUserId, includeRecipientLists } = params;
+  const { notice, viewerUserId, includeRecipientLists, userPrefs } = params;
   const todayIso = params.todayIso ?? new Date().toISOString().slice(0, 10);
 
   return {
@@ -123,6 +126,8 @@ export function toSchoolNoticeViewItem(params: {
     acknowledgementCount: notice.acknowledgements.length,
     isReadByMe: notice.readReceipts.some((r) => r.userId === viewerUserId),
     isAcknowledgedByMe: notice.acknowledgements.some((a) => a.userId === viewerUserId),
+    isImportantByMe: Boolean(userPrefs?.importantIds?.includes(notice.id)),
+    isArchivedByMe: Boolean(userPrefs?.archivedIds?.includes(notice.id)),
     isExpired: isNoticeExpired(notice, todayIso),
     createdAt: notice.createdAt,
     updatedAt: notice.updatedAt,

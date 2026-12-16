@@ -358,8 +358,11 @@ export interface StudentPortalPayload {
   attendanceSummary: PortalAttendanceSummary;
   subjects: Array<{
     id: string;
+    code?: string;
     name: string;
+    category?: string;
     teacherName?: string | null;
+    weeklyPeriods?: number;
   }>;
   homework: PortalHomeworkItem[];
   examResults: PortalExamResultItem[];
@@ -372,6 +375,7 @@ export interface StudentPortalPayload {
   upcomingEvents?: PortalEventItem[];
   studyResources?: PortalStudyResourceItem[];
   notifications?: PortalNotificationItem[];
+  leaveRequests?: StudentLeaveApplicationItem[];
   notices?: Array<{
     id: string;
     title: string;
@@ -400,6 +404,7 @@ export interface ParentPortalPayload {
   children: ParentWardSummary[];
   selectedChild: PortalStudentSummary | null;
   attendanceSummary: PortalAttendanceSummary;
+  subjects?: StudentPortalPayload["subjects"];
   feeSummary: PortalFeeSummary;
   examResults: PortalExamResultItem[];
   examSchedules?: PortalExamScheduleItem[];
@@ -432,6 +437,7 @@ export interface ParentPortalPayload {
   events?: PortalEventItem[];
   upcomingEvents?: PortalEventItem[];
   notifications?: PortalNotificationItem[];
+  leaveRequests?: StudentLeaveApplicationItem[];
 }
 
 export interface TeacherRosterStudentItem {
@@ -512,7 +518,11 @@ export interface TeacherPortalPayload {
     id: string;
     className: string;
     sectionName: string;
+    subjectCode?: string;
     subjectName: string;
+    subjectCategory?: string;
+    academicYear?: string;
+    weeklyPeriods?: number;
     isClassTeacher?: boolean;
   }>;
   linkedStudents: Array<{
@@ -841,14 +851,51 @@ export interface MobileSettingsState {
   };
 }
 
+export type StudentLeaveStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+
+export interface StudentLeaveApplicationItem {
+  id: string;
+  applicationCode: string;
+  schoolId: string;
+  studentId: string;
+  studentName: string;
+  className: string;
+  sectionName: string;
+  requesterUserId: string;
+  requesterRole: string;
+  requesterName: string;
+  leaveType: string;
+  startDate: string;
+  endDate: string;
+  daysCount: number;
+  reason: string;
+  attachmentName: string | null;
+  attachmentMimeType?: string | null;
+  attachmentSizeBytes?: number | null;
+  attachmentDataUrl?: string | null;
+  status: StudentLeaveStatus;
+  reviewerName: string | null;
+  reviewerNote: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface MobileLeaveRequestItem {
   id: string;
+  applicationCode?: string;
   studentId?: string;
   studentName?: string;
+  leaveType?: string;
   fromDate: string;
   toDate: string;
+  daysCount?: number;
   reason: string;
+  attachmentName?: string | null;
   status: string;
+  reviewerName?: string | null;
+  reviewerNote?: string | null;
+  reviewedAt?: string | null;
   createdAt: string;
 }
 
@@ -889,4 +936,60 @@ export interface MobileFeePayResponse {
   } | null;
   receipt?: Record<string, unknown>;
   message?: string;
+}
+
+export interface MobileNoticeAttachment {
+  id: string;
+  name: string;
+  fileUrl: string | null;
+  mimeType: string | null;
+  sizeKb: number | null;
+}
+
+export interface MobileSchoolNoticeItem {
+  id: string;
+  circularNumber: string;
+  title: string;
+  body: string;
+  category: "NOTICE" | "CIRCULAR" | "ANNOUNCEMENT" | "HOLIDAY" | "EXAM" | "FEE" | string;
+  priority: "NORMAL" | "IMPORTANT" | "URGENT" | string;
+  status: "DRAFT" | "PUBLISHED" | "ARCHIVED" | string;
+  isPinned: boolean;
+  requiresAcknowledgement: boolean;
+  targetScope: "WHOLE_SCHOOL" | "CLASSES";
+  targetClasses: string[];
+  targetSections: string[];
+  audienceRoles: string[];
+  publishDate: string;
+  expiryDate: string | null;
+  attachments: MobileNoticeAttachment[];
+  createdByName: string;
+  publishedAt: string | null;
+  archivedAt: string | null;
+  readCount?: number;
+  acknowledgementCount?: number;
+  isReadByMe: boolean;
+  isAcknowledgedByMe: boolean;
+  isImportantByMe?: boolean;
+  isArchivedByMe?: boolean;
+  isExpired?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MobileCommunicationsWorkspace {
+  schoolId: string;
+  schoolName: string;
+  schoolSlug: string;
+  canManageNotices: boolean;
+  summary: {
+    totalNotices: number;
+    publishedCount: number;
+    draftCount: number;
+    archivedCount: number;
+    pinnedCount: number;
+    unreadInAppCount: number;
+    acknowledgementRequiredCount: number;
+  };
+  notices: MobileSchoolNoticeItem[];
 }

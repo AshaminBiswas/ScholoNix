@@ -8,7 +8,7 @@ import { BaseTenantRepository } from "@/server/repositories/base-tenant-reposito
 import { authRepository } from "@/server/auth/auth-repository";
 import { admissionsRepository } from "@/server/school/admissions-repository";
 import { resolveEffectiveSchoolGrades } from "@/server/school/resolve-registered-class-range";
-import { systemCache, tenantCache } from "@/server/integrations/redis";
+import { singleFlightCache, systemCache, tenantCache } from "@/server/integrations/redis";
 import { platformCache } from "@/server/platform/platform-cache";
 import {
   ConflictError,
@@ -559,7 +559,8 @@ class StudentRepository extends BaseTenantRepository {
     }
 
     if (await authRepository.canUsePrismaForPlatform()) {
-      const prismaSnap = await runTenantStudentTx(
+      const prismaSnap = await singleFlightCache(`students:snap:${schoolId}`, async () => {
+        const snap = await runTenantStudentTx(
         schoolId,
         async (tx) => {
           const tablesReady = await hasStudentTables(tx);
@@ -926,8 +927,13 @@ class StudentRepository extends BaseTenantRepository {
         options,
       );
 
+        if (snap) {
+          await tenantCache.set(schoolId, STUDENTS_CACHE_KEY, snap, 90);
+        }
+        return snap;
+      });
+
       if (prismaSnap) {
-        await tenantCache.set(schoolId, STUDENTS_CACHE_KEY, prismaSnap, 90);
         return prismaSnap;
       }
     }

@@ -4,6 +4,11 @@ import { randomUUID } from "crypto";
 import type { Prisma } from "@prisma/client";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
+import {
+  singleFlightCache,
+  tenantCache,
+  withCacheTtlJitter,
+} from "@/server/integrations/redis";
 import { resolveRegisteredClassRange } from "@/server/school/resolve-registered-class-range";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors";
 import {
@@ -49,6 +54,7 @@ export interface TenantAcademicStructureState {
 }
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ACADEMIC_STRUCTURE_CACHE_KEY = "academics:structure:v1";
 
 const globalForStructure = globalThis as unknown as {
   __scholonixAcademicStructureStore?: Record<string, TenantAcademicStructureState>;
@@ -148,11 +154,16 @@ async function canUseDb(): Promise<boolean> {
 async function runTenantTx<T>(
   schoolId: string,
   fn: (tx: Prisma.TransactionClient) => Promise<T>,
+  options?: { readOnly?: boolean },
 ): Promise<T> {
-  return db.$transaction(async (tx) => {
+  const result = await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT set_config('app.current_school_id', ${schoolId}, true)`;
     return fn(tx);
   });
+  if (!options?.readOnly) {
+    await tenantCache.del(schoolId, ACADEMIC_STRUCTURE_CACHE_KEY).catch(() => {});
+  }
+  return result;
 }
 
 async function loadDbState(
@@ -347,7 +358,22 @@ function updateMemoryState(
 export const academicStructureStore = {
   async getState(schoolId: string): Promise<TenantAcademicStructureState> {
     if (await canUseDb()) {
-      return runTenantTx(schoolId, (tx) => loadDbState(tx, schoolId));
+      const cached = await tenantCache.get<TenantAcademicStructureState>(
+        schoolId,
+        ACADEMIC_STRUCTURE_CACHE_KEY,
+      );
+      if (cached && cached.timetable && cached.workingDaysConfig) {
+        return cached;
+      }
+      return singleFlightCache(`academic_structure:${schoolId}`, async () => {
+        const state = await runTenantTx(schoolId, (tx) => loadDbState(tx, schoolId), {
+          readOnly: true,
+        });
+        await tenantCache
+          .set(schoolId, ACADEMIC_STRUCTURE_CACHE_KEY, state, withCacheTtlJitter(20))
+          .catch(() => {});
+        return state;
+      });
     }
     return normalizeState(getMemoryStore(schoolId));
   },

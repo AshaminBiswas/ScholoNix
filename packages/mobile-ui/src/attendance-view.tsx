@@ -53,7 +53,11 @@ import {
 } from "@scholonix/mobile-shared";
 import { AttendanceSkeleton } from "./skeleton";
 import { StudentAvatar } from "./student-avatar";
-import { useSmoothFocusEntrance, useSmoothKeyTransition } from "./smooth-motion";
+import {
+  useSmoothFocusEntrance,
+  useSmoothKeyTransition,
+  useTabBarScrollVisibility,
+} from "./smooth-motion";
 import { useHardwareBack } from "./use-hardware-back";
 
 type AttendanceTabKey = "overview" | "calendar";
@@ -217,6 +221,7 @@ export function AttendanceView({
   const tokens = getAttendanceThemeTokens(mode);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const focusEntrance = useSmoothFocusEntrance(isFocused);
+  const handleTabBarScroll = useTabBarScrollVisibility(isFocused);
 
   useEffect(() => {
     if (
@@ -594,6 +599,8 @@ export function AttendanceView({
         ref={scrollRef}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        onScroll={handleTabBarScroll}
+        scrollEventThrottle={16}
         refreshControl={
           onRefresh ? (
             <RefreshControl

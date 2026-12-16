@@ -1,15 +1,16 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Linking, Platform, Share } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import * as Notifications from "expo-notifications";
-import { useIsFocused, useRouter } from "expo-router";
+import { useIsFocused } from "expo-router";
 import { useTranslation } from "react-i18next";
 import EventSource from "react-native-sse";
 import {
   isModuleEnabled,
+  type MobileTransportResponse,
   type MobileTransportUpdateItem,
 } from "@scholonix/mobile-shared";
 import { TransportView, type LiveStreamPosition } from "@scholonix/mobile-ui";
+import { readCacheJsonSync, writeCacheJson } from "../../src/lib/storage";
 import { useCampusPortalQuery } from "../../src/lib/use-campus-portal";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { campusOfflineQueue, useCampusSessionStore } from "../../src/stores/session-store";
@@ -17,7 +18,6 @@ import { campusOfflineQueue, useCampusSessionStore } from "../../src/stores/sess
 type NotifPermState = "granted" | "denied" | "undetermined" | "unavailable";
 
 export default function CampusTransportScreen() {
-  const router = useRouter();
   const isFocused = useIsFocused();
   const { t } = useTranslation();
   const { mode } = useAppTheme();
@@ -55,10 +55,25 @@ export default function CampusTransportScreen() {
       : [];
 
   const activeStudentId = selectedChild?.id ?? selectedChildId ?? undefined;
+  const transportCacheKey = useMemo(
+    () => `scholonix_campus_transport_${user?.id || "anon"}_${activeStudentId || "default"}`,
+    [activeStudentId, user?.id],
+  );
+  const cachedTransport = useMemo(
+    () => (user?.id ? readCacheJsonSync<MobileTransportResponse>(transportCacheKey) : null),
+    [transportCacheKey, user?.id],
+  );
 
   const transportQuery = useQuery({
-    queryKey: ["campus-transport", activeStudentId ?? "default"],
-    queryFn: () => getClient().getCampusTransport(activeStudentId),
+    queryKey: ["campus-transport", user?.id ?? "anon", activeStudentId ?? "default"],
+    enabled: Boolean(user?.id) && (activeRole !== "PARENT" || Boolean(activeStudentId) || Boolean(portalQuery.data)),
+    initialData: cachedTransport ?? undefined,
+    initialDataUpdatedAt: cachedTransport ? 0 : undefined,
+    queryFn: async () => {
+      const data = await getClient().getCampusTransport(activeStudentId);
+      await writeCacheJson(transportCacheKey, data);
+      return data;
+    },
   });
 
   const transport = transportQuery.data?.transport ?? null;
@@ -79,7 +94,8 @@ export default function CampusTransportScreen() {
       return;
     }
     let mounted = true;
-    Notifications.getPermissionsAsync()
+    import("expo-notifications")
+      .then((Notifications) => Notifications.getPermissionsAsync())
       .then((resPerm) => {
         if (!mounted) return;
         setNotifPerm(
@@ -123,7 +139,7 @@ export default function CampusTransportScreen() {
   useEffect(() => {
     const gpsAllowed =
       Boolean(transport?.liveGpsEnabled) || isModuleEnabled(entitlements, "transportLiveGps");
-    if (!activeTripId || !token || !gpsAllowed) {
+    if (!isFocused || !activeTripId || !token || !gpsAllowed) {
       setStreamStatus("offline");
       return;
     }
@@ -316,7 +332,7 @@ export default function CampusTransportScreen() {
       clearInterval(pollTimer);
       es.close();
     };
-  }, [activeTripId, entitlements, getClient, isOnline, queryClient, token, transport?.liveGpsEnabled]);
+  }, [activeTripId, entitlements, getClient, isFocused, isOnline, queryClient, token, transport?.liveGpsEnabled]);
 
   const guardianName =
     res?.role === "PARENT" && res.payload.guardian?.fullName
@@ -328,12 +344,11 @@ export default function CampusTransportScreen() {
       : activeRole === "TEACHER"
         ? t("common.teacher")
         : t("dashboard.parentRole");
-  const notifications = payload?.notifications ?? [];
-  const unreadCount = notifications.filter((n) => !(n.read ?? n.isRead)).length;
 
   const handleRequestNotificationPermission = async () => {
     if (Platform.OS === "web") return true;
     try {
+      const Notifications = await import("expo-notifications");
       const current = await Notifications.getPermissionsAsync();
       if (current.status === "granted") {
         setNotifPerm("granted");
@@ -428,7 +443,6 @@ export default function CampusTransportScreen() {
       locale={locale}
       guardianName={guardianName}
       roleLabel={roleLabel}
-      unreadCount={unreadCount}
       selectedChild={selectedChild}
       childrenList={childrenList}
       onSelectChild={isParent ? (id) => setSelectedChildId(id) : undefined}
@@ -436,10 +450,7 @@ export default function CampusTransportScreen() {
       livePosition={livePosition}
       liveEvents={liveEvents}
       streamStatus={isOnline ? streamStatus : "offline"}
-      isLoading={
-        (portalQuery.isLoading && !portalQuery.data) ||
-        (transportQuery.isLoading && !transportQuery.data)
-      }
+      isLoading={transportQuery.isLoading && !transportQuery.data}
       isRefreshing={portalQuery.isRefetching || transportQuery.isRefetching}
       errorMessage={errorMessage}
       isOffline={!isOnline}
@@ -448,8 +459,6 @@ export default function CampusTransportScreen() {
       onRequestNotificationPermission={handleRequestNotificationPermission}
       isFocused={isFocused}
       onRefresh={handleRefresh}
-      onOpenMenu={() => router.push("/(tabs)")}
-      onOpenNotifications={() => router.push("/notifications")}
       onCallPhone={(phone) => void Linking.openURL(`tel:${phone}`)}
       onCopyText={handleCopyText}
       onSubmitSupportIssue={handleSubmitIssue}

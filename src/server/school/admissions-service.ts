@@ -57,6 +57,8 @@ import { authRepository } from "@/server/auth/auth-repository";
 export interface AdmissionsActorContext {
   userId: string;
   userName: string;
+  userEmail?: string | null;
+  userPhone?: string | null;
   role: string;
   schoolId: string;
   schoolSlug: string;

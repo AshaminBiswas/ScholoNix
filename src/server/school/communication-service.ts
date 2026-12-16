@@ -42,6 +42,7 @@ export interface CommunicationActorContext {
 
 async function resolveViewerClassScopes(
   actor: CommunicationActorContext,
+  studentIdFilter?: string,
 ): Promise<Array<{ className: string; sectionName?: string | null }>> {
   const upperRole = actor.role.toUpperCase();
   if (isNoticeLeadershipRole(upperRole)) return [];
@@ -85,7 +86,11 @@ async function resolveViewerClassScopes(
         (actorPhone && g.phone && g.phone.trim() === actorPhone),
     );
     if (guardian && guardian.wards.length > 0) {
-      return guardian.wards.map((w) => ({
+      const matchingWards = studentIdFilter
+        ? guardian.wards.filter((w) => w.studentId === studentIdFilter)
+        : guardian.wards;
+      const effectiveWards = matchingWards.length > 0 ? matchingWards : guardian.wards;
+      return effectiveWards.map((w) => ({
         className: w.currentGrade,
         sectionName: w.currentSection || "A",
       }));
@@ -190,7 +195,10 @@ export const communicationService = {
     return { notices: visibleNotices.slice(0, 12), inAppNotifications };
   },
 
-  async getWorkspace(actor: CommunicationActorContext): Promise<CommunicationsWorkspaceSnapshot> {
+  async getWorkspace(
+    actor: CommunicationActorContext,
+    options?: { includeArchived?: boolean; studentId?: string },
+  ): Promise<CommunicationsWorkspaceSnapshot> {
     authorize(
       { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
       "notices:read",
@@ -203,10 +211,15 @@ export const communicationService = {
     const [state, academicsSnap, viewerClasses] = await Promise.all([
       communicationStore.getState(actor.schoolId),
       academicsRepository.getSnapshot(actor.schoolId).catch(() => null),
-      resolveViewerClassScopes(actor),
+      resolveViewerClassScopes(actor, options?.studentId),
     ]);
 
     const todayIso = new Date().toISOString().slice(0, 10);
+    const allowArchived = Boolean(options?.includeArchived);
+    const userPrefs = state.userNoticePrefsByUserId?.[actor.userId] ?? {
+      importantIds: [],
+      archivedIds: [],
+    };
 
     const filteredNotices = canManageNotices
       ? state.notices
@@ -216,6 +229,7 @@ export const communicationService = {
             viewerRole: actor.role,
             viewerClasses,
             todayIso,
+            allowArchived,
           }),
         );
 
@@ -225,6 +239,7 @@ export const communicationService = {
         viewerUserId: actor.userId,
         includeRecipientLists: canManageNotices,
         todayIso,
+        userPrefs,
       }),
     );
 
@@ -828,6 +843,83 @@ export const communicationService = {
           viewerUserId: actor.userId,
           includeRecipientLists: canSeeRecipients,
           todayIso,
+        }),
+      };
+    }
+
+    if (input.action === "TOGGLE_NOTICE_IMPORTANT" || input.action === "TOGGLE_NOTICE_ARCHIVE") {
+      const canSeeRecipients = isNoticeLeadershipRole(actor.role);
+      const viewerClasses = await resolveViewerClassScopes(actor);
+      let targetNotice!: SchoolNoticeRecord;
+      let nextPrefs = { importantIds: [] as string[], archivedIds: [] as string[] };
+
+      await communicationStore.saveState(actor.schoolId, (state) => {
+        const idx = state.notices.findIndex((n) => n.id === input.noticeId);
+        if (idx < 0) throw new NotFoundError("Notice not found.");
+        const prev = state.notices[idx]!;
+        if (
+          !canSeeRecipients &&
+          !isNoticeVisibleToRecipient({
+            notice: prev,
+            viewerRole: actor.role,
+            viewerClasses,
+            todayIso,
+            allowArchived: true,
+          })
+        ) {
+          throw new AuthorizationError("Forbidden: This notice is not targeted to your account.");
+        }
+        targetNotice = prev;
+
+        const existingMap = state.userNoticePrefsByUserId ?? {};
+        const prevPrefs = existingMap[actor.userId] ?? {
+          importantIds: [],
+          archivedIds: [],
+        };
+
+        let importantIds = prevPrefs.importantIds;
+        let archivedIds = prevPrefs.archivedIds;
+        if (input.action === "TOGGLE_NOTICE_IMPORTANT") {
+          importantIds = input.important
+            ? Array.from(new Set([...importantIds, prev.id]))
+            : importantIds.filter((id) => id !== prev.id);
+        } else {
+          archivedIds = input.archived
+            ? Array.from(new Set([...archivedIds, prev.id]))
+            : archivedIds.filter((id) => id !== prev.id);
+        }
+
+        nextPrefs = { importantIds, archivedIds };
+        return {
+          ...state,
+          userNoticePrefsByUserId: {
+            ...existingMap,
+            [actor.userId]: nextPrefs,
+          },
+        };
+      });
+
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "NOTICE_PREFERENCE_UPDATED",
+        entityType: "school_notices",
+        entityId: targetNotice.id,
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        details: {
+          preferenceAction: input.action,
+          circularNumber: targetNotice.circularNumber,
+        },
+      });
+
+      return {
+        notice: toSchoolNoticeViewItem({
+          notice: targetNotice,
+          viewerUserId: actor.userId,
+          includeRecipientLists: canSeeRecipients,
+          todayIso,
+          userPrefs: nextPrefs,
         }),
       };
     }

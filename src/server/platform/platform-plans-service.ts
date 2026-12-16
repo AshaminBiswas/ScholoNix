@@ -34,11 +34,19 @@ const PLAN_TX_OPTIONS = {
 };
 
 const PUBLIC_PLANS_CACHE_KEY = "platform:public_plans_and_settings:v1";
+const ALL_PLANS_CACHE_KEY = "platform:all_plans:v1";
 const PUBLIC_PLANS_CACHE_TTL_SECONDS = 120;
-let seededPlansInProcess = false;
+
+const globalForPlanSeed = globalThis as unknown as {
+  __scholonixSeededPlansInProcess?: boolean;
+  __scholonixSeedPlansPromise?: Promise<void> | null;
+};
 
 async function invalidatePublicPlansCache(): Promise<void> {
-  await systemCache.del(PUBLIC_PLANS_CACHE_KEY).catch(() => {});
+  await Promise.all([
+    systemCache.del(PUBLIC_PLANS_CACHE_KEY).catch(() => {}),
+    systemCache.del(ALL_PLANS_CACHE_KEY).catch(() => {}),
+  ]);
 }
 
 function defaultSeedPlans(nowIso = new Date().toISOString()): PlatformPlanRecord[] {
@@ -600,85 +608,97 @@ function mapSettingsRow(row: {
 }
 
 async function ensureSeededPlansInDb(): Promise<void> {
-  if (seededPlansInProcess) return;
-  await runPlanTx("admin", async (tx) => {
-    const seeds = defaultSeedPlans();
-    const existingPlans = await tx.platformPlan.findMany({ select: { id: true, code: true } });
-    const existingCodes = new Set(existingPlans.map((p) => p.code.toLowerCase()));
+  if (globalForPlanSeed.__scholonixSeededPlansInProcess) return;
+  if (globalForPlanSeed.__scholonixSeedPlansPromise) {
+    return globalForPlanSeed.__scholonixSeedPlansPromise;
+  }
 
-    for (const p of seeds) {
-      if (!existingCodes.has(p.code)) {
-        await tx.platformPlan.upsert({
-          where: { code: p.code },
-          update: {},
-          create: {
-            id: p.id,
-            code: p.code,
-            name: p.name,
-            tagline: p.tagline,
-            basePlanTier: p.basePlanTier,
-            monthlyPaise: p.monthlyPaise,
-            yearlyPaise: p.yearlyPaise,
-            isCustomPricing: p.isCustomPricing,
-            customPriceLabel: p.customPriceLabel,
-            maxStudents: p.maxStudents,
-            maxStaff: p.maxStaff,
-            maxTeachers: p.maxTeachers,
-            maxBranches: p.maxBranches,
-            maxStorageMb: p.maxStorageMb,
-            badgeText: p.badgeText,
-            isMostPopular: p.isMostPopular,
-            isActive: p.isActive,
-            showOnWebsite: p.showOnWebsite,
-            sortOrder: p.sortOrder,
-            features: p.features,
-            moduleEntitlements: p.moduleEntitlements,
-            portalEntitlements: p.portalEntitlements as unknown as Prisma.InputJsonValue,
-          },
-        });
-      }
-    }
+  globalForPlanSeed.__scholonixSeedPlansPromise = (async () => {
+    try {
+      await runPlanTx("admin", async (tx) => {
+        const seeds = defaultSeedPlans();
+        const [existingPlans, moduleCount, settingsRow] = await Promise.all([
+          tx.platformPlan.findMany({ select: { code: true } }),
+          tx.platformFeatureModule.count(),
+          tx.platformPlanSettings.findUnique({
+            where: { id: "default" },
+            select: { id: true },
+          }),
+        ]);
 
-    // Seed Feature Engine modules catalog idempotently
-    for (const modDef of FEATURE_MODULE_DEFINITIONS) {
-      await tx.platformFeatureModule.upsert({
-        where: { key: modDef.key },
-        update: {
-          name: modDef.name,
-          category: modDef.category,
-          description: modDef.description,
-          isCore: modDef.isCore,
-          sortOrder: modDef.sortOrder,
-        },
-        create: {
-          key: modDef.key,
-          name: modDef.name,
-          category: modDef.category,
-          description: modDef.description,
-          isCore: modDef.isCore,
-          defaultEnabled: modDef.isCore,
-          sortOrder: modDef.sortOrder,
-          isActive: true,
-        },
+        const existingCodes = new Set(existingPlans.map((p) => p.code.toLowerCase()));
+        const missingPlans = seeds.filter((p) => !existingCodes.has(p.code));
+        if (missingPlans.length > 0) {
+          await tx.platformPlan.createMany({
+            data: missingPlans.map((p) => ({
+              id: p.id,
+              code: p.code,
+              name: p.name,
+              tagline: p.tagline,
+              basePlanTier: p.basePlanTier,
+              monthlyPaise: p.monthlyPaise,
+              yearlyPaise: p.yearlyPaise,
+              isCustomPricing: p.isCustomPricing,
+              customPriceLabel: p.customPriceLabel,
+              maxStudents: p.maxStudents,
+              maxStaff: p.maxStaff,
+              maxTeachers: p.maxTeachers,
+              maxBranches: p.maxBranches,
+              maxStorageMb: p.maxStorageMb,
+              badgeText: p.badgeText,
+              isMostPopular: p.isMostPopular,
+              isActive: p.isActive,
+              showOnWebsite: p.showOnWebsite,
+              sortOrder: p.sortOrder,
+              features: p.features,
+              moduleEntitlements: p.moduleEntitlements,
+              portalEntitlements: p.portalEntitlements as unknown as Prisma.InputJsonValue,
+            })),
+            skipDuplicates: true,
+          });
+        }
+
+        if (moduleCount < FEATURE_MODULE_DEFINITIONS.length) {
+          await tx.platformFeatureModule.createMany({
+            data: FEATURE_MODULE_DEFINITIONS.map((modDef) => ({
+              key: modDef.key,
+              name: modDef.name,
+              category: modDef.category,
+              description: modDef.description,
+              isCore: modDef.isCore,
+              defaultEnabled: modDef.isCore,
+              sortOrder: modDef.sortOrder,
+              isActive: true,
+            })),
+            skipDuplicates: true,
+          });
+        }
+
+        if (!settingsRow) {
+          await tx.platformPlanSettings.createMany({
+            data: [
+              {
+                id: "default",
+                defaultTrialDays: 14,
+                yearlyDiscountPercent: 20,
+                currencyCode: "INR",
+                currencySymbol: "₹",
+                gstTaxPercent: 18,
+                showPricingOnWebsite: true,
+                allowTrialWithoutCard: true,
+              },
+            ],
+            skipDuplicates: true,
+          });
+        }
       });
+      globalForPlanSeed.__scholonixSeededPlansInProcess = true;
+    } finally {
+      globalForPlanSeed.__scholonixSeedPlansPromise = null;
     }
+  })();
 
-    await tx.platformPlanSettings.upsert({
-      where: { id: "default" },
-      update: {},
-      create: {
-        id: "default",
-        defaultTrialDays: 14,
-        yearlyDiscountPercent: 20,
-        currencyCode: "INR",
-        currencySymbol: "₹",
-        gstTaxPercent: 18,
-        showPricingOnWebsite: true,
-        allowTrialWithoutCard: true,
-      },
-    });
-  });
-  seededPlansInProcess = true;
+  return globalForPlanSeed.__scholonixSeedPlansPromise;
 }
 
 export const platformPlansService = {
@@ -689,19 +709,35 @@ export const platformPlansService = {
       return includeInactive ? list : list.filter((p) => p.isActive);
     }
 
-    try {
-      await ensureSeededPlansInDb();
-      const rows = await runPlanTx("admin", (tx) =>
-        tx.platformPlan.findMany({
-          where: includeInactive ? undefined : { isActive: true },
-          orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-        }),
-      );
-      return rows.map(mapPlanRow);
-    } catch {
-      const list = [...getMemPlans()].sort((a, b) => a.sortOrder - b.sortOrder);
-      return includeInactive ? list : list.filter((p) => p.isActive);
+    const cachedAll = await systemCache
+      .get<PlatformPlanRecord[]>(ALL_PLANS_CACHE_KEY)
+      .catch(() => null);
+    if (cachedAll && Array.isArray(cachedAll) && cachedAll.length > 0) {
+      return includeInactive ? cachedAll : cachedAll.filter((p) => p.isActive);
     }
+
+    return singleFlightCache(ALL_PLANS_CACHE_KEY, async () => {
+      try {
+        await ensureSeededPlansInDb();
+        const rows = await runPlanTx("admin", (tx) =>
+          tx.platformPlan.findMany({
+            orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+          }),
+        );
+        const mapped = rows.map(mapPlanRow);
+        await systemCache
+          .set(
+            ALL_PLANS_CACHE_KEY,
+            mapped,
+            withCacheTtlJitter(PUBLIC_PLANS_CACHE_TTL_SECONDS),
+          )
+          .catch(() => {});
+        return includeInactive ? mapped : mapped.filter((p) => p.isActive);
+      } catch {
+        const list = [...getMemPlans()].sort((a, b) => a.sortOrder - b.sortOrder);
+        return includeInactive ? list : list.filter((p) => p.isActive);
+      }
+    });
   },
 
   async listPublicPlansAndSettings(): Promise<{

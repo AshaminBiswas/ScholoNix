@@ -16,7 +16,7 @@ import {
   TenantNotFoundError,
 } from "@/lib/errors";
 import { logAuditEvent } from "@/server/security/audit-logger";
-import { tenantCache, withCacheTtlJitter } from "@/server/integrations/redis";
+import { singleFlightCache, tenantCache, withCacheTtlJitter } from "@/server/integrations/redis";
 
 const ENTITLEMENT_CACHE_KEY = "entitlements:snapshot:v1";
 const ENTITLEMENT_CACHE_TTL_SECONDS = 300;
@@ -140,70 +140,72 @@ export const entitlementService = {
       return cached;
     }
 
-    const plans = await platformPlansService.listPlans({ includeInactive: true });
-    const cleanPlanCode = (school.planCode || "").trim().toLowerCase();
-    const matchedPlan =
-      plans.find((p) => cleanPlanCode && p.code.toLowerCase() === cleanPlanCode) ??
-      plans.find((p) => p.basePlanTier === (school.plan || "ESSENTIAL").toUpperCase()) ??
-      null;
+    return singleFlightCache(`entitlements:${school.id}`, async () => {
+      const [plans, entitlementRows, activeAddons] = await Promise.all([
+        platformPlansService.listPlans({ includeInactive: true }),
+        loadSchoolEntitlementRowsFromDb(school.id),
+        billingLifecycleRepository.listSchoolAddons(school.id).catch(() => []),
+      ]);
 
-    const entitlementRows = await loadSchoolEntitlementRowsFromDb(school.id);
+      const cleanPlanCode = (school.planCode || "").trim().toLowerCase();
+      const matchedPlan =
+        plans.find((p) => cleanPlanCode && p.code.toLowerCase() === cleanPlanCode) ??
+        plans.find((p) => p.basePlanTier === (school.plan || "ESSENTIAL").toUpperCase()) ??
+        null;
 
-    const resolved = resolveEffectiveTenantEntitlements({
-      planTier: school.plan || matchedPlan?.basePlanTier || "ESSENTIAL",
-      planCode: school.planCode || matchedPlan?.code,
-      planName: matchedPlan?.name,
-      planModuleEntitlements: matchedPlan?.moduleEntitlements ?? null,
-      planPortalEntitlements: (matchedPlan?.portalEntitlements as unknown as Record<string, unknown>) ?? null,
-      planLimits: matchedPlan
-        ? {
-            maxStudents: matchedPlan.maxStudents,
-            maxStaff: matchedPlan.maxStaff,
-            maxTeachers: matchedPlan.maxTeachers,
-            maxBranches: matchedPlan.maxBranches,
-            maxStorageMb: matchedPlan.maxStorageMb,
+      const resolved = resolveEffectiveTenantEntitlements({
+        planTier: school.plan || matchedPlan?.basePlanTier || "ESSENTIAL",
+        planCode: school.planCode || matchedPlan?.code,
+        planName: matchedPlan?.name,
+        planModuleEntitlements: matchedPlan?.moduleEntitlements ?? null,
+        planPortalEntitlements:
+          (matchedPlan?.portalEntitlements as unknown as Record<string, unknown>) ?? null,
+        planLimits: matchedPlan
+          ? {
+              maxStudents: matchedPlan.maxStudents,
+              maxStaff: matchedPlan.maxStaff,
+              maxTeachers: matchedPlan.maxTeachers,
+              maxBranches: matchedPlan.maxBranches,
+              maxStorageMb: matchedPlan.maxStorageMb,
+            }
+          : null,
+        schoolLimits: {
+          maxStudents: school.maxStudentsLimit,
+          maxStaff: school.maxStaffLimit,
+          maxTeachers: school.maxTeachersLimit,
+          maxBranches: school.maxBranchesLimit,
+          maxStorageMb: school.maxStorageMb,
+        },
+        schoolEnabledModules: school.enabledModules ?? null,
+        schoolFeatureOverrides: school.featureOverrides ?? null,
+        schoolEntitlementRows: entitlementRows,
+      });
+
+      const nowMs = Date.now();
+      for (const addon of activeAddons) {
+        if (addon.status !== "ACTIVE") continue;
+        if (addon.expiresAt && new Date(addon.expiresAt).getTime() <= nowMs) continue;
+        if (addon.addonType === "FEATURE") {
+          const key = addon.targetKey as FeatureModuleKey;
+          if (key in resolved.modules) {
+            resolved.modules[key] = true;
           }
-        : null,
-      schoolLimits: {
-        maxStudents: school.maxStudentsLimit,
-        maxStaff: school.maxStaffLimit,
-        maxTeachers: school.maxTeachersLimit,
-        maxBranches: school.maxBranchesLimit,
-        maxStorageMb: school.maxStorageMb,
-      },
-      schoolEnabledModules: school.enabledModules ?? null,
-      schoolFeatureOverrides: school.featureOverrides ?? null,
-      schoolEntitlementRows: entitlementRows,
-    });
-
-    // Merge active SchoolAddons (FEATURE unlocks + QUOTA capacity deltas)
-    const activeAddons = await billingLifecycleRepository
-      .listSchoolAddons(school.id)
-      .catch(() => []);
-    const nowMs = Date.now();
-    for (const addon of activeAddons) {
-      if (addon.status !== "ACTIVE") continue;
-      if (addon.expiresAt && new Date(addon.expiresAt).getTime() <= nowMs) continue;
-      if (addon.addonType === "FEATURE") {
-        const key = addon.targetKey as FeatureModuleKey;
-        if (key in resolved.modules) {
-          resolved.modules[key] = true;
-        }
-      } else if (addon.addonType === "QUOTA") {
-        const qKey = addon.targetKey as TenantQuotaKey;
-        if (typeof resolved.limits[qKey] === "number") {
-          resolved.limits[qKey] += addon.quotaDelta * addon.quantity;
+        } else if (addon.addonType === "QUOTA") {
+          const qKey = addon.targetKey as TenantQuotaKey;
+          if (typeof resolved.limits[qKey] === "number") {
+            resolved.limits[qKey] += addon.quotaDelta * addon.quantity;
+          }
         }
       }
-    }
 
-    await tenantCache.set(
-      school.id,
-      ENTITLEMENT_CACHE_KEY,
-      resolved,
-      withCacheTtlJitter(ENTITLEMENT_CACHE_TTL_SECONDS),
-    );
-    return resolved;
+      await tenantCache.set(
+        school.id,
+        ENTITLEMENT_CACHE_KEY,
+        resolved,
+        withCacheTtlJitter(ENTITLEMENT_CACHE_TTL_SECONDS),
+      );
+      return resolved;
+    });
   },
 
   async invalidateSchoolEntitlements(schoolId: string): Promise<void> {
