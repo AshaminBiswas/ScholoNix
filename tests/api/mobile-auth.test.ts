@@ -82,7 +82,25 @@ describe("Mobile Auth & Bearer Entitlements API (/api/mobile/auth)", () => {
     );
     expect(slugReject.status).toBe(403);
 
-    // 3. Valid Campus App login returns bearer token + entitlements
+    // 2b. Explicit rejection of Terms & Conditions returns 400 TERMS_NOT_ACCEPTED
+    const termsReject = await mobileLogin(
+      new NextRequest("http://localhost/api/mobile/auth", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          identifier: parentEmail,
+          password,
+          schoolSlug: school.slug,
+          appSurface: "campus",
+          acceptedTerms: false,
+        }),
+      }),
+    );
+    expect(termsReject.status).toBe(400);
+    const termsRejectJson = await termsReject.json();
+    expect(termsRejectJson.error?.code).toBe("TERMS_NOT_ACCEPTED");
+
+    // 3. Valid Campus App login with acceptedTerms returns bearer token, entitlements & persists DB consent
     const loginRes = await mobileLogin(
       new NextRequest("http://localhost/api/mobile/auth", {
         method: "POST",
@@ -92,12 +110,19 @@ describe("Mobile Auth & Bearer Entitlements API (/api/mobile/auth)", () => {
           password,
           schoolSlug: school.slug,
           appSurface: "campus",
+          acceptedTerms: true,
+          termsVersion: "2026-12",
         }),
       }),
     );
     expect(loginRes.status).toBe(200);
     const loginJson = await loginRes.json();
     expect(loginJson.success).toBe(true);
+    expect(loginJson.user.termsAcceptedVersion).toBe("2026-12");
+    expect(typeof loginJson.user.termsAcceptedAt).toBe("string");
+    const persistedUser = await authRepository.findUserById(parentUser.id);
+    expect(persistedUser?.termsAcceptedVersion).toBe("2026-12");
+    expect(persistedUser?.termsAcceptedAt).toBeTruthy();
     expect(typeof loginJson.token).toBe("string");
     expect(loginJson.entitlements.planTier).toBe("PROFESSIONAL");
 

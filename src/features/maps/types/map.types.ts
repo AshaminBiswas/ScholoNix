@@ -19,10 +19,20 @@ export interface MapVehicleMarker {
   lng: number;
   heading?: number | null;
   speedKmh?: number | null;
+  accuracyM?: number | null;
   status: VehicleLiveStatus;
   lastUpdateIso?: string | null;
   routeName?: string | null;
   driverName?: string | null;
+}
+
+export interface MapGeofenceZone {
+  id: string;
+  label: string;
+  lat: number;
+  lng: number;
+  radiusM: number;
+  color?: string;
 }
 
 export interface MapStopMarker {

@@ -58,6 +58,9 @@ export interface UserRecord {
   passwordStatus?: string;
   tempPasswordExpiresAt?: Date | null;
   lastLoginAt?: Date | null;
+  termsAcceptedAt?: Date | null;
+  termsAcceptedVersion?: string | null;
+  termsAcceptedIp?: string | null;
   createdAt: Date;
   school?: SchoolRecord | null;
 }
@@ -1670,6 +1673,55 @@ export const authRepository = {
       user.passwordHash = newPasswordHash;
       saveStore(storeMemory);
     }
+  },
+
+  /**
+   * Persists the timestamp, policy version, and client IP for a user's
+   * Terms & Conditions acceptance during login.
+   */
+  async recordTermsConsent(params: {
+    userId: string;
+    version: string;
+    ipAddress?: string | null;
+  }): Promise<UserRecord | null> {
+    const now = new Date();
+    const cleanVersion = params.version.trim().slice(0, 40) || "2026-12";
+    const cleanIp = params.ipAddress ? params.ipAddress.trim().slice(0, 64) : null;
+
+    if (await isPrismaWorking()) {
+      try {
+        const updated = await (db as any).user.update({
+          where: { id: params.userId },
+          data: {
+            termsAcceptedAt: now,
+            termsAcceptedVersion: cleanVersion,
+            termsAcceptedIp: cleanIp,
+          },
+          include: { school: true },
+        });
+        if (updated) {
+          storeMemory.users[params.userId] = updated as unknown as UserRecord;
+          if (!isStrictDbRuntime()) saveStore(storeMemory);
+          return updated as unknown as UserRecord;
+        }
+      } catch {
+        console.warn("[AuthRepository] Prisma recordTermsConsent failed, falling back");
+      }
+    }
+
+    if (!storeMemory.users[params.userId]) {
+      storeMemory = loadStore();
+    }
+    const user = storeMemory.users[params.userId];
+    if (user) {
+      user.termsAcceptedAt = now;
+      user.termsAcceptedVersion = cleanVersion;
+      user.termsAcceptedIp = cleanIp;
+      saveStore(storeMemory);
+      const school = await this.findSchoolById(user.schoolId);
+      return { ...user, school };
+    }
+    return null;
   },
 
   async revokeAllUserSessions(userId: string): Promise<string[]> {

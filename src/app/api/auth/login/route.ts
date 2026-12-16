@@ -20,12 +20,16 @@ const loginSchema = z.discriminatedUnion("method", [
     email: z.string().optional(),
     otpCode: z.string().min(6, "6-digit OTP code required"),
     schoolSlug: z.string().trim().min(2).max(100).optional(),
+    acceptedTerms: z.boolean().optional(),
+    termsVersion: z.string().trim().min(1).max(40).optional(),
   }),
   z.object({
     method: z.literal("password"),
     identifier: z.string().min(3, "Email address, mobile number or Login ID is required"),
     password: z.string().min(6, "Password is required"),
     schoolSlug: z.string().trim().min(2).max(100).optional(),
+    acceptedTerms: z.boolean().optional(),
+    termsVersion: z.string().trim().min(1).max(40).optional(),
   }),
 ]);
 
@@ -104,6 +108,19 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const parsed = loginSchema.parse(body);
+
+    if (parsed.acceptedTerms === false) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "TERMS_NOT_ACCEPTED",
+            message: "You must accept the Terms & Conditions to sign in.",
+          },
+        },
+        { status: 400 },
+      );
+    }
 
     if (parsed.method === "otp") {
       const channel: OtpChannel = parsed.email ? "EMAIL" : "SMS";
@@ -201,6 +218,27 @@ export async function POST(req: NextRequest) {
         userAgent,
       });
 
+      let consentUpdatedUser = user;
+      if (parsed.acceptedTerms === true) {
+        const termsVersion = parsed.termsVersion || "2026-12";
+        consentUpdatedUser =
+          (await authRepository.recordTermsConsent({
+            userId: user.id,
+            version: termsVersion,
+            ipAddress: ip,
+          })) ?? user;
+        await logAuditEvent({
+          schoolId: activeSchool?.id || user.schoolId || "system",
+          actorId: user.id,
+          action: "TERMS_CONSENT_ACCEPTED",
+          entityType: "User",
+          entityId: user.id,
+          details: { method: "OTP", termsVersion },
+          ipAddress: ip,
+          userAgent,
+        });
+      }
+
       const redirectTo = activeSchool?.slug
         ? buildPortalPath(activeSchool.slug, resolvePrimaryPortalForRole(user.role))
         : user.role === "PLATFORM_SUPER_ADMIN"
@@ -217,6 +255,10 @@ export async function POST(req: NextRequest) {
             phone: user.phone,
             email: user.email,
             role: user.role,
+            termsAcceptedAt: consentUpdatedUser.termsAcceptedAt
+              ? new Date(consentUpdatedUser.termsAcceptedAt).toISOString()
+              : null,
+            termsAcceptedVersion: consentUpdatedUser.termsAcceptedVersion ?? null,
           },
           school: activeSchool
             ? {
@@ -367,6 +409,27 @@ export async function POST(req: NextRequest) {
       userAgent,
     });
 
+    let consentUpdatedUser = user;
+    if (parsed.acceptedTerms === true) {
+      const termsVersion = parsed.termsVersion || "2026-12";
+      consentUpdatedUser =
+        (await authRepository.recordTermsConsent({
+          userId: user.id,
+          version: termsVersion,
+          ipAddress: ip,
+        })) ?? user;
+      await logAuditEvent({
+        schoolId: activeSchool?.id || user.schoolId || "system",
+        actorId: user.id,
+        action: "TERMS_CONSENT_ACCEPTED",
+        entityType: "User",
+        entityId: user.id,
+        details: { method: "PASSWORD", termsVersion },
+        ipAddress: ip,
+        userAgent,
+      });
+    }
+
     if (hasConfiguredDatabaseUrl()) {
       await db.user
         .update({
@@ -403,6 +466,10 @@ export async function POST(req: NextRequest) {
           loginId: user.loginId ?? null,
           role: user.role,
           mustChangePassword: Boolean(user.mustChangePassword),
+          termsAcceptedAt: consentUpdatedUser.termsAcceptedAt
+            ? new Date(consentUpdatedUser.termsAcceptedAt).toISOString()
+            : null,
+          termsAcceptedVersion: consentUpdatedUser.termsAcceptedVersion ?? null,
         },
         school: activeSchool
           ? {

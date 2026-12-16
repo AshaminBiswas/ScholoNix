@@ -9,6 +9,7 @@ import type {
   BusTripRecord,
   BusTripStatus,
   GpsBreadcrumbRecord,
+  LiveBusStage,
   TripCheckpointRecord,
 } from "@/modules/transport/live-gps-types";
 
@@ -80,13 +81,22 @@ function mapTripRow(r: any, checkpoints: TripCheckpointRecord[]): BusTripRecord 
     driverName: r.driverName ?? null,
     tripMode: r.tripMode === "DROP" ? "DROP" : "PICKUP",
     status: r.status as BusTripStatus,
+    liveStage: (r.liveStage as LiveBusStage | undefined) ?? "TRIP_STARTED",
     lastLat: r.lastLat ?? null,
     lastLng: r.lastLng ?? null,
     lastSpeedKmh: r.lastSpeedKmh ?? null,
     lastHeading: r.lastHeading ?? null,
+    lastAccuracyM: r.lastAccuracyM ?? null,
     lastPingAt: r.lastPingAt ? new Date(r.lastPingAt).toISOString() : null,
+    distanceRemainingMeters: r.distanceRemainingMeters ?? null,
+    etaMinutes: r.etaMinutes ?? null,
+    deviatedFromRoute: Boolean(r.deviatedFromRoute),
     sosReason: r.sosReason ?? null,
+    pauseReason: r.pauseReason ?? null,
+    cancelReason: r.cancelReason ?? null,
     startedAt: new Date(r.startedAt).toISOString(),
+    pausedAt: r.pausedAt ? new Date(r.pausedAt).toISOString() : null,
+    cancelledAt: r.cancelledAt ? new Date(r.cancelledAt).toISOString() : null,
     endedAt: r.endedAt ? new Date(r.endedAt).toISOString() : null,
     checkpoints,
   };
@@ -151,8 +161,11 @@ export const liveBusRepository = {
     tripMode: "PICKUP" | "DROP";
     lat?: number | null;
     lng?: number | null;
+    accuracyM?: number | null;
   }): Promise<BusTripRecord> {
     const now = new Date();
+    const initialStage: LiveBusStage =
+      params.tripMode === "DROP" ? "RETURN_TRIP" : "TRIP_STARTED";
     if (await canUseDb()) {
       return runTenantTx(params.schoolId, async (tx) => {
         const row = await (tx as any).busTrip.create({
@@ -169,8 +182,10 @@ export const liveBusRepository = {
             driverName: params.driverName ?? null,
             tripMode: params.tripMode,
             status: "IN_PROGRESS",
+            liveStage: initialStage,
             lastLat: params.lat ?? null,
             lastLng: params.lng ?? null,
+            lastAccuracyM: params.accuracyM ?? null,
             lastPingAt: params.lat != null && params.lng != null ? now : null,
             startedAt: now,
           },
@@ -191,13 +206,22 @@ export const liveBusRepository = {
       driverName: params.driverName ?? null,
       tripMode: params.tripMode,
       status: "IN_PROGRESS",
+      liveStage: initialStage,
       lastLat: params.lat ?? null,
       lastLng: params.lng ?? null,
       lastSpeedKmh: null,
       lastHeading: null,
+      lastAccuracyM: params.accuracyM ?? null,
       lastPingAt: params.lat != null && params.lng != null ? now.toISOString() : null,
+      distanceRemainingMeters: null,
+      etaMinutes: null,
+      deviatedFromRoute: false,
       sosReason: null,
+      pauseReason: null,
+      cancelReason: null,
       startedAt: now.toISOString(),
+      pausedAt: null,
+      cancelledAt: null,
       endedAt: null,
       checkpoints: [],
     };
@@ -212,9 +236,18 @@ export const liveBusRepository = {
     lng: number;
     speedKmh?: number | null;
     heading?: number | null;
+    accuracyM?: number | null;
+    recordedAt?: string | null;
+    isOfflineSync?: boolean;
+    liveStage?: LiveBusStage;
+    distanceRemainingMeters?: number | null;
+    etaMinutes?: number | null;
+    deviatedFromRoute?: boolean;
     persistBreadcrumb: boolean;
-  }): Promise<BusTripRecord> {
-    const now = new Date();
+  }): Promise<{ trip: BusTripRecord; deduplicated: boolean }> {
+    const pingTime = params.recordedAt ? new Date(params.recordedAt) : new Date();
+    const safePingTime = Number.isNaN(pingTime.getTime()) ? new Date() : pingTime;
+
     if (await canUseDb()) {
       return runTenantTx(params.schoolId, async (tx) => {
         const existing = await (tx as any).busTrip.findFirst({
@@ -222,16 +255,37 @@ export const liveBusRepository = {
         });
         if (!existing) throw new NotFoundError("Bus trip");
 
-        const updated = await (tx as any).busTrip.update({
-          where: { id: existing.id },
-          data: {
-            lastLat: params.lat,
-            lastLng: params.lng,
-            lastSpeedKmh: params.speedKmh ?? null,
-            lastHeading: params.heading ?? null,
-            lastPingAt: now,
-          },
-        });
+        const existingPingMs = existing.lastPingAt ? new Date(existing.lastPingAt).getTime() : 0;
+        const isDuplicate =
+          Boolean(existing.lastLat === params.lat && existing.lastLng === params.lng) &&
+          Math.abs(safePingTime.getTime() - existingPingMs) < 1500;
+
+        if (isDuplicate) {
+          return { trip: mapTripRow(existing, []), deduplicated: true };
+        }
+
+        const isOlderOfflineReplay = existingPingMs > safePingTime.getTime() + 1000;
+        const updated = isOlderOfflineReplay
+          ? existing
+          : await (tx as any).busTrip.update({
+              where: { id: existing.id },
+              data: {
+                lastLat: params.lat,
+                lastLng: params.lng,
+                lastSpeedKmh: params.speedKmh ?? null,
+                lastHeading: params.heading ?? null,
+                lastAccuracyM: params.accuracyM ?? null,
+                lastPingAt: safePingTime,
+                ...(params.liveStage ? { liveStage: params.liveStage } : {}),
+                ...(params.distanceRemainingMeters !== undefined
+                  ? { distanceRemainingMeters: params.distanceRemainingMeters }
+                  : {}),
+                ...(params.etaMinutes !== undefined ? { etaMinutes: params.etaMinutes } : {}),
+                ...(params.deviatedFromRoute !== undefined
+                  ? { deviatedFromRoute: params.deviatedFromRoute }
+                  : {}),
+              },
+            });
         if (params.persistBreadcrumb) {
           await (tx as any).gpsBreadcrumb.create({
             data: {
@@ -241,11 +295,13 @@ export const liveBusRepository = {
               lng: params.lng,
               speedKmh: params.speedKmh ?? null,
               heading: params.heading ?? null,
-              recordedAt: now,
+              accuracyM: params.accuracyM ?? null,
+              isOfflineSync: Boolean(params.isOfflineSync),
+              recordedAt: safePingTime,
             },
           });
         }
-        return mapTripRow(updated, []);
+        return { trip: mapTripRow(updated, []), deduplicated: false };
       });
     }
 
@@ -253,11 +309,38 @@ export const liveBusRepository = {
     const trip = mem.trips.find((t) => t.id === params.tripId);
     if (!trip) throw new NotFoundError("Bus trip");
 
-    trip.lastLat = params.lat;
-    trip.lastLng = params.lng;
-    trip.lastSpeedKmh = params.speedKmh ?? null;
-    trip.lastHeading = params.heading ?? null;
-    trip.lastPingAt = now.toISOString();
+    const existingPingMs = trip.lastPingAt ? new Date(trip.lastPingAt).getTime() : 0;
+    const isDuplicate =
+      trip.lastLat === params.lat &&
+      trip.lastLng === params.lng &&
+      Math.abs(safePingTime.getTime() - existingPingMs) < 1500;
+    if (isDuplicate) {
+      return {
+        trip: {
+          ...trip,
+          checkpoints: mem.checkpoints.filter((c) => c.tripId === trip.id),
+        },
+        deduplicated: true,
+      };
+    }
+
+    const isOlderOfflineReplay = existingPingMs > safePingTime.getTime() + 1000;
+    if (!isOlderOfflineReplay) {
+      trip.lastLat = params.lat;
+      trip.lastLng = params.lng;
+      trip.lastSpeedKmh = params.speedKmh ?? null;
+      trip.lastHeading = params.heading ?? null;
+      trip.lastAccuracyM = params.accuracyM ?? null;
+      trip.lastPingAt = safePingTime.toISOString();
+      if (params.liveStage) trip.liveStage = params.liveStage;
+      if (params.distanceRemainingMeters !== undefined) {
+        trip.distanceRemainingMeters = params.distanceRemainingMeters;
+      }
+      if (params.etaMinutes !== undefined) trip.etaMinutes = params.etaMinutes;
+      if (params.deviatedFromRoute !== undefined) {
+        trip.deviatedFromRoute = params.deviatedFromRoute;
+      }
+    }
 
     if (params.persistBreadcrumb) {
       mem.breadcrumbs.push({
@@ -268,12 +351,17 @@ export const liveBusRepository = {
         lng: params.lng,
         speedKmh: params.speedKmh ?? null,
         heading: params.heading ?? null,
-        recordedAt: now.toISOString(),
+        accuracyM: params.accuracyM ?? null,
+        isOfflineSync: Boolean(params.isOfflineSync),
+        recordedAt: safePingTime.toISOString(),
       });
     }
     return {
-      ...trip,
-      checkpoints: mem.checkpoints.filter((c) => c.tripId === trip.id),
+      trip: {
+        ...trip,
+        checkpoints: mem.checkpoints.filter((c) => c.tripId === trip.id),
+      },
+      deduplicated: false,
     };
   },
 
@@ -346,7 +434,10 @@ export const liveBusRepository = {
     schoolId: string;
     tripId: string;
     status: BusTripStatus;
+    liveStage?: LiveBusStage;
     sosReason?: string | null;
+    pauseReason?: string | null;
+    cancelReason?: string | null;
     lat?: number | null;
     lng?: number | null;
   }): Promise<BusTripRecord> {
@@ -362,10 +453,16 @@ export const liveBusRepository = {
           where: { id: existing.id },
           data: {
             status: params.status,
+            ...(params.liveStage ? { liveStage: params.liveStage } : {}),
             sosReason: params.sosReason ?? existing.sosReason,
+            pauseReason: params.pauseReason !== undefined ? params.pauseReason : existing.pauseReason,
+            cancelReason: params.cancelReason !== undefined ? params.cancelReason : existing.cancelReason,
             lastLat: params.lat ?? existing.lastLat,
             lastLng: params.lng ?? existing.lastLng,
-            endedAt: params.status === "COMPLETED" ? now : existing.endedAt,
+            pausedAt: params.status === "PAUSED" ? now : params.status === "IN_PROGRESS" ? null : existing.pausedAt,
+            cancelledAt: params.status === "CANCELLED" ? now : existing.cancelledAt,
+            endedAt:
+              params.status === "COMPLETED" || params.status === "CANCELLED" ? now : existing.endedAt,
           },
         });
         return mapTripRow(updated, []);
@@ -377,9 +474,18 @@ export const liveBusRepository = {
     if (!trip) throw new NotFoundError("Bus trip");
 
     trip.status = params.status;
+    if (params.liveStage) trip.liveStage = params.liveStage;
     if (params.sosReason !== undefined) trip.sosReason = params.sosReason;
+    if (params.pauseReason !== undefined) trip.pauseReason = params.pauseReason;
+    if (params.cancelReason !== undefined) trip.cancelReason = params.cancelReason;
     if (params.lat != null) trip.lastLat = params.lat;
     if (params.lng != null) trip.lastLng = params.lng;
+    if (params.status === "PAUSED") trip.pausedAt = now.toISOString();
+    if (params.status === "IN_PROGRESS") trip.pausedAt = null;
+    if (params.status === "CANCELLED") {
+      trip.cancelledAt = now.toISOString();
+      trip.endedAt = now.toISOString();
+    }
     if (params.status === "COMPLETED") trip.endedAt = now.toISOString();
 
     return {
@@ -394,7 +500,7 @@ export const liveBusRepository = {
         const rows = await (tx as any).gpsBreadcrumb.findMany({
           where: { schoolId, tripId },
           orderBy: { recordedAt: "asc" },
-          take: 500,
+          take: 1000,
         });
         return (rows as any[]).map((r) => ({
           id: r.id,
@@ -404,10 +510,32 @@ export const liveBusRepository = {
           lng: r.lng,
           speedKmh: r.speedKmh ?? null,
           heading: r.heading ?? null,
+          accuracyM: r.accuracyM ?? null,
+          isOfflineSync: Boolean(r.isOfflineSync),
           recordedAt: new Date(r.recordedAt).toISOString(),
         }));
       });
     }
     return getMemoryState(schoolId).breadcrumbs.filter((b) => b.tripId === tripId);
+  },
+
+  async pruneExpiredBreadcrumbs(schoolId: string, retentionDays: number): Promise<number> {
+    const cutoff = new Date(Date.now() - retentionDays * 86_400_000);
+    if (await canUseDb()) {
+      return runTenantTx(schoolId, async (tx) => {
+        const res = await (tx as any).gpsBreadcrumb.deleteMany({
+          where: {
+            schoolId,
+            recordedAt: { lt: cutoff },
+          },
+        });
+        return Number(res?.count ?? 0);
+      });
+    }
+    const mem = getMemoryState(schoolId);
+    const before = mem.breadcrumbs.length;
+    const cutoffMs = cutoff.getTime();
+    mem.breadcrumbs = mem.breadcrumbs.filter((b) => new Date(b.recordedAt).getTime() >= cutoffMs);
+    return before - mem.breadcrumbs.length;
   },
 };

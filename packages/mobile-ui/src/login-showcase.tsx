@@ -16,6 +16,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
+  Check,
   ChevronDown,
   Eye,
   EyeOff,
@@ -78,6 +79,8 @@ export interface LoginShowcaseProps {
     channel?: "EMAIL" | "SMS";
     schoolSlug?: string;
     baseUrl?: string;
+    acceptedTerms?: boolean;
+    termsVersion?: string;
   }) => Promise<void>;
   onChangePassword?: (params: {
     currentPassword?: string;
@@ -133,6 +136,8 @@ export function LoginShowcase({
   const [otpCode, setOtpCode] = useState("");
   const [otpSentTo, setOtpSentTo] = useState<string | null>(null);
   const [otpBusy, setOtpBusy] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [termsModalOpen, setTermsModalOpen] = useState(false);
 
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [minorBlocked, setMinorBlocked] = useState(false);
@@ -155,6 +160,10 @@ export function LoginShowcase({
   const formMotion = useSmoothKeyTransition(`${method}-${authMode}`, 6);
 
   useHardwareBack(() => {
+    if (termsModalOpen) {
+      setTermsModalOpen(false);
+      return true;
+    }
     if (countryModalOpen) {
       setCountryModalOpen(false);
       return true;
@@ -220,12 +229,19 @@ export function LoginShowcase({
       return;
     }
 
+    if (!acceptedTerms) {
+      setFeedback({ ok: false, text: t("auth.errTermsRequired") });
+      return;
+    }
+
     try {
       if (authMode === "password") {
         await onSignIn({
           baseUrl: defaultBaseUrl,
           identifier: idCheck.identifier,
           password: password.trim(),
+          acceptedTerms: true,
+          termsVersion: "2026-12",
         });
       } else {
         await onSaveBaseUrl(defaultBaseUrl);
@@ -240,6 +256,8 @@ export function LoginShowcase({
           identifier: idCheck.identifier,
           verificationToken: verified.verificationToken,
           channel: verified.channel,
+          acceptedTerms: true,
+          termsVersion: "2026-12",
         });
       }
       setFeedback({
@@ -705,6 +723,55 @@ export function LoginShowcase({
                   </View>
                 ) : null}
 
+                {/* Terms & Conditions Consent Checkbox */}
+                <View style={styles.termsRow}>
+                  <Pressable
+                    onPress={() => {
+                      setAcceptedTerms((prev) => !prev);
+                      clearStatus();
+                    }}
+                    hitSlop={8}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: acceptedTerms }}
+                    accessibilityLabel={t("auth.termsConsentLink")}
+                    style={[
+                      styles.termsCheckbox,
+                      {
+                        backgroundColor: acceptedTerms ? "#7A38E5" : tokens.inputBg,
+                        borderColor: acceptedTerms ? "#29D8F5" : tokens.inputBorder,
+                      },
+                      webNoOutline,
+                    ]}
+                  >
+                    {acceptedTerms ? (
+                      <Check size={13} color="#FFFFFF" strokeWidth={3} />
+                    ) : null}
+                  </Pressable>
+                  <View style={styles.termsTextWrap}>
+                    <Pressable
+                      onPress={() => {
+                        setAcceptedTerms((prev) => !prev);
+                        clearStatus();
+                      }}
+                      style={webNoOutline}
+                    >
+                      <Text style={[styles.termsLabel, { color: tokens.subtitleText }]}>
+                        {t("auth.termsConsentPrefix")}
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => setTermsModalOpen(true)}
+                      hitSlop={6}
+                      accessibilityRole="button"
+                      style={webNoOutline}
+                    >
+                      <Text style={[styles.termsLinkText, { color: "#FFFFFF" }]}>
+                        {t("auth.termsConsentLink")}
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
+
                 {/* Inline Validation / Auth Status Banner */}
                 {feedback ? (
                   <View
@@ -804,6 +871,81 @@ export function LoginShowcase({
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
+
+      {/* Terms & Conditions Modal */}
+      <Modal
+        visible={termsModalOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setTermsModalOpen(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: mode === "dark" ? "#141731" : "#FFFFFF",
+                borderColor: tokens.glassCardBorder,
+              },
+            ]}
+          >
+            <View style={styles.modalHeaderRow}>
+              <Text
+                style={[
+                  styles.modalTitle,
+                  { color: mode === "dark" ? "#F8FAFC" : "#1B1E66", textAlign: "left", flex: 1 },
+                ]}
+              >
+                {t("auth.termsModalTitle")}
+              </Text>
+              <Pressable
+                onPress={() => setTermsModalOpen(false)}
+                hitSlop={8}
+                style={webNoOutline}
+              >
+                <X size={20} color={mode === "dark" ? "#F8FAFC" : "#1B1E66"} />
+              </Pressable>
+            </View>
+            <Text
+              style={[
+                styles.modalSub,
+                {
+                  color: mode === "dark" ? "#29D8F5" : "#6815F5",
+                  fontWeight: "700",
+                  textAlign: "left",
+                },
+              ]}
+            >
+              {t("auth.termsModalSubtitle")}
+            </Text>
+            <Text
+              style={[
+                styles.termsBodyText,
+                { color: mode === "dark" ? "#CBD5E1" : "#475569" },
+              ]}
+            >
+              {t("auth.termsModalBody")}
+            </Text>
+            <Pressable
+              onPress={() => {
+                setAcceptedTerms(true);
+                setTermsModalOpen(false);
+                clearStatus();
+              }}
+              style={webNoOutline}
+            >
+              <LinearGradient
+                colors={tokens.loginCtaGradient}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+                style={styles.loginCtaBtn}
+              >
+                <Text style={styles.loginCtaText}>{t("auth.termsAcceptClose")}</Text>
+              </LinearGradient>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
 
       {/* Country Code Picker Modal */}
       <Modal
@@ -1231,6 +1373,42 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
     textAlign: "center",
+  },
+  termsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 4,
+    paddingTop: 2,
+  },
+  termsCheckbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 7,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  termsTextWrap: {
+    flex: 1,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+  },
+  termsLabel: {
+    fontSize: 12.5,
+    fontWeight: "500",
+    lineHeight: 18,
+  },
+  termsLinkText: {
+    fontSize: 12.5,
+    fontWeight: "700",
+    lineHeight: 18,
+    textDecorationLine: "underline",
+  },
+  termsBodyText: {
+    fontSize: 13,
+    lineHeight: 20,
   },
   feedbackBanner: {
     flexDirection: "row",

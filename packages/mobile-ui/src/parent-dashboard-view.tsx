@@ -947,7 +947,7 @@ export function ParentDashboardView({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scrollContent: { paddingBottom: 112 },
+  scrollContent: { paddingBottom: 156 },
   headerContainer: {
     paddingHorizontal: SPACING.lg,
     paddingBottom: 46,

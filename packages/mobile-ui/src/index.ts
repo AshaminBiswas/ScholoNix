@@ -10,6 +10,8 @@ export * from "./fees-view";
 export * from "./homework-view";
 export * from "./events-view";
 export * from "./resources-view";
+export * from "./maplibre-mobile-map";
+export * from "./transport-view";
 export * from "./floating-tab-bar";
 export * from "./profile-view";
 export * from "./smooth-motion";

@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from "react";
 import {
-  AlertTriangle,
   Bus,
   CheckCircle2,
   Clock,
@@ -14,12 +13,17 @@ import {
   Route as RouteIcon,
   Search,
   UserCheck,
-  Wifi,
   WifiOff,
 } from "lucide-react";
 import { BaseMap } from "@/features/maps/components/BaseMap";
 import { GPSStatusIndicator } from "@/features/maps/components/GPSStatusIndicator";
-import type { MapVehicleMarker } from "@/features/maps/types/map.types";
+import { fetchRouteGeometry } from "@/features/maps/services/routing-service";
+import type {
+  MapGeofenceZone,
+  MapRouteGeometry,
+  MapStopMarker,
+  MapVehicleMarker,
+} from "@/features/maps/types/map.types";
 import type {
   TransportRouteRecord,
   TransportVehicleRecord,
@@ -134,6 +138,8 @@ export function AdminLiveBusTrackingPanel({
   const [gpsFilter, setGpsFilter] = useState<"ALL" | "CONNECTED" | "DISCONNECTED">("ALL");
   const [motionFilter, setMotionFilter] = useState<"ALL" | "MOVING" | "STOPPED">("ALL");
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [followBus, setFollowBus] = useState(false);
+  const [selectedRouteGeometry, setSelectedRouteGeometry] = useState<MapRouteGeometry | null>(null);
 
   React.useEffect(() => {
     const id = setInterval(() => setNowMs(Date.now()), 15_000);
@@ -167,7 +173,7 @@ export function AdminLiveBusTrackingPanel({
       const speedKmh =
         livePos?.speedKmh ?? activeTrip?.lastSpeedKmh ?? (fallbackTel ? fallbackTel.speedKmh : null);
       const heading = livePos?.heading ?? activeTrip?.lastHeading ?? null;
-      const accuracyM: number | null = null;
+      const accuracyM = livePos?.accuracyM ?? activeTrip?.lastAccuracyM ?? null;
       const lastUpdateIso = livePos?.recordedAt ?? activeTrip?.lastPingAt ?? null;
       const lastMs = lastUpdateIso ? new Date(lastUpdateIso).getTime() : 0;
       const isStale = Boolean(lastUpdateIso && nowMs - lastMs > STALE_THRESHOLD_MS);
@@ -177,11 +183,13 @@ export function AdminLiveBusTrackingPanel({
       if (activeTrip) {
         if (activeTrip.status === "SOS_ALERT") {
           statusKind = "DELAYED";
+        } else if (activeTrip.status === "COMPLETED") {
+          statusKind = "COMPLETED";
         } else if (!lastUpdateIso) {
           statusKind = "DISCONNECTED";
         } else if (isStale) {
           statusKind = "STALE";
-        } else if ((speedKmh ?? 0) > 2) {
+        } else if ((speedKmh ?? 0) > 2 && activeTrip.status !== "PAUSED") {
           statusKind = "MOVING";
         } else {
           statusKind = "STOPPED";
@@ -191,15 +199,16 @@ export function AdminLiveBusTrackingPanel({
       }
 
       const stops = route?.stops ?? [];
-      const stopOrderIdx = fallbackTel?.currentStopOrder ?? 0;
       const nextStopName =
-        activeTrip && stops.length > 0
-          ? stops[Math.min(stops.length - 1, stopOrderIdx)]?.stopName ?? null
-          : null;
+        livePos?.nextStopName ??
+        (activeTrip && stops.length > 0
+          ? stops[Math.min(stops.length - 1, fallbackTel?.currentStopOrder ?? 0)]?.stopName ?? null
+          : null);
 
+      const etaMins = livePos?.etaMinutes ?? activeTrip?.etaMinutes ?? null;
       const etaLabel =
-        activeTrip && gpsConnected && stops.length > 0 && (speedKmh ?? 0) > 3
-          ? `${Math.max(2, Math.round(18 / Math.max(10, speedKmh ?? 20) * 10))} min`
+        activeTrip && gpsConnected && etaMins != null
+          ? `~${etaMins} min (Est.)`
           : null;
 
       return {
@@ -224,22 +233,20 @@ export function AdminLiveBusTrackingPanel({
 
   const fleetStats = useMemo(() => {
     const totalVehicles = fleetEntries.length;
-    const activeTrips = fleetEntries.filter((e) => Boolean(e.activeTrip)).length;
-    const moving = fleetEntries.filter((e) => e.statusKind === "MOVING").length;
-    const stopped = fleetEntries.filter((e) => e.statusKind === "STOPPED").length;
-    const connected = fleetEntries.filter((e) => e.gpsConnected).length;
-    const disconnectedOrStale = totalVehicles - connected;
-    const delayed = fleetEntries.filter((e) => e.statusKind === "DELAYED").length;
+    const activeVehicles = workspace.vehicles.filter((v) => v.status === "ACTIVE").length;
+    const runningTrips = fleetEntries.filter((e) => Boolean(e.activeTrip)).length;
+    const idleBuses = fleetEntries.filter((e) => !e.activeTrip && e.vehicle.status === "ACTIVE").length;
+    const offlineBuses = fleetEntries.filter((e) => Boolean(e.activeTrip) && !e.gpsConnected).length;
+    const completedTrips = (liveSnapshot?.recentTrips ?? []).filter((t) => t.status === "COMPLETED").length;
     return {
       totalVehicles,
-      activeTrips,
-      moving,
-      stopped,
-      connected,
-      disconnectedOrStale,
-      delayed,
+      activeVehicles,
+      runningTrips,
+      idleBuses,
+      offlineBuses,
+      completedTrips,
     };
-  }, [fleetEntries]);
+  }, [fleetEntries, liveSnapshot?.recentTrips, workspace.vehicles]);
 
   const uniqueDrivers = useMemo(() => {
     const set = new Set<string>();
@@ -278,18 +285,104 @@ export function AdminLiveBusTrackingPanel({
     [filteredEntries, fleetEntries, selectedVehicleId],
   );
 
+  // Load route polyline geometry when selected vehicle/route changes
+  React.useEffect(() => {
+    const route = selectedEntry?.route;
+    if (!route) {
+      setSelectedRouteGeometry(null);
+      return;
+    }
+    if (route.routeGeometryJson && route.routeGeometryJson.length >= 2) {
+      setSelectedRouteGeometry({
+        coordinates: route.routeGeometryJson,
+        distanceMeters: route.distanceMeters ?? 0,
+        durationSeconds: route.durationSeconds ?? 0,
+        isTrafficAware: false,
+        provider: "osrm",
+      });
+      return;
+    }
+    const pts = route.stops
+      .filter((s) => s.lat != null && s.lng != null)
+      .map((s) => ({ lat: s.lat!, lng: s.lng! }));
+    if (route.schoolLat != null && route.schoolLng != null) {
+      pts.push({ lat: route.schoolLat, lng: route.schoolLng });
+    }
+    if (pts.length < 2) {
+      setSelectedRouteGeometry(null);
+      return;
+    }
+    let cancelled = false;
+    fetchRouteGeometry(pts).then((geo) => {
+      if (!cancelled) setSelectedRouteGeometry(geo);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedEntry?.route]);
+
+  const selectedStopMarkers: MapStopMarker[] = useMemo(() => {
+    const route = selectedEntry?.route;
+    if (!route) return [];
+    const list: MapStopMarker[] = route.stops
+      .filter((s) => s.lat != null && s.lng != null)
+      .map((s) => ({
+        id: s.id,
+        name: s.stopName,
+        lat: s.lat!,
+        lng: s.lng!,
+        order: s.stopOrder,
+        pickupTime: s.pickupTime,
+        dropTime: s.dropTime,
+      }));
+    if (route.schoolLat != null && route.schoolLng != null) {
+      list.push({
+        id: "school-dest",
+        name: route.schoolName || "School",
+        lat: route.schoolLat,
+        lng: route.schoolLng,
+        order: list.length + 1,
+        isHighlighted: true,
+      });
+    }
+    return list;
+  }, [selectedEntry?.route]);
+
+  const selectedGeofences: MapGeofenceZone[] = useMemo(() => {
+    const route = selectedEntry?.route;
+    if (!route) return [];
+    const zones: MapGeofenceZone[] = route.stops
+      .filter((s) => s.lat != null && s.lng != null)
+      .map((s) => ({
+        id: s.id,
+        label: s.stopName,
+        lat: s.lat!,
+        lng: s.lng!,
+        radiusM: s.geofenceRadiusM ?? 140,
+      }));
+    if (route.schoolLat != null && route.schoolLng != null) {
+      zones.push({
+        id: "school-geofence",
+        label: route.schoolName || "School",
+        lat: route.schoolLat,
+        lng: route.schoolLng,
+        radiusM: 200,
+      });
+    }
+    return zones;
+  }, [selectedEntry?.route]);
+
   return (
     <div className="space-y-4">
       {/* Fleet Overview KPI Row */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {[
-          { label: "Total Vehicles", value: fleetStats.totalVehicles, icon: Bus, tone: "text-[#7A38E5] bg-violet-50 dark:bg-violet-950/60 dark:text-[#C4B5FD]" },
-          { label: "Active Trips", value: fleetStats.activeTrips, icon: RouteIcon, tone: "text-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 dark:text-indigo-300" },
-          { label: "Moving", value: fleetStats.moving, icon: Navigation, tone: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300" },
-          { label: "Stopped", value: fleetStats.stopped, icon: Clock, tone: "text-amber-600 bg-amber-50 dark:bg-amber-950/60 dark:text-amber-300" },
-          { label: "GPS Connected", value: fleetStats.connected, icon: Wifi, tone: "text-cyan-600 bg-cyan-50 dark:bg-cyan-950/60 dark:text-cyan-300" },
-          { label: "Stale / Offline", value: fleetStats.disconnectedOrStale, icon: WifiOff, tone: "text-slate-600 bg-slate-100 dark:bg-slate-800 dark:text-slate-300" },
-          { label: "Delayed / SOS", value: fleetStats.delayed, icon: AlertTriangle, tone: "text-rose-600 bg-rose-50 dark:bg-rose-950/60 dark:text-rose-300" },
+          { label: "Total Buses", value: fleetStats.totalVehicles, icon: Bus, tone: "text-[#7A38E5] bg-violet-50 dark:bg-violet-950/60 dark:text-[#C4B5FD]" },
+          { label: "Active Buses", value: fleetStats.activeVehicles, icon: CheckCircle2, tone: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-300" },
+          { label: "Running Trips", value: fleetStats.runningTrips, icon: Navigation, tone: "text-indigo-600 bg-indigo-50 dark:bg-indigo-950/60 dark:text-indigo-300" },
+          { label: "Idle Buses", value: fleetStats.idleBuses, icon: Clock, tone: "text-amber-600 bg-amber-50 dark:bg-amber-950/60 dark:text-amber-300" },
+          { label: "Offline / Stale", value: fleetStats.offlineBuses, icon: WifiOff, tone: "text-rose-600 bg-rose-50 dark:bg-rose-950/60 dark:text-rose-300" },
+          { label: "Completed Trips", value: fleetStats.completedTrips, icon: RouteIcon, tone: "text-cyan-600 bg-cyan-50 dark:bg-cyan-950/60 dark:text-cyan-300" },
         ].map((stat) => {
           const Icon = stat.icon;
           return (
@@ -499,14 +592,21 @@ export function AdminLiveBusTrackingPanel({
                   lng: e.lng!,
                   heading: e.heading,
                   speedKmh: e.speedKmh,
+                  accuracyM: e.accuracyM,
                   status: e.statusKind,
                   lastUpdateIso: e.lastUpdateIso,
                   routeName: e.route?.routeName ?? null,
                   driverName: e.vehicle.driverName ?? null,
                 }),
               )}
+            stops={selectedStopMarkers}
+            geofences={selectedGeofences}
+            routeGeometry={selectedRouteGeometry}
             selectedVehicleId={selectedEntry?.vehicle.id ?? null}
             onSelectVehicle={onSelectVehicleId}
+            followBus={followBus}
+            onFollowBusChange={setFollowBus}
+            enableClustering
             heightClassName="h-[420px]"
           />
         </div>

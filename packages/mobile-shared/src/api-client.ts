@@ -488,6 +488,44 @@ export class ScholoNixMobileClient {
     });
   }
 
+  postTrackingLocation(input: {
+    tripId: string;
+    busId: string;
+    latitude: number;
+    longitude: number;
+    speed?: number | null;
+    heading?: number | null;
+    accuracy?: number | null;
+    timestamp: string;
+    isOfflineSync?: boolean;
+  }): Promise<{ success: true; deduplicated?: boolean } & Record<string, unknown>> {
+    return this.request("/api/transport/tracking/location", {
+      method: "POST",
+      body: input,
+    });
+  }
+
+  registerTransportPushToken(pushToken: string): Promise<{ success: true }> {
+    return this.request("/api/mobile/transport", {
+      method: "POST",
+      body: { action: "REGISTER_PUSH_TOKEN", pushToken },
+    });
+  }
+
+  fetchOsrmRouteGeometry(points: Array<{ lat: number; lng: number }>): Promise<{
+    success: true;
+    route: {
+      coordinates: Array<[number, number]>;
+      distanceMeters: number;
+      durationSeconds: number;
+      isTrafficAware: boolean;
+      provider: string;
+    };
+  }> {
+    const waypoints = points.map((p) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`).join(";");
+    return this.request(`/api/school/transport/route-geometry?waypoints=${encodeURIComponent(waypoints)}`);
+  }
+
   buildLiveStreamUrl(tripId: string): string {
     return `${this.baseUrl}/api/school/transport/live/stream?tripId=${encodeURIComponent(tripId)}`;
   }

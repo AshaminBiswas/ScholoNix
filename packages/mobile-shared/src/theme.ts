@@ -1660,6 +1660,188 @@ export function getResourcesThemeTokens(mode: ResolvedThemeMode): ResourcesTheme
   };
 }
 
+export interface TransportBadgePalette {
+  bg: string;
+  fg: string;
+  border: string;
+  dot: string;
+}
+
+export interface TransportThemeTokens {
+  mode: ResolvedThemeMode;
+  canvasGradient: readonly [string, string, string];
+  headerGradient: readonly [string, string, string];
+  cardBg: string;
+  cardBorder: string;
+  glassCardBg: string;
+  glassCardBorder: string;
+  innerCardBg: string;
+  innerCardBorder: string;
+  divider: string;
+  textPrimary: string;
+  textAccent: string;
+  textMuted: string;
+  badgeLive: TransportBadgePalette;
+  badgeProgress: TransportBadgePalette;
+  badgeUpcoming: TransportBadgePalette;
+  badgeAlert: TransportBadgePalette;
+  badgeSos: TransportBadgePalette;
+  badgeIdle: TransportBadgePalette;
+  badgeAnnouncement: TransportBadgePalette;
+  shortcutLiveBg: string;
+  shortcutLiveFg: string;
+  shortcutBusBg: string;
+  shortcutBusFg: string;
+  shortcutRouteBg: string;
+  shortcutRouteFg: string;
+  shortcutDriverBg: string;
+  shortcutDriverFg: string;
+  shortcutUpdatesBg: string;
+  shortcutUpdatesFg: string;
+  mapBg: string;
+  mapGridStroke: string;
+  mapRoadBase: string;
+  mapRouteActive: string;
+  mapRouteDone: string;
+  mapRouteUpcoming: string;
+  mapSchoolPinBg: string;
+  mapHomePinBg: string;
+  mapStopPinBg: string;
+  mapBusMarkerBg: string;
+  mapBusMarkerFg: string;
+  mapLabelBg: string;
+  mapLabelFg: string;
+  ctaGradient: readonly [string, string, string];
+  ctaText: string;
+  activeTabGradient: readonly [string, string, string];
+  secondaryBtnBg: string;
+  secondaryBtnBorder: string;
+  secondaryBtnFg: string;
+  modalBg: string;
+  inputBg: string;
+  inputBorder: string;
+  toastBg: string;
+  toastFg: string;
+}
+
+export function getTransportThemeTokens(mode: ResolvedThemeMode): TransportThemeTokens {
+  if (mode === "dark") {
+    return {
+      mode: "dark",
+      canvasGradient: ["#080B24", "#0D1138", "#0B0F2E"],
+      headerGradient: ["#080B63", "#1535D9", "#6815F5"],
+      cardBg: "#141731",
+      cardBorder: "#272B4D",
+      glassCardBg: "rgba(24, 28, 66, 0.94)",
+      glassCardBorder: "#39407A",
+      innerCardBg: "#1B1F44",
+      innerCardBorder: "#2E356B",
+      divider: "rgba(148, 163, 184, 0.16)",
+      textPrimary: "#F8FAFC",
+      textAccent: "#93C5FD",
+      textMuted: "#CBD5E1",
+      badgeLive: { bg: "#064E3B", fg: "#6EE7B7", border: "#059669", dot: "#34D399" },
+      badgeProgress: { bg: "#3B0764", fg: "#E9D5FF", border: "#7E22CE", dot: "#C084FC" },
+      badgeUpcoming: { bg: "#1E3A8A", fg: "#BFDBFE", border: "#2563EB", dot: "#60A5FA" },
+      badgeAlert: { bg: "#7C2D12", fg: "#FED7AA", border: "#EA580C", dot: "#FB923C" },
+      badgeSos: { bg: "#7F1D1D", fg: "#FECACA", border: "#DC2626", dot: "#F87171" },
+      badgeIdle: { bg: "#312E81", fg: "#C7D2FE", border: "#4F46E5", dot: "#818CF8" },
+      badgeAnnouncement: { bg: "#831843", fg: "#FBCFE8", border: "#DB2777", dot: "#F472B6" },
+      shortcutLiveBg: "#1E3A8A",
+      shortcutLiveFg: "#BFDBFE",
+      shortcutBusBg: "#831843",
+      shortcutBusFg: "#FBCFE8",
+      shortcutRouteBg: "#3B0764",
+      shortcutRouteFg: "#E9D5FF",
+      shortcutDriverBg: "#064E3B",
+      shortcutDriverFg: "#6EE7B7",
+      shortcutUpdatesBg: "#7C2D12",
+      shortcutUpdatesFg: "#FED7AA",
+      mapBg: "#0F1535",
+      mapGridStroke: "rgba(147, 197, 253, 0.14)",
+      mapRoadBase: "rgba(30, 41, 89, 0.90)",
+      mapRouteActive: "#60A5FA",
+      mapRouteDone: "#34D399",
+      mapRouteUpcoming: "#475569",
+      mapSchoolPinBg: "#3B82F6",
+      mapHomePinBg: "#10B981",
+      mapStopPinBg: "#8B5CF6",
+      mapBusMarkerBg: "#FACC15",
+      mapBusMarkerFg: "#080B63",
+      mapLabelBg: "#1B1F44",
+      mapLabelFg: "#F8FAFC",
+      ctaGradient: ["#8B2BFF", "#6815F5", "#1535D9"],
+      ctaText: "#FFFFFF",
+      activeTabGradient: ["#8B2BFF", "#6815F5", "#1535D9"],
+      secondaryBtnBg: "#1E2452",
+      secondaryBtnBorder: "#3B468C",
+      secondaryBtnFg: "#C7D2FE",
+      modalBg: "#141731",
+      inputBg: "#1B1F44",
+      inputBorder: "#31376E",
+      toastBg: "#312E81",
+      toastFg: "#F8FAFC",
+    };
+  }
+
+  return {
+    mode: "light",
+    canvasGradient: ["#ECEBFF", "#F1EFFF", "#E8ECFF"],
+    headerGradient: ["#080B63", "#1535D9", "#6815F5"],
+    cardBg: "#FFFFFF",
+    cardBorder: "#E5E7EB",
+    glassCardBg: "rgba(255, 255, 255, 0.94)",
+    glassCardBorder: "#FFFFFF",
+    innerCardBg: "#F8F8FF",
+    innerCardBorder: "rgba(8, 11, 99, 0.08)",
+    divider: "rgba(8, 11, 99, 0.10)",
+    textPrimary: "#080B63",
+    textAccent: "#1535D9",
+    textMuted: "#393E8D",
+    badgeLive: { bg: "#DCFCE7", fg: "#166534", border: "#86EFAC", dot: "#16A34A" },
+    badgeProgress: { bg: "#F3E8FF", fg: "#6B21A8", border: "#D8B4FE", dot: "#7C3AED" },
+    badgeUpcoming: { bg: "#DBEAFE", fg: "#1D4ED8", border: "#93C5FD", dot: "#2563EB" },
+    badgeAlert: { bg: "#FFEDD5", fg: "#9A3412", border: "#FDBA74", dot: "#EA580C" },
+    badgeSos: { bg: "#FEE2E2", fg: "#991B1B", border: "#FCA5A5", dot: "#DC2626" },
+    badgeIdle: { bg: "#E0E7FF", fg: "#3730A3", border: "#C7D2FE", dot: "#4F46E5" },
+    badgeAnnouncement: { bg: "#FCE7F3", fg: "#9D174D", border: "#F9A8D4", dot: "#DB2777" },
+    shortcutLiveBg: "#DBEAFE",
+    shortcutLiveFg: "#1D4ED8",
+    shortcutBusBg: "#FCE7F3",
+    shortcutBusFg: "#9D174D",
+    shortcutRouteBg: "#F3E8FF",
+    shortcutRouteFg: "#6B21A8",
+    shortcutDriverBg: "#DCFCE7",
+    shortcutDriverFg: "#166534",
+    shortcutUpdatesBg: "#FFEDD5",
+    shortcutUpdatesFg: "#9A3412",
+    mapBg: "#EDE9FE",
+    mapGridStroke: "rgba(104, 21, 245, 0.14)",
+    mapRoadBase: "rgba(255, 255, 255, 0.88)",
+    mapRouteActive: "#1535D9",
+    mapRouteDone: "#16A34A",
+    mapRouteUpcoming: "#94A3B8",
+    mapSchoolPinBg: "#080B63",
+    mapHomePinBg: "#16A34A",
+    mapStopPinBg: "#6815F5",
+    mapBusMarkerBg: "#FACC15",
+    mapBusMarkerFg: "#080B63",
+    mapLabelBg: "#FFFFFF",
+    mapLabelFg: "#080B63",
+    ctaGradient: ["#8B2BFF", "#6815F5", "#1535D9"],
+    ctaText: "#FFFFFF",
+    activeTabGradient: ["#8B2BFF", "#6815F5", "#1535D9"],
+    secondaryBtnBg: "#EEF2FF",
+    secondaryBtnBorder: "rgba(21, 53, 217, 0.22)",
+    secondaryBtnFg: "#1535D9",
+    modalBg: "#FFFFFF",
+    inputBg: "#F8F8FF",
+    inputBorder: "rgba(8, 11, 99, 0.14)",
+    toastBg: "#080B63",
+    toastFg: "#FFFFFF",
+  };
+}
+
 export const SPACING = {
   xs: 4,
   sm: 8,

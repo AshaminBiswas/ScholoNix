@@ -61,6 +61,9 @@ import type {
 } from "@/modules/transport/live-gps-types";
 import { AdminLiveBusTrackingPanel } from "@/modules/transport/components/admin-live-bus-tracking";
 import { AdminTripHistoryPanel } from "@/modules/transport/components/admin-trip-history-panel";
+import { BaseMap } from "@/features/maps/components/BaseMap";
+import { fetchRouteGeometry } from "@/features/maps/services/routing-service";
+import type { MapRouteGeometry } from "@/features/maps/types/map.types";
 
 const CARD =
   "rounded-2xl border border-[#E8ECF4] bg-white/95 p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
@@ -102,10 +105,14 @@ function normalizeTab(tab?: string | null): TransportTab {
 }
 
 interface DraftStop {
+  id?: string;
   stopName: string;
   pickupTime: string;
   dropTime: string;
   landmark: string;
+  lat?: string;
+  lng?: string;
+  geofenceRadiusM?: string;
 }
 
 const LIVE_STATE_META: Record<
@@ -234,8 +241,12 @@ export function TransportWorkspace({
   const [routeCode, setRouteCode] = useState("");
   const [routeName, setRouteName] = useState("");
   const [routeVehicleId, setRouteVehicleId] = useState(initialWorkspace.vehicles[0]?.id ?? "");
+  const [routeSchoolLat, setRouteSchoolLat] = useState("");
+  const [routeSchoolLng, setRouteSchoolLng] = useState("");
+  const [routePreviewGeometry, setRoutePreviewGeometry] = useState<MapRouteGeometry | null>(null);
+  const [routePreviewBusy, setRoutePreviewBusy] = useState(false);
   const [stops, setStops] = useState<DraftStop[]>([
-    { stopName: "", pickupTime: "07:30", dropTime: "14:45", landmark: "" },
+    { stopName: "", pickupTime: "07:30", dropTime: "14:45", landmark: "", lat: "", lng: "", geofenceRadiusM: "140" },
   ]);
   const [routeSearch, setRouteSearch] = useState("");
   const [routeStatusFilter, setRouteStatusFilter] = useState<"ALL" | "ACTIVE" | "SUSPENDED">("ALL");
@@ -1045,8 +1056,58 @@ export function TransportWorkspace({
     return { total, active, inactive, totalDistanceKm };
   }, [workspace.routes, workspace.summary.totalStops]);
 
+  async function handlePreviewRouteOsrm() {
+    const coords: Array<{ lat: number; lng: number }> = [];
+    for (const s of stops) {
+      const lat = Number(s.lat);
+      const lng = Number(s.lng);
+      if (Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0)) {
+        coords.push({ lat, lng });
+      }
+    }
+    const sLat = Number(routeSchoolLat);
+    const sLng = Number(routeSchoolLng);
+    if (Number.isFinite(sLat) && Number.isFinite(sLng) && (sLat !== 0 || sLng !== 0)) {
+      coords.push({ lat: sLat, lng: sLng });
+    }
+    if (coords.length < 2) {
+      setFeedback({ ok: false, text: "Enter coordinates for at least 2 stops (or stops + school) to calculate OSRM road route." });
+      return;
+    }
+    setRoutePreviewBusy(true);
+    try {
+      const geo = await fetchRouteGeometry(coords);
+      setRoutePreviewGeometry(geo);
+      if (!geo) {
+        setFeedback({ ok: false, text: "Unable to compute route preview." });
+      }
+    } finally {
+      setRoutePreviewBusy(false);
+    }
+  }
+
+  function moveStopRow(idx: number, direction: -1 | 1) {
+    setStops((prev) => {
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= prev.length) return prev;
+      const copy = [...prev];
+      const [item] = copy.splice(idx, 1);
+      copy.splice(targetIdx, 0, item!);
+      return copy;
+    });
+  }
+
+  async function handleDeleteRoute(route: TransportRouteRecord) {
+    await runAction(
+      { action: "DELETE_ROUTE", id: route.id },
+      `Route ${route.routeCode} deleted.`,
+    );
+  }
+
   async function handleSaveRoute(e: React.FormEvent) {
     e.preventDefault();
+    const sLat = routeSchoolLat.trim() ? Number(routeSchoolLat) : null;
+    const sLng = routeSchoolLng.trim() ? Number(routeSchoolLng) : null;
     const ok = await runAction(
       {
         action: "UPSERT_ROUTE",
@@ -1055,13 +1116,27 @@ export function TransportWorkspace({
         routeName,
         vehicleId: routeVehicleId || null,
         status: "ACTIVE",
-        stops: stops.map((s, idx) => ({
-          stopOrder: idx + 1,
-          stopName: s.stopName,
-          pickupTime: s.pickupTime,
-          dropTime: s.dropTime,
-          landmark: s.landmark || null,
-        })),
+        schoolLat: sLat != null && Number.isFinite(sLat) ? sLat : null,
+        schoolLng: sLng != null && Number.isFinite(sLng) ? sLng : null,
+        distanceMeters: routePreviewGeometry?.distanceMeters ?? null,
+        durationSeconds: routePreviewGeometry?.durationSeconds ?? null,
+        routeGeometryJson: routePreviewGeometry?.coordinates ?? null,
+        stops: stops.map((s, idx) => {
+          const lat = s.lat?.trim() ? Number(s.lat) : null;
+          const lng = s.lng?.trim() ? Number(s.lng) : null;
+          const radius = s.geofenceRadiusM?.trim() ? Number(s.geofenceRadiusM) : 140;
+          return {
+            id: s.id,
+            stopOrder: idx + 1,
+            stopName: s.stopName,
+            pickupTime: s.pickupTime,
+            dropTime: s.dropTime,
+            landmark: s.landmark || null,
+            lat: lat != null && Number.isFinite(lat) ? lat : null,
+            lng: lng != null && Number.isFinite(lng) ? lng : null,
+            geofenceRadiusM: Number.isFinite(radius) ? radius : 140,
+          };
+        }),
       },
       editingRouteId ? "Route updated." : "Route saved.",
     );
@@ -1069,7 +1144,10 @@ export function TransportWorkspace({
       setEditingRouteId(null);
       setRouteCode("");
       setRouteName("");
-      setStops([{ stopName: "", pickupTime: "07:30", dropTime: "14:45", landmark: "" }]);
+      setRouteSchoolLat("");
+      setRouteSchoolLng("");
+      setRoutePreviewGeometry(null);
+      setStops([{ stopName: "", pickupTime: "07:30", dropTime: "14:45", landmark: "", lat: "", lng: "", geofenceRadiusM: "140" }]);
       setShowRouteModal(false);
     }
   }
@@ -1079,7 +1157,10 @@ export function TransportWorkspace({
     setRouteCode("");
     setRouteName("");
     setRouteVehicleId(workspace.vehicles[0]?.id ?? "");
-    setStops([{ stopName: "", pickupTime: "07:30", dropTime: "14:45", landmark: "" }]);
+    setRouteSchoolLat("");
+    setRouteSchoolLng("");
+    setRoutePreviewGeometry(null);
+    setStops([{ stopName: "", pickupTime: "07:30", dropTime: "14:45", landmark: "", lat: "", lng: "", geofenceRadiusM: "140" }]);
     setShowRouteModal(true);
   }
 
@@ -3530,28 +3611,56 @@ export function TransportWorkspace({
                             onClick={(e) => e.stopPropagation()}
                           >
                             {workspace.canManageTransport && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEditingRouteId(route.id);
-                                  setRouteCode(route.routeCode);
-                                  setRouteName(route.routeName);
-                                  setRouteVehicleId(route.vehicleId ?? "");
-                                  setStops(
-                                    route.stops.map((s) => ({
-                                      stopName: s.stopName,
-                                      pickupTime: s.pickupTime,
-                                      dropTime: s.dropTime,
-                                      landmark: s.landmark ?? "",
-                                    })),
-                                  );
-                                  setShowRouteModal(true);
-                                }}
-                                aria-label={`Edit ${route.routeCode}`}
-                                className="rounded-lg p-1.5 text-[#64748B] dark:text-[#94A3B8] hover:bg-slate-100 hover:text-[#7A38E5] dark:hover:bg-[#1E293B]"
-                              >
-                                <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                              </button>
+                              <div className="inline-flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingRouteId(route.id);
+                                    setRouteCode(route.routeCode);
+                                    setRouteName(route.routeName);
+                                    setRouteVehicleId(route.vehicleId ?? "");
+                                    setRouteSchoolLat(route.schoolLat != null ? String(route.schoolLat) : "");
+                                    setRouteSchoolLng(route.schoolLng != null ? String(route.schoolLng) : "");
+                                    setRoutePreviewGeometry(
+                                      route.routeGeometryJson?.length
+                                        ? {
+                                            coordinates: route.routeGeometryJson,
+                                            distanceMeters: route.distanceMeters ?? 0,
+                                            durationSeconds: route.durationSeconds ?? 0,
+                                            isTrafficAware: false,
+                                            provider: "osrm",
+                                          }
+                                        : null,
+                                    );
+                                    setStops(
+                                      route.stops.map((s) => ({
+                                        id: s.id,
+                                        stopName: s.stopName,
+                                        pickupTime: s.pickupTime,
+                                        dropTime: s.dropTime,
+                                        landmark: s.landmark ?? "",
+                                        lat: s.lat != null ? String(s.lat) : "",
+                                        lng: s.lng != null ? String(s.lng) : "",
+                                        geofenceRadiusM: s.geofenceRadiusM != null ? String(s.geofenceRadiusM) : "140",
+                                      })),
+                                    );
+                                    setShowRouteModal(true);
+                                  }}
+                                  aria-label={`Edit ${route.routeCode}`}
+                                  className="rounded-lg p-1.5 text-[#64748B] dark:text-[#94A3B8] hover:bg-slate-100 hover:text-[#7A38E5] dark:hover:bg-[#1E293B]"
+                                >
+                                  <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => void handleDeleteRoute(route)}
+                                  aria-label={`Delete ${route.routeCode}`}
+                                  className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-40"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                              </div>
                             )}
                           </td>
                         </tr>
@@ -5719,18 +5828,38 @@ export function TransportWorkspace({
                       >
                         Stop {idx + 1} Name
                       </label>
-                      {stops.length > 1 && (
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() =>
-                            setStops((prev) => prev.filter((_, sIdx) => sIdx !== idx))
-                          }
-                          aria-label={`Remove Stop ${idx + 1}`}
-                          className="text-rose-600 hover:text-rose-700"
+                          disabled={idx === 0}
+                          onClick={() => moveStopRow(idx, -1)}
+                          aria-label={`Move Stop ${idx + 1} up`}
+                          className="rounded px-1.5 py-0.5 text-[10px] font-bold text-[#475569] hover:bg-slate-200 dark:text-[#CBD5E1] dark:hover:bg-slate-700 disabled:opacity-30"
                         >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          ↑
                         </button>
-                      )}
+                        <button
+                          type="button"
+                          disabled={idx === stops.length - 1}
+                          onClick={() => moveStopRow(idx, 1)}
+                          aria-label={`Move Stop ${idx + 1} down`}
+                          className="rounded px-1.5 py-0.5 text-[10px] font-bold text-[#475569] hover:bg-slate-200 dark:text-[#CBD5E1] dark:hover:bg-slate-700 disabled:opacity-30"
+                        >
+                          ↓
+                        </button>
+                        {stops.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setStops((prev) => prev.filter((_, sIdx) => sIdx !== idx))
+                            }
+                            aria-label={`Remove Stop ${idx + 1}`}
+                            className="text-rose-600 hover:text-rose-700"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <input
                       id={`trn-stop-name-${idx}`}
@@ -5777,8 +5906,121 @@ export function TransportWorkspace({
                         className={INPUT}
                       />
                     </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      <input
+                        type="number"
+                        step="0.00001"
+                        value={st.lat ?? ""}
+                        onChange={(e) =>
+                          setStops((prev) =>
+                            prev.map((row, sIdx) =>
+                              sIdx === idx ? { ...row, lat: e.target.value } : row,
+                            ),
+                          )
+                        }
+                        aria-label={`Stop ${idx + 1} Latitude`}
+                        placeholder="Lat (22.57)"
+                        className={INPUT}
+                      />
+                      <input
+                        type="number"
+                        step="0.00001"
+                        value={st.lng ?? ""}
+                        onChange={(e) =>
+                          setStops((prev) =>
+                            prev.map((row, sIdx) =>
+                              sIdx === idx ? { ...row, lng: e.target.value } : row,
+                            ),
+                          )
+                        }
+                        aria-label={`Stop ${idx + 1} Longitude`}
+                        placeholder="Lng (88.36)"
+                        className={INPUT}
+                      />
+                      <input
+                        type="number"
+                        min={30}
+                        max={2000}
+                        value={st.geofenceRadiusM ?? "140"}
+                        onChange={(e) =>
+                          setStops((prev) =>
+                            prev.map((row, sIdx) =>
+                              sIdx === idx ? { ...row, geofenceRadiusM: e.target.value } : row,
+                            ),
+                          )
+                        }
+                        aria-label={`Stop ${idx + 1} Geofence Radius Meters`}
+                        placeholder="Radius (m)"
+                        className={INPUT}
+                      />
+                    </div>
                   </div>
                 ))}
+              </div>
+
+              <div className={`${SUBTLE} space-y-2`}>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-[#475569] dark:text-[#CBD5E1]">
+                    School Destination Coordinates (Geofence &amp; OSRM)
+                  </span>
+                  <button
+                    type="button"
+                    disabled={routePreviewBusy}
+                    onClick={() => void handlePreviewRouteOsrm()}
+                    className="rounded-lg bg-violet-100 px-2.5 py-1 text-[10px] font-extrabold text-[#6D28D9] hover:bg-violet-200 dark:bg-violet-950/60 dark:text-[#C4B5FD] disabled:opacity-50"
+                  >
+                    {routePreviewBusy ? "Calculating..." : "Preview Road Route (OSRM)"}
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="number"
+                    step="0.00001"
+                    value={routeSchoolLat}
+                    onChange={(e) => setRouteSchoolLat(e.target.value)}
+                    aria-label="School Latitude"
+                    placeholder="School Lat (e.g. 22.5850)"
+                    className={INPUT}
+                  />
+                  <input
+                    type="number"
+                    step="0.00001"
+                    value={routeSchoolLng}
+                    onChange={(e) => setRouteSchoolLng(e.target.value)}
+                    aria-label="School Longitude"
+                    placeholder="School Lng (e.g. 88.3910)"
+                    className={INPUT}
+                  />
+                </div>
+                {routePreviewGeometry && (
+                  <div className="space-y-2 pt-1">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                      <span>
+                        Road Distance: {(routePreviewGeometry.distanceMeters / 1000).toFixed(1)} km (
+                        {routePreviewGeometry.provider.toUpperCase()})
+                      </span>
+                      <span>
+                        Est. Duration: {Math.max(1, Math.round(routePreviewGeometry.durationSeconds / 60))} min
+                      </span>
+                    </div>
+                    <BaseMap
+                      vehicles={[]}
+                      stops={stops
+                        .map((s, idx) => ({
+                          id: s.id || `prev-${idx}`,
+                          name: s.stopName || `Stop ${idx + 1}`,
+                          lat: Number(s.lat),
+                          lng: Number(s.lng),
+                          order: idx + 1,
+                        }))
+                        .filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lng) && (s.lat !== 0 || s.lng !== 0))}
+                      routeGeometry={routePreviewGeometry}
+                      heightClassName="h-[190px]"
+                      showRouteToggle={false}
+                      emptyMessage="Route preview ready."
+                    />
+                  </div>
+                )}
               </div>
 
               <button

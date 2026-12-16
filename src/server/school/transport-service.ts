@@ -255,6 +255,7 @@ export const transportService = {
     isCreated: boolean;
     vehicle?: TransportVehicleRecord;
     route?: TransportRouteRecord;
+    deletedRouteId?: string;
     allocation?: StudentTransportAllocationRecord;
   }> {
     authorize(
@@ -381,6 +382,9 @@ export const transportService = {
             dropTime: s.dropTime,
             landmark: s.landmark?.trim() || null,
             monthlyFeeInr: s.monthlyFeeInr ?? null,
+            lat: s.lat ?? null,
+            lng: s.lng ?? null,
+            geofenceRadiusM: s.geofenceRadiusM ?? 140,
           }));
 
         const existingIdx = input.id ? state.routes.findIndex((r) => r.id === input.id) : -1;
@@ -425,6 +429,13 @@ export const transportService = {
             seatingCapacity: vehicle?.seatingCapacity ?? 0,
             allocatedSeats: activeSeats,
             status: input.status,
+            schoolName: input.schoolName?.trim() || prev.schoolName || null,
+            schoolLat: input.schoolLat ?? prev.schoolLat ?? null,
+            schoolLng: input.schoolLng ?? prev.schoolLng ?? null,
+            distanceMeters: input.distanceMeters ?? prev.distanceMeters ?? null,
+            durationSeconds: input.durationSeconds ?? prev.durationSeconds ?? null,
+            speedLimitKmh: input.speedLimitKmh ?? prev.speedLimitKmh ?? 65,
+            routeGeometryJson: input.routeGeometryJson ?? prev.routeGeometryJson ?? null,
             stops: sortedStops,
             updatedAt: nowIso,
           };
@@ -454,6 +465,13 @@ export const transportService = {
           seatingCapacity: vehicle?.seatingCapacity ?? 0,
           allocatedSeats: 0,
           status: input.status,
+          schoolName: input.schoolName?.trim() || actor.schoolName || null,
+          schoolLat: input.schoolLat ?? null,
+          schoolLng: input.schoolLng ?? null,
+          distanceMeters: input.distanceMeters ?? null,
+          durationSeconds: input.durationSeconds ?? null,
+          speedLimitKmh: input.speedLimitKmh ?? 65,
+          routeGeometryJson: input.routeGeometryJson ?? null,
           stops: sortedStops,
           createdAt: nowIso,
           updatedAt: nowIso,
@@ -482,6 +500,44 @@ export const transportService = {
       });
 
       return { isCreated, route: saved };
+    }
+
+    if (input.action === "DELETE_ROUTE") {
+      let deletedRoute!: TransportRouteRecord;
+      await transportStore.saveState(actor.schoolId, (state) => {
+        const idx = state.routes.findIndex((r) => r.id === input.id);
+        if (idx < 0) throw new NotFoundError("Transport route");
+        const target = state.routes[idx]!;
+        const activeAllocations = state.allocations.filter(
+          (a) => a.routeId === target.id && a.status === "ACTIVE",
+        ).length;
+        if (activeAllocations > 0) {
+          throw new ValidationError(
+            `Cannot delete route '${target.routeCode}' while ${activeAllocations} student allocation(s) remain active.`,
+          );
+        }
+        deletedRoute = target;
+        return {
+          ...state,
+          routes: state.routes.filter((r) => r.id !== target.id),
+        };
+      });
+
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "TRANSPORT_ROUTE_DELETED",
+        entityType: "transport_routes",
+        entityId: deletedRoute.id,
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        details: {
+          routeCode: deletedRoute.routeCode,
+          routeName: deletedRoute.routeName,
+        },
+      });
+
+      return { isCreated: false, deletedRouteId: deletedRoute.id };
     }
 
     if (input.action === "ALLOCATE_STUDENT") {

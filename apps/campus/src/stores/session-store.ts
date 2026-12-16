@@ -87,6 +87,8 @@ interface CampusSessionState {
     channel?: "EMAIL" | "SMS";
     schoolSlug?: string;
     baseUrl?: string;
+    acceptedTerms?: boolean;
+    termsVersion?: string;
   }) => Promise<void>;
   switchPortalRole: (role: AuthorizedCampusRole) => Promise<void>;
   updateTemporaryPassword: (params: { currentPassword?: string; newPassword: string }) => Promise<void>;
@@ -302,7 +304,7 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
     return summary;
   },
 
-  signIn: async ({ identifier, password, verificationToken, channel, schoolSlug, baseUrl }) => {
+  signIn: async ({ identifier, password, verificationToken, channel, schoolSlug, baseUrl, acceptedTerms, termsVersion }) => {
     set({ isLoading: true, error: null });
     try {
       if (baseUrl) {
@@ -315,6 +317,8 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
         channel,
         schoolSlug: schoolSlug?.trim() || undefined,
         appSurface: "campus",
+        acceptedTerms,
+        termsVersion,
       });
       await Promise.all([
         writeSecureValue(CAMPUS_BEARER_KEY, res.token),

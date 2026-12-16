@@ -185,16 +185,36 @@ export function ParentMenuDrawer({
         onRequestClose={onClose}
       >
         <View style={styles.overlayRoot}>
+          <Animated.View style={[styles.scrim, { opacity: scrimOpacity }]}>
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={onClose}
+              accessibilityLabel={t("common.cancel")}
+            />
+          </Animated.View>
+
           <Animated.View
             {...panResponder.panHandlers}
-            style={[styles.drawerPanel, { transform: [{ translateX: slideAnim }] }]}
+            style={[
+              styles.drawerPanel,
+              {
+                backgroundColor: tokens.drawerSurfaceGradient[0],
+                transform: [{ translateX: slideAnim }],
+              },
+            ]}
             accessibilityViewIsModal
             accessibilityLabel={t("dashboard.drawerMenuDashboard")}
           >
-            <LinearGradient
-              colors={tokens.drawerSurfaceGradient}
-              style={StyleSheet.absoluteFill}
-            />
+            <View
+              style={[
+                styles.drawerClipBody,
+                { backgroundColor: tokens.drawerSurfaceGradient[0] },
+              ]}
+            >
+              <LinearGradient
+                colors={tokens.drawerSurfaceGradient}
+                style={StyleSheet.absoluteFill}
+              />
 
             {/* Cosmic Gradient Header with Curved Wave */}
             <LinearGradient
@@ -457,14 +477,7 @@ export function ParentMenuDrawer({
                 </LinearGradient>
               </Pressable>
             </SafeAreaView>
-          </Animated.View>
-
-          <Animated.View style={[styles.scrim, { opacity: scrimOpacity }]}>
-            <Pressable
-              style={StyleSheet.absoluteFill}
-              onPress={onClose}
-              accessibilityLabel={t("common.cancel")}
-            />
+            </View>
           </Animated.View>
         </View>
       </Modal>
@@ -548,7 +561,7 @@ export function ParentMenuDrawer({
 const styles = StyleSheet.create({
   overlayRoot: {
     flex: 1,
-    flexDirection: "row",
+    position: "relative",
   },
   drawerPanel: {
     width: "76%",
@@ -556,15 +569,24 @@ const styles = StyleSheet.create({
     height: "100%",
     borderTopRightRadius: 28,
     borderBottomRightRadius: 28,
-    overflow: "hidden",
     shadowColor: "#080B63",
     shadowOpacity: 0.34,
     shadowOffset: { width: 12, height: 0 },
     shadowRadius: 32,
     elevation: 16,
   },
-  scrim: {
+  drawerClipBody: {
     flex: 1,
+    borderTopRightRadius: 28,
+    borderBottomRightRadius: 28,
+    overflow: "hidden",
+  },
+  scrim: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     backgroundColor: "rgba(8, 11, 99, 0.45)",
   },
   headerGrad: {

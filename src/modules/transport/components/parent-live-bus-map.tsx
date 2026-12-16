@@ -14,6 +14,8 @@ import {
 import { BaseMap } from "@/features/maps/components/BaseMap";
 import { GPSStatusIndicator } from "@/features/maps/components/GPSStatusIndicator";
 import { MAP_CONFIG } from "@/features/maps/services/map-config";
+import { fetchRouteGeometry } from "@/features/maps/services/routing-service";
+import type { MapRouteGeometry } from "@/features/maps/types/map.types";
 import type {
   BusTripRecord,
   LiveBusPosition,
@@ -34,6 +36,8 @@ export function ParentLiveBusMap({
   const [snapshot, setSnapshot] = useState<LiveBusWorkspaceSnapshot | null>(null);
   const [livePos, setLivePos] = useState<LiveBusPosition | null>(null);
   const [streamConnected, setStreamConnected] = useState(false);
+  const [followBus, setFollowBus] = useState(true);
+  const [routeGeo, setRouteGeo] = useState<MapRouteGeometry | null>(null);
   const [lockedMessage, setLockedMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -56,6 +60,32 @@ export function ParentLiveBusMap({
         snap.activeTrips[0];
       if (matched && snap.livePositions[matched.id]) {
         setLivePos(snap.livePositions[matched.id]!);
+      }
+      const routeToDraw = matched?.routeId ?? routeId;
+      if (routeToDraw) {
+        const wsRes = await fetch("/api/school/transport", { cache: "no-store" }).catch(() => null);
+        const wsJson = wsRes?.ok ? ((await wsRes.json()) as { workspace?: { routes?: Array<{ id: string; schoolLat?: number | null; schoolLng?: number | null; routeGeometryJson?: Array<[number, number]> | null; stops?: Array<{ lat?: number | null; lng?: number | null }> }> } }) : null;
+        const foundRoute = wsJson?.workspace?.routes?.find((r) => r.id === routeToDraw);
+        if (foundRoute?.routeGeometryJson && foundRoute.routeGeometryJson.length >= 2) {
+          setRouteGeo({
+            coordinates: foundRoute.routeGeometryJson,
+            distanceMeters: 0,
+            durationSeconds: 0,
+            isTrafficAware: false,
+            provider: "osrm",
+          });
+        } else if (foundRoute?.stops) {
+          const pts = foundRoute.stops
+            .filter((s) => s.lat != null && s.lng != null)
+            .map((s) => ({ lat: s.lat!, lng: s.lng! }));
+          if (foundRoute.schoolLat != null && foundRoute.schoolLng != null) {
+            pts.push({ lat: foundRoute.schoolLat, lng: foundRoute.schoolLng });
+          }
+          if (pts.length >= 2) {
+            const osrmGeo = await fetchRouteGeometry(pts);
+            if (osrmGeo) setRouteGeo(osrmGeo);
+          }
+        }
       }
     } catch {
       // Silent network fallback
@@ -232,6 +262,7 @@ export function ParentLiveBusMap({
                       lng: displayPos.lng,
                       heading: displayPos.heading,
                       speedKmh: displayPos.speedKmh,
+                      accuracyM: displayPos.accuracyM ?? activeTrip.lastAccuracyM ?? null,
                       status:
                         activeTrip.status === "SOS_ALERT"
                           ? "DELAYED"
@@ -248,9 +279,12 @@ export function ParentLiveBusMap({
                   ]
                 : []
             }
+            routeGeometry={routeGeo}
             selectedVehicleId={activeTrip.vehicleId}
+            followBus={followBus}
+            onFollowBusChange={setFollowBus}
             heightClassName="h-[260px]"
-            showRouteToggle={false}
+            showRouteToggle
           />
           <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
             <div className="grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">

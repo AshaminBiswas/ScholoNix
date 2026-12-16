@@ -3,7 +3,7 @@ import { getUpstashRedis, hasExplicitTcpRedisUrl, redis } from "@/server/integra
 import type { LiveBusPosition } from "@/modules/transport/live-gps-types";
 
 export interface TripRealtimeEvent {
-  type: "LOCATION" | "CHECKPOINT" | "SOS" | "ENDED";
+  type: "LOCATION" | "CHECKPOINT" | "SOS" | "ENDED" | "GEOFENCE" | "ETA_UPDATE" | "TRIP_STATUS";
   tripId: string;
   schoolId: string;
   timestamp: string;

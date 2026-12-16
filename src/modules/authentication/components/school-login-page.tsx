@@ -121,6 +121,8 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [callbackUrl, setCallbackUrl] = useState<string>("");
+  const [acceptedTerms, setAcceptedTerms] = useState<boolean>(false);
+  const [termsModalOpen, setTermsModalOpen] = useState<boolean>(false);
 
   const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -215,6 +217,10 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
       setErrorMessage("Please enter a valid mobile number");
       return;
     }
+    if (!acceptedTerms) {
+      setErrorMessage("Please accept the Terms & Conditions to continue");
+      return;
+    }
     setErrorMessage(null);
     setIsLoading(true);
     setOtpChannel("phone");
@@ -242,6 +248,10 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
     e.preventDefault();
     if (!email.trim() || !email.includes("@")) {
       setErrorMessage("Please enter a valid email address");
+      return;
+    }
+    if (!acceptedTerms) {
+      setErrorMessage("Please accept the Terms & Conditions to continue");
       return;
     }
     setErrorMessage(null);
@@ -339,14 +349,32 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
       setErrorMessage("Please enter all 6 digits of the OTP");
       return;
     }
+    if (!acceptedTerms) {
+      setErrorMessage("Please accept the Terms & Conditions to continue");
+      return;
+    }
     setErrorMessage(null);
     setIsLoading(true);
 
     try {
       const payload =
         otpChannel === "email"
-          ? { method: "otp", email, otpCode: entered, ...(lockedSchoolSlug ? { schoolSlug: lockedSchoolSlug } : {}) }
-          : { method: "otp", phone, otpCode: entered, ...(lockedSchoolSlug ? { schoolSlug: lockedSchoolSlug } : {}) };
+          ? {
+              method: "otp",
+              email,
+              otpCode: entered,
+              acceptedTerms: true,
+              termsVersion: "2026-12",
+              ...(lockedSchoolSlug ? { schoolSlug: lockedSchoolSlug } : {}),
+            }
+          : {
+              method: "otp",
+              phone,
+              otpCode: entered,
+              acceptedTerms: true,
+              termsVersion: "2026-12",
+              ...(lockedSchoolSlug ? { schoolSlug: lockedSchoolSlug } : {}),
+            };
 
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -390,6 +418,10 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
       setErrorMessage("Please enter your Password");
       return;
     }
+    if (!acceptedTerms) {
+      setErrorMessage("Please accept the Terms & Conditions to continue");
+      return;
+    }
     setErrorMessage(null);
     setIsLoading(true);
 
@@ -401,6 +433,8 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
           method: "password",
           identifier: loginId,
           password,
+          acceptedTerms: true,
+          termsVersion: "2026-12",
           ...(lockedSchoolSlug ? { schoolSlug: lockedSchoolSlug } : {}),
         }),
       });
@@ -613,6 +647,33 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                       <span>We&apos;ll send a one-time password (OTP) to verify your number.</span>
                     </div>
 
+                    {/* Terms & Conditions Consent */}
+                    <label className="flex items-start gap-2.5 text-xs font-medium text-[#475569] dark:text-[#94A3B8] cursor-pointer select-none">
+                      <input
+                        id="otp-terms-consent-checkbox"
+                        type="checkbox"
+                        checked={acceptedTerms}
+                        onChange={(e) => {
+                          setAcceptedTerms(e.target.checked);
+                          if (e.target.checked) setErrorMessage(null);
+                        }}
+                        className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#7A38E5] focus:ring-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222]"
+                      />
+                      <span>
+                        I agree to the{" "}
+                        <button
+                          type="button"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            setTermsModalOpen(true);
+                          }}
+                          className="font-bold text-[#7A38E5] underline hover:opacity-80 dark:text-[#29D8F5]"
+                        >
+                          Terms &amp; Conditions
+                        </button>
+                      </span>
+                    </label>
+
                     {/* Primary Button: Send OTP */}
                     <Button
                       id="send-otp-btn"
@@ -667,6 +728,33 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                       <Info className="h-3.5 w-3.5 text-[#666987] shrink-0 dark:text-[#94A3B8]" />
                       <span>We&apos;ll send a 6-digit verification code (OTP) to your email address.</span>
                     </div>
+
+                    {/* Terms & Conditions Consent */}
+                    <label className="flex items-start gap-2.5 text-xs font-medium text-[#475569] dark:text-[#94A3B8] cursor-pointer select-none">
+                      <input
+                        id="email-terms-consent-checkbox"
+                        type="checkbox"
+                        checked={acceptedTerms}
+                        onChange={(e) => {
+                          setAcceptedTerms(e.target.checked);
+                          if (e.target.checked) setErrorMessage(null);
+                        }}
+                        className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#7A38E5] focus:ring-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222]"
+                      />
+                      <span>
+                        I agree to the{" "}
+                        <button
+                          type="button"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            setTermsModalOpen(true);
+                          }}
+                          className="font-bold text-[#7A38E5] underline hover:opacity-80 dark:text-[#29D8F5]"
+                        >
+                          Terms &amp; Conditions
+                        </button>
+                      </span>
+                    </label>
 
                     {/* Primary Button: Send Email OTP */}
                     <Button
@@ -746,6 +834,33 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                         Forgot Password?
                       </Link>
                     </div>
+
+                    {/* Terms & Conditions Consent */}
+                    <label className="flex items-start gap-2.5 text-xs font-medium text-[#475569] dark:text-[#94A3B8] cursor-pointer select-none">
+                      <input
+                        id="password-terms-consent-checkbox"
+                        type="checkbox"
+                        checked={acceptedTerms}
+                        onChange={(e) => {
+                          setAcceptedTerms(e.target.checked);
+                          if (e.target.checked) setErrorMessage(null);
+                        }}
+                        className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#7A38E5] focus:ring-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222]"
+                      />
+                      <span>
+                        I agree to the{" "}
+                        <button
+                          type="button"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            setTermsModalOpen(true);
+                          }}
+                          className="font-bold text-[#7A38E5] underline hover:opacity-80 dark:text-[#29D8F5]"
+                        >
+                          Terms &amp; Conditions
+                        </button>
+                      </span>
+                    </label>
 
                     {/* Sign In Primary CTA */}
                     <Button
@@ -842,6 +957,33 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                         </span>
                       </button>
                     </div>
+
+                    {/* Terms & Conditions Consent */}
+                    <label className="flex items-start gap-2.5 text-xs font-medium text-[#475569] dark:text-[#94A3B8] cursor-pointer select-none">
+                      <input
+                        id="verify-terms-consent-checkbox"
+                        type="checkbox"
+                        checked={acceptedTerms}
+                        onChange={(e) => {
+                          setAcceptedTerms(e.target.checked);
+                          if (e.target.checked) setErrorMessage(null);
+                        }}
+                        className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#7A38E5] focus:ring-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222]"
+                      />
+                      <span>
+                        I agree to the{" "}
+                        <button
+                          type="button"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            setTermsModalOpen(true);
+                          }}
+                          className="font-bold text-[#7A38E5] underline hover:opacity-80 dark:text-[#29D8F5]"
+                        >
+                          Terms &amp; Conditions
+                        </button>
+                      </span>
+                    </label>
 
                     {/* Verify & Sign In CTA */}
                     <Button
@@ -987,6 +1129,56 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
               <span>Go to Dashboard</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
+          </div>
+        </div>
+      )}
+      {termsModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="terms-modal-heading"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-[#E2E6F5] bg-white p-6 shadow-2xl dark:border-[#334155] dark:bg-[#0F172A]">
+            <div className="flex items-center justify-between gap-2">
+              <h3
+                id="terms-modal-heading"
+                className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]"
+              >
+                Terms &amp; Conditions
+              </h3>
+              <button
+                type="button"
+                onClick={() => setTermsModalOpen(false)}
+                aria-label="Close Terms and Conditions"
+                className="rounded-lg p-1 text-[#64748B] hover:bg-slate-100 dark:text-[#94A3B8] dark:hover:bg-slate-800"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="mt-1 text-xs font-bold text-[#7A38E5] dark:text-[#29D8F5]">
+              ScholoNix Platform &amp; School Workspace Consent (v2026-12)
+            </p>
+            <p className="mt-3 text-xs leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
+              By signing in to ScholoNix, you agree to use school academic, fee, attendance,
+              communication, and live bus tracking services strictly for authorized educational or
+              guardian purposes, and consent to secure session recording and school notification
+              delivery in accordance with institutional policy.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="gradient"
+                onClick={() => {
+                  setAcceptedTerms(true);
+                  setErrorMessage(null);
+                  setTermsModalOpen(false);
+                }}
+                className="rounded-xl px-4 py-2 text-xs font-bold"
+              >
+                Accept &amp; Continue
+              </Button>
+            </div>
           </div>
         </div>
       )}

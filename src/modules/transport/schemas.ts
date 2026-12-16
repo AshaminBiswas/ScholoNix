@@ -23,6 +23,9 @@ const stopInputSchema = z.object({
   dropTime: z.string().trim().regex(timeRegex, "Use HH:MM (e.g. 14:40)"),
   landmark: sanitizedOptionalText(120),
   monthlyFeeInr: z.coerce.number().int().min(0).max(50000).optional().nullable(),
+  lat: z.coerce.number().min(-90).max(90).optional().nullable(),
+  lng: z.coerce.number().min(-180).max(180).optional().nullable(),
+  geofenceRadiusM: z.coerce.number().int().min(30).max(2000).optional().nullable(),
 });
 
 export const transportActionSchema = z.discriminatedUnion("action", [
@@ -53,10 +56,25 @@ export const transportActionSchema = z.discriminatedUnion("action", [
     routeName: sanitizedText(120, { min: 2, message: "Route name is required." }),
     vehicleId: z.string().trim().optional().nullable(),
     status: z.enum(TRANSPORT_ROUTE_STATUSES).default("ACTIVE"),
+    schoolName: sanitizedOptionalText(160),
+    schoolLat: z.coerce.number().min(-90).max(90).optional().nullable(),
+    schoolLng: z.coerce.number().min(-180).max(180).optional().nullable(),
+    distanceMeters: z.coerce.number().int().min(0).max(500000).optional().nullable(),
+    durationSeconds: z.coerce.number().int().min(0).max(86400).optional().nullable(),
+    speedLimitKmh: z.coerce.number().int().min(15).max(120).optional().nullable(),
+    routeGeometryJson: z
+      .array(z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]))
+      .max(2000)
+      .optional()
+      .nullable(),
     stops: z
       .array(stopInputSchema)
       .min(1, "Add at least 1 stop to the route.")
       .max(40),
+  }),
+  z.object({
+    action: z.literal("DELETE_ROUTE"),
+    id: z.string().trim().min(1),
   }),
   z.object({
     action: z.literal("ALLOCATE_STUDENT"),

@@ -29,6 +29,7 @@ import {
   getRecoveryThemeTokens,
   getResourcesThemeTokens,
   getResultsThemeTokens,
+  getTransportThemeTokens,
   hi,
   isCleartextLocalhostUrl,
   isDriverSurfaceAuthorized,
@@ -294,6 +295,32 @@ describe("@scholonix/mobile-shared", () => {
         expect(contrastRatio(palette.fg, palette.gradient[1])).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(palette.countFg, palette.gradient[0])).toBeGreaterThanOrEqual(4.5);
       }
+    }
+
+    // Transport WCAG 2.2 AA contrast in Light & Dark modes
+    const lightTransport = getTransportThemeTokens("light");
+    const darkTransport = getTransportThemeTokens("dark");
+    for (const trTheme of [lightTransport, darkTransport]) {
+      expect(contrastRatio(trTheme.textPrimary, trTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.textAccent, trTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.textMuted, trTheme.cardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.textPrimary, trTheme.innerCardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.textMuted, trTheme.innerCardBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.badgeLive.fg, trTheme.badgeLive.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.badgeProgress.fg, trTheme.badgeProgress.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.badgeUpcoming.fg, trTheme.badgeUpcoming.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.badgeAlert.fg, trTheme.badgeAlert.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.badgeSos.fg, trTheme.badgeSos.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.badgeIdle.fg, trTheme.badgeIdle.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.badgeAnnouncement.fg, trTheme.badgeAnnouncement.bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.shortcutLiveFg, trTheme.shortcutLiveBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.shortcutBusFg, trTheme.shortcutBusBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.shortcutRouteFg, trTheme.shortcutRouteBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.shortcutDriverFg, trTheme.shortcutDriverBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.shortcutUpdatesFg, trTheme.shortcutUpdatesBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.secondaryBtnFg, trTheme.secondaryBtnBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.mapLabelFg, trTheme.mapLabelBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(trTheme.toastFg, trTheme.toastBg)).toBeGreaterThanOrEqual(4.5);
     }
   });
 

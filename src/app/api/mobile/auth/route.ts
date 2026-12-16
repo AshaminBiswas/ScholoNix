@@ -25,6 +25,8 @@ const mobileLoginSchema = z
     channel: z.enum(["EMAIL", "SMS"]).optional(),
     schoolSlug: z.string().trim().min(2).max(100).optional(),
     appSurface: z.enum(["campus", "driver"]).default("campus"),
+    acceptedTerms: z.boolean().optional(),
+    termsVersion: z.string().trim().min(1).max(40).optional(),
   })
   .refine((data) => Boolean(data.password || data.verificationToken), {
     message: "Either password or verificationToken is required",
@@ -46,6 +48,18 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const parsed = mobileLoginSchema.parse(body);
+
+    if (parsed.acceptedTerms === false) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "TERMS_NOT_ACCEPTED",
+            message: "You must accept the Terms & Conditions to sign in.",
+          },
+        },
+        { status: 400 },
+      );
+    }
 
     const user = await authRepository.findUserByIdentifier(parsed.identifier);
     if (!user) {
@@ -246,6 +260,26 @@ export async function POST(req: NextRequest) {
           })
         : [user.role];
 
+    let consentUpdatedUser = user;
+    if (parsed.acceptedTerms === true) {
+      const termsVersion = parsed.termsVersion || "2026-12";
+      consentUpdatedUser =
+        (await authRepository.recordTermsConsent({
+          userId: user.id,
+          version: termsVersion,
+          ipAddress: ip,
+        })) ?? user;
+      await logAuditEvent({
+        schoolId: school.id,
+        actorId: user.id,
+        action: "TERMS_CONSENT_ACCEPTED",
+        entityType: "User",
+        entityId: user.id,
+        ipAddress: ip,
+        details: { appSurface: parsed.appSurface, termsVersion },
+      });
+    }
+
     if (hasConfiguredDatabaseUrl() && process.env.NODE_ENV !== "test") {
       await db.user
         .update({
@@ -280,6 +314,10 @@ export async function POST(req: NextRequest) {
         schoolId: school.id,
         mustChangePassword: Boolean(user.mustChangePassword),
         passwordStatus: user.passwordStatus || "UPDATED",
+        termsAcceptedAt: consentUpdatedUser.termsAcceptedAt
+          ? new Date(consentUpdatedUser.termsAcceptedAt).toISOString()
+          : null,
+        termsAcceptedVersion: consentUpdatedUser.termsAcceptedVersion ?? null,
       },
       school: {
         id: school.id,

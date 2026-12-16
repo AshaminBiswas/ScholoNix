@@ -1,5 +1,5 @@
 import "server-only";
-import { AuthorizationError } from "@/lib/errors";
+import { AuthorizationError, NotFoundError, ValidationError } from "@/lib/errors";
 import { entitlementService } from "@/server/authorization/entitlement-service";
 import { authRepository } from "@/server/auth/auth-repository";
 import { logAuditEvent } from "@/server/security/audit-logger";
@@ -8,6 +8,11 @@ import { studentRepository } from "./student-repository";
 import { parentRepository } from "./parent-repository";
 import { liveBusGateway } from "./live-bus-gateway";
 import { liveBusRepository } from "./live-bus-repository";
+import { computeTripEta } from "./transport-routing-service";
+import {
+  evaluatePingGeofences,
+  listGeofenceEvents,
+} from "./transport-geofencing-service";
 import type {
   LiveBusPosition,
   LiveBusWorkspaceSnapshot,
@@ -115,17 +120,26 @@ export const liveBusService = {
       role: actor.role,
     });
 
-    const [allTrips, allowedRoutes] = await Promise.all([
+    const [allTrips, allowedRoutes, allGeofenceEvents] = await Promise.all([
       liveBusRepository.listTrips(actor.schoolId),
       resolveVisibleRouteIds(actor),
+      listGeofenceEvents(actor.schoolId).catch(() => []),
     ]);
 
     const visibleTrips = allowedRoutes
       ? allTrips.filter((t) => allowedRoutes.has(t.routeId))
       : allTrips;
 
-    const activeTrips = visibleTrips.filter((t) => t.status !== "COMPLETED");
-    const recentTrips = visibleTrips.filter((t) => t.status === "COMPLETED").slice(0, 10);
+    const activeTrips = visibleTrips.filter(
+      (t) => t.status !== "COMPLETED" && t.status !== "CANCELLED",
+    );
+    const recentTrips = visibleTrips
+      .filter((t) => t.status === "COMPLETED" || t.status === "CANCELLED")
+      .slice(0, 15);
+    const visibleTripIds = new Set(visibleTrips.map((t) => t.id));
+    const recentGeofenceEvents = allGeofenceEvents
+      .filter((e) => visibleTripIds.has(e.tripId) && (!allowedRoutes || allowedRoutes.has(e.routeId)))
+      .slice(0, 50);
 
     const livePositions: Record<string, LiveBusPosition> = {};
     const activeViewerCounts: Record<string, number> = {};
@@ -151,8 +165,13 @@ export const liveBusService = {
             lng: trip.lastLng,
             speedKmh: trip.lastSpeedKmh,
             heading: trip.lastHeading,
+            accuracyM: trip.lastAccuracyM ?? null,
             recordedAt: trip.lastPingAt ?? trip.startedAt,
             status: trip.status,
+            liveStage: trip.liveStage,
+            etaMinutes: trip.etaMinutes ?? null,
+            distanceRemainingMeters: trip.distanceRemainingMeters ?? null,
+            deviatedFromRoute: Boolean(trip.deviatedFromRoute),
           };
         }
       }),
@@ -164,6 +183,7 @@ export const liveBusService = {
       recentTrips,
       livePositions,
       activeViewerCounts,
+      recentGeofenceEvents,
     };
   },
 
@@ -181,6 +201,18 @@ export const liveBusService = {
 
     switch (input.action) {
       case "START_TRIP": {
+        const transportSnap = await transportStore.getState(actor.schoolId).catch(() => null);
+        if (transportSnap && transportSnap.vehicles.length > 0) {
+          const vehicle = transportSnap.vehicles.find((v) => v.id === input.vehicleId);
+          if (!vehicle) {
+            throw new NotFoundError("Assigned vehicle");
+          }
+          const route = transportSnap.routes.find((r) => r.id === input.routeId);
+          if (!route) {
+            throw new NotFoundError("Assigned route");
+          }
+        }
+
         const trip = await liveBusRepository.startTrip({
           schoolId: actor.schoolId,
           routeId: input.routeId,
@@ -192,6 +224,7 @@ export const liveBusService = {
           tripMode: input.tripMode,
           lat: input.lat ?? null,
           lng: input.lng ?? null,
+          accuracyM: input.accuracyM ?? null,
         });
 
         if (input.lat != null && input.lng != null) {
@@ -203,10 +236,27 @@ export const liveBusService = {
             lng: input.lng,
             speedKmh: 0,
             heading: 0,
+            accuracyM: input.accuracyM ?? null,
             recordedAt: trip.startedAt,
             status: "IN_PROGRESS",
+            liveStage: trip.liveStage,
           });
         }
+
+        liveBusGateway.publishTripEvent({
+          type: "TRIP_STATUS",
+          tripId: trip.id,
+          schoolId: actor.schoolId,
+          timestamp: trip.startedAt,
+          payload: {
+            status: trip.status,
+            liveStage: trip.liveStage,
+            message:
+              trip.tripMode === "DROP"
+                ? "Your child's bus has started its return journey."
+                : "Your child's bus has started its journey.",
+          },
+        });
 
         await logAuditEvent({
           schoolId: actor.schoolId,
@@ -220,14 +270,164 @@ export const liveBusService = {
         return { trip };
       }
 
+      case "PAUSE_TRIP": {
+        const existing = await liveBusRepository.findTrip(actor.schoolId, input.tripId);
+        if (!existing) throw new NotFoundError("Bus trip");
+        if (
+          actor.role.trim().toUpperCase() === "DRIVER" &&
+          existing.driverUserId &&
+          existing.driverUserId !== actor.userId
+        ) {
+          throw new AuthorizationError("Forbidden: Only the assigned driver can pause this trip.");
+        }
+        const trip = await liveBusRepository.updateTripStatus({
+          schoolId: actor.schoolId,
+          tripId: existing.id,
+          status: "PAUSED",
+          pauseReason: input.reason,
+        });
+        liveBusGateway.publishTripEvent({
+          type: "TRIP_STATUS",
+          tripId: trip.id,
+          schoolId: actor.schoolId,
+          timestamp: new Date().toISOString(),
+          payload: { status: "PAUSED", pauseReason: input.reason },
+        });
+        await logAuditEvent({
+          schoolId: actor.schoolId,
+          actorId: actor.userId,
+          action: "BUS_TRIP_PAUSED",
+          entityType: "bus_trips",
+          entityId: trip.id,
+          ipAddress: actor.ipAddress,
+          details: { reason: input.reason },
+        });
+        return { trip };
+      }
+
+      case "RESUME_TRIP": {
+        const existing = await liveBusRepository.findTrip(actor.schoolId, input.tripId);
+        if (!existing) throw new NotFoundError("Bus trip");
+        if (
+          actor.role.trim().toUpperCase() === "DRIVER" &&
+          existing.driverUserId &&
+          existing.driverUserId !== actor.userId
+        ) {
+          throw new AuthorizationError("Forbidden: Only the assigned driver can resume this trip.");
+        }
+        const trip = await liveBusRepository.updateTripStatus({
+          schoolId: actor.schoolId,
+          tripId: existing.id,
+          status: "IN_PROGRESS",
+          liveStage: "ON_ROUTE",
+          pauseReason: null,
+        });
+        liveBusGateway.publishTripEvent({
+          type: "TRIP_STATUS",
+          tripId: trip.id,
+          schoolId: actor.schoolId,
+          timestamp: new Date().toISOString(),
+          payload: { status: "IN_PROGRESS", liveStage: "ON_ROUTE" },
+        });
+        await logAuditEvent({
+          schoolId: actor.schoolId,
+          actorId: actor.userId,
+          action: "BUS_TRIP_RESUMED",
+          entityType: "bus_trips",
+          entityId: trip.id,
+          ipAddress: actor.ipAddress,
+        });
+        return { trip };
+      }
+
+      case "CANCEL_TRIP": {
+        const existing = await liveBusRepository.findTrip(actor.schoolId, input.tripId);
+        if (!existing) throw new NotFoundError("Bus trip");
+        const trip = await liveBusRepository.updateTripStatus({
+          schoolId: actor.schoolId,
+          tripId: existing.id,
+          status: "CANCELLED",
+          liveStage: "TRIP_CANCELLED",
+          cancelReason: input.reason,
+        });
+        liveBusGateway.publishTripEvent({
+          type: "TRIP_STATUS",
+          tripId: trip.id,
+          schoolId: actor.schoolId,
+          timestamp: new Date().toISOString(),
+          payload: { status: "CANCELLED", liveStage: "TRIP_CANCELLED", reason: input.reason },
+        });
+        await logAuditEvent({
+          schoolId: actor.schoolId,
+          actorId: actor.userId,
+          action: "BUS_TRIP_CANCELLED",
+          entityType: "bus_trips",
+          entityId: trip.id,
+          ipAddress: actor.ipAddress,
+          details: { reason: input.reason },
+        });
+        return { trip };
+      }
+
       case "INGEST_GPS_PING": {
-        const trip = await liveBusRepository.updateTripLocation({
+        const existing = await liveBusRepository.findTrip(actor.schoolId, input.tripId);
+        if (!existing) throw new NotFoundError("Bus trip");
+        if (existing.status === "COMPLETED" || existing.status === "CANCELLED") {
+          throw new ValidationError("Cannot ingest GPS updates for a completed or cancelled trip.");
+        }
+        if (input.busId && input.busId !== existing.vehicleId) {
+          throw new AuthorizationError("Forbidden: busId does not match this trip's assigned vehicle.");
+        }
+        if (
+          actor.role.trim().toUpperCase() === "DRIVER" &&
+          existing.driverUserId &&
+          existing.driverUserId !== actor.userId
+        ) {
+          throw new AuthorizationError("Forbidden: You are not assigned as the driver of this bus trip.");
+        }
+
+        const pingIso = input.recordedAt || new Date().toISOString();
+        const pingMs = new Date(pingIso).getTime();
+        if (Number.isNaN(pingMs) || pingMs > Date.now() + 5 * 60_000) {
+          throw new ValidationError("Invalid GPS timestamp.");
+        }
+
+        const transportSnap = await transportStore.getState(actor.schoolId).catch(() => null);
+        const route = transportSnap?.routes.find((r) => r.id === existing.routeId) ?? null;
+
+        const eta = await computeTripEta({
+          lat: input.lat,
+          lng: input.lng,
+          speedKmh: input.speedKmh ?? null,
+          recordedAt: pingIso,
+          tripMode: existing.tripMode,
+          route,
+        });
+
+        const geoEval = await evaluatePingGeofences({
+          schoolId: actor.schoolId,
+          trip: existing,
+          route,
+          lat: input.lat,
+          lng: input.lng,
+          speedKmh: input.speedKmh ?? null,
+          recordedAt: pingIso,
+        });
+
+        const { trip, deduplicated } = await liveBusRepository.updateTripLocation({
           schoolId: actor.schoolId,
           tripId: input.tripId,
           lat: input.lat,
           lng: input.lng,
           speedKmh: input.speedKmh ?? null,
           heading: input.heading ?? null,
+          accuracyM: input.accuracyM ?? null,
+          recordedAt: pingIso,
+          isOfflineSync: input.isOfflineSync,
+          liveStage: geoEval.liveStage,
+          distanceRemainingMeters: eta.distanceRemainingMeters,
+          etaMinutes: eta.etaMinutes,
+          deviatedFromRoute: geoEval.deviatedFromRoute,
           persistBreadcrumb: input.persistBreadcrumb,
         });
 
@@ -235,15 +435,30 @@ export const liveBusService = {
           tripId: trip.id,
           schoolId: actor.schoolId,
           vehicleId: trip.vehicleId,
-          lat: input.lat,
-          lng: input.lng,
-          speedKmh: input.speedKmh ?? null,
-          heading: input.heading ?? null,
-          recordedAt: trip.lastPingAt ?? new Date().toISOString(),
+          lat: trip.lastLat ?? input.lat,
+          lng: trip.lastLng ?? input.lng,
+          speedKmh: trip.lastSpeedKmh ?? input.speedKmh ?? null,
+          heading: trip.lastHeading ?? input.heading ?? null,
+          accuracyM: trip.lastAccuracyM ?? input.accuracyM ?? null,
+          recordedAt: trip.lastPingAt ?? pingIso,
           status: trip.status,
+          liveStage: geoEval.liveStage,
+          etaMinutes: eta.etaMinutes,
+          distanceRemainingMeters: eta.distanceRemainingMeters,
+          nextStopName: eta.nextStopName,
+          deviatedFromRoute: geoEval.deviatedFromRoute,
         };
-        const fanout = await liveBusGateway.publishBusLocation(position);
-        return { trip, position, fannedOutTo: fanout.fannedOutTo };
+        const fanout = deduplicated
+          ? { fannedOutTo: 0 }
+          : await liveBusGateway.publishBusLocation(position);
+        return {
+          trip,
+          position,
+          eta,
+          geofenceEvents: geoEval.emittedEvents,
+          deduplicated,
+          fannedOutTo: fanout.fannedOutTo,
+        };
       }
 
       case "RECORD_CHECKPOINT": {
@@ -312,6 +527,7 @@ export const liveBusService = {
           schoolId: actor.schoolId,
           tripId: input.tripId,
           status: "COMPLETED",
+          liveStage: "COMPLETED",
         });
 
         liveBusGateway.publishTripEvent({
@@ -330,6 +546,26 @@ export const liveBusService = {
           ipAddress: actor.ipAddress,
         });
         return { trip };
+      }
+
+      case "PRUNE_GPS_HISTORY": {
+        const roleUpper = actor.role.trim().toUpperCase();
+        if (!["SCHOOL_ADMIN", "PRINCIPAL", "PLATFORM_SUPER_ADMIN"].includes(roleUpper)) {
+          throw new AuthorizationError("Only school leadership can prune GPS location history.");
+        }
+        const envDays = Number.parseInt(process.env.GPS_RETENTION_DAYS || "30", 10);
+        const days = input.retentionDays ?? (Number.isFinite(envDays) && envDays > 0 ? envDays : 30);
+        const deletedCount = await liveBusRepository.pruneExpiredBreadcrumbs(actor.schoolId, days);
+        await logAuditEvent({
+          schoolId: actor.schoolId,
+          actorId: actor.userId,
+          action: "GPS_HISTORY_PRUNED",
+          entityType: "gps_breadcrumbs",
+          entityId: actor.schoolId,
+          ipAddress: actor.ipAddress,
+          details: { retentionDays: days, deletedCount },
+        });
+        return { deletedCount, retentionDays: days };
       }
     }
   },

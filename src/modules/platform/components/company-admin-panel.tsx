@@ -77,10 +77,8 @@ import {
   PlatformPlansManagementTab,
   type PlansSubView,
 } from "./platform-plans-management-tab";
-import {
-  PlatformEmployeesTab,
-  type EmployeesSubView,
-} from "./platform-employees-tab";
+import { PlatformEmployeesTab, type EmployeesSubView } from "./platform-employees-tab";
+import { PlatformFleetTab } from "./platform-fleet-tab";
 import { formatDateShort } from "./platform-shared";
 
 interface CompanyAdminPanelProps {
@@ -845,6 +843,18 @@ export function CompanyAdminPanel({
                     <Activity className="h-3 w-3 shrink-0" />
                     <span>Audit &amp; Health</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => navigateTab("fleet")}
+                    className={`w-full flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
+                      activeTab === "fleet"
+                        ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
+                        : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
+                    }`}
+                  >
+                    <Activity className="h-3 w-3 shrink-0" />
+                    <span>Live Fleet Monitor</span>
+                  </button>
                 </div>
               )}
           </div>
@@ -1288,6 +1298,10 @@ export function CompanyAdminPanel({
           {activeTab === "support" && <PlatformSupportTab onToast={showToast} />}
 
           {activeTab === "audit" && <PlatformAuditHealthTab />}
+
+          {activeTab === "fleet" && (
+            <PlatformFleetTab onSelectSchool={handleSelectSchoolFromAnywhere} />
+          )}
 
           {activeTab === "announcements" && (
             <PlatformAnnouncementsTab schools={schools} onToast={showToast} />

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, Bus, Navigation, Radio } from "lucide-react-native";
+import { AlertTriangle, Bus, CheckCircle2, Navigation, Pause, Radio } from "lucide-react-native";
 import {
   isModuleEnabled,
   RADII,
@@ -22,9 +22,13 @@ import {
 } from "../../src/components/ui";
 import { useAppTheme } from "../../src/providers/app-providers";
 import {
+  ensureDriverLocationPermissions,
   getCurrentDriverCoordinates,
+  getDriverPermissionState,
+  openDriverPermissionSettings,
   startDriverBackgroundTracking,
   stopDriverBackgroundTracking,
+  type DriverPermissionSnapshot,
 } from "../../src/services/location-task";
 import { useDriverStore } from "../../src/stores/driver-store";
 
@@ -38,9 +42,12 @@ export default function DriverTripScreen() {
   const entitlements = useDriverStore((s) => s.entitlements);
   const gpsTrackingActive = useDriverStore((s) => s.gpsTrackingActive);
   const lastTelemetryText = useDriverStore((s) => s.lastTelemetryText);
+  const isOnline = useDriverStore((s) => s.isOnline);
+  const pendingSyncCount = useDriverStore((s) => s.pendingSyncCount);
   const getClient = useDriverStore((s) => s.getClient);
   const setActiveTripId = useDriverStore((s) => s.setActiveTripId);
   const sendLiveMutation = useDriverStore((s) => s.sendLiveMutation);
+  const flushOfflineQueue = useDriverStore((s) => s.flushOfflineQueue);
 
   const [selectedRouteId, setSelectedRouteId] = useState<string>("");
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>("");
@@ -49,6 +56,37 @@ export default function DriverTripScreen() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [sosModalOpen, setSosModalOpen] = useState(false);
   const [sosReason, setSosReason] = useState("");
+  const [pauseModalOpen, setPauseModalOpen] = useState(false);
+  const [pauseReason, setPauseReason] = useState("Traffic congestion / route hold");
+  const [confirmStartOpen, setConfirmStartOpen] = useState(false);
+  const [permState, setPermState] = useState<DriverPermissionSnapshot | null>(null);
+
+  useEffect(() => {
+    if (isOnline && pendingSyncCount > 0) {
+      void flushOfflineQueue();
+    }
+  }, [isOnline, pendingSyncCount, flushOfflineQueue]);
+
+  useEffect(() => {
+    let mounted = true;
+    getDriverPermissionState()
+      .then((snap) => {
+        if (mounted) setPermState(snap);
+      })
+      .catch(() => undefined);
+    return () => {
+      mounted = false;
+    };
+  }, [gpsTrackingActive]);
+
+  const handleGrantPermissions = async () => {
+    const res = await ensureDriverLocationPermissions();
+    const updated = await getDriverPermissionState();
+    setPermState(updated);
+    if (!res.foreground && !updated.canAskAgain) {
+      await openDriverPermissionSettings();
+    }
+  };
 
   const transportQuery = useQuery({
     queryKey: ["driver-transport-workspace"],
@@ -80,11 +118,17 @@ export default function DriverTripScreen() {
   }, [routes, selectedRouteId, selectedVehicleId, vehicles]);
 
   useEffect(() => {
-    void setActiveTripId(activeTrip?.id ?? null);
-  }, [activeTrip?.id, setActiveTripId]);
+    void setActiveTripId(activeTrip?.id ?? null, activeTrip?.vehicleId ?? null);
+  }, [activeTrip?.id, activeTrip?.vehicleId, setActiveTripId]);
 
   const activeRoute = routes.find((r) => r.id === selectedRouteId) ?? routes[0];
   const activeVehicle = vehicles.find((v) => v.id === selectedVehicleId) ?? vehicles[0];
+
+  const handleOpenStartChecklist = async () => {
+    const snap = await getDriverPermissionState();
+    setPermState(snap);
+    setConfirmStartOpen(true);
+  };
 
   const handleStartTrip = async () => {
     if (!activeRoute || !activeVehicle) return;
@@ -103,14 +147,48 @@ export default function DriverTripScreen() {
           tripMode,
           lat: coords.lat,
           lng: coords.lng,
+          accuracyM: coords.accuracyM,
         },
         false,
       );
       const startedTrip = res.response?.trip as { id?: string } | undefined;
       if (startedTrip?.id) {
-        await setActiveTripId(startedTrip.id);
+        await setActiveTripId(startedTrip.id, activeVehicle.id);
       }
+      setConfirmStartOpen(false);
       await startDriverBackgroundTracking();
+      await queryClient.invalidateQueries({ queryKey: ["driver-live-snapshot"] });
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : t("common.retry"));
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const handlePauseTrip = async () => {
+    if (!activeTrip || pauseReason.trim().length < 3) return;
+    setActionBusy(true);
+    setActionError(null);
+    try {
+      await sendLiveMutation(
+        { action: "PAUSE_TRIP", tripId: activeTrip.id, reason: pauseReason.trim() },
+        false,
+      );
+      setPauseModalOpen(false);
+      await queryClient.invalidateQueries({ queryKey: ["driver-live-snapshot"] });
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : t("common.retry"));
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const handleResumeTrip = async () => {
+    if (!activeTrip) return;
+    setActionBusy(true);
+    setActionError(null);
+    try {
+      await sendLiveMutation({ action: "RESUME_TRIP", tripId: activeTrip.id }, false);
       await queryClient.invalidateQueries({ queryKey: ["driver-live-snapshot"] });
     } catch (err) {
       setActionError(err instanceof Error ? err.message : t("common.retry"));
@@ -126,7 +204,7 @@ export default function DriverTripScreen() {
     try {
       await sendLiveMutation({ action: "END_TRIP", tripId: activeTrip.id }, true);
       await stopDriverBackgroundTracking();
-      await setActiveTripId(null);
+      await setActiveTripId(null, null);
       await queryClient.invalidateQueries({ queryKey: ["driver-live-snapshot"] });
     } catch (err) {
       setActionError(err instanceof Error ? err.message : t("common.retry"));
@@ -186,6 +264,41 @@ export default function DriverTripScreen() {
         />
       ) : null}
 
+      {permState && (!permState.foreground || !permState.background || !permState.notifications) ? (
+        <AppCard style={{ backgroundColor: colors.warningBg, borderColor: colors.border }}>
+          <View style={styles.rowBetween}>
+            <View style={styles.iconRow}>
+              <AlertTriangle size={18} color={colors.warningText} />
+              <Text style={[styles.sectionTitle, { color: colors.warningText }]}>
+                Location & Alert Permissions
+              </Text>
+            </View>
+            <StatusBadge
+              label={!permState.foreground ? "GPS Required" : !permState.background ? "Background Off" : "Alerts Off"}
+              tone="warning"
+            />
+          </View>
+          <Text style={[styles.body, { color: colors.textSecondary }]}>
+            {!permState.foreground
+              ? "Foreground & background location permissions are required to broadcast live bus GPS during active school trips."
+              : !permState.background
+                ? "Allow 'Always' background location so live GPS continues while the screen is locked or minimized."
+                : "Enable notification permission to keep the active trip foreground indicator visible."}
+          </Text>
+          <PrimaryButton
+            label={
+              permState.canAskAgain
+                ? "Grant Required Permissions"
+                : "Open App Settings"
+            }
+            onPress={() =>
+              void (permState.canAskAgain ? handleGrantPermissions() : openDriverPermissionSettings())
+            }
+            variant="secondary"
+          />
+        </AppCard>
+      ) : null}
+
       <AppCard style={{ backgroundColor: colors.brandSoftBg, borderColor: colors.brandSoftBorder }}>
         <View style={styles.rowBetween}>
           <View style={styles.iconRow}>
@@ -227,8 +340,28 @@ export default function DriverTripScreen() {
             </Text>
           </View>
           <Text style={[styles.caption, { color: colors.textMuted }]}>
-            {activeTrip.tripMode} · {activeTrip.checkpoints.length} checkpoints
+            {activeTrip.tripMode} · {activeTrip.status} · {activeTrip.checkpoints.length} checkpoints
           </Text>
+          {activeTrip.status === "PAUSED" && activeTrip.pauseReason ? (
+            <Text style={[styles.caption, { color: colors.warningText }]}>
+              Paused: {activeTrip.pauseReason}
+            </Text>
+          ) : null}
+
+          {activeTrip.status === "PAUSED" ? (
+            <PrimaryButton
+              label="Resume Trip"
+              onPress={() => void handleResumeTrip()}
+              loading={actionBusy}
+            />
+          ) : (
+            <PrimaryButton
+              label="Pause Trip"
+              onPress={() => setPauseModalOpen(true)}
+              loading={actionBusy}
+              variant="secondary"
+            />
+          )}
 
           <PrimaryButton
             label={t("driver.endTrip")}
@@ -343,9 +476,22 @@ export default function DriverTripScreen() {
             })}
           </View>
 
+          {activeRoute ? (
+            <View style={{ paddingVertical: 6, gap: 4 }}>
+              <Text style={[styles.label, { color: colors.textSecondary }]}>
+                Today&apos;s Trip Schedule ({activeRoute.stops.length} stops)
+              </Text>
+              {activeRoute.stops.slice(0, 4).map((s) => (
+                <Text key={s.id} style={[styles.caption, { color: colors.textMuted }]}>
+                  {s.stopOrder}. {s.stopName} · Pickup {s.pickupTime} / Drop {s.dropTime}
+                </Text>
+              ))}
+            </View>
+          ) : null}
+
           <PrimaryButton
             label={t("driver.startTrip")}
-            onPress={() => void handleStartTrip()}
+            onPress={() => void handleOpenStartChecklist()}
             loading={actionBusy}
             disabled={!activeRoute || !activeVehicle || !isModuleEnabled(entitlements, "transportLiveGps")}
           />
@@ -388,6 +534,98 @@ export default function DriverTripScreen() {
             <PrimaryButton
               label={t("common.cancel")}
               onPress={() => setSosModalOpen(false)}
+              variant="secondary"
+            />
+          </AppCard>
+        </View>
+      </Modal>
+
+      {/* Pre-Start Trip Verification Checklist Modal */}
+      <Modal
+        visible={confirmStartOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setConfirmStartOpen(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <AppCard style={{ width: "100%", maxWidth: 420 }}>
+            <View style={styles.iconRow}>
+              <CheckCircle2 size={20} color={colors.successText} />
+              <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+                Pre-Trip Verification
+              </Text>
+            </View>
+            <View style={{ gap: 6 }}>
+              <Text style={[styles.body, { color: colors.textSecondary }]}>
+                • School: {school?.name || "Verified School"}
+              </Text>
+              <Text style={[styles.body, { color: colors.textSecondary }]}>
+                • Vehicle: {activeVehicle ? `${activeVehicle.vehicleCode} (${activeVehicle.registrationNumber})` : "Missing"}
+              </Text>
+              <Text style={[styles.body, { color: colors.textSecondary }]}>
+                • Route: {activeRoute ? `${activeRoute.routeCode} · ${activeRoute.routeName}` : "Missing"}
+              </Text>
+              <Text style={[styles.body, { color: permState?.foreground ? colors.successText : colors.dangerText }]}>
+                • GPS Permission: {permState?.foreground ? "Granted" : "Required"}
+              </Text>
+              <Text style={[styles.body, { color: permState?.servicesEnabled ? colors.successText : colors.dangerText }]}>
+                • Location Services: {permState?.servicesEnabled ? "Enabled" : "Disabled"}
+              </Text>
+            </View>
+            <PrimaryButton
+              label="Confirm & Start Live Tracking"
+              onPress={() => void handleStartTrip()}
+              loading={actionBusy}
+              disabled={!activeVehicle || !activeRoute}
+            />
+            <PrimaryButton
+              label={t("common.cancel")}
+              onPress={() => setConfirmStartOpen(false)}
+              variant="secondary"
+            />
+          </AppCard>
+        </View>
+      </Modal>
+
+      {/* Pause Trip Reason Modal */}
+      <Modal
+        visible={pauseModalOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setPauseModalOpen(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <AppCard style={{ width: "100%", maxWidth: 420 }}>
+            <View style={styles.iconRow}>
+              <Pause size={18} color={colors.warningText} />
+              <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+                Pause Active Trip
+              </Text>
+            </View>
+            <TextInput
+              value={pauseReason}
+              onChangeText={setPauseReason}
+              placeholder="Enter authorized pause reason..."
+              placeholderTextColor={colors.textMuted}
+              multiline
+              style={[
+                styles.sosInput,
+                {
+                  backgroundColor: colors.backgroundSecondary,
+                  borderColor: colors.border,
+                  color: colors.textPrimary,
+                },
+              ]}
+            />
+            <PrimaryButton
+              label="Confirm Pause Trip"
+              onPress={() => void handlePauseTrip()}
+              loading={actionBusy}
+              disabled={pauseReason.trim().length < 3}
+            />
+            <PrimaryButton
+              label={t("common.cancel")}
+              onPress={() => setPauseModalOpen(false)}
               variant="secondary"
             />
           </AppCard>

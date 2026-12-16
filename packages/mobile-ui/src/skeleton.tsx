@@ -7,6 +7,7 @@ import {
   SPACING,
   getAttendanceThemeTokens,
   getThemeColors,
+  getTransportThemeTokens,
   type ResolvedThemeMode,
 } from "@scholonix/mobile-shared";
 import { USE_NATIVE_DRIVER } from "./smooth-motion";
@@ -409,6 +410,81 @@ export function ResourcesSkeleton({ mode }: { mode: ResolvedThemeMode }) {
             <SkeletonBlock mode={mode} width={32} height={32} borderRadius={16} />
           </View>
         ))}
+      </View>
+    </View>
+  );
+}
+
+export function TransportSkeleton({ mode }: { mode: ResolvedThemeMode }) {
+  const tokens = getTransportThemeTokens(mode);
+
+  return (
+    <View style={styles.bodyNoPad}>
+      <View style={styles.betweenRow}>
+        <SkeletonBlock mode={mode} width={140} height={18} borderRadius={8} />
+        <SkeletonBlock mode={mode} width={86} height={26} borderRadius={999} />
+      </View>
+
+      {/* 5 shortcut cards skeleton */}
+      <View style={styles.filterRow}>
+        {[0, 1, 2, 3, 4].map((idx) => (
+          <View
+            key={idx}
+            style={[
+              styles.card,
+              {
+                flex: 1,
+                padding: 10,
+                alignItems: "center",
+                borderRadius: 16,
+                backgroundColor: tokens.cardBg,
+                borderColor: tokens.cardBorder,
+              },
+            ]}
+          >
+            <SkeletonBlock mode={mode} width={34} height={34} borderRadius={10} />
+            <SkeletonBlock mode={mode} width="90%" height={10} borderRadius={5} />
+          </View>
+        ))}
+      </View>
+
+      {/* Live Tracking Card Skeleton */}
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
+        ]}
+      >
+        <View style={styles.betweenRow}>
+          <SkeletonBlock mode={mode} width={150} height={16} borderRadius={8} />
+          <SkeletonBlock mode={mode} width={82} height={24} borderRadius={999} />
+        </View>
+        <SkeletonBlock mode={mode} height={64} borderRadius={16} />
+        <SkeletonBlock mode={mode} height={168} borderRadius={18} />
+        <View style={styles.betweenRow}>
+          <SkeletonBlock mode={mode} width={58} height={28} borderRadius={8} />
+          <SkeletonBlock mode={mode} width={58} height={28} borderRadius={8} />
+          <SkeletonBlock mode={mode} width={58} height={28} borderRadius={8} />
+          <SkeletonBlock mode={mode} width={58} height={28} borderRadius={8} />
+        </View>
+      </View>
+
+      {/* Today Info Skeleton */}
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
+        ]}
+      >
+        <SkeletonBlock mode={mode} width={170} height={16} borderRadius={8} />
+        <View style={styles.gridTwo}>
+          <SkeletonBlock mode={mode} width="48%" height={64} borderRadius={14} />
+          <SkeletonBlock mode={mode} width="48%" height={64} borderRadius={14} />
+        </View>
+        <View style={styles.gridTwo}>
+          <SkeletonBlock mode={mode} width="48%" height={64} borderRadius={14} />
+          <SkeletonBlock mode={mode} width="48%" height={64} borderRadius={14} />
+        </View>
       </View>
     </View>
   );

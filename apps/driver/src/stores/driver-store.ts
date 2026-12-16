@@ -63,6 +63,7 @@ interface DriverSessionState {
   school: MobileSchoolSummary | null;
   entitlements: EffectiveTenantEntitlements | null;
   activeTripId: string | null;
+  activeVehicleId: string | null;
   gpsTrackingActive: boolean;
   lastTelemetryText: string | null;
   themePreference: ThemePreference;
@@ -78,7 +79,7 @@ interface DriverSessionState {
   completeOnboarding: () => Promise<void>;
   resetOnboarding: () => Promise<void>;
   setOnline: (online: boolean) => void;
-  setActiveTripId: (tripId: string | null) => Promise<void>;
+  setActiveTripId: (tripId: string | null, vehicleId?: string | null) => Promise<void>;
   setGpsTrackingActive: (active: boolean) => void;
   setLastTelemetryText: (text: string | null) => void;
   refreshPendingCount: () => Promise<void>;
@@ -91,6 +92,8 @@ interface DriverSessionState {
     channel?: "EMAIL" | "SMS";
     schoolSlug?: string;
     baseUrl?: string;
+    acceptedTerms?: boolean;
+    termsVersion?: string;
   }) => Promise<void>;
   updateTemporaryPassword: (params: { currentPassword?: string; newPassword: string }) => Promise<void>;
   signOut: () => Promise<void>;
@@ -107,6 +110,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
   school: null,
   entitlements: null,
   activeTripId: null,
+  activeVehicleId: null,
   gpsTrackingActive: false,
   lastTelemetryText: null,
   themePreference: "system",
@@ -271,13 +275,16 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
 
   setOnline: (online: boolean) => set({ isOnline: online }),
 
-  setActiveTripId: async (tripId: string | null) => {
+  setActiveTripId: async (tripId: string | null, vehicleId?: string | null) => {
     if (tripId) {
       await writeSecureValue(KEY_DRIVER_ACTIVE_TRIP, tripId);
     } else {
       await deleteSecureValue(KEY_DRIVER_ACTIVE_TRIP);
     }
-    set({ activeTripId: tripId });
+    set({
+      activeTripId: tripId,
+      ...(vehicleId !== undefined ? { activeVehicleId: vehicleId } : {}),
+    });
   },
 
   setGpsTrackingActive: (active: boolean) => set({ gpsTrackingActive: active }),
@@ -313,7 +320,21 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
     const summary = await driverOfflineQueue.flush(async (item) => {
       if (!get().token) return { ok: false, error: "Not authenticated" };
       try {
-        await client.mutateLiveBus(item.payload);
+        if (item.payload.action === "INGEST_GPS_PING" && item.payload.busId) {
+          await client.postTrackingLocation({
+            tripId: item.payload.tripId,
+            busId: item.payload.busId,
+            latitude: item.payload.lat,
+            longitude: item.payload.lng,
+            speed: item.payload.speedKmh ?? null,
+            heading: item.payload.heading ?? null,
+            accuracy: item.payload.accuracyM ?? null,
+            timestamp: item.payload.recordedAt || new Date().toISOString(),
+            isOfflineSync: true,
+          });
+        } else {
+          await client.mutateLiveBus(item.payload);
+        }
         return { ok: true };
       } catch (err) {
         if (err instanceof MobileApiError && err.status >= 400 && err.status < 500 && err.status !== 408 && err.status !== 429) {
@@ -329,7 +350,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
     return summary;
   },
 
-  signIn: async ({ identifier, password, verificationToken, channel, schoolSlug, baseUrl }) => {
+  signIn: async ({ identifier, password, verificationToken, channel, schoolSlug, baseUrl, acceptedTerms, termsVersion }) => {
     set({ isLoading: true, error: null });
     try {
       if (baseUrl) {
@@ -342,6 +363,8 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
         channel,
         schoolSlug: schoolSlug?.trim() || undefined,
         appSurface: "driver",
+        acceptedTerms,
+        termsVersion,
       });
       await Promise.all([
         writeSecureValue(DRIVER_BEARER_KEY, res.token),

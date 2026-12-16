@@ -62,6 +62,9 @@ export interface TransportStopRecord {
   dropTime: string;
   landmark: string | null;
   monthlyFeeInr: number | null;
+  lat?: number | null;
+  lng?: number | null;
+  geofenceRadiusM?: number | null;
 }
 
 export interface TransportRouteRecord {
@@ -79,6 +82,13 @@ export interface TransportRouteRecord {
   seatingCapacity: number;
   allocatedSeats: number;
   status: TransportRouteStatus;
+  schoolLat?: number | null;
+  schoolLng?: number | null;
+  schoolName?: string | null;
+  distanceMeters?: number | null;
+  durationSeconds?: number | null;
+  speedLimitKmh?: number | null;
+  routeGeometryJson?: Array<[number, number]> | null;
   stops: TransportStopRecord[];
   createdAt: string;
   updatedAt: string;

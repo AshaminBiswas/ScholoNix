@@ -15,7 +15,11 @@
       "supportsTablet": true,
       "infoPlist": {
         "NSCameraUsageDescription": "Upload homework pages or update student profile photo.",
-        "NSPhotoLibraryUsageDescription": "Select assignment documents or profile photos to upload."
+        "NSPhotoLibraryUsageDescription": "Select assignment documents or profile photos to upload.",
+        "LSApplicationQueriesSchemes": [
+          "tel",
+          "mailto"
+        ]
       }
     },
     "android": {

@@ -74,6 +74,8 @@ export interface MobileAuthUser {
   schoolId: string | null;
   mustChangePassword: boolean;
   passwordStatus: string;
+  termsAcceptedAt?: string | null;
+  termsAcceptedVersion?: string | null;
 }
 
 export interface MobileSchoolSummary {
@@ -538,33 +540,87 @@ export interface MobileTransportStop {
   pickupTime: string;
   dropTime: string;
   sequenceOrder: number;
+  landmark?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  geofenceRadiusM?: number | null;
+}
+
+export interface MobileTransportEtaSummary {
+  etaMinutes: number | null;
+  estimatedArrivalIso: string | null;
+  distanceRemainingMeters: number | null;
+  nextStopName: string | null;
+  expectedSchoolArrivalIso: string | null;
+  isEstimate: true;
+  provider: "osrm" | "route-geometry" | "unavailable";
+  unavailableReason: string | null;
 }
 
 export interface MobileActiveTripSummary {
   id: string;
   status: string;
+  tripMode?: "PICKUP" | "DROP";
+  driverName?: string | null;
+  vehicleCode?: string | null;
   currentLat: number | null;
   currentLng: number | null;
   speedKmh: number | null;
+  heading?: number | null;
+  accuracyM?: number | null;
+  liveStage?: string | null;
+  deviatedFromRoute?: boolean;
+  eta?: MobileTransportEtaSummary | null;
+  startedAt?: string;
   updatedAt: string;
+  checkpointsCount?: number;
+  sosReason?: string | null;
+  pauseReason?: string | null;
+  cancelReason?: string | null;
+}
+
+export interface MobileTransportUpdateItem {
+  id: string;
+  category: "LIVE" | "ALERT" | "ANNOUNCEMENT";
+  badge: string;
+  title: string;
+  message: string;
+  timestamp: string;
+  unread?: boolean;
+  stopName?: string | null;
 }
 
 export interface MobileTransportInfo {
   assigned: boolean;
-  busNumber: string;
-  registrationNumber: string;
-  capacity: number;
-  routeName: string;
-  routeCode: string;
-  yourStop: string;
-  pickupTime: string;
-  dropTime: string;
-  driverName: string;
+  liveGpsEnabled?: boolean;
+  busNumber: string | null;
+  registrationNumber: string | null;
+  capacity: number | null;
+  allocatedSeats?: number | null;
+  vehicleType?: "BUS" | "MINI_BUS" | "VAN" | null;
+  vehicleStatus?: "ACTIVE" | "MAINTENANCE" | "INACTIVE" | null;
+  allocationRef?: string | null;
+  tripMode?: "BOTH_WAYS" | "PICKUP_ONLY" | "DROP_ONLY" | null;
+  routeStatus?: "ACTIVE" | "SUSPENDED" | null;
+  routeName: string | null;
+  routeCode: string | null;
+  schoolLat?: number | null;
+  schoolLng?: number | null;
+  schoolName?: string | null;
+  distanceMeters?: number | null;
+  durationSeconds?: number | null;
+  routeGeometryJson?: Array<[number, number]> | null;
+  yourStop: string | null;
+  pickupTime: string | null;
+  dropTime: string | null;
+  driverName: string | null;
   driverPhone: string | null;
   attendantName: string | null;
   attendantPhone: string | null;
+  emergencyContact?: string | null;
   stops: MobileTransportStop[];
   activeTrip: MobileActiveTripSummary | null;
+  updates?: MobileTransportUpdateItem[];
 }
 
 export interface MobileTransportResponse {
@@ -670,7 +726,12 @@ export interface TransportWorkspaceSnapshot {
 }
 
 export type LiveBusTripMode = "PICKUP" | "DROP";
-export type LiveBusTripStatus = "IN_PROGRESS" | "SOS_ALERT" | "COMPLETED";
+export type LiveBusTripStatus =
+  | "IN_PROGRESS"
+  | "PAUSED"
+  | "SOS_ALERT"
+  | "COMPLETED"
+  | "CANCELLED";
 export type LiveBusCheckpointAction = "BOARDED" | "DROPPED" | "ABSENT";
 
 export interface LiveBusCheckpointItem {
@@ -693,14 +754,18 @@ export interface LiveBusTripRecord {
   driverName: string;
   tripMode: LiveBusTripMode;
   status: LiveBusTripStatus;
+  liveStage?: string | null;
   startedAt: string;
   endedAt: string | null;
   lastLat: number | null;
   lastLng: number | null;
   lastSpeedKmh: number | null;
   lastHeading: number | null;
+  lastAccuracyM?: number | null;
   lastPingAt: string | null;
   sosReason: string | null;
+  pauseReason?: string | null;
+  cancelReason?: string | null;
   checkpoints: LiveBusCheckpointItem[];
 }
 

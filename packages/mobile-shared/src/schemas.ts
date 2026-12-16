@@ -14,6 +14,8 @@ export const mobileLoginSchema = z
     channel: z.enum(["EMAIL", "SMS"]).optional(),
     schoolSlug: z.string().trim().min(2).max(100).optional(),
     appSurface: z.enum(["campus", "driver"]).default("campus"),
+    acceptedTerms: z.boolean().optional(),
+    termsVersion: z.string().trim().min(1).max(40).optional(),
   })
   .refine((data) => Boolean(data.password || data.verificationToken), {
     message: "Either password or OTP verification token is required",
@@ -71,6 +73,21 @@ export const liveBusMutationSchema = z.discriminatedUnion("action", [
     tripMode: z.enum(["PICKUP", "DROP"]).default("PICKUP"),
     lat: z.number().min(-90).max(90).optional().nullable(),
     lng: z.number().min(-180).max(180).optional().nullable(),
+    accuracyM: z.number().min(0).max(5000).optional().nullable(),
+  }),
+  z.object({
+    action: z.literal("PAUSE_TRIP"),
+    tripId: z.string().trim().min(1),
+    reason: z.string().trim().min(3).max(255),
+  }),
+  z.object({
+    action: z.literal("RESUME_TRIP"),
+    tripId: z.string().trim().min(1),
+  }),
+  z.object({
+    action: z.literal("CANCEL_TRIP"),
+    tripId: z.string().trim().min(1),
+    reason: z.string().trim().min(3).max(255),
   }),
   z.object({
     action: z.literal("END_TRIP"),
@@ -79,10 +96,14 @@ export const liveBusMutationSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("INGEST_GPS_PING"),
     tripId: z.string().trim().min(1),
+    busId: z.string().trim().optional().nullable(),
     lat: z.number().min(-90).max(90),
     lng: z.number().min(-180).max(180),
-    speedKmh: z.number().min(0).max(180).optional().nullable(),
+    speedKmh: z.number().min(0).max(200).optional().nullable(),
     heading: z.number().min(0).max(360).optional().nullable(),
+    accuracyM: z.number().min(0).max(5000).optional().nullable(),
+    recordedAt: z.string().datetime().optional().nullable(),
+    isOfflineSync: z.boolean().optional(),
   }),
   z.object({
     action: z.literal("RECORD_CHECKPOINT"),
