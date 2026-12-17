@@ -621,6 +621,22 @@ describe("Starter Plan 6: Fee Management Core API, Financial Integrity & Securit
     );
     expect(unconfiguredPay.status).toBe(422);
 
+    // 3b. Failure Case: Card/NetBanking disabled on mobile fee pay -> 400
+    const cardBlockedPay = await mobileFeesPayPost(
+      new NextRequest("http://localhost:3000/api/mobile/fees/pay", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.student1Cookie },
+        body: JSON.stringify({
+          studentId: tenant.student1Id,
+          feeLabels: ["Transport Fee"],
+          assignmentIds: [transportAssign.id],
+          amountPaise: 150_000,
+          paymentMethod: "CARD",
+        }),
+      }),
+    );
+    expect(cardBlockedPay.status).toBe(400);
+
     // 4. Failure Case: Admin cannot activate placeholder UPI ID ("school@upi") -> 400
     const badCfgRes = await feesPost(
       new NextRequest("http://localhost:3000/api/school/fees", {

@@ -30,6 +30,7 @@ import Svg, {
 import { useTranslation } from "react-i18next";
 import {
   Activity,
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   ArrowLeftRight,
@@ -90,7 +91,7 @@ import {
 import { useHardwareBack } from "./use-hardware-back";
 
 export type FeesTabKey = "overview" | "transactions" | "invoices";
-export type FeesPaymentMethodChoice = "UPI" | "CARD" | "NET_BANKING";
+export type FeesPaymentMethodChoice = "UPI";
 
 export interface FeesWardOption {
   studentId: string;
@@ -156,6 +157,7 @@ export interface FeesViewProps {
     reason?: string,
   ) => Promise<{ order: PortalFeePaymentOrderItem; message?: string | null } | void>;
   onOpenUpiUrl?: (upiUri: string) => Promise<boolean> | boolean;
+  onResetPaymentError?: () => void;
   onDownloadPdf?: (input: BuildFeePdfInput, suggestedFileName: string) => Promise<void> | void;
   onBack: () => void;
   isFocused?: boolean;
@@ -285,6 +287,7 @@ export function FeesView({
   onConfirmUtr,
   onCancelOrder,
   onOpenUpiUrl,
+  onResetPaymentError,
   onDownloadPdf,
   onBack,
   isFocused = true,
@@ -336,8 +339,6 @@ export function FeesView({
   const [appliedMaxPaise, setAppliedMaxPaise] = useState<number | null>(null);
 
   // Payment modal state
-  const [selectedPayMethod, setSelectedPayMethod] =
-    useState<FeesPaymentMethodChoice>("UPI");
   const [selectedPayHeadIds, setSelectedPayHeadIds] = useState<string[]>([]);
   const [activePayOrder, setActivePayOrder] = useState<PortalFeePaymentOrderItem | null>(null);
   const [activeCheckout, setActiveCheckout] = useState<FeesPayCheckoutMeta | null>(null);
@@ -368,6 +369,8 @@ export function FeesView({
     }
     if (paymentModalOpen) {
       setPaymentModalOpen(false);
+      setLocalModalError(null);
+      onResetPaymentError?.();
       return true;
     }
     if (statusDropdownOpen) {
@@ -519,13 +522,19 @@ export function FeesView({
         : feeSummary.paidPaise + feeSummary.outstandingPaise;
       const paid = feeSummary.paidPaise;
       const due = feeSummary.outstandingPaise;
-      const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 100;
+      const pct =
+        total > 0 ? (due > 0 ? Math.min(99, Math.floor((paid / total) * 100)) : 100) : 100;
       return { totalPaise: total, paidPaise: paid, duePaise: due, pct };
     }
     const totalPaise = overviewHeads.reduce((s, h) => s + h.amountPaise, 0);
     const paidPaise = overviewHeads.reduce((s, h) => s + h.paidPaise, 0);
     const duePaise = overviewHeads.reduce((s, h) => s + h.duePaise, 0);
-    const pct = totalPaise > 0 ? Math.min(100, Math.round((paidPaise / totalPaise) * 100)) : 100;
+    const pct =
+      totalPaise > 0
+        ? duePaise > 0
+          ? Math.min(99, Math.floor((paidPaise / totalPaise) * 100))
+          : 100
+        : 100;
     return { totalPaise, paidPaise, duePaise, pct };
   }, [activeMonth, activeYear, fallbackYear, feeSummary, overviewHeads, yearAssignments.length]);
 
@@ -549,6 +558,7 @@ export function FeesView({
     setActiveCheckout(null);
     setUtrInput("");
     setLocalModalError(null);
+    onResetPaymentError?.();
     const unpaidSet = new Set(unpaidPayableHeads.map((h) => h.id));
     if (targetHeadIds && targetHeadIds.length > 0) {
       const valid = targetHeadIds.filter((id) => unpaidSet.has(id));
@@ -577,6 +587,7 @@ export function FeesView({
     );
     setUtrInput(order.submittedUtr || "");
     setLocalModalError(null);
+    onResetPaymentError?.();
     setPaymentModalOpen(true);
   };
 
@@ -597,7 +608,40 @@ export function FeesView({
     paymentConfig?.isUpiActive && paymentConfig?.upiId,
   );
 
+  // Keep active modal order synchronized with live background polling / foreground sync
+  useEffect(() => {
+    if (!activePayOrder || !feeSummary?.pendingOrders) return;
+    const latest = feeSummary.pendingOrders.find((o) => o.orderId === activePayOrder.orderId);
+    if (!latest) return;
+    if (latest.status === "PAID") {
+      setActivePayOrder(null);
+      setActiveCheckout(null);
+      setUtrInput("");
+      setSelectedPayHeadIds([]);
+      setLocalModalError(null);
+      setPaymentModalOpen(false);
+      setToastText(t("fees.paymentSuccessToast"));
+      return;
+    }
+    if (
+      latest.status === "FAILED" ||
+      latest.status === "AMOUNT_MISMATCH" ||
+      latest.status === "EXPIRED"
+    ) {
+      if (latest.status !== activePayOrder.status) {
+        setActivePayOrder(latest);
+        setLocalModalError(latest.failureReason || t("fees.orderFailed"));
+      }
+      return;
+    }
+    if (latest.status !== activePayOrder.status || latest.submittedUtr !== activePayOrder.submittedUtr) {
+      setActivePayOrder(latest);
+    }
+  }, [activePayOrder, feeSummary?.pendingOrders, t]);
+
   const togglePayHeadId = (headId: string) => {
+    setLocalModalError(null);
+    onResetPaymentError?.();
     setSelectedPayHeadIds((prev) =>
       prev.includes(headId) ? prev.filter((id) => id !== headId) : [...prev, headId],
     );
@@ -1380,14 +1424,34 @@ export function FeesView({
                             </View>
                             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                               {ord.status === "INITIATED" ? (
-                                <Pressable
-                                  onPress={() => openExistingOrderModal(ord)}
-                                  style={styles.inlinePayBadge}
-                                >
-                                  <Text style={styles.inlinePayBadgeText}>
-                                    {t("fees.enterUtrBtn")}
-                                  </Text>
-                                </Pressable>
+                                <>
+                                  {ord.upiUri && onOpenUpiUrl ? (
+                                    <Pressable
+                                      onPress={() => {
+                                        openExistingOrderModal(ord);
+                                        void onOpenUpiUrl(ord.upiUri!);
+                                      }}
+                                      style={styles.inlinePayBadge}
+                                    >
+                                      <Text style={styles.inlinePayBadgeText}>
+                                        {t("fees.payShort")}
+                                      </Text>
+                                    </Pressable>
+                                  ) : null}
+                                  <Pressable
+                                    onPress={() => openExistingOrderModal(ord)}
+                                    style={[
+                                      styles.inlinePayBadge,
+                                      ord.upiUri && onOpenUpiUrl
+                                        ? { backgroundColor: "#0F172A" }
+                                        : null,
+                                    ]}
+                                  >
+                                    <Text style={styles.inlinePayBadgeText}>
+                                      {t("fees.enterUtrBtn")}
+                                    </Text>
+                                  </Pressable>
+                                </>
                               ) : isFailed ? (
                                 <Pressable
                                   onPress={() => openPaymentModal(ord.assignmentIds)}
@@ -3180,6 +3244,7 @@ export function FeesView({
                   setActivePayOrder(null);
                   setActiveCheckout(null);
                   setLocalModalError(null);
+                  onResetPaymentError?.();
                 }}
               >
                 <X size={20} color={tokens.textPrimary} />
@@ -3519,72 +3584,53 @@ export function FeesView({
               <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
                 {t("fees.selectPaymentMethod")}
               </Text>
-              <View style={styles.payMethodsGrid}>
-                {(
-                  [
-                    ["UPI", t("fees.methodUpi")],
-                    ["CARD", t("fees.methodCard")],
-                    ["NET_BANKING", t("fees.methodNetBank")],
-                  ] as const
-                ).map(([key, lbl]) => {
-                  const sel = selectedPayMethod === key;
-                  return (
-                    <Pressable
-                      key={key}
-                      onPress={() => setSelectedPayMethod(key)}
-                      style={styles.payMethodTouch}
-                    >
-                      {sel ? (
-                        <LinearGradient
-                          colors={tokens.activeTabGradient}
-                          style={styles.payMethodPillActive}
-                        >
-                          <Text style={styles.payMethodTextActive}>{lbl}</Text>
-                        </LinearGradient>
-                      ) : (
-                        <View
-                          style={[
-                            styles.payMethodPillInactive,
-                            {
-                              backgroundColor: tokens.miniCardBg,
-                              borderColor: tokens.miniCardBorder,
-                            },
-                          ]}
-                        >
-                          <Text
-                            style={[styles.payMethodTextInactive, { color: tokens.textPrimary }]}
-                          >
-                            {lbl}
-                          </Text>
-                        </View>
-                      )}
-                    </Pressable>
-                  );
-                })}
+              <View
+                style={[
+                  styles.payMethodPillInactive,
+                  {
+                    backgroundColor: "rgba(104, 21, 245, 0.08)",
+                    borderColor: "#6815F5",
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                    paddingHorizontal: 14,
+                  },
+                ]}
+              >
+                <Text style={[styles.payMethodTextInactive, { color: "#6815F5" }]}>
+                  {t("fees.methodUpi")}
+                </Text>
+                <Text style={[styles.payCatMeta, { color: tokens.textMuted }]}>
+                  GPay • PhonePe • Paytm • BHIM
+                </Text>
               </View>
             </View>
 
-            {selectedPayMethod === "UPI" && paymentConfig && !isUpiConfiguredForSchool ? (
-              <Text style={[styles.paymentErrorText, { color: tokens.textDue }]}>
-                {t("fees.upiNotConfigured")}
-              </Text>
-            ) : null}
-
-            {localModalError || paymentError ? (
-              <Text style={[styles.paymentErrorText, { color: tokens.textDue }]}>
-                {localModalError || paymentError}
-              </Text>
+            {paymentConfig && !isUpiConfiguredForSchool ? (
+              <View style={styles.paymentErrorBox}>
+                <AlertCircle size={15} color={tokens.textDue} />
+                <Text style={[styles.paymentErrorText, { color: tokens.textDue, flex: 1 }]}>
+                  {t("fees.upiNotConfigured")}
+                </Text>
+              </View>
+            ) : localModalError || paymentError ? (
+              <View style={styles.paymentErrorBox}>
+                <AlertCircle size={15} color={tokens.textDue} />
+                <Text style={[styles.paymentErrorText, { color: tokens.textDue, flex: 1 }]}>
+                  {localModalError || paymentError}
+                </Text>
+              </View>
             ) : null}
 
             <Pressable
               disabled={
                 paying ||
                 selectedPayTotalPaise <= 0 ||
-                (selectedPayMethod === "UPI" && Boolean(paymentConfig) && !isUpiConfiguredForSchool)
+                (Boolean(paymentConfig) && !isUpiConfiguredForSchool)
               }
               onPress={async () => {
                 if (!onPayDue || selectedPayTotalPaise <= 0) return;
                 setLocalModalError(null);
+                onResetPaymentError?.();
                 const chosenHeads =
                   selectedPayableHeads.length > 0
                     ? selectedPayableHeads
@@ -3596,13 +3642,36 @@ export function FeesView({
                 const chosenCategories = Array.from(
                   new Set(chosenHeads.map((h) => h.category).filter(Boolean)),
                 );
+                // If an active INITIATED order already exists for this exact amount & selection, resume it & launch UPI app
+                const existingInitiated = actionablePendingOrders.find((ord) => {
+                  if (ord.status !== "INITIATED") return false;
+                  if (ord.amountPaise !== selectedPayTotalPaise) return false;
+                  if (new Date(ord.expiresAt).getTime() <= Date.now()) return false;
+                  if (chosenIds.length === 0) return ord.assignmentIds.length === 0;
+                  return (
+                    ord.assignmentIds.length === chosenIds.length &&
+                    chosenIds.every((id) => ord.assignmentIds.includes(id))
+                  );
+                });
+                if (existingInitiated) {
+                  openExistingOrderModal(existingInitiated);
+                  if (existingInitiated.upiUri && onOpenUpiUrl) {
+                    const opened = await onOpenUpiUrl(existingInitiated.upiUri);
+                    if (!opened) {
+                      setLocalModalError(
+                        "No UPI app opened automatically. Scan the QR code or copy the UPI ID above, then enter your UTR.",
+                      );
+                    }
+                  }
+                  return;
+                }
                 try {
                   const result = await onPayDue({
                     feeLabels: chosenLabels.length > 0 ? chosenLabels : ["School Fee Dues"],
                     assignmentIds: chosenIds.length > 0 ? chosenIds : undefined,
                     categories: chosenCategories.length > 0 ? chosenCategories : undefined,
                     amountPaise: selectedPayTotalPaise,
-                    paymentMethod: selectedPayMethod,
+                    paymentMethod: "UPI",
                   });
                   if (result && typeof result === "object" && result.status === "SUCCESS") {
                     setToastText(result.message || t("fees.paymentSuccessToast"));
@@ -3636,7 +3705,7 @@ export function FeesView({
                   styles.verifyPayBtn,
                   paying ||
                   selectedPayTotalPaise <= 0 ||
-                  (selectedPayMethod === "UPI" && Boolean(paymentConfig) && !isUpiConfiguredForSchool)
+                  (Boolean(paymentConfig) && !isUpiConfiguredForSchool)
                     ? { opacity: 0.55 }
                     : null,
                 ]}
@@ -4279,7 +4348,18 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   payMethodTextInactive: { fontSize: 12, fontWeight: "700" },
-  paymentErrorText: { fontSize: 12, fontWeight: "600" },
+  paymentErrorBox: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(220, 38, 38, 0.28)",
+    backgroundColor: "rgba(220, 38, 38, 0.08)",
+  },
+  paymentErrorText: { fontSize: 12, fontWeight: "600", lineHeight: 17 },
   verifyPayBtn: {
     borderRadius: 20,
     paddingVertical: 13,

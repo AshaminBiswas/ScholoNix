@@ -83,6 +83,10 @@ export async function POST(req: NextRequest) {
       upperRole === "ACCOUNTANT" ||
       upperRole === "PLATFORM_SUPER_ADMIN";
 
+    if (!isAdminActor && parsed.paymentMethod !== "UPI") {
+      throw new ValidationError("Online fee payment in the mobile app is supported via UPI only.");
+    }
+
     if (isAdminActor && parsed.referenceNo) {
       const settled = await feesService.recordPortalOnlinePayment({
         actor: feesActor,

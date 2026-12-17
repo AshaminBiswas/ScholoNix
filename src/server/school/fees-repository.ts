@@ -69,7 +69,7 @@ export const DEFAULT_FEE_SETTINGS: FeeSettingsConfig = {
   defaultAcademicYear: "2025 – 2026",
   feeCalculationBasis: "CLASS_WISE",
   showOutstandingOnParentLogin: true,
-  enabledPaymentMethods: ["UPI", "CARD", "NETBANKING", "CASH"],
+  enabledPaymentMethods: ["UPI", "CASH"],
   receiptStartingNumber: 1001,
   receiptNumberFormat: "SNX/RC/YYYY/#####",
   allowReceiptReprint: true,

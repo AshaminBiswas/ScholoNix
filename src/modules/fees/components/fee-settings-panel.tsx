@@ -85,24 +85,6 @@ const DEFAULT_PAYMENT_METHOD_CONFIGS: FeePaymentMethodConfig[] = [
     qrFileName: "school-upi-qr.png",
   },
   {
-    id: "CARD",
-    name: "Card",
-    type: "ONLINE",
-    providerDetails: "Credit / Debit Card (Visa, Mastercard, RuPay)",
-    description: "Accept Visa, Mastercard, and RuPay debit or credit cards.",
-    isActive: true,
-    isDefault: false,
-  },
-  {
-    id: "NETBANKING",
-    name: "Net Banking",
-    type: "ONLINE",
-    providerDetails: "Multiple Banks (NPCI / NetBanking)",
-    description: "Online bank-to-bank payment via NetBanking.",
-    isActive: true,
-    isDefault: false,
-  },
-  {
     id: "CASH",
     name: "Cash",
     type: "OFFLINE",
@@ -133,8 +115,6 @@ const DEFAULT_PAYMENT_METHOD_CONFIGS: FeePaymentMethodConfig[] = [
 
 const PAYMENT_METHOD_OPTIONS = [
   { id: "UPI", label: "UPI (Google Pay, PhonePe, etc.)", configurable: true },
-  { id: "CARD", label: "Debit / Credit Card", configurable: true },
-  { id: "NETBANKING", label: "Net Banking", configurable: true },
   { id: "CASH", label: "Cash", configurable: false },
   { id: "CHEQUE", label: "Cheque / DD", configurable: false },
   { id: "BANK_TRANSFER", label: "Bank Transfer (NEFT / RTGS / IMPS)", configurable: true },
@@ -462,16 +442,19 @@ export function FeeSettingsPanel({
     initReceiver.pspProvider ?? "DIRECT_UPI",
   );
   const [isUpiActive, setIsUpiActive] = useState<boolean>(Boolean(initReceiver.isUpiActive));
+  const [upiExplicitlyDisabled, setUpiExplicitlyDisabled] = useState<boolean>(false);
   const [upiConfigError, setUpiConfigError] = useState<string | null>(null);
 
   const [enabledMethods, setEnabledMethods] = useState<string[]>(
-    initial.enabledPaymentMethods ?? ["UPI", "CARD", "NETBANKING", "CASH", "CHEQUE"],
+    initial.enabledPaymentMethods ?? ["UPI", "CASH", "CHEQUE"],
   );
-  const [methodConfigs, setMethodConfigs] = useState<FeePaymentMethodConfig[]>(
-    initial.paymentMethodConfigs && initial.paymentMethodConfigs.length > 0
-      ? initial.paymentMethodConfigs
-      : DEFAULT_PAYMENT_METHOD_CONFIGS,
-  );
+  const [methodConfigs, setMethodConfigs] = useState<FeePaymentMethodConfig[]>(() => {
+    const base =
+      initial.paymentMethodConfigs && initial.paymentMethodConfigs.length > 0
+        ? initial.paymentMethodConfigs.filter((m) => m.id !== "CARD" && m.id !== "NETBANKING")
+        : DEFAULT_PAYMENT_METHOD_CONFIGS;
+    return base.length > 0 ? base : DEFAULT_PAYMENT_METHOD_CONFIGS;
+  });
   const [selectedMethodId, setSelectedMethodId] = useState<string>(
     (initial.paymentMethodConfigs?.[0]?.id ?? DEFAULT_PAYMENT_METHOD_CONFIGS[0]!.id),
   );
@@ -730,7 +713,7 @@ export function FeeSettingsPanel({
     setAllowPartialPayments(true);
     setAllowAdvancePayments(true);
     setShowOutstandingOnParentLogin(true);
-    setEnabledMethods(["UPI", "CARD", "NETBANKING", "CASH", "CHEQUE"]);
+    setEnabledMethods(["UPI", "CASH", "CHEQUE"]);
     setMethodConfigs(DEFAULT_PAYMENT_METHOD_CONFIGS);
     setSelectedMethodId(DEFAULT_PAYMENT_METHOD_CONFIGS[0]!.id);
     setReceiptPrefix("SNX/RC/");
@@ -2244,8 +2227,18 @@ export function FeeSettingsPanel({
                         disabled={!canWrite}
                         value={receiverUpiId}
                         onChange={(e) => {
-                          setReceiverUpiId(e.target.value);
+                          const nextVal = e.target.value;
+                          setReceiverUpiId(nextVal);
                           setUpiConfigError(null);
+                          const validVpa = normalizeUpiVpa(nextVal);
+                          if (validVpa && !isPlaceholderUpiId(validVpa) && !upiExplicitlyDisabled) {
+                            setIsUpiActive(true);
+                            setMethodConfigs((prev) =>
+                              prev.map((m) =>
+                                m.id === "UPI" ? { ...m, upiId: validVpa, isActive: true } : m,
+                              ),
+                            );
+                          }
                         }}
                         placeholder="e.g. sunriseschool@okaxis"
                         className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
@@ -2266,8 +2259,20 @@ export function FeeSettingsPanel({
                           disabled={!canWrite}
                           value={receiverPhone}
                           onChange={(e) => {
-                            setReceiverPhone(e.target.value);
+                            const nextPhone = e.target.value;
+                            setReceiverPhone(nextPhone);
                             setUpiConfigError(null);
+                            const ph = normalizeIndianMobile(nextPhone);
+                            const h = normalizeUpiHandle(receiverHandle || "@ybl");
+                            const derived = ph && h ? `${ph}${h}` : null;
+                            if (derived && !isPlaceholderUpiId(derived) && !upiExplicitlyDisabled) {
+                              setIsUpiActive(true);
+                              setMethodConfigs((prev) =>
+                                prev.map((m) =>
+                                  m.id === "UPI" ? { ...m, upiId: derived, isActive: true } : m,
+                                ),
+                              );
+                            }
                           }}
                           placeholder="e.g. 9876543210"
                           className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
@@ -2377,7 +2382,11 @@ export function FeeSettingsPanel({
                       labelNo="Disabled"
                       onChange={(next) => {
                         setIsUpiActive(next);
+                        setUpiExplicitlyDisabled(!next);
                         setUpiConfigError(null);
+                        setMethodConfigs((prev) =>
+                          prev.map((m) => (m.id === "UPI" ? { ...m, isActive: next } : m)),
+                        );
                       }}
                     />
                     <span className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
@@ -2593,11 +2602,15 @@ export function FeeSettingsPanel({
                                 disabled={!canWrite}
                                 labelYes="Active"
                                 labelNo="Inactive"
-                                onChange={(next) =>
+                                onChange={(next) => {
                                   setMethodConfigs((prev) =>
                                     prev.map((m) => (m.id === pm.id ? { ...m, isActive: next } : m)),
-                                  )
-                                }
+                                  );
+                                  if (pm.id === "UPI") {
+                                    setIsUpiActive(next);
+                                    setUpiExplicitlyDisabled(!next);
+                                  }
+                                }}
                               />
                             </td>
                             <td className="py-2.5 pr-3 text-center">
@@ -2756,13 +2769,17 @@ export function FeeSettingsPanel({
                           disabled={!canWrite}
                           labelYes="Active"
                           labelNo="Inactive"
-                          onChange={(next) =>
+                          onChange={(next) => {
                             setMethodConfigs((prev) =>
                               prev.map((m) =>
                                 m.id === activeMethod.id ? { ...m, isActive: next } : m,
                               ),
-                            )
-                          }
+                            );
+                            if (activeMethod.id === "UPI") {
+                              setIsUpiActive(next);
+                              setUpiExplicitlyDisabled(!next);
+                            }
+                          }}
                         />
                       </div>
 

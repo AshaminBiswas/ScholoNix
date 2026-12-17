@@ -2796,6 +2796,7 @@ export const feesService = {
     }
 
     const state = await feesRepository.read(actor.schoolId);
+    const defaultYear = state.feeSettings.defaultAcademicYear || "2026 – 2027";
     const updatedOrder = await feeOrderRepository.updateOrder(actor.schoolId, order.orderId, {
       submittedUtr: cleanUtr,
       status: "AWAITING_VERIFICATION",
@@ -2861,7 +2862,7 @@ export const feesService = {
           admissionNumber: order.admissionNumber,
           className: order.className,
           sectionName: order.sectionName,
-          academicYear: "2026 – 2027",
+          academicYear: defaultYear,
         },
         state,
       }),
@@ -2894,6 +2895,7 @@ export const feesService = {
       failureReason: params.reason?.trim() || "Cancelled by parent/student",
     });
 
+    const state = await feesRepository.read(actor.schoolId);
     return {
       order: updated,
       feeSummary: await this.buildStudentFeeSummaryPayload({
@@ -2904,8 +2906,9 @@ export const feesService = {
           admissionNumber: order.admissionNumber,
           className: order.className,
           sectionName: order.sectionName,
-          academicYear: "2026 – 2027",
+          academicYear: state.feeSettings.defaultAcademicYear || "2026 – 2027",
         },
+        state,
       }),
     };
   },
@@ -2977,6 +2980,7 @@ export const feesService = {
       }
     }
 
+    const state = await feesRepository.read(actor.schoolId);
     return {
       order,
       feeSummary: await this.buildStudentFeeSummaryPayload({
@@ -2987,8 +2991,9 @@ export const feesService = {
           admissionNumber: order.admissionNumber,
           className: order.className,
           sectionName: order.sectionName,
-          academicYear: "2026 – 2027",
+          academicYear: state.feeSettings.defaultAcademicYear || "2026 – 2027",
         },
+        state,
       }),
     };
   },

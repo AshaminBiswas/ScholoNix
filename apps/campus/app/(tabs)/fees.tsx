@@ -1,5 +1,5 @@
-import React, { useRef } from "react";
-import { Linking, Platform, Share, StyleSheet, Text } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { AppState, Linking, Platform, Share, StyleSheet, Text } from "react-native";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
@@ -8,8 +8,11 @@ import { useTranslation } from "react-i18next";
 import {
   buildFeePdf,
   isModuleEnabled,
+  MobileApiError,
   TYPOGRAPHY,
   type BuildFeePdfInput,
+  type MobileFeePayResponse,
+  type PortalFeePaymentOrderItem,
   type PortalFeeSummary,
 } from "@scholonix/mobile-shared";
 import { FeesView, type FeesPayRequest } from "@scholonix/mobile-ui";
@@ -40,6 +43,30 @@ export default function CampusFeesScreen() {
   const setSelectedChildId = useCampusSessionStore((s) => s.setSelectedChildId);
   const getClient = useCampusSessionStore((s) => s.getClient);
   const payAttemptNonceRef = useRef(0);
+  const [trackedOrderId, setTrackedOrderId] = useState<string | null>(null);
+
+  const openUpiIntentUrl = React.useCallback(async (upiUri: string): Promise<boolean> => {
+    if (!upiUri || !upiUri.trim()) return false;
+    if (Platform.OS === "web") {
+      const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+      const isMobileWeb = /Android|iPhone|iPad|iPod/i.test(ua);
+      if (!isMobileWeb) return false;
+      try {
+        await Linking.openURL(upiUri);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    try {
+      // Do not gate behind Linking.canOpenURL on Android 11+, where package visibility
+      // filters custom schemes like upi:// even when UPI apps are installed.
+      await Linking.openURL(upiUri);
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
 
   const portalQuery = useCampusPortalQuery();
   const res = portalQuery.data;
@@ -99,27 +126,71 @@ export default function CampusFeesScreen() {
   );
 
   const payMutation = useMutation({
-    mutationFn: async (request: FeesPayRequest) => {
+    mutationFn: async (request: FeesPayRequest): Promise<MobileFeePayResponse> => {
       payAttemptNonceRef.current += 1;
       const attemptKey = `mob_fee_${activeStudentId || "self"}_${request.amountPaise}_${Date.now()}_${payAttemptNonceRef.current}`;
-      return getClient().initiateFeePayment({
-        studentId: activeStudentId,
-        feeLabels: request.feeLabels,
-        assignmentIds: request.assignmentIds,
-        categories: request.categories,
-        amountPaise: request.amountPaise,
-        amount: Math.max(1, Math.round(request.amountPaise / 100)),
-        paymentMethod: request.paymentMethod,
-        idempotencyKey: attemptKey,
-      });
+      try {
+        return await getClient().initiateFeePayment({
+          studentId: activeStudentId,
+          feeLabels: request.feeLabels,
+          assignmentIds: request.assignmentIds,
+          categories: request.categories,
+          amountPaise: request.amountPaise,
+          amount: Math.max(1, Math.round(request.amountPaise / 100)),
+          paymentMethod: "UPI",
+          idempotencyKey: attemptKey,
+        });
+      } catch (err) {
+        if (err instanceof MobileApiError && err.code === "ORDER_ALREADY_PENDING") {
+          const existing = (err.details as { existingOrder?: PortalFeePaymentOrderItem } | undefined)
+            ?.existingOrder;
+          if (existing) {
+            const statusRes = await getClient()
+              .getFeeOrderStatus(existing.orderId)
+              .catch(() => null);
+            const resolvedOrder = statusRes?.order ?? existing;
+            if (
+              resolvedOrder.status === "INITIATED" ||
+              resolvedOrder.status === "AWAITING_VERIFICATION"
+            ) {
+              return {
+                success: true,
+                status: "PENDING_GATEWAY_CONFIRMATION",
+                orderId: resolvedOrder.orderId,
+                order: resolvedOrder,
+                amountPaise: resolvedOrder.amountPaise,
+                studentId: resolvedOrder.studentId,
+                paymentMethod: "UPI",
+                checkout:
+                  resolvedOrder.upiUri && resolvedOrder.receiverUpiId
+                    ? {
+                        orderId: resolvedOrder.orderId,
+                        amountPaise: resolvedOrder.amountPaise,
+                        amountRupees: Math.max(1, Math.round(resolvedOrder.amountPaise / 100)),
+                        upiUri: resolvedOrder.upiUri,
+                        vpa: resolvedOrder.receiverUpiId,
+                        merchantName: resolvedOrder.receiverName || school?.name || "ScholoNix",
+                      }
+                    : undefined,
+                feeSummary: statusRes?.feeSummary,
+                message:
+                  resolvedOrder.status === "AWAITING_VERIFICATION"
+                    ? "UTR already submitted and awaiting school verification."
+                    : "Resumed your in-progress UPI payment order.",
+              };
+            }
+          }
+        }
+        throw err;
+      }
     },
     onSuccess: async (payRes) => {
       applyFreshFeeSummary(payRes.feeSummary);
+      if (payRes.order?.orderId) {
+        setTrackedOrderId(payRes.order.orderId);
+      }
       if (payRes.status === "PENDING_GATEWAY_CONFIRMATION" && payRes.checkout?.upiUri) {
-        const supported = await Linking.canOpenURL(payRes.checkout.upiUri).catch(() => false);
-        if (supported) {
-          await Linking.openURL(payRes.checkout.upiUri).catch(() => undefined);
-        }
+        await openUpiIntentUrl(payRes.checkout.upiUri);
       }
       void invalidateCampusPortalQueries(queryClient);
     },
@@ -131,6 +202,9 @@ export default function CampusFeesScreen() {
     },
     onSuccess: (res) => {
       applyFreshFeeSummary(res.feeSummary);
+      if (res.settled || res.order.status === "PAID") {
+        setTrackedOrderId(null);
+      }
       void invalidateCampusPortalQueries(queryClient);
     },
   });
@@ -141,9 +215,63 @@ export default function CampusFeesScreen() {
     },
     onSuccess: (res) => {
       applyFreshFeeSummary(res.feeSummary);
+      setTrackedOrderId(null);
       void invalidateCampusPortalQueries(queryClient);
     },
   });
+
+  const openPendingOrderId =
+    trackedOrderId ??
+    feeSummary?.pendingOrders?.find(
+      (o) => o.status === "INITIATED" || o.status === "AWAITING_VERIFICATION",
+    )?.orderId ??
+    null;
+
+  const syncOrderAndPortalNow = React.useCallback(
+    async (orderIdToCheck: string | null) => {
+      try {
+        if (orderIdToCheck) {
+          const statusRes = await getClient().getFeeOrderStatus(orderIdToCheck);
+          applyFreshFeeSummary(statusRes.feeSummary);
+          if (
+            statusRes.order.status === "PAID" ||
+            statusRes.order.status === "CANCELLED" ||
+            statusRes.order.status === "EXPIRED"
+          ) {
+            setTrackedOrderId(null);
+          }
+        }
+      } catch {
+        // Ignore transient offline sync checks
+      }
+      void invalidateCampusPortalQueries(queryClient);
+    },
+    [applyFreshFeeSummary, getClient, queryClient],
+  );
+
+  // Auto-refresh when returning to foreground from external UPI app (GPay / PhonePe / Paytm)
+  useEffect(() => {
+    if (!isFocused) return;
+    let lastState = AppState.currentState;
+    const sub = AppState.addEventListener("change", (nextState) => {
+      const returnedToForeground =
+        (lastState === "background" || lastState === "inactive") && nextState === "active";
+      lastState = nextState;
+      if (returnedToForeground) {
+        void syncOrderAndPortalNow(openPendingOrderId);
+      }
+    });
+    return () => sub.remove();
+  }, [isFocused, openPendingOrderId, syncOrderAndPortalNow]);
+
+  // Poll active pending order every 4s so webhook settlement or accountant verification updates UI immediately
+  useEffect(() => {
+    if (!isFocused || !openPendingOrderId) return;
+    const timer = setInterval(() => {
+      void syncOrderAndPortalNow(openPendingOrderId);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [isFocused, openPendingOrderId, syncOrderAndPortalNow]);
 
   const handleDownloadPdf = async (input: BuildFeePdfInput, suggestedFileName: string) => {
     const pdfContent = buildFeePdf(input);
@@ -276,10 +404,12 @@ export default function CampusFeesScreen() {
         };
       }}
       onOpenUpiUrl={async (upiUri) => {
-        const supported = await Linking.canOpenURL(upiUri).catch(() => false);
-        if (!supported) return false;
-        await Linking.openURL(upiUri).catch(() => undefined);
-        return true;
+        return openUpiIntentUrl(upiUri);
+      }}
+      onResetPaymentError={() => {
+        payMutation.reset();
+        confirmUtrMutation.reset();
+        cancelOrderMutation.reset();
       }}
       onDownloadPdf={handleDownloadPdf}
       onBack={() => {

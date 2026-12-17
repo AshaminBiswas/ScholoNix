@@ -17,7 +17,14 @@
         "NSPhotoLibraryUsageDescription": "Select assignment documents, leave notes, or profile photos to upload.",
         "LSApplicationQueriesSchemes": [
           "tel",
-          "mailto"
+          "mailto",
+          "upi",
+          "tez",
+          "gpay",
+          "phonepe",
+          "paytmmp",
+          "bhim",
+          "credpay"
         ]
       }
     },
@@ -64,7 +71,8 @@
         {
           "version": "9.4.1"
         }
-      ]
+      ],
+      "../../packages/mobile-shared/upi-queries-plugin.js"
     ],
     "experiments": {
       "typedRoutes": true
