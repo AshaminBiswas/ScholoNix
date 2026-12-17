@@ -99,6 +99,22 @@ const portalActionSchema = z.discriminatedUnion("action", [
     status: z.enum(["APPROVED", "REJECTED"]),
     reviewerNote: z.string().trim().max(400).optional().nullable(),
   }),
+  z.object({
+    action: z.literal("ASSIGN_CLASS_HOMEWORK"),
+    className: z.string().trim().min(1).max(60),
+    sectionName: z.string().trim().min(1).max(20).default("A"),
+    subject: z.string().trim().min(1).max(100),
+    title: z.string().trim().min(2).max(240),
+    dueDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
+    remarks: z.string().trim().max(240).optional().nullable(),
+  }),
+  z.object({
+    action: z.literal("ADD_STUDENT_REMARK"),
+    studentId: z.string().uuid(),
+    kind: z.enum(["REMARK", "TASK", "ACHIEVEMENT"]).default("REMARK"),
+    title: z.string().trim().max(120).optional().nullable(),
+    body: z.string().trim().min(3).max(800),
+  }),
 ]);
 
 export const dynamic = "force-dynamic";
@@ -336,6 +352,28 @@ export async function POST(
         reviewerNote: parsed.reviewerNote,
       });
       return NextResponse.json({ success: true, leaveRequest });
+    }
+
+    if (parsed.action === "ASSIGN_CLASS_HOMEWORK") {
+      const homework = await portalService.assignTeacherClassHomework(actor, {
+        className: parsed.className,
+        sectionName: parsed.sectionName,
+        subject: parsed.subject,
+        title: parsed.title,
+        dueDate: parsed.dueDate,
+        remarks: parsed.remarks,
+      });
+      return NextResponse.json({ success: true, homework }, { status: 201 });
+    }
+
+    if (parsed.action === "ADD_STUDENT_REMARK") {
+      const remark = await portalService.addTeacherStudentRemark(actor, {
+        studentId: parsed.studentId,
+        kind: parsed.kind,
+        title: parsed.title,
+        body: parsed.body,
+      });
+      return NextResponse.json({ success: true, remark }, { status: 201 });
     }
 
     await portalService.markNotificationsRead(actor, parsed.notificationId);

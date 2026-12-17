@@ -670,6 +670,29 @@ export class ScholoNixMobileClient {
     return this.request("/api/school/resources");
   }
 
+  postStudyResourceAction(
+    body:
+      | {
+          action: "CREATE_RESOURCE";
+          title: string;
+          description?: string | null;
+          resourceType: "PDF" | "NOTES" | "WORKSHEET" | "PRESENTATION";
+          className: string;
+          sectionName: string;
+          subjectName: string;
+          folderName?: string | null;
+          noteContent?: string | null;
+          externalUrl?: string | null;
+        }
+      | { action: "ARCHIVE_RESOURCE"; resourceId: string }
+      | { action: "DELETE_RESOURCE"; resourceId: string },
+  ): Promise<{ success: true } & Record<string, unknown>> {
+    return this.request("/api/school/resources", {
+      method: "POST",
+      body,
+    });
+  }
+
   resolveResourceDownloadUrl(downloadUrlOrId: string): string {
     if (
       downloadUrlOrId.startsWith("http://") ||

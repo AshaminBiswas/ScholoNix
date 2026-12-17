@@ -562,11 +562,37 @@ export interface TeacherExamMarkItem {
 export interface TeacherLeaveRequestItem {
   id: string;
   leaveType: string;
-  startDate: string;
-  endDate: string;
+  fromDate?: string;
+  toDate?: string;
+  startDate?: string;
+  endDate?: string;
+  daysCount?: number;
   reason: string;
   status: string;
+  reviewerName?: string | null;
+  reviewerNote?: string | null;
   createdAt: string;
+}
+
+export interface TeacherNoticeItem {
+  id: string;
+  title: string;
+  body: string;
+  date: string;
+  type: string;
+}
+
+export interface TeacherHomeworkAssignmentSummary {
+  id: string;
+  className: string;
+  sectionName: string;
+  subject: string;
+  title: string;
+  assignedOn: string;
+  dueDate: string;
+  remarks?: string | null;
+  totalStudents: number;
+  submittedCount: number;
 }
 
 export interface TeacherPortalPayload {
@@ -578,9 +604,12 @@ export interface TeacherPortalPayload {
     id: string;
     fullName: string;
     employeeCode: string;
+    email?: string | null;
+    phone?: string | null;
     designation: string;
     department: string;
     weeklyLoadPeriods: number;
+    subjects?: string[];
     assignedClasses: string[];
   } | null;
   teacherOptions?: Array<{
@@ -603,18 +632,31 @@ export interface TeacherPortalPayload {
     id: string;
     studentId: string;
     studentName: string;
-    className?: string;
-    sectionName?: string;
-    subjectName?: string;
+    className?: string | null;
+    sectionName?: string | null;
+    subjectName?: string | null;
     isClassTeacher?: boolean;
   }>;
   rosterStudents?: TeacherRosterStudentItem[];
+  linkedGuardians?: Array<{
+    id: string;
+    guardianId: string;
+    guardianName: string;
+    phone: string;
+    relationType: string;
+    canCommunicate: boolean;
+  }>;
   todayAttendanceSessions?: TeacherAttendanceSessionSummary[];
   assignedExamPapers?: TeacherExamPaperOption[];
+  existingExamMarks?: TeacherExamMarkItem[];
   examMarks?: TeacherExamMarkItem[];
+  homeworkAssignments?: TeacherHomeworkAssignmentSummary[];
+  notices?: TeacherNoticeItem[];
   leaveRequests?: TeacherLeaveRequestItem[];
   studentLeaveRequests?: StudentLeaveApplicationItem[];
+  timetableSlots?: PortalTimetableSlotItem[];
   timetable?: PortalTimetableSlotItem[];
+  upcomingEvents?: PortalEventItem[];
   events?: PortalEventItem[];
   notifications?: PortalNotificationItem[];
 }

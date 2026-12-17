@@ -138,30 +138,34 @@ export default function AcademicsScreen() {
   const leaveRequests = useMemo<StudentLeaveApplicationItem[]>(() => {
     if (!res) return [];
     if (res.role === "TEACHER") {
-      return (res.payload.leaveRequests ?? []).map((item) => ({
-        id: item.id,
-        applicationCode: `LV-${item.id.slice(-6).toUpperCase()}`,
-        schoolId: user?.schoolId ?? "",
-        studentId: res.payload.teacher?.id ?? "",
-        studentName: res.payload.teacher?.fullName ?? guardianName,
-        className: res.payload.teacher?.department ?? "Faculty",
-        sectionName: res.payload.teacher?.designation ?? "",
-        requesterUserId: user?.id ?? "",
-        requesterRole: "TEACHER",
-        requesterName: guardianName,
-        leaveType: item.leaveType,
-        startDate: item.startDate,
-        endDate: item.endDate,
-        daysCount: computeDaysInclusive(item.startDate, item.endDate),
-        reason: item.reason,
-        attachmentName: null,
-        status: normalizeLeaveStatus(item.status),
-        reviewerName: null,
-        reviewerNote: null,
-        reviewedAt: null,
-        createdAt: item.createdAt,
-        updatedAt: item.createdAt,
-      }));
+      return (res.payload.leaveRequests ?? []).map((item) => {
+        const sDate = item.fromDate ?? item.startDate ?? "";
+        const eDate = item.toDate ?? item.endDate ?? "";
+        return {
+          id: item.id,
+          applicationCode: `LV-${item.id.slice(-6).toUpperCase()}`,
+          schoolId: user?.schoolId ?? "",
+          studentId: res.payload.teacher?.id ?? "",
+          studentName: res.payload.teacher?.fullName ?? guardianName,
+          className: res.payload.teacher?.department ?? "Faculty",
+          sectionName: res.payload.teacher?.designation ?? "",
+          requesterUserId: user?.id ?? "",
+          requesterRole: "TEACHER",
+          requesterName: guardianName,
+          leaveType: item.leaveType,
+          startDate: sDate,
+          endDate: eDate,
+          daysCount: item.daysCount ?? computeDaysInclusive(sDate, eDate),
+          reason: item.reason,
+          attachmentName: null,
+          status: normalizeLeaveStatus(item.status),
+          reviewerName: item.reviewerName ?? null,
+          reviewerNote: item.reviewerNote ?? null,
+          reviewedAt: null,
+          createdAt: item.createdAt,
+          updatedAt: item.createdAt,
+        };
+      });
     }
     return res.payload.leaveRequests ?? [];
   }, [guardianName, res, user?.id, user?.schoolId]);

@@ -64,6 +64,7 @@ import type {
   TeacherAttendanceSessionSummary,
   TeacherExamMarkItem,
   TeacherExamPaperOption,
+  TeacherHomeworkAssignmentSummary,
   TeacherLeaveStatus,
   TeacherLeaveType,
   TeacherNoticeItem,
@@ -1346,6 +1347,7 @@ async function buildTeacherOperationalEnrichment(params: {
   todayAttendanceSessions: TeacherAttendanceSessionSummary[];
   assignedExamPapers: TeacherExamPaperOption[];
   existingExamMarks: TeacherExamMarkItem[];
+  homeworkAssignments: TeacherHomeworkAssignmentSummary[];
   notices: TeacherNoticeItem[];
   notifications: NonNullable<TeacherPortalPayload["notifications"]>;
   leaveRequests: NonNullable<TeacherPortalPayload["leaveRequests"]>;
@@ -1595,6 +1597,52 @@ async function buildTeacherOperationalEnrichment(params: {
     ...coreFeed.notifications,
   ].slice(0, 20);
 
+  const homeworkAssignments: TeacherHomeworkAssignmentSummary[] = [];
+  if (canUseDb() && rosterStudents.length > 0) {
+    const rosterById = new Map(rosterStudents.map((r) => [r.studentId, r]));
+    const studentIds = Array.from(rosterById.keys()).slice(0, 250);
+    const hwRows = await runTenantPortalTx(params.actor.schoolId, async (tx) => {
+      return tx.studentHomeworkItem.findMany({
+        where: {
+          schoolId: params.actor.schoolId,
+          studentId: { in: studentIds },
+        },
+        orderBy: [{ assignedOn: "desc" }, { createdAt: "desc" }],
+        take: 400,
+      });
+    }).catch(() => []);
+
+    const hwMap = new Map<string, TeacherHomeworkAssignmentSummary>();
+    for (const row of hwRows) {
+      const stu = rosterById.get(row.studentId);
+      if (!stu) continue;
+      const assignedOn = row.assignedOn.toISOString().slice(0, 10);
+      const dueDate = row.dueDate.toISOString().slice(0, 10);
+      const key = `${stu.className}::${stu.sectionName}::${row.subject}::${row.title}::${assignedOn}::${dueDate}`;
+      let group = hwMap.get(key);
+      if (!group) {
+        group = {
+          id: row.id,
+          className: stu.className,
+          sectionName: stu.sectionName,
+          subject: row.subject,
+          title: row.title,
+          assignedOn,
+          dueDate,
+          remarks: row.remarks ?? null,
+          totalStudents: 0,
+          submittedCount: 0,
+        };
+        hwMap.set(key, group);
+      }
+      group.totalStudents += 1;
+      if (String(row.status).toUpperCase() === "SUBMITTED") {
+        group.submittedCount += 1;
+      }
+    }
+    homeworkAssignments.push(...Array.from(hwMap.values()).slice(0, 25));
+  }
+
   return {
     schoolInfo,
     rosterStudents,
@@ -1602,6 +1650,7 @@ async function buildTeacherOperationalEnrichment(params: {
     todayAttendanceSessions,
     assignedExamPapers,
     existingExamMarks,
+    homeworkAssignments,
     notices,
     notifications,
     leaveRequests,
@@ -2581,6 +2630,7 @@ export const portalService = {
         todayAttendanceSessions: enrichment.todayAttendanceSessions,
         assignedExamPapers: enrichment.assignedExamPapers,
         existingExamMarks: enrichment.existingExamMarks,
+        homeworkAssignments: enrichment.homeworkAssignments,
         notices: enrichment.notices,
         notifications: enrichment.notifications,
         leaveRequests: enrichment.leaveRequests,
@@ -2823,6 +2873,7 @@ export const portalService = {
         todayAttendanceSessions: enrichment.todayAttendanceSessions,
         assignedExamPapers: enrichment.assignedExamPapers,
         existingExamMarks: enrichment.existingExamMarks,
+        homeworkAssignments: enrichment.homeworkAssignments,
         notices: enrichment.notices,
         notifications: enrichment.notifications,
         leaveRequests: enrichment.leaveRequests,
@@ -3673,5 +3724,194 @@ export const portalService = {
     });
 
     return updated;
+  },
+
+  async assignTeacherClassHomework(
+    actor: PortalActorContext,
+    input: {
+      className: string;
+      sectionName: string;
+      subject: string;
+      title: string;
+      dueDate: string;
+      remarks?: string | null;
+    },
+  ): Promise<{
+    assignedCount: number;
+    className: string;
+    sectionName: string;
+    subject: string;
+    title: string;
+    dueDate: string;
+  }> {
+    const upperRole = actor.role.toUpperCase();
+    const isLeadership = isSchoolLeadership(upperRole);
+    if (!isLeadership && upperRole !== "TEACHER") {
+      throw new AuthorizationError("Forbidden: Only Teachers or School Admin can assign class homework.");
+    }
+
+    const targetClass = input.className.trim();
+    const targetSection = (input.sectionName || "A").trim() || "A";
+    if (!isLeadership) {
+      const resolvedTeacher = await resolveTeacherProfileForActor(actor);
+      if (!resolvedTeacher.teacher) {
+        throw new AuthorizationError("Forbidden: Your account is not linked to a teacher profile.");
+      }
+      const scope = buildTeacherAssignmentScope(
+        resolvedTeacher.teacher.allocations.map((a) => ({
+          className: a.className,
+          sectionName: a.sectionName,
+          subjectName: a.subjectName,
+        })),
+        resolvedTeacher.teacher.assignedClasses,
+        resolvedTeacher.teacher.subjects,
+      );
+      if (
+        scope.classNames.size > 0 &&
+        !matchesTeacherClassSection(scope, targetClass, targetSection)
+      ) {
+        throw new AuthorizationError(
+          `Forbidden: You are not assigned to ${targetClass} - ${targetSection}.`,
+        );
+      }
+    }
+
+    const studentSnap = await studentRepository.getSnapshot(actor.schoolId, {
+      asPlatformAdmin: isLeadership,
+    });
+    const matchedStudents = studentSnap.students.filter(
+      (s) =>
+        s.status !== "WITHDRAWN" &&
+        s.status !== "ALUMNI" &&
+        s.currentGrade.trim().toLowerCase() === targetClass.toLowerCase() &&
+        (s.currentSection || "A").trim().toLowerCase() === targetSection.toLowerCase(),
+    );
+
+    if (matchedStudents.length === 0) {
+      throw new ValidationError(`No active students found in ${targetClass} - ${targetSection}.`);
+    }
+
+    const assignedOn = new Date().toISOString().slice(0, 10);
+    for (const stu of matchedStudents) {
+      await studentDossierRepository.applyAction(
+        actor.schoolId,
+        stu.id,
+        {
+          userId: actor.userId,
+          userName: actor.userName,
+          role: actor.role,
+          asPlatformAdmin: isLeadership,
+        },
+        {
+          action: "ADD_HOMEWORK",
+          subject: input.subject.trim(),
+          title: input.title.trim(),
+          assignedOn,
+          dueDate: input.dueDate,
+          status: "PENDING",
+          remarks: input.remarks?.trim() || null,
+        },
+      );
+    }
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_TEACHER_HOMEWORK_ASSIGNED",
+      entityType: "student_homework_items",
+      entityId: `${targetClass}-${targetSection}`,
+      details: {
+        className: targetClass,
+        sectionName: targetSection,
+        subject: input.subject.trim(),
+        title: input.title.trim(),
+        dueDate: input.dueDate,
+        assignedCount: matchedStudents.length,
+      },
+    });
+
+    return {
+      assignedCount: matchedStudents.length,
+      className: targetClass,
+      sectionName: targetSection,
+      subject: input.subject.trim(),
+      title: input.title.trim(),
+      dueDate: input.dueDate,
+    };
+  },
+
+  async addTeacherStudentRemark(
+    actor: PortalActorContext,
+    input: {
+      studentId: string;
+      kind: "REMARK" | "TASK" | "ACHIEVEMENT";
+      title?: string | null;
+      body: string;
+    },
+  ): Promise<{ updated: boolean }> {
+    const upperRole = actor.role.toUpperCase();
+    const isLeadership = isSchoolLeadership(upperRole);
+    if (!isLeadership && upperRole !== "TEACHER") {
+      throw new AuthorizationError("Forbidden: Only Teachers or School Admin can add student remarks.");
+    }
+
+    const studentSnap = await studentRepository.getSnapshot(actor.schoolId, {
+      asPlatformAdmin: isLeadership,
+    });
+    const student = studentSnap.students.find((s) => s.id === input.studentId);
+    if (!student) {
+      throw new ValidationError("Student not found in this school.");
+    }
+
+    if (!isLeadership) {
+      const resolvedTeacher = await resolveTeacherProfileForActor(actor);
+      if (!resolvedTeacher.teacher) {
+        throw new AuthorizationError("Forbidden: Your account is not linked to a teacher profile.");
+      }
+      const scope = buildTeacherAssignmentScope(
+        resolvedTeacher.teacher.allocations.map((a) => ({
+          className: a.className,
+          sectionName: a.sectionName,
+          subjectName: a.subjectName,
+        })),
+        resolvedTeacher.teacher.assignedClasses,
+        resolvedTeacher.teacher.subjects,
+      );
+      if (
+        scope.classNames.size > 0 &&
+        !matchesTeacherClassSection(scope, student.currentGrade, student.currentSection || "A")
+      ) {
+        throw new AuthorizationError("Forbidden: Student is not in your assigned classes.");
+      }
+    }
+
+    const result = await studentDossierRepository.applyAction(
+      actor.schoolId,
+      student.id,
+      {
+        userId: actor.userId,
+        userName: actor.userName,
+        role: actor.role,
+        asPlatformAdmin: isLeadership,
+      },
+      {
+        action: "ADD_REMARK",
+        tabScope: "ACADEMIC",
+        kind: input.kind,
+        title: input.title?.trim() || null,
+        body: input.body.trim(),
+      },
+    );
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_TEACHER_STUDENT_REMARK_ADDED",
+      entityType: "student_note_remarks",
+      entityId: student.id,
+      details: { kind: input.kind },
+    });
+
+    return result;
   },
 };

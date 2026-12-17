@@ -1,22 +1,25 @@
 import React, { useEffect } from "react";
-import { Easing } from "react-native";
+import { Easing, Platform } from "react-native";
 import { Tabs, useRouter, useSegments, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
   Award,
   BookOpenCheck,
   ClipboardCheck,
+  FolderOpen,
   LayoutDashboard,
   Navigation,
   Settings,
+  User,
 } from "lucide-react-native";
 import { resolveActiveStaffAppMode } from "@scholonix/mobile-shared";
+import { FloatingTabBar } from "@scholonix/mobile-ui";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useDriverStore } from "../../src/stores/driver-store";
 
 export default function DriverTabsLayout() {
   const { t } = useTranslation();
-  const { colors } = useAppTheme();
+  const { mode, colors } = useAppTheme();
   const user = useDriverStore((s) => s.user);
   const token = useDriverStore((s) => s.token);
   const preferredStaffMode = useDriverStore((s) => s.preferredStaffMode);
@@ -39,6 +42,7 @@ export default function DriverTabsLayout() {
   return (
     <Tabs
       backBehavior="history"
+      tabBar={(tabProps) => <FloatingTabBar mode={mode} {...tabProps} />}
       screenOptions={{
         headerShown: false,
         animation: "shift",
@@ -54,6 +58,11 @@ export default function DriverTabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.tabBarBg,
           borderTopColor: colors.tabBarBorder,
+          height: Platform.OS === "ios" ? 78 : 64,
+          paddingBottom: Platform.OS === "ios" ? 20 : 8,
+          paddingTop: 6,
+          borderTopLeftRadius: 20,
+          borderTopRightRadius: 20,
         },
         tabBarLabelStyle: {
           fontSize: 11,
@@ -102,10 +111,19 @@ export default function DriverTabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="teacher-resources"
+        options={{
+          title: t("tabs.teacherResources"),
+          href: isTeacher ? undefined : null,
+          tabBarIcon: ({ color, size }) => <FolderOpen size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
         name="settings"
         options={{
-          title: t("tabs.settings"),
-          tabBarIcon: ({ color, size }) => <Settings size={size} color={color} />,
+          title: isTeacher ? t("tabs.teacherProfile") : t("tabs.settings"),
+          tabBarIcon: ({ color, size }) =>
+            isTeacher ? <User size={size} color={color} /> : <Settings size={size} color={color} />,
         }}
       />
     </Tabs>

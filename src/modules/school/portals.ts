@@ -638,6 +638,19 @@ export interface TeacherNoticeItem {
   type: string;
 }
 
+export interface TeacherHomeworkAssignmentSummary {
+  id: string;
+  className: string;
+  sectionName: string;
+  subject: string;
+  title: string;
+  assignedOn: string;
+  dueDate: string;
+  remarks?: string | null;
+  totalStudents: number;
+  submittedCount: number;
+}
+
 export interface TeacherPortalPayload {
   linked: boolean;
   isPreviewMode: boolean;
@@ -712,6 +725,7 @@ export interface TeacherPortalPayload {
   assignedExamPapers?: TeacherExamPaperOption[];
   existingExamMarks?: TeacherExamMarkItem[];
   notices?: TeacherNoticeItem[];
+  homeworkAssignments?: TeacherHomeworkAssignmentSummary[];
   notifications?: PortalNotificationItem[];
   leaveRequests?: TeacherLeaveRequestItem[];
   studentLeaveRequests?: StudentLeaveApplicationItem[];
