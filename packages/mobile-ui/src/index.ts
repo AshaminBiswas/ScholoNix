@@ -16,6 +16,7 @@ export * from "./academics-view";
 export * from "./academics-routine-view";
 export * from "./academics-leave-view";
 export * from "./academics-date-modal";
+export * from "./permissions-modal";
 export * from "./maplibre-mobile-map";
 export * from "./transport-view";
 export * from "./floating-tab-bar";

@@ -691,4 +691,5 @@ export interface TeacherPortalPayload {
   notices?: TeacherNoticeItem[];
   notifications?: PortalNotificationItem[];
   leaveRequests?: TeacherLeaveRequestItem[];
+  studentLeaveRequests?: StudentLeaveApplicationItem[];
 }

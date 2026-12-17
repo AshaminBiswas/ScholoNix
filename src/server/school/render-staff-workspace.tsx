@@ -3,6 +3,7 @@ import { DatabaseZap, ShieldAlert } from "lucide-react";
 import { resolvePortalRouteAccess } from "@/server/authorization/portal-guard";
 import { staffService } from "@/server/school/staff-service";
 import { teacherService } from "@/server/school/teacher-service";
+import { portalCoreStore } from "@/server/school/portal-core-store";
 import { hasPermission } from "@/server/authorization/permissions";
 import { ServiceUnavailableError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
@@ -130,11 +131,19 @@ export async function renderSchoolStaffWorkspacePage({
 
   try {
     const canTeacherRead = hasPermission(permActor, "teachers:read");
-    const [dash, teacherDash] = await Promise.all([
+    const [dash, teacherDash, portalTeacherLeaves] = await Promise.all([
       staffService.getDashboardData(actorCtx),
       section === "directory" && canTeacherRead
         ? teacherService.getDashboardData(actorCtx).catch(() => null)
         : Promise.resolve(null),
+      section === "leaves"
+        ? portalCoreStore
+            .listTeacherLeaveRequests({
+              schoolId: access.school.id,
+              isLeadership: true,
+            })
+            .catch(() => [])
+        : Promise.resolve([]),
     ]);
 
     return (
@@ -166,6 +175,7 @@ export async function renderSchoolStaffWorkspacePage({
           <StaffManagementWorkspace
             initialSnapshot={dash.snapshot}
             initialAnalytics={dash.analytics}
+            initialPortalTeacherLeaves={portalTeacherLeaves}
             initialSection={section}
             initialStaffId={staffId}
             permissions={{

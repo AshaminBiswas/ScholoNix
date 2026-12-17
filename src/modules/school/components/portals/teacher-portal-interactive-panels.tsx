@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type {
   PortalNotificationItem,
+  StudentLeaveApplicationItem,
   TeacherAttendanceSessionSummary,
   TeacherExamMarkItem,
   TeacherExamPaperOption,
@@ -689,17 +690,26 @@ export function TeacherLeaveAndNoticesPanel({
   teacherId,
   defaultDate,
   initialLeaveRequests,
+  initialStudentLeaveRequests = [],
   initialNotifications,
   notices,
 }: {
   teacherId: string;
   defaultDate: string;
   initialLeaveRequests: TeacherLeaveRequestItem[];
+  initialStudentLeaveRequests?: StudentLeaveApplicationItem[];
   initialNotifications: PortalNotificationItem[];
   notices: TeacherNoticeItem[];
 }) {
   const [leaveRequests, setLeaveRequests] = useState<TeacherLeaveRequestItem[]>(
     initialLeaveRequests,
+  );
+  const [studentLeaves, setStudentLeaves] = useState<StudentLeaveApplicationItem[]>(
+    initialStudentLeaveRequests,
+  );
+  const [studentLeaveBusyId, setStudentLeaveBusyId] = useState<string | null>(null);
+  const [studentLeaveFeedback, setStudentLeaveFeedback] = useState<{ ok: boolean; text: string } | null>(
+    null,
   );
   const [notifications, setNotifications] = useState<PortalNotificationItem[]>(
     initialNotifications,
@@ -766,8 +776,131 @@ export function TeacherLeaveAndNoticesPanel({
     }
   }
 
+  async function handleReviewStudentLeave(
+    requestId: string,
+    status: "APPROVED" | "REJECTED",
+  ) {
+    setStudentLeaveBusyId(requestId);
+    setStudentLeaveFeedback(null);
+    try {
+      const res = await fetch("/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "REVIEW_STUDENT_LEAVE_REQUEST",
+          requestId,
+          status,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setStudentLeaveFeedback({
+          ok: false,
+          text: json?.error?.message || json?.error || "Unable to review student leave.",
+        });
+        return;
+      }
+      const updated = json.leaveRequest as StudentLeaveApplicationItem;
+      setStudentLeaves((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+      setStudentLeaveFeedback({
+        ok: true,
+        text: `${updated.studentName}'s leave (${updated.applicationCode}) marked ${updated.status}.`,
+      });
+    } catch {
+      setStudentLeaveFeedback({
+        ok: false,
+        text: "Network error while reviewing student leave.",
+      });
+    } finally {
+      setStudentLeaveBusyId(null);
+    }
+  }
+
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div className="space-y-4">
+      <section className={CARD} aria-label="Class Student Leave Applications">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              <UserCheck className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
+              <span>Class Student Leave Applications</span>
+            </h2>
+            <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">
+              Leave requests submitted by parents for students in your assigned Class Teacher section(s).
+            </p>
+          </div>
+          <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:bg-amber-950/70 dark:text-amber-200">
+            {studentLeaves.filter((l) => l.status === "PENDING").length} Pending
+          </span>
+        </div>
+
+        {studentLeaveFeedback && (
+          <p
+            className={`mt-3 rounded-xl px-3 py-2 text-xs font-bold ${
+              studentLeaveFeedback.ok
+                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200"
+                : "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
+            }`}
+          >
+            {studentLeaveFeedback.text}
+          </p>
+        )}
+
+        <div className="mt-3 space-y-2 max-h-72 overflow-y-auto pr-1">
+          {studentLeaves.length === 0 ? (
+            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+              No leave requests from your Class Teacher students right now.
+            </p>
+          ) : (
+            studentLeaves.map((req) => (
+              <div
+                key={req.id}
+                className={`${SUBTLE} flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between text-xs`}
+              >
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                      {req.studentName} ({req.className} • {req.sectionName})
+                    </span>
+                    <span className="rounded-md bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
+                      {req.applicationCode} · {req.leaveType}
+                    </span>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${LEAVE_BADGE[req.status as keyof typeof LEAVE_BADGE] ?? LEAVE_BADGE.PENDING}`}>
+                      {req.status}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                    {req.startDate}{req.endDate !== req.startDate ? ` to ${req.endDate}` : ""} ({req.daysCount}d) · {req.reason}
+                  </p>
+                </div>
+
+                {req.status === "PENDING" && (
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      disabled={studentLeaveBusyId === req.id}
+                      onClick={() => void handleReviewStudentLeave(req.id, "APPROVED")}
+                      className="rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      disabled={studentLeaveBusyId === req.id}
+                      onClick={() => void handleReviewStudentLeave(req.id, "REJECTED")}
+                      className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-60 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <section className={CARD} aria-label="Basic Leave Request Submission">
         <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           <CalendarPlus className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
@@ -929,6 +1062,7 @@ export function TeacherLeaveAndNoticesPanel({
           )}
         </div>
       </section>
+      </div>
     </div>
   );
 }

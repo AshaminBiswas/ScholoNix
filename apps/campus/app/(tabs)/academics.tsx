@@ -313,6 +313,36 @@ function TeacherAcademicsSection({ data }: { data: TeacherPortalPayload }) {
   const [statuses, setStatuses] = useState<Record<string, AttendanceStatusOption>>({});
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [reviewingLeaveId, setReviewingLeaveId] = useState<string | null>(null);
+  const [leaveFeedback, setLeaveFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const studentLeaveRequests = data.studentLeaveRequests ?? [];
+
+  const handleReviewClassStudentLeave = async (
+    requestId: string,
+    status: "APPROVED" | "REJECTED",
+  ) => {
+    setReviewingLeaveId(requestId);
+    setLeaveFeedback(null);
+    try {
+      await getClient().postPortalAction("teacher", {
+        action: "REVIEW_STUDENT_LEAVE_REQUEST",
+        requestId,
+        status,
+      });
+      await invalidateCampusPortalQueries(queryClient);
+      setLeaveFeedback({
+        ok: true,
+        text: `Student leave marked ${status.toLowerCase()}.`,
+      });
+    } catch (err) {
+      setLeaveFeedback({
+        ok: false,
+        text: err instanceof Error ? err.message : "Failed to review leave request.",
+      });
+    } finally {
+      setReviewingLeaveId(null);
+    }
+  };
 
   const activeClass = classOptions.find((c) => c.key === selectedClassKey) ?? classOptions[0];
   const roster = useMemo(() => {
@@ -497,6 +527,90 @@ function TeacherAcademicsSection({ data }: { data: TeacherPortalPayload }) {
           loading={saving}
           disabled={roster.length === 0}
         />
+      </AppCard>
+
+      <AppCard>
+        <View style={styles.titleIconRow}>
+          <ClipboardCheck size={17} color={colors.brandPrimary} />
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+            Class Student Leaves ({studentLeaveRequests.filter((l) => l.status === "PENDING").length} Pending)
+          </Text>
+        </View>
+
+        {leaveFeedback ? (
+          <View
+            style={[
+              styles.feedbackBox,
+              { backgroundColor: leaveFeedback.ok ? colors.successBg : colors.dangerBg },
+            ]}
+          >
+            <Text
+              style={{
+                flex: 1,
+                fontSize: TYPOGRAPHY.captionSize,
+                fontWeight: "600",
+                color: leaveFeedback.ok ? colors.successText : colors.dangerText,
+              }}
+            >
+              {leaveFeedback.text}
+            </Text>
+          </View>
+        ) : null}
+
+        {studentLeaveRequests.length === 0 ? (
+          <Text style={[styles.muted, { color: colors.textMuted }]}>
+            No leave requests from your Class Teacher section yet.
+          </Text>
+        ) : (
+          studentLeaveRequests.map((req) => (
+            <View
+              key={req.id}
+              style={[
+                styles.itemBox,
+                { backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
+              ]}
+            >
+              <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
+                {req.studentName} · {req.className}-{req.sectionName} ({req.applicationCode})
+              </Text>
+              <Text style={[styles.muted, { color: colors.textMuted }]}>
+                {req.leaveType} · {req.startDate}
+                {req.endDate !== req.startDate ? ` → ${req.endDate}` : ""} ({req.daysCount}d) · {req.status}
+              </Text>
+              <Text style={[styles.muted, { color: colors.textSecondary }]}>
+                {req.reason}
+              </Text>
+              {req.status === "PENDING" ? (
+                <View style={styles.chipRow}>
+                  <Pressable
+                    disabled={reviewingLeaveId === req.id}
+                    onPress={() => void handleReviewClassStudentLeave(req.id, "APPROVED")}
+                    style={[
+                      styles.statusBtn,
+                      { backgroundColor: colors.successBg, borderColor: colors.successText },
+                    ]}
+                  >
+                    <Text style={[styles.statusBtnText, { color: colors.successText }]}>
+                      Approve
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    disabled={reviewingLeaveId === req.id}
+                    onPress={() => void handleReviewClassStudentLeave(req.id, "REJECTED")}
+                    style={[
+                      styles.statusBtn,
+                      { backgroundColor: colors.dangerBg, borderColor: colors.dangerText },
+                    ]}
+                  >
+                    <Text style={[styles.statusBtnText, { color: colors.dangerText }]}>
+                      Reject
+                    </Text>
+                  </Pressable>
+                </View>
+              ) : null}
+            </View>
+          ))
+        )}
       </AppCard>
     </View>
   );

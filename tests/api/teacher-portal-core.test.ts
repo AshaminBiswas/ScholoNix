@@ -2,6 +2,8 @@ import { randomBytes } from "crypto";
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { GET as portalGet, POST as portalPost } from "@/app/api/school/portals/[portal]/route";
+import { GET as leaveGet, POST as leavePost } from "@/app/api/mobile/leave/route";
+import { portalCoreStore } from "@/server/school/portal-core-store";
 import { POST as loginPost } from "@/app/api/auth/login/route";
 import { POST as studentsPost } from "@/app/api/school/students/route";
 import { POST as teachersPost } from "@/app/api/school/teachers/route";
@@ -486,5 +488,246 @@ describe("Starter Plan 9: Teacher Portal Core API, RBAC, Roster, Attendance, Mar
       { params: Promise.resolve({ portal: "teacher" }) },
     );
     expect(markReadRes.status).toBe(200);
+  });
+
+  it("routes student leave requests first to the respected Class Teacher and teacher leave requests to the Headmaster/Principal", async () => {
+    const tenant = await seedTeacherPortalTenant("hierarchy");
+    const cookieName = getSessionCookieName();
+    const suffix = `${Date.now()}-${randomBytes(2).toString("hex")}`;
+
+    // 1. Seed a Subject-Only Teacher (NOT Class Teacher for Class V-A) and a Principal (Headmaster)
+    const subjectTeacherEmail = `subj-teacher-${suffix}@scholonix.example`;
+    const subjectTeacherPhone = `+9191${Math.floor(10000000 + Math.random() * 89999999)}`;
+    const subjectTeacherUser = await platformRepository.createSchoolUser(tenant.school.id, {
+      name: "Mr. Suresh Rao",
+      email: subjectTeacherEmail,
+      phone: subjectTeacherPhone,
+      password: tenant.password,
+      role: "TEACHER",
+      status: "ACTIVE",
+      emailVerified: true,
+      phoneVerified: true,
+    });
+    await teachersPost(
+      new NextRequest("http://localhost:3000/api/school/teachers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          employeeCode: `EMP-${randomBytes(2).toString("hex").toUpperCase()}`,
+          fullName: "Mr. Suresh Rao",
+          phone: subjectTeacherPhone,
+          email: subjectTeacherEmail,
+          gender: "Male",
+          department: "Mathematics",
+          designation: "TGT Maths",
+          qualification: "M.Sc. Maths",
+          experienceYears: 4,
+          subjects: ["Mathematics"],
+          allocations: [
+            {
+              className: "Class V",
+              sectionName: "A",
+              subjectName: "Mathematics",
+              isClassTeacher: false,
+              weeklyPeriods: 5,
+            },
+          ],
+        }),
+      }),
+    );
+
+    const principalUser = await platformRepository.createSchoolUser(tenant.school.id, {
+      name: "Headmaster Verma",
+      email: `headmaster-${suffix}@scholonix.example`,
+      phone: `+9190${Math.floor(10000000 + Math.random() * 89999999)}`,
+      password: tenant.password,
+      role: "PRINCIPAL",
+      status: "ACTIVE",
+      emailVerified: true,
+      phoneVerified: true,
+    });
+
+    const fullSubjectTeacher = await authRepository.findUserById(subjectTeacherUser.id);
+    const subjectTeacherSess = await sessionService.createSession({
+      ...fullSubjectTeacher!,
+      school: tenant.school,
+    });
+    const subjectTeacherCookie = `${cookieName}=${subjectTeacherSess.token}`;
+
+    const fullPrincipal = await authRepository.findUserById(principalUser.id);
+    const principalSess = await sessionService.createSession({
+      ...fullPrincipal!,
+      school: tenant.school,
+    });
+    const principalCookie = `${cookieName}=${principalSess.token}`;
+
+    // 2. Enroll a linked Parent + Student in Class V-A (Dr. Kavita Iyer's Class Teacher section)
+    const parentEmail = `parent-ct-${suffix}@scholonix.example`;
+    const parentUser = await platformRepository.createSchoolUser(tenant.school.id, {
+      name: "Meera Nair",
+      email: parentEmail,
+      phone: `+9198${Math.floor(10000000 + Math.random() * 89999999)}`,
+      password: tenant.password,
+      role: "PARENT",
+      status: "ACTIVE",
+      emailVerified: true,
+      phoneVerified: true,
+    });
+    const fullParent = await authRepository.findUserById(parentUser.id);
+    const parentSess = await sessionService.createSession({
+      ...fullParent!,
+      school: tenant.school,
+    });
+    const parentCookie = `${cookieName}=${parentSess.token}`;
+
+    const stuCreateRes = await studentsPost(
+      new NextRequest("http://localhost:3000/api/school/students", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          studentName: "Ananya Nair",
+          email: `ananya-${suffix}@scholonix.example`,
+          grade: "Class V",
+          section: "A",
+          academicYear: "2026 – 2027",
+          guardianName: "Meera Nair",
+          guardianRelation: "Mother",
+          guardianPhone: "+919800011223",
+          guardianEmail: parentEmail,
+        }),
+      }),
+    );
+    expect(stuCreateRes.status).toBe(201);
+    const childId = String((await stuCreateRes.json()).student.id);
+
+    // 3. Parent submits leave application for Class V-A child
+    const stuLeaveSubmit = await leavePost(
+      new NextRequest("http://localhost:3000/api/mobile/leave", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: parentCookie },
+        body: JSON.stringify({
+          studentId: childId,
+          leaveType: "Medical Leave",
+          fromDate: "2026-12-20",
+          toDate: "2026-12-21",
+          reason: "Viral fever; doctor advised two days rest.",
+        }),
+      }),
+    );
+    expect(stuLeaveSubmit.status).toBe(201);
+    const leaveId = String((await stuLeaveSubmit.json()).application.id);
+
+    // 4. Subject-only teacher (NOT Class Teacher) sees 0 requests and is blocked (403) from reviewing
+    const subjTeacherList = await leaveGet(
+      new NextRequest("http://localhost:3000/api/mobile/leave", {
+        headers: { cookie: subjectTeacherCookie },
+      }),
+    );
+    expect(subjTeacherList.status).toBe(200);
+    expect((await subjTeacherList.json()).applications).toHaveLength(0);
+
+    const subjTeacherPortal = await portalGet(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        headers: { cookie: subjectTeacherCookie },
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(subjTeacherPortal.status).toBe(200);
+    expect((await subjTeacherPortal.json()).data.studentLeaveRequests).toHaveLength(0);
+
+    const subjApproveAttempt = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: subjectTeacherCookie },
+        body: JSON.stringify({
+          action: "REVIEW_STUDENT_LEAVE_REQUEST",
+          requestId: leaveId,
+          status: "APPROVED",
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(subjApproveAttempt.status).toBe(403);
+
+    // 5. Respected Class Teacher (Dr. Kavita Iyer) sees the leave in Teacher Portal & approves it
+    const ctPortalRes = await portalGet(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        headers: { cookie: tenant.teacherCookie },
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(ctPortalRes.status).toBe(200);
+    const ctData = (await ctPortalRes.json()).data;
+    expect(ctData.studentLeaveRequests.some((r: { id: string }) => r.id === leaveId)).toBe(true);
+
+    const ctApproveRes = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "REVIEW_STUDENT_LEAVE_REQUEST",
+          requestId: leaveId,
+          status: "APPROVED",
+          reviewerNote: "Get well soon — Class Teacher",
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(ctApproveRes.status).toBe(200);
+    expect((await ctApproveRes.json()).leaveRequest.status).toBe("APPROVED");
+
+    // 6. Teacher submits leave -> goes to Headmaster/Principal (other teachers blocked 403)
+    const tLeaveSubmit = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "SUBMIT_LEAVE_REQUEST",
+          leaveType: "SICK",
+          fromDate: "2026-12-23",
+          toDate: "2026-12-24",
+          reason: "Medical checkup appointment.",
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(tLeaveSubmit.status).toBe(201);
+    const tLeaveId = String((await tLeaveSubmit.json()).leaveRequest.id);
+
+    const peerApproveAttempt = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: subjectTeacherCookie },
+        body: JSON.stringify({
+          action: "REVIEW_LEAVE_REQUEST",
+          requestId: tLeaveId,
+          status: "APPROVED",
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(peerApproveAttempt.status).toBe(403);
+
+    const headmasterQueue = await portalCoreStore.listTeacherLeaveRequests({
+      schoolId: tenant.school.id,
+      isLeadership: true,
+    });
+    expect(headmasterQueue.some((l) => l.id === tLeaveId && l.status === "PENDING")).toBe(true);
+
+    const headmasterApprove = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: principalCookie },
+        body: JSON.stringify({
+          action: "REVIEW_LEAVE_REQUEST",
+          requestId: tLeaveId,
+          status: "APPROVED",
+          reviewerNote: "Approved by Headmaster.",
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(headmasterApprove.status).toBe(200);
+    expect((await headmasterApprove.json()).leaveRequest.status).toBe("APPROVED");
   });
 });

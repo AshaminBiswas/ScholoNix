@@ -118,6 +118,7 @@ export const ATTENDANCE_SUB_ITEMS = [
   { label: "Daily Attendance", subPath: "attendance" },
   { label: "Attendance Register", subPath: "attendance/sessions" },
   { label: "Correction Requests", subPath: "attendance/corrections" },
+  { label: "Student Leaves", subPath: "attendance/leaves" },
   { label: "Monthly Reports", subPath: "attendance/reports" },
   { label: "Attendance Calendar", subPath: "attendance/calendar" },
   { label: "Attendance Settings", subPath: "attendance/settings" },

@@ -69,6 +69,7 @@ interface DriverSessionState {
   themePreference: ThemePreference;
   locale: MobileLocale;
   onboardingCompleted: boolean;
+  needsPermissionPrompt: boolean;
   error: string | null;
 
   getClient: () => ScholoNixMobileClient;
@@ -78,6 +79,7 @@ interface DriverSessionState {
   setLocale: (locale: MobileLocale) => Promise<void>;
   completeOnboarding: () => Promise<void>;
   resetOnboarding: () => Promise<void>;
+  dismissPermissionPrompt: () => void;
   setOnline: (online: boolean) => void;
   setActiveTripId: (tripId: string | null, vehicleId?: string | null) => Promise<void>;
   setGpsTrackingActive: (active: boolean) => void;
@@ -116,6 +118,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
   themePreference: "system",
   locale: "en",
   onboardingCompleted: false,
+  needsPermissionPrompt: false,
   error: null,
 
   getClient: () =>
@@ -268,6 +271,10 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
     set({ onboardingCompleted: false });
   },
 
+  dismissPermissionPrompt: () => {
+    set({ needsPermissionPrompt: false });
+  },
+
   setLocale: async (locale: MobileLocale) => {
     await writeSecureValue(KEY_DRIVER_LOCALE, locale);
     set({ locale });
@@ -379,6 +386,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
         user: res.user,
         school: res.school,
         entitlements: res.entitlements,
+        needsPermissionPrompt: !res.user.mustChangePassword,
         error: null,
       });
     } catch (err) {
@@ -408,6 +416,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
           mustChangePassword: res.mustChangePassword,
           passwordStatus: res.passwordStatus,
         },
+        needsPermissionPrompt: !res.mustChangePassword,
       });
     }
   },
@@ -435,6 +444,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
       gpsTrackingActive: false,
       lastTelemetryText: null,
       pendingSyncCount: 0,
+      needsPermissionPrompt: false,
       error: null,
     });
   },

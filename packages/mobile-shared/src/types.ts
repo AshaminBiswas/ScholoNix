@@ -539,6 +539,7 @@ export interface TeacherPortalPayload {
   assignedExamPapers?: TeacherExamPaperOption[];
   examMarks?: TeacherExamMarkItem[];
   leaveRequests?: TeacherLeaveRequestItem[];
+  studentLeaveRequests?: StudentLeaveApplicationItem[];
   timetable?: PortalTimetableSlotItem[];
   events?: PortalEventItem[];
   notifications?: PortalNotificationItem[];

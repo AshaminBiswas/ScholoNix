@@ -59,6 +59,12 @@
         {
           "color": "#6D28D9"
         }
+      ],
+      [
+        "../../packages/mobile-shared/gradle-wrapper-plugin.js",
+        {
+          "version": "9.9.4"
+        }
       ]
     ],
     "experiments": {

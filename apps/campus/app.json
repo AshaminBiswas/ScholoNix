@@ -14,8 +14,7 @@
       "bundleIdentifier": "com.scholonix.campus",
       "supportsTablet": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "Upload homework pages or update student profile photo.",
-        "NSPhotoLibraryUsageDescription": "Select assignment documents or profile photos to upload.",
+        "NSPhotoLibraryUsageDescription": "Select assignment documents, leave notes, or profile photos to upload.",
         "LSApplicationQueriesSchemes": [
           "tel",
           "mailto"
@@ -31,9 +30,7 @@
       "blockedPermissions": [
         "android.permission.ACCESS_BACKGROUND_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",
-        "android.permission.ACCESS_COARSE_LOCATION"
-      ],
-      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.RECORD_AUDIO"
       ]
     },
@@ -58,7 +55,14 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow ScholoNix Campus to select homework and profile images."
+          "photosPermission": "Allow ScholoNix Campus to select leave documents and profile images.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "../../packages/mobile-shared/gradle-wrapper-plugin.js",
+        {
+          "version": "9.9.4"
         }
       ]
     ],

@@ -1061,6 +1061,132 @@ function matchesTeacherClassSection(
   return scope.sectionPairs.has(`${cls}::${sec}`) || scope.sectionPairs.has(`${cls}::*`);
 }
 
+interface ClassSectionPair {
+  className: string;
+  sectionName: string;
+}
+
+async function resolveClassTeacherPairsForActor(
+  actor: PortalActorContext,
+): Promise<ClassSectionPair[]> {
+  const pairs = new Map<string, ClassSectionPair>();
+  const addPair = (className?: string | null, sectionName?: string | null) => {
+    const cls = (className ?? "").trim();
+    if (!cls) return;
+    const sec = (sectionName ?? "A").trim() || "A";
+    pairs.set(`${cls.toLowerCase()}::${sec.toLowerCase()}`, { className: cls, sectionName: sec });
+  };
+
+  const resolvedTeacher = await resolveTeacherProfileForActor(actor).catch(() => null);
+  for (const alloc of resolvedTeacher?.teacher?.allocations ?? []) {
+    if (alloc.isClassTeacher) {
+      addPair(alloc.className, alloc.sectionName);
+    }
+  }
+
+  if (canUseDb()) {
+    await runTenantPortalTx(actor.schoolId, async (tx) => {
+      const actorEmail = (actor.email ?? "").trim().toLowerCase();
+      const actorPhone = (actor.phone ?? "").trim();
+      const teacher = await tx.teacherProfile.findFirst({
+        where: {
+          schoolId: actor.schoolId,
+          OR: [
+            { userId: actor.userId },
+            ...(actorEmail ? [{ email: actorEmail }] : []),
+            ...(actorPhone ? [{ phone: actorPhone }] : []),
+          ],
+        },
+        select: { id: true },
+      });
+      if (!teacher) return;
+      const links = await tx.teacherStudentLink.findMany({
+        where: {
+          schoolId: actor.schoolId,
+          teacherId: teacher.id,
+          isActive: true,
+          isClassTeacher: true,
+        },
+        include: { student: { select: { currentGrade: true, currentSection: true } } },
+        take: 100,
+      });
+      for (const link of links) {
+        addPair(
+          link.className || link.student.currentGrade,
+          link.sectionName || link.student.currentSection,
+        );
+      }
+    }).catch(() => undefined);
+  }
+
+  return Array.from(pairs.values());
+}
+
+async function resolveClassTeacherUserIdsForClassSection(
+  schoolId: string,
+  className: string,
+  sectionName: string,
+): Promise<string[]> {
+  const targetCls = className.trim().toLowerCase();
+  const targetSec = (sectionName || "A").trim().toLowerCase();
+  const userIds = new Set<string>();
+
+  const teacherSnap = await teacherRepository
+    .getSnapshot(schoolId, { asPlatformAdmin: true })
+    .catch(() => null);
+  for (const t of teacherSnap?.teachers ?? []) {
+    if (!t.userId) continue;
+    const isCt = (t.allocations ?? []).some(
+      (a) =>
+        a.isClassTeacher &&
+        a.className.trim().toLowerCase() === targetCls &&
+        (a.sectionName || "A").trim().toLowerCase() === targetSec,
+    );
+    if (isCt) userIds.add(t.userId);
+  }
+
+  if (canUseDb()) {
+    await runTenantPortalTx(schoolId, async (tx) => {
+      const links = await tx.teacherStudentLink.findMany({
+        where: {
+          schoolId,
+          isActive: true,
+          isClassTeacher: true,
+        },
+        include: {
+          teacher: { select: { userId: true } },
+          student: { select: { currentGrade: true, currentSection: true } },
+        },
+        take: 60,
+      });
+      for (const link of links) {
+        const cls = (link.className || link.student.currentGrade).trim().toLowerCase();
+        const sec = (link.sectionName || link.student.currentSection || "A").trim().toLowerCase();
+        if (cls === targetCls && sec === targetSec && link.teacher.userId) {
+          userIds.add(link.teacher.userId);
+        }
+      }
+    }).catch(() => undefined);
+  }
+
+  return Array.from(userIds);
+}
+
+async function resolveLeadershipUserIds(schoolId: string): Promise<string[]> {
+  if (!canUseDb()) return [];
+  const rows = await runTenantPortalTx(schoolId, (tx) =>
+    tx.user.findMany({
+      where: {
+        schoolId,
+        role: { in: ["PRINCIPAL", "SCHOOL_ADMIN"] },
+      },
+      select: { id: true },
+      take: 25,
+    }),
+  ).catch(() => []);
+  return rows.map((r) => r.id);
+}
+
 async function resolveTeacherProfileForActor(
   actor: PortalActorContext,
   requestedTeacherId?: string | null,
@@ -1194,6 +1320,7 @@ async function buildTeacherOperationalEnrichment(params: {
   notices: TeacherNoticeItem[];
   notifications: NonNullable<TeacherPortalPayload["notifications"]>;
   leaveRequests: NonNullable<TeacherPortalPayload["leaveRequests"]>;
+  studentLeaveRequests: NonNullable<TeacherPortalPayload["studentLeaveRequests"]>;
 }> {
   const attendanceDate = new Date().toISOString().slice(0, 10);
   const scope = buildTeacherAssignmentScope(
@@ -1201,8 +1328,30 @@ async function buildTeacherOperationalEnrichment(params: {
     params.assignedClasses,
     params.subjects,
   );
+  const classTeacherPairs: ClassSectionPair[] = [];
+  const seenCt = new Set<string>();
+  for (const ca of params.classAssignments) {
+    if (!ca.isClassTeacher) continue;
+    const cls = ca.className.trim();
+    const sec = (ca.sectionName || "A").trim() || "A";
+    const key = `${cls.toLowerCase()}::${sec.toLowerCase()}`;
+    if (!seenCt.has(key)) {
+      seenCt.add(key);
+      classTeacherPairs.push({ className: cls, sectionName: sec });
+    }
+  }
+  for (const ls of params.linkedStudents) {
+    if (!ls.isClassTeacher || !ls.className) continue;
+    const cls = ls.className.trim();
+    const sec = (ls.sectionName || "A").trim() || "A";
+    const key = `${cls.toLowerCase()}::${sec.toLowerCase()}`;
+    if (!seenCt.has(key)) {
+      seenCt.add(key);
+      classTeacherPairs.push({ className: cls, sectionName: sec });
+    }
+  }
 
-  const [schoolInfo, studentSnap, attWs, examsWs, coreFeed, leaveRequests, commsNotices] =
+  const [schoolInfo, studentSnap, attWs, examsWs, coreFeed, leaveRequests, studentLeaveRequests, commsNotices] =
     await Promise.all([
       resolveSchoolInfo(params.actor.schoolId, params.actor.schoolName),
       studentRepository.getSnapshot(params.actor.schoolId).catch(() => null),
@@ -1240,6 +1389,11 @@ async function buildTeacherOperationalEnrichment(params: {
       portalCoreStore.listTeacherLeaveRequests({
         schoolId: params.actor.schoolId,
         teacherId: params.teacherId,
+        isLeadership: params.isPreviewMode,
+      }),
+      portalCoreStore.listStudentLeaveRequests({
+        schoolId: params.actor.schoolId,
+        classSections: params.isPreviewMode ? undefined : classTeacherPairs,
         isLeadership: params.isPreviewMode,
       }),
       communicationService
@@ -1422,6 +1576,7 @@ async function buildTeacherOperationalEnrichment(params: {
     notices,
     notifications,
     leaveRequests,
+    studentLeaveRequests,
   };
 }
 
@@ -2313,6 +2468,7 @@ export const portalService = {
           notices: enrichment.notices,
           notifications: enrichment.notifications,
           leaveRequests: enrichment.leaveRequests,
+          studentLeaveRequests: enrichment.studentLeaveRequests,
         };
       }
 
@@ -2399,6 +2555,7 @@ export const portalService = {
         notices: enrichment.notices,
         notifications: enrichment.notifications,
         leaveRequests: enrichment.leaveRequests,
+        studentLeaveRequests: enrichment.studentLeaveRequests,
       };
     }
 
@@ -2640,6 +2797,7 @@ export const portalService = {
         notices: enrichment.notices,
         notifications: enrichment.notifications,
         leaveRequests: enrichment.leaveRequests,
+        studentLeaveRequests: enrichment.studentLeaveRequests,
       };
     } catch (err) {
       logger.warn({ err, schoolId: actor.schoolId }, "Teacher portal data lookup failed");
@@ -2935,7 +3093,10 @@ export const portalService = {
       );
     }
 
-    const daysCount = computeInclusiveDays(input.fromDate, input.toDate);
+    const [daysCount, approverUserIds] = await Promise.all([
+      Promise.resolve(computeInclusiveDays(input.fromDate, input.toDate)),
+      resolveLeadershipUserIds(actor.schoolId),
+    ]);
     const record = await portalCoreStore.createTeacherLeaveRequest({
       schoolId: actor.schoolId,
       teacherId: resolvedTeacher.teacher.id,
@@ -2946,6 +3107,7 @@ export const portalService = {
       toDate: input.toDate,
       daysCount,
       reason: input.reason,
+      approverUserIds,
     });
 
     await logAuditEvent({
@@ -3004,13 +3166,22 @@ export const portalService = {
     requestedStudentId?: string | null,
   ): Promise<StudentLeaveApplicationItem[]> {
     const upperRole = actor.role.toUpperCase();
-    const isLeadership = isSchoolLeadership(upperRole) || upperRole === "TEACHER";
+    const isLeadership = isSchoolLeadership(upperRole);
 
     if (isLeadership) {
       return portalCoreStore.listStudentLeaveRequests({
         schoolId: actor.schoolId,
         studentId: requestedStudentId?.trim() || null,
         isLeadership: true,
+      });
+    }
+
+    if (upperRole === "TEACHER") {
+      const classTeacherPairs = await resolveClassTeacherPairsForActor(actor);
+      return portalCoreStore.listStudentLeaveRequests({
+        schoolId: actor.schoolId,
+        studentId: requestedStudentId?.trim() || null,
+        classSections: classTeacherPairs,
       });
     }
 
@@ -3321,6 +3492,12 @@ export const portalService = {
       throw new ValidationError("Attachment size must not exceed 5 MB.");
     }
 
+    const classTeacherUserIds = await resolveClassTeacherUserIdsForClassSection(
+      actor.schoolId,
+      targetStudent.currentGrade,
+      targetStudent.currentSection,
+    );
+
     const record = await portalCoreStore.createStudentLeaveRequest({
       schoolId: actor.schoolId,
       studentId: targetStudent.id,
@@ -3342,6 +3519,7 @@ export const portalService = {
         input.attachmentDataUrl && input.attachmentDataUrl.length <= 2_500_000
           ? input.attachmentDataUrl
           : null,
+      classTeacherUserIds,
     });
 
     await logAuditEvent({
@@ -3414,10 +3592,34 @@ export const portalService = {
     },
   ): Promise<StudentLeaveApplicationItem> {
     const upperRole = actor.role.toUpperCase();
-    if (!isSchoolLeadership(upperRole) && upperRole !== "TEACHER") {
+    const isLeadership = isSchoolLeadership(upperRole);
+    if (!isLeadership && upperRole !== "TEACHER") {
       throw new AuthorizationError(
-        "Forbidden: Only School Administrators or Teachers can review student leave applications.",
+        "Forbidden: Only the assigned Class Teacher or School Principal/Admin can review student leave applications.",
       );
+    }
+
+    if (!isLeadership && upperRole === "TEACHER") {
+      const existing = await portalCoreStore.findStudentLeaveRequestById({
+        schoolId: actor.schoolId,
+        requestId: input.requestId,
+      });
+      if (!existing) {
+        throw new ValidationError("Student leave application not found.");
+      }
+      const classTeacherPairs = await resolveClassTeacherPairsForActor(actor);
+      const exCls = existing.className.trim().toLowerCase();
+      const exSec = (existing.sectionName || "A").trim().toLowerCase();
+      const isAssignedCt = classTeacherPairs.some(
+        (cs) =>
+          cs.className.trim().toLowerCase() === exCls &&
+          (cs.sectionName || "A").trim().toLowerCase() === exSec,
+      );
+      if (!isAssignedCt) {
+        throw new AuthorizationError(
+          "Forbidden: Only the respected Class Teacher for this student's class and section (or Principal/Admin) can review this leave request.",
+        );
+      }
     }
 
     const updated = await portalCoreStore.reviewStudentLeaveRequest({

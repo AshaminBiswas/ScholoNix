@@ -53,6 +53,7 @@ import type {
   StaffTrainingRecordItem,
   StaffWorkspaceSnapshot,
 } from "../types";
+import type { TeacherLeaveRequestItem } from "@/modules/school/portals";
 import {
   AddEditStaffModal,
   BulkImportStaffModal,
@@ -75,6 +76,7 @@ import { StaffDirectoryCoreMicroStrip } from "./staff-directory-core-micro-strip
 interface StaffManagementWorkspaceProps {
   initialSnapshot: StaffWorkspaceSnapshot;
   initialAnalytics: StaffDashboardAnalytics;
+  initialPortalTeacherLeaves?: TeacherLeaveRequestItem[];
   initialSection: StaffNavSection;
   initialStaffId?: string | null;
   permissions: {
@@ -95,11 +97,15 @@ interface StaffManagementWorkspaceProps {
 export function StaffManagementWorkspace({
   initialSnapshot,
   initialAnalytics,
+  initialPortalTeacherLeaves = [],
   initialSection,
   initialStaffId = null,
   permissions,
 }: StaffManagementWorkspaceProps) {
   const [snapshot, setSnapshot] = useState<StaffWorkspaceSnapshot>(initialSnapshot);
+  const [portalTeacherLeaves, setPortalTeacherLeaves] =
+    useState<TeacherLeaveRequestItem[]>(initialPortalTeacherLeaves);
+  const [portalLeaveBusyId, setPortalLeaveBusyId] = useState<string | null>(null);
   const [analytics, setAnalytics] = useState<StaffDashboardAnalytics>(initialAnalytics);
   const [activeSection, setActiveSection] = useState<StaffNavSection>(initialSection);
   const [selectedStaffId, setSelectedStaffId] = useState<string | null>(initialStaffId);
@@ -139,11 +145,18 @@ export function StaffManagementWorkspace({
 
   useEffect(() => {
     setSnapshot(initialSnapshot);
+    setPortalTeacherLeaves(initialPortalTeacherLeaves);
     setAnalytics(initialAnalytics);
     setActiveSection(initialSection);
     setSelectedStaffId(initialStaffId ?? null);
     setAttendanceDate(initialSnapshot.attendanceDate);
-  }, [initialSnapshot, initialAnalytics, initialSection, initialStaffId]);
+  }, [
+    initialSnapshot,
+    initialPortalTeacherLeaves,
+    initialAnalytics,
+    initialSection,
+    initialStaffId,
+  ]);
 
   // Keep attendanceDraft initialized from snapshot.todayAttendance
   useEffect(() => {
@@ -349,6 +362,38 @@ export function StaffManagementWorkspace({
       showToast(`Leave request ${decision.toLowerCase()} for ${updated.staffName}`);
     } catch {
       showToast("Network error while processing leave decision.");
+    }
+  };
+
+  const handlePortalTeacherLeaveDecision = async (
+    requestId: string,
+    status: "APPROVED" | "REJECTED",
+  ) => {
+    setPortalLeaveBusyId(requestId);
+    try {
+      const res = await fetch("/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "REVIEW_LEAVE_REQUEST",
+          requestId,
+          status,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data?.error?.message || data?.error || "Unable to review teacher leave.");
+        return;
+      }
+      const updated = data.leaveRequest as TeacherLeaveRequestItem;
+      setPortalTeacherLeaves((prev) =>
+        prev.map((l) => (l.id === updated.id ? updated : l)),
+      );
+      showToast(`Teacher leave ${status.toLowerCase()} for ${updated.teacherName}`);
+    } catch {
+      showToast("Network error while processing teacher leave decision.");
+    } finally {
+      setPortalLeaveBusyId(null);
     }
   };
 
@@ -1127,6 +1172,90 @@ export function StaffManagementWorkspace({
               ))}
             </div>
           )}
+          </div>
+          {/* Teacher Portal & Mobile Leave Requests routed to Headmaster / Principal */}
+          <div className={`${STUDENT_CARD_SURFACE} space-y-3 p-4`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-[#F8FAFC]">
+                  Teacher Portal &amp; Campus App Leave Requests
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-[#94A3B8]">
+                  Requests submitted by teachers from Teacher Portal or Mobile App for Headmaster / Principal approval.
+                </p>
+              </div>
+              <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                {portalTeacherLeaves.filter((l) => l.status === "PENDING").length} Pending
+              </span>
+            </div>
+
+            {portalTeacherLeaves.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-[#1E293B] dark:text-[#94A3B8]">
+                No teacher portal leave applications submitted yet.
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {portalTeacherLeaves.map((req) => (
+                  <div
+                    key={req.id}
+                    className="flex flex-col gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#1E293B] dark:bg-[#070C18]"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold text-slate-900 dark:text-[#F8FAFC]">
+                          {req.teacherName}
+                        </span>
+                        <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                          {req.leaveType} &middot; {req.daysCount}d
+                        </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            req.status === "APPROVED"
+                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                              : req.status === "REJECTED"
+                                ? "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"
+                                : "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
+                          }`}
+                        >
+                          {req.status}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-slate-600 dark:text-[#B4BCE0]">
+                        {req.fromDate} to {req.toDate} &middot; {req.reason}
+                      </p>
+                      {req.reviewerNote && (
+                        <p className="mt-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-300">
+                          Note: {req.reviewerNote}
+                        </p>
+                      )}
+                    </div>
+
+                    {permissions.canLeaveApprove && req.status === "PENDING" && (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={portalLeaveBusyId === req.id}
+                          onClick={() => void handlePortalTeacherLeaveDecision(req.id, "APPROVED")}
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                        >
+                          <Check className="h-3.5 w-3.5" />
+                          Approve
+                        </button>
+                        <button
+                          type="button"
+                          disabled={portalLeaveBusyId === req.id}
+                          onClick={() => void handlePortalTeacherLeaveDecision(req.id, "REJECTED")}
+                          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                          Reject
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
           <LeaveLedgerPanel transactions={snapshot.leaveTransactions ?? []} />
         </div>

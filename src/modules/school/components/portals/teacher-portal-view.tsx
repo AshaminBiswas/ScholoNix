@@ -412,6 +412,7 @@ export function TeacherPortalView({
             teacherId={t.id}
             defaultDate={defaultDate}
             initialLeaveRequests={data.leaveRequests ?? []}
+            initialStudentLeaveRequests={data.studentLeaveRequests ?? []}
             initialNotifications={data.notifications ?? []}
             notices={data.notices ?? []}
           />

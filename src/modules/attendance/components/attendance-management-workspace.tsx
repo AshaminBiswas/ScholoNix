@@ -31,11 +31,14 @@ import { AttendanceDashboardPanel } from "./attendance-dashboard-panel";
 import { DailyAttendancePanel } from "./daily-attendance-panel";
 import { AttendanceRegisterPanel } from "./attendance-register-panel";
 import { AttendanceSettingsPanel } from "./attendance-settings-panel";
+import { StudentLeaveRequestsPanel } from "./student-leave-requests-panel";
+import type { StudentLeaveApplicationItem } from "@/modules/school/portals";
 import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
 
 interface AttendanceManagementWorkspaceProps {
   initialSnapshot: AttendanceWorkspaceSnapshot;
   initialAnalytics: AttendanceAnalytics;
+  initialStudentLeaves?: StudentLeaveApplicationItem[];
   initialSection: AttendanceNavSection;
   initialDate?: string;
   initialClassName?: string;
@@ -52,6 +55,7 @@ interface AttendanceManagementWorkspaceProps {
 export function AttendanceManagementWorkspace({
   initialSnapshot,
   initialAnalytics,
+  initialStudentLeaves = [],
   initialSection,
   initialDate,
   initialClassName,
@@ -544,6 +548,14 @@ export function AttendanceManagementWorkspace({
           canSubmitRequest={permissions.canWrite}
           canApproveRequests={permissions.canManageSettings}
           onCorrectionApplied={() => void loadDateFromApi(selectedDate)}
+        />
+      )}
+
+      {/* TAB 4B: PARENT & STUDENT LEAVE APPLICATIONS */}
+      {activeSection === "leaves" && (
+        <StudentLeaveRequestsPanel
+          initialRequests={initialStudentLeaves}
+          canApproveRequests={permissions.canWrite}
         />
       )}
 

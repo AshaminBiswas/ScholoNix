@@ -12,6 +12,7 @@ export type AttendanceNavSection =
   | "reports"
   | "calendar"
   | "corrections"
+  | "leaves"
   | "settings";
 
 export interface AttendanceCorrectionRequestRecord {

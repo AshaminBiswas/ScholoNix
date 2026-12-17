@@ -2,7 +2,7 @@ import { randomBytes } from "crypto";
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { GET as portalGet, POST as portalPost } from "@/app/api/school/portals/[portal]/route";
-import { GET as leaveGet, POST as leavePost } from "@/app/api/mobile/leave/route";
+import { GET as leaveGet, PATCH as leavePatch, POST as leavePost } from "@/app/api/mobile/leave/route";
 import { POST as loginPost } from "@/app/api/auth/login/route";
 import { POST as studentsPost } from "@/app/api/school/students/route";
 import { POST as academicsPost } from "@/app/api/school/academics/route";
@@ -627,5 +627,55 @@ describe("Starter Plan 8: Parent & Student Portals API, Multi-Child Linking, Not
     );
     expect(statusesById[firstLeaveId]).toBe("CANCELLED");
     expect(statusesById[secondLeaveId]).toBe("APPROVED");
+
+    // 6. School Admin sees all school leave requests and can reject via PATCH /api/mobile/leave
+    const thirdRes = await leavePost(
+      new NextRequest("http://localhost:3000/api/mobile/leave", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.parentCookie },
+        body: JSON.stringify({
+          studentId: tenant.child2Id,
+          leaveType: "Personal Leave",
+          fromDate: "2026-12-26",
+          toDate: "2026-12-27",
+          reason: "Short outstation travel during exam prep week.",
+        }),
+      }),
+    );
+    expect(thirdRes.status).toBe(201);
+    const thirdLeaveId = String((await thirdRes.json()).application.id);
+
+    const adminListRes = await leaveGet(
+      new NextRequest("http://localhost:3000/api/mobile/leave", {
+        headers: { cookie: tenant.adminCookie },
+      }),
+    );
+    expect(adminListRes.status).toBe(200);
+    const adminApps = (await adminListRes.json()).applications as Array<{ id: string }>;
+    expect(adminApps.length).toBe(3);
+
+    const otherAdminListRes = await leaveGet(
+      new NextRequest("http://localhost:3000/api/mobile/leave", {
+        headers: { cookie: otherTenant.adminCookie },
+      }),
+    );
+    expect(otherAdminListRes.status).toBe(200);
+    expect((await otherAdminListRes.json()).applications.length).toBe(0);
+
+    const rejectRes = await leavePatch(
+      new NextRequest("http://localhost:3000/api/mobile/leave", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          action: "REJECT",
+          requestId: thirdLeaveId,
+          reviewerNote: "Unit tests scheduled on those dates.",
+        }),
+      }),
+    );
+    expect(rejectRes.status).toBe(200);
+    const rejectedApp = (await rejectRes.json()).application;
+    expect(rejectedApp.status).toBe("REJECTED");
+    expect(rejectedApp.reviewerNote).toBe("Unit tests scheduled on those dates.");
   });
 });

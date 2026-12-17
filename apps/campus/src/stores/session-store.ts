@@ -69,6 +69,7 @@ interface CampusSessionState {
   themePreference: ThemePreference;
   locale: MobileLocale;
   onboardingCompleted: boolean;
+  needsPermissionPrompt: boolean;
   error: string | null;
 
   getClient: () => ScholoNixMobileClient;
@@ -78,6 +79,7 @@ interface CampusSessionState {
   setLocale: (locale: MobileLocale) => Promise<void>;
   completeOnboarding: () => Promise<void>;
   resetOnboarding: () => Promise<void>;
+  dismissPermissionPrompt: () => void;
   setSelectedChildId: (studentId: string | null) => void;
   setOnline: (online: boolean) => void;
   refreshPendingCount: () => Promise<void>;
@@ -112,6 +114,7 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
   themePreference: "system",
   locale: "en",
   onboardingCompleted: false,
+  needsPermissionPrompt: false,
   error: null,
 
   getClient: () => {
@@ -283,6 +286,10 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
     set({ onboardingCompleted: false });
   },
 
+  dismissPermissionPrompt: () => {
+    set({ needsPermissionPrompt: false });
+  },
+
   setLocale: async (locale: MobileLocale) => {
     await writeSecureValue(KEY_LOCALE, locale);
     set({ locale });
@@ -374,6 +381,7 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
         entitlements: res.entitlements,
         selectedChildId: null,
         isOnline: true,
+        needsPermissionPrompt: !res.user.mustChangePassword,
         error: null,
       });
     } catch (err) {
@@ -437,6 +445,7 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
       });
       set({
         user: nextUser,
+        needsPermissionPrompt: !nextUser.mustChangePassword,
       });
     }
   },
@@ -461,6 +470,7 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
       entitlements: null,
       selectedChildId: null,
       pendingSyncCount: 0,
+      needsPermissionPrompt: false,
       error: null,
     });
   },

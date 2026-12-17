@@ -303,6 +303,7 @@ export const portalCoreStore = {
     toDate: string;
     daysCount: number;
     reason: string;
+    approverUserIds?: string[];
   }): Promise<TeacherLeaveRequestItem> {
     const nowIso = new Date().toISOString();
     const record: TeacherLeaveRequestItem = {
@@ -322,6 +323,18 @@ export const portalCoreStore = {
       updatedAt: nowIso,
     };
 
+    const approverNotifs = Array.from(new Set(params.approverUserIds ?? []))
+      .filter((uid) => uid && uid !== params.requesterUserId)
+      .map((uid) => ({
+        id: randomUUID(),
+        targetUserId: uid,
+        title: `Teacher Leave Approval Needed: ${record.teacherName}`,
+        message: `${record.teacherName} requested ${record.leaveType} leave (${record.fromDate}${record.toDate !== record.fromDate ? ` to ${record.toDate}` : ""}, ${record.daysCount}d).`,
+        category: "LEAVE" as const,
+        createdAt: nowIso,
+        readByUserIds: [],
+      }));
+
     await saveState(params.schoolId, (state) => ({
       ...state,
       teacherLeaveRequests: [record, ...state.teacherLeaveRequests].slice(0, 200),
@@ -330,11 +343,12 @@ export const portalCoreStore = {
           id: randomUUID(),
           targetUserId: params.requesterUserId,
           title: `Leave Request Submitted (${record.leaveType})`,
-          message: `Leave from ${record.fromDate} to ${record.toDate} (${record.daysCount} day${record.daysCount === 1 ? "" : "s"}) is pending review.`,
+          message: `Leave from ${record.fromDate} to ${record.toDate} (${record.daysCount} day${record.daysCount === 1 ? "" : "s"}) sent to Principal / Headmaster for approval.`,
           category: "LEAVE",
           createdAt: nowIso,
           readByUserIds: [],
         },
+        ...approverNotifs,
         ...state.notifications,
       ].slice(0, 120),
     }));
@@ -389,17 +403,28 @@ export const portalCoreStore = {
     studentId?: string | null;
     studentIds?: string[];
     requesterUserId?: string | null;
+    classSections?: Array<{ className: string; sectionName: string }>;
     isLeadership?: boolean;
   }): Promise<StudentLeaveApplicationItem[]> {
     const state = await getState(params.schoolId);
     const items = state.studentLeaveRequests.filter((item) => {
       if (params.studentId) {
-        return item.studentId === params.studentId;
+        if (item.studentId !== params.studentId) return false;
+      }
+      if (params.classSections !== undefined) {
+        const itemCls = item.className.trim().toLowerCase();
+        const itemSec = (item.sectionName || "A").trim().toLowerCase();
+        return params.classSections.some(
+          (cs) =>
+            cs.className.trim().toLowerCase() === itemCls &&
+            (cs.sectionName || "A").trim().toLowerCase() === itemSec,
+        );
       }
       if (params.studentIds && params.studentIds.length > 0) {
         return params.studentIds.includes(item.studentId);
       }
       if (params.isLeadership) return true;
+      if (params.studentId) return true;
       if (params.requesterUserId) {
         return item.requesterUserId === params.requesterUserId;
       }
@@ -426,6 +451,7 @@ export const portalCoreStore = {
     attachmentMimeType?: string | null;
     attachmentSizeBytes?: number | null;
     attachmentDataUrl?: string | null;
+    classTeacherUserIds?: string[];
   }): Promise<StudentLeaveApplicationItem> {
     const nowIso = new Date().toISOString();
     const year = params.startDate.slice(0, 4) || String(new Date().getFullYear());
@@ -461,6 +487,17 @@ export const portalCoreStore = {
         createdAt: nowIso,
         updatedAt: nowIso,
       };
+      const teacherNotifs = Array.from(new Set(params.classTeacherUserIds ?? []))
+        .filter((uid) => uid && uid !== params.requesterUserId)
+        .map((uid) => ({
+          id: randomUUID(),
+          targetUserId: uid,
+          title: `Student Leave Request (${created.applicationCode})`,
+          message: `${created.studentName} (${created.className}-${created.sectionName}) applied for ${created.leaveType} (${created.startDate}${created.endDate !== created.startDate ? ` to ${created.endDate}` : ""}).`,
+          category: "LEAVE" as const,
+          createdAt: nowIso,
+          readByUserIds: [],
+        }));
       return {
         ...state,
         studentLeaveRequests: [created, ...state.studentLeaveRequests].slice(0, 250),
@@ -469,11 +506,12 @@ export const portalCoreStore = {
             id: randomUUID(),
             targetUserId: params.requesterUserId,
             title: `Leave Submitted (${created.applicationCode})`,
-            message: `${created.studentName}'s ${created.leaveType} request (${created.startDate}${created.endDate !== created.startDate ? ` to ${created.endDate}` : ""}) is pending review.`,
+            message: `${created.studentName}'s ${created.leaveType} request (${created.startDate}${created.endDate !== created.startDate ? ` to ${created.endDate}` : ""}) sent to Class Teacher for review.`,
             category: "LEAVE",
             createdAt: nowIso,
             readByUserIds: [],
           },
+          ...teacherNotifs,
           ...state.notifications,
         ].slice(0, 120),
       };

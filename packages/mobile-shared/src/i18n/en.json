@@ -1064,5 +1064,27 @@
     "statusCancelled": "Cancelled",
     "teacherOpsHeading": "Teacher Operations",
     "teacherMarkAttendanceCta": "Mark Class Attendance"
+  },
+  "permissions": {
+    "modalTitle": "Enable App Permissions",
+    "modalSubtitleCampus": "Allow these permissions once so bus alerts, notices, and leave attachments work smoothly.",
+    "modalSubtitleDriver": "Allow location and notification access so live bus trips broadcast reliably.",
+    "notificationsTitle": "Notifications",
+    "notificationsDescCampus": "Live school bus arrival alerts, exam results, notices, and leave updates.",
+    "notificationsDescDriver": "Required to display the active bus trip status notification on Android.",
+    "mediaTitle": "Photos & Documents",
+    "mediaDescCampus": "Pick medical certificates or images when submitting student leave applications.",
+    "locationTitle": "Precise Location",
+    "locationDescDriver": "Captures accurate school bus GPS coordinates, speed, and heading.",
+    "backgroundLocationTitle": "Background Location",
+    "backgroundLocationDescDriver": "Continues sharing bus location when your screen is locked or app is minimized.",
+    "statusGranted": "Allowed",
+    "statusRequired": "Required",
+    "statusDenied": "Denied",
+    "allowAllCta": "Allow All Permissions",
+    "allowingCta": "Requesting...",
+    "openSettingsCta": "Open OS Settings",
+    "skipForNow": "Skip for now",
+    "doneCta": "Continue"
   }
 }

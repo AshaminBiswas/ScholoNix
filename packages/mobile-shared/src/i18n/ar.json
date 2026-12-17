@@ -1064,5 +1064,27 @@
     "statusCancelled": "ملغى",
     "teacherOpsHeading": "مهام المعلم",
     "teacherMarkAttendanceCta": "تسجيل حضور الفصل"
+  },
+  "permissions": {
+    "modalTitle": "تفعيل أذونات التطبيق",
+    "modalSubtitleCampus": "اسمح بهذه الأذونات لتعمل تنبيهات الحافلة والإشعارات ومرفقات الإجازة بسلاسة.",
+    "modalSubtitleDriver": "اسمح بالوصول إلى الموقع والإشعارات لبث رحلة الحافلة المباشرة بشكل موثوق.",
+    "notificationsTitle": "الإشعارات",
+    "notificationsDescCampus": "تنبيهات وصول الحافلة المدرسية، النتائج، الإعلانات، وتحديثات الإجازات.",
+    "notificationsDescDriver": "مطلوب لعرض إشعار الرحلة النشطة على Android أثناء القيادة.",
+    "mediaTitle": "الصور والمستندات",
+    "mediaDescCampus": "لاختيار الشهادات الطبية أو الصور عند تقديم طلبات إجازة الطالب.",
+    "locationTitle": "الموقع الدقيق",
+    "locationDescDriver": "يلتقط إحداثيات GPS الدقيقة للحافلة والسرعة والاتجاه.",
+    "backgroundLocationTitle": "الموقع في الخلفية",
+    "backgroundLocationDescDriver": "يستمر في مشاركة موقع الحافلة عند قفل الشاشة أو تصغير التطبيق.",
+    "statusGranted": "مسموح",
+    "statusRequired": "مطلوب",
+    "statusDenied": "مرفوض",
+    "allowAllCta": "السماح بجميع الأذونات",
+    "allowingCta": "جاري الطلب...",
+    "openSettingsCta": "فتح إعدادات النظام",
+    "skipForNow": "تخطي الآن",
+    "doneCta": "متابعة"
   }
 }

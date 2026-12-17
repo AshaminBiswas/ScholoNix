@@ -1,4 +1,6 @@
 import fs from "node:fs";
+import { createRequire } from "node:module";
+import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -847,5 +849,71 @@ describe("password recovery flow contracts", () => {
     expect(resolveValidMediaUrl(freshIk, fixedNowMs)).toBe(freshIk);
     expect(isExpiredSignedMediaUrl(plainUrl, fixedNowMs)).toBe(false);
     expect(resolveValidMediaUrl(plainUrl, fixedNowMs)).toBe(plainUrl);
+  });
+
+  it("pins Android Gradle wrapper to patched 9.9.4 for GHSA-586q-8676-p43g in Campus & Driver apps", async () => {
+    const req = createRequire(import.meta.url);
+    const campusApp = JSON.parse(
+      fs.readFileSync(path.resolve("apps/campus/app.json"), "utf8"),
+    ) as { expo: { plugins: unknown[] } };
+    const driverApp = JSON.parse(
+      fs.readFileSync(path.resolve("apps/driver/app.json"), "utf8"),
+    ) as { expo: { plugins: unknown[] } };
+
+    for (const appCfg of [campusApp, driverApp]) {
+      const entry = appCfg.expo.plugins.find(
+        (p) =>
+          Array.isArray(p) &&
+          p[0] === "../../packages/mobile-shared/gradle-wrapper-plugin.js",
+      ) as [string, { version?: string }] | undefined;
+      expect(entry?.[1]?.version).toBe("9.9.4");
+    }
+
+    const withGradleWrapper = req(
+      path.resolve("packages/mobile-shared/gradle-wrapper-plugin.js"),
+    ) as (
+      cfg: { name: string; slug: string; mods?: Record<string, unknown> },
+      props?: { version?: string },
+    ) => {
+      mods?: {
+        android?: {
+          dangerous?: (cfg: {
+            modRequest: { platformProjectRoot: string };
+          }) => Promise<unknown>;
+        };
+      };
+    };
+
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "scholonix-gradle-"));
+    try {
+      const wrapperDir = path.join(tmpRoot, "gradle", "wrapper");
+      fs.mkdirSync(wrapperDir, { recursive: true });
+      const wrapperPath = path.join(wrapperDir, "gradle-wrapper.properties");
+      fs.writeFileSync(
+        wrapperPath,
+        [
+          "distributionBase=GRADLE_USER_HOME",
+          "distributionPath=wrapper/dists",
+          "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
+          "distributionSha256Sum=stalehash123",
+          "validateDistributionUrl=true",
+        ].join("\n"),
+        "utf8",
+      );
+
+      const modded = withGradleWrapper({ name: "Test", slug: "test" }, { version: "9.9.4" });
+      await modded.mods?.android?.dangerous?.({
+        modRequest: { platformProjectRoot: tmpRoot },
+      });
+
+      const updated = fs.readFileSync(wrapperPath, "utf8");
+      expect(updated).toContain(
+        "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.4-bin.zip",
+      );
+      expect(updated).not.toContain("gradle-9.4.1-bin.zip");
+      expect(updated).not.toContain("distributionSha256Sum");
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
   });
 });

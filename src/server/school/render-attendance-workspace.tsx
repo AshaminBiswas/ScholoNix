@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DatabaseZap, ShieldAlert } from "lucide-react";
 import { resolveTenantRouteAccess } from "@/server/school/resolve-tenant-route";
 import { attendanceService } from "@/server/school/attendance-service";
+import { portalService } from "@/server/school/portal-service";
 import { entitlementService } from "@/server/authorization/entitlement-service";
 import { hasPermission } from "@/server/authorization/permissions";
 import { ServiceUnavailableError } from "@/lib/errors";
@@ -102,13 +103,23 @@ export async function renderSchoolAttendanceWorkspacePage({
       );
     }
 
-    const dash = await attendanceService.getWorkspace(actorCtx);
+    const [dash, initialStudentLeaves] = await Promise.all([
+      attendanceService.getWorkspace(actorCtx),
+      portalService
+        .listAuthorizedStudentLeaveRequests({
+          ...actorCtx,
+          email: access.session.user.email ?? null,
+          phone: access.session.user.phone ?? null,
+        })
+        .catch(() => []),
+    ]);
 
     return (
       <SchoolWorkspaceShell school={school} user={user} activeNav="attendance">
         <AttendanceManagementWorkspace
           initialSnapshot={dash.snapshot}
           initialAnalytics={dash.analytics}
+          initialStudentLeaves={initialStudentLeaves}
           initialSection={section}
           initialDate={initialDate}
           initialClassName={initialClassName}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Bus, CheckCircle2, Navigation, Pause, Radio } from "lucide-react-native";
@@ -10,6 +10,7 @@ import {
   TYPOGRAPHY,
   type LiveBusTripMode,
 } from "@scholonix/mobile-shared";
+import { AppPermissionsModal, type AppPermissionItem } from "@scholonix/mobile-ui";
 import {
   AppCard,
   ErrorBanner,
@@ -34,12 +35,15 @@ import { useDriverStore } from "../../src/stores/driver-store";
 
 export default function DriverTripScreen() {
   const { t } = useTranslation();
-  const { colors } = useAppTheme();
+  const { mode, colors } = useAppTheme();
   const queryClient = useQueryClient();
 
   const school = useDriverStore((s) => s.school);
   const user = useDriverStore((s) => s.user);
+  const locale = useDriverStore((s) => s.locale);
   const entitlements = useDriverStore((s) => s.entitlements);
+  const needsPermissionPrompt = useDriverStore((s) => s.needsPermissionPrompt);
+  const dismissPermissionPrompt = useDriverStore((s) => s.dismissPermissionPrompt);
   const gpsTrackingActive = useDriverStore((s) => s.gpsTrackingActive);
   const lastTelemetryText = useDriverStore((s) => s.lastTelemetryText);
   const isOnline = useDriverStore((s) => s.isOnline);
@@ -60,6 +64,8 @@ export default function DriverTripScreen() {
   const [pauseReason, setPauseReason] = useState("Traffic congestion / route hold");
   const [confirmStartOpen, setConfirmStartOpen] = useState(false);
   const [permState, setPermState] = useState<DriverPermissionSnapshot | null>(null);
+  const [postLoginPermOpen, setPostLoginPermOpen] = useState(false);
+  const [postLoginPermBusy, setPostLoginPermBusy] = useState(false);
 
   useEffect(() => {
     if (isOnline && pendingSyncCount > 0) {
@@ -71,22 +77,79 @@ export default function DriverTripScreen() {
     let mounted = true;
     getDriverPermissionState()
       .then((snap) => {
-        if (mounted) setPermState(snap);
+        if (!mounted) return;
+        setPermState(snap);
+        if (needsPermissionPrompt) {
+          const allReady =
+            Platform.OS === "web"
+              ? snap.foreground
+              : snap.foreground && snap.background && snap.notifications;
+          if (allReady) {
+            dismissPermissionPrompt();
+            setPostLoginPermOpen(false);
+          } else {
+            setPostLoginPermOpen(true);
+          }
+        }
       })
       .catch(() => undefined);
     return () => {
       mounted = false;
     };
-  }, [gpsTrackingActive]);
+  }, [dismissPermissionPrompt, gpsTrackingActive, needsPermissionPrompt]);
 
   const handleGrantPermissions = async () => {
-    const res = await ensureDriverLocationPermissions();
-    const updated = await getDriverPermissionState();
-    setPermState(updated);
-    if (!res.foreground && !updated.canAskAgain) {
-      await openDriverPermissionSettings();
+    setPostLoginPermBusy(true);
+    try {
+      const res = await ensureDriverLocationPermissions();
+      const updated = await getDriverPermissionState();
+      setPermState(updated);
+      const allReady =
+        Platform.OS === "web"
+          ? updated.foreground
+          : updated.foreground && updated.background && updated.notifications;
+      if (allReady) {
+        dismissPermissionPrompt();
+        setPostLoginPermOpen(false);
+      } else if (!res.foreground && !updated.canAskAgain) {
+        await openDriverPermissionSettings();
+      }
+    } finally {
+      setPostLoginPermBusy(false);
     }
   };
+
+  const driverPermissionItems: AppPermissionItem[] = [
+    {
+      id: "foregroundLocation",
+      icon: "location",
+      title: t("permissions.locationTitle"),
+      description: t("permissions.locationDescDriver"),
+      status: permState?.foreground ? "granted" : permState?.canAskAgain === false ? "denied" : "undetermined",
+    },
+    ...(Platform.OS !== "web"
+      ? [
+          {
+            id: "backgroundLocation",
+            icon: "backgroundLocation" as const,
+            title: t("permissions.backgroundLocationTitle"),
+            description: t("permissions.backgroundLocationDescDriver"),
+            status: (permState?.background
+              ? "granted"
+              : permState?.canAskAgain === false
+                ? "denied"
+                : "undetermined") as AppPermissionItem["status"],
+          },
+          {
+            id: "notifications",
+            icon: "notifications" as const,
+            title: t("permissions.notificationsTitle"),
+            description: t("permissions.notificationsDescDriver"),
+            status: (permState?.notifications ? "granted" : "undetermined") as AppPermissionItem["status"],
+          },
+        ]
+      : []),
+  ];
 
   const transportQuery = useQuery({
     queryKey: ["driver-transport-workspace"],
@@ -631,6 +694,22 @@ export default function DriverTripScreen() {
           </AppCard>
         </View>
       </Modal>
+
+      <AppPermissionsModal
+        visible={postLoginPermOpen}
+        mode={mode}
+        locale={locale}
+        appSurface="driver"
+        items={driverPermissionItems}
+        busy={postLoginPermBusy}
+        canAskAgain={permState?.canAskAgain ?? true}
+        onAllowAll={handleGrantPermissions}
+        onOpenSettings={() => void openDriverPermissionSettings()}
+        onDismiss={() => {
+          dismissPermissionPrompt();
+          setPostLoginPermOpen(false);
+        }}
+      />
     </ScreenScaffold>
   );
 }

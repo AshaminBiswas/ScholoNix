@@ -1,10 +1,20 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Easing, Platform } from "react-native";
 import { Tabs } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { BookOpen, Bus, Coins, GraduationCap, Home, User } from "lucide-react-native";
 import { isModuleEnabled } from "@scholonix/mobile-shared";
-import { FloatingTabBar } from "@scholonix/mobile-ui";
+import {
+  AppPermissionsModal,
+  FloatingTabBar,
+  type AppPermissionItem,
+} from "@scholonix/mobile-ui";
+import {
+  checkCampusPermissions,
+  openCampusPermissionSettings,
+  requestAllCampusPermissions,
+  type CampusPermissionSnapshot,
+} from "../../src/lib/permissions";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useCampusSessionStore } from "../../src/stores/session-store";
 
@@ -13,6 +23,74 @@ export default function CampusTabsLayout() {
   const { mode } = useAppTheme();
   const entitlements = useCampusSessionStore((s) => s.entitlements);
   const activeRole = useCampusSessionStore((s) => s.activeCampusRole());
+  const locale = useCampusSessionStore((s) => s.locale);
+  const needsPermissionPrompt = useCampusSessionStore((s) => s.needsPermissionPrompt);
+  const dismissPermissionPrompt = useCampusSessionStore((s) => s.dismissPermissionPrompt);
+
+  const [permModalOpen, setPermModalOpen] = useState(false);
+  const [permBusy, setPermBusy] = useState(false);
+  const [permSnapshot, setPermSnapshot] = useState<CampusPermissionSnapshot | null>(null);
+
+  useEffect(() => {
+    if (!needsPermissionPrompt) {
+      setPermModalOpen(false);
+      return;
+    }
+    let active = true;
+    void checkCampusPermissions().then((snap) => {
+      if (!active) return;
+      if (snap.allGranted) {
+        dismissPermissionPrompt();
+        setPermModalOpen(false);
+      } else {
+        setPermSnapshot(snap);
+        setPermModalOpen(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [dismissPermissionPrompt, needsPermissionPrompt]);
+
+  const handleAllowAllPermissions = useCallback(async () => {
+    setPermBusy(true);
+    try {
+      const updated = await requestAllCampusPermissions();
+      setPermSnapshot(updated);
+      if (updated.allGranted) {
+        dismissPermissionPrompt();
+        setPermModalOpen(false);
+      }
+    } finally {
+      setPermBusy(false);
+    }
+  }, [dismissPermissionPrompt]);
+
+  const handleDismissPermissions = useCallback(() => {
+    dismissPermissionPrompt();
+    setPermModalOpen(false);
+  }, [dismissPermissionPrompt]);
+
+  const permissionItems: AppPermissionItem[] = [
+    {
+      id: "notifications",
+      icon: "notifications",
+      title: t("permissions.notificationsTitle"),
+      description: t("permissions.notificationsDescCampus"),
+      status: permSnapshot?.notifications ?? "undetermined",
+    },
+    ...(Platform.OS !== "web"
+      ? [
+          {
+            id: "mediaLibrary",
+            icon: "media" as const,
+            title: t("permissions.mediaTitle"),
+            description: t("permissions.mediaDescCampus"),
+            status: permSnapshot?.mediaLibrary ?? ("undetermined" as const),
+          },
+        ]
+      : []),
+  ];
 
   const showFees =
     activeRole !== "TEACHER" &&
@@ -32,9 +110,10 @@ export default function CampusTabsLayout() {
   );
 
   return (
-    <Tabs
-      backBehavior="history"
-      tabBar={renderTabBar}
+    <>
+      <Tabs
+        backBehavior="history"
+        tabBar={renderTabBar}
       screenOptions={{
         headerShown: false,
         lazy: true,
@@ -133,6 +212,19 @@ export default function CampusTabsLayout() {
           href: null,
         }}
       />
-    </Tabs>
+      </Tabs>
+      <AppPermissionsModal
+        visible={permModalOpen}
+        mode={mode}
+        locale={locale}
+        appSurface="campus"
+        items={permissionItems}
+        busy={permBusy}
+        canAskAgain={permSnapshot?.canAskAgain ?? true}
+        onAllowAll={handleAllowAllPermissions}
+        onOpenSettings={() => void openCampusPermissionSettings()}
+        onDismiss={handleDismissPermissions}
+      />
+    </>
   );
 }

@@ -1064,5 +1064,27 @@
     "statusCancelled": "रद्द",
     "teacherOpsHeading": "शिक्षक कार्य",
     "teacherMarkAttendanceCta": "कक्षा उपस्थिति दर्ज करें"
+  },
+  "permissions": {
+    "modalTitle": "ऐप अनुमतियाँ सक्षम करें",
+    "modalSubtitleCampus": "बस अलर्ट, सूचनाएँ और अवकाश दस्तावेज़ आसानी से काम करने के लिए ये अनुमतियाँ दें।",
+    "modalSubtitleDriver": "लाइव बस ट्रिप को विश्वसनीय रूप से प्रसारित करने के लिए लोकेशन और सूचना अनुमति दें।",
+    "notificationsTitle": "सूचनाएँ (Notifications)",
+    "notificationsDescCampus": "लाइव स्कूल बस अलर्ट, परीक्षा परिणाम, सूचनाएँ और अवकाश अपडेट।",
+    "notificationsDescDriver": "Android पर सक्रिय बस ट्रिप स्थिति सूचना दिखाने के लिए आवश्यक।",
+    "mediaTitle": "फ़ोटो और दस्तावेज़",
+    "mediaDescCampus": "छात्र अवकाश आवेदन जमा करते समय मेडिकल प्रमाणपत्र या फ़ोटो चुनने के लिए।",
+    "locationTitle": "सटीक लोकेशन",
+    "locationDescDriver": "स्कूल बस के सटीक GPS निर्देशांक, गति और दिशा कैप्चर करने के लिए।",
+    "backgroundLocationTitle": "बैकग्राउंड लोकेशन",
+    "backgroundLocationDescDriver": "स्क्रीन लॉक होने या ऐप मिनिमाइज़ होने पर भी लाइव बस लोकेशन साझा रखने के लिए।",
+    "statusGranted": "स्वीकृत",
+    "statusRequired": "आवश्यक",
+    "statusDenied": "अस्वीकृत",
+    "allowAllCta": "सभी अनुमतियाँ दें",
+    "allowingCta": "अनुरोध जारी...",
+    "openSettingsCta": "सेटिंग्स खोलें",
+    "skipForNow": "अभी छोड़ें",
+    "doneCta": "जारी रखें"
   }
 }
