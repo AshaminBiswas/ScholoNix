@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "crypto";
+import { createRequire } from "module";
 import {
   UPIPay,
   buildIntentLinks,
@@ -94,28 +95,71 @@ export async function createUpiPayCheckout(params: {
   const vpa = (params.vpa || publicCfg.vpa).trim();
   const merchantName = (params.merchantName || publicCfg.merchantName).trim();
 
-  const qr = await generateUPIQR({
-    vpa,
-    name: merchantName,
-    amount: amountRupees,
-    orderId: params.orderId,
-    note: params.note,
-    mode: "fixed",
-  });
+  const psp = getConfiguredPspClient();
+  const cleanNote = params.note.replace(/\s+/g, " ").trim().slice(0, 50);
 
-  const upiUri =
-    qr.upiUri ||
-    buildUPIUri({
+  let upiUri: string;
+  let qrImage: string;
+
+  if (psp) {
+    const qr = await generateUPIQR({
       vpa,
       name: merchantName,
       amount: amountRupees,
       orderId: params.orderId,
-      note: params.note,
+      note: cleanNote,
       mode: "fixed",
     });
+    upiUri =
+      qr.upiUri ||
+      buildUPIUri({
+        vpa,
+        name: merchantName,
+        amount: amountRupees,
+        orderId: params.orderId,
+        note: cleanNote,
+        mode: "fixed",
+      });
+    qrImage = qr.qrImage;
+  } else {
+    // For direct school / personal P2P UPI IDs without live PSP merchant credentials,
+    // omit merchant-only `mode=04` and `tr=` parameters so UPI apps do not reject it
+    // as an unverified commercial P2M intent.
+    const directQuery = [
+      `pa=${encodeURIComponent(vpa)}`,
+      `pn=${encodeURIComponent(merchantName)}`,
+      `am=${amountRupees.toFixed(2)}`,
+      "cu=INR",
+      ...(cleanNote ? [`tn=${encodeURIComponent(cleanNote)}`] : []),
+    ].join("&");
+    upiUri = `upi://pay?${directQuery}`;
+
+    try {
+      const req = createRequire(import.meta.url);
+      const qrMod = req("qrcode") as {
+        toDataURL: (text: string, opts: Record<string, unknown>) => Promise<string>;
+      };
+      qrImage = await qrMod.toDataURL(upiUri, {
+        errorCorrectionLevel: "H",
+        type: "image/png",
+        width: 400,
+        margin: 2,
+        color: { dark: "#000000", light: "#FFFFFF" },
+      });
+    } catch {
+      const fallbackQr = await generateUPIQR({
+        vpa,
+        name: merchantName,
+        amount: amountRupees,
+        orderId: params.orderId,
+        note: cleanNote,
+        mode: "open",
+      });
+      qrImage = fallbackQr.qrImage;
+    }
+  }
 
   const intentLinks = buildIntentLinks(upiUri);
-  const psp = getConfiguredPspClient();
 
   let pspPaymentUrl: string | undefined;
   if (psp) {
@@ -140,7 +184,7 @@ export async function createUpiPayCheckout(params: {
     amountPaise: Math.round(params.amountPaise),
     amountRupees,
     upiUri,
-    qrImage: qr.qrImage,
+    qrImage,
     intentLinks,
     pspProvider: psp?.provider ?? "direct_upi",
     pspPaymentUrl,
