@@ -963,6 +963,7 @@ export interface MobileFeePayResponse {
     merchantName: string;
   } | null;
   receipt?: Record<string, unknown>;
+  feeSummary?: PortalFeeSummary;
   message?: string;
 }
 

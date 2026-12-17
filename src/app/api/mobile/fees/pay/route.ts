@@ -17,18 +17,25 @@ import {
 } from "@/server/school/fees-service";
 import { studentRepository } from "@/server/school/student-repository";
 import { computeStudentFeeLedgerSummary } from "@/modules/fees/calculator";
-import { createUpiPayCheckout } from "@/server/payments/upipay-gateway";
+import { createUpiPayCheckout, getUpiPayPublicConfig } from "@/server/payments/upipay-gateway";
 
 export const dynamic = "force-dynamic";
 
-const mobileFeePaySchema = z.object({
-  studentId: z.string().trim().min(1).optional(),
-  feeLabels: z.array(z.string().trim().min(1)).min(1),
-  amount: z.number().positive(),
-  paymentMethod: z.enum(["UPI", "CARD", "NET_BANKING"]),
-  idempotencyKey: z.string().trim().min(8).max(120).optional(),
-  referenceNo: z.string().trim().min(4).max(80).optional(),
-});
+const mobileFeePaySchema = z
+  .object({
+    studentId: z.string().trim().min(1).optional(),
+    feeLabels: z.array(z.string().trim().min(1)).min(1),
+    assignmentIds: z.array(z.string().trim().min(1)).max(50).optional(),
+    categories: z.array(z.string().trim().min(1)).max(50).optional(),
+    amount: z.number().positive().optional(),
+    amountPaise: z.number().int().positive().optional(),
+    paymentMethod: z.enum(["UPI", "CARD", "NET_BANKING"]),
+    idempotencyKey: z.string().trim().min(8).max(120).optional(),
+    referenceNo: z.string().trim().min(4).max(80).optional(),
+  })
+  .refine((v) => v.amountPaise !== undefined || v.amount !== undefined, {
+    message: "Either amountPaise or amount is required.",
+  });
 
 export async function POST(req: NextRequest) {
   try {
@@ -87,7 +94,10 @@ export async function POST(req: NextRequest) {
       throw new NotFoundError("Student not found in school tenant.");
     }
 
-    const amountPaise = Math.round(parsed.amount * 100);
+    const amountPaise =
+      parsed.amountPaise !== undefined
+        ? parsed.amountPaise
+        : Math.round((parsed.amount ?? 0) * 100);
     if (!Number.isSafeInteger(amountPaise) || amountPaise <= 0) {
       throw new ValidationError("Fee payment amount must be a positive integer paise value.");
     }
@@ -117,46 +127,11 @@ export async function POST(req: NextRequest) {
 
     const idempotencyKey =
       parsed.idempotencyKey || `mob_${resolved.ctx.userId}_${randomUUID().slice(0, 12)}`;
-
-    // School Admin with an explicit verified settlement reference can post via authoritative ledger service
-    const upperRole = resolved.ctx.role.trim().toUpperCase();
-    if (
-      (upperRole === "SCHOOL_ADMIN" ||
-        upperRole === "PRINCIPAL" ||
-        upperRole === "ACCOUNTANT" ||
-        upperRole === "PLATFORM_SUPER_ADMIN") &&
-      parsed.referenceNo
-    ) {
-      const paymentType =
-        ledger.outstandingPaise <= 0
-          ? "ADVANCE"
-          : amountPaise < ledger.outstandingPaise
-            ? "PARTIAL"
-            : "FULL";
-      const result = await feesService.applyAction(feesActor, {
-        action: "RECORD_COUNTER_PAYMENT",
-        studentId: student.id,
-        idempotencyKey,
-        feeHeadLabel: parsed.feeLabels.join(", ").slice(0, 120),
-        paymentType,
-        amountPaise,
-        paymentDate: todayIso,
-        paymentMode: parsed.paymentMethod === "NET_BANKING" ? "NETBANKING" : parsed.paymentMethod,
-        referenceNo: parsed.referenceNo,
-        remarks: "Recorded via mobile fee payment",
-      });
-      return NextResponse.json(
-        {
-          success: true,
-          status: "SUCCESS",
-          receipt: result.payment,
-        },
-        { status: 201 },
-      );
-    }
-
-    // Student / Parent online checkout creates a pending gateway order instead of faking a settled receipt
     const orderId = `FEE${Date.now()}${Math.floor(100 + Math.random() * 900)}`;
+    const paymentMode =
+      parsed.paymentMethod === "NET_BANKING" ? "NETBANKING" : parsed.paymentMethod;
+    const { hasLivePspCredentials } = getUpiPayPublicConfig();
+
     const origin = req.nextUrl.origin;
     const checkout =
       parsed.paymentMethod === "UPI"
@@ -166,38 +141,78 @@ export async function POST(req: NextRequest) {
             note: `${parsed.feeLabels[0]} (${student.admissionNumber})`,
             callbackUrl: `${origin}/api/webhooks/upipay`,
             redirectUrl: `${origin}/${resolved.ctx.schoolSlug}/fees`,
-          })
+          }).catch(() => null)
         : null;
 
-    await logAuditEvent({
-      schoolId: resolved.ctx.schoolId,
-      actorId: resolved.ctx.userId,
-      action: "MOBILE_FEE_PAYMENT_INITIATED",
-      entityType: "FeePaymentOrder",
-      entityId: orderId,
-      details: {
-        studentId: student.id,
-        feeLabels: parsed.feeLabels,
-        amountPaise,
-        paymentMethod: parsed.paymentMethod,
-        idempotencyKey,
-        status: "PENDING_GATEWAY_CONFIRMATION",
-      },
+    // Live PSP gateway configured for Student/Parent without a settled reference -> pending checkout
+    const upperRole = resolved.ctx.role.trim().toUpperCase();
+    const isAdminActor =
+      upperRole === "SCHOOL_ADMIN" ||
+      upperRole === "PRINCIPAL" ||
+      upperRole === "ACCOUNTANT" ||
+      upperRole === "PLATFORM_SUPER_ADMIN";
+
+    if (hasLivePspCredentials && !isAdminActor && !parsed.referenceNo) {
+      await logAuditEvent({
+        schoolId: resolved.ctx.schoolId,
+        actorId: resolved.ctx.userId,
+        action: "MOBILE_FEE_PAYMENT_INITIATED",
+        entityType: "FeePaymentOrder",
+        entityId: orderId,
+        details: {
+          studentId: student.id,
+          feeLabels: parsed.feeLabels,
+          assignmentIds: parsed.assignmentIds,
+          amountPaise,
+          paymentMethod: parsed.paymentMethod,
+          idempotencyKey,
+          status: "PENDING_GATEWAY_CONFIRMATION",
+        },
+      });
+
+      return NextResponse.json(
+        {
+          success: true,
+          status: "PENDING_GATEWAY_CONFIRMATION",
+          orderId,
+          amountPaise,
+          studentId: student.id,
+          paymentMethod: parsed.paymentMethod,
+          checkout,
+          message:
+            "Payment intent initialized. Receipt will be issued once gateway settlement is verified.",
+        },
+        { status: 202 },
+      );
+    }
+
+    // Direct self-service portal checkout (or admin settlement) -> record authoritative ledger payment & return fresh feeSummary
+    const settled = await feesService.recordPortalOnlinePayment({
+      actor: feesActor,
+      studentId: student.id,
+      feeLabels: parsed.feeLabels,
+      assignmentIds: parsed.assignmentIds,
+      categories: parsed.categories,
+      amountPaise,
+      paymentMode,
+      idempotencyKey,
+      referenceNo: parsed.referenceNo || orderId,
     });
 
     return NextResponse.json(
       {
         success: true,
-        status: "PENDING_GATEWAY_CONFIRMATION",
+        status: "SUCCESS",
         orderId,
         amountPaise,
         studentId: student.id,
         paymentMethod: parsed.paymentMethod,
         checkout,
-        message:
-          "Payment intent initialized. Receipt will be issued once gateway settlement is verified.",
+        receipt: settled.payment,
+        feeSummary: settled.feeSummary,
+        message: `Payment of ₹${Math.round(amountPaise / 100).toLocaleString("en-IN")} successful! Receipt ${settled.payment.receiptNumber} issued.`,
       },
-      { status: 202 },
+      { status: 201 },
     );
   } catch (error) {
     return toErrorResponse(error);

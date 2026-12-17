@@ -207,3 +207,164 @@ export function computeClassFeeReport(
       };
     });
 }
+
+export interface PortalFeeBreakdownAssignmentInput {
+  id: string;
+  feeHeadId: string;
+  feeHeadName: string;
+  category: string;
+  academicYear: string;
+  amountPaise: number;
+  dueDate: string;
+  assignedAt: string;
+}
+
+export interface PortalFeeBreakdownPaymentInput {
+  feeHeadLabel: string;
+  amountPaise: number;
+  isReversed?: boolean;
+}
+
+export interface PortalFeeBreakdownAssignmentOutput {
+  id: string;
+  feeHeadId: string;
+  feeHeadName: string;
+  category: string;
+  academicYear: string;
+  amountPaise: number;
+  paidPaise: number;
+  duePaise: number;
+  dueDate: string;
+  assignedAt: string;
+}
+
+export interface PortalFeeBreakdownInvoiceOutput {
+  id: string;
+  invoiceNumber: string;
+  feeHeadName: string;
+  category: string;
+  academicYear: string;
+  issueDate: string;
+  dueDate: string;
+  totalPaise: number;
+  paidPaise: number;
+  balancePaise: number;
+  status: "PAID" | "PARTIAL" | "UNPAID" | "OVERDUE";
+}
+
+/**
+ * Allocates student concessions and payments across fee assignments,
+ * crediting category/head-targeted payments to matching heads first and
+ * applying remaining payments/concessions FIFO by due date.
+ */
+export function buildPortalFeeBreakdownAndInvoices(params: {
+  assignments: PortalFeeBreakdownAssignmentInput[];
+  concessionPaise: number;
+  paidPaise: number;
+  payments?: PortalFeeBreakdownPaymentInput[];
+  todayIso: string;
+}): {
+  feeAssignments: PortalFeeBreakdownAssignmentOutput[];
+  invoices: PortalFeeBreakdownInvoiceOutput[];
+} {
+  const sorted = [...params.assignments].sort((a, b) =>
+    a.dueDate.localeCompare(b.dueDate),
+  );
+  const paidByIdx = new Array<number>(sorted.length).fill(0);
+  let unmatchedPaise = 0;
+
+  if (params.payments && params.payments.length > 0) {
+    let totalAccountedFromPayments = 0;
+    for (const p of params.payments) {
+      if (p.isReversed || p.amountPaise <= 0) continue;
+      totalAccountedFromPayments += p.amountPaise;
+      const tokens = p.feeHeadLabel
+        .split(",")
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean);
+      const exactFull = p.feeHeadLabel.trim().toLowerCase();
+
+      let rem = p.amountPaise;
+      if (tokens.length > 0) {
+        for (let i = 0; i < sorted.length && rem > 0; i++) {
+          const item = sorted[i]!;
+          const headLower = item.feeHeadName.trim().toLowerCase();
+          const catLower = item.category.trim().toLowerCase();
+          const matches =
+            tokens.includes(headLower) ||
+            tokens.includes(catLower) ||
+            exactFull === headLower ||
+            exactFull === catLower;
+          if (!matches) continue;
+          const room = Math.max(0, item.amountPaise - paidByIdx[i]!);
+          const applied = Math.min(room, rem);
+          paidByIdx[i]! += applied;
+          rem -= applied;
+        }
+      }
+      unmatchedPaise += rem;
+    }
+    const diff = Math.max(0, params.paidPaise - totalAccountedFromPayments);
+    unmatchedPaise += diff;
+  } else {
+    unmatchedPaise = Math.max(0, params.paidPaise);
+  }
+
+  let fifoPool = Math.max(0, params.concessionPaise + unmatchedPaise);
+  for (let i = 0; i < sorted.length && fifoPool > 0; i++) {
+    const item = sorted[i]!;
+    const room = Math.max(0, item.amountPaise - paidByIdx[i]!);
+    const applied = Math.min(room, fifoPool);
+    paidByIdx[i]! += applied;
+    fifoPool -= applied;
+  }
+
+  const feeAssignments: PortalFeeBreakdownAssignmentOutput[] = [];
+  const invoices: PortalFeeBreakdownInvoiceOutput[] = [];
+
+  sorted.forEach((a, idx) => {
+    const applied = paidByIdx[idx]!;
+    const duePaise = Math.max(0, a.amountPaise - applied);
+    feeAssignments.push({
+      id: a.id,
+      feeHeadId: a.feeHeadId,
+      feeHeadName: a.feeHeadName,
+      category: a.category,
+      academicYear: a.academicYear,
+      amountPaise: a.amountPaise,
+      paidPaise: applied,
+      duePaise,
+      dueDate: a.dueDate,
+      assignedAt: a.assignedAt,
+    });
+
+    const yearDigits =
+      a.academicYear.replace(/[^0-9]/g, "").slice(0, 4) ||
+      a.dueDate.slice(0, 4) ||
+      "2026";
+    const status: "PAID" | "PARTIAL" | "UNPAID" | "OVERDUE" =
+      duePaise === 0
+        ? "PAID"
+        : applied > 0
+          ? "PARTIAL"
+          : a.dueDate < params.todayIso
+            ? "OVERDUE"
+            : "UNPAID";
+
+    invoices.push({
+      id: `inv-${a.id}`,
+      invoiceNumber: `INV-${yearDigits}-${String(idx + 1).padStart(3, "0")}`,
+      feeHeadName: a.feeHeadName,
+      category: a.category,
+      academicYear: a.academicYear,
+      issueDate: a.assignedAt.slice(0, 10) || a.dueDate,
+      dueDate: a.dueDate,
+      totalPaise: a.amountPaise,
+      paidPaise: applied,
+      balancePaise: duePaise,
+      status,
+    });
+  });
+
+  return { feeAssignments, invoices };
+}

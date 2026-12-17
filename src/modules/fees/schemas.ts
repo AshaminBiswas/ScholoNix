@@ -442,6 +442,33 @@ export const updateFeeSettingsSchema = z.object({
       }),
     )
     .optional(),
+  paymentReceiverConfig: z
+    .object({
+      receiverType: z.enum(["UPI_ID", "MOBILE_UPI", "GATEWAY_PSP"]).default("UPI_ID"),
+      upiId: z.string().trim().max(120).nullable().optional(),
+      merchantPhone: z.string().trim().max(20).nullable().optional(),
+      upiHandle: z.string().trim().max(32).nullable().optional(),
+      payeeName: z.string().trim().min(2).max(120),
+      settlementMode: z
+        .enum(["DIRECT_UPI_UTR", "PSP_WEBHOOK", "SANDBOX_INSTANT"])
+        .default("DIRECT_UPI_UTR"),
+      pspProvider: z.enum(["DIRECT_UPI", "PHONEPE", "PAYTM", "RAZORPAY"]).default("DIRECT_UPI"),
+      isUpiActive: z.boolean(),
+    })
+    .optional(),
+});
+
+export const approveUpiPaymentOrderSchema = z.object({
+  action: z.literal("APPROVE_UPI_PAYMENT_ORDER"),
+  orderId: z.string().trim().min(1).max(64),
+  verifiedReferenceNo: z.string().trim().min(4).max(64).optional(),
+  remarks: z.string().trim().max(200).optional(),
+});
+
+export const rejectUpiPaymentOrderSchema = z.object({
+  action: z.literal("REJECT_UPI_PAYMENT_ORDER"),
+  orderId: z.string().trim().min(1).max(64),
+  reason: z.string().trim().min(3).max(200),
 });
 
 export const quickBootstrapFeesSchema = z.object({
@@ -483,6 +510,8 @@ export const feeActionSchema = z
     deleteActivityFeeSchema,
     assignActivityFeeSchema,
     updateFeeSettingsSchema,
+    approveUpiPaymentOrderSchema,
+    rejectUpiPaymentOrderSchema,
     quickBootstrapFeesSchema,
     sendFeeReminderSchema,
   ])

@@ -217,6 +217,8 @@ model School {
   feeConcessions                FeeConcession[]
   feeReceiptPayments            FeeReceiptPayment[]
   feeSetting                    FeeSetting?
+  feePaymentConfig              SchoolFeePaymentConfig?
+  feePaymentOrders              FeePaymentOrder[]
   timetableCustomRules          TimetableCustomRule[]
   registrationDocuments         SchoolRegistrationDocument[]
   couponRedemptions             PlatformCouponRedemption[]
@@ -3620,6 +3622,73 @@ model FeeSetting {
   school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@map("fee_settings")
+}
+
+model SchoolFeePaymentConfig {
+  id                 String    @id @default(uuid()) @db.Uuid
+  schoolId           String    @unique @map("school_id") @db.Uuid
+  receiverType       String    @default("UPI_ID") @map("receiver_type") @db.VarChar(24)
+  upiId              String?   @map("upi_id") @db.VarChar(120)
+  merchantPhone      String?   @map("merchant_phone") @db.VarChar(20)
+  upiHandle          String?   @map("upi_handle") @db.VarChar(32)
+  payeeName          String    @map("payee_name") @db.VarChar(120)
+  settlementMode     String    @default("DIRECT_UPI_UTR") @map("settlement_mode") @db.VarChar(24)
+  pspProvider        String    @default("DIRECT_UPI") @map("psp_provider") @db.VarChar(24)
+  enabledMethodsJson Json      @default("[]") @map("enabled_methods_json") @db.JsonB
+  isUpiActive        Boolean   @default(false) @map("is_upi_active")
+  verifiedAt         DateTime? @map("verified_at") @db.Timestamptz(6)
+  updatedBy          String?   @map("updated_by") @db.VarChar(150)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@map("school_fee_payment_configs")
+}
+
+model FeePaymentOrder {
+  id                String    @id @default(uuid()) @db.Uuid
+  schoolId          String    @map("school_id") @db.Uuid
+  orderId           String    @map("order_id") @db.VarChar(64)
+  studentId         String    @map("student_id") @db.VarChar(64)
+  studentName       String    @map("student_name") @db.VarChar(200)
+  admissionNumber   String    @map("admission_number") @db.VarChar(60)
+  className         String    @map("class_name") @db.VarChar(60)
+  sectionName       String    @map("section_name") @db.VarChar(30)
+  payerUserId       String    @map("payer_user_id") @db.Uuid
+  payerName         String    @map("payer_name") @db.VarChar(150)
+  idempotencyKey    String    @map("idempotency_key") @db.VarChar(120)
+  feeLabelsJson     Json      @default("[]") @map("fee_labels_json") @db.JsonB
+  assignmentIdsJson Json      @default("[]") @map("assignment_ids_json") @db.JsonB
+  categoriesJson    Json      @default("[]") @map("categories_json") @db.JsonB
+  amountPaise       Int       @map("amount_paise")
+  paymentMode       String    @map("payment_mode") @db.VarChar(24)
+  receiverUpiId     String?   @map("receiver_upi_id") @db.VarChar(120)
+  receiverPhone     String?   @map("receiver_phone") @db.VarChar(20)
+  receiverName      String?   @map("receiver_name") @db.VarChar(120)
+  upiUri            String?   @map("upi_uri") @db.Text
+  pspProvider       String    @default("DIRECT_UPI") @map("psp_provider") @db.VarChar(24)
+  providerOrderId   String?   @map("provider_order_id") @db.VarChar(120)
+  providerTxnId     String?   @map("provider_txn_id") @db.VarChar(120)
+  submittedUtr      String?   @map("submitted_utr") @db.VarChar(64)
+  status            String    @default("INITIATED") @db.VarChar(32)
+  failureCode       String?   @map("failure_code") @db.VarChar(64)
+  failureReason     String?   @map("failure_reason") @db.VarChar(240)
+  receiptNumber     String?   @map("receipt_number") @db.VarChar(40)
+  verifiedBy        String?   @map("verified_by") @db.VarChar(150)
+  expiresAt         DateTime  @map("expires_at") @db.Timestamptz(6)
+  settledAt         DateTime? @map("settled_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, orderId])
+  @@unique([schoolId, idempotencyKey])
+  @@index([schoolId, studentId, createdAt])
+  @@index([schoolId, status])
+  @@index([schoolId, submittedUtr])
+  @@map("fee_payment_orders")
 }
 
 // =============================================================================

@@ -25,6 +25,70 @@ export type FeePaymentMode =
 
 export type FeePaymentAllocationType = "FULL" | "PARTIAL" | "ADVANCE";
 
+export type FeePaymentReceiverType = "UPI_ID" | "MOBILE_UPI" | "GATEWAY_PSP";
+export type FeePaymentSettlementMode = "DIRECT_UPI_UTR" | "PSP_WEBHOOK" | "SANDBOX_INSTANT";
+export type FeePaymentPspProvider = "DIRECT_UPI" | "PHONEPE" | "PAYTM" | "RAZORPAY";
+
+export interface SchoolPaymentReceiverConfig {
+  receiverType: FeePaymentReceiverType;
+  upiId: string | null;
+  merchantPhone: string | null;
+  upiHandle: string | null;
+  payeeName: string;
+  settlementMode: FeePaymentSettlementMode;
+  pspProvider: FeePaymentPspProvider;
+  isUpiActive: boolean;
+  verifiedAt?: string | null;
+  updatedAt?: string | null;
+  updatedBy?: string | null;
+}
+
+export type FeePaymentOrderStatus =
+  | "CREATED"
+  | "INITIATED"
+  | "AWAITING_VERIFICATION"
+  | "PAID"
+  | "FAILED"
+  | "CANCELLED"
+  | "EXPIRED"
+  | "AMOUNT_MISMATCH";
+
+export interface FeePaymentOrderRecord {
+  id: string;
+  schoolId: string;
+  orderId: string;
+  studentId: string;
+  studentName: string;
+  admissionNumber: string;
+  className: string;
+  sectionName: string;
+  payerUserId: string;
+  payerName: string;
+  idempotencyKey: string;
+  feeLabels: string[];
+  assignmentIds: string[];
+  categories: string[];
+  amountPaise: number;
+  paymentMode: "UPI" | "CARD" | "NETBANKING";
+  receiverUpiId: string | null;
+  receiverPhone: string | null;
+  receiverName: string | null;
+  upiUri: string | null;
+  pspProvider: string;
+  providerOrderId: string | null;
+  providerTxnId: string | null;
+  submittedUtr: string | null;
+  status: FeePaymentOrderStatus;
+  failureCode: string | null;
+  failureReason: string | null;
+  receiptNumber: string | null;
+  verifiedBy: string | null;
+  expiresAt: string;
+  settledAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type StudentFeeLedgerStatus =
   | "UNASSIGNED"
   | "PAID"
@@ -367,6 +431,7 @@ export interface FeeSettingsConfig {
   roleDefinitions?: FeeRoleDefinition[];
   permissionMatrix?: Record<string, string[]>;
   customPermissions?: FeeCustomPermission[];
+  paymentReceiverConfig?: SchoolPaymentReceiverConfig;
 }
 
 export interface FeesWorkspaceSnapshot {
@@ -381,6 +446,8 @@ export interface FeesWorkspaceSnapshot {
   students: FeesRosterStudentOption[];
   feeCategories?: FeeCategoryRecord[];
   feeSettings?: FeeSettingsConfig;
+  paymentReceiverConfig?: SchoolPaymentReceiverConfig;
+  paymentOrders?: FeePaymentOrderRecord[];
   concessionRules?: FeeConcessionRuleRecord[];
   activityFees?: FeeActivityRecord[];
   feeHeads: FeeHeadRecord[];

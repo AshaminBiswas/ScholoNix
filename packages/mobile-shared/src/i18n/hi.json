@@ -580,7 +580,14 @@
     "resetBtn": "रीसेट",
     "applyFiltersBtn": "फ़िल्टर लागू करें",
     "pdfReadyToast": "{{label}} के लिए PDF तैयार है",
-    "backToFees": "शुल्क पर वापस जाएं"
+    "backToFees": "शुल्क पर वापस जाएं",
+    "payShort": "भुगतान",
+    "selectCategoriesToPay": "भुगतान के लिए शुल्क श्रेणियां चुनें",
+    "selectAllLabel": "सभी चुनें",
+    "clearSelectionLabel": "साफ़ करें",
+    "selectedPayableAmount": "चयनित देय राशि",
+    "selectAtLeastOneCategory": "कम से कम एक अवैतनिक शुल्क श्रेणी चुनें",
+    "paymentSuccessToast": "भुगतान सफल रहा! शुल्क स्थिति अपडेट हो गई है।"
   },
   "homework": {
     "title": "गृहकार्य",

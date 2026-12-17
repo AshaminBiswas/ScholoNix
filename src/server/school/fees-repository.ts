@@ -18,9 +18,14 @@ import type {
   FeeHeadRecord,
   FeePaymentAllocationType,
   FeePaymentMode,
+  FeePaymentMethodConfig,
+  FeePaymentPspProvider,
+  FeePaymentReceiverType,
+  FeePaymentSettlementMode,
   FeeReceiptPaymentRecord,
   FeeSettingsConfig,
   FeeStructureRecord,
+  SchoolPaymentReceiverConfig,
   StudentFeeAssignmentRecord,
 } from "@/modules/fees/types";
 
@@ -28,6 +33,7 @@ export interface TenantFeesModuleState {
   nextReceiptSequence: number;
   feeCategories: FeeCategoryRecord[];
   feeSettings: FeeSettingsConfig;
+  paymentReceiverConfig: SchoolPaymentReceiverConfig;
   feeHeads: FeeHeadRecord[];
   feeStructures: FeeStructureRecord[];
   assignments: StudentFeeAssignmentRecord[];
@@ -36,6 +42,20 @@ export interface TenantFeesModuleState {
   activityFees: FeeActivityRecord[];
   payments: FeeReceiptPaymentRecord[];
 }
+
+export const DEFAULT_PAYMENT_RECEIVER_CONFIG: SchoolPaymentReceiverConfig = {
+  receiverType: "UPI_ID",
+  upiId: null,
+  merchantPhone: null,
+  upiHandle: null,
+  payeeName: "School Fee Collection",
+  settlementMode: "DIRECT_UPI_UTR",
+  pspProvider: "DIRECT_UPI",
+  isUpiActive: false,
+  verifiedAt: null,
+  updatedAt: null,
+  updatedBy: null,
+};
 
 export const DEFAULT_FEE_SETTINGS: FeeSettingsConfig = {
   receiptPrefix: "FEE",
@@ -143,6 +163,7 @@ export function defaultFeesState(): TenantFeesModuleState {
     nextReceiptSequence: 1,
     feeCategories: createDefaultFeeCategories(),
     feeSettings: { ...DEFAULT_FEE_SETTINGS },
+    paymentReceiverConfig: { ...DEFAULT_PAYMENT_RECEIVER_CONFIG },
     feeHeads: [],
     feeStructures: [],
     assignments: [],
@@ -171,6 +192,10 @@ export function normalizeFeesState(
       raw.feeSettings && typeof raw.feeSettings === "object"
         ? { ...DEFAULT_FEE_SETTINGS, ...raw.feeSettings }
         : base.feeSettings,
+    paymentReceiverConfig:
+      raw.paymentReceiverConfig && typeof raw.paymentReceiverConfig === "object"
+        ? { ...DEFAULT_PAYMENT_RECEIVER_CONFIG, ...raw.paymentReceiverConfig }
+        : base.paymentReceiverConfig,
     feeHeads: Array.isArray(raw.feeHeads) ? raw.feeHeads : [],
     feeStructures: Array.isArray(raw.feeStructures) ? raw.feeStructures : [],
     assignments: Array.isArray(raw.assignments) ? raw.assignments : [],
@@ -264,6 +289,7 @@ async function readStateInTx(
     concessionRows,
     paymentRows,
     settingRow,
+    paymentConfigRow,
   ] = await Promise.all([
     tx.feeCategory.findMany({ where: { schoolId }, orderBy: { sortOrder: "asc" } }),
     tx.feeHead.findMany({ where: { schoolId }, orderBy: { createdAt: "asc" } }),
@@ -276,6 +302,7 @@ async function readStateInTx(
     tx.feeConcession.findMany({ where: { schoolId }, orderBy: { createdAt: "desc" } }),
     tx.feeReceiptPayment.findMany({ where: { schoolId }, orderBy: { createdAt: "desc" } }),
     tx.feeSetting.findUnique({ where: { schoolId } }),
+    tx.schoolFeePaymentConfig.findUnique({ where: { schoolId } }).catch(() => null),
   ]);
 
   const feeCategories: FeeCategoryRecord[] =
@@ -380,8 +407,45 @@ async function readStateInTx(
     createdAt: p.createdAt.toISOString(),
   }));
 
+  const enabledMethodsPayload = paymentConfigRow?.enabledMethodsJson as
+    | {
+        enabledPaymentMethods?: string[];
+        paymentMethodConfigs?: FeePaymentMethodConfig[];
+      }
+    | string[]
+    | null
+    | undefined;
+
+  const parsedEnabledMethods = Array.isArray(enabledMethodsPayload)
+    ? enabledMethodsPayload
+    : enabledMethodsPayload?.enabledPaymentMethods;
+  const parsedMethodConfigs =
+    !Array.isArray(enabledMethodsPayload) &&
+    enabledMethodsPayload?.paymentMethodConfigs &&
+    Array.isArray(enabledMethodsPayload.paymentMethodConfigs)
+      ? enabledMethodsPayload.paymentMethodConfigs
+      : undefined;
+
+  const paymentReceiverConfig: SchoolPaymentReceiverConfig = paymentConfigRow
+    ? {
+        receiverType: (paymentConfigRow.receiverType as FeePaymentReceiverType) || "UPI_ID",
+        upiId: paymentConfigRow.upiId ?? null,
+        merchantPhone: paymentConfigRow.merchantPhone ?? null,
+        upiHandle: paymentConfigRow.upiHandle ?? null,
+        payeeName: paymentConfigRow.payeeName || "School Fee Collection",
+        settlementMode:
+          (paymentConfigRow.settlementMode as FeePaymentSettlementMode) || "DIRECT_UPI_UTR",
+        pspProvider: (paymentConfigRow.pspProvider as FeePaymentPspProvider) || "DIRECT_UPI",
+        isUpiActive: Boolean(paymentConfigRow.isUpiActive),
+        verifiedAt: paymentConfigRow.verifiedAt?.toISOString() ?? null,
+        updatedAt: paymentConfigRow.updatedAt.toISOString(),
+        updatedBy: paymentConfigRow.updatedBy ?? null,
+      }
+    : { ...DEFAULT_PAYMENT_RECEIVER_CONFIG };
+
   const feeSettings: FeeSettingsConfig = settingRow
     ? {
+        ...DEFAULT_FEE_SETTINGS,
         receiptPrefix: settingRow.receiptPrefix,
         defaultDueDays: settingRow.defaultDueDays,
         allowPartialPayments: settingRow.allowPartialPayments,
@@ -389,13 +453,22 @@ async function readStateInTx(
         autoGenerateReceipts: settingRow.autoGenerateReceipts,
         lateFeeEnabled: settingRow.lateFeeEnabled,
         lateFeeAmountPaise: settingRow.lateFeeAmountPaise,
+        ...(parsedEnabledMethods ? { enabledPaymentMethods: parsedEnabledMethods } : {}),
+        ...(parsedMethodConfigs ? { paymentMethodConfigs: parsedMethodConfigs } : {}),
+        paymentReceiverConfig,
       }
-    : { ...DEFAULT_FEE_SETTINGS };
+    : {
+        ...DEFAULT_FEE_SETTINGS,
+        ...(parsedEnabledMethods ? { enabledPaymentMethods: parsedEnabledMethods } : {}),
+        ...(parsedMethodConfigs ? { paymentMethodConfigs: parsedMethodConfigs } : {}),
+        paymentReceiverConfig,
+      };
 
   return {
     nextReceiptSequence: settingRow?.nextReceiptSequence ?? 1,
     feeCategories,
     feeSettings,
+    paymentReceiverConfig,
     feeHeads,
     feeStructures,
     assignments,
@@ -436,6 +509,45 @@ async function writeStateInTx(
       lateFeeAmountPaise: next.feeSettings.lateFeeAmountPaise,
     },
   });
+
+  const cfg = next.paymentReceiverConfig ?? DEFAULT_PAYMENT_RECEIVER_CONFIG;
+  const methodsJsonPayload = {
+    enabledPaymentMethods:
+      next.feeSettings.enabledPaymentMethods ?? DEFAULT_FEE_SETTINGS.enabledPaymentMethods ?? [],
+    paymentMethodConfigs: next.feeSettings.paymentMethodConfigs ?? [],
+  };
+  await tx.schoolFeePaymentConfig
+    .upsert({
+      where: { schoolId },
+      update: {
+        receiverType: cfg.receiverType,
+        upiId: cfg.upiId ?? null,
+        merchantPhone: cfg.merchantPhone ?? null,
+        upiHandle: cfg.upiHandle ?? null,
+        payeeName: cfg.payeeName || "School Fee Collection",
+        settlementMode: cfg.settlementMode,
+        pspProvider: cfg.pspProvider,
+        enabledMethodsJson: methodsJsonPayload as unknown as Prisma.InputJsonValue,
+        isUpiActive: Boolean(cfg.isUpiActive),
+        verifiedAt: cfg.isUpiActive ? new Date() : null,
+        updatedBy: cfg.updatedBy ?? null,
+      },
+      create: {
+        schoolId,
+        receiverType: cfg.receiverType,
+        upiId: cfg.upiId ?? null,
+        merchantPhone: cfg.merchantPhone ?? null,
+        upiHandle: cfg.upiHandle ?? null,
+        payeeName: cfg.payeeName || "School Fee Collection",
+        settlementMode: cfg.settlementMode,
+        pspProvider: cfg.pspProvider,
+        enabledMethodsJson: methodsJsonPayload as unknown as Prisma.InputJsonValue,
+        isUpiActive: Boolean(cfg.isUpiActive),
+        verifiedAt: cfg.isUpiActive ? new Date() : null,
+        updatedBy: cfg.updatedBy ?? null,
+      },
+    })
+    .catch(() => {});
 
   // 1. Fee Categories (diffed)
   const prevCatMap = new Map(prev.feeCategories.map((c) => [c.id, c]));

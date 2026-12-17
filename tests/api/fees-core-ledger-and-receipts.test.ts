@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { GET as feesGet, POST as feesPost } from "@/app/api/school/fees/route";
 import { GET as feeReceiptPdfGet } from "@/app/api/school/fees/receipt/pdf/route";
 import { GET as feeReportCsvGet } from "@/app/api/school/fees/reports/csv/route";
+import { POST as mobileFeesPayPost } from "@/app/api/mobile/fees/pay/route";
 import { POST as studentsPost } from "@/app/api/school/students/route";
 import { communicationStore } from "@/server/school/communication-store";
 import { authRepository } from "@/server/auth/auth-repository";
@@ -522,5 +523,131 @@ describe("Starter Plan 6: Fee Management Core API, Financial Integrity & Securit
 
     const commsState = await communicationStore.getState(tenant.school.id);
     expect(commsState.inAppNotifications.some((n) => n.category === "FEE_REMINDER")).toBe(true);
+  });
+
+  it("allows student category-wise mobile fee payment and returns instant updated category breakdown", async () => {
+    const tenant = await seedFeesTenant("MobCat");
+
+    // 1. Create Tuition Fee (Rs 5,000) and Transport Fee (Rs 1,500)
+    const tuitionRes = await feesPost(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.accountantCookie },
+        body: JSON.stringify({
+          action: "CREATE_FEE_HEAD",
+          name: "Tuition Fee",
+          category: "TUITION",
+          frequency: "MONTHLY",
+          defaultAmountPaise: 500_000,
+        }),
+      }),
+    );
+    const tuitionHeadId = (await tuitionRes.json()).feeHeadId as string;
+
+    const transportRes = await feesPost(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.accountantCookie },
+        body: JSON.stringify({
+          action: "CREATE_FEE_HEAD",
+          name: "Transport Fee",
+          category: "TRANSPORT",
+          frequency: "MONTHLY",
+          defaultAmountPaise: 150_000,
+        }),
+      }),
+    );
+    const transportHeadId = (await transportRes.json()).feeHeadId as string;
+
+    // 2. Assign both heads individually to student1 (Tuition due earlier than Transport)
+    await feesPost(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.accountantCookie },
+        body: JSON.stringify({
+          action: "ASSIGN_STUDENT_FEE",
+          studentId: tenant.student1Id,
+          academicYear: "2026 – 2027",
+          feeHeadId: tuitionHeadId,
+          amountPaise: 500_000,
+          dueDate: "2026-04-10",
+        }),
+      }),
+    );
+    await feesPost(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.accountantCookie },
+        body: JSON.stringify({
+          action: "ASSIGN_STUDENT_FEE",
+          studentId: tenant.student1Id,
+          academicYear: "2026 – 2027",
+          feeHeadId: transportHeadId,
+          amountPaise: 150_000,
+          dueDate: "2026-05-10",
+        }),
+      }),
+    );
+
+    const wsRes = await feesGet(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        headers: { cookie: tenant.student1Cookie },
+      }),
+    );
+    const wsJson = await wsRes.json();
+    const transportAssign = (wsJson.workspace.assignments as Array<{ id: string; feeHeadId: string }>).find(
+      (a) => a.feeHeadId === transportHeadId,
+    )!;
+    expect(transportAssign).toBeTruthy();
+
+    // 3. Student cannot overpay selected category (> 150,000 paise)
+    const overpayRes = await mobileFeesPayPost(
+      new NextRequest("http://localhost:3000/api/mobile/fees/pay", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.student1Cookie },
+        body: JSON.stringify({
+          studentId: tenant.student1Id,
+          feeLabels: ["Transport Fee"],
+          assignmentIds: [transportAssign.id],
+          categories: ["TRANSPORT"],
+          amountPaise: 200_000,
+          paymentMethod: "UPI",
+        }),
+      }),
+    );
+    expect(overpayRes.status).toBe(400);
+
+    // 4. Student pays Transport Fee category specifically -> 201 SUCCESS with immediate updated feeSummary
+    const payCatRes = await mobileFeesPayPost(
+      new NextRequest("http://localhost:3000/api/mobile/fees/pay", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.student1Cookie },
+        body: JSON.stringify({
+          studentId: tenant.student1Id,
+          feeLabels: ["Transport Fee"],
+          assignmentIds: [transportAssign.id],
+          categories: ["TRANSPORT"],
+          amountPaise: 150_000,
+          paymentMethod: "UPI",
+          idempotencyKey: "mob_cat_transport_1",
+        }),
+      }),
+    );
+    expect(payCatRes.status).toBe(201);
+    const payCatJson = await payCatRes.json();
+    expect(payCatJson.status).toBe("SUCCESS");
+    expect(payCatJson.receipt.feeHeadLabel).toBe("Transport Fee");
+    expect(payCatJson.feeSummary.paidPaise).toBe(150_000);
+    expect(payCatJson.feeSummary.outstandingPaise).toBe(500_000);
+
+    const assignments = payCatJson.feeSummary.feeAssignments as Array<{
+      feeHeadName: string;
+      paidPaise: number;
+      duePaise: number;
+    }>;
+    const paidTransport = assignments.find((a) => a.feeHeadName === "Transport Fee");
+    const unpaidTuition = assignments.find((a) => a.feeHeadName === "Tuition Fee");
+    expect(paidTransport).toMatchObject({ paidPaise: 150_000, duePaise: 0 });
+    expect(unpaidTuition).toMatchObject({ paidPaise: 0, duePaise: 500_000 });
   });
 });

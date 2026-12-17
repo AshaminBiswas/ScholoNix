@@ -480,7 +480,10 @@ export class ScholoNixMobileClient {
   initiateFeePayment(input: {
     studentId?: string;
     feeLabels: string[];
-    amount: number;
+    assignmentIds?: string[];
+    categories?: string[];
+    amount?: number;
+    amountPaise?: number;
     paymentMethod: "UPI" | "CARD" | "NET_BANKING";
     idempotencyKey?: string;
     referenceNo?: string;

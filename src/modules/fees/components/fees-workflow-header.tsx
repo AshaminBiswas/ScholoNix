@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   BarChart3,
   CheckCircle2,
-  CreditCard,
   FileSpreadsheet,
   HandCoins,
   Layers,
@@ -175,48 +174,51 @@ export function FeesWorkflowHeader({
   return (
     <section
       aria-label="Fees Workflow Navigation"
-      className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]"
+      className="rounded-[20px] border border-[#DCE0F4] bg-white p-3.5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]"
     >
-      {/* Top Bar: Context Summary + Instant Student Fee Search */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#4666E5] to-[#7A38E5] text-white shadow-xs">
-            <CreditCard className="h-4.5 w-4.5" aria-hidden="true" />
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                Fees &amp; Billing Hub
-              </h1>
-              <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#6D28D9] dark:bg-[#1E163B] dark:text-[#C4B5FD]">
-                {workspace.currentAcademicYear}
-              </span>
-              {canWrite && (
-                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                  Next: {workspace.nextReceiptPreview}
-                </span>
-              )}
-            </div>
-            <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
-              Collected {formatInrFromPaise(workspace.totals.collectedPaise)} &middot; Pending{" "}
-              <span className="font-bold text-amber-700 dark:text-amber-300">
-                {formatInrFromPaise(workspace.totals.outstandingPaise)}
-              </span>
-              {overdueStudentsCount > 0 && (
-                <>
-                  {" "}
-                  &middot;{" "}
-                  <span className="font-bold text-rose-700 dark:text-rose-300">
-                    {overdueStudentsCount} overdue
+      {/* Primary Workflow Pill Bar + Quick Student Search */}
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div
+          role="tablist"
+          aria-label="Fee Workspace Sections"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          {primaryGroups.map((grp) => {
+            const Icon = grp.icon;
+            const isActive = activeGroup === grp.id;
+            return (
+              <button
+                key={grp.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => onSelectTab(grp.defaultTab)}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition ${
+                  isActive
+                    ? "bg-[#7A38E5] text-white shadow-xs"
+                    : "border border-[#E2E8F0] bg-[#F8FAFC] text-[#334155] hover:border-[#7A38E5]/40 hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#CBD5E1] dark:hover:text-[#C4B5FD]"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{grp.label}</span>
+                {grp.badge !== undefined && (
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${
+                      isActive
+                        ? "bg-white/20 text-white"
+                        : "bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300"
+                    }`}
+                  >
+                    {grp.badge}
                   </span>
-                </>
-              )}
-            </p>
-          </div>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {/* Instant Student Search Jumper */}
-        <div className="relative w-full lg:w-80">
+        <div className="relative w-full xl:w-72">
           <Search
             className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]"
             aria-hidden="true"
@@ -297,46 +299,6 @@ export function FeesWorkflowHeader({
             </div>
           )}
         </div>
-      </div>
-
-      {/* Primary Workflow Pill Bar */}
-      <div
-        role="tablist"
-        aria-label="Fee Workspace Sections"
-        className="mt-3.5 flex flex-wrap items-center gap-1.5 border-t border-[#F1F5F9] pt-3 dark:border-[#1E293B]"
-      >
-        {primaryGroups.map((grp) => {
-          const Icon = grp.icon;
-          const isActive = activeGroup === grp.id;
-          return (
-            <button
-              key={grp.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => onSelectTab(grp.defaultTab)}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold transition ${
-                isActive
-                  ? "bg-[#7A38E5] text-white shadow-xs"
-                  : "border border-[#E2E8F0] bg-[#F8FAFC] text-[#334155] hover:border-[#7A38E5]/40 hover:text-[#7A38E5] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#CBD5E1] dark:hover:text-[#C4B5FD]"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{grp.label}</span>
-              {grp.badge !== undefined && (
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${
-                    isActive
-                      ? "bg-white/20 text-white"
-                      : "bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300"
-                  }`}
-                >
-                  {grp.badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
       </div>
 
       {/* Sub-navigation Pills when group has multiple tabs */}

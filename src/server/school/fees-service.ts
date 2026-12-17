@@ -15,6 +15,7 @@ import {
   ValidationError,
 } from "@/lib/errors";
 import {
+  buildPortalFeeBreakdownAndInvoices,
   computeClassFeeReport,
   computeConcessionAmountPaise,
   computeDailyCollectionSummary,
@@ -1966,5 +1967,243 @@ export const feesService = {
     );
 
     return [header.join(","), ...rows].join("\n");
+  },
+
+  async recordPortalOnlinePayment(params: {
+    actor: FeesActorContext;
+    studentId: string;
+    feeLabels: string[];
+    assignmentIds?: string[];
+    categories?: string[];
+    amountPaise: number;
+    paymentMode: FeeReceiptPaymentRecord["paymentMode"];
+    idempotencyKey: string;
+    referenceNo?: string | null;
+  }) {
+    const { actor } = params;
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "fees:read");
+
+    const upperRole = String(actor.role || "").toUpperCase();
+    const isPortalSelf = isStudentOrGuardianRole(upperRole);
+    const isAdminWriter =
+      upperRole === "SCHOOL_ADMIN" ||
+      upperRole === "PRINCIPAL" ||
+      upperRole === "ACCOUNTANT" ||
+      upperRole === "PLATFORM_SUPER_ADMIN";
+    if (!isPortalSelf && !isAdminWriter) {
+      throw new AuthorizationError("You do not have permission to initiate student fee payments.");
+    }
+
+    const ownedIds = await resolveOwnedStudentIdsForPortalActor({
+      schoolId: actor.schoolId,
+      actor,
+    });
+    if (ownedIds && !ownedIds.has(params.studentId)) {
+      throw new AuthorizationError(
+        "You are not authorized to initiate fee payment for another student.",
+      );
+    }
+
+    if (!Number.isSafeInteger(params.amountPaise) || params.amountPaise <= 0) {
+      throw new ValidationError("Fee payment amount must be a positive integer paise value.");
+    }
+
+    const studentSnap = await studentRepository.getSnapshot(actor.schoolId, {
+      asPlatformAdmin: isPlatformRole(actor.role),
+    });
+    const student = studentSnap.students.find((s) => s.id === params.studentId);
+    if (!student) {
+      throw new NotFoundError("Student not found in school tenant.");
+    }
+
+    const nowIso = new Date().toISOString();
+    const todayIso = nowIso.slice(0, 10);
+    const rosterOption: FeesRosterStudentOption = {
+      id: student.id,
+      studentName: student.studentName,
+      admissionNumber: student.admissionNumber,
+      className: student.currentGrade,
+      sectionName: student.currentSection || "A",
+      academicYear: student.currentAcademicYear,
+    };
+
+    let settledPayment!: FeeReceiptPaymentRecord;
+    let wasDuplicate = false;
+
+    const updatedState = await feesRepository.mutate(actor.schoolId, (state) => {
+      const existing = state.payments.find(
+        (p) => p.idempotencyKey === params.idempotencyKey && p.studentId === student.id && !p.isReversed,
+      );
+      if (existing) {
+        settledPayment = existing;
+        wasDuplicate = true;
+        return state;
+      }
+
+      const ledger = computeStudentFeeLedgerSummary({
+        student: rosterOption,
+        assignments: state.assignments,
+        concessions: state.concessions,
+        payments: state.payments,
+        todayIso,
+      });
+
+      const stuAssignments = state.assignments.filter((a) => a.studentId === student.id);
+      const stuActivePayments = state.payments.filter(
+        (p) => p.studentId === student.id && !p.isReversed,
+      );
+
+      let canonicalLabels = params.feeLabels;
+      if (params.assignmentIds && params.assignmentIds.length > 0) {
+        const idSet = new Set(params.assignmentIds);
+        const matched = stuAssignments.filter((a) => idSet.has(a.id));
+        if (matched.length === 0) {
+          throw new ValidationError("Selected fee categories/items were not found for this student.");
+        }
+        canonicalLabels = Array.from(new Set(matched.map((m) => m.feeHeadName)));
+
+        const currentAlloc = buildPortalFeeBreakdownAndInvoices({
+          assignments: stuAssignments,
+          concessionPaise: ledger.concessionPaise,
+          paidPaise: ledger.paidPaise,
+          payments: stuActivePayments,
+          todayIso,
+        });
+        const selectedDuePaise = currentAlloc.feeAssignments
+          .filter((a) => idSet.has(a.id))
+          .reduce((sum, a) => sum + a.duePaise, 0);
+        if (selectedDuePaise <= 0) {
+          throw new ValidationError("Selected fee categories are already paid.");
+        }
+        if (params.amountPaise > selectedDuePaise) {
+          throw new ValidationError(
+            `Payment amount exceeds selected category balance (${formatInrFromPaise(selectedDuePaise)}).`,
+          );
+        }
+      } else if (ledger.outstandingPaise > 0 && params.amountPaise > ledger.outstandingPaise) {
+        throw new ValidationError(
+          "Payment amount exceeds the student's current outstanding fee balance.",
+        );
+      }
+
+      if (ledger.outstandingPaise <= 0) {
+        throw new ValidationError("All fee dues are already paid for this student.");
+      }
+
+      const paymentType: FeeReceiptPaymentRecord["paymentType"] =
+        params.amountPaise < ledger.outstandingPaise ? "PARTIAL" : "FULL";
+      const fiscalYear = new Date(`${todayIso}T00:00:00Z`).getUTCFullYear() || new Date().getUTCFullYear();
+      const seq = state.nextReceiptSequence;
+      const receiptNumber = formatReceiptNumber(fiscalYear, seq);
+      const feeHeadLabel = canonicalLabels.join(", ").slice(0, 120) || "School Fee";
+
+      settledPayment = {
+        id: randomUUID(),
+        schoolId: actor.schoolId,
+        studentId: student.id,
+        studentName: student.studentName,
+        admissionNumber: student.admissionNumber,
+        className: student.currentGrade,
+        sectionName: student.currentSection || "A",
+        academicYear: student.currentAcademicYear,
+        receiptNumber,
+        idempotencyKey: params.idempotencyKey,
+        feeHeadLabel,
+        paymentType,
+        amountPaise: params.amountPaise,
+        paymentDate: todayIso,
+        paymentMode: params.paymentMode,
+        referenceNo: params.referenceNo ?? receiptNumber,
+        remarks: `Online mobile fee payment (${feeHeadLabel})`,
+        isReversed: false,
+        reversedReason: null,
+        reversedAt: null,
+        recordedByName: actor.userName,
+        createdAt: nowIso,
+      };
+
+      return {
+        ...state,
+        nextReceiptSequence: seq + 1,
+        payments: [settledPayment, ...state.payments],
+      };
+    });
+
+    if (!wasDuplicate) {
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.portal_payment_recorded",
+        entityType: "fee_payment",
+        entityId: settledPayment.id,
+        details: {
+          actorRole: actor.role,
+          receiptNumber: settledPayment.receiptNumber,
+          studentId: student.id,
+          amountPaise: settledPayment.amountPaise,
+          paymentType: settledPayment.paymentType,
+          paymentMode: settledPayment.paymentMode,
+          feeHeadLabel: settledPayment.feeHeadLabel,
+        },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+    }
+
+    const finalLedger = computeStudentFeeLedgerSummary({
+      student: rosterOption,
+      assignments: updatedState.assignments,
+      concessions: updatedState.concessions,
+      payments: updatedState.payments,
+      todayIso,
+    });
+    const finalAssignments = updatedState.assignments.filter((a) => a.studentId === student.id);
+    const finalAllPayments = updatedState.payments.filter((p) => p.studentId === student.id);
+    const finalActivePayments = finalAllPayments.filter((p) => !p.isReversed);
+    const { feeAssignments, invoices } = buildPortalFeeBreakdownAndInvoices({
+      assignments: finalAssignments,
+      concessionPaise: finalLedger.concessionPaise,
+      paidPaise: finalLedger.paidPaise,
+      payments: finalActivePayments,
+      todayIso,
+    });
+
+    return {
+      payment: settledPayment,
+      feeSummary: {
+        totalFeePaise: finalLedger.grossFeePaise,
+        concessionPaise: finalLedger.concessionPaise,
+        paidPaise: finalLedger.paidPaise,
+        outstandingPaise: finalLedger.outstandingPaise,
+        recentReceipts: finalActivePayments.slice(0, 10).map((p) => ({
+          id: p.id,
+          receiptNumber: p.receiptNumber,
+          feeHead: p.feeHeadLabel,
+          amountPaise: p.amountPaise,
+          paymentDate: p.paymentDate,
+          paymentMode: p.paymentMode,
+          academicYear: p.academicYear,
+          paymentType: p.paymentType,
+          referenceNo: p.referenceNo ?? null,
+          status: "PAID",
+          createdAt: p.createdAt,
+        })),
+        feeAssignments,
+        transactions: finalAllPayments.slice(0, 60).map((p) => ({
+          id: p.id,
+          receiptNumber: p.receiptNumber,
+          feeHead: p.feeHeadLabel,
+          amountPaise: p.amountPaise,
+          paymentDate: p.paymentDate,
+          paymentMode: p.paymentMode,
+          academicYear: p.academicYear,
+          paymentType: p.paymentType,
+          referenceNo: p.referenceNo ?? null,
+          status: p.isReversed ? "REFUNDED" : "PAID",
+          createdAt: p.createdAt,
+        })),
+        invoices,
+      },
+    };
   },
 };

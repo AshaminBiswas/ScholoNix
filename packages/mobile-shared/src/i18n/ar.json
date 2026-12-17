@@ -580,7 +580,14 @@
     "resetBtn": "إعادة تعيين",
     "applyFiltersBtn": "تطبيق الفلاتر",
     "pdfReadyToast": "تم تجهيز ملف PDF لـ {{label}}",
-    "backToFees": "العودة إلى الرسوم"
+    "backToFees": "العودة إلى الرسوم",
+    "payShort": "دفع",
+    "selectCategoriesToPay": "اختر فئات الرسوم للدفع",
+    "selectAllLabel": "تحديد الكل",
+    "clearSelectionLabel": "مسح",
+    "selectedPayableAmount": "المبلغ المحدد للدفع",
+    "selectAtLeastOneCategory": "اختر فئة رسوم واحدة على الأقل",
+    "paymentSuccessToast": "تم الدفع بنجاح! تم تحديث حالة الرسوم."
   },
   "homework": {
     "title": "الواجبات المنزلية",

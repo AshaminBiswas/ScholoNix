@@ -580,7 +580,14 @@
     "resetBtn": "Reset",
     "applyFiltersBtn": "Apply Filters",
     "pdfReadyToast": "PDF downloaded for {{label}}",
-    "backToFees": "Back to Fees"
+    "backToFees": "Back to Fees",
+    "payShort": "Pay",
+    "selectCategoriesToPay": "Select Fee Categories to Pay",
+    "selectAllLabel": "Select All",
+    "clearSelectionLabel": "Clear",
+    "selectedPayableAmount": "Selected Payable Amount",
+    "selectAtLeastOneCategory": "Select at least one unpaid fee category",
+    "paymentSuccessToast": "Payment completed! Fee status updated."
   },
   "homework": {
     "title": "Homework",

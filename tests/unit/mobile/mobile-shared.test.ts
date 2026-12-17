@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { buildPortalFeeBreakdownAndInvoices } from "../../../src/modules/fees/calculator";
 import {
   DARK_THEME,
   LIGHT_THEME,
@@ -1016,5 +1017,57 @@ describe("password recovery flow contracts", () => {
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
+  });
+
+  it("credits category-targeted fee payments to matching assignments first in buildPortalFeeBreakdownAndInvoices", () => {
+    const out = buildPortalFeeBreakdownAndInvoices({
+      assignments: [
+        {
+          id: "a1",
+          feeHeadId: "h1",
+          feeHeadName: "Tuition Fee",
+          category: "TUITION",
+          academicYear: "2026 – 2027",
+          amountPaise: 500_000,
+          dueDate: "2026-04-10",
+          assignedAt: "2026-04-01T00:00:00.000Z",
+        },
+        {
+          id: "a2",
+          feeHeadId: "h2",
+          feeHeadName: "Transport Fee",
+          category: "TRANSPORT",
+          academicYear: "2026 – 2027",
+          amountPaise: 150_000,
+          dueDate: "2026-05-10",
+          assignedAt: "2026-04-01T00:00:00.000Z",
+        },
+      ],
+      concessionPaise: 0,
+      paidPaise: 150_000,
+      payments: [{ feeHeadLabel: "Transport Fee", amountPaise: 150_000 }],
+      todayIso: "2026-12-17",
+    });
+
+    const tuition = out.feeAssignments.find((a) => a.id === "a1");
+    const transport = out.feeAssignments.find((a) => a.id === "a2");
+    expect(transport).toMatchObject({ paidPaise: 150_000, duePaise: 0 });
+    expect(tuition).toMatchObject({ paidPaise: 0, duePaise: 500_000 });
+    expect(out.invoices.find((i) => i.id === "inv-a2")?.status).toBe("PAID");
+    expect(out.invoices.find((i) => i.id === "inv-a1")?.status).toBe("OVERDUE");
+  });
+
+  it("never renders teacher relation labels like Class Teacher as a subject in Campus Subjects", () => {
+    const subjectsScreenSource = fs.readFileSync(
+      path.resolve("apps/campus/app/(tabs)/subjects.tsx"),
+      "utf8",
+    );
+    const subjectsViewSource = fs.readFileSync(
+      path.resolve("packages/mobile-ui/src/subjects-view.tsx"),
+      "utf8",
+    );
+    expect(subjectsScreenSource).toContain("isNonSubjectRoleLabel");
+    expect(subjectsScreenSource).not.toContain("id: `tr_${tr.id}`");
+    expect(subjectsViewSource).toContain('"class teacher"');
   });
 });

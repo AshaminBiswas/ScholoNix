@@ -9,6 +9,23 @@ import { useCampusPortalQuery } from "../../src/lib/use-campus-portal";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useCampusSessionStore } from "../../src/stores/session-store";
 
+const NON_SUBJECT_ROLE_LABELS = new Set([
+  "class teacher",
+  "subject teacher",
+  "homeroom teacher",
+  "class mentor",
+  "mentor",
+  "faculty",
+  "teacher",
+  "guardian",
+  "all subjects",
+]);
+
+function isNonSubjectRoleLabel(raw: string | null | undefined): boolean {
+  const normalized = (raw ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+  return !normalized || NON_SUBJECT_ROLE_LABELS.has(normalized);
+}
+
 export default function SubjectsScreen() {
   const router = useRouter();
   const isFocused = useIsFocused();
@@ -104,58 +121,61 @@ export default function SubjectsScreen() {
     }
 
     if (res.role === "STUDENT") {
-      return (res.payload.subjects ?? []).map((s) => ({
-        id: s.id,
-        code: s.code ?? null,
-        name: s.name,
-        category: s.category ?? null,
-        teacherName: s.teacherName ?? null,
-        weeklyPeriods: s.weeklyPeriods ?? 0,
-      }));
+      const timetableTeachers = new Map<string, string>();
+      for (const slot of res.payload.timetableSlots ?? []) {
+        const sName = slot.subjectName?.trim().toLowerCase();
+        const tName = slot.teacherName?.trim();
+        if (sName && tName && !timetableTeachers.has(sName)) {
+          timetableTeachers.set(sName, tName);
+        }
+      }
+      return (res.payload.subjects ?? [])
+        .filter((s) => !isNonSubjectRoleLabel(s.name))
+        .map((s) => ({
+          id: s.id,
+          code: s.code ?? null,
+          name: s.name,
+          category: s.category ?? null,
+          teacherName:
+            s.teacherName ||
+            timetableTeachers.get(s.name.trim().toLowerCase()) ||
+            null,
+          weeklyPeriods: s.weeklyPeriods ?? 0,
+        }));
     }
 
-    // Parent role: start from class curriculum subjects and backfill teachers from guardian links
+    // Parent role: start from class curriculum subjects and enrich teachers from timetable & teacher links
     const teacherBySubject = new Map<string, string>();
-    for (const tr of res.payload.teachers ?? []) {
-      const sName = (tr.subjectName ?? tr.subject ?? "").trim().toLowerCase();
-      const tName = (tr.fullName ?? tr.name ?? "").trim();
+    for (const slot of res.payload.timetableSlots ?? []) {
+      const sName = slot.subjectName?.trim().toLowerCase();
+      const tName = slot.teacherName?.trim();
       if (sName && tName && !teacherBySubject.has(sName)) {
         teacherBySubject.set(sName, tName);
       }
     }
-
-    const baseSubjects: SubjectCurriculumInput[] = (
-      res.payload.subjects ?? []
-    ).map((s) => ({
-      id: s.id,
-      code: s.code ?? null,
-      name: s.name,
-      category: s.category ?? null,
-      teacherName:
-        s.teacherName ||
-        teacherBySubject.get(s.name.trim().toLowerCase()) ||
-        null,
-      weeklyPeriods: s.weeklyPeriods ?? 0,
-    }));
-
     for (const tr of res.payload.teachers ?? []) {
       const sName = (tr.subjectName ?? tr.subject ?? "").trim();
       const tName = (tr.fullName ?? tr.name ?? "").trim();
-      if (!sName) continue;
-      if (
-        !baseSubjects.some(
-          (b) => b.name.trim().toLowerCase() === sName.toLowerCase(),
-        )
-      ) {
-        baseSubjects.push({
-          id: `tr_${tr.id}`,
-          name: sName,
-          teacherName: tName || null,
-        });
+      if (!sName || isNonSubjectRoleLabel(sName) || !tName) continue;
+      const key = sName.toLowerCase();
+      if (!teacherBySubject.has(key)) {
+        teacherBySubject.set(key, tName);
       }
     }
 
-    return baseSubjects;
+    return (res.payload.subjects ?? [])
+      .filter((s) => !isNonSubjectRoleLabel(s.name))
+      .map((s) => ({
+        id: s.id,
+        code: s.code ?? null,
+        name: s.name,
+        category: s.category ?? null,
+        teacherName:
+          s.teacherName ||
+          teacherBySubject.get(s.name.trim().toLowerCase()) ||
+          null,
+        weeklyPeriods: s.weeklyPeriods ?? 0,
+      }));
   }, [res]);
 
   const homeworkItems =

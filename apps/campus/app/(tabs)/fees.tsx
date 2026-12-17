@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Linking, Platform, Share, StyleSheet, Text } from "react-native";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { useIsFocused, useRouter } from "expo-router";
@@ -13,7 +13,13 @@ import {
 } from "@scholonix/mobile-shared";
 import { FeesView, type FeesPayRequest } from "@scholonix/mobile-ui";
 import { AppCard, OfflineBanner, ScreenScaffold, TopHeaderBar } from "../../src/components/ui";
-import { useCampusPortalQuery } from "../../src/lib/use-campus-portal";
+import { writeCacheJson } from "../../src/lib/storage";
+import {
+  getCampusPortalCacheKey,
+  invalidateCampusPortalQueries,
+  useCampusPortalQuery,
+  type CampusPortalResult,
+} from "../../src/lib/use-campus-portal";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useCampusSessionStore } from "../../src/stores/session-store";
 
@@ -22,7 +28,9 @@ export default function CampusFeesScreen() {
   const isFocused = useIsFocused();
   const { t } = useTranslation();
   const { colors, mode } = useAppTheme();
+  const queryClient = useQueryClient();
 
+  const userId = useCampusSessionStore((s) => s.user?.id ?? null);
   const activeRole = useCampusSessionStore((s) => s.activeCampusRole());
   const entitlements = useCampusSessionStore((s) => s.entitlements);
   const locale = useCampusSessionStore((s) => s.locale);
@@ -30,6 +38,7 @@ export default function CampusFeesScreen() {
   const selectedChildId = useCampusSessionStore((s) => s.selectedChildId);
   const setSelectedChildId = useCampusSessionStore((s) => s.setSelectedChildId);
   const getClient = useCampusSessionStore((s) => s.getClient);
+  const payAttemptNonceRef = useRef(0);
 
   const portalQuery = useCampusPortalQuery();
   const res = portalQuery.data;
@@ -54,23 +63,61 @@ export default function CampusFeesScreen() {
 
   const payMutation = useMutation({
     mutationFn: async (request: FeesPayRequest) => {
-      const amountRupees = Math.max(1, Math.round(request.amountPaise / 100));
+      payAttemptNonceRef.current += 1;
+      const attemptKey = `mob_fee_${activeStudentId || "self"}_${request.amountPaise}_${Date.now()}_${payAttemptNonceRef.current}`;
       return getClient().initiateFeePayment({
         studentId: activeStudentId,
         feeLabels: request.feeLabels,
-        amount: amountRupees,
+        assignmentIds: request.assignmentIds,
+        categories: request.categories,
+        amountPaise: request.amountPaise,
+        amount: Math.max(1, Math.round(request.amountPaise / 100)),
         paymentMethod: request.paymentMethod,
-        idempotencyKey: `mob_fee_${activeStudentId || "self"}_${request.amountPaise}_${Math.floor(Date.now() / 60000)}`,
+        idempotencyKey: attemptKey,
       });
     },
     onSuccess: async (payRes) => {
-      if (payRes.checkout?.upiUri) {
+      if (payRes.feeSummary) {
+        const queryKey = ["campus-portal", userId, activeRole, selectedChildId] as const;
+        const nextCached = queryClient.setQueryData<CampusPortalResult>(
+          queryKey,
+          (prev) => {
+            if (!prev || prev.role === "TEACHER") return prev;
+            const mergedSummary = {
+              ...payRes.feeSummary!,
+              feeStructures:
+                payRes.feeSummary!.feeStructures ?? prev.payload.feeSummary.feeStructures,
+            };
+            if (prev.role === "PARENT") {
+              return {
+                role: "PARENT",
+                payload: {
+                  ...prev.payload,
+                  feeSummary: mergedSummary,
+                },
+              };
+            }
+            return {
+              role: "STUDENT",
+              payload: {
+                ...prev.payload,
+                feeSummary: mergedSummary,
+              },
+            };
+          },
+        );
+        if (nextCached) {
+          const diskKey = getCampusPortalCacheKey({ userId, activeRole, selectedChildId });
+          void writeCacheJson(diskKey, nextCached);
+        }
+      }
+      if (payRes.status === "PENDING_GATEWAY_CONFIRMATION" && payRes.checkout?.upiUri) {
         const supported = await Linking.canOpenURL(payRes.checkout.upiUri).catch(() => false);
         if (supported) {
           await Linking.openURL(payRes.checkout.upiUri);
         }
       }
-      void portalQuery.refetch();
+      void invalidateCampusPortalQueries(queryClient);
     },
   });
 
@@ -174,7 +221,11 @@ export default function CampusFeesScreen() {
       onViewProfile={() => router.push("/(tabs)/more")}
       onPayDue={async (req) => {
         const result = await payMutation.mutateAsync(req);
-        return { message: result.message };
+        return {
+          status: result.status,
+          message: result.message,
+          receipt: result.receipt,
+        };
       }}
       onDownloadPdf={handleDownloadPdf}
       onBack={() => {

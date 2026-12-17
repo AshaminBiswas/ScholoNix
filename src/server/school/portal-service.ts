@@ -22,6 +22,7 @@ import {
   computeClassFeeTotalsPaise,
   computeFeeItemAnnualPaise,
 } from "@/modules/school/admissions/types";
+import { buildPortalFeeBreakdownAndInvoices } from "@/modules/fees/calculator";
 import { AuthorizationError, ValidationError } from "@/lib/errors";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { logger } from "@/lib/logger";
@@ -111,77 +112,6 @@ function emptyFeeSummary(): StudentPortalPayload["feeSummary"] {
     transactions: [],
     invoices: [],
   };
-}
-
-function buildFeeBreakdownAndInvoices(params: {
-  assignments: Array<{
-    id: string;
-    feeHeadId: string;
-    feeHeadName: string;
-    category: string;
-    academicYear: string;
-    amountPaise: number;
-    dueDate: string;
-    assignedAt: string;
-  }>;
-  concessionPaise: number;
-  paidPaise: number;
-  todayIso: string;
-}): {
-  feeAssignments: NonNullable<StudentPortalPayload["feeSummary"]["feeAssignments"]>;
-  invoices: NonNullable<StudentPortalPayload["feeSummary"]["invoices"]>;
-} {
-  const sorted = [...params.assignments].sort((a, b) =>
-    a.dueDate.localeCompare(b.dueDate),
-  );
-  let remainingCovered = Math.max(0, params.concessionPaise + params.paidPaise);
-
-  const feeAssignments: NonNullable<StudentPortalPayload["feeSummary"]["feeAssignments"]> = [];
-  const invoices: NonNullable<StudentPortalPayload["feeSummary"]["invoices"]> = [];
-
-  sorted.forEach((a, idx) => {
-    const applied = Math.min(a.amountPaise, remainingCovered);
-    remainingCovered -= applied;
-    const duePaise = Math.max(0, a.amountPaise - applied);
-    feeAssignments.push({
-      id: a.id,
-      feeHeadId: a.feeHeadId,
-      feeHeadName: a.feeHeadName,
-      category: a.category,
-      academicYear: a.academicYear,
-      amountPaise: a.amountPaise,
-      paidPaise: applied,
-      duePaise,
-      dueDate: a.dueDate,
-      assignedAt: a.assignedAt,
-    });
-
-    const yearDigits = a.academicYear.replace(/[^0-9]/g, "").slice(0, 4) || a.dueDate.slice(0, 4) || "2026";
-    const status: "PAID" | "PARTIAL" | "UNPAID" | "OVERDUE" =
-      duePaise === 0
-        ? "PAID"
-        : applied > 0
-          ? "PARTIAL"
-          : a.dueDate < params.todayIso
-            ? "OVERDUE"
-            : "UNPAID";
-
-    invoices.push({
-      id: `inv-${a.id}`,
-      invoiceNumber: `INV-${yearDigits}-${String(idx + 1).padStart(3, "0")}`,
-      feeHeadName: a.feeHeadName,
-      category: a.category,
-      academicYear: a.academicYear,
-      issueDate: a.assignedAt.slice(0, 10) || a.dueDate,
-      dueDate: a.dueDate,
-      totalPaise: a.amountPaise,
-      paidPaise: applied,
-      balancePaise: duePaise,
-      status,
-    });
-  });
-
-  return { feeAssignments, invoices };
 }
 
 function emptyAttendanceSummary(): StudentPortalPayload["attendanceSummary"] {
@@ -475,7 +405,7 @@ function formatStudentSubDetails(params: {
       ledger?.updatedAt?.toISOString().slice(0, 10) ?? todayStart.toISOString().slice(0, 10);
     const baseAlloc =
       netTotal > 0
-        ? buildFeeBreakdownAndInvoices({
+        ? buildPortalFeeBreakdownAndInvoices({
             assignments: [
               {
                 id: ledger?.id ?? `adm-${student.id}`,
@@ -979,10 +909,11 @@ async function buildPortalEnrichment(params: {
     const stuActivePayments = stuAllPayments.filter((p) => !p.isReversed);
     if (ledger && (ledger.grossFeePaise > 0 || stuAllPayments.length > 0)) {
       const todayIso = new Date().toISOString().slice(0, 10);
-      const { feeAssignments, invoices } = buildFeeBreakdownAndInvoices({
+      const { feeAssignments, invoices } = buildPortalFeeBreakdownAndInvoices({
         assignments: stuAssignments,
         concessionPaise: ledger.concessionPaise,
         paidPaise: ledger.paidPaise,
+        payments: stuActivePayments,
         todayIso,
       });
       const mappedTxns = stuAllPayments.slice(0, 60).map((p) => ({

@@ -509,7 +509,18 @@ export function SubjectsView({
 
     const upsertBase = (entry: SubjectCurriculumInput) => {
       const cleanName = entry.name.trim();
-      if (!cleanName) return;
+      const normalizedRoleCheck = cleanName.toLowerCase().replace(/\s+/g, " ");
+      if (
+        !cleanName ||
+        normalizedRoleCheck === "class teacher" ||
+        normalizedRoleCheck === "subject teacher" ||
+        normalizedRoleCheck === "homeroom teacher" ||
+        normalizedRoleCheck === "class mentor" ||
+        normalizedRoleCheck === "teacher" ||
+        normalizedRoleCheck === "faculty"
+      ) {
+        return;
+      }
       const key = cleanName.toLowerCase();
       const existing = byKey.get(key);
       if (!existing) {

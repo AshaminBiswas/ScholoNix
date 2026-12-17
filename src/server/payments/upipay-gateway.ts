@@ -84,11 +84,15 @@ export async function createUpiPayCheckout(params: {
   note: string;
   callbackUrl: string;
   redirectUrl: string;
+  vpa?: string | null;
+  merchantName?: string | null;
   customerPhone?: string;
   customerEmail?: string;
 }): Promise<UpiPayCheckoutPayload> {
   const amountRupees = Math.max(1, Math.round(params.amountPaise) / 100);
-  const { vpa, merchantName } = getUpiPayPublicConfig();
+  const publicCfg = getUpiPayPublicConfig();
+  const vpa = (params.vpa || publicCfg.vpa).trim();
+  const merchantName = (params.merchantName || publicCfg.merchantName).trim();
 
   const qr = await generateUPIQR({
     vpa,

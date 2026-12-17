@@ -97,8 +97,16 @@ export interface FeesWardOption {
 
 export interface FeesPayRequest {
   feeLabels: string[];
+  assignmentIds?: string[];
+  categories?: string[];
   amountPaise: number;
   paymentMethod: FeesPaymentMethodChoice;
+}
+
+export interface FeesPayResult {
+  status?: "SUCCESS" | "PENDING_GATEWAY_CONFIRMATION";
+  message?: string | null;
+  receipt?: Record<string, unknown>;
 }
 
 export interface FeesViewProps {
@@ -117,7 +125,7 @@ export interface FeesViewProps {
   onRefresh?: () => void;
   onSelectChild?: (studentId: string) => void;
   onViewProfile?: () => void;
-  onPayDue?: (request: FeesPayRequest) => Promise<{ message?: string | null } | void>;
+  onPayDue?: (request: FeesPayRequest) => Promise<FeesPayResult | void>;
   onDownloadPdf?: (input: BuildFeePdfInput, suggestedFileName: string) => Promise<void> | void;
   onBack: () => void;
   isFocused?: boolean;
@@ -294,6 +302,7 @@ export function FeesView({
   // Payment modal state
   const [selectedPayMethod, setSelectedPayMethod] =
     useState<FeesPaymentMethodChoice>("UPI");
+  const [selectedPayHeadIds, setSelectedPayHeadIds] = useState<string[]>([]);
   const [toastText, setToastText] = useState<string | null>(null);
 
   const tabTransition = useSmoothKeyTransition(activeTab, 8);
@@ -479,6 +488,40 @@ export function FeesView({
     const pct = totalPaise > 0 ? Math.min(100, Math.round((paidPaise / totalPaise) * 100)) : 100;
     return { totalPaise, paidPaise, duePaise, pct };
   }, [activeMonth, activeYear, fallbackYear, feeSummary, overviewHeads, yearAssignments.length]);
+
+  const unpaidPayableHeads = useMemo(
+    () => yearAssignments.filter((h) => h.duePaise > 0),
+    [yearAssignments],
+  );
+
+  const selectedPayableHeads = useMemo(
+    () => unpaidPayableHeads.filter((h) => selectedPayHeadIds.includes(h.id)),
+    [selectedPayHeadIds, unpaidPayableHeads],
+  );
+
+  const selectedPayTotalPaise = useMemo(() => {
+    if (unpaidPayableHeads.length === 0) return overviewTotals.duePaise;
+    return selectedPayableHeads.reduce((s, h) => s + h.duePaise, 0);
+  }, [overviewTotals.duePaise, selectedPayableHeads, unpaidPayableHeads.length]);
+
+  const openPaymentModal = (targetHeadIds?: string[]) => {
+    const unpaidSet = new Set(unpaidPayableHeads.map((h) => h.id));
+    if (targetHeadIds && targetHeadIds.length > 0) {
+      const valid = targetHeadIds.filter((id) => unpaidSet.has(id));
+      setSelectedPayHeadIds(
+        valid.length > 0 ? valid : unpaidPayableHeads.map((h) => h.id),
+      );
+    } else {
+      setSelectedPayHeadIds(unpaidPayableHeads.map((h) => h.id));
+    }
+    setPaymentModalOpen(true);
+  };
+
+  const togglePayHeadId = (headId: string) => {
+    setSelectedPayHeadIds((prev) =>
+      prev.includes(headId) ? prev.filter((id) => id !== headId) : [...prev, headId],
+    );
+  };
 
   // Smooth Donut Arc Animation (CSS transition on Web; native-compatible Animated on iOS/Android)
   const staticDashOffset = Number(
@@ -1281,12 +1324,20 @@ export function FeesView({
                           >
                             <View style={[styles.headCell, styles.colHead]}>
                               {renderFeeHeadIcon(h.feeHeadName, tokens.textAccent, 16)}
-                              <Text
-                                style={[styles.headNameText, { color: tokens.textPrimary }]}
-                                numberOfLines={1}
-                              >
-                                {h.feeHeadName}
-                              </Text>
+                              <View style={{ flex: 1 }}>
+                                <Text
+                                  style={[styles.headNameText, { color: tokens.textPrimary }]}
+                                  numberOfLines={1}
+                                >
+                                  {h.feeHeadName}
+                                </Text>
+                                <Text
+                                  style={[styles.headCatSubText, { color: tokens.textMuted }]}
+                                  numberOfLines={1}
+                                >
+                                  {normalizeCategoryLabel(h.category, h.feeHeadName)}
+                                </Text>
+                              </View>
                             </View>
                             <Text
                               style={[
@@ -1306,18 +1357,31 @@ export function FeesView({
                             >
                               {formatInrFromPaise(h.paidPaise)}
                             </Text>
-                            <Text
-                              style={[
-                                styles.cellDue,
-                                styles.colMoney,
-                                {
-                                  color:
-                                    h.duePaise > 0 ? tokens.textDue : tokens.textMuted,
-                                },
-                              ]}
-                            >
-                              {formatInrFromPaise(h.duePaise)}
-                            </Text>
+                            <View style={[styles.colMoney, styles.dueCellCol]}>
+                              <Text
+                                style={[
+                                  styles.cellDue,
+                                  {
+                                    color:
+                                      h.duePaise > 0 ? tokens.textDue : tokens.textMuted,
+                                  },
+                                ]}
+                              >
+                                {formatInrFromPaise(h.duePaise)}
+                              </Text>
+                              {h.duePaise > 0 && onPayDue ? (
+                                <Pressable
+                                  onPress={() => openPaymentModal([h.id])}
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`${t("fees.payShort")} ${h.feeHeadName}`}
+                                  style={styles.inlinePayBadge}
+                                >
+                                  <Text style={styles.inlinePayBadgeText}>
+                                    {t("fees.payShort")}
+                                  </Text>
+                                </Pressable>
+                              ) : null}
+                            </View>
                           </View>
                         ))}
 
@@ -1593,7 +1657,7 @@ export function FeesView({
                           setToastText(t("fees.allPaidToast"));
                           return;
                         }
-                        setPaymentModalOpen(true);
+                        openPaymentModal();
                       }}
                       accessibilityRole="button"
                       style={styles.payActionOuter}
@@ -2168,6 +2232,29 @@ export function FeesView({
                                   </Text>
                                   <ArrowRight size={12} color="#6815F5" />
                                 </Pressable>
+                                {inv.balancePaise > 0 && onPayDue ? (
+                                  <Pressable
+                                    onPress={() => {
+                                      const rawAssignId = inv.id.startsWith("inv-")
+                                        ? inv.id.slice(4)
+                                        : inv.id;
+                                      const matched = unpaidPayableHeads.find(
+                                        (h) =>
+                                          h.id === rawAssignId ||
+                                          h.feeHeadName.toLowerCase() ===
+                                            inv.feeHeadName.toLowerCase(),
+                                      );
+                                      openPaymentModal(matched ? [matched.id] : undefined);
+                                    }}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={`${t("fees.payShort")} ${inv.feeHeadName}`}
+                                    style={styles.miniPaySolidBtn}
+                                  >
+                                    <Text style={styles.miniPaySolidText}>
+                                      {t("fees.payShort")}
+                                    </Text>
+                                  </Pressable>
+                                ) : null}
                               </View>
                             </View>
                           </View>
@@ -2943,13 +3030,108 @@ export function FeesView({
                   {wardDisplayName}
                 </Text>
                 <Text style={[styles.recordSub, { color: tokens.textAccent }]}>
-                  {t("fees.remainingFeeBalance")}
+                  {t("fees.selectedPayableAmount")}
                 </Text>
               </View>
               <Text style={[styles.payDueHero, { color: "#6815F5" }]}>
-                {formatInrFromPaise(overviewTotals.duePaise)}
+                {formatInrFromPaise(selectedPayTotalPaise)}
               </Text>
             </View>
+
+            {unpaidPayableHeads.length > 0 ? (
+              <View style={styles.sheetFieldGroup}>
+                <View style={styles.sectionHeaderRow}>
+                  <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
+                    {t("fees.selectCategoriesToPay")}
+                  </Text>
+                  {unpaidPayableHeads.length > 1 ? (
+                    <Pressable
+                      onPress={() => {
+                        if (selectedPayableHeads.length === unpaidPayableHeads.length) {
+                          setSelectedPayHeadIds([]);
+                        } else {
+                          setSelectedPayHeadIds(unpaidPayableHeads.map((h) => h.id));
+                        }
+                      }}
+                      hitSlop={6}
+                    >
+                      <Text style={[styles.selectAllLink, { color: tokens.textAccent }]}>
+                        {selectedPayableHeads.length === unpaidPayableHeads.length
+                          ? t("fees.clearSelectionLabel")
+                          : t("fees.selectAllLabel")}
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+
+                <ScrollView
+                  style={styles.payCategoryScroll}
+                  nestedScrollEnabled
+                  showsVerticalScrollIndicator={false}
+                >
+                  <View style={styles.payCategoryList}>
+                    {unpaidPayableHeads.map((head) => {
+                      const isChecked = selectedPayHeadIds.includes(head.id);
+                      const catLabel = normalizeCategoryLabel(head.category, head.feeHeadName);
+                      return (
+                        <Pressable
+                          key={head.id}
+                          onPress={() => togglePayHeadId(head.id)}
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked: isChecked }}
+                          style={[
+                            styles.payCategoryRow,
+                            {
+                              backgroundColor: isChecked
+                                ? "rgba(104, 21, 245, 0.10)"
+                                : tokens.miniCardBg,
+                              borderColor: isChecked ? "#6815F5" : tokens.miniCardBorder,
+                            },
+                          ]}
+                        >
+                          <View style={styles.payCategoryLeft}>
+                            <View
+                              style={[
+                                styles.payCheckbox,
+                                {
+                                  backgroundColor: isChecked ? "#6815F5" : "transparent",
+                                  borderColor: isChecked ? "#6815F5" : tokens.textMuted,
+                                },
+                              ]}
+                            >
+                              {isChecked ? <Check size={12} color="#FFFFFF" /> : null}
+                            </View>
+                            <View style={{ flex: 1 }}>
+                              <Text
+                                style={[styles.payCatHeadName, { color: tokens.textPrimary }]}
+                                numberOfLines={1}
+                              >
+                                {head.feeHeadName}
+                              </Text>
+                              <Text
+                                style={[styles.payCatMeta, { color: tokens.textMuted }]}
+                                numberOfLines={1}
+                              >
+                                {catLabel} • {t("fees.duePrefix", { date: formatDateShort(head.dueDate, locale) })}
+                              </Text>
+                            </View>
+                          </View>
+                          <Text style={[styles.payCatAmt, { color: tokens.textDue }]}>
+                            {formatInrFromPaise(head.duePaise)}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </ScrollView>
+
+                {selectedPayTotalPaise <= 0 ? (
+                  <Text style={[styles.paymentErrorText, { color: tokens.textDue }]}>
+                    {t("fees.selectAtLeastOneCategory")}
+                  </Text>
+                ) : null}
+              </View>
+            ) : null}
 
             <View style={styles.sheetFieldGroup}>
               <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
@@ -3007,29 +3189,45 @@ export function FeesView({
             ) : null}
 
             <Pressable
-              disabled={paying}
+              disabled={paying || selectedPayTotalPaise <= 0}
               onPress={async () => {
-                if (!onPayDue) return;
-                const unpaidLabels = overviewHeads
-                  .filter((h) => h.duePaise > 0)
-                  .map((h) => h.feeHeadName);
+                if (!onPayDue || selectedPayTotalPaise <= 0) return;
+                const chosenHeads =
+                  selectedPayableHeads.length > 0
+                    ? selectedPayableHeads
+                    : unpaidPayableHeads;
+                const chosenLabels = chosenHeads.map((h) => h.feeHeadName);
+                const chosenIds = chosenHeads
+                  .filter((h) => h.id !== "summary-tuition")
+                  .map((h) => h.id);
+                const chosenCategories = Array.from(
+                  new Set(chosenHeads.map((h) => h.category).filter(Boolean)),
+                );
                 const result = await onPayDue({
-                  feeLabels: unpaidLabels.length > 0 ? unpaidLabels : ["School Fee Dues"],
-                  amountPaise: overviewTotals.duePaise,
+                  feeLabels: chosenLabels.length > 0 ? chosenLabels : ["School Fee Dues"],
+                  assignmentIds: chosenIds.length > 0 ? chosenIds : undefined,
+                  categories: chosenCategories.length > 0 ? chosenCategories : undefined,
+                  amountPaise: selectedPayTotalPaise,
                   paymentMethod: selectedPayMethod,
                 });
                 if (result && typeof result === "object" && "message" in result && result.message) {
                   setToastText(result.message);
+                } else if (result && typeof result === "object" && result.status === "SUCCESS") {
+                  setToastText(t("fees.paymentSuccessToast"));
                 } else {
                   setToastText(t("campus.paymentPendingTitle"));
                 }
+                setSelectedPayHeadIds([]);
                 setPaymentModalOpen(false);
               }}
               accessibilityRole="button"
             >
               <LinearGradient
                 colors={tokens.activeTabGradient}
-                style={[styles.verifyPayBtn, paying ? { opacity: 0.72 } : null]}
+                style={[
+                  styles.verifyPayBtn,
+                  paying || selectedPayTotalPaise <= 0 ? { opacity: 0.55 } : null,
+                ]}
               >
                 {paying ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
@@ -3677,6 +3875,47 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   verifyPayText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
+  headCatSubText: { fontSize: 10, fontWeight: "600", marginTop: 1 },
+  dueCellCol: { alignItems: "flex-end", gap: 3 },
+  inlinePayBadge: {
+    backgroundColor: "#6815F5",
+    borderRadius: RADII.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  inlinePayBadgeText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
+  miniPaySolidBtn: {
+    backgroundColor: "#6815F5",
+    borderRadius: RADII.pill,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+  },
+  miniPaySolidText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
+  selectAllLink: { fontSize: 11, fontWeight: "700" },
+  payCategoryScroll: { maxHeight: 190 },
+  payCategoryList: { gap: 7 },
+  payCategoryRow: {
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 11,
+    paddingVertical: 9,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  payCategoryLeft: { flexDirection: "row", alignItems: "center", gap: 9, flex: 1 },
+  payCheckbox: {
+    width: 18,
+    height: 18,
+    borderRadius: 5,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  payCatHeadName: { fontSize: 13, fontWeight: "700" },
+  payCatMeta: { fontSize: 10, fontWeight: "500", marginTop: 1 },
+  payCatAmt: { fontSize: 13, fontWeight: "800" },
   toastBanner: {
     position: "absolute",
     bottom: 96,
