@@ -5,6 +5,10 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { buildPortalFeeBreakdownAndInvoices } from "../../../src/modules/fees/calculator";
 import {
+  normalizeAndValidateUtr,
+  resolveValidatedPaymentReceiverConfig,
+} from "../../../src/modules/fees/upi-validation";
+import {
   DARK_THEME,
   LIGHT_THEME,
   MemoryQueueStorage,
@@ -1069,5 +1073,42 @@ describe("password recovery flow contracts", () => {
     expect(subjectsScreenSource).toContain("isNonSubjectRoleLabel");
     expect(subjectsScreenSource).not.toContain("id: `tr_${tr.id}`");
     expect(subjectsViewSource).toContain('"class teacher"');
+  });
+
+  it("validates school UPI ID, Indian mobile + handle VPA derivation, placeholder rejection, and UTR format", () => {
+    const mobileCfg = resolveValidatedPaymentReceiverConfig({
+      receiverType: "MOBILE_UPI",
+      merchantPhone: "+91 98765 43210",
+      upiHandle: "@okaxis",
+      payeeName: "Sunrise Public School",
+      isUpiActive: true,
+      schoolName: "Sunrise Public School",
+    });
+    expect(mobileCfg.upiId).toBe("9876543210@okaxis");
+    expect(mobileCfg.merchantPhone).toBe("9876543210");
+
+    expect(() =>
+      resolveValidatedPaymentReceiverConfig({
+        receiverType: "UPI_ID",
+        upiId: "school@upi",
+        payeeName: "Sunrise Public School",
+        isUpiActive: true,
+        schoolName: "Sunrise Public School",
+      }),
+    ).toThrow(/Placeholder UPI ID/);
+
+    expect(() =>
+      resolveValidatedPaymentReceiverConfig({
+        receiverType: "MOBILE_UPI",
+        merchantPhone: "12345",
+        upiHandle: "@ybl",
+        payeeName: "Sunrise Public School",
+        isUpiActive: true,
+        schoolName: "Sunrise Public School",
+      }),
+    ).toThrow(/Invalid mobile number/);
+
+    expect(normalizeAndValidateUtr(" 432198765432 ")).toBe("432198765432");
+    expect(() => normalizeAndValidateUtr("12")).toThrow(/valid 10/);
   });
 });

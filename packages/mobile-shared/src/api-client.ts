@@ -4,6 +4,7 @@ import type {
   LiveBusWorkspaceSnapshot,
   MobileAuthResponse,
   MobileCommunicationsWorkspace,
+  MobileFeeOrderMutationResponse,
   MobileFeePayResponse,
   MobileLeaveRequestItem,
   MobileMeResponse,
@@ -492,6 +493,24 @@ export class ScholoNixMobileClient {
       method: "POST",
       body: input,
     });
+  }
+
+  confirmFeeOrderUtr(orderId: string, utr: string): Promise<MobileFeeOrderMutationResponse> {
+    return this.request(`/api/mobile/fees/orders/${encodeURIComponent(orderId)}/confirm-utr`, {
+      method: "POST",
+      body: { utr },
+    });
+  }
+
+  cancelFeeOrder(orderId: string, reason?: string): Promise<MobileFeeOrderMutationResponse> {
+    return this.request(`/api/mobile/fees/orders/${encodeURIComponent(orderId)}/cancel`, {
+      method: "POST",
+      body: reason ? { reason } : {},
+    });
+  }
+
+  getFeeOrderStatus(orderId: string): Promise<MobileFeeOrderMutationResponse> {
+    return this.request(`/api/mobile/fees/orders/${encodeURIComponent(orderId)}`);
   }
 
   // ---- Transport & Live Bus Operations ----

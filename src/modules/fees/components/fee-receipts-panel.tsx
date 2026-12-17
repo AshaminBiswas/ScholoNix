@@ -22,6 +22,7 @@ import { formatInrFromPaise } from "@/modules/fees/calculator";
 import type {
   FeePaymentAllocationType,
   FeePaymentMode,
+  FeePaymentOrderRecord,
   FeeReceiptPaymentRecord,
   FeesWorkspaceSnapshot,
 } from "@/modules/fees/types";
@@ -77,6 +78,19 @@ export function FeeReceiptsPanel({
   const [viewingReceipt, setViewingReceipt] = useState<FeeReceiptPaymentRecord | null>(null);
   const [reversingPayment, setReversingPayment] = useState<FeeReceiptPaymentRecord | null>(null);
   const [reversalReason, setReversalReason] = useState("");
+  const [rejectingOrder, setRejectingOrder] = useState<FeePaymentOrderRecord | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
+
+  const actionableOrders = useMemo(
+    () =>
+      (workspace.paymentOrders ?? []).filter(
+        (o) =>
+          o.status === "AWAITING_VERIFICATION" ||
+          o.status === "INITIATED" ||
+          o.status === "AMOUNT_MISMATCH",
+      ),
+    [workspace.paymentOrders],
+  );
 
   const availableSections = useMemo(() => {
     const set = new Set<string>();
@@ -242,6 +256,117 @@ export function FeeReceiptsPanel({
           </div>
         </div>
       </section>
+
+      {/* Online UPI Payment Verifications Queue */}
+      {actionableOrders.length > 0 && (
+        <section
+          aria-label="Online UPI Verifications Queue"
+          className="rounded-[20px] border border-[#DDD6FE] bg-gradient-to-r from-[#F6F2FF]/70 via-white to-[#F0F7FF]/60 p-4 shadow-xs dark:border-[#312E81] dark:from-[#171332] dark:via-[#0F172A] dark:to-[#0E1A33]"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                Online UPI Payment Verifications ({actionableOrders.length})
+              </h2>
+              <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                Verify submitted student UTR references against the school bank/UPI statement to issue receipts.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#E2E8F0] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
+                  <th className="py-2 pr-3">Order &amp; UTR</th>
+                  <th className="py-2 pr-3">Student</th>
+                  <th className="py-2 pr-3">Categories</th>
+                  <th className="py-2 pr-3">Amount</th>
+                  <th className="py-2 pr-3">Receiver UPI</th>
+                  <th className="py-2 pr-3">Status</th>
+                  {canWrite && <th className="py-2 text-right">Action</th>}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F1F5F9] dark:divide-[#1E293B]">
+                {actionableOrders.map((ord) => (
+                  <tr key={ord.id}>
+                    <td className="py-2.5 pr-3">
+                      <p className="font-mono font-extrabold text-[#4666E5] dark:text-[#C4B5FD]">
+                        {ord.submittedUtr || "UTR Pending"}
+                      </p>
+                      <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                        {ord.orderId}
+                      </p>
+                    </td>
+                    <td className="py-2.5 pr-3">
+                      <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                        {ord.studentName}
+                      </p>
+                      <p className="text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                        {ord.admissionNumber} &middot; {ord.className}-{ord.sectionName}
+                      </p>
+                    </td>
+                    <td className="py-2.5 pr-3 text-[#334155] dark:text-[#CBD5E1]">
+                      {ord.feeLabels.join(", ")}
+                    </td>
+                    <td className="py-2.5 pr-3 font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                      {formatInrFromPaise(ord.amountPaise)}
+                    </td>
+                    <td className="py-2.5 pr-3 font-mono text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                      {ord.receiverUpiId || "—"}
+                    </td>
+                    <td className="py-2.5 pr-3">
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                          ord.status === "AWAITING_VERIFICATION"
+                            ? "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                            : ord.status === "AMOUNT_MISMATCH"
+                              ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                              : "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
+                        }`}
+                      >
+                        {ord.status.replace(/_/g, " ")}
+                      </span>
+                    </td>
+                    {canWrite && (
+                      <td className="py-2.5 text-right space-x-1.5">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            void onPostAction(
+                              {
+                                action: "APPROVE_UPI_PAYMENT_ORDER",
+                                orderId: ord.orderId,
+                                verifiedReferenceNo: ord.submittedUtr || ord.orderId,
+                              },
+                              `Verified UPI order ${ord.orderId} and issued sequential receipt.`,
+                            )
+                          }
+                          className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[10px] font-extrabold text-white hover:bg-emerald-700 disabled:opacity-50"
+                        >
+                          Verify &amp; Issue Receipt
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => {
+                            setRejectingOrder(ord);
+                            setRejectReason("UTR not found in school bank statement");
+                          }}
+                          className="rounded-lg border border-rose-200 px-2.5 py-1 text-[10px] font-bold text-rose-600 hover:bg-rose-50 dark:border-rose-800/70 dark:text-rose-400"
+                        >
+                          Reject
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {/* Search Receipts Filter Card */}
       <section className="rounded-[20px] border border-[#E2E8F0] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
@@ -684,6 +809,76 @@ export function FeeReceiptsPanel({
                 Download PDF
               </a>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Reject UPI Payment Order Modal */}
+      {rejectingOrder && canWrite && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reject-upi-order-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-md rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <h3
+              id="reject-upi-order-title"
+              className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]"
+            >
+              Reject UPI Order {rejectingOrder.orderId}
+            </h3>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const ok = await onPostAction(
+                  {
+                    action: "REJECT_UPI_PAYMENT_ORDER",
+                    orderId: rejectingOrder.orderId,
+                    reason: rejectReason.trim(),
+                  },
+                  `Rejected UPI payment order ${rejectingOrder.orderId} and notified parent.`,
+                );
+                if (ok) {
+                  setRejectingOrder(null);
+                  setRejectReason("");
+                }
+              }}
+              className="mt-4 space-y-3"
+            >
+              <div>
+                <label
+                  htmlFor="reject-upi-reason"
+                  className="mb-1 block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                >
+                  Rejection Reason <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  id="reject-upi-reason"
+                  required
+                  minLength={3}
+                  value={rejectReason}
+                  onChange={(e) => setRejectReason(e.target.value)}
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRejectingOrder(null)}
+                  className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-bold text-[#475569] dark:border-[#334155] dark:text-[#CBD5E1]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-rose-700 disabled:opacity-50"
+                >
+                  Confirm Rejection
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

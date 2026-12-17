@@ -5,6 +5,7 @@ import { billingLifecycleRepository } from "@/server/platform/billing-lifecycle-
 import { platformRepository } from "@/server/platform/platform-repository";
 import { entitlementService } from "@/server/authorization/entitlement-service";
 import { verifyUpiPayWebhookSignature } from "@/server/payments/upipay-gateway";
+import { feesService } from "@/server/school/fees-service";
 import { logAuditEvent } from "@/server/security/audit-logger";
 
 export const dynamic = "force-dynamic";
@@ -62,12 +63,33 @@ export async function POST(req: NextRequest) {
     const orderId = typeof payload.orderId === "string" ? payload.orderId : eventId;
     const statusRaw = String(payload.status || "SUCCESS").toUpperCase();
     const amountPaise = typeof payload.amountPaise === "number" ? payload.amountPaise : null;
+    const providerTxnId =
+      typeof payload.transactionId === "string" ? payload.transactionId : null;
 
     let processingStatus: "PROCESSED" | "FAILED" | "IGNORED" = "PROCESSED";
     let errorMessage: string | null = null;
+    let resolvedSchoolId: string | null = schoolId;
 
     try {
-      if (schoolId && (statusRaw === "SUCCESS" || statusRaw === "COMPLETED" || statusRaw === "PAID")) {
+      const feeReconciled = await feesService.reconcileWebhookFeeOrder({
+        orderId,
+        schoolId,
+        status:
+          statusRaw === "SUCCESS" || statusRaw === "COMPLETED" || statusRaw === "PAID"
+            ? "SUCCESS"
+            : "FAILED",
+        amountPaise,
+        providerTxnId,
+        failureReason:
+          typeof payload.failureReason === "string" ? payload.failureReason : null,
+      });
+
+      if (feeReconciled.matched) {
+        resolvedSchoolId = feeReconciled.schoolId ?? schoolId;
+      } else if (
+        schoolId &&
+        (statusRaw === "SUCCESS" || statusRaw === "COMPLETED" || statusRaw === "PAID")
+      ) {
         const invoices = await platformRepository.listInvoices({ schoolId });
         const inv = invoiceId
           ? invoices.find((i) => i.id === invoiceId)
@@ -118,7 +140,7 @@ export async function POST(req: NextRequest) {
       provider: "UPIPAY",
       providerEventId: eventId,
       eventType: `upipay.${statusRaw.toLowerCase()}`,
-      schoolId,
+      schoolId: resolvedSchoolId,
       invoiceId,
       signatureValid: true,
       processingStatus,

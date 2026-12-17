@@ -898,9 +898,32 @@ async function buildPortalEnrichment(params: {
   }
 
   // Merge Fee Ledger & Sequential Receipts from feesModuleV1
+  const safePaymentConfig = feesWs?.paymentReceiverConfig
+    ? {
+        isUpiActive: Boolean(
+          feesWs.paymentReceiverConfig.isUpiActive && feesWs.paymentReceiverConfig.upiId,
+        ),
+        receiverType: feesWs.paymentReceiverConfig.receiverType,
+        upiId: feesWs.paymentReceiverConfig.upiId,
+        payeeName: feesWs.paymentReceiverConfig.payeeName,
+        settlementMode: feesWs.paymentReceiverConfig.settlementMode,
+        enabledPaymentMethods: feesWs.feeSettings?.enabledPaymentMethods ?? [
+          "UPI",
+          "CARD",
+          "NETBANKING",
+        ],
+      }
+    : undefined;
+  const studentPendingOrders =
+    feesWs?.paymentOrders?.filter((o) =>
+      params.studentId ? o.studentId === params.studentId : false,
+    ) ?? [];
+
   let feeSummary: StudentPortalPayload["feeSummary"] = {
     ...params.baseFeeSummary,
     feeStructures,
+    ...(safePaymentConfig ? { paymentConfig: safePaymentConfig } : {}),
+    ...(studentPendingOrders.length > 0 ? { pendingOrders: studentPendingOrders } : {}),
   };
   if (feesWs && params.studentId) {
     const ledger = feesWs.studentLedgers.find((l) => l.studentId === params.studentId);
@@ -951,6 +974,8 @@ async function buildPortalEnrichment(params: {
         feeStructures,
         transactions: mappedTxns,
         invoices,
+        ...(safePaymentConfig ? { paymentConfig: safePaymentConfig } : {}),
+        ...(studentPendingOrders.length > 0 ? { pendingOrders: studentPendingOrders } : {}),
       };
     }
   }

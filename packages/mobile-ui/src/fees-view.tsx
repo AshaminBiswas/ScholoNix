@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Animated,
   Easing,
+  Image,
   LayoutAnimation,
   Modal,
   Platform,
@@ -43,14 +44,17 @@ import {
   ClipboardList,
   Clock,
   Coins,
+  Copy,
   CreditCard,
   Download,
+  ExternalLink,
   FileText,
   Filter,
   FlaskConical,
   GraduationCap,
   Hourglass,
   Lock,
+  QrCode,
   Receipt,
   RotateCcw,
   Search,
@@ -69,6 +73,7 @@ import {
   type MobileSchoolSummary,
   type PortalFeeAssignmentItem,
   type PortalFeeInvoiceItem,
+  type PortalFeePaymentOrderItem,
   type PortalFeeReceiptItem,
   type PortalFeeStructureItem,
   type PortalFeeSummary,
@@ -103,8 +108,21 @@ export interface FeesPayRequest {
   paymentMethod: FeesPaymentMethodChoice;
 }
 
+export interface FeesPayCheckoutMeta {
+  orderId: string;
+  amountPaise: number;
+  amountRupees: number;
+  upiUri: string;
+  qrImage?: string;
+  pspPaymentUrl?: string;
+  vpa: string;
+  merchantName: string;
+}
+
 export interface FeesPayResult {
   status?: "SUCCESS" | "PENDING_GATEWAY_CONFIRMATION";
+  order?: PortalFeePaymentOrderItem;
+  checkout?: FeesPayCheckoutMeta | null;
   message?: string | null;
   receipt?: Record<string, unknown>;
 }
@@ -121,11 +139,23 @@ export interface FeesViewProps {
   refreshing?: boolean;
   paying?: boolean;
   paymentError?: string | null;
+  submittingUtr?: boolean;
+  utrError?: string | null;
+  cancellingOrder?: boolean;
   errorMessage?: string | null;
   onRefresh?: () => void;
   onSelectChild?: (studentId: string) => void;
   onViewProfile?: () => void;
   onPayDue?: (request: FeesPayRequest) => Promise<FeesPayResult | void>;
+  onConfirmUtr?: (
+    orderId: string,
+    utr: string,
+  ) => Promise<{ settled?: boolean; order: PortalFeePaymentOrderItem; message?: string | null } | void>;
+  onCancelOrder?: (
+    orderId: string,
+    reason?: string,
+  ) => Promise<{ order: PortalFeePaymentOrderItem; message?: string | null } | void>;
+  onOpenUpiUrl?: (upiUri: string) => Promise<boolean> | boolean;
   onDownloadPdf?: (input: BuildFeePdfInput, suggestedFileName: string) => Promise<void> | void;
   onBack: () => void;
   isFocused?: boolean;
@@ -244,11 +274,17 @@ export function FeesView({
   refreshing = false,
   paying = false,
   paymentError,
+  submittingUtr = false,
+  utrError,
+  cancellingOrder = false,
   errorMessage,
   onRefresh,
   onSelectChild,
   onViewProfile,
   onPayDue,
+  onConfirmUtr,
+  onCancelOrder,
+  onOpenUpiUrl,
   onDownloadPdf,
   onBack,
   isFocused = true,
@@ -303,6 +339,10 @@ export function FeesView({
   const [selectedPayMethod, setSelectedPayMethod] =
     useState<FeesPaymentMethodChoice>("UPI");
   const [selectedPayHeadIds, setSelectedPayHeadIds] = useState<string[]>([]);
+  const [activePayOrder, setActivePayOrder] = useState<PortalFeePaymentOrderItem | null>(null);
+  const [activeCheckout, setActiveCheckout] = useState<FeesPayCheckoutMeta | null>(null);
+  const [utrInput, setUtrInput] = useState("");
+  const [localModalError, setLocalModalError] = useState<string | null>(null);
   const [toastText, setToastText] = useState<string | null>(null);
 
   const tabTransition = useSmoothKeyTransition(activeTab, 8);
@@ -505,6 +545,10 @@ export function FeesView({
   }, [overviewTotals.duePaise, selectedPayableHeads, unpaidPayableHeads.length]);
 
   const openPaymentModal = (targetHeadIds?: string[]) => {
+    setActivePayOrder(null);
+    setActiveCheckout(null);
+    setUtrInput("");
+    setLocalModalError(null);
     const unpaidSet = new Set(unpaidPayableHeads.map((h) => h.id));
     if (targetHeadIds && targetHeadIds.length > 0) {
       const valid = targetHeadIds.filter((id) => unpaidSet.has(id));
@@ -516,6 +560,42 @@ export function FeesView({
     }
     setPaymentModalOpen(true);
   };
+
+  const openExistingOrderModal = (order: PortalFeePaymentOrderItem) => {
+    setActivePayOrder(order);
+    setActiveCheckout(
+      order.upiUri && order.receiverUpiId
+        ? {
+            orderId: order.orderId,
+            amountPaise: order.amountPaise,
+            amountRupees: Math.max(1, Math.round(order.amountPaise / 100)),
+            upiUri: order.upiUri,
+            vpa: order.receiverUpiId,
+            merchantName: order.receiverName || school?.name || "ScholoNix",
+          }
+        : null,
+    );
+    setUtrInput(order.submittedUtr || "");
+    setLocalModalError(null);
+    setPaymentModalOpen(true);
+  };
+
+  const actionablePendingOrders = useMemo(
+    () =>
+      (feeSummary?.pendingOrders ?? []).filter(
+        (o) =>
+          o.status === "INITIATED" ||
+          o.status === "AWAITING_VERIFICATION" ||
+          o.status === "FAILED" ||
+          o.status === "AMOUNT_MISMATCH",
+      ),
+    [feeSummary?.pendingOrders],
+  );
+
+  const paymentConfig = feeSummary?.paymentConfig;
+  const isUpiConfiguredForSchool = Boolean(
+    paymentConfig?.isUpiActive && paymentConfig?.upiId,
+  );
 
   const togglePayHeadId = (headId: string) => {
     setSelectedPayHeadIds((prev) =>
@@ -1240,6 +1320,90 @@ export function FeesView({
                       </View>
                     </View>
                   </View>
+
+                  {/* Pending / Failed Online Payment Orders Card */}
+                  {actionablePendingOrders.length > 0 ? (
+                    <View
+                      style={[
+                        styles.dashCard,
+                        {
+                          backgroundColor: tokens.cardBg,
+                          borderColor: tokens.cardBorder,
+                          gap: 10,
+                        },
+                      ]}
+                    >
+                      <View style={styles.sectionTitleLeft}>
+                        <QrCode size={17} color={tokens.textAccent} />
+                        <Text style={[styles.sectionTitle, { color: tokens.textPrimary }]}>
+                          {t("fees.pendingOrdersTitle")}
+                        </Text>
+                      </View>
+                      {actionablePendingOrders.map((ord) => {
+                        const isFailed =
+                          ord.status === "FAILED" || ord.status === "AMOUNT_MISMATCH";
+                        const isAwaiting = ord.status === "AWAITING_VERIFICATION";
+                        return (
+                          <View
+                            key={ord.id}
+                            style={[
+                              styles.miniCard,
+                              {
+                                backgroundColor: tokens.miniCardBg,
+                                borderColor: tokens.miniCardBorder,
+                                justifyContent: "space-between",
+                              },
+                            ]}
+                          >
+                            <View style={{ flex: 1, gap: 2 }}>
+                              <Text
+                                style={[styles.headNameText, { color: tokens.textPrimary }]}
+                                numberOfLines={1}
+                              >
+                                {ord.feeLabels.join(", ")} • {formatInrFromPaise(ord.amountPaise)}
+                              </Text>
+                              <Text
+                                style={[
+                                  styles.headCatSubText,
+                                  {
+                                    color: isFailed ? tokens.textDue : tokens.textAccent,
+                                  },
+                                ]}
+                                numberOfLines={2}
+                              >
+                                {isFailed
+                                  ? ord.failureReason || t("fees.orderFailed")
+                                  : isAwaiting
+                                    ? `${t("fees.orderAwaitingVerification")} (${ord.submittedUtr || ord.orderId})`
+                                    : t("fees.orderInitiated")}
+                              </Text>
+                            </View>
+                            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                              {ord.status === "INITIATED" ? (
+                                <Pressable
+                                  onPress={() => openExistingOrderModal(ord)}
+                                  style={styles.inlinePayBadge}
+                                >
+                                  <Text style={styles.inlinePayBadgeText}>
+                                    {t("fees.enterUtrBtn")}
+                                  </Text>
+                                </Pressable>
+                              ) : isFailed ? (
+                                <Pressable
+                                  onPress={() => openPaymentModal(ord.assignmentIds)}
+                                  style={styles.inlinePayBadge}
+                                >
+                                  <Text style={styles.inlinePayBadgeText}>
+                                    {t("fees.retryPayBtn")}
+                                  </Text>
+                                </Pressable>
+                              ) : null}
+                            </View>
+                          </View>
+                        );
+                      })}
+                    </View>
+                  ) : null}
 
                   {/* Fee Breakdown Section */}
                   <View style={styles.sectionBlock}>
@@ -3008,12 +3172,230 @@ export function FeesView({
           >
             <View style={styles.sectionHeaderRow}>
               <Text style={[styles.sectionTitle, { color: tokens.textPrimary }]}>
-                {t("fees.confirmFeePayment")}
+                {activePayOrder ? t("fees.scanOrOpenUpiApp") : t("fees.confirmFeePayment")}
               </Text>
-              <Pressable onPress={() => setPaymentModalOpen(false)}>
+              <Pressable
+                onPress={() => {
+                  setPaymentModalOpen(false);
+                  setActivePayOrder(null);
+                  setActiveCheckout(null);
+                  setLocalModalError(null);
+                }}
+              >
                 <X size={20} color={tokens.textPrimary} />
               </Pressable>
             </View>
+
+            {activePayOrder ? (
+              <View style={styles.sheetFieldGroup}>
+                <View
+                  style={[
+                    styles.miniCard,
+                    styles.paySummaryBox,
+                    {
+                      backgroundColor: tokens.miniCardBg,
+                      borderColor: tokens.miniCardBorder,
+                    },
+                  ]}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.modalOptTitle, { color: tokens.textPrimary }]}>
+                      {activePayOrder.receiverName || school?.name || wardDisplayName}
+                    </Text>
+                    <Text style={[styles.recordSub, { color: tokens.textAccent }]} numberOfLines={1}>
+                      {activePayOrder.receiverUpiId || activeCheckout?.vpa || "School UPI"}
+                    </Text>
+                  </View>
+                  <Text style={[styles.payDueHero, { color: "#6815F5" }]}>
+                    {formatInrFromPaise(activePayOrder.amountPaise)}
+                  </Text>
+                </View>
+
+                {activeCheckout?.qrImage ? (
+                  <View
+                    style={[
+                      styles.qrPreviewBox,
+                      {
+                        backgroundColor: "#FFFFFF",
+                        borderColor: tokens.cardBorder,
+                      },
+                    ]}
+                  >
+                    <Image
+                      source={{ uri: activeCheckout.qrImage }}
+                      alt={`UPI QR Code for ${activePayOrder.receiverUpiId || "School"}`}
+                      style={styles.qrImage}
+                      resizeMode="contain"
+                    />
+                  </View>
+                ) : null}
+
+                <View style={styles.sheetActionsRow}>
+                  {activePayOrder.receiverUpiId || activeCheckout?.vpa ? (
+                    <Pressable
+                      onPress={() => {
+                        const vpa = activePayOrder.receiverUpiId || activeCheckout?.vpa || "";
+                        if (
+                          Platform.OS === "web" &&
+                          typeof navigator !== "undefined" &&
+                          navigator.clipboard?.writeText
+                        ) {
+                          void navigator.clipboard.writeText(vpa).catch(() => undefined);
+                        }
+                        setToastText(t("fees.upiIdCopied", { vpa }));
+                      }}
+                      style={[
+                        styles.sheetResetBtn,
+                        {
+                          backgroundColor: tokens.outlineBtnBg,
+                          borderColor: tokens.outlineBtnBorder,
+                        },
+                      ]}
+                    >
+                      <Copy size={14} color={tokens.outlineBtnFg} />
+                      <Text style={[styles.outlineActionText, { color: tokens.outlineBtnFg }]}>
+                        {t("fees.copyUpiIdBtn")}
+                      </Text>
+                    </Pressable>
+                  ) : null}
+
+                  {activeCheckout?.upiUri && onOpenUpiUrl ? (
+                    <Pressable
+                      onPress={async () => {
+                        const opened = await onOpenUpiUrl(activeCheckout.upiUri);
+                        if (!opened) {
+                          setLocalModalError(
+                            "No UPI app opened automatically. Scan the QR code or copy the UPI ID above, then enter your UTR.",
+                          );
+                        }
+                      }}
+                      style={styles.payActionOuter}
+                    >
+                      <LinearGradient
+                        colors={tokens.activeTabGradient}
+                        style={styles.filterGradPill}
+                      >
+                        <ExternalLink size={14} color="#FFFFFF" />
+                        <Text style={styles.filterGradText}>{t("fees.openUpiAppBtn")}</Text>
+                      </LinearGradient>
+                    </Pressable>
+                  ) : null}
+                </View>
+
+                <View style={styles.sheetFieldGroup}>
+                  <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
+                    {t("fees.utrInputLabel")}
+                  </Text>
+                  <TextInput
+                    value={utrInput}
+                    onChangeText={(txt) => {
+                      setUtrInput(txt);
+                      setLocalModalError(null);
+                    }}
+                    placeholder={t("fees.utrPlaceholder")}
+                    placeholderTextColor={tokens.textMuted}
+                    autoCapitalize="characters"
+                    style={[
+                      styles.sheetInput,
+                      {
+                        backgroundColor: tokens.inputBg,
+                        borderColor: tokens.inputBorder,
+                        color: tokens.textPrimary,
+                      },
+                      Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null,
+                    ]}
+                  />
+                </View>
+
+                {localModalError || utrError ? (
+                  <Text style={[styles.paymentErrorText, { color: tokens.textDue }]}>
+                    {localModalError || utrError}
+                  </Text>
+                ) : null}
+
+                <Pressable
+                  disabled={submittingUtr || utrInput.trim().length < 6}
+                  onPress={async () => {
+                    if (!onConfirmUtr) return;
+                    try {
+                      const res = await onConfirmUtr(activePayOrder.orderId, utrInput.trim());
+                      if (res?.settled) {
+                        setToastText(res.message || t("fees.paymentSuccessToast"));
+                      } else {
+                        setToastText(res?.message || t("fees.utrSubmittedToast"));
+                      }
+                      setActivePayOrder(null);
+                      setActiveCheckout(null);
+                      setUtrInput("");
+                      setSelectedPayHeadIds([]);
+                      setPaymentModalOpen(false);
+                    } catch (err) {
+                      setLocalModalError(
+                        err instanceof Error ? err.message : "Failed to verify UTR.",
+                      );
+                    }
+                  }}
+                  accessibilityRole="button"
+                >
+                  <LinearGradient
+                    colors={tokens.activeTabGradient}
+                    style={[
+                      styles.verifyPayBtn,
+                      submittingUtr || utrInput.trim().length < 6 ? { opacity: 0.6 } : null,
+                    ]}
+                  >
+                    {submittingUtr ? (
+                      <ActivityIndicator size="small" color="#FFFFFF" />
+                    ) : (
+                      <CheckCircle2 size={17} color="#FFFFFF" />
+                    )}
+                    <Text style={styles.verifyPayText}>
+                      {submittingUtr ? t("fees.submittingUtr") : t("fees.submitUtrBtn")}
+                    </Text>
+                  </LinearGradient>
+                </Pressable>
+
+                {onCancelOrder ? (
+                  <Pressable
+                    disabled={cancellingOrder}
+                    onPress={async () => {
+                      await onCancelOrder(activePayOrder.orderId);
+                      setActivePayOrder(null);
+                      setActiveCheckout(null);
+                      setPaymentModalOpen(false);
+                    }}
+                    style={{ alignItems: "center", paddingVertical: 6 }}
+                  >
+                    <Text style={[styles.selectAllLink, { color: tokens.textDue }]}>
+                      {t("fees.cancelOrderBtn")}
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : (
+              <>
+                {paymentConfig?.isUpiActive && paymentConfig.upiId ? (
+                  <View
+                    style={[
+                      styles.miniCard,
+                      {
+                        backgroundColor: tokens.tilePurpleBg,
+                        borderColor: tokens.cardBorder,
+                        justifyContent: "space-between",
+                      },
+                    ]}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.headCatSubText, { color: tokens.textAccent }]}>
+                        {t("fees.payingToReceiver", { name: paymentConfig.payeeName })}
+                      </Text>
+                      <Text style={[styles.modalOptTitle, { color: tokens.textPrimary }]}>
+                        {paymentConfig.upiId}
+                      </Text>
+                    </View>
+                    <QrCode size={20} color="#6815F5" />
+                  </View>
+                ) : null}
 
             <View
               style={[
@@ -3182,16 +3564,27 @@ export function FeesView({
               </View>
             </View>
 
-            {paymentError ? (
+            {selectedPayMethod === "UPI" && paymentConfig && !isUpiConfiguredForSchool ? (
               <Text style={[styles.paymentErrorText, { color: tokens.textDue }]}>
-                {paymentError}
+                {t("fees.upiNotConfigured")}
+              </Text>
+            ) : null}
+
+            {localModalError || paymentError ? (
+              <Text style={[styles.paymentErrorText, { color: tokens.textDue }]}>
+                {localModalError || paymentError}
               </Text>
             ) : null}
 
             <Pressable
-              disabled={paying || selectedPayTotalPaise <= 0}
+              disabled={
+                paying ||
+                selectedPayTotalPaise <= 0 ||
+                (selectedPayMethod === "UPI" && Boolean(paymentConfig) && !isUpiConfiguredForSchool)
+              }
               onPress={async () => {
                 if (!onPayDue || selectedPayTotalPaise <= 0) return;
+                setLocalModalError(null);
                 const chosenHeads =
                   selectedPayableHeads.length > 0
                     ? selectedPayableHeads
@@ -3203,22 +3596,37 @@ export function FeesView({
                 const chosenCategories = Array.from(
                   new Set(chosenHeads.map((h) => h.category).filter(Boolean)),
                 );
-                const result = await onPayDue({
-                  feeLabels: chosenLabels.length > 0 ? chosenLabels : ["School Fee Dues"],
-                  assignmentIds: chosenIds.length > 0 ? chosenIds : undefined,
-                  categories: chosenCategories.length > 0 ? chosenCategories : undefined,
-                  amountPaise: selectedPayTotalPaise,
-                  paymentMethod: selectedPayMethod,
-                });
-                if (result && typeof result === "object" && "message" in result && result.message) {
-                  setToastText(result.message);
-                } else if (result && typeof result === "object" && result.status === "SUCCESS") {
-                  setToastText(t("fees.paymentSuccessToast"));
-                } else {
-                  setToastText(t("campus.paymentPendingTitle"));
+                try {
+                  const result = await onPayDue({
+                    feeLabels: chosenLabels.length > 0 ? chosenLabels : ["School Fee Dues"],
+                    assignmentIds: chosenIds.length > 0 ? chosenIds : undefined,
+                    categories: chosenCategories.length > 0 ? chosenCategories : undefined,
+                    amountPaise: selectedPayTotalPaise,
+                    paymentMethod: selectedPayMethod,
+                  });
+                  if (result && typeof result === "object" && result.status === "SUCCESS") {
+                    setToastText(result.message || t("fees.paymentSuccessToast"));
+                    setSelectedPayHeadIds([]);
+                    setPaymentModalOpen(false);
+                    return;
+                  }
+                  if (result && typeof result === "object" && result.order) {
+                    setActivePayOrder(result.order);
+                    setActiveCheckout(result.checkout ?? null);
+                    setToastText(result.message || t("campus.paymentPendingTitle"));
+                    return;
+                  }
+                  setToastText(
+                    (result && typeof result === "object" && result.message) ||
+                      t("campus.paymentPendingTitle"),
+                  );
+                  setSelectedPayHeadIds([]);
+                  setPaymentModalOpen(false);
+                } catch (err) {
+                  setLocalModalError(
+                    err instanceof Error ? err.message : "Failed to initialize payment.",
+                  );
                 }
-                setSelectedPayHeadIds([]);
-                setPaymentModalOpen(false);
               }}
               accessibilityRole="button"
             >
@@ -3226,7 +3634,11 @@ export function FeesView({
                 colors={tokens.activeTabGradient}
                 style={[
                   styles.verifyPayBtn,
-                  paying || selectedPayTotalPaise <= 0 ? { opacity: 0.55 } : null,
+                  paying ||
+                  selectedPayTotalPaise <= 0 ||
+                  (selectedPayMethod === "UPI" && Boolean(paymentConfig) && !isUpiConfiguredForSchool)
+                    ? { opacity: 0.55 }
+                    : null,
                 ]}
               >
                 {paying ? (
@@ -3239,6 +3651,8 @@ export function FeesView({
                 </Text>
               </LinearGradient>
             </Pressable>
+              </>
+            )}
           </View>
         </View>
       </Modal>
@@ -3916,6 +4330,15 @@ const styles = StyleSheet.create({
   payCatHeadName: { fontSize: 13, fontWeight: "700" },
   payCatMeta: { fontSize: 10, fontWeight: "500", marginTop: 1 },
   payCatAmt: { fontSize: 13, fontWeight: "800" },
+  qrPreviewBox: {
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 12,
+    alignSelf: "center",
+  },
+  qrImage: { width: 168, height: 168 },
   toastBanner: {
     position: "absolute",
     bottom: 96,

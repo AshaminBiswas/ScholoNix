@@ -34,11 +34,21 @@ import {
   X,
 } from "lucide-react";
 import { formatInrFromPaise } from "@/modules/fees/calculator";
+import {
+  COMMON_UPI_HANDLES,
+  isPlaceholderUpiId,
+  normalizeIndianMobile,
+  normalizeUpiHandle,
+  normalizeUpiVpa,
+} from "@/modules/fees/upi-validation";
 import type {
   FeeCustomPermission,
   FeeInstallmentPlanConfig,
   FeeLateFeeRuleConfig,
   FeePaymentMethodConfig,
+  FeePaymentPspProvider,
+  FeePaymentReceiverType,
+  FeePaymentSettlementMode,
   FeeReminderRuleConfig,
   FeeRoleDefinition,
   FeeSettingsConfig,
@@ -423,7 +433,37 @@ export function FeeSettingsPanel({
     initial.showOutstandingOnParentLogin ?? true,
   );
 
-  // Payment Methods
+  // Payment Methods & School UPI Receiver Configuration
+  const initReceiver =
+    workspace.paymentReceiverConfig ??
+    initial.paymentReceiverConfig ?? {
+      receiverType: "UPI_ID" as const,
+      upiId: null,
+      merchantPhone: null,
+      upiHandle: "@ybl",
+      payeeName: workspace.schoolName,
+      settlementMode: "DIRECT_UPI_UTR" as const,
+      pspProvider: "DIRECT_UPI" as const,
+      isUpiActive: false,
+    };
+  const [receiverType, setReceiverType] = useState<FeePaymentReceiverType>(
+    initReceiver.receiverType ?? "UPI_ID",
+  );
+  const [receiverUpiId, setReceiverUpiId] = useState<string>(initReceiver.upiId ?? "");
+  const [receiverPhone, setReceiverPhone] = useState<string>(initReceiver.merchantPhone ?? "");
+  const [receiverHandle, setReceiverHandle] = useState<string>(initReceiver.upiHandle ?? "@ybl");
+  const [receiverPayeeName, setReceiverPayeeName] = useState<string>(
+    initReceiver.payeeName || workspace.schoolName,
+  );
+  const [settlementMode, setSettlementMode] = useState<FeePaymentSettlementMode>(
+    initReceiver.settlementMode ?? "DIRECT_UPI_UTR",
+  );
+  const [pspProvider, setPspProvider] = useState<FeePaymentPspProvider>(
+    initReceiver.pspProvider ?? "DIRECT_UPI",
+  );
+  const [isUpiActive, setIsUpiActive] = useState<boolean>(Boolean(initReceiver.isUpiActive));
+  const [upiConfigError, setUpiConfigError] = useState<string | null>(null);
+
   const [enabledMethods, setEnabledMethods] = useState<string[]>(
     initial.enabledPaymentMethods ?? ["UPI", "CARD", "NETBANKING", "CASH", "CHEQUE"],
   );
@@ -756,9 +796,53 @@ export function FeeSettingsPanel({
     setCustomPermissions(DEFAULT_CUSTOM_PERMISSIONS);
   }
 
+  const effectiveReceiverVpaPreview = useMemo(() => {
+    if (receiverType === "MOBILE_UPI") {
+      const ph = normalizeIndianMobile(receiverPhone);
+      const h = normalizeUpiHandle(receiverHandle || "@ybl");
+      return ph && h ? `${ph}${h}` : null;
+    }
+    return normalizeUpiVpa(receiverUpiId);
+  }, [receiverType, receiverPhone, receiverHandle, receiverUpiId]);
+
+  function buildPaymentReceiverPayload() {
+    setUpiConfigError(null);
+    if (isUpiActive) {
+      if (!effectiveReceiverVpaPreview) {
+        const msg =
+          receiverType === "MOBILE_UPI"
+            ? "Enter a valid 10-digit Indian mobile number and UPI handle before activating UPI."
+            : "Enter a valid School UPI ID (e.g. schoolname@okaxis) before activating UPI.";
+        setUpiConfigError(msg);
+        return null;
+      }
+      if (isPlaceholderUpiId(effectiveReceiverVpaPreview)) {
+        setUpiConfigError(
+          `Placeholder UPI ID "${effectiveReceiverVpaPreview}" cannot be enabled. Enter your real school UPI ID.`,
+        );
+        return null;
+      }
+    }
+    return {
+      receiverType,
+      upiId: effectiveReceiverVpaPreview,
+      merchantPhone: normalizeIndianMobile(receiverPhone),
+      upiHandle: receiverType === "MOBILE_UPI" ? normalizeUpiHandle(receiverHandle || "@ybl") : null,
+      payeeName: receiverPayeeName.trim() || workspace.schoolName,
+      settlementMode,
+      pspProvider,
+      isUpiActive,
+    };
+  }
+
   async function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
     if (!canWrite) return;
+    const receiverPayload = buildPaymentReceiverPayload();
+    if (!receiverPayload) {
+      setSubTab("payment-methods");
+      return;
+    }
     const rawLate = Math.max(0, Number(lateFeeValue) || 0);
     const lateFeeAmountPaise = lateFeeType === "FLAT" ? Math.round(rawLate * 100) : 0;
     const lateFeePercent = lateFeeType === "PERCENTAGE" ? Math.min(100, rawLate) : 0;
@@ -779,6 +863,7 @@ export function FeeSettingsPanel({
         showOutstandingOnParentLogin,
         enabledPaymentMethods: methodConfigs.filter((m) => m.isActive).map((m) => m.id),
         paymentMethodConfigs: methodConfigs,
+        paymentReceiverConfig: receiverPayload,
         receiptStartingNumber: Math.max(1, Math.round(Number(startingNumber) || 1001)),
         receiptNumberFormat: numberFormat,
         receiptNumberLength: numberLength,
@@ -2076,6 +2161,284 @@ export function FeeSettingsPanel({
         </div>
       ) : subTab === "payment-methods" ? (
         <div className="space-y-4">
+          {/* School Fee Receiver Integration (UPI ID / Mobile Number + Handle) */}
+          <section className="rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
+              <div className="flex items-start gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#4666E5] to-[#7A38E5] text-white">
+                  <QrCode className="h-4.5 w-4.5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                    School UPI &amp; Payment Receiver Integration
+                  </h2>
+                  <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                    Students &amp; parents paying fees from the mobile app will pay directly to this saved School UPI ID or registered Mobile UPI handle.
+                  </p>
+                </div>
+              </div>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
+                  isUpiActive && effectiveReceiverVpaPreview
+                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                    : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+                }`}
+              >
+                {isUpiActive && effectiveReceiverVpaPreview
+                  ? `Active · ${effectiveReceiverVpaPreview}`
+                  : "Inactive / Not Configured"}
+              </span>
+            </div>
+
+            {upiConfigError && (
+              <div
+                role="alert"
+                className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-200"
+              >
+                {upiConfigError}
+              </div>
+            )}
+
+            <div className="mt-4 grid gap-4 lg:grid-cols-12">
+              <div className="space-y-3 lg:col-span-8">
+                {/* Receiver Type Selector */}
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    { id: "UPI_ID" as const, label: "School UPI ID (VPA)" },
+                    { id: "MOBILE_UPI" as const, label: "Phone Number + UPI Handle" },
+                  ].map((modeOpt) => {
+                    const active = receiverType === modeOpt.id;
+                    return (
+                      <button
+                        key={modeOpt.id}
+                        type="button"
+                        disabled={!canWrite}
+                        onClick={() => {
+                          setReceiverType(modeOpt.id);
+                          setUpiConfigError(null);
+                        }}
+                        className={`rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${
+                          active
+                            ? "bg-[#7A38E5] text-white shadow-xs"
+                            : "border border-[#E2E8F0] bg-[#F8FAFC] text-[#334155] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#CBD5E1]"
+                        }`}
+                      >
+                        {modeOpt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {receiverType === "UPI_ID" ? (
+                    <div>
+                      <label
+                        htmlFor="school-upi-vpa"
+                        className="mb-1 block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                      >
+                        School UPI ID (VPA) <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        id="school-upi-vpa"
+                        type="text"
+                        disabled={!canWrite}
+                        value={receiverUpiId}
+                        onChange={(e) => {
+                          setReceiverUpiId(e.target.value);
+                          setUpiConfigError(null);
+                        }}
+                        placeholder="e.g. sunriseschool@okaxis"
+                        className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      />
+                    </div>
+                  ) : (
+                    <>
+                      <div>
+                        <label
+                          htmlFor="school-upi-phone"
+                          className="mb-1 block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                        >
+                          10-Digit Mobile Number <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                          id="school-upi-phone"
+                          type="tel"
+                          disabled={!canWrite}
+                          value={receiverPhone}
+                          onChange={(e) => {
+                            setReceiverPhone(e.target.value);
+                            setUpiConfigError(null);
+                          }}
+                          placeholder="e.g. 9876543210"
+                          className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="school-upi-handle"
+                          className="mb-1 block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                        >
+                          UPI App Handle <span className="text-rose-500">*</span>
+                        </label>
+                        <select
+                          id="school-upi-handle"
+                          disabled={!canWrite}
+                          value={receiverHandle}
+                          onChange={(e) => setReceiverHandle(e.target.value)}
+                          className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                        >
+                          {COMMON_UPI_HANDLES.map((h) => (
+                            <option key={h} value={h}>
+                              {h}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </>
+                  )}
+
+                  <div>
+                    <label
+                      htmlFor="school-upi-payee"
+                      className="mb-1 block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                    >
+                      Payee Display Name (Shown in UPI App) <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="school-upi-payee"
+                      type="text"
+                      disabled={!canWrite}
+                      value={receiverPayeeName}
+                      onChange={(e) => setReceiverPayeeName(e.target.value)}
+                      placeholder={workspace.schoolName}
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#7A38E5] focus:outline-none dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="school-settlement-mode"
+                      className="mb-1 block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                    >
+                      Verification &amp; Settlement Mode
+                    </label>
+                    <select
+                      id="school-settlement-mode"
+                      disabled={!canWrite}
+                      value={settlementMode}
+                      onChange={(e) => {
+                        const nextMode = e.target.value as FeePaymentSettlementMode;
+                        setSettlementMode(nextMode);
+                        if (nextMode === "DIRECT_UPI_UTR") {
+                          setPspProvider("DIRECT_UPI");
+                        } else if (pspProvider === "DIRECT_UPI") {
+                          setPspProvider("PHONEPE");
+                        }
+                      }}
+                      className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                    >
+                      <option value="DIRECT_UPI_UTR">
+                        Direct UPI + Student UTR + Accountant Approval (Recommended)
+                      </option>
+                      <option value="PSP_WEBHOOK">Automated Gateway Webhook (PhonePe/Paytm)</option>
+                    </select>
+                  </div>
+
+                  {settlementMode === "PSP_WEBHOOK" && (
+                    <div>
+                      <label
+                        htmlFor="school-psp-provider"
+                        className="mb-1 block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                      >
+                        PSP Gateway Provider
+                      </label>
+                      <select
+                        id="school-psp-provider"
+                        disabled={!canWrite}
+                        value={pspProvider}
+                        onChange={(e) => setPspProvider(e.target.value as FeePaymentPspProvider)}
+                        className="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                      >
+                        <option value="PHONEPE">PhonePe PG</option>
+                        <option value="PAYTM">Paytm Business</option>
+                        <option value="RAZORPAY">Razorpay UPI</option>
+                      </select>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 dark:border-[#1E293B] dark:bg-[#0B1222]">
+                  <div className="flex items-center gap-3">
+                    <ToggleSwitch
+                      id="school-upi-active-toggle"
+                      checked={isUpiActive}
+                      disabled={!canWrite}
+                      labelYes="Enabled for Student App"
+                      labelNo="Disabled"
+                      onChange={(next) => {
+                        setIsUpiActive(next);
+                        setUpiConfigError(null);
+                      }}
+                    />
+                    <span className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
+                      Students can scan QR &amp; submit 12-digit UTR in Campus App
+                    </span>
+                  </div>
+
+                  {canWrite && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={async () => {
+                        const receiverPayload = buildPaymentReceiverPayload();
+                        if (!receiverPayload) return;
+                        await onPostAction(
+                          {
+                            action: "UPDATE_FEE_SETTINGS",
+                            receiptPrefix: receiptPrefix.trim() || "SNX/RC/",
+                            defaultDueDays: initial.defaultDueDays || 15,
+                            allowPartialPayments,
+                            allowAdvancePayments,
+                            autoGenerateReceipts,
+                            lateFeeEnabled,
+                            lateFeeAmountPaise: initial.lateFeeAmountPaise || 0,
+                            enabledPaymentMethods: methodConfigs
+                              .filter((m) => m.isActive)
+                              .map((m) => m.id),
+                            paymentMethodConfigs: methodConfigs,
+                            paymentReceiverConfig: receiverPayload,
+                          },
+                          "School UPI & payment receiver settings saved to database.",
+                        );
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4666E5] to-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:opacity-95 disabled:opacity-50"
+                    >
+                      <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Save UPI Configuration</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-[#DDD6FE] bg-[#F8F6FF] p-3.5 space-y-2 dark:border-[#312E81] dark:bg-[#131730] lg:col-span-4">
+                <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#6D28D9] dark:text-[#C4B5FD]">
+                  Resolved UPI Receiver Preview
+                </p>
+                <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                  {receiverPayeeName.trim() || workspace.schoolName}
+                </p>
+                <p className="rounded-lg bg-white px-2.5 py-1.5 font-mono text-xs font-bold text-[#4666E5] dark:bg-[#0B1222] dark:text-[#C4B5FD]">
+                  {effectiveReceiverVpaPreview || "Not configured yet"}
+                </p>
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                  {effectiveReceiverVpaPreview
+                    ? `upi://pay?pa=${effectiveReceiverVpaPreview}&pn=${encodeURIComponent(receiverPayeeName.trim() || workspace.schoolName)}&cu=INR`
+                    : "Enter a valid UPI ID or 10-digit mobile number to preview the live NPCI intent."}
+                </p>
+              </div>
+            </div>
+          </section>
+
           {/* 5 KPI Cards */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <div className="rounded-[18px] border border-[#DCE0F4] bg-white p-3.5 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]">

@@ -5,6 +5,9 @@ import { GET as feesGet, POST as feesPost } from "@/app/api/school/fees/route";
 import { GET as feeReceiptPdfGet } from "@/app/api/school/fees/receipt/pdf/route";
 import { GET as feeReportCsvGet } from "@/app/api/school/fees/reports/csv/route";
 import { POST as mobileFeesPayPost } from "@/app/api/mobile/fees/pay/route";
+import { GET as mobileFeeOrderGet } from "@/app/api/mobile/fees/orders/[orderId]/route";
+import { POST as mobileFeeOrderConfirmUtrPost } from "@/app/api/mobile/fees/orders/[orderId]/confirm-utr/route";
+import { POST as mobileFeeOrderCancelPost } from "@/app/api/mobile/fees/orders/[orderId]/cancel/route";
 import { POST as studentsPost } from "@/app/api/school/students/route";
 import { communicationStore } from "@/server/school/communication-store";
 import { authRepository } from "@/server/auth/auth-repository";
@@ -525,7 +528,7 @@ describe("Starter Plan 6: Fee Management Core API, Financial Integrity & Securit
     expect(commsState.inAppNotifications.some((n) => n.category === "FEE_REMINDER")).toBe(true);
   });
 
-  it("allows student category-wise mobile fee payment and returns instant updated category breakdown", async () => {
+  it("enforces school UPI configuration, handles all failure cases, and settles category-wise fees end-to-end", async () => {
     const tenant = await seedFeesTenant("MobCat");
 
     // 1. Create Tuition Fee (Rs 5,000) and Transport Fee (Rs 1,500)
@@ -559,7 +562,7 @@ describe("Starter Plan 6: Fee Management Core API, Financial Integrity & Securit
     );
     const transportHeadId = (await transportRes.json()).feeHeadId as string;
 
-    // 2. Assign both heads individually to student1 (Tuition due earlier than Transport)
+    // 2. Assign both heads individually to student1
     await feesPost(
       new NextRequest("http://localhost:3000/api/school/fees", {
         method: "POST",
@@ -598,9 +601,82 @@ describe("Starter Plan 6: Fee Management Core API, Financial Integrity & Securit
     const transportAssign = (wsJson.workspace.assignments as Array<{ id: string; feeHeadId: string }>).find(
       (a) => a.feeHeadId === transportHeadId,
     )!;
-    expect(transportAssign).toBeTruthy();
+    const tuitionAssign = (wsJson.workspace.assignments as Array<{ id: string; feeHeadId: string }>).find(
+      (a) => a.feeHeadId === tuitionHeadId,
+    )!;
 
-    // 3. Student cannot overpay selected category (> 150,000 paise)
+    // 3. Failure Case: School UPI not configured -> 422 PAYMENT_RECEIVER_NOT_CONFIGURED
+    const unconfiguredPay = await mobileFeesPayPost(
+      new NextRequest("http://localhost:3000/api/mobile/fees/pay", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.student1Cookie },
+        body: JSON.stringify({
+          studentId: tenant.student1Id,
+          feeLabels: ["Transport Fee"],
+          assignmentIds: [transportAssign.id],
+          amountPaise: 150_000,
+          paymentMethod: "UPI",
+        }),
+      }),
+    );
+    expect(unconfiguredPay.status).toBe(422);
+
+    // 4. Failure Case: Admin cannot activate placeholder UPI ID ("school@upi") -> 400
+    const badCfgRes = await feesPost(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          action: "UPDATE_FEE_SETTINGS",
+          receiptPrefix: "FEE",
+          defaultDueDays: 15,
+          allowPartialPayments: true,
+          allowAdvancePayments: true,
+          autoGenerateReceipts: true,
+          lateFeeEnabled: false,
+          lateFeeAmountPaise: 0,
+          paymentReceiverConfig: {
+            receiverType: "UPI_ID",
+            upiId: "school@upi",
+            payeeName: "Test School",
+            settlementMode: "DIRECT_UPI_UTR",
+            pspProvider: "DIRECT_UPI",
+            isUpiActive: true,
+          },
+        }),
+      }),
+    );
+    expect(badCfgRes.status).toBe(400);
+
+    // 5. Admin configures school Phone Number + @ybl UPI receiver
+    const goodCfgRes = await feesPost(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          action: "UPDATE_FEE_SETTINGS",
+          receiptPrefix: "FEE",
+          defaultDueDays: 15,
+          allowPartialPayments: true,
+          allowAdvancePayments: true,
+          autoGenerateReceipts: true,
+          lateFeeEnabled: false,
+          lateFeeAmountPaise: 0,
+          paymentReceiverConfig: {
+            receiverType: "MOBILE_UPI",
+            merchantPhone: "9876543210",
+            upiHandle: "@ybl",
+            payeeName: "Sunrise Public Trust",
+            settlementMode: "DIRECT_UPI_UTR",
+            pspProvider: "DIRECT_UPI",
+            isUpiActive: true,
+          },
+        }),
+      }),
+    );
+    expect(goodCfgRes.status).toBe(200);
+
+    // 6. Failure Case: Overpayment on selected category (> 150,000 paise) -> 400
     const overpayRes = await mobileFeesPayPost(
       new NextRequest("http://localhost:3000/api/mobile/fees/pay", {
         method: "POST",
@@ -617,8 +693,8 @@ describe("Starter Plan 6: Fee Management Core API, Financial Integrity & Securit
     );
     expect(overpayRes.status).toBe(400);
 
-    // 4. Student pays Transport Fee category specifically -> 201 SUCCESS with immediate updated feeSummary
-    const payCatRes = await mobileFeesPayPost(
+    // 7. Student initiates category-wise UPI order -> 202 with dynamic school VPA & QR
+    const initRes = await mobileFeesPayPost(
       new NextRequest("http://localhost:3000/api/mobile/fees/pay", {
         method: "POST",
         headers: { "content-type": "application/json", cookie: tenant.student1Cookie },
@@ -633,21 +709,135 @@ describe("Starter Plan 6: Fee Management Core API, Financial Integrity & Securit
         }),
       }),
     );
-    expect(payCatRes.status).toBe(201);
-    const payCatJson = await payCatRes.json();
-    expect(payCatJson.status).toBe("SUCCESS");
-    expect(payCatJson.receipt.feeHeadLabel).toBe("Transport Fee");
-    expect(payCatJson.feeSummary.paidPaise).toBe(150_000);
-    expect(payCatJson.feeSummary.outstandingPaise).toBe(500_000);
+    expect(initRes.status).toBe(202);
+    const initJson = await initRes.json();
+    expect(initJson.order.status).toBe("INITIATED");
+    expect(initJson.order.receiverUpiId).toBe("9876543210@ybl");
+    expect(initJson.checkout.vpa).toBe("9876543210@ybl");
+    const orderId = initJson.order.orderId as string;
 
-    const assignments = payCatJson.feeSummary.feeAssignments as Array<{
+    // 8. Failure Case: Concurrent duplicate order for same category -> 409 ORDER_ALREADY_PENDING
+    const dupOrderRes = await mobileFeesPayPost(
+      new NextRequest("http://localhost:3000/api/mobile/fees/pay", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.student1Cookie },
+        body: JSON.stringify({
+          studentId: tenant.student1Id,
+          feeLabels: ["Transport Fee"],
+          assignmentIds: [transportAssign.id],
+          amountPaise: 150_000,
+          paymentMethod: "UPI",
+          idempotencyKey: "mob_cat_transport_2",
+        }),
+      }),
+    );
+    expect(dupOrderRes.status).toBe(409);
+
+    // 9. Failure Case: Invalid short UTR -> 400
+    const badUtrRes = await mobileFeeOrderConfirmUtrPost(
+      new NextRequest(`http://localhost:3000/api/mobile/fees/orders/${orderId}/confirm-utr`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.student1Cookie },
+        body: JSON.stringify({ utr: "123" }),
+      }),
+      { params: Promise.resolve({ orderId }) },
+    );
+    expect(badUtrRes.status).toBe(400);
+
+    // 10. Student submits valid 12-digit UTR -> 200 AWAITING_VERIFICATION
+    const goodUtrRes = await mobileFeeOrderConfirmUtrPost(
+      new NextRequest(`http://localhost:3000/api/mobile/fees/orders/${orderId}/confirm-utr`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.student1Cookie },
+        body: JSON.stringify({ utr: "432198765432" }),
+      }),
+      { params: Promise.resolve({ orderId }) },
+    );
+    expect(goodUtrRes.status).toBe(200);
+    const goodUtrJson = await goodUtrRes.json();
+    expect(goodUtrJson.order.status).toBe("AWAITING_VERIFICATION");
+    expect(goodUtrJson.order.submittedUtr).toBe("432198765432");
+
+    // 11. Initiate second order on Tuition Fee & verify Duplicate UTR rejection (409) & clean Cancel
+    const initTuitionRes = await mobileFeesPayPost(
+      new NextRequest("http://localhost:3000/api/mobile/fees/pay", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.student1Cookie },
+        body: JSON.stringify({
+          studentId: tenant.student1Id,
+          feeLabels: ["Tuition Fee"],
+          assignmentIds: [tuitionAssign.id],
+          amountPaise: 500_000,
+          paymentMethod: "UPI",
+          idempotencyKey: "mob_cat_tuition_1",
+        }),
+      }),
+    );
+    expect(initTuitionRes.status).toBe(202);
+    const tuitionOrderId = (await initTuitionRes.json()).order.orderId as string;
+
+    const dupUtrRes = await mobileFeeOrderConfirmUtrPost(
+      new NextRequest(`http://localhost:3000/api/mobile/fees/orders/${tuitionOrderId}/confirm-utr`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.student1Cookie },
+        body: JSON.stringify({ utr: "432198765432" }),
+      }),
+      { params: Promise.resolve({ orderId: tuitionOrderId }) },
+    );
+    expect(dupUtrRes.status).toBe(409);
+
+    const cancelRes = await mobileFeeOrderCancelPost(
+      new NextRequest(`http://localhost:3000/api/mobile/fees/orders/${tuitionOrderId}/cancel`, {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.student1Cookie },
+        body: JSON.stringify({ reason: "User changed mind" }),
+      }),
+      { params: Promise.resolve({ orderId: tuitionOrderId }) },
+    );
+    expect(cancelRes.status).toBe(200);
+    expect((await cancelRes.json()).order.status).toBe("CANCELLED");
+
+    // 12. Accountant approves the Transport Fee UPI order -> issues sequential receipt & credits Transport category
+    const approveRes = await feesPost(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.accountantCookie },
+        body: JSON.stringify({
+          action: "APPROVE_UPI_PAYMENT_ORDER",
+          orderId,
+          verifiedReferenceNo: "432198765432",
+        }),
+      }),
+    );
+    expect(approveRes.status).toBe(200);
+    const approveJson = await approveRes.json();
+    expect(approveJson.receiptNumber).toBeTruthy();
+
+    // 13. Student fetches order status -> sees PAID + updated feeSummary (Transport=Paid, Tuition=Due)
+    const statusRes = await mobileFeeOrderGet(
+      new NextRequest(`http://localhost:3000/api/mobile/fees/orders/${orderId}`, {
+        headers: { cookie: tenant.student1Cookie },
+      }),
+      { params: Promise.resolve({ orderId }) },
+    );
+    expect(statusRes.status).toBe(200);
+    const statusJson = await statusRes.json();
+    expect(statusJson.order.status).toBe("PAID");
+    expect(statusJson.feeSummary.paidPaise).toBe(150_000);
+    expect(statusJson.feeSummary.outstandingPaise).toBe(500_000);
+
+    const assignments = statusJson.feeSummary.feeAssignments as Array<{
       feeHeadName: string;
       paidPaise: number;
       duePaise: number;
     }>;
-    const paidTransport = assignments.find((a) => a.feeHeadName === "Transport Fee");
-    const unpaidTuition = assignments.find((a) => a.feeHeadName === "Tuition Fee");
-    expect(paidTransport).toMatchObject({ paidPaise: 150_000, duePaise: 0 });
-    expect(unpaidTuition).toMatchObject({ paidPaise: 0, duePaise: 500_000 });
+    expect(assignments.find((a) => a.feeHeadName === "Transport Fee")).toMatchObject({
+      paidPaise: 150_000,
+      duePaise: 0,
+    });
+    expect(assignments.find((a) => a.feeHeadName === "Tuition Fee")).toMatchObject({
+      paidPaise: 0,
+      duePaise: 500_000,
+    });
   });
 });

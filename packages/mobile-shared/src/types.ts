@@ -219,6 +219,49 @@ export interface PortalFeeStructureItem {
   lines: PortalFeeStructureLineItem[];
 }
 
+export interface PortalFeePaymentConfigSummary {
+  isUpiActive: boolean;
+  receiverType: "UPI_ID" | "MOBILE_UPI" | "GATEWAY_PSP";
+  upiId: string | null;
+  payeeName: string;
+  settlementMode: "DIRECT_UPI_UTR" | "PSP_WEBHOOK" | "SANDBOX_INSTANT";
+  enabledPaymentMethods?: string[];
+}
+
+export type PortalFeeOrderStatus =
+  | "CREATED"
+  | "INITIATED"
+  | "AWAITING_VERIFICATION"
+  | "PAID"
+  | "FAILED"
+  | "CANCELLED"
+  | "EXPIRED"
+  | "AMOUNT_MISMATCH";
+
+export interface PortalFeePaymentOrderItem {
+  id: string;
+  orderId: string;
+  studentId: string;
+  studentName: string;
+  admissionNumber: string;
+  feeLabels: string[];
+  assignmentIds: string[];
+  categories: string[];
+  amountPaise: number;
+  paymentMode: "UPI" | "CARD" | "NETBANKING";
+  receiverUpiId: string | null;
+  receiverName: string | null;
+  upiUri: string | null;
+  submittedUtr: string | null;
+  status: PortalFeeOrderStatus;
+  failureCode: string | null;
+  failureReason: string | null;
+  receiptNumber: string | null;
+  expiresAt: string;
+  settledAt: string | null;
+  createdAt: string;
+}
+
 export interface PortalFeeSummary {
   totalFeePaise?: number;
   totalDuePaise?: number;
@@ -230,6 +273,8 @@ export interface PortalFeeSummary {
   feeStructures?: PortalFeeStructureItem[];
   transactions?: PortalFeeReceiptItem[];
   invoices?: PortalFeeInvoiceItem[];
+  paymentConfig?: PortalFeePaymentConfigSummary;
+  pendingOrders?: PortalFeePaymentOrderItem[];
 }
 
 export interface PortalHomeworkItem {
@@ -948,6 +993,7 @@ export interface MobileFeePayResponse {
   success: true;
   status: "SUCCESS" | "PENDING_GATEWAY_CONFIRMATION";
   orderId?: string;
+  order?: PortalFeePaymentOrderItem;
   amountPaise?: number;
   studentId?: string;
   paymentMethod?: "UPI" | "CARD" | "NET_BANKING";
@@ -962,6 +1008,15 @@ export interface MobileFeePayResponse {
     vpa: string;
     merchantName: string;
   } | null;
+  receipt?: Record<string, unknown>;
+  feeSummary?: PortalFeeSummary;
+  message?: string;
+}
+
+export interface MobileFeeOrderMutationResponse {
+  success: true;
+  settled?: boolean;
+  order: PortalFeePaymentOrderItem;
   receipt?: Record<string, unknown>;
   feeSummary?: PortalFeeSummary;
   message?: string;

@@ -10,6 +10,7 @@ import {
   isModuleEnabled,
   TYPOGRAPHY,
   type BuildFeePdfInput,
+  type PortalFeeSummary,
 } from "@scholonix/mobile-shared";
 import { FeesView, type FeesPayRequest } from "@scholonix/mobile-ui";
 import { AppCard, OfflineBanner, ScreenScaffold, TopHeaderBar } from "../../src/components/ui";
@@ -61,6 +62,42 @@ export default function CampusFeesScreen() {
   const feeSummary = res && res.role !== "TEACHER" ? res.payload.feeSummary : null;
   const activeStudentId = selectedChild?.id ?? selectedChildId ?? undefined;
 
+  const applyFreshFeeSummary = React.useCallback(
+    (nextSummary?: PortalFeeSummary) => {
+      if (!nextSummary) return;
+      const queryKey = ["campus-portal", userId, activeRole, selectedChildId] as const;
+      const nextCached = queryClient.setQueryData<CampusPortalResult>(queryKey, (prev) => {
+        if (!prev || prev.role === "TEACHER") return prev;
+        const mergedSummary: PortalFeeSummary = {
+          ...nextSummary,
+          feeStructures: nextSummary.feeStructures ?? prev.payload.feeSummary.feeStructures,
+          paymentConfig: nextSummary.paymentConfig ?? prev.payload.feeSummary.paymentConfig,
+        };
+        if (prev.role === "PARENT") {
+          return {
+            role: "PARENT",
+            payload: {
+              ...prev.payload,
+              feeSummary: mergedSummary,
+            },
+          };
+        }
+        return {
+          role: "STUDENT",
+          payload: {
+            ...prev.payload,
+            feeSummary: mergedSummary,
+          },
+        };
+      });
+      if (nextCached) {
+        const diskKey = getCampusPortalCacheKey({ userId, activeRole, selectedChildId });
+        void writeCacheJson(diskKey, nextCached);
+      }
+    },
+    [activeRole, queryClient, selectedChildId, userId],
+  );
+
   const payMutation = useMutation({
     mutationFn: async (request: FeesPayRequest) => {
       payAttemptNonceRef.current += 1;
@@ -77,46 +114,33 @@ export default function CampusFeesScreen() {
       });
     },
     onSuccess: async (payRes) => {
-      if (payRes.feeSummary) {
-        const queryKey = ["campus-portal", userId, activeRole, selectedChildId] as const;
-        const nextCached = queryClient.setQueryData<CampusPortalResult>(
-          queryKey,
-          (prev) => {
-            if (!prev || prev.role === "TEACHER") return prev;
-            const mergedSummary = {
-              ...payRes.feeSummary!,
-              feeStructures:
-                payRes.feeSummary!.feeStructures ?? prev.payload.feeSummary.feeStructures,
-            };
-            if (prev.role === "PARENT") {
-              return {
-                role: "PARENT",
-                payload: {
-                  ...prev.payload,
-                  feeSummary: mergedSummary,
-                },
-              };
-            }
-            return {
-              role: "STUDENT",
-              payload: {
-                ...prev.payload,
-                feeSummary: mergedSummary,
-              },
-            };
-          },
-        );
-        if (nextCached) {
-          const diskKey = getCampusPortalCacheKey({ userId, activeRole, selectedChildId });
-          void writeCacheJson(diskKey, nextCached);
-        }
-      }
+      applyFreshFeeSummary(payRes.feeSummary);
       if (payRes.status === "PENDING_GATEWAY_CONFIRMATION" && payRes.checkout?.upiUri) {
         const supported = await Linking.canOpenURL(payRes.checkout.upiUri).catch(() => false);
         if (supported) {
-          await Linking.openURL(payRes.checkout.upiUri);
+          await Linking.openURL(payRes.checkout.upiUri).catch(() => undefined);
         }
       }
+      void invalidateCampusPortalQueries(queryClient);
+    },
+  });
+
+  const confirmUtrMutation = useMutation({
+    mutationFn: async (params: { orderId: string; utr: string }) => {
+      return getClient().confirmFeeOrderUtr(params.orderId, params.utr);
+    },
+    onSuccess: (res) => {
+      applyFreshFeeSummary(res.feeSummary);
+      void invalidateCampusPortalQueries(queryClient);
+    },
+  });
+
+  const cancelOrderMutation = useMutation({
+    mutationFn: async (params: { orderId: string; reason?: string }) => {
+      return getClient().cancelFeeOrder(params.orderId, params.reason);
+    },
+    onSuccess: (res) => {
+      applyFreshFeeSummary(res.feeSummary);
       void invalidateCampusPortalQueries(queryClient);
     },
   });
@@ -223,9 +247,39 @@ export default function CampusFeesScreen() {
         const result = await payMutation.mutateAsync(req);
         return {
           status: result.status,
+          order: result.order,
+          checkout: result.checkout ?? undefined,
           message: result.message,
           receipt: result.receipt,
         };
+      }}
+      submittingUtr={confirmUtrMutation.isPending}
+      utrError={
+        confirmUtrMutation.isError && confirmUtrMutation.error instanceof Error
+          ? confirmUtrMutation.error.message
+          : null
+      }
+      cancellingOrder={cancelOrderMutation.isPending}
+      onConfirmUtr={async (orderId, utr) => {
+        const result = await confirmUtrMutation.mutateAsync({ orderId, utr });
+        return {
+          settled: result.settled,
+          order: result.order,
+          message: result.message,
+        };
+      }}
+      onCancelOrder={async (orderId, reason) => {
+        const result = await cancelOrderMutation.mutateAsync({ orderId, reason });
+        return {
+          order: result.order,
+          message: result.message,
+        };
+      }}
+      onOpenUpiUrl={async (upiUri) => {
+        const supported = await Linking.canOpenURL(upiUri).catch(() => false);
+        if (!supported) return false;
+        await Linking.openURL(upiUri).catch(() => undefined);
+        return true;
       }}
       onDownloadPdf={handleDownloadPdf}
       onBack={() => {

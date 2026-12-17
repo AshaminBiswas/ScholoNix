@@ -6,9 +6,12 @@ import { communicationStore } from "@/server/school/communication-store";
 import { studentRepository } from "@/server/school/student-repository";
 import { parentRepository } from "@/server/school/parent-repository";
 import { feesRepository } from "@/server/school/fees-repository";
+import { feeOrderRepository } from "@/server/school/fee-order-repository";
+import { checkUpiPayPspStatus, createUpiPayCheckout } from "@/server/payments/upipay-gateway";
 import { authorize } from "@/server/authorization/permissions";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import {
+  AppError,
   AuthorizationError,
   ConflictError,
   NotFoundError,
@@ -23,14 +26,21 @@ import {
   formatInrFromPaise,
   formatReceiptNumber,
 } from "@/modules/fees/calculator";
+import {
+  isPlaceholderUpiId,
+  normalizeAndValidateUtr,
+  resolveValidatedPaymentReceiverConfig,
+} from "@/modules/fees/upi-validation";
 import type {
   FeeConcessionRecord,
   FeeHeadRecord,
+  FeePaymentOrderRecord,
   FeeReceiptPaymentRecord,
   FeeStructureLineRecord,
   FeeStructureRecord,
   FeesRosterStudentOption,
   FeesWorkspaceSnapshot,
+  SchoolPaymentReceiverConfig,
   StudentFeeAssignmentRecord,
   StudentFeeLedgerSummary,
 } from "@/modules/fees/types";
@@ -137,12 +147,17 @@ export const feesService = {
     const todayIso = new Date().toISOString().slice(0, 10);
     const reportDate = options?.reportDate?.trim() || todayIso;
 
-    const [state, studentSnap, academicSnap, ownedIds] = await Promise.all([
+    const [state, studentSnap, academicSnap, ownedIds, rawPaymentOrders] = await Promise.all([
       feesRepository.read(actor.schoolId),
       studentRepository.getSnapshot(actor.schoolId, { asPlatformAdmin }),
       academicsRepository.getSnapshot(actor.schoolId, { asPlatformAdmin }),
       resolveOwnedStudentIdsForPortalActor({ schoolId: actor.schoolId, actor }),
+      feeOrderRepository.listBySchool(actor.schoolId, 120).catch(() => []),
     ]);
+
+    const paymentOrders = ownedIds
+      ? rawPaymentOrders.filter((o) => ownedIds.has(o.studentId))
+      : rawPaymentOrders;
 
     const students: FeesRosterStudentOption[] = studentSnap.students
       .filter((s) => s.status === "ACTIVE" || !ownedIds)
@@ -211,6 +226,8 @@ export const feesService = {
       students,
       feeCategories: [...state.feeCategories].sort((a, b) => a.sortOrder - b.sortOrder),
       feeSettings: state.feeSettings,
+      paymentReceiverConfig: state.paymentReceiverConfig,
+      paymentOrders,
       concessionRules: state.concessionRules ?? [],
       activityFees: state.activityFees ?? [],
       feeHeads: [...state.feeHeads].sort((a, b) => a.name.localeCompare(b.name)),
@@ -1295,163 +1312,353 @@ export const feesService = {
     }
 
     if (input.action === "UPDATE_FEE_SETTINGS") {
-      await feesRepository.mutate(actor.schoolId, (state) => ({
-        ...state,
-        feeSettings: {
-          ...state.feeSettings,
-          receiptPrefix: input.receiptPrefix,
-          defaultDueDays: input.defaultDueDays,
-          allowPartialPayments: input.allowPartialPayments,
-          allowAdvancePayments: input.allowAdvancePayments,
-          autoGenerateReceipts: input.autoGenerateReceipts,
-          lateFeeEnabled: input.lateFeeEnabled,
-          lateFeeAmountPaise: input.lateFeeAmountPaise,
-          ...(input.feeModuleEnabled !== undefined ? { feeModuleEnabled: input.feeModuleEnabled } : {}),
-          ...(input.defaultAcademicYear !== undefined ? { defaultAcademicYear: input.defaultAcademicYear } : {}),
-          ...(input.feeCalculationBasis !== undefined ? { feeCalculationBasis: input.feeCalculationBasis } : {}),
-          ...(input.showOutstandingOnParentLogin !== undefined
-            ? { showOutstandingOnParentLogin: input.showOutstandingOnParentLogin }
-            : {}),
-          ...(input.enabledPaymentMethods !== undefined
-            ? { enabledPaymentMethods: input.enabledPaymentMethods }
-            : {}),
-          ...(input.paymentMethodConfigs !== undefined
-            ? { paymentMethodConfigs: input.paymentMethodConfigs }
-            : {}),
-          ...(input.receiptStartingNumber !== undefined
-            ? { receiptStartingNumber: input.receiptStartingNumber }
-            : {}),
-          ...(input.receiptNumberFormat !== undefined ? { receiptNumberFormat: input.receiptNumberFormat } : {}),
-          ...(input.receiptNumberLength !== undefined ? { receiptNumberLength: input.receiptNumberLength } : {}),
-          ...(input.receiptResetRule !== undefined ? { receiptResetRule: input.receiptResetRule } : {}),
-          ...(input.allowReceiptReprint !== undefined ? { allowReceiptReprint: input.allowReceiptReprint } : {}),
-          ...(input.showQrOnReceipt !== undefined ? { showQrOnReceipt: input.showQrOnReceipt } : {}),
-          ...(input.includeSchoolSeal !== undefined ? { includeSchoolSeal: input.includeSchoolSeal } : {}),
-          ...(input.receiptTemplateId !== undefined ? { receiptTemplateId: input.receiptTemplateId } : {}),
-          ...(input.receiptSchoolAddress !== undefined
-            ? { receiptSchoolAddress: input.receiptSchoolAddress }
-            : {}),
-          ...(input.receiptSchoolPhone !== undefined ? { receiptSchoolPhone: input.receiptSchoolPhone } : {}),
-          ...(input.receiptSchoolEmail !== undefined ? { receiptSchoolEmail: input.receiptSchoolEmail } : {}),
-          ...(input.receiptSchoolWebsite !== undefined
-            ? { receiptSchoolWebsite: input.receiptSchoolWebsite }
-            : {}),
-          ...(input.displayOutstandingOnReceipt !== undefined
-            ? { displayOutstandingOnReceipt: input.displayOutstandingOnReceipt }
-            : {}),
-          ...(input.displayConcessionOnReceipt !== undefined
-            ? { displayConcessionOnReceipt: input.displayConcessionOnReceipt }
-            : {}),
-          ...(input.displayPreviousDuesOnReceipt !== undefined
-            ? { displayPreviousDuesOnReceipt: input.displayPreviousDuesOnReceipt }
-            : {}),
-          ...(input.showPaymentReferenceOnReceipt !== undefined
-            ? { showPaymentReferenceOnReceipt: input.showPaymentReferenceOnReceipt }
-            : {}),
-          ...(input.sendReceiptToParent !== undefined ? { sendReceiptToParent: input.sendReceiptToParent } : {}),
-          ...(input.paymentReminderEnabled !== undefined
-            ? { paymentReminderEnabled: input.paymentReminderEnabled }
-            : {}),
-          ...(input.dueDateReminderEnabled !== undefined
-            ? { dueDateReminderEnabled: input.dueDateReminderEnabled }
-            : {}),
-          ...(input.overdueReminderEnabled !== undefined
-            ? { overdueReminderEnabled: input.overdueReminderEnabled }
-            : {}),
-          ...(input.reminderChannels !== undefined ? { reminderChannels: input.reminderChannels } : {}),
-          ...(input.reminderSchedule !== undefined ? { reminderSchedule: input.reminderSchedule } : {}),
-          ...(input.reminderRules !== undefined ? { reminderRules: input.reminderRules } : {}),
-          ...(input.reminderDefaultTime !== undefined ? { reminderDefaultTime: input.reminderDefaultTime } : {}),
-          ...(input.reminderRetryFrequency !== undefined
-            ? { reminderRetryFrequency: input.reminderRetryFrequency }
-            : {}),
-          ...(input.reminderMaxRetries !== undefined ? { reminderMaxRetries: input.reminderMaxRetries } : {}),
-          ...(input.reminderAllowedDays !== undefined ? { reminderAllowedDays: input.reminderAllowedDays } : {}),
-          ...(input.reminderTemplates !== undefined ? { reminderTemplates: input.reminderTemplates } : {}),
-          ...(input.lateFeeType !== undefined ? { lateFeeType: input.lateFeeType } : {}),
-          ...(input.lateFeePercent !== undefined ? { lateFeePercent: input.lateFeePercent } : {}),
-          ...(input.lateFeeGraceDays !== undefined ? { lateFeeGraceDays: input.lateFeeGraceDays } : {}),
-          ...(input.lateFeeApplyOn !== undefined ? { lateFeeApplyOn: input.lateFeeApplyOn } : {}),
-          ...(input.lateFeeCompounding !== undefined ? { lateFeeCompounding: input.lateFeeCompounding } : {}),
-          ...(input.lateFeeMaxPaise !== undefined ? { lateFeeMaxPaise: input.lateFeeMaxPaise } : {}),
-          ...(input.lateFeeRules !== undefined ? { lateFeeRules: input.lateFeeRules } : {}),
-          ...(input.lateFeeWaiverAllowed !== undefined
-            ? { lateFeeWaiverAllowed: input.lateFeeWaiverAllowed }
-            : {}),
-          ...(input.lateFeeWaiverRequiresApproval !== undefined
-            ? { lateFeeWaiverRequiresApproval: input.lateFeeWaiverRequiresApproval }
-            : {}),
-          ...(input.lateFeeWaiverLimitPaise !== undefined
-            ? { lateFeeWaiverLimitPaise: input.lateFeeWaiverLimitPaise }
-            : {}),
-          ...(input.lateFeeWaiverApprovalRole !== undefined
-            ? { lateFeeWaiverApprovalRole: input.lateFeeWaiverApprovalRole }
-            : {}),
-          ...(input.lateFeeAutoApply !== undefined ? { lateFeeAutoApply: input.lateFeeAutoApply } : {}),
-          ...(input.lateFeeShowInLedger !== undefined ? { lateFeeShowInLedger: input.lateFeeShowInLedger } : {}),
-          ...(input.lateFeeAllowPartialWaiver !== undefined
-            ? { lateFeeAllowPartialWaiver: input.lateFeeAllowPartialWaiver }
-            : {}),
-          ...(input.lateFeeApplyToInstallments !== undefined
-            ? { lateFeeApplyToInstallments: input.lateFeeApplyToInstallments }
-            : {}),
-          ...(input.lateFeeApplyToActivities !== undefined
-            ? { lateFeeApplyToActivities: input.lateFeeApplyToActivities }
-            : {}),
-          ...(input.roleDefinitions !== undefined ? { roleDefinitions: input.roleDefinitions } : {}),
-          ...(input.permissionMatrix !== undefined ? { permissionMatrix: input.permissionMatrix } : {}),
-          ...(input.customPermissions !== undefined ? { customPermissions: input.customPermissions } : {}),
-          ...(input.installmentsEnabled !== undefined ? { installmentsEnabled: input.installmentsEnabled } : {}),
-          ...(input.defaultInstallmentPlan !== undefined
-            ? { defaultInstallmentPlan: input.defaultInstallmentPlan }
-            : {}),
-          ...(input.allowCustomInstallments !== undefined
-            ? { allowCustomInstallments: input.allowCustomInstallments }
-            : {}),
-          ...(input.minInstallmentAmountPaise !== undefined
-            ? { minInstallmentAmountPaise: input.minInstallmentAmountPaise }
-            : {}),
-          ...(input.dueDateGeneration !== undefined ? { dueDateGeneration: input.dueDateGeneration } : {}),
-          ...(input.installmentCalculation !== undefined
-            ? { installmentCalculation: input.installmentCalculation }
-            : {}),
-          ...(input.installmentApplyLateFee !== undefined
-            ? { installmentApplyLateFee: input.installmentApplyLateFee }
-            : {}),
-          ...(input.installmentIncludeInDemand !== undefined
-            ? { installmentIncludeInDemand: input.installmentIncludeInDemand }
-            : {}),
-          ...(input.installmentShowBreakdown !== undefined
-            ? { installmentShowBreakdown: input.installmentShowBreakdown }
-            : {}),
-          ...(input.installmentAllowPartial !== undefined
-            ? { installmentAllowPartial: input.installmentAllowPartial }
-            : {}),
-          ...(input.installmentAutoUpdateOutstanding !== undefined
-            ? { installmentAutoUpdateOutstanding: input.installmentAutoUpdateOutstanding }
-            : {}),
-          ...(input.installmentSendReminders !== undefined
-            ? { installmentSendReminders: input.installmentSendReminders }
-            : {}),
-          ...(input.installmentIncludeInLedger !== undefined
-            ? { installmentIncludeInLedger: input.installmentIncludeInLedger }
-            : {}),
-          ...(input.installmentAllowReschedule !== undefined
-            ? { installmentAllowReschedule: input.installmentAllowReschedule }
-            : {}),
-          ...(input.installmentPlans !== undefined ? { installmentPlans: input.installmentPlans } : {}),
-        },
-      }));
+      const explicitReceiver = input.paymentReceiverConfig
+        ? resolveValidatedPaymentReceiverConfig({
+            receiverType: input.paymentReceiverConfig.receiverType,
+            upiId: input.paymentReceiverConfig.upiId,
+            merchantPhone: input.paymentReceiverConfig.merchantPhone,
+            upiHandle: input.paymentReceiverConfig.upiHandle,
+            payeeName: input.paymentReceiverConfig.payeeName,
+            settlementMode: input.paymentReceiverConfig.settlementMode,
+            pspProvider: input.paymentReceiverConfig.pspProvider,
+            isUpiActive: input.paymentReceiverConfig.isUpiActive,
+            schoolName: actor.schoolName,
+          })
+        : null;
+
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        const nextMethodConfigs =
+          input.paymentMethodConfigs !== undefined
+            ? input.paymentMethodConfigs
+            : state.feeSettings.paymentMethodConfigs;
+
+        let syncedReceiver = explicitReceiver ?? state.paymentReceiverConfig;
+        if (explicitReceiver) {
+          syncedReceiver = {
+            ...explicitReceiver,
+            verifiedAt: explicitReceiver.isUpiActive ? nowIso : state.paymentReceiverConfig.verifiedAt ?? null,
+            updatedAt: nowIso,
+            updatedBy: actor.userName,
+          };
+        } else if (nextMethodConfigs) {
+          const upiCard = nextMethodConfigs.find((m) => m.id === "UPI");
+          if (upiCard?.upiId && !isPlaceholderUpiId(upiCard.upiId)) {
+            syncedReceiver = resolveValidatedPaymentReceiverConfig({
+              receiverType: state.paymentReceiverConfig.receiverType,
+              upiId: upiCard.upiId,
+              merchantPhone: state.paymentReceiverConfig.merchantPhone,
+              upiHandle: state.paymentReceiverConfig.upiHandle,
+              payeeName: state.paymentReceiverConfig.payeeName || actor.schoolName,
+              settlementMode: state.paymentReceiverConfig.settlementMode,
+              pspProvider: state.paymentReceiverConfig.pspProvider,
+              isUpiActive: upiCard.isActive,
+              schoolName: actor.schoolName,
+            });
+            syncedReceiver.updatedAt = nowIso;
+            syncedReceiver.updatedBy = actor.userName;
+          }
+        }
+
+        const finalMethodConfigs =
+          nextMethodConfigs && syncedReceiver.upiId
+            ? nextMethodConfigs.map((m) =>
+                m.id === "UPI"
+                  ? {
+                      ...m,
+                      upiId: syncedReceiver.upiId ?? m.upiId,
+                      isActive: syncedReceiver.isUpiActive,
+                    }
+                  : m,
+              )
+            : nextMethodConfigs;
+
+        return {
+          ...state,
+          paymentReceiverConfig: syncedReceiver,
+          feeSettings: {
+            ...state.feeSettings,
+            receiptPrefix: input.receiptPrefix,
+            defaultDueDays: input.defaultDueDays,
+            allowPartialPayments: input.allowPartialPayments,
+            allowAdvancePayments: input.allowAdvancePayments,
+            autoGenerateReceipts: input.autoGenerateReceipts,
+            lateFeeEnabled: input.lateFeeEnabled,
+            lateFeeAmountPaise: input.lateFeeAmountPaise,
+            ...(input.feeModuleEnabled !== undefined ? { feeModuleEnabled: input.feeModuleEnabled } : {}),
+            ...(input.defaultAcademicYear !== undefined ? { defaultAcademicYear: input.defaultAcademicYear } : {}),
+            ...(input.feeCalculationBasis !== undefined ? { feeCalculationBasis: input.feeCalculationBasis } : {}),
+            ...(input.showOutstandingOnParentLogin !== undefined
+              ? { showOutstandingOnParentLogin: input.showOutstandingOnParentLogin }
+              : {}),
+            ...(input.enabledPaymentMethods !== undefined
+              ? { enabledPaymentMethods: input.enabledPaymentMethods }
+              : {}),
+            ...(finalMethodConfigs !== undefined
+              ? { paymentMethodConfigs: finalMethodConfigs }
+              : {}),
+            paymentReceiverConfig: syncedReceiver,
+            ...(input.receiptStartingNumber !== undefined
+              ? { receiptStartingNumber: input.receiptStartingNumber }
+              : {}),
+            ...(input.receiptNumberFormat !== undefined ? { receiptNumberFormat: input.receiptNumberFormat } : {}),
+            ...(input.receiptNumberLength !== undefined ? { receiptNumberLength: input.receiptNumberLength } : {}),
+            ...(input.receiptResetRule !== undefined ? { receiptResetRule: input.receiptResetRule } : {}),
+            ...(input.allowReceiptReprint !== undefined ? { allowReceiptReprint: input.allowReceiptReprint } : {}),
+            ...(input.showQrOnReceipt !== undefined ? { showQrOnReceipt: input.showQrOnReceipt } : {}),
+            ...(input.includeSchoolSeal !== undefined ? { includeSchoolSeal: input.includeSchoolSeal } : {}),
+            ...(input.receiptTemplateId !== undefined ? { receiptTemplateId: input.receiptTemplateId } : {}),
+            ...(input.receiptSchoolAddress !== undefined
+              ? { receiptSchoolAddress: input.receiptSchoolAddress }
+              : {}),
+            ...(input.receiptSchoolPhone !== undefined ? { receiptSchoolPhone: input.receiptSchoolPhone } : {}),
+            ...(input.receiptSchoolEmail !== undefined ? { receiptSchoolEmail: input.receiptSchoolEmail } : {}),
+            ...(input.receiptSchoolWebsite !== undefined
+              ? { receiptSchoolWebsite: input.receiptSchoolWebsite }
+              : {}),
+            ...(input.displayOutstandingOnReceipt !== undefined
+              ? { displayOutstandingOnReceipt: input.displayOutstandingOnReceipt }
+              : {}),
+            ...(input.displayConcessionOnReceipt !== undefined
+              ? { displayConcessionOnReceipt: input.displayConcessionOnReceipt }
+              : {}),
+            ...(input.displayPreviousDuesOnReceipt !== undefined
+              ? { displayPreviousDuesOnReceipt: input.displayPreviousDuesOnReceipt }
+              : {}),
+            ...(input.showPaymentReferenceOnReceipt !== undefined
+              ? { showPaymentReferenceOnReceipt: input.showPaymentReferenceOnReceipt }
+              : {}),
+            ...(input.sendReceiptToParent !== undefined ? { sendReceiptToParent: input.sendReceiptToParent } : {}),
+            ...(input.paymentReminderEnabled !== undefined
+              ? { paymentReminderEnabled: input.paymentReminderEnabled }
+              : {}),
+            ...(input.dueDateReminderEnabled !== undefined
+              ? { dueDateReminderEnabled: input.dueDateReminderEnabled }
+              : {}),
+            ...(input.overdueReminderEnabled !== undefined
+              ? { overdueReminderEnabled: input.overdueReminderEnabled }
+              : {}),
+            ...(input.reminderChannels !== undefined ? { reminderChannels: input.reminderChannels } : {}),
+            ...(input.reminderSchedule !== undefined ? { reminderSchedule: input.reminderSchedule } : {}),
+            ...(input.reminderRules !== undefined ? { reminderRules: input.reminderRules } : {}),
+            ...(input.reminderDefaultTime !== undefined ? { reminderDefaultTime: input.reminderDefaultTime } : {}),
+            ...(input.reminderRetryFrequency !== undefined
+              ? { reminderRetryFrequency: input.reminderRetryFrequency }
+              : {}),
+            ...(input.reminderMaxRetries !== undefined ? { reminderMaxRetries: input.reminderMaxRetries } : {}),
+            ...(input.reminderAllowedDays !== undefined ? { reminderAllowedDays: input.reminderAllowedDays } : {}),
+            ...(input.reminderTemplates !== undefined ? { reminderTemplates: input.reminderTemplates } : {}),
+            ...(input.lateFeeType !== undefined ? { lateFeeType: input.lateFeeType } : {}),
+            ...(input.lateFeePercent !== undefined ? { lateFeePercent: input.lateFeePercent } : {}),
+            ...(input.lateFeeGraceDays !== undefined ? { lateFeeGraceDays: input.lateFeeGraceDays } : {}),
+            ...(input.lateFeeApplyOn !== undefined ? { lateFeeApplyOn: input.lateFeeApplyOn } : {}),
+            ...(input.lateFeeCompounding !== undefined ? { lateFeeCompounding: input.lateFeeCompounding } : {}),
+            ...(input.lateFeeMaxPaise !== undefined ? { lateFeeMaxPaise: input.lateFeeMaxPaise } : {}),
+            ...(input.lateFeeRules !== undefined ? { lateFeeRules: input.lateFeeRules } : {}),
+            ...(input.lateFeeWaiverAllowed !== undefined
+              ? { lateFeeWaiverAllowed: input.lateFeeWaiverAllowed }
+              : {}),
+            ...(input.lateFeeWaiverRequiresApproval !== undefined
+              ? { lateFeeWaiverRequiresApproval: input.lateFeeWaiverRequiresApproval }
+              : {}),
+            ...(input.lateFeeWaiverLimitPaise !== undefined
+              ? { lateFeeWaiverLimitPaise: input.lateFeeWaiverLimitPaise }
+              : {}),
+            ...(input.lateFeeWaiverApprovalRole !== undefined
+              ? { lateFeeWaiverApprovalRole: input.lateFeeWaiverApprovalRole }
+              : {}),
+            ...(input.lateFeeAutoApply !== undefined ? { lateFeeAutoApply: input.lateFeeAutoApply } : {}),
+            ...(input.lateFeeShowInLedger !== undefined ? { lateFeeShowInLedger: input.lateFeeShowInLedger } : {}),
+            ...(input.lateFeeAllowPartialWaiver !== undefined
+              ? { lateFeeAllowPartialWaiver: input.lateFeeAllowPartialWaiver }
+              : {}),
+            ...(input.lateFeeApplyToInstallments !== undefined
+              ? { lateFeeApplyToInstallments: input.lateFeeApplyToInstallments }
+              : {}),
+            ...(input.lateFeeApplyToActivities !== undefined
+              ? { lateFeeApplyToActivities: input.lateFeeApplyToActivities }
+              : {}),
+            ...(input.roleDefinitions !== undefined ? { roleDefinitions: input.roleDefinitions } : {}),
+            ...(input.permissionMatrix !== undefined ? { permissionMatrix: input.permissionMatrix } : {}),
+            ...(input.customPermissions !== undefined ? { customPermissions: input.customPermissions } : {}),
+            ...(input.installmentsEnabled !== undefined ? { installmentsEnabled: input.installmentsEnabled } : {}),
+            ...(input.defaultInstallmentPlan !== undefined
+              ? { defaultInstallmentPlan: input.defaultInstallmentPlan }
+              : {}),
+            ...(input.allowCustomInstallments !== undefined
+              ? { allowCustomInstallments: input.allowCustomInstallments }
+              : {}),
+            ...(input.minInstallmentAmountPaise !== undefined
+              ? { minInstallmentAmountPaise: input.minInstallmentAmountPaise }
+              : {}),
+            ...(input.dueDateGeneration !== undefined ? { dueDateGeneration: input.dueDateGeneration } : {}),
+            ...(input.installmentCalculation !== undefined
+              ? { installmentCalculation: input.installmentCalculation }
+              : {}),
+            ...(input.installmentApplyLateFee !== undefined
+              ? { installmentApplyLateFee: input.installmentApplyLateFee }
+              : {}),
+            ...(input.installmentIncludeInDemand !== undefined
+              ? { installmentIncludeInDemand: input.installmentIncludeInDemand }
+              : {}),
+            ...(input.installmentShowBreakdown !== undefined
+              ? { installmentShowBreakdown: input.installmentShowBreakdown }
+              : {}),
+            ...(input.installmentAllowPartial !== undefined
+              ? { installmentAllowPartial: input.installmentAllowPartial }
+              : {}),
+            ...(input.installmentAutoUpdateOutstanding !== undefined
+              ? { installmentAutoUpdateOutstanding: input.installmentAutoUpdateOutstanding }
+              : {}),
+            ...(input.installmentSendReminders !== undefined
+              ? { installmentSendReminders: input.installmentSendReminders }
+              : {}),
+            ...(input.installmentIncludeInLedger !== undefined
+              ? { installmentIncludeInLedger: input.installmentIncludeInLedger }
+              : {}),
+            ...(input.installmentAllowReschedule !== undefined
+              ? { installmentAllowReschedule: input.installmentAllowReschedule }
+              : {}),
+            ...(input.installmentPlans !== undefined ? { installmentPlans: input.installmentPlans } : {}),
+          },
+        };
+      });
       await logAuditEvent({
         schoolId: actor.schoolId,
         actorId: actor.userId,
         action: "school.fees.settings_updated",
         entityType: "fee_settings",
         entityId: actor.schoolId,
-        details: { actorRole: actor.role, receiptPrefix: input.receiptPrefix },
+        details: {
+          actorRole: actor.role,
+          receiptPrefix: input.receiptPrefix,
+          upiConfigured: Boolean(explicitReceiver?.upiId),
+          isUpiActive: explicitReceiver?.isUpiActive,
+        },
         ipAddress: actor.ipAddress,
         userAgent: actor.userAgent,
       });
+      return {};
+    }
+
+    if (input.action === "APPROVE_UPI_PAYMENT_ORDER") {
+      const order = await feeOrderRepository.findByOrderId(actor.schoolId, input.orderId);
+      if (!order) throw new NotFoundError("UPI fee payment order not found.");
+      if (order.status === "PAID" && order.receiptNumber) {
+        return { receiptNumber: order.receiptNumber };
+      }
+      if (order.status === "CANCELLED" || order.status === "EXPIRED") {
+        throw new ConflictError(`Cannot approve order in ${order.status} state.`);
+      }
+
+      const settled = await this.recordPortalOnlinePayment({
+        actor,
+        studentId: order.studentId,
+        feeLabels: order.feeLabels,
+        assignmentIds: order.assignmentIds.length > 0 ? order.assignmentIds : undefined,
+        categories: order.categories.length > 0 ? order.categories : undefined,
+        amountPaise: order.amountPaise,
+        paymentMode: order.paymentMode,
+        idempotencyKey: order.idempotencyKey,
+        referenceNo: input.verifiedReferenceNo || order.submittedUtr || order.orderId,
+      });
+
+      await feeOrderRepository.updateOrder(actor.schoolId, order.orderId, {
+        status: "PAID",
+        receiptNumber: settled.payment.receiptNumber,
+        verifiedBy: actor.userName,
+        settledAt: nowIso,
+        failureCode: null,
+        failureReason: null,
+      });
+
+      await communicationStore.saveState(actor.schoolId, (comms) => ({
+        ...comms,
+        inAppNotifications: [
+          {
+            id: randomUUID(),
+            noticeId: null,
+            title: `Fee Payment Verified · ${settled.payment.receiptNumber}`,
+            message: `Payment of ${formatInrFromPaise(order.amountPaise)} for ${order.studentName} (${order.feeLabels.join(", ")}) has been verified and receipt ${settled.payment.receiptNumber} issued.`,
+            category: "FEE_RECEIPT",
+            targetScope: "CLASSES" as const,
+            targetClasses: [order.className],
+            targetSections: [order.sectionName || "A"],
+            audienceRoles: ["PARENT", "STUDENT"] as Array<"PARENT" | "STUDENT">,
+            createdAt: nowIso,
+            readByUserIds: [],
+          },
+          ...comms.inAppNotifications,
+        ].slice(0, 200),
+      }));
+
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.upi_order_approved",
+        entityType: "fee_payment_order",
+        entityId: order.orderId,
+        details: {
+          actorRole: actor.role,
+          receiptNumber: settled.payment.receiptNumber,
+          amountPaise: order.amountPaise,
+          utr: order.submittedUtr,
+        },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+
+      return { receiptNumber: settled.payment.receiptNumber, payment: settled.payment };
+    }
+
+    if (input.action === "REJECT_UPI_PAYMENT_ORDER") {
+      const order = await feeOrderRepository.findByOrderId(actor.schoolId, input.orderId);
+      if (!order) throw new NotFoundError("UPI fee payment order not found.");
+      if (order.status === "PAID") {
+        throw new ConflictError("Paid order cannot be rejected. Reverse the fee receipt instead.");
+      }
+
+      await feeOrderRepository.updateOrder(actor.schoolId, order.orderId, {
+        status: "FAILED",
+        failureCode: "ACCOUNTANT_REJECTED",
+        failureReason: input.reason,
+        verifiedBy: actor.userName,
+      });
+
+      await communicationStore.saveState(actor.schoolId, (comms) => ({
+        ...comms,
+        inAppNotifications: [
+          {
+            id: randomUUID(),
+            noticeId: null,
+            title: `UPI Payment Verification Failed · ${order.studentName}`,
+            message: `Payment of ${formatInrFromPaise(order.amountPaise)} (Ref: ${order.submittedUtr || order.orderId}) could not be verified: ${input.reason}. Please retry or contact the school office.`,
+            category: "FEE_REMINDER",
+            targetScope: "CLASSES" as const,
+            targetClasses: [order.className],
+            targetSections: [order.sectionName || "A"],
+            audienceRoles: ["PARENT", "STUDENT"] as Array<"PARENT" | "STUDENT">,
+            createdAt: nowIso,
+            readByUserIds: [],
+          },
+          ...comms.inAppNotifications,
+        ].slice(0, 200),
+      }));
+
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.upi_order_rejected",
+        entityType: "fee_payment_order",
+        entityId: order.orderId,
+        details: {
+          actorRole: actor.role,
+          reason: input.reason,
+          utr: order.submittedUtr,
+        },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+
       return {};
     }
 
@@ -2150,15 +2357,32 @@ export const feesService = {
       });
     }
 
+    return {
+      payment: settledPayment,
+      feeSummary: await this.buildStudentFeeSummaryPayload({
+        schoolId: actor.schoolId,
+        student: rosterOption,
+        state: updatedState,
+      }),
+    };
+  },
+
+  async buildStudentFeeSummaryPayload(params: {
+    schoolId: string;
+    student: FeesRosterStudentOption;
+    state?: Awaited<ReturnType<typeof feesRepository.read>>;
+  }) {
+    const state = params.state ?? (await feesRepository.read(params.schoolId));
+    const todayIso = new Date().toISOString().slice(0, 10);
     const finalLedger = computeStudentFeeLedgerSummary({
-      student: rosterOption,
-      assignments: updatedState.assignments,
-      concessions: updatedState.concessions,
-      payments: updatedState.payments,
+      student: params.student,
+      assignments: state.assignments,
+      concessions: state.concessions,
+      payments: state.payments,
       todayIso,
     });
-    const finalAssignments = updatedState.assignments.filter((a) => a.studentId === student.id);
-    const finalAllPayments = updatedState.payments.filter((p) => p.studentId === student.id);
+    const finalAssignments = state.assignments.filter((a) => a.studentId === params.student.id);
+    const finalAllPayments = state.payments.filter((p) => p.studentId === params.student.id);
     const finalActivePayments = finalAllPayments.filter((p) => !p.isReversed);
     const { feeAssignments, invoices } = buildPortalFeeBreakdownAndInvoices({
       assignments: finalAssignments,
@@ -2168,42 +2392,684 @@ export const feesService = {
       todayIso,
     });
 
+    const pendingOrders = await feeOrderRepository
+      .listByStudent(params.schoolId, params.student.id, 15)
+      .catch(() => []);
+
     return {
-      payment: settledPayment,
-      feeSummary: {
-        totalFeePaise: finalLedger.grossFeePaise,
-        concessionPaise: finalLedger.concessionPaise,
-        paidPaise: finalLedger.paidPaise,
-        outstandingPaise: finalLedger.outstandingPaise,
-        recentReceipts: finalActivePayments.slice(0, 10).map((p) => ({
-          id: p.id,
-          receiptNumber: p.receiptNumber,
-          feeHead: p.feeHeadLabel,
-          amountPaise: p.amountPaise,
-          paymentDate: p.paymentDate,
-          paymentMode: p.paymentMode,
-          academicYear: p.academicYear,
-          paymentType: p.paymentType,
-          referenceNo: p.referenceNo ?? null,
-          status: "PAID",
-          createdAt: p.createdAt,
-        })),
-        feeAssignments,
-        transactions: finalAllPayments.slice(0, 60).map((p) => ({
-          id: p.id,
-          receiptNumber: p.receiptNumber,
-          feeHead: p.feeHeadLabel,
-          amountPaise: p.amountPaise,
-          paymentDate: p.paymentDate,
-          paymentMode: p.paymentMode,
-          academicYear: p.academicYear,
-          paymentType: p.paymentType,
-          referenceNo: p.referenceNo ?? null,
-          status: p.isReversed ? "REFUNDED" : "PAID",
-          createdAt: p.createdAt,
-        })),
-        invoices,
+      totalFeePaise: finalLedger.grossFeePaise,
+      concessionPaise: finalLedger.concessionPaise,
+      paidPaise: finalLedger.paidPaise,
+      outstandingPaise: finalLedger.outstandingPaise,
+      recentReceipts: finalActivePayments.slice(0, 10).map((p) => ({
+        id: p.id,
+        receiptNumber: p.receiptNumber,
+        feeHead: p.feeHeadLabel,
+        amountPaise: p.amountPaise,
+        paymentDate: p.paymentDate,
+        paymentMode: p.paymentMode,
+        academicYear: p.academicYear,
+        paymentType: p.paymentType,
+        referenceNo: p.referenceNo ?? null,
+        status: "PAID",
+        createdAt: p.createdAt,
+      })),
+      feeAssignments,
+      transactions: finalAllPayments.slice(0, 60).map((p) => ({
+        id: p.id,
+        receiptNumber: p.receiptNumber,
+        feeHead: p.feeHeadLabel,
+        amountPaise: p.amountPaise,
+        paymentDate: p.paymentDate,
+        paymentMode: p.paymentMode,
+        academicYear: p.academicYear,
+        paymentType: p.paymentType,
+        referenceNo: p.referenceNo ?? null,
+        status: p.isReversed ? "REFUNDED" : "PAID",
+        createdAt: p.createdAt,
+      })),
+      invoices,
+      paymentConfig: {
+        isUpiActive: Boolean(
+          state.paymentReceiverConfig.isUpiActive && state.paymentReceiverConfig.upiId,
+        ),
+        receiverType: state.paymentReceiverConfig.receiverType,
+        upiId: state.paymentReceiverConfig.upiId,
+        payeeName: state.paymentReceiverConfig.payeeName,
+        settlementMode: state.paymentReceiverConfig.settlementMode,
+        enabledPaymentMethods: state.feeSettings.enabledPaymentMethods ?? [
+          "UPI",
+          "CARD",
+          "NETBANKING",
+        ],
       },
+      pendingOrders,
+    };
+  },
+
+  async createOrResumePortalPaymentOrder(params: {
+    actor: FeesActorContext;
+    studentId: string;
+    feeLabels: string[];
+    assignmentIds?: string[];
+    categories?: string[];
+    amountPaise: number;
+    paymentMethod: "UPI" | "CARD" | "NET_BANKING";
+    idempotencyKey: string;
+    origin: string;
+  }) {
+    const { actor } = params;
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "fees:read");
+
+    const ownedIds = await resolveOwnedStudentIdsForPortalActor({
+      schoolId: actor.schoolId,
+      actor,
+    });
+    if (ownedIds && !ownedIds.has(params.studentId)) {
+      throw new AuthorizationError(
+        "You are not authorized to initiate fee payment for another student.",
+      );
+    }
+
+    if (!Number.isSafeInteger(params.amountPaise) || params.amountPaise <= 0) {
+      throw new ValidationError("Fee payment amount must be a positive integer paise value.");
+    }
+
+    const [state, studentSnap] = await Promise.all([
+      feesRepository.read(actor.schoolId),
+      studentRepository.getSnapshot(actor.schoolId, {
+        asPlatformAdmin: isPlatformRole(actor.role),
+      }),
+    ]);
+
+    const student = studentSnap.students.find((s) => s.id === params.studentId);
+    if (!student) throw new NotFoundError("Student not found in school tenant.");
+
+    const normalizedMode: FeePaymentOrderRecord["paymentMode"] =
+      params.paymentMethod === "NET_BANKING" ? "NETBANKING" : params.paymentMethod;
+    const enabledMethods = state.feeSettings.enabledPaymentMethods ?? [
+      "UPI",
+      "CARD",
+      "NETBANKING",
+      "CASH",
+    ];
+    if (
+      enabledMethods.length > 0 &&
+      !enabledMethods.map((m) => m.toUpperCase()).includes(normalizedMode)
+    ) {
+      throw new AppError(
+        `${params.paymentMethod} payment is currently disabled by your school.`,
+        403,
+        "PAYMENT_METHOD_DISABLED",
+      );
+    }
+
+    const receiverCfg: SchoolPaymentReceiverConfig = state.paymentReceiverConfig;
+    if (
+      normalizedMode === "UPI" &&
+      (!receiverCfg.isUpiActive || !receiverCfg.upiId || isPlaceholderUpiId(receiverCfg.upiId))
+    ) {
+      throw new AppError(
+        "School UPI ID is not configured yet. Please pay at the school fee counter or ask school admin to add a UPI ID.",
+        422,
+        "PAYMENT_RECEIVER_NOT_CONFIGURED",
+      );
+    }
+
+    // Check existing order by idempotency key
+    const existingList = await feeOrderRepository.listByStudent(actor.schoolId, student.id, 30);
+    const sameIdem = existingList.find((o) => o.idempotencyKey === params.idempotencyKey);
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const rosterOption: FeesRosterStudentOption = {
+      id: student.id,
+      studentName: student.studentName,
+      admissionNumber: student.admissionNumber,
+      className: student.currentGrade,
+      sectionName: student.currentSection || "A",
+      academicYear: student.currentAcademicYear,
+    };
+
+    if (sameIdem) {
+      const checkout =
+        sameIdem.paymentMode === "UPI" && sameIdem.receiverUpiId
+          ? await createUpiPayCheckout({
+              orderId: sameIdem.orderId,
+              amountPaise: sameIdem.amountPaise,
+              note: `${sameIdem.feeLabels[0] || "School Fee"} (${student.admissionNumber})`,
+              callbackUrl: `${params.origin}/api/webhooks/upipay`,
+              redirectUrl: `${params.origin}/${actor.schoolSlug}/fees`,
+              vpa: sameIdem.receiverUpiId,
+              merchantName: sameIdem.receiverName || actor.schoolName,
+            }).catch(() => null)
+          : null;
+      return {
+        order: sameIdem,
+        checkout,
+        feeSummary: await this.buildStudentFeeSummaryPayload({
+          schoolId: actor.schoolId,
+          student: rosterOption,
+          state,
+        }),
+      };
+    }
+
+    // Compute authoritative balance & detect concurrent open orders on overlapping categories
+    const ledger = computeStudentFeeLedgerSummary({
+      student: rosterOption,
+      assignments: state.assignments,
+      concessions: state.concessions,
+      payments: state.payments,
+      todayIso,
+    });
+    const stuAssignments = state.assignments.filter((a) => a.studentId === student.id);
+    const stuActivePayments = state.payments.filter(
+      (p) => p.studentId === student.id && !p.isReversed,
+    );
+
+    let canonicalLabels = params.feeLabels;
+    const requestedAssignIds = params.assignmentIds ?? [];
+    if (requestedAssignIds.length > 0) {
+      const idSet = new Set(requestedAssignIds);
+      const matched = stuAssignments.filter((a) => idSet.has(a.id));
+      if (matched.length === 0) {
+        throw new ValidationError("Selected fee categories/items were not found for this student.");
+      }
+      canonicalLabels = Array.from(new Set(matched.map((m) => m.feeHeadName)));
+      const currentAlloc = buildPortalFeeBreakdownAndInvoices({
+        assignments: stuAssignments,
+        concessionPaise: ledger.concessionPaise,
+        paidPaise: ledger.paidPaise,
+        payments: stuActivePayments,
+        todayIso,
+      });
+      const selectedDuePaise = currentAlloc.feeAssignments
+        .filter((a) => idSet.has(a.id))
+        .reduce((sum, a) => sum + a.duePaise, 0);
+      if (selectedDuePaise <= 0) {
+        throw new ValidationError("Selected fee categories are already paid.");
+      }
+      if (params.amountPaise > selectedDuePaise) {
+        throw new ValidationError(
+          `Payment amount exceeds selected category balance (${formatInrFromPaise(selectedDuePaise)}).`,
+        );
+      }
+    } else if (ledger.outstandingPaise <= 0) {
+      throw new ValidationError("All fee dues are already paid for this student.");
+    } else if (params.amountPaise > ledger.outstandingPaise) {
+      throw new ValidationError(
+        "Payment amount exceeds the student's current outstanding fee balance.",
+      );
+    }
+
+    const nowMs = Date.now();
+    const overlappingOpen = existingList.find((o) => {
+      if (o.status !== "INITIATED" && o.status !== "AWAITING_VERIFICATION") return false;
+      if (new Date(o.expiresAt).getTime() <= nowMs) return false;
+      if (requestedAssignIds.length === 0) return true;
+      return o.assignmentIds.some((id) => requestedAssignIds.includes(id));
+    });
+    if (overlappingOpen) {
+      throw new AppError(
+        `A payment order (${overlappingOpen.orderId}) for this fee category is already ${overlappingOpen.status === "AWAITING_VERIFICATION" ? "awaiting school verification" : "in progress"}.`,
+        409,
+        "ORDER_ALREADY_PENDING",
+        { existingOrder: overlappingOpen },
+      );
+    }
+
+    const orderId = `FEE${nowMs}${Math.floor(100 + Math.random() * 900)}`;
+    const expiresAtIso = new Date(nowMs + 30 * 60_000).toISOString();
+    const receiverVpa = receiverCfg.upiId;
+    const receiverPayeeName = receiverCfg.payeeName || actor.schoolName;
+
+    let checkout: Awaited<ReturnType<typeof createUpiPayCheckout>> | null = null;
+    if (normalizedMode === "UPI" && receiverVpa) {
+      try {
+        checkout = await createUpiPayCheckout({
+          orderId,
+          amountPaise: params.amountPaise,
+          note: `${canonicalLabels[0] || "Fee"} (${student.admissionNumber})`,
+          callbackUrl: `${params.origin}/api/webhooks/upipay`,
+          redirectUrl: `${params.origin}/${actor.schoolSlug}/fees`,
+          vpa: receiverVpa,
+          merchantName: receiverPayeeName,
+        });
+      } catch (err) {
+        const reason = err instanceof Error ? err.message : "Failed to initialize UPI checkout.";
+        const failedOrder = await feeOrderRepository.create({
+          schoolId: actor.schoolId,
+          orderId,
+          studentId: student.id,
+          studentName: student.studentName,
+          admissionNumber: student.admissionNumber,
+          className: student.currentGrade,
+          sectionName: student.currentSection || "A",
+          payerUserId: actor.userId,
+          payerName: actor.userName,
+          idempotencyKey: params.idempotencyKey,
+          feeLabels: canonicalLabels,
+          assignmentIds: requestedAssignIds,
+          categories: params.categories ?? [],
+          amountPaise: params.amountPaise,
+          paymentMode: normalizedMode,
+          receiverUpiId: receiverVpa,
+          receiverPhone: receiverCfg.merchantPhone,
+          receiverName: receiverPayeeName,
+          upiUri: null,
+          pspProvider: receiverCfg.pspProvider,
+          providerOrderId: null,
+          providerTxnId: null,
+          submittedUtr: null,
+          status: "FAILED",
+          failureCode: "GATEWAY_INIT_FAILED",
+          failureReason: reason.slice(0, 235),
+          receiptNumber: null,
+          verifiedBy: null,
+          expiresAt: expiresAtIso,
+          settledAt: null,
+        });
+        throw new AppError(reason, 502, "GATEWAY_INIT_FAILED", { order: failedOrder });
+      }
+    }
+
+    const order = await feeOrderRepository.create({
+      schoolId: actor.schoolId,
+      orderId,
+      studentId: student.id,
+      studentName: student.studentName,
+      admissionNumber: student.admissionNumber,
+      className: student.currentGrade,
+      sectionName: student.currentSection || "A",
+      payerUserId: actor.userId,
+      payerName: actor.userName,
+      idempotencyKey: params.idempotencyKey,
+      feeLabels: canonicalLabels,
+      assignmentIds: requestedAssignIds,
+      categories: params.categories ?? [],
+      amountPaise: params.amountPaise,
+      paymentMode: normalizedMode,
+      receiverUpiId: receiverVpa,
+      receiverPhone: receiverCfg.merchantPhone,
+      receiverName: receiverPayeeName,
+      upiUri: checkout?.upiUri ?? null,
+      pspProvider: receiverCfg.pspProvider,
+      providerOrderId: null,
+      providerTxnId: null,
+      submittedUtr: null,
+      status: "INITIATED",
+      failureCode: null,
+      failureReason: null,
+      receiptNumber: null,
+      verifiedBy: null,
+      expiresAt: expiresAtIso,
+      settledAt: null,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "MOBILE_FEE_PAYMENT_INITIATED",
+      entityType: "FeePaymentOrder",
+      entityId: orderId,
+      details: {
+        studentId: student.id,
+        feeLabels: canonicalLabels,
+        assignmentIds: requestedAssignIds,
+        amountPaise: params.amountPaise,
+        paymentMode: normalizedMode,
+        receiverUpiId: receiverVpa,
+        settlementMode: receiverCfg.settlementMode,
+      },
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+    });
+
+    return {
+      order,
+      checkout,
+      feeSummary: await this.buildStudentFeeSummaryPayload({
+        schoolId: actor.schoolId,
+        student: rosterOption,
+        state,
+      }),
+    };
+  },
+
+  async submitPortalOrderUtr(params: {
+    actor: FeesActorContext;
+    orderId: string;
+    utr: string;
+  }) {
+    const { actor } = params;
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "fees:read");
+    const ownedIds = await resolveOwnedStudentIdsForPortalActor({
+      schoolId: actor.schoolId,
+      actor,
+    });
+
+    const order = await feeOrderRepository.findByOrderId(actor.schoolId, params.orderId);
+    if (!order) throw new NotFoundError("Fee payment order not found.");
+    if (ownedIds && !ownedIds.has(order.studentId)) {
+      throw new AuthorizationError("You are not authorized to confirm another student's payment.");
+    }
+
+    const cleanUtr = normalizeAndValidateUtr(params.utr);
+
+    if (order.status === "PAID") {
+      return {
+        order,
+        settled: true,
+        feeSummary: await this.buildStudentFeeSummaryPayload({
+          schoolId: actor.schoolId,
+          student: {
+            id: order.studentId,
+            studentName: order.studentName,
+            admissionNumber: order.admissionNumber,
+            className: order.className,
+            sectionName: order.sectionName,
+            academicYear: "2026 – 2027",
+          },
+        }),
+      };
+    }
+
+    if (order.status === "CANCELLED") {
+      throw new AppError("This payment order was cancelled. Start a new payment.", 409, "ORDER_CANCELLED");
+    }
+
+    if (new Date(order.expiresAt).getTime() <= Date.now() && order.status === "INITIATED") {
+      await feeOrderRepository.updateOrder(actor.schoolId, order.orderId, {
+        status: "EXPIRED",
+        failureCode: "ORDER_EXPIRED",
+        failureReason: "Payment session timed out after 30 minutes.",
+      });
+      throw new AppError("Payment session expired. Please initiate a fresh payment.", 410, "ORDER_EXPIRED");
+    }
+
+    const dupUtr = await feeOrderRepository.findByUtr(actor.schoolId, cleanUtr);
+    if (dupUtr && dupUtr.orderId !== order.orderId) {
+      throw new AppError(
+        "This UTR reference has already been submitted on another fee order.",
+        409,
+        "DUPLICATE_UTR_REFERENCE",
+      );
+    }
+
+    const state = await feesRepository.read(actor.schoolId);
+    const updatedOrder = await feeOrderRepository.updateOrder(actor.schoolId, order.orderId, {
+      submittedUtr: cleanUtr,
+      status: "AWAITING_VERIFICATION",
+      failureCode: null,
+      failureReason: null,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "school.fees.upi_utr_submitted",
+      entityType: "fee_payment_order",
+      entityId: order.orderId,
+      details: {
+        studentId: order.studentId,
+        amountPaise: order.amountPaise,
+        utr: cleanUtr,
+        receiverUpiId: order.receiverUpiId,
+      },
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+    });
+
+    // If SANDBOX_INSTANT in non-production, auto-approve cleanly using the real receipt pipeline
+    const shouldAutoSettleSandbox =
+      state.paymentReceiverConfig.settlementMode === "SANDBOX_INSTANT" &&
+      process.env.NODE_ENV !== "production";
+
+    if (shouldAutoSettleSandbox) {
+      const settled = await this.recordPortalOnlinePayment({
+        actor,
+        studentId: order.studentId,
+        feeLabels: order.feeLabels,
+        assignmentIds: order.assignmentIds.length > 0 ? order.assignmentIds : undefined,
+        categories: order.categories.length > 0 ? order.categories : undefined,
+        amountPaise: order.amountPaise,
+        paymentMode: order.paymentMode,
+        idempotencyKey: order.idempotencyKey,
+        referenceNo: cleanUtr,
+      });
+      const finalOrder = await feeOrderRepository.updateOrder(actor.schoolId, order.orderId, {
+        status: "PAID",
+        receiptNumber: settled.payment.receiptNumber,
+        verifiedBy: "Sandbox Instant Settlement",
+        settledAt: new Date().toISOString(),
+      });
+      return {
+        order: finalOrder,
+        settled: true,
+        receipt: settled.payment,
+        feeSummary: settled.feeSummary,
+      };
+    }
+
+    return {
+      order: updatedOrder,
+      settled: false,
+      feeSummary: await this.buildStudentFeeSummaryPayload({
+        schoolId: actor.schoolId,
+        student: {
+          id: order.studentId,
+          studentName: order.studentName,
+          admissionNumber: order.admissionNumber,
+          className: order.className,
+          sectionName: order.sectionName,
+          academicYear: "2026 – 2027",
+        },
+        state,
+      }),
+    };
+  },
+
+  async cancelPortalOrder(params: {
+    actor: FeesActorContext;
+    orderId: string;
+    reason?: string;
+  }) {
+    const { actor } = params;
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "fees:read");
+    const ownedIds = await resolveOwnedStudentIdsForPortalActor({
+      schoolId: actor.schoolId,
+      actor,
+    });
+    const order = await feeOrderRepository.findByOrderId(actor.schoolId, params.orderId);
+    if (!order) throw new NotFoundError("Fee payment order not found.");
+    if (ownedIds && !ownedIds.has(order.studentId)) {
+      throw new AuthorizationError("You are not authorized to cancel another student's payment order.");
+    }
+    if (order.status === "PAID") {
+      throw new ConflictError("Completed payment order cannot be cancelled.");
+    }
+
+    const updated = await feeOrderRepository.updateOrder(actor.schoolId, order.orderId, {
+      status: "CANCELLED",
+      failureCode: "USER_CANCELLED",
+      failureReason: params.reason?.trim() || "Cancelled by parent/student",
+    });
+
+    return {
+      order: updated,
+      feeSummary: await this.buildStudentFeeSummaryPayload({
+        schoolId: actor.schoolId,
+        student: {
+          id: order.studentId,
+          studentName: order.studentName,
+          admissionNumber: order.admissionNumber,
+          className: order.className,
+          sectionName: order.sectionName,
+          academicYear: "2026 – 2027",
+        },
+      }),
+    };
+  },
+
+  async getPortalOrderStatus(params: {
+    actor: FeesActorContext;
+    orderId: string;
+  }) {
+    const { actor } = params;
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "fees:read");
+    const ownedIds = await resolveOwnedStudentIdsForPortalActor({
+      schoolId: actor.schoolId,
+      actor,
+    });
+    let order = await feeOrderRepository.findByOrderId(actor.schoolId, params.orderId);
+    if (!order) throw new NotFoundError("Fee payment order not found.");
+    if (ownedIds && !ownedIds.has(order.studentId)) {
+      throw new AuthorizationError("You are not authorized to view another student's payment order.");
+    }
+
+    if (order.status === "INITIATED" && new Date(order.expiresAt).getTime() <= Date.now()) {
+      order = await feeOrderRepository.updateOrder(actor.schoolId, order.orderId, {
+        status: "EXPIRED",
+        failureCode: "ORDER_EXPIRED",
+        failureReason: "Payment session timed out.",
+      });
+    } else if (order.status === "INITIATED" || order.status === "AWAITING_VERIFICATION") {
+      const pspCheck = await checkUpiPayPspStatus(order.orderId).catch(() => ({
+        checkedWithPsp: false,
+        status: "UNCONFIGURED" as const,
+      }));
+      if (pspCheck.checkedWithPsp && pspCheck.status === "SUCCESS") {
+        if (
+          typeof pspCheck.amountPaise === "number" &&
+          pspCheck.amountPaise !== order.amountPaise
+        ) {
+          order = await feeOrderRepository.updateOrder(actor.schoolId, order.orderId, {
+            status: "AMOUNT_MISMATCH",
+            failureCode: "AMOUNT_MISMATCH",
+            failureReason: `PSP reported ${pspCheck.amountPaise} paise instead of ${order.amountPaise} paise.`,
+            providerTxnId: pspCheck.providerTransactionId ?? null,
+          });
+        } else {
+          const settled = await this.recordPortalOnlinePayment({
+            actor,
+            studentId: order.studentId,
+            feeLabels: order.feeLabels,
+            assignmentIds: order.assignmentIds.length > 0 ? order.assignmentIds : undefined,
+            categories: order.categories.length > 0 ? order.categories : undefined,
+            amountPaise: order.amountPaise,
+            paymentMode: order.paymentMode,
+            idempotencyKey: order.idempotencyKey,
+            referenceNo: pspCheck.providerTransactionId || order.submittedUtr || order.orderId,
+          });
+          order = await feeOrderRepository.updateOrder(actor.schoolId, order.orderId, {
+            status: "PAID",
+            providerTxnId: pspCheck.providerTransactionId ?? null,
+            receiptNumber: settled.payment.receiptNumber,
+            verifiedBy: "PSP Verification",
+            settledAt: new Date().toISOString(),
+          });
+        }
+      } else if (pspCheck.checkedWithPsp && pspCheck.status === "FAILED") {
+        order = await feeOrderRepository.updateOrder(actor.schoolId, order.orderId, {
+          status: "FAILED",
+          failureCode: "PSP_FAILED",
+          failureReason: "Payment failed at UPI provider.",
+        });
+      }
+    }
+
+    return {
+      order,
+      feeSummary: await this.buildStudentFeeSummaryPayload({
+        schoolId: actor.schoolId,
+        student: {
+          id: order.studentId,
+          studentName: order.studentName,
+          admissionNumber: order.admissionNumber,
+          className: order.className,
+          sectionName: order.sectionName,
+          academicYear: "2026 – 2027",
+        },
+      }),
+    };
+  },
+
+  async reconcileWebhookFeeOrder(params: {
+    orderId: string;
+    schoolId?: string | null;
+    status: "SUCCESS" | "FAILED";
+    amountPaise?: number | null;
+    providerTxnId?: string | null;
+    failureReason?: string | null;
+  }): Promise<{ matched: boolean; schoolId?: string; status?: string; receiptNumber?: string | null }> {
+    const order = params.schoolId
+      ? await feeOrderRepository.findByOrderId(params.schoolId, params.orderId)
+      : await feeOrderRepository.findByOrderIdForWebhook(params.orderId);
+    if (!order) return { matched: false };
+
+    if (order.status === "PAID") {
+      return {
+        matched: true,
+        schoolId: order.schoolId,
+        status: "PAID",
+        receiptNumber: order.receiptNumber,
+      };
+    }
+
+    if (params.status === "FAILED") {
+      await feeOrderRepository.updateOrder(order.schoolId, order.orderId, {
+        status: "FAILED",
+        failureCode: "GATEWAY_WEBHOOK_FAILED",
+        failureReason: params.failureReason || "Gateway reported payment failure.",
+        providerTxnId: params.providerTxnId ?? null,
+      });
+      return { matched: true, schoolId: order.schoolId, status: "FAILED" };
+    }
+
+    if (typeof params.amountPaise === "number" && params.amountPaise !== order.amountPaise) {
+      await feeOrderRepository.updateOrder(order.schoolId, order.orderId, {
+        status: "AMOUNT_MISMATCH",
+        failureCode: "AMOUNT_MISMATCH",
+        failureReason: `Webhook paid ${params.amountPaise} paise, expected ${order.amountPaise} paise.`,
+        providerTxnId: params.providerTxnId ?? null,
+      });
+      throw new ValidationError(
+        `Amount mismatch: received ${params.amountPaise} paise, expected ${order.amountPaise} paise.`,
+      );
+    }
+
+    const school = await authRepository.findSchoolById(order.schoolId).catch(() => null);
+    const settled = await this.recordPortalOnlinePayment({
+      actor: {
+        userId: order.payerUserId,
+        userName: "UPIPay Gateway Webhook",
+        role: "ACCOUNTANT",
+        schoolId: order.schoolId,
+        schoolSlug: school?.slug ?? order.schoolId,
+        schoolName: school?.name ?? "School",
+      },
+      studentId: order.studentId,
+      feeLabels: order.feeLabels,
+      assignmentIds: order.assignmentIds.length > 0 ? order.assignmentIds : undefined,
+      categories: order.categories.length > 0 ? order.categories : undefined,
+      amountPaise: order.amountPaise,
+      paymentMode: order.paymentMode,
+      idempotencyKey: order.idempotencyKey,
+      referenceNo: params.providerTxnId || order.submittedUtr || order.orderId,
+    });
+
+    await feeOrderRepository.updateOrder(order.schoolId, order.orderId, {
+      status: "PAID",
+      providerTxnId: params.providerTxnId ?? null,
+      receiptNumber: settled.payment.receiptNumber,
+      verifiedBy: "UPIPay Webhook",
+      settledAt: new Date().toISOString(),
+    });
+
+    return {
+      matched: true,
+      schoolId: order.schoolId,
+      status: "PAID",
+      receiptNumber: settled.payment.receiptNumber,
     };
   },
 };
