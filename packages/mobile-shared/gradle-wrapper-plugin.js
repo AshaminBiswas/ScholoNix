@@ -2,12 +2,14 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const DEFAULT_GRADLE_VERSION = "9.9.4";
+const DEFAULT_GRADLE_VERSION = "9.4.1";
 
 /**
  * Expo Config Plugin that pins the generated Android Gradle Wrapper
- * (`android/gradle/wrapper/gradle-wrapper.properties`) to a patched Gradle
- * release (mitigating GHSA-586q-8676-p43g on Expo / EAS Android builds).
+ * (`android/gradle/wrapper/gradle-wrapper.properties`) to the Kotlin-2.2-compatible
+ * Gradle release matching `@react-native/gradle-plugin` (`agp 9.2.1`, `kotlin 2.2.0`).
+ * (Gradle 9.9.4 bundles Kotlin 2.4.21 / metadata 2.4.0, which breaks RN's settings-plugin
+ * Kotlin 2.2.0 compiler with "expected version is 2.2.0".)
  *
  * @param {import("@expo/config-plugins").ExpoConfig} config
  * @param {{ version?: string }} [props]

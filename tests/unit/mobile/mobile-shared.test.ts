@@ -952,7 +952,7 @@ describe("password recovery flow contracts", () => {
     expect(resolveValidMediaUrl(plainUrl, fixedNowMs)).toBe(plainUrl);
   });
 
-  it("pins Android Gradle wrapper to patched 9.9.4 for GHSA-586q-8676-p43g in Campus & Driver apps", async () => {
+  it("pins Android Gradle wrapper to Kotlin-2.2-compatible 9.4.1 in Campus & Driver apps", async () => {
     const req = createRequire(import.meta.url);
     const campusApp = JSON.parse(
       fs.readFileSync(path.resolve("apps/campus/app.json"), "utf8"),
@@ -967,7 +967,7 @@ describe("password recovery flow contracts", () => {
           Array.isArray(p) &&
           p[0] === "../../packages/mobile-shared/gradle-wrapper-plugin.js",
       ) as [string, { version?: string }] | undefined;
-      expect(entry?.[1]?.version).toBe("9.9.4");
+      expect(entry?.[1]?.version).toBe("9.4.1");
     }
 
     const withGradleWrapper = req(
@@ -995,23 +995,23 @@ describe("password recovery flow contracts", () => {
         [
           "distributionBase=GRADLE_USER_HOME",
           "distributionPath=wrapper/dists",
-          "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
+          "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.4-bin.zip",
           "distributionSha256Sum=stalehash123",
           "validateDistributionUrl=true",
         ].join("\n"),
         "utf8",
       );
 
-      const modded = withGradleWrapper({ name: "Test", slug: "test" }, { version: "9.9.4" });
+      const modded = withGradleWrapper({ name: "Test", slug: "test" }, { version: "9.4.1" });
       await modded.mods?.android?.dangerous?.({
         modRequest: { platformProjectRoot: tmpRoot },
       });
 
       const updated = fs.readFileSync(wrapperPath, "utf8");
       expect(updated).toContain(
-        "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.4-bin.zip",
+        "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.4.1-bin.zip",
       );
-      expect(updated).not.toContain("gradle-9.4.1-bin.zip");
+      expect(updated).not.toContain("gradle-9.9.4-bin.zip");
       expect(updated).not.toContain("distributionSha256Sum");
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
