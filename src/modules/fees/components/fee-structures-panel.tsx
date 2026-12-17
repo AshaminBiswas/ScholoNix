@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   Calendar,
@@ -21,6 +21,7 @@ import {
   Search,
   Settings,
   Trash2,
+  UserPlus,
   Users,
   X,
 } from "lucide-react";
@@ -30,12 +31,14 @@ import type {
   FeeStructureRecord,
   FeesWorkspaceSnapshot,
 } from "@/modules/fees/types";
+import type { FeesWorkspaceTab } from "./fees-plan-micro-strip";
 
 interface FeeStructuresPanelProps {
   workspace: FeesWorkspaceSnapshot;
   canWrite: boolean;
   busy: boolean;
   onPostAction: (payload: Record<string, unknown>, successText: string) => Promise<unknown>;
+  onSelectTab?: (tab: FeesWorkspaceTab) => void;
 }
 
 interface EditableStructureLine {
@@ -66,6 +69,7 @@ export function FeeStructuresPanel({
   canWrite,
   busy,
   onPostAction,
+  onSelectTab,
 }: FeeStructuresPanelProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedYear, setSelectedYear] = useState<string>("ALL");
@@ -74,7 +78,12 @@ export function FeeStructuresPanel({
   const [filterClass, setFilterClass] = useState<string>("ALL");
   const [page, setPage] = useState(1);
 
+  const structureFormRef = useRef<HTMLFormElement>(null);
   const [viewingStructure, setViewingStructure] = useState<FeeStructureRecord | null>(null);
+  const [assigningStructure, setAssigningStructure] = useState<FeeStructureRecord | null>(null);
+  const [assignTargetClass, setAssignTargetClass] = useState<string>("ALL");
+  const [assignFirstDueDate, setAssignFirstDueDate] = useState<string>(workspace.reportDate);
+  const [assignReplaceExisting, setAssignReplaceExisting] = useState<boolean>(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingStructure, setEditingStructure] = useState<FeeStructureRecord | null>(null);
 
@@ -192,9 +201,12 @@ export function FeeStructuresPanel({
     ]);
   }
 
-  async function handleSaveModal(e: React.FormEvent) {
-    e.preventDefault();
+  async function saveFeeStructure(assignImmediately: boolean) {
     if (!canWrite || formLines.length === 0) return;
+    if (assignImmediately && structureFormRef.current && !structureFormRef.current.reportValidity()) {
+      return;
+    }
+    if (!formName.trim()) return;
 
     const linesPayload = formLines.map((l) => ({
       feeHeadId: l.feeHeadId,
@@ -202,44 +214,95 @@ export function FeeStructuresPanel({
       dueDate: l.dueDate || workspace.reportDate,
     }));
 
-    if (editingStructure) {
-      const res = await onPostAction(
-        {
-          action: "UPDATE_FEE_STRUCTURE",
-          structureId: editingStructure.id,
-          name: formName.trim(),
-          academicYear: formAcademicYear,
-          className: formClassName,
-          frequency: formFrequency,
-          isActive: formIsActive,
-          description: formDescription.trim() || null,
-          allowPartialPayment: formAllowPartial,
-          allowConcession: formAllowConcession,
-          enableInstallments: formEnableInstallments,
-          lines: linesPayload,
-        },
-        `Updated fee structure "${formName.trim()}".`,
-      );
-      if (res) setModalOpen(false);
-    } else {
-      const res = await onPostAction(
-        {
-          action: "CREATE_FEE_STRUCTURE",
-          name: formName.trim(),
-          academicYear: formAcademicYear,
-          className: formClassName,
-          frequency: formFrequency,
-          isActive: formIsActive,
-          description: formDescription.trim() || undefined,
-          allowPartialPayment: formAllowPartial,
-          allowConcession: formAllowConcession,
-          enableInstallments: formEnableInstallments,
-          lines: linesPayload,
-        },
-        `Created fee structure "${formName.trim()}".`,
-      );
-      if (res) setModalOpen(false);
+    const res = editingStructure
+      ? await onPostAction(
+          {
+            action: "UPDATE_FEE_STRUCTURE",
+            structureId: editingStructure.id,
+            name: formName.trim(),
+            academicYear: formAcademicYear,
+            className: formClassName,
+            frequency: formFrequency,
+            isActive: formIsActive,
+            description: formDescription.trim() || null,
+            allowPartialPayment: formAllowPartial,
+            allowConcession: formAllowConcession,
+            enableInstallments: formEnableInstallments,
+            lines: linesPayload,
+          },
+          `Updated fee structure "${formName.trim()}".`,
+        )
+      : await onPostAction(
+          {
+            action: "CREATE_FEE_STRUCTURE",
+            name: formName.trim(),
+            academicYear: formAcademicYear,
+            className: formClassName,
+            frequency: formFrequency,
+            isActive: formIsActive,
+            description: formDescription.trim() || undefined,
+            allowPartialPayment: formAllowPartial,
+            allowConcession: formAllowConcession,
+            enableInstallments: formEnableInstallments,
+            lines: linesPayload,
+          },
+          `Created fee structure "${formName.trim()}".`,
+        );
+
+    if (!res) return;
+    setModalOpen(false);
+
+    if (assignImmediately) {
+      const savedId =
+        (res as { structureId?: string } | null)?.structureId ?? editingStructure?.id;
+      if (savedId) {
+        await onPostAction(
+          {
+            action: "ASSIGN_CLASS_FEE_STRUCTURE",
+            structureId: savedId,
+            className: formClassName,
+            firstDueDate: linesPayload[0]?.dueDate || workspace.reportDate,
+            replaceExisting: true,
+            generateDues: true,
+          },
+          `Saved and assigned "${formName.trim()}" to active students in ${
+            formClassName === "ALL" ? "all classes" : formClassName
+          }.`,
+        );
+      }
     }
+  }
+
+  async function handleSaveModal(e: React.FormEvent) {
+    e.preventDefault();
+    await saveFeeStructure(false);
+  }
+
+  function openAssignModal(struct: FeeStructureRecord) {
+    if (!canWrite) return;
+    setAssigningStructure(struct);
+    setAssignTargetClass(struct.className || "ALL");
+    setAssignFirstDueDate(struct.lines[0]?.dueDate || workspace.reportDate);
+    setAssignReplaceExisting(true);
+  }
+
+  async function handleAssignSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!canWrite || !assigningStructure) return;
+    const res = await onPostAction(
+      {
+        action: "ASSIGN_CLASS_FEE_STRUCTURE",
+        structureId: assigningStructure.id,
+        className: assignTargetClass,
+        firstDueDate: assignFirstDueDate || undefined,
+        replaceExisting: assignReplaceExisting,
+        generateDues: true,
+      },
+      `Assigned "${assigningStructure.name}" to active students in ${
+        assignTargetClass === "ALL" ? "all classes" : assignTargetClass
+      }.`,
+    );
+    if (res) setAssigningStructure(null);
   }
 
   async function handleDuplicate(struct: FeeStructureRecord) {
@@ -544,6 +607,17 @@ export function FeeStructuresPanel({
                             <>
                               <button
                                 type="button"
+                                disabled={busy || struct.lines.length === 0}
+                                onClick={() => openAssignModal(struct)}
+                                aria-label={`Assign ${struct.name}`}
+                                title="Assign Fee Structure to Class Students"
+                                className="inline-flex items-center gap-1 rounded-lg bg-[#F3EEFF] px-2.5 py-1 text-[11px] font-bold text-[#6D28D9] hover:bg-[#EDE9FE] disabled:opacity-40 dark:bg-[#2E1065]/70 dark:text-[#C4B5FD] dark:hover:bg-[#3B0764]"
+                              >
+                                <UserPlus className="h-3 w-3" aria-hidden="true" />
+                                <span>Assign</span>
+                              </button>
+                              <button
+                                type="button"
                                 disabled={busy}
                                 onClick={() => openEditModal(struct)}
                                 aria-label={`Edit ${struct.name}`}
@@ -697,7 +771,138 @@ export function FeeStructuresPanel({
                   {formatInrFromPaise(viewingStructure.totalAmountPaise)}
                 </span>
               </div>
+              {canWrite && (
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = viewingStructure;
+                      setViewingStructure(null);
+                      openAssignModal(target);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#5E28C6]"
+                  >
+                    <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Assign to Class Students</span>
+                  </button>
+                </div>
+              )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Assign Fee Structure to Class Students Modal */}
+      {assigningStructure && canWrite && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="assign-struct-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-lg rounded-[22px] border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <div className="flex items-start justify-between gap-3 border-b border-[#F1F5F9] pb-3 dark:border-[#1E293B]">
+              <div>
+                <h3
+                  id="assign-struct-modal-title"
+                  className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]"
+                >
+                  Assign Class Fee Structure
+                </h3>
+                <p className="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
+                  {assigningStructure.name} &middot; {formatInrFromPaise(assigningStructure.totalAmountPaise)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAssigningStructure(null)}
+                aria-label="Close assign modal"
+                className="rounded-lg p-1 text-[#64748B] hover:bg-[#F7F9FC] dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <form onSubmit={(e) => void handleAssignSubmit(e)} className="mt-4 space-y-4">
+              <div>
+                <label
+                  htmlFor="quick-assign-class"
+                  className="mb-1.5 block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                >
+                  Target Class
+                </label>
+                <select
+                  id="quick-assign-class"
+                  value={assignTargetClass}
+                  onChange={(e) => setAssignTargetClass(e.target.value)}
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                >
+                  <option value="ALL">All Classes</option>
+                  {workspace.classes.map((cls) => (
+                    <option key={cls} value={cls}>
+                      {cls}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                  Active matching students:{" "}
+                  <strong className="text-[#7A38E5] dark:text-[#C4B5FD]">
+                    {
+                      workspace.students.filter(
+                        (st) =>
+                          assignTargetClass === "ALL" ||
+                          st.className.trim().toLowerCase() ===
+                            assignTargetClass.trim().toLowerCase(),
+                      ).length
+                    }
+                  </strong>
+                </p>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="quick-assign-due-date"
+                  className="mb-1.5 block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]"
+                >
+                  First Due Date
+                </label>
+                <input
+                  id="quick-assign-due-date"
+                  type="date"
+                  value={assignFirstDueDate}
+                  onChange={(e) => setAssignFirstDueDate(e.target.value)}
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                />
+              </div>
+
+              <label className="flex items-center gap-2 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                <input
+                  type="checkbox"
+                  checked={assignReplaceExisting}
+                  onChange={(e) => setAssignReplaceExisting(e.target.checked)}
+                  className="h-4 w-4 rounded accent-[#7A38E5]"
+                />
+                <span>Replace existing assignments of this structure for matching students</span>
+              </label>
+
+              <div className="flex justify-end gap-2.5 border-t border-[#F1F5F9] pt-3 dark:border-[#1E293B]">
+                <button
+                  type="button"
+                  onClick={() => setAssigningStructure(null)}
+                  className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-bold text-[#475569] hover:bg-[#F7F9FC] dark:border-[#334155] dark:text-[#CBD5E1]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#5E28C6] disabled:opacity-50"
+                >
+                  <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Assign Fees</span>
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
@@ -710,8 +915,8 @@ export function FeeStructuresPanel({
           aria-labelledby="fee-struct-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-xs"
         >
-          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[22px] border border-[#E2E8F0] bg-white p-4 shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
-            <div className="flex items-start justify-between gap-3 border-b border-[#F1F5F9] pb-4 dark:border-[#1E293B]">
+          <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[22px] border border-[#E2E8F0] bg-white shadow-2xl dark:border-[#1E293B] dark:bg-[#0F172A]">
+            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#F1F5F9] px-5 py-4 dark:border-[#1E293B]">
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#7A38E5] text-white shadow-xs">
                   <Layers className="h-5 w-5" aria-hidden="true" />
@@ -738,7 +943,12 @@ export function FeeStructuresPanel({
               </button>
             </div>
 
-            <form onSubmit={(e) => void handleSaveModal(e)} className="mt-4 space-y-4">
+            <form
+              ref={structureFormRef}
+              onSubmit={(e) => void handleSaveModal(e)}
+              className="flex min-h-0 flex-1 flex-col"
+            >
+              <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
               {/* Section 1: Basic Details */}
               <div className="rounded-[16px] border border-[#E2E8F0] bg-[#F8FAFC]/60 p-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
                 <h4 className="flex items-center gap-2 text-xs font-extrabold text-[#4C1D95] dark:text-[#C4B5FD]">
@@ -893,9 +1103,24 @@ export function FeeStructuresPanel({
                 </div>
 
                 {workspace.feeHeads.length === 0 ? (
-                  <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
-                    Create at least one Fee Head first before building a Fee Structure.
-                  </p>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2.5 dark:border-amber-800/60 dark:bg-amber-950/40">
+                    <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+                      Create at least one Fee Head first before building a Fee Structure.
+                    </p>
+                    {onSelectTab && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setModalOpen(false);
+                          onSelectTab("heads");
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#7A38E5] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#5E28C6]"
+                      >
+                        <Plus className="h-3 w-3" aria-hidden="true" />
+                        <span>Create Fee Head</span>
+                      </button>
+                    )}
+                  </div>
                 ) : (
                   <div className="mt-3 overflow-x-auto">
                     <table className="min-w-full text-left text-xs">
@@ -1041,21 +1266,32 @@ export function FeeStructuresPanel({
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2.5 pt-2">
+              </div>
+
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t border-[#F1F5F9] bg-white px-5 py-3.5 dark:border-[#1E293B] dark:bg-[#0F172A]">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-bold text-[#475569] hover:bg-[#F7F9FC] dark:border-[#334155] dark:text-[#CBD5E1]"
+                  className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-bold text-[#475569] hover:bg-[#F7F9FC] dark:border-[#334155] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={busy || formLines.length === 0}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#5E28C6] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#7A38E5] bg-[#F3EEFF] px-4 py-2 text-xs font-extrabold text-[#6D28D9] hover:bg-[#EDE9FE] disabled:opacity-50 dark:border-[#7A38E5] dark:bg-[#2E1065]/70 dark:text-[#E9D5FF] dark:hover:bg-[#3B0764]"
                 >
                   <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  {editingStructure ? "Save Changes" : "Save Fee Structure"}
+                  <span>{editingStructure ? "Save Changes" : "Save Fee Structure"}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={busy || formLines.length === 0}
+                  onClick={() => void saveFeeStructure(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-extrabold text-white shadow-xs hover:bg-[#5E28C6] disabled:opacity-50"
+                >
+                  <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{editingStructure ? "Save & Assign" : "Save & Assign Fees"}</span>
                 </button>
               </div>
             </form>

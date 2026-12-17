@@ -274,6 +274,29 @@ export interface StudentPortalPayload {
       balancePaise: number;
       status: "PAID" | "PARTIAL" | "UNPAID" | "OVERDUE";
     }>;
+    feeStructures?: Array<{
+      id: string;
+      name: string;
+      academicYear: string;
+      className: string;
+      frequency: string;
+      description?: string | null;
+      allowPartialPayment?: boolean;
+      allowConcession?: boolean;
+      enableInstallments?: boolean;
+      totalAmountPaise: number;
+      source?: "FEES_MODULE" | "ADMISSION_CLASSWISE";
+      lines: Array<{
+        id: string;
+        feeHeadId?: string;
+        feeHeadName: string;
+        category: string;
+        amountPaise: number;
+        dueDate?: string | null;
+        frequency?: string;
+        mandatory?: boolean;
+      }>;
+    }>;
   };
   notices: Array<{
     id: string;

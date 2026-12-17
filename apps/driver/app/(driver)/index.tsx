@@ -6,6 +6,7 @@ import { AlertTriangle, Bus, CheckCircle2, Navigation, Pause, Radio } from "luci
 import {
   isModuleEnabled,
   RADII,
+  resolveActiveStaffAppMode,
   SPACING,
   TYPOGRAPHY,
   type LiveBusTripMode,
@@ -40,6 +41,8 @@ export default function DriverTripScreen() {
 
   const school = useDriverStore((s) => s.school);
   const user = useDriverStore((s) => s.user);
+  const preferredStaffMode = useDriverStore((s) => s.preferredStaffMode);
+  const staffMode = resolveActiveStaffAppMode(user, preferredStaffMode);
   const locale = useDriverStore((s) => s.locale);
   const entitlements = useDriverStore((s) => s.entitlements);
   const needsPermissionPrompt = useDriverStore((s) => s.needsPermissionPrompt);
@@ -74,6 +77,7 @@ export default function DriverTripScreen() {
   }, [isOnline, pendingSyncCount, flushOfflineQueue]);
 
   useEffect(() => {
+    if (staffMode === "TEACHER") return;
     let mounted = true;
     getDriverPermissionState()
       .then((snap) => {
@@ -96,7 +100,7 @@ export default function DriverTripScreen() {
     return () => {
       mounted = false;
     };
-  }, [dismissPermissionPrompt, gpsTrackingActive, needsPermissionPrompt]);
+  }, [dismissPermissionPrompt, gpsTrackingActive, needsPermissionPrompt, staffMode]);
 
   const handleGrantPermissions = async () => {
     setPostLoginPermBusy(true);
@@ -153,12 +157,13 @@ export default function DriverTripScreen() {
 
   const transportQuery = useQuery({
     queryKey: ["driver-transport-workspace"],
+    enabled: staffMode === "DRIVER",
     queryFn: () => getClient().getTransportWorkspace(),
   });
 
   const liveQuery = useQuery({
     queryKey: ["driver-live-snapshot"],
-    enabled: isModuleEnabled(entitlements, "transportLiveGps"),
+    enabled: staffMode === "DRIVER" && isModuleEnabled(entitlements, "transportLiveGps"),
     queryFn: () => getClient().getLiveBusSnapshot(),
     refetchInterval: 15_000,
   });
@@ -298,6 +303,10 @@ export default function DriverTripScreen() {
       setActionBusy(false);
     }
   };
+
+  if (staffMode === "TEACHER") {
+    return null;
+  }
 
   return (
     <ScreenScaffold>

@@ -448,7 +448,7 @@ export function PasswordRecoveryShowcase({
 
   const portalTargetLabel =
     appSurface === "driver"
-      ? t("onboarding.tiles.transport")
+      ? t("auth.driverSurfaceTag")
       : t("dashboard.drawerDashboard");
 
   return (

@@ -16,7 +16,12 @@ import { leaderboardService } from "@/server/school/leaderboard-service";
 import { documentsService } from "@/server/school/documents-service";
 import { libraryService } from "@/server/school/library-service";
 import { transportService } from "@/server/school/transport-service";
+import { admissionsRepository } from "@/server/school/admissions-repository";
 import { teacherRepository } from "@/server/school/teacher-repository";
+import {
+  computeClassFeeTotalsPaise,
+  computeFeeItemAnnualPaise,
+} from "@/modules/school/admissions/types";
 import { AuthorizationError, ValidationError } from "@/lib/errors";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { logger } from "@/lib/logger";
@@ -753,6 +758,7 @@ async function buildPortalEnrichment(params: {
     libraryBooks,
     transportAssignment,
     leaveRequests,
+    admSnap,
   ] = await Promise.all([
     resolveSchoolInfo(params.actor.schoolId, params.actor.schoolName),
     examsService
@@ -838,6 +844,9 @@ async function buildPortalEnrichment(params: {
           })
           .catch(() => [])
       : Promise.resolve([]),
+    params.className
+      ? admissionsRepository.getTenantSnapshot(params.actor.schoolId).catch(() => null)
+      : Promise.resolve(null),
   ]);
 
   // Published Exam Schedules matching student's class (or ALL)
@@ -898,8 +907,71 @@ async function buildPortalEnrichment(params: {
     }
   }
 
+  // Build published Class Fee Structures for student's class from Fees Module & Admission Settings
+  const targetClassLower = params.className?.trim().toLowerCase() ?? "";
+  const feeStructures: NonNullable<StudentPortalPayload["feeSummary"]["feeStructures"]> = [];
+
+  if (feesWs && targetClassLower) {
+    for (const st of feesWs.feeStructures) {
+      if (st.isActive === false) continue;
+      const stClassLower = st.className.trim().toLowerCase();
+      if (stClassLower !== "all" && stClassLower !== targetClassLower) continue;
+      feeStructures.push({
+        id: st.id,
+        name: st.name,
+        academicYear: st.academicYear,
+        className: st.className,
+        frequency: st.frequency ?? "MONTHLY",
+        description: st.description ?? null,
+        allowPartialPayment: st.allowPartialPayment ?? true,
+        allowConcession: st.allowConcession ?? true,
+        enableInstallments: st.enableInstallments ?? false,
+        totalAmountPaise: st.totalAmountPaise,
+        source: "FEES_MODULE",
+        lines: st.lines.map((line) => ({
+          id: line.id,
+          feeHeadId: line.feeHeadId,
+          feeHeadName: line.feeHeadName,
+          category: line.category,
+          amountPaise: line.amountPaise,
+          dueDate: line.dueDate,
+        })),
+      });
+    }
+  }
+
+  if (admSnap && targetClassLower) {
+    const classwiseMatch = admSnap.settings?.extendedConfig?.classFeeStructures?.find(
+      (cf) => cf.grade.trim().toLowerCase() === targetClassLower && cf.feeItems.length > 0,
+    );
+    if (classwiseMatch) {
+      const totals = computeClassFeeTotalsPaise(classwiseMatch);
+      feeStructures.push({
+        id: classwiseMatch.id,
+        name: `${classwiseMatch.grade} Fee Structure`,
+        academicYear: admSnap.settings?.currentAcademicYear || "2026 – 2027",
+        className: classwiseMatch.grade,
+        frequency: classwiseMatch.billingCycle,
+        description: classwiseMatch.notes || null,
+        totalAmountPaise: totals.totalAnnualPaise,
+        source: "ADMISSION_CLASSWISE",
+        lines: classwiseMatch.feeItems.map((item) => ({
+          id: item.id,
+          feeHeadName: item.name,
+          category: item.name,
+          amountPaise: computeFeeItemAnnualPaise(item),
+          frequency: item.frequency,
+          mandatory: item.mandatory,
+        })),
+      });
+    }
+  }
+
   // Merge Fee Ledger & Sequential Receipts from feesModuleV1
-  let feeSummary = params.baseFeeSummary;
+  let feeSummary: StudentPortalPayload["feeSummary"] = {
+    ...params.baseFeeSummary,
+    feeStructures,
+  };
   if (feesWs && params.studentId) {
     const ledger = feesWs.studentLedgers.find((l) => l.studentId === params.studentId);
     const stuAssignments = feesWs.assignments.filter((a) => a.studentId === params.studentId);
@@ -945,6 +1017,7 @@ async function buildPortalEnrichment(params: {
           createdAt: p.createdAt,
         })),
         feeAssignments,
+        feeStructures,
         transactions: mappedTxns,
         invoices,
       };

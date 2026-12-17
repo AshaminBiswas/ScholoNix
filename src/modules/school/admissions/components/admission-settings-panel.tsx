@@ -1107,6 +1107,8 @@ export function AdmissionSettingsPanel({
             enabledGrades={enabledGrades}
             ext={ext}
             canManageSettings={canManageSettings}
+            saving={saving}
+            disabledSave={!canManageSettings || enabledGrades.length === 0}
             onPatchExt={patchExt}
           />
 

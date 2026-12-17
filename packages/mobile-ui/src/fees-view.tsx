@@ -70,6 +70,7 @@ import {
   type PortalFeeAssignmentItem,
   type PortalFeeInvoiceItem,
   type PortalFeeReceiptItem,
+  type PortalFeeStructureItem,
   type PortalFeeSummary,
   type PortalStudentSummary,
   type ResolvedThemeMode,
@@ -425,12 +426,20 @@ export function FeesView({
     for (const a of allAssignments) if (a.academicYear) set.add(a.academicYear);
     for (const tx of allTransactions) if (tx.academicYear) set.add(tx.academicYear);
     for (const inv of allInvoices) if (inv.academicYear) set.add(inv.academicYear);
+    for (const st of feeSummary?.feeStructures ?? []) if (st.academicYear) set.add(st.academicYear);
     if (set.size === 0) set.add(fallbackYear);
     return Array.from(set).sort((a, b) => b.localeCompare(a));
-  }, [allAssignments, allInvoices, allTransactions, fallbackYear]);
+  }, [allAssignments, allInvoices, allTransactions, fallbackYear, feeSummary?.feeStructures]);
 
   const [selectedYear, setSelectedYear] = useState<string>(yearOptions[0] ?? fallbackYear);
   const activeYear = yearOptions.includes(selectedYear) ? selectedYear : yearOptions[0] ?? fallbackYear;
+
+  const classFeeStructures: PortalFeeStructureItem[] = useMemo(() => {
+    const list = feeSummary?.feeStructures ?? [];
+    if (list.length === 0) return [];
+    const exactYear = list.filter((s) => s.academicYear === activeYear);
+    return exactYear.length > 0 ? exactYear : list;
+  }, [activeYear, feeSummary?.feeStructures]);
 
   const yearAssignments = useMemo(
     () => allAssignments.filter((a) => (a.academicYear || fallbackYear) === activeYear),
@@ -1356,6 +1365,178 @@ export function FeesView({
                       </View>
                     )}
                   </View>
+
+                  {/* Published Class Fee Structures Section */}
+                  {classFeeStructures.length > 0 ? (
+                    <View style={styles.sectionBlock}>
+                      <View style={styles.sectionTitleLeft}>
+                        <FileText size={18} color={tokens.textAccent} />
+                        <Text style={[styles.sectionTitle, { color: tokens.textPrimary }]}>
+                          {t("fees.classFeeStructureTitle")}
+                        </Text>
+                      </View>
+                      {selectedChild?.currentGrade ? (
+                        <Text style={[styles.structSubLabel, { color: tokens.textMuted }]}>
+                          {t("fees.classFeeStructureSubtitle", {
+                            className: selectedChild.currentGrade,
+                          })}
+                        </Text>
+                      ) : null}
+
+                      {classFeeStructures.map((struct) => (
+                        <View
+                          key={struct.id}
+                          style={[
+                            styles.tableCard,
+                            { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
+                          ]}
+                        >
+                          <View
+                            style={[
+                              styles.structHeaderBox,
+                              {
+                                backgroundColor: tokens.tableHeaderBg,
+                                borderBottomColor: tokens.divider,
+                              },
+                            ]}
+                          >
+                            <View style={styles.structHeaderTop}>
+                              <Text
+                                style={[styles.structNameText, { color: tokens.textPrimary }]}
+                                numberOfLines={2}
+                              >
+                                {struct.name}
+                              </Text>
+                              <View
+                                style={[
+                                  styles.structFreqBadge,
+                                  {
+                                    backgroundColor: tokens.tilePurpleBg,
+                                  },
+                                ]}
+                              >
+                                <Text style={[styles.structFreqText, { color: tokens.tilePurpleFg }]}>
+                                  {struct.frequency.replace("_", " ")}
+                                </Text>
+                              </View>
+                            </View>
+                            <Text style={[styles.structMetaText, { color: tokens.textMuted }]}>
+                              {struct.className === "ALL" ? "All Classes" : struct.className}  •  {struct.academicYear}
+                            </Text>
+                            {struct.description ? (
+                              <Text style={[styles.structDescText, { color: tokens.textMuted }]}>
+                                {struct.description}
+                              </Text>
+                            ) : null}
+
+                            {struct.enableInstallments ||
+                            struct.allowPartialPayment ||
+                            struct.allowConcession ? (
+                              <View style={styles.structBadgesRow}>
+                                {struct.enableInstallments ? (
+                                  <View
+                                    style={[
+                                      styles.structMiniBadge,
+                                      { backgroundColor: tokens.tileBlueBg },
+                                    ]}
+                                  >
+                                    <Text
+                                      style={[styles.structMiniBadgeText, { color: tokens.tileBlueFg }]}
+                                    >
+                                      {t("fees.installmentsAvailable")}
+                                    </Text>
+                                  </View>
+                                ) : null}
+                                {struct.allowPartialPayment ? (
+                                  <View
+                                    style={[
+                                      styles.structMiniBadge,
+                                      { backgroundColor: tokens.pillPartial.bg },
+                                    ]}
+                                  >
+                                    <Text
+                                      style={[
+                                        styles.structMiniBadgeText,
+                                        { color: tokens.pillPartial.fg },
+                                      ]}
+                                    >
+                                      {t("fees.partialPaymentAllowed")}
+                                    </Text>
+                                  </View>
+                                ) : null}
+                                {struct.allowConcession ? (
+                                  <View
+                                    style={[
+                                      styles.structMiniBadge,
+                                      { backgroundColor: tokens.pillPaid.bg },
+                                    ]}
+                                  >
+                                    <Text
+                                      style={[styles.structMiniBadgeText, { color: tokens.pillPaid.fg }]}
+                                    >
+                                      {t("fees.concessionEligible")}
+                                    </Text>
+                                  </View>
+                                ) : null}
+                              </View>
+                            ) : null}
+                          </View>
+
+                          {struct.lines.map((line) => (
+                            <View
+                              key={line.id}
+                              style={[styles.tableRow, { borderBottomColor: tokens.divider }]}
+                            >
+                              <View style={[styles.headCell, { flex: 1 }]}>
+                                {renderFeeHeadIcon(line.feeHeadName, tokens.textAccent, 16)}
+                                <View style={{ flex: 1 }}>
+                                  <Text
+                                    style={[styles.headNameText, { color: tokens.textPrimary }]}
+                                    numberOfLines={1}
+                                  >
+                                    {line.feeHeadName}
+                                  </Text>
+                                  {line.dueDate || line.mandatory !== undefined ? (
+                                    <Text style={[styles.structLineMeta, { color: tokens.textMuted }]}>
+                                      {line.dueDate
+                                        ? t("fees.duePrefix", {
+                                            date: formatDateShort(line.dueDate, locale),
+                                          })
+                                        : line.mandatory
+                                          ? t("fees.compulsoryBadge")
+                                          : t("fees.optionalBadge")}
+                                      {line.frequency ? ` • ${line.frequency}` : ""}
+                                    </Text>
+                                  ) : null}
+                                </View>
+                              </View>
+                              <Text style={[styles.cellPaid, { color: tokens.textPrimary }]}>
+                                {formatInrFromPaise(line.amountPaise)}
+                              </Text>
+                            </View>
+                          ))}
+
+                          <View
+                            style={[
+                              styles.tableTotalRow,
+                              {
+                                backgroundColor: tokens.tableTotalBg,
+                                borderTopColor: tokens.divider,
+                                justifyContent: "space-between",
+                              },
+                            ]}
+                          >
+                            <Text style={[styles.totalLabel, { color: tokens.textPrimary }]}>
+                              {t("fees.structureTotal")}
+                            </Text>
+                            <Text style={[styles.totalMoney, { color: tokens.textAccent }]}>
+                              {formatInrFromPaise(struct.totalAmountPaise)}
+                            </Text>
+                          </View>
+                        </View>
+                      ))}
+                    </View>
+                  ) : null}
 
                   {/* Bottom 2 Action Buttons */}
                   <View style={styles.actionGrid}>
@@ -3165,6 +3346,27 @@ const styles = StyleSheet.create({
   cellDue: { fontSize: 12, fontWeight: "700" },
   totalLabel: { fontSize: 13, fontWeight: "800" },
   totalMoney: { fontSize: 12, fontWeight: "800" },
+  structSubLabel: { fontSize: 12, fontWeight: "600", marginTop: -4 },
+  structHeaderBox: { padding: 12, borderBottomWidth: 1, gap: 4 },
+  structHeaderTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  structNameText: { fontSize: 14, fontWeight: "800", flex: 1 },
+  structFreqBadge: {
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: RADII.pill,
+  },
+  structFreqText: { fontSize: 10, fontWeight: "800", textTransform: "uppercase" },
+  structMetaText: { fontSize: 11, fontWeight: "600" },
+  structDescText: { fontSize: 11, fontWeight: "500", lineHeight: 16 },
+  structBadgesRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 },
+  structMiniBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: RADII.pill },
+  structMiniBadgeText: { fontSize: 10, fontWeight: "700" },
+  structLineMeta: { fontSize: 10, fontWeight: "600", marginTop: 1 },
   actionGrid: { flexDirection: "row", alignItems: "stretch", gap: 10, paddingTop: 2 },
   outlineActionBtn: {
     flex: 1,

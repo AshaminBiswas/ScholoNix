@@ -170,7 +170,95 @@ describe("Mobile Auth & Bearer Entitlements API (/api/mobile/auth)", () => {
     const entJson = await entRes.json();
     expect(entJson.schoolId).toBe(school.id);
 
-    // 5. Logout revokes bearer token
+    // 5. Teacher & Driver sign into unified "driver" surface and are rejected on "campus"
+    const teacherEmail = `mob-teacher-${unique.toLowerCase()}@scholonix.example`;
+    const teacherPhone = `+9198${Math.floor(10000000 + Math.random() * 89999999)}`;
+    await platformRepository.createSchoolUser(school.id, {
+      name: "Mobile Teacher",
+      email: teacherEmail,
+      phone: teacherPhone,
+      password,
+      role: "TEACHER",
+      status: "ACTIVE",
+      emailVerified: true,
+    });
+
+    const teacherCampusReject = await mobileLogin(
+      new NextRequest("http://localhost/api/mobile/auth", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          identifier: teacherEmail,
+          password,
+          schoolSlug: school.slug,
+          appSurface: "campus",
+        }),
+      }),
+    );
+    expect(teacherCampusReject.status).toBe(403);
+    const teacherCampusJson = await teacherCampusReject.json();
+    expect(teacherCampusJson.error?.code).toBe("PORTAL_ACCESS_DENIED");
+
+    const teacherUnifiedOk = await mobileLogin(
+      new NextRequest("http://localhost/api/mobile/auth", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          identifier: teacherEmail,
+          password,
+          schoolSlug: school.slug,
+          appSurface: "driver",
+          acceptedTerms: true,
+        }),
+      }),
+    );
+    expect(teacherUnifiedOk.status).toBe(200);
+    const teacherUnifiedJson = await teacherUnifiedOk.json();
+    expect(teacherUnifiedJson.user.role).toBe("TEACHER");
+    expect(typeof teacherUnifiedJson.token).toBe("string");
+
+    const driverEmail = `mob-driver-${unique.toLowerCase()}@scholonix.example`;
+    const driverPhone = `+9196${Math.floor(10000000 + Math.random() * 89999999)}`;
+    await platformRepository.createSchoolUser(school.id, {
+      name: "Mobile Driver",
+      email: driverEmail,
+      phone: driverPhone,
+      password,
+      role: "DRIVER" as unknown as "STAFF",
+      status: "ACTIVE",
+      emailVerified: true,
+    });
+
+    const driverCampusReject = await mobileLogin(
+      new NextRequest("http://localhost/api/mobile/auth", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          identifier: driverEmail,
+          password,
+          schoolSlug: school.slug,
+          appSurface: "campus",
+        }),
+      }),
+    );
+    expect(driverCampusReject.status).toBe(403);
+
+    const driverUnifiedOk = await mobileLogin(
+      new NextRequest("http://localhost/api/mobile/auth", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          identifier: driverEmail,
+          password,
+          schoolSlug: school.slug,
+          appSurface: "driver",
+          acceptedTerms: true,
+        }),
+      }),
+    );
+    expect(driverUnifiedOk.status).toBe(200);
+
+    // 6. Logout revokes bearer token
     const logoutRes = await mobileLogout(
       new NextRequest("http://localhost/api/mobile/auth", {
         method: "DELETE",

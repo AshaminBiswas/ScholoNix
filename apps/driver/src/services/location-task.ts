@@ -206,6 +206,36 @@ export async function openDriverPermissionSettings(): Promise<void> {
   }
 }
 
+export async function getTeacherNotificationPermissionState(): Promise<{
+  notifications: boolean;
+  canAskAgain: boolean;
+}> {
+  if (Platform.OS === "web") {
+    return { notifications: true, canAskAgain: false };
+  }
+  try {
+    const Notifications = await import("expo-notifications");
+    const notif = await Notifications.getPermissionsAsync();
+    return {
+      notifications: notif.status === "granted",
+      canAskAgain: notif.canAskAgain !== false,
+    };
+  } catch {
+    return { notifications: false, canAskAgain: true };
+  }
+}
+
+export async function requestTeacherNotificationPermission(): Promise<boolean> {
+  if (Platform.OS === "web") return true;
+  try {
+    const Notifications = await import("expo-notifications");
+    const notif = await Notifications.requestPermissionsAsync();
+    return notif.status === "granted";
+  } catch {
+    return false;
+  }
+}
+
 export async function startDriverBackgroundTracking(): Promise<boolean> {
   if (Platform.OS === "web") return false;
   const perms = await ensureDriverLocationPermissions();

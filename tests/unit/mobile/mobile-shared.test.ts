@@ -14,6 +14,7 @@ import {
   ar,
   buildExamResultPdf,
   buildFeePdf,
+  canSwitchStaffAppMode,
   contrastRatio,
   createMobileI18n,
   en,
@@ -35,6 +36,7 @@ import {
   getSubjectsThemeTokens,
   getTransportThemeTokens,
   hi,
+  isCampusStudentOrParentAuthorized,
   isCleartextLocalhostUrl,
   isDriverSurfaceAuthorized,
   isExpiredSignedMediaUrl,
@@ -43,6 +45,7 @@ import {
   liveBusMutationSchema,
   mobileLoginSchema,
   resolveActiveCampusRole,
+  resolveActiveStaffAppMode,
   resolveDefaultMobileApiUrl,
   resolveHydratedMobileApiUrl,
   resolveLoginIdentifier,
@@ -50,6 +53,7 @@ import {
   resolveValidMediaUrl,
   validateLoginCredential,
   type EffectiveTenantEntitlements,
+  type MobileAuthUser,
 } from "../../../packages/mobile-shared/src";
 
 function collectLeafKeys(obj: Record<string, unknown>, prefix = ""): string[] {
@@ -497,6 +501,21 @@ describe("@scholonix/mobile-shared", () => {
 
     expect(
       isDriverSurfaceAuthorized({
+        id: "t1",
+        loginId: null,
+        name: "Teacher",
+        email: null,
+        phone: null,
+        role: "TEACHER",
+        authorizedRoles: [],
+        schoolId: "s1",
+        mustChangePassword: false,
+        passwordStatus: "UPDATED",
+      }),
+    ).toBe(true);
+
+    expect(
+      isDriverSurfaceAuthorized({
         id: "p1",
         loginId: null,
         name: "Parent",
@@ -509,6 +528,88 @@ describe("@scholonix/mobile-shared", () => {
         passwordStatus: "UPDATED",
       }),
     ).toBe(false);
+
+    expect(
+      isCampusStudentOrParentAuthorized({
+        id: "t1",
+        loginId: null,
+        name: "Teacher",
+        email: null,
+        phone: null,
+        role: "TEACHER",
+        authorizedRoles: ["TEACHER"],
+        schoolId: "s1",
+        mustChangePassword: false,
+        passwordStatus: "UPDATED",
+      }),
+    ).toBe(false);
+
+    expect(
+      isCampusStudentOrParentAuthorized({
+        id: "p2",
+        loginId: null,
+        name: "Parent",
+        email: null,
+        phone: null,
+        role: "PARENT",
+        authorizedRoles: ["PARENT"],
+        schoolId: "s1",
+        mustChangePassword: false,
+        passwordStatus: "UPDATED",
+      }),
+    ).toBe(true);
+
+    expect(
+      resolveActiveStaffAppMode(
+        {
+          id: "t1",
+          loginId: null,
+          name: "Teacher",
+          email: null,
+          phone: null,
+          role: "TEACHER",
+          authorizedRoles: ["TEACHER"],
+          schoolId: "s1",
+          mustChangePassword: false,
+          passwordStatus: "UPDATED",
+        },
+        "DRIVER",
+      ),
+    ).toBe("TEACHER");
+
+    expect(
+      resolveActiveStaffAppMode(
+        {
+          id: "d1",
+          loginId: null,
+          name: "Driver",
+          email: null,
+          phone: null,
+          role: "DRIVER",
+          authorizedRoles: [],
+          schoolId: "s1",
+          mustChangePassword: false,
+          passwordStatus: "UPDATED",
+        },
+        "TEACHER",
+      ),
+    ).toBe("DRIVER");
+
+    const adminUser: MobileAuthUser = {
+      id: "a1",
+      loginId: null,
+      name: "Admin",
+      email: null,
+      phone: null,
+      role: "SCHOOL_ADMIN",
+      authorizedRoles: [],
+      schoolId: "s1",
+      mustChangePassword: false,
+      passwordStatus: "UPDATED",
+    };
+    expect(canSwitchStaffAppMode(adminUser)).toBe(true);
+    expect(resolveActiveStaffAppMode(adminUser, null)).toBe("TEACHER");
+    expect(resolveActiveStaffAppMode(adminUser, "DRIVER")).toBe("DRIVER");
 
     expect(formatInrFromPaise(125000)).toBe("₹1,250");
     expect(formatInrFromPaise(125050)).toBe("₹1,250.50");

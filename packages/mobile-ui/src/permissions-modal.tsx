@@ -45,6 +45,7 @@ export interface AppPermissionsModalProps {
   mode: ResolvedThemeMode;
   locale: MobileLocale;
   appSurface: "campus" | "driver";
+  subtitle?: string;
   items: AppPermissionItem[];
   busy?: boolean;
   canAskAgain?: boolean;
@@ -58,6 +59,7 @@ export function AppPermissionsModal({
   mode,
   locale,
   appSurface,
+  subtitle,
   items,
   busy = false,
   canAskAgain = true,
@@ -161,9 +163,11 @@ export function AppPermissionsModal({
                 { textAlign: isRtl ? "right" : "left" },
               ]}
             >
-              {appSurface === "driver"
-                ? t("permissions.modalSubtitleDriver")
-                : t("permissions.modalSubtitleCampus")}
+              {subtitle
+                ? subtitle
+                : appSurface === "driver"
+                  ? t("permissions.modalSubtitleDriver")
+                  : t("permissions.modalSubtitleCampus")}
             </Text>
           </LinearGradient>
 

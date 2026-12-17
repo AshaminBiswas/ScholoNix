@@ -142,14 +142,19 @@ export function resolveActiveCampusRole(user: MobileAuthUser | null | undefined)
   const candidate = String(user.activeRole || user.role || "").toUpperCase();
   if (candidate === "PARENT" || candidate === "GUARDIAN") return "PARENT";
   if (candidate === "STUDENT") return "STUDENT";
-  if (candidate === "TEACHER" || candidate === "SCHOOL_ADMIN" || candidate === "PRINCIPAL") {
+  if (
+    (candidate === "TEACHER" || candidate === "SCHOOL_ADMIN" || candidate === "PRINCIPAL") &&
+    (user.authorizedRoles.length === 0 || user.authorizedRoles.includes("TEACHER"))
+  ) {
     return "TEACHER";
   }
   return user.authorizedRoles[0] ?? null;
 }
 
+export type StaffAppMode = "DRIVER" | "TEACHER";
+
 /**
- * Checks whether the current user is permitted on the Driver App surface.
+ * Checks whether the current user is permitted on the unified Teacher & Driver App surface.
  */
 export function isDriverSurfaceAuthorized(user: MobileAuthUser | null | undefined): boolean {
   if (!user) return false;
@@ -157,10 +162,61 @@ export function isDriverSurfaceAuthorized(user: MobileAuthUser | null | undefine
   return (
     upper === "DRIVER" ||
     upper === "STAFF" ||
+    upper === "TEACHER" ||
     upper === "SCHOOL_ADMIN" ||
     upper === "PRINCIPAL" ||
     upper === "PLATFORM_SUPER_ADMIN"
   );
+}
+
+/**
+ * Checks whether the current user is permitted on the Student & Parent Campus App surface.
+ */
+export function isCampusStudentOrParentAuthorized(
+  user: MobileAuthUser | null | undefined,
+): boolean {
+  if (!user) return false;
+  const upperRole = user.role.toUpperCase();
+  if (upperRole === "STUDENT" || upperRole === "PARENT" || upperRole === "GUARDIAN") {
+    return true;
+  }
+  return Array.isArray(user.authorizedRoles)
+    ? user.authorizedRoles.some((r) => {
+        const upper = String(r).toUpperCase();
+        return upper === "STUDENT" || upper === "PARENT";
+      })
+    : false;
+}
+
+/**
+ * Resolves the active role mode inside the unified Teacher & Driver App.
+ * Pure teachers always resolve to `TEACHER`, drivers/transport staff resolve to `DRIVER`,
+ * and School Admins / Principals can switch between `TEACHER` and `DRIVER`.
+ */
+export function resolveActiveStaffAppMode(
+  user: MobileAuthUser | null | undefined,
+  preferredMode?: StaffAppMode | null,
+): StaffAppMode {
+  if (!user) return "DRIVER";
+  const upper = user.role.toUpperCase();
+  if (upper === "TEACHER") return "TEACHER";
+  if (upper === "DRIVER" || upper === "STAFF") return "DRIVER";
+  if (upper === "SCHOOL_ADMIN" || upper === "PRINCIPAL" || upper === "PLATFORM_SUPER_ADMIN") {
+    if (preferredMode === "TEACHER" || preferredMode === "DRIVER") {
+      return preferredMode;
+    }
+    return "TEACHER";
+  }
+  return "DRIVER";
+}
+
+/**
+ * Returns whether the signed-in user in the Teacher & Driver App can switch between Teacher and Driver views.
+ */
+export function canSwitchStaffAppMode(user: MobileAuthUser | null | undefined): boolean {
+  if (!user) return false;
+  const upper = user.role.toUpperCase();
+  return upper === "SCHOOL_ADMIN" || upper === "PRINCIPAL" || upper === "PLATFORM_SUPER_ADMIN";
 }
 
 /**

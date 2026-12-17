@@ -327,12 +327,16 @@ export function AdmissionClasswiseFeeCard({
   enabledGrades,
   ext,
   canManageSettings,
+  saving = false,
+  disabledSave = false,
   onPatchExt,
 }: {
   gradeOptions: string[];
   enabledGrades: string[];
   ext: AdmissionExtendedSettings;
   canManageSettings: boolean;
+  saving?: boolean;
+  disabledSave?: boolean;
   onPatchExt: (patch: Partial<AdmissionExtendedSettings>) => void;
 }) {
   const [selectedGrade, setSelectedGrade] = useState<string>(
@@ -496,12 +500,13 @@ export function AdmissionClasswiseFeeCard({
       </div>
 
       {viewMode === "matrix" ? (
-        <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
-              <tr>
-                <th scope="col" className="px-3.5 py-2.5">Class</th>
-                <th scope="col" className="px-3.5 py-2.5">Billing Cycle</th>
+        <div className="space-y-3">
+          <div className="overflow-x-auto rounded-[14px] border border-[#E2E8F0] dark:border-[#1E293B]">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="bg-[#F6F2FF] text-[11px] font-bold text-[#475569] border-b border-[#E2E8F0] dark:bg-[#162036] dark:text-[#94A3B8] dark:border-[#1E293B]">
+                <tr>
+                  <th scope="col" className="px-3.5 py-2.5">Class</th>
+                  <th scope="col" className="px-3.5 py-2.5">Billing Cycle</th>
                 <th scope="col" className="px-3.5 py-2.5 text-center">Fee Heads</th>
                 <th scope="col" className="px-3.5 py-2.5 text-right">Compulsory / Yr</th>
                 <th scope="col" className="px-3.5 py-2.5 text-right">Optional / Yr</th>
@@ -558,6 +563,19 @@ export function AdmissionClasswiseFeeCard({
               })}
             </tbody>
           </table>
+        </div>
+          {canManageSettings && (
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={saving || disabledSave}
+                className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-xs hover:opacity-95 disabled:opacity-60 transition cursor-pointer"
+              >
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{saving ? "Saving..." : "Save Fee Structure"}</span>
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-4">
@@ -763,15 +781,25 @@ export function AdmissionClasswiseFeeCard({
                   )}
                 </div>
 
-                {activeStructure.feeItems.length > 0 && (
+                <div className="flex flex-wrap items-center gap-3">
+                  {activeStructure.feeItems.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleClearClass}
+                      className="text-xs font-bold text-rose-600 hover:underline cursor-pointer dark:text-rose-400"
+                    >
+                      Clear {activeGrade} Fees
+                    </button>
+                  )}
                   <button
-                    type="button"
-                    onClick={handleClearClass}
-                    className="text-xs font-bold text-rose-600 hover:underline cursor-pointer dark:text-rose-400"
+                    type="submit"
+                    disabled={saving || disabledSave}
+                    className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-xs hover:opacity-95 disabled:opacity-60 transition cursor-pointer"
                   >
-                    Clear {activeGrade} Fees
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{saving ? "Saving..." : "Save Fee Structure"}</span>
                   </button>
-                )}
+                </div>
               </div>
 
               {copyMenuOpen && (

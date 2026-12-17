@@ -6,6 +6,7 @@ import {
   isCleartextLocalhostUrl,
   isDriverSurfaceAuthorized,
   isNonDevRuntime,
+  resolveActiveStaffAppMode,
   resolveDefaultMobileApiUrl,
   resolveHydratedMobileApiUrl,
   type EffectiveTenantEntitlements,
@@ -13,6 +14,7 @@ import {
   type MobileAuthUser,
   type MobileLocale,
   type MobileSchoolSummary,
+  type StaffAppMode,
   type ThemePreference,
 } from "@scholonix/mobile-shared";
 import { DriverQueueStorage, deleteSecureValue, readSecureValue, writeSecureValue } from "../lib/storage";
@@ -41,12 +43,27 @@ export const KEY_DRIVER_ACTIVE_TRIP = "scholonix_driver_active_trip";
 const KEY_DRIVER_THEME = "scholonix_driver_theme";
 const KEY_DRIVER_LOCALE = "scholonix_driver_locale";
 const KEY_DRIVER_ONBOARDING = "scholonix_driver_onboarding_seen";
+const KEY_DRIVER_STAFF_MODE = "scholonix_driver_staff_mode";
 
 export const DEFAULT_DRIVER_API_URL = resolveDefaultMobileApiUrl({
   envUrl: process.env.EXPO_PUBLIC_API_URL,
 });
 
-export const driverOfflineQueue = new OfflineActionQueue<LiveBusMutationInput>({
+export interface TeacherOfflinePayload {
+  kind: "teacher";
+  action: string;
+  body: Record<string, unknown>;
+}
+
+export type DriverOfflineQueuePayload = LiveBusMutationInput | TeacherOfflinePayload;
+
+function isTeacherOfflinePayload(
+  payload: DriverOfflineQueuePayload,
+): payload is TeacherOfflinePayload {
+  return "kind" in payload && payload.kind === "teacher";
+}
+
+export const driverOfflineQueue = new OfflineActionQueue<DriverOfflineQueuePayload>({
   storageKey: "scholonix_driver_offline_queue",
   storage: new DriverQueueStorage(),
   maxItems: 120,
@@ -62,6 +79,7 @@ interface DriverSessionState {
   user: MobileAuthUser | null;
   school: MobileSchoolSummary | null;
   entitlements: EffectiveTenantEntitlements | null;
+  preferredStaffMode: StaffAppMode | null;
   activeTripId: string | null;
   activeVehicleId: string | null;
   gpsTrackingActive: boolean;
@@ -73,6 +91,8 @@ interface DriverSessionState {
   error: string | null;
 
   getClient: () => ScholoNixMobileClient;
+  activeStaffMode: () => StaffAppMode;
+  setPreferredStaffMode: (mode: StaffAppMode) => Promise<void>;
   hydrate: () => Promise<void>;
   setBaseUrl: (url: string) => Promise<void>;
   setThemePreference: (pref: ThemePreference) => Promise<void>;
@@ -86,6 +106,7 @@ interface DriverSessionState {
   setLastTelemetryText: (text: string | null) => void;
   refreshPendingCount: () => Promise<void>;
   sendLiveMutation: (input: LiveBusMutationInput, queueIfOffline?: boolean) => Promise<{ queued: boolean; response?: Record<string, unknown> }>;
+  sendTeacherAction: (body: Record<string, unknown>, queueIfOffline?: boolean) => Promise<{ queued: boolean; response?: Record<string, unknown> }>;
   flushOfflineQueue: () => Promise<{ processed: number; dropped: number; remaining: number }>;
   signIn: (params: {
     identifier: string;
@@ -111,6 +132,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
   user: null,
   school: null,
   entitlements: null,
+  preferredStaffMode: null,
   activeTripId: null,
   activeVehicleId: null,
   gpsTrackingActive: false,
@@ -142,6 +164,13 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
       },
     }),
 
+  activeStaffMode: () => resolveActiveStaffAppMode(get().user, get().preferredStaffMode),
+
+  setPreferredStaffMode: async (mode: StaffAppMode) => {
+    await writeSecureValue(KEY_DRIVER_STAFF_MODE, mode);
+    set({ preferredStaffMode: mode });
+  },
+
   hydrate: async () => {
     try {
       const [
@@ -152,6 +181,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
         storedTheme,
         storedLocale,
         storedOnboarding,
+        storedStaffMode,
         queueCount,
       ] = await Promise.all([
         readSecureValue(DRIVER_BEARER_KEY),
@@ -161,6 +191,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
         readSecureValue(KEY_DRIVER_THEME),
         readSecureValue(KEY_DRIVER_LOCALE),
         readSecureValue(KEY_DRIVER_ONBOARDING),
+        readSecureValue(KEY_DRIVER_STAFF_MODE),
         driverOfflineQueue.size(),
       ]);
 
@@ -186,12 +217,17 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
           : "system";
       const nextLocale: MobileLocale =
         storedLocale === "hi" || storedLocale === "ar" ? storedLocale : "en";
+      const nextStaffMode: StaffAppMode | null =
+        storedStaffMode === "TEACHER" || storedStaffMode === "DRIVER"
+          ? storedStaffMode
+          : null;
 
       set({
         baseUrl: nextUrl,
         themePreference: nextTheme,
         locale: nextLocale,
         onboardingCompleted: storedOnboarding === "1",
+        preferredStaffMode: nextStaffMode,
         activeTripId: storedTripId,
         pendingSyncCount: queueCount,
         token: storedToken,
@@ -280,7 +316,10 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
     set({ locale });
   },
 
-  setOnline: (online: boolean) => set({ isOnline: online }),
+  setOnline: (online: boolean) => {
+    if (get().isOnline === online) return;
+    set({ isOnline: online });
+  },
 
   setActiveTripId: async (tripId: string | null, vehicleId?: string | null) => {
     if (tripId) {
@@ -299,6 +338,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
 
   refreshPendingCount: async () => {
     const count = await driverOfflineQueue.size();
+    if (get().pendingSyncCount === count) return;
     set({ pendingSyncCount: count });
   },
 
@@ -322,25 +362,64 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
     }
   },
 
+  sendTeacherAction: async (body: Record<string, unknown>, queueIfOffline = true) => {
+    const actionName = String(body.action || "TEACHER_ACTION");
+    if (!get().isOnline && queueIfOffline) {
+      await driverOfflineQueue.enqueue(actionName, {
+        kind: "teacher",
+        action: actionName,
+        body,
+      });
+      await get().refreshPendingCount();
+      return { queued: true };
+    }
+
+    try {
+      const response = await get().getClient().postPortalAction("teacher", body);
+      return { queued: false, response };
+    } catch (err) {
+      if (queueIfOffline && !(err instanceof MobileApiError)) {
+        await driverOfflineQueue.enqueue(actionName, {
+          kind: "teacher",
+          action: actionName,
+          body,
+        });
+        await get().refreshPendingCount();
+        return { queued: true };
+      }
+      throw err;
+    }
+  },
+
   flushOfflineQueue: async () => {
+    const existingCount = await driverOfflineQueue.size();
+    if (existingCount === 0) {
+      if (get().pendingSyncCount !== 0) set({ pendingSyncCount: 0 });
+      return { processed: 0, dropped: 0, remaining: 0 };
+    }
     const client = get().getClient();
     const summary = await driverOfflineQueue.flush(async (item) => {
       if (!get().token) return { ok: false, error: "Not authenticated" };
       try {
-        if (item.payload.action === "INGEST_GPS_PING" && item.payload.busId) {
+        const payload = item.payload;
+        if (isTeacherOfflinePayload(payload)) {
+          await client.postPortalAction("teacher", payload.body);
+          return { ok: true };
+        }
+        if (payload.action === "INGEST_GPS_PING" && payload.busId) {
           await client.postTrackingLocation({
-            tripId: item.payload.tripId,
-            busId: item.payload.busId,
-            latitude: item.payload.lat,
-            longitude: item.payload.lng,
-            speed: item.payload.speedKmh ?? null,
-            heading: item.payload.heading ?? null,
-            accuracy: item.payload.accuracyM ?? null,
-            timestamp: item.payload.recordedAt || new Date().toISOString(),
+            tripId: payload.tripId,
+            busId: payload.busId,
+            latitude: payload.lat,
+            longitude: payload.lng,
+            speed: payload.speedKmh ?? null,
+            heading: payload.heading ?? null,
+            accuracy: payload.accuracyM ?? null,
+            timestamp: payload.recordedAt || new Date().toISOString(),
             isOfflineSync: true,
           });
         } else {
-          await client.mutateLiveBus(item.payload);
+          await client.mutateLiveBus(payload);
         }
         return { ok: true };
       } catch (err) {
@@ -433,6 +512,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
       deleteSecureValue(DRIVER_BEARER_KEY),
       deleteSecureValue(KEY_DRIVER_SNAPSHOT),
       deleteSecureValue(KEY_DRIVER_ACTIVE_TRIP),
+      deleteSecureValue(KEY_DRIVER_STAFF_MODE),
       driverOfflineQueue.clear(),
     ]);
     set({
@@ -440,6 +520,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
       user: null,
       school: null,
       entitlements: null,
+      preferredStaffMode: null,
       activeTripId: null,
       gpsTrackingActive: false,
       lastTelemetryText: null,

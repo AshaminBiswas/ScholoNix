@@ -1,6 +1,7 @@
 import "../src/services/location-task";
 import React, { useEffect } from "react";
-import { Stack, useRouter, useSegments } from "expo-router";
+import { Stack, useRouter, useSegments, type Href } from "expo-router";
+import { resolveActiveStaffAppMode } from "@scholonix/mobile-shared";
 import { AppLaunchSkeleton } from "@scholonix/mobile-ui";
 import { DriverProviders, useAppTheme } from "../src/providers/app-providers";
 import { useDriverStore } from "../src/stores/driver-store";
@@ -10,6 +11,7 @@ function DriverAuthGate() {
   const hydrated = useDriverStore((s) => s.hydrated);
   const token = useDriverStore((s) => s.token);
   const user = useDriverStore((s) => s.user);
+  const preferredStaffMode = useDriverStore((s) => s.preferredStaffMode);
   const onboardingCompleted = useDriverStore((s) => s.onboardingCompleted);
   const segments = useSegments();
   const router = useRouter();
@@ -20,9 +22,10 @@ function DriverAuthGate() {
     const inAuth = segmentList[0] === "(auth)";
     const currentLeaf = segmentList[1];
     const isAuthenticated = Boolean(token && user && !user.mustChangePassword);
+    const staffMode = resolveActiveStaffAppMode(user, preferredStaffMode);
 
     if (isAuthenticated && inAuth) {
-      router.replace("/(driver)");
+      router.replace((staffMode === "TEACHER" ? "/(driver)/teacher-home" : "/(driver)") as Href);
     } else if (!isAuthenticated) {
       if (!onboardingCompleted && (!inAuth || currentLeaf !== "onboarding")) {
         router.replace("/(auth)/onboarding");
@@ -30,7 +33,7 @@ function DriverAuthGate() {
         router.replace("/(auth)/login");
       }
     }
-  }, [hydrated, onboardingCompleted, router, segments, token, user]);
+  }, [hydrated, onboardingCompleted, preferredStaffMode, router, segments, token, user]);
 
   if (!hydrated) {
     return <AppLaunchSkeleton mode={mode} />;

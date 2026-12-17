@@ -193,6 +193,32 @@ export interface PortalFeeInvoiceItem {
   status: "PAID" | "PARTIAL" | "UNPAID" | "OVERDUE";
 }
 
+export interface PortalFeeStructureLineItem {
+  id: string;
+  feeHeadId?: string;
+  feeHeadName: string;
+  category: string;
+  amountPaise: number;
+  dueDate?: string | null;
+  frequency?: string;
+  mandatory?: boolean;
+}
+
+export interface PortalFeeStructureItem {
+  id: string;
+  name: string;
+  academicYear: string;
+  className: string;
+  frequency: string;
+  description?: string | null;
+  allowPartialPayment?: boolean;
+  allowConcession?: boolean;
+  enableInstallments?: boolean;
+  totalAmountPaise: number;
+  source?: "FEES_MODULE" | "ADMISSION_CLASSWISE";
+  lines: PortalFeeStructureLineItem[];
+}
+
 export interface PortalFeeSummary {
   totalFeePaise?: number;
   totalDuePaise?: number;
@@ -201,6 +227,7 @@ export interface PortalFeeSummary {
   outstandingPaise: number;
   recentReceipts: PortalFeeReceiptItem[];
   feeAssignments?: PortalFeeAssignmentItem[];
+  feeStructures?: PortalFeeStructureItem[];
   transactions?: PortalFeeReceiptItem[];
   invoices?: PortalFeeInvoiceItem[];
 }

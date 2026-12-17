@@ -495,6 +495,7 @@ export function FeesManagementWorkspace({
           canWrite={canWrite}
           busy={busy}
           onPostAction={postAction}
+          onSelectTab={selectTab}
         />
       )}
 

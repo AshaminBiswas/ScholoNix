@@ -55,7 +55,7 @@ export function DriverProviders({ children }: { children: React.ReactNode }) {
   const flushOfflineQueue = useDriverStore((s) => s.flushOfflineQueue);
   const token = useDriverStore((s) => s.token);
 
-  const i18n = useMemo(() => createMobileI18n(locale), []);
+  const i18n = useMemo(() => createMobileI18n(useDriverStore.getState().locale), []);
 
   useEffect(() => {
     void hydrate();
@@ -72,7 +72,9 @@ export function DriverProviders({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void i18n.changeLanguage(locale);
+    if (i18n.language !== locale) {
+      void i18n.changeLanguage(locale);
+    }
     const rtl = isRtlLocale(locale);
     if (I18nManager.isRTL !== rtl) {
       I18nManager.allowRTL(rtl);
@@ -86,7 +88,7 @@ export function DriverProviders({ children }: { children: React.ReactNode }) {
           ? typeof navigator === "undefined" || navigator.onLine !== false
           : state.isConnected !== false;
       setOnline(online);
-      if (online && token) {
+      if (online && token && useDriverStore.getState().pendingSyncCount > 0) {
         void flushOfflineQueue();
       }
     });

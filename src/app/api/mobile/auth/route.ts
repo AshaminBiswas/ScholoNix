@@ -192,13 +192,41 @@ export async function POST(req: NextRequest) {
       parsed.appSurface === "driver" &&
       user.role !== "DRIVER" &&
       user.role !== "STAFF" &&
-      user.role !== "SCHOOL_ADMIN"
+      user.role !== "TEACHER" &&
+      user.role !== "PRINCIPAL" &&
+      user.role !== "SCHOOL_ADMIN" &&
+      user.role !== "PLATFORM_SUPER_ADMIN"
     ) {
       return NextResponse.json(
         {
           error: {
             code: "PORTAL_ACCESS_DENIED",
-            message: "Only authorized drivers and transport staff can sign into the Driver App.",
+            message:
+              "Only authorized teachers, drivers, and school transport staff can sign into the Teacher & Driver App.",
+          },
+        },
+        { status: 403 },
+      );
+    }
+
+    const campusRoles =
+      parsed.appSurface === "campus"
+        ? (
+            await resolveAuthorizedCampusRoles({
+              userId: user.id,
+              schoolId: school.id,
+              primaryRole: user.role,
+            })
+          ).filter((role) => role === "STUDENT" || role === "PARENT")
+        : [];
+
+    if (parsed.appSurface === "campus" && campusRoles.length === 0) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "PORTAL_ACCESS_DENIED",
+            message:
+              "The Student & Parent App is reserved for students and parents. Teachers and drivers should sign into the ScholoNix Teacher & Driver App.",
           },
         },
         { status: 403 },
@@ -256,13 +284,7 @@ export async function POST(req: NextRequest) {
         { ipAddress: ip, userAgent: req.headers.get("user-agent") || "mobile-app" },
       ),
       entitlementService.getEffectiveEntitlementsForSchool(school),
-      parsed.appSurface === "campus"
-        ? resolveAuthorizedCampusRoles({
-            userId: user.id,
-            schoolId: school.id,
-            primaryRole: user.role,
-          })
-        : Promise.resolve([user.role]),
+      Promise.resolve(parsed.appSurface === "campus" ? campusRoles : [user.role]),
     ]);
     const perfSessionMs = Math.round(performance.now() - perfSessionT0);
 

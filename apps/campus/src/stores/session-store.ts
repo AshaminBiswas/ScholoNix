@@ -3,6 +3,7 @@ import {
   MobileApiError,
   OfflineActionQueue,
   ScholoNixMobileClient,
+  isCampusStudentOrParentAuthorized,
   isCleartextLocalhostUrl,
   isNonDevRuntime,
   resolveActiveCampusRole,
@@ -206,6 +207,20 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
           .getClient()
           .me()
           .then(async (me) => {
+            if (!isCampusStudentOrParentAuthorized(me.user)) {
+              await Promise.all([
+                deleteSecureValue(CAMPUS_BEARER_KEY),
+                deleteCacheJson(CAMPUS_SESSION_SNAPSHOT_KEY),
+              ]);
+              set({
+                token: null,
+                user: null,
+                school: null,
+                entitlements: null,
+                selectedChildId: null,
+              });
+              return;
+            }
             const state = get();
             const unchanged =
               state.user?.id === me.user.id &&

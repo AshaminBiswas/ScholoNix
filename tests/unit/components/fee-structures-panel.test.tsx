@@ -157,4 +157,59 @@ describe("FeeStructuresPanel", () => {
     expect(screen.queryByRole("button", { name: "Delete Class I – V (Regular)" })).toBeNull();
     expect(screen.getByRole("button", { name: "View Class I – V (Regular)" })).toBeTruthy();
   });
+
+  it("supports Save & Assign Fees in modal and quick Assign from structure list row", async () => {
+    const onPostAction = vi.fn().mockResolvedValue({ structureId: "struct-new-1" });
+    render(
+      <FeeStructuresPanel
+        workspace={buildSnapshot()}
+        canWrite
+        busy={false}
+        onPostAction={onPostAction}
+      />,
+    );
+
+    // 1. Create modal has both Save Fee Structure & Save & Assign Fees
+    fireEvent.click(screen.getByRole("button", { name: /Add Fee Structure/i }));
+    fireEvent.change(screen.getByLabelText(/Structure Name/i), {
+      target: { value: "Class I Tuition Plan" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Save & Assign Fees/i }));
+
+    await vi.waitFor(() => {
+      expect(onPostAction).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({
+          action: "CREATE_FEE_STRUCTURE",
+          name: "Class I Tuition Plan",
+          className: "Class I",
+        }),
+        expect.any(String),
+      );
+      expect(onPostAction).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({
+          action: "ASSIGN_CLASS_FEE_STRUCTURE",
+          structureId: "struct-new-1",
+          className: "Class I",
+        }),
+        expect.any(String),
+      );
+    });
+
+    // 2. Quick Assign button in row opens Assign modal and assigns structure
+    onPostAction.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Assign Class I – V (Regular)" }));
+    expect(screen.getByText("Assign Class Fee Structure")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Assign Fees/i }));
+
+    expect(onPostAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "ASSIGN_CLASS_FEE_STRUCTURE",
+        structureId: "struct-1",
+        className: "Class I",
+      }),
+      expect.any(String),
+    );
+  });
 });

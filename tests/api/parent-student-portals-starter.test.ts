@@ -313,6 +313,37 @@ describe("Starter Plan 8: Parent & Student Portals API, Multi-Child Linking, Not
         method: "POST",
         headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
         body: JSON.stringify({
+          action: "CREATE_FEE_STRUCTURE",
+          name: "Class V Annual Fee Plan",
+          academicYear: "2026 – 2027",
+          className: "Class V",
+          frequency: "TERM",
+          isActive: true,
+          lines: [{ feeHeadId, amountPaise: 800_000, dueDate: "2026-09-01" }],
+        }),
+      }),
+    );
+    await feesPost(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          action: "CREATE_FEE_STRUCTURE",
+          name: "Class IX Board Fee Plan",
+          academicYear: "2026 – 2027",
+          className: "Class IX",
+          frequency: "ANNUAL",
+          isActive: true,
+          lines: [{ feeHeadId, amountPaise: 1_200_000, dueDate: "2026-09-01" }],
+        }),
+      }),
+    );
+
+    await feesPost(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
           action: "ASSIGN_STUDENT_FEE",
           studentId: tenant.child1Id,
           academicYear: "2026 – 2027",
@@ -359,6 +390,23 @@ describe("Starter Plan 8: Parent & Student Portals API, Multi-Child Linking, Not
       outstandingPaise: 300_000,
     });
     expect(stuData.feeSummary.recentReceipts[0].receiptNumber).toMatch(/^REC-\d{4}-0001$/);
+    expect(stuData.feeSummary.feeStructures).toHaveLength(1);
+    expect(stuData.feeSummary.feeStructures[0]).toMatchObject({
+      name: "Class V Annual Fee Plan",
+      className: "Class V",
+      totalAmountPaise: 800_000,
+    });
+
+    // Parent switching to child1 also receives Class V Fee Structure (even without studentId query on child1)
+    const parentChild1Res = await portalGet(
+      new NextRequest(`http://localhost:3000/api/school/portals/parent?studentId=${tenant.child1Id}`, {
+        headers: { cookie: tenant.parentCookie },
+      }),
+      { params: Promise.resolve({ portal: "parent" }) },
+    );
+    const parentChild1Data = (await parentChild1Res.json()).data;
+    expect(parentChild1Data.feeSummary.feeStructures).toHaveLength(1);
+    expect(parentChild1Data.feeSummary.feeStructures[0].name).toBe("Class V Annual Fee Plan");
 
     // 5. Parent Portal shows BOTH linked children & switches cleanly; ignores unlinked studentId
     const parentRes = await portalGet(

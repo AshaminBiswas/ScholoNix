@@ -273,6 +273,10 @@ export function LoginShowcase({
           setFeedback({ ok: false, text: t("auth.driverDenied") });
           return;
         }
+        if (appSurface === "campus" && err.status === 403 && err.code === "PORTAL_ACCESS_DENIED") {
+          setFeedback({ ok: false, text: t("auth.campusDenied") });
+          return;
+        }
         setFeedback({ ok: false, text: err.message });
         return;
       }
