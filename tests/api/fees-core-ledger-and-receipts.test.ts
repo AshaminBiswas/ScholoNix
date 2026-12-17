@@ -5,6 +5,7 @@ import { GET as feesGet, POST as feesPost } from "@/app/api/school/fees/route";
 import { GET as feeReceiptPdfGet } from "@/app/api/school/fees/receipt/pdf/route";
 import { GET as feeReportCsvGet } from "@/app/api/school/fees/reports/csv/route";
 import { POST as studentsPost } from "@/app/api/school/students/route";
+import { communicationStore } from "@/server/school/communication-store";
 import { authRepository } from "@/server/auth/auth-repository";
 import { platformRepository } from "@/server/platform/platform-repository";
 import { getSessionCookieName, sessionService } from "@/server/auth/session-service";
@@ -427,5 +428,99 @@ describe("Starter Plan 6: Fee Management Core API, Financial Integrity & Securit
       }),
     );
     expect(crossTenantGet.status).toBe(403);
+  });
+
+  it("supports idempotent QUICK_BOOTSTRAP_FEES and tenant-isolated SEND_FEE_REMINDER", async () => {
+    const tenant = await seedFeesTenant("Boot");
+    const tenantB = await seedFeesTenant("BootPeer");
+    const studentId = tenant.student1Id;
+
+    // 2. Teacher cannot run QUICK_BOOTSTRAP_FEES (403)
+    const teacherBoot = await feesPost(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({ action: "QUICK_BOOTSTRAP_FEES", classNames: ["Class V"] }),
+      }),
+    );
+    expect(teacherBoot.status).toBe(403);
+
+    // 3. Accountant runs QUICK_BOOTSTRAP_FEES once -> creates starter heads & structure, idempotent on repeat
+    const bootRes1 = await feesPost(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.accountantCookie },
+        body: JSON.stringify({ action: "QUICK_BOOTSTRAP_FEES", classNames: ["Class V"] }),
+      }),
+    );
+    expect(bootRes1.status).toBe(200);
+    const bootJson1 = await bootRes1.json();
+    expect(bootJson1.createdHeadsCount).toBeGreaterThanOrEqual(3);
+    expect(bootJson1.createdStructuresCount).toBe(1);
+
+    const bootRes2 = await feesPost(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.accountantCookie },
+        body: JSON.stringify({ action: "QUICK_BOOTSTRAP_FEES", classNames: ["Class V"] }),
+      }),
+    );
+    expect(bootRes2.status).toBe(200);
+    const bootJson2 = await bootRes2.json();
+    expect(bootJson2.createdHeadsCount).toBe(0);
+    expect(bootJson2.createdStructuresCount).toBe(0);
+
+    // 4. Assign starter structure to Class V so Meera has outstanding dues
+    const wsRes = await feesGet(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        headers: { cookie: tenant.accountantCookie },
+      }),
+    );
+    const wsJson = await wsRes.json();
+    const structId = wsJson.workspace.feeStructures[0].id as string;
+    const assignRes = await feesPost(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.accountantCookie },
+        body: JSON.stringify({
+          action: "ASSIGN_CLASS_FEE_STRUCTURE",
+          structureId: structId,
+          className: "Class V",
+        }),
+      }),
+    );
+    expect(assignRes.status).toBe(200);
+
+    // 5. Cross-tenant admin cannot send fee reminder for tenant's student (404 tenant isolation)
+    const crossRemind = await feesPost(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenantB.adminCookie },
+        body: JSON.stringify({
+          action: "SEND_FEE_REMINDER",
+          studentIds: [studentId],
+        }),
+      }),
+    );
+    expect(crossRemind.status).toBe(404);
+
+    // 6. Accountant sends reminder -> succeeds and pushes class-scoped FEE_REMINDER notification
+    const remindRes = await feesPost(
+      new NextRequest("http://localhost:3000/api/school/fees", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: tenant.accountantCookie },
+        body: JSON.stringify({
+          action: "SEND_FEE_REMINDER",
+          studentIds: [studentId],
+          customMessage: "Term fees due this Friday.",
+        }),
+      }),
+    );
+    expect(remindRes.status).toBe(200);
+    const remindJson = await remindRes.json();
+    expect(remindJson.remindedCount).toBe(1);
+
+    const commsState = await communicationStore.getState(tenant.school.id);
+    expect(commsState.inAppNotifications.some((n) => n.category === "FEE_REMINDER")).toBe(true);
   });
 });

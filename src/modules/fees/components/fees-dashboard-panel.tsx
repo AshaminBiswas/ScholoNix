@@ -27,6 +27,8 @@ interface FeesDashboardPanelProps {
   workspace: FeesWorkspaceSnapshot;
   canWrite: boolean;
   onSelectTab: (tab: FeesWorkspaceTab) => void;
+  onCollectStudent?: (studentId: string) => void;
+  onOpenLedger?: (studentId: string) => void;
 }
 
 const CATEGORY_DISPLAY_LABELS: Record<FeeHeadCategory, string> = {
@@ -82,6 +84,8 @@ export function FeesDashboardPanel({
   workspace,
   canWrite,
   onSelectTab,
+  onCollectStudent,
+  onOpenLedger,
 }: FeesDashboardPanelProps) {
   const [selectedYear, setSelectedYear] = useState<string>(workspace.currentAcademicYear);
   const [selectedClass, setSelectedClass] = useState<string>("ALL");
@@ -737,7 +741,29 @@ export function FeesDashboardPanel({
                         </span>
                       </td>
                       <td className="py-2 text-[#64748B] dark:text-[#94A3B8]">
-                        {d.nextDueDate ? formatDisplayDate(d.nextDueDate) : "—"}
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span>{d.nextDueDate ? formatDisplayDate(d.nextDueDate) : "—"}</span>
+                          <div className="inline-flex items-center gap-1">
+                            {canWrite && onCollectStudent && (
+                              <button
+                                type="button"
+                                onClick={() => onCollectStudent(d.studentId)}
+                                className="rounded-lg bg-[#7A38E5] px-2 py-0.5 text-[10px] font-extrabold text-white hover:bg-[#5E28C6]"
+                              >
+                                Collect
+                              </button>
+                            )}
+                            {onOpenLedger && (
+                              <button
+                                type="button"
+                                onClick={() => onOpenLedger(d.studentId)}
+                                className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-bold text-[#0F172A] hover:border-[#7A38E5]/50 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                              >
+                                Ledger
+                              </button>
+                            )}
+                          </div>
+                        </div>
                       </td>
                     </tr>
                   ))

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Calendar,
   CreditCard,
@@ -31,6 +31,7 @@ interface StudentFeeLedgerPanelProps {
   busy: boolean;
   onPostAction: (payload: Record<string, unknown>, successText: string) => Promise<unknown>;
   onSelectTab?: (tab: FeesWorkspaceTab) => void;
+  initialStudentId?: string | null;
 }
 
 type LedgerSubTab =
@@ -87,6 +88,7 @@ export function StudentFeeLedgerPanel({
   busy,
   onPostAction,
   onSelectTab,
+  initialStudentId,
 }: StudentFeeLedgerPanelProps) {
   const academicYears = useMemo(() => {
     const years = new Set<string>([workspace.currentAcademicYear]);
@@ -107,8 +109,15 @@ export function StudentFeeLedgerPanel({
   const [selectedYear, setSelectedYear] = useState(workspace.currentAcademicYear);
   const [selectedClassSection, setSelectedClassSection] = useState("ALL");
   const [selectedStudentId, setSelectedStudentId] = useState(
-    workspace.students[0]?.id ?? workspace.studentLedgers[0]?.studentId ?? "",
+    initialStudentId || (workspace.students[0]?.id ?? workspace.studentLedgers[0]?.studentId ?? ""),
   );
+
+  useEffect(() => {
+    if (initialStudentId && workspace.students.some((s) => s.id === initialStudentId)) {
+      setSelectedClassSection("ALL");
+      setSelectedStudentId(initialStudentId);
+    }
+  }, [initialStudentId, workspace.students]);
   const [subTab, setSubTab] = useState<LedgerSubTab>("ledger");
   const [viewingTxn, setViewingTxn] = useState<LedgerTxnRow | null>(null);
 

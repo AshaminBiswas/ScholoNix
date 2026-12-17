@@ -3,14 +3,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Download,
-  FileDown,
   Home,
-  RotateCcw,
+  Printer,
 } from "lucide-react";
 import { buildSchoolRoute } from "@/modules/school/utils/shell-props";
 import { formatInrFromPaise } from "@/modules/fees/calculator";
 import type { FeesWorkspaceSnapshot } from "@/modules/fees/types";
 import type { FeesWorkspaceTab } from "./fees-plan-micro-strip";
+import { FeesWorkflowHeader } from "./fees-workflow-header";
 import { FeesDashboardPanel } from "./fees-dashboard-panel";
 import { FeeHeadsPanel } from "./fee-heads-panel";
 import { FeeCategoriesPanel } from "./fee-categories-panel";
@@ -18,6 +18,7 @@ import { FeeStructuresPanel } from "./fee-structures-panel";
 import { FeeAssignmentsPanel } from "./fee-assignments-panel";
 import { FeeCollectionPanel } from "./fee-collection-panel";
 import { FeeReceiptsPanel } from "./fee-receipts-panel";
+import { FeeDuesPanel } from "./fee-dues-panel";
 import { FeeConcessionsPanel } from "./fee-concessions-panel";
 import { StudentFeeLedgerPanel } from "./student-fee-ledger-panel";
 import { ActivityFeePanel } from "./activity-fee-panel";
@@ -34,10 +35,6 @@ const SURFACE_CARD =
   "rounded-[20px] border border-[#DCE0F4] bg-white p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]";
 const SUBTLE_BOX =
   "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-4 dark:border-[#1E293B] dark:bg-[#0B1222]";
-const INPUT_CLASS =
-  "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
-const LABEL_CLASS =
-  "mb-1 block text-[11px] font-bold uppercase tracking-wide text-[#475569] dark:text-[#94A3B8]";
 
 export function FeesManagementWorkspace({
   initialWorkspace,
@@ -83,22 +80,53 @@ export function FeesManagementWorkspace({
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [reportDate, setReportDate] = useState(initialWorkspace.reportDate);
+  const [preselectedStudentId, setPreselectedStudentId] = useState<string | null>(null);
+  const [reportClassFilter, setReportClassFilter] = useState("ALL");
 
-  // Ledger Search & Reversal
-  const [ledgerSearch, setLedgerSearch] = useState("");
-  const [reversingId, setReversingId] = useState<string | null>(null);
-  const [reversalReason, setReversalReason] = useState("");
+  const filteredClassReport = useMemo(() => {
+    if (reportClassFilter === "ALL") return workspace.classReport;
+    return workspace.classReport.filter((row) => row.className === reportClassFilter);
+  }, [workspace.classReport, reportClassFilter]);
 
-  const filteredLedgers = useMemo(() => {
-    const q = ledgerSearch.trim().toLowerCase();
-    if (!q) return workspace.studentLedgers;
-    return workspace.studentLedgers.filter(
-      (l) =>
-        l.studentName.toLowerCase().includes(q) ||
-        l.admissionNumber.toLowerCase().includes(q) ||
-        l.className.toLowerCase().includes(q),
+  const feeHeadDemandRows = useMemo(() => {
+    const byHead = new Map<
+      string,
+      { feeHeadName: string; category: string; studentsSet: Set<string>; totalDemandPaise: number }
+    >();
+    const studentClassById = new Map(workspace.students.map((s) => [s.id, s.className]));
+    for (const a of workspace.assignments) {
+      if (reportClassFilter !== "ALL" && studentClassById.get(a.studentId) !== reportClassFilter) {
+        continue;
+      }
+      const existing = byHead.get(a.feeHeadId) ?? {
+        feeHeadName: a.feeHeadName,
+        category: a.category,
+        studentsSet: new Set<string>(),
+        totalDemandPaise: 0,
+      };
+      existing.studentsSet.add(a.studentId);
+      existing.totalDemandPaise += a.amountPaise;
+      byHead.set(a.feeHeadId, existing);
+    }
+    return Array.from(byHead.values()).sort((a, b) => b.totalDemandPaise - a.totalDemandPaise);
+  }, [workspace.assignments, workspace.students, reportClassFilter]);
+
+  function handleCollectStudent(studentId: string) {
+    setPreselectedStudentId(studentId);
+    selectTab("collect");
+  }
+
+  function handleOpenLedger(studentId: string) {
+    setPreselectedStudentId(studentId);
+    selectTab("ledgers");
+  }
+
+  async function handleQuickBootstrap() {
+    await postAction(
+      { action: "QUICK_BOOTSTRAP_FEES", createStructures: true },
+      "Starter fee categories, fee heads, and class fee structures are ready!",
     );
-  }, [workspace.studentLedgers, ledgerSearch]);
+  }
 
   async function refreshWorkspace(nextReportDate?: string) {
     const dt = nextReportDate ?? reportDate;
@@ -183,6 +211,17 @@ export function FeesManagementWorkspace({
         </nav>
       </div>
 
+      <FeesWorkflowHeader
+        workspace={workspace}
+        activeTab={activeTab}
+        canWrite={canWrite}
+        busy={busy}
+        onSelectTab={selectTab}
+        onCollectStudent={handleCollectStudent}
+        onOpenLedger={handleOpenLedger}
+        onQuickBootstrap={handleQuickBootstrap}
+      />
+
       {banner && (
         <div
           role={banner.kind === "error" ? "alert" : "status"}
@@ -201,6 +240,8 @@ export function FeesManagementWorkspace({
           workspace={workspace}
           canWrite={canWrite}
           onSelectTab={selectTab}
+          onCollectStudent={handleCollectStudent}
+          onOpenLedger={handleOpenLedger}
         />
       )}
 
@@ -210,6 +251,7 @@ export function FeesManagementWorkspace({
           canWrite={canWrite}
           busy={busy}
           onPostAction={postAction}
+          initialStudentId={preselectedStudentId}
         />
       )}
 
@@ -230,6 +272,7 @@ export function FeesManagementWorkspace({
           busy={busy}
           onPostAction={postAction}
           onSelectTab={selectTab}
+          initialStudentId={preselectedStudentId}
         />
       )}
 
@@ -242,223 +285,16 @@ export function FeesManagementWorkspace({
         />
       )}
 
-      {/* TAB 2: DUES & SEQUENTIAL RECEIPTS */}
+      {/* TAB 2: DUE & OUTSTANDING REGISTER */}
       {activeTab === "dues" && (
-        <div className="space-y-4">
-          <section className={SURFACE_CARD}>
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div>
-                <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  Student Fee Ledgers &amp; Outstanding Dues
-                </h2>
-                <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
-                  Server-computed balances tracking due dates, concessions, partial payments, and advance credits.
-                </p>
-              </div>
-              <input
-                type="search"
-                value={ledgerSearch}
-                onChange={(e) => setLedgerSearch(e.target.value)}
-                placeholder="Search student, Adm No, or class..."
-                className="w-64 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
-              />
-            </div>
-
-            {filteredLedgers.length === 0 ? (
-              <div className={SUBTLE_BOX}>
-                <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
-                  No matching student fee ledgers found.
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[#F7F9FC] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
-                      <th className="py-2 pr-3">Student</th>
-                      <th className="py-2 pr-3">Class</th>
-                      <th className="py-2 pr-3">Gross / Conc.</th>
-                      <th className="py-2 pr-3">Paid</th>
-                      <th className="py-2 pr-3">Outstanding</th>
-                      <th className="py-2 pr-3">Due Date</th>
-                      <th className="py-2 pr-3">Status</th>
-                      <th className="py-2 text-right">Statement</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
-                    {filteredLedgers.map((l) => (
-                      <tr key={l.studentId}>
-                        <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                          {l.studentName}
-                          <div className="text-[10px] font-medium text-[#475569] dark:text-[#94A3B8]">
-                            {l.admissionNumber}
-                          </div>
-                        </td>
-                        <td className="py-2.5 pr-3 text-[#3D4270] dark:text-[#C5CCE8]">
-                          {l.className}-{l.sectionName}
-                        </td>
-                        <td className="py-2.5 pr-3 text-[#0F172A] dark:text-[#F8FAFC]">
-                          {formatInrFromPaise(l.grossFeePaise)}
-                          {l.concessionPaise > 0 && (
-                            <span className="ml-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                              (-{formatInrFromPaise(l.concessionPaise)})
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-2.5 pr-3 font-bold text-emerald-600 dark:text-emerald-400">
-                          {formatInrFromPaise(l.paidPaise)}
-                        </td>
-                        <td className="py-2.5 pr-3 font-bold text-amber-600 dark:text-amber-400">
-                          {l.advanceBalancePaise > 0
-                            ? `Adv ${formatInrFromPaise(l.advanceBalancePaise)}`
-                            : formatInrFromPaise(l.outstandingPaise)}
-                        </td>
-                        <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
-                          {l.nextDueDate || "—"}
-                        </td>
-                        <td className="py-2.5 pr-3">
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                              l.status === "PAID" || l.status === "ADVANCE"
-                                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-                                : l.status === "OVERDUE"
-                                  ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
-                                  : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
-                            }`}
-                          >
-                            {l.status}
-                          </span>
-                        </td>
-                        <td className="py-2.5 text-right">
-                          <a
-                            href={`/api/school/fees/statement/pdf?studentId=${encodeURIComponent(l.studentId)}&academicYear=${encodeURIComponent(l.academicYear)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-[10px] font-bold text-[#7A38E5] hover:border-[#7A38E5]/50 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#C4B5FD]"
-                          >
-                            <Download className="h-3 w-3" aria-hidden="true" />
-                            <span>Statement PDF</span>
-                          </a>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-
-          <section className={SURFACE_CARD}>
-            <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-              Sequential Fee Receipts Register
-            </h3>
-            {workspace.payments.length === 0 ? (
-              <div className={`mt-3 ${SUBTLE_BOX}`}>
-                <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
-                  No receipts issued yet. Collect a fee payment to generate sequential receipts.
-                </p>
-              </div>
-            ) : (
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[#F7F9FC] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
-                      <th className="py-2 pr-3">Receipt No</th>
-                      <th className="py-2 pr-3">Student</th>
-                      <th className="py-2 pr-3">Date &amp; Mode</th>
-                      <th className="py-2 pr-3">Type</th>
-                      <th className="py-2 pr-3">Amount</th>
-                      <th className="py-2 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
-                    {workspace.payments.map((p) => (
-                      <tr key={p.id} className={p.isReversed ? "opacity-60" : ""}>
-                        <td className="py-2.5 pr-3 font-extrabold text-[#4666E5] dark:text-[#C4B5FD]">
-                          {p.receiptNumber}
-                          {p.isReversed && (
-                            <span className="ml-1.5 rounded-full bg-rose-50 px-2 py-0.5 text-[9px] text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
-                              REVERSED
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                          {p.studentName} ({p.className}-{p.sectionName})
-                        </td>
-                        <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
-                          {p.paymentDate} &middot; {p.paymentMode}
-                        </td>
-                        <td className="py-2.5 pr-3 font-semibold text-[#3D4270] dark:text-[#C5CCE8]">
-                          {p.paymentType}
-                        </td>
-                        <td className="py-2.5 pr-3 font-extrabold text-emerald-600 dark:text-emerald-400">
-                          {formatInrFromPaise(p.amountPaise)}
-                        </td>
-                        <td className="py-2.5 text-right space-x-2">
-                          <a
-                            href={`/api/school/fees/receipt/pdf?receiptNumber=${encodeURIComponent(p.receiptNumber)}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#DCE0F4] bg-[#F7F9FC] px-2.5 py-1 text-[11px] font-bold text-[#4666E5] hover:bg-[#F6F2FF] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#C4B5FD]"
-                          >
-                            <FileDown className="h-3 w-3" aria-hidden="true" />
-                            <span>Receipt PDF</span>
-                          </a>
-                          {canWrite && !p.isReversed && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setReversingId(p.id);
-                                setReversalReason("Counter correction");
-                              }}
-                              className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-50 dark:border-rose-800/70 dark:text-rose-400"
-                            >
-                              <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                              <span>Reverse</span>
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {reversingId && (
-              <div className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-rose-200 bg-rose-50/70 p-3 dark:border-rose-800/70 dark:bg-rose-950/40">
-                <div className="flex-1 min-w-[220px]">
-                  <label htmlFor="reversal-reason" className={LABEL_CLASS}>Reversal Reason</label>
-                  <input
-                    id="reversal-reason"
-                    value={reversalReason}
-                    onChange={(e) => setReversalReason(e.target.value)}
-                    className={INPUT_CLASS}
-                  />
-                </div>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={async () => {
-                    const ok = await postAction(
-                      { action: "REVERSE_PAYMENT", paymentId: reversingId, reason: reversalReason },
-                      "Receipt reversed with audit trail.",
-                    );
-                    if (ok) setReversingId(null);
-                  }}
-                  className="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-rose-700"
-                >
-                  Confirm Reversal
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setReversingId(null)}
-                  className="rounded-xl border border-[#DCE0F4] px-3 py-2 text-xs font-bold text-[#475569] dark:border-[#334155] dark:text-[#94A3B8]"
-                >
-                  Cancel
-                </button>
-              </div>
-            )}
-          </section>
-        </div>
+        <FeeDuesPanel
+          workspace={workspace}
+          canWrite={canWrite}
+          busy={busy}
+          onPostAction={postAction}
+          onCollectStudent={handleCollectStudent}
+          onOpenLedger={handleOpenLedger}
+        />
       )}
 
       {(activeTab === "assign" || activeTab === "assignment") && (
@@ -513,6 +349,19 @@ export function FeesManagementWorkspace({
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Filter Report by Class"
+                  value={reportClassFilter}
+                  onChange={(e) => setReportClassFilter(e.target.value)}
+                  className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
+                >
+                  <option value="ALL">All Classes</option>
+                  {workspace.classes.map((cls) => (
+                    <option key={cls} value={cls}>
+                      {cls}
+                    </option>
+                  ))}
+                </select>
                 <input
                   type="date"
                   aria-label="Collection Report Date"
@@ -530,6 +379,18 @@ export function FeesManagementWorkspace({
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Export Dues CSV</span>
                 </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (typeof window !== "undefined" && typeof window.print === "function") {
+                      window.print();
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-bold text-[#0F172A] hover:bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC]"
+                >
+                  <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Print</span>
+                </button>
               </div>
             </div>
 
@@ -587,7 +448,7 @@ export function FeesManagementWorkspace({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
-                  {workspace.classReport.map((row) => (
+                  {filteredClassReport.map((row) => (
                     <tr key={row.className}>
                       <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">{row.className}</td>
                       <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">{row.studentsCount}</td>
@@ -601,6 +462,50 @@ export function FeesManagementWorkspace({
                 </tbody>
               </table>
             </div>
+          </section>
+
+          <section className={SURFACE_CARD}>
+            <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              Fee Head-wise Demand Breakdown {reportClassFilter !== "ALL" ? `· ${reportClassFilter}` : ""}
+            </h3>
+            {feeHeadDemandRows.length === 0 ? (
+              <div className={`mt-3 ${SUBTLE_BOX}`}>
+                <p className="text-xs font-semibold text-[#475569] dark:text-[#94A3B8]">
+                  No fee assignments recorded for the selected scope.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#F7F9FC] text-[11px] font-extrabold uppercase text-[#475569] dark:border-[#1E293B] dark:text-[#94A3B8]">
+                      <th className="py-2 pr-3">Fee Head</th>
+                      <th className="py-2 pr-3">Category</th>
+                      <th className="py-2 pr-3">Students Billed</th>
+                      <th className="py-2 text-right">Total Billed Demand</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F7F9FC] dark:divide-[#202447]">
+                    {feeHeadDemandRows.map((row) => (
+                      <tr key={row.feeHeadName}>
+                        <td className="py-2.5 pr-3 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                          {row.feeHeadName}
+                        </td>
+                        <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
+                          {row.category}
+                        </td>
+                        <td className="py-2.5 pr-3 text-[#475569] dark:text-[#94A3B8]">
+                          {row.studentsSet.size}
+                        </td>
+                        <td className="py-2.5 text-right font-extrabold text-[#4666E5] dark:text-[#C4B5FD]">
+                          {formatInrFromPaise(row.totalDemandPaise)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </section>
         </div>
       )}

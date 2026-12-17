@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -31,6 +31,7 @@ interface FeeCollectionPanelProps {
   canWrite: boolean;
   busy: boolean;
   onPostAction: (payload: Record<string, unknown>, successText: string) => Promise<unknown>;
+  initialStudentId?: string | null;
 }
 
 const PAYMENT_MODE_LABELS: Record<FeePaymentMode, string> = {
@@ -58,12 +59,20 @@ export function FeeCollectionPanel({
   canWrite,
   busy,
   onPostAction,
+  initialStudentId,
 }: FeeCollectionPanelProps) {
   const [selectedYear, setSelectedYear] = useState(workspace.currentAcademicYear);
   const [selectedClass, setSelectedClass] = useState("ALL");
   const [selectedStudentId, setSelectedStudentId] = useState(
-    workspace.students[0]?.id ?? "",
+    initialStudentId || (workspace.students[0]?.id ?? ""),
   );
+
+  useEffect(() => {
+    if (initialStudentId && workspace.students.some((s) => s.id === initialStudentId)) {
+      setSelectedClass("ALL");
+      setSelectedStudentId(initialStudentId);
+    }
+  }, [initialStudentId, workspace.students]);
   const [payType, setPayType] = useState<FeePaymentAllocationType>("FULL");
   const [payMode, setPayMode] = useState<FeePaymentMode>("UPI");
   const [payAmountRupees, setPayAmountRupees] = useState("");

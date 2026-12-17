@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "crypto";
 import { authRepository } from "@/server/auth/auth-repository";
 import { academicsRepository } from "@/server/school/academics-repository";
+import { communicationStore } from "@/server/school/communication-store";
 import { studentRepository } from "@/server/school/student-repository";
 import { parentRepository } from "@/server/school/parent-repository";
 import { feesRepository } from "@/server/school/fees-repository";
@@ -244,6 +245,9 @@ export const feesService = {
     concessionId?: string;
     receiptNumber?: string;
     payment?: FeeReceiptPaymentRecord;
+    createdHeadsCount?: number;
+    createdStructuresCount?: number;
+    remindedCount?: number;
   }> {
     authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "fees:write");
 
@@ -1448,6 +1452,333 @@ export const feesService = {
         userAgent: actor.userAgent,
       });
       return {};
+    }
+
+    if (input.action === "QUICK_BOOTSTRAP_FEES") {
+      const asPlatformAdmin = isPlatformRole(actor.role);
+      const [academicSnap, studentSnap] = await Promise.all([
+        academicsRepository.getSnapshot(actor.schoolId, { asPlatformAdmin }),
+        studentRepository.getSnapshot(actor.schoolId, { asPlatformAdmin }),
+      ]);
+      const targetYear =
+        input.academicYear?.trim() ||
+        academicSnap.sessions.find((s) => s.isCurrent)?.name ||
+        studentSnap.academicYears[0] ||
+        "2026 – 2027";
+
+      const derivedClassSet = new Set<string>();
+      for (const cls of academicSnap.classes) derivedClassSet.add(cls.name);
+      for (const stu of studentSnap.students) derivedClassSet.add(stu.currentGrade);
+      const targetClasses =
+        input.classNames && input.classNames.length > 0
+          ? Array.from(new Set(input.classNames.map((c) => c.trim()).filter(Boolean)))
+          : derivedClassSet.size > 0
+            ? Array.from(derivedClassSet).sort().slice(0, 15)
+            : ["Class I", "Class V"];
+
+      const dueDateIso = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+      let createdHeadsCount = 0;
+      let createdStructuresCount = 0;
+
+      await feesRepository.mutate(actor.schoolId, (state) => {
+        const starterCategories = [
+          {
+            code: "TUITION",
+            name: "Tuition Fee",
+            description: "Core monthly or term academic tuition",
+          },
+          {
+            code: "EXAM",
+            name: "Examination Fee",
+            description: "Periodic assessments & board exam charges",
+          },
+          {
+            code: "TRANSPORT",
+            name: "Transport Fee",
+            description: "School bus route & conveyance fee",
+          },
+          {
+            code: "MISCELLANEOUS",
+            name: "Lab & Facilities",
+            description: "Computer lab, library, and campus facilities",
+          },
+        ];
+
+        const nextCategories = [...state.feeCategories];
+        for (const cat of starterCategories) {
+          const exists = nextCategories.some(
+            (c) =>
+              c.code.toUpperCase() === cat.code ||
+              c.name.toLowerCase() === cat.name.toLowerCase(),
+          );
+          if (!exists) {
+            nextCategories.push({
+              id: randomUUID(),
+              name: cat.name,
+              code: cat.code,
+              description: cat.description,
+              isActive: true,
+              sortOrder: nextCategories.length + 1,
+              createdAt: nowIso,
+            });
+          }
+        }
+
+        const starterHeads: Array<{
+          code: string;
+          name: string;
+          category: FeeHeadRecord["category"];
+          frequency: FeeHeadRecord["frequency"];
+          defaultAmountPaise: number;
+          description: string;
+        }> = [
+          {
+            code: "TUI",
+            name: "Tuition Fee",
+            category: "TUITION",
+            frequency: "MONTHLY",
+            defaultAmountPaise: 250_000,
+            description: "Standard monthly tuition fee",
+          },
+          {
+            code: "EXM",
+            name: "Examination Fee",
+            category: "EXAM",
+            frequency: "TERM",
+            defaultAmountPaise: 120_000,
+            description: "Half-yearly & annual exam charges",
+          },
+          {
+            code: "LAB",
+            name: "Computer & Lab Fee",
+            category: "LABORATORY",
+            frequency: "TERM",
+            defaultAmountPaise: 80_000,
+            description: "Science & computer laboratory access",
+          },
+          {
+            code: "TRN",
+            name: "Transport Fee",
+            category: "TRANSPORT",
+            frequency: "MONTHLY",
+            defaultAmountPaise: 150_000,
+            description: "Optional school bus transport fee",
+          },
+        ];
+
+        const nextHeads = [...state.feeHeads];
+        for (const item of starterHeads) {
+          const exists = nextHeads.some(
+            (h) =>
+              h.code.toUpperCase() === item.code ||
+              h.name.toLowerCase() === item.name.toLowerCase(),
+          );
+          if (!exists) {
+            nextHeads.push({
+              id: randomUUID(),
+              schoolId: actor.schoolId,
+              code: item.code,
+              name: item.name,
+              category: item.category,
+              frequency: item.frequency,
+              defaultAmountPaise: item.defaultAmountPaise,
+              description: item.description,
+              isActive: true,
+              applicableFor: "ALL_CLASSES",
+              billingType: "FIXED_AMOUNT",
+              includeInStructure: item.category !== "TRANSPORT",
+              allowConcession: true,
+              allowPartialPayment: true,
+              recurringAutoGenerate: false,
+              createdAt: nowIso,
+            });
+            createdHeadsCount += 1;
+          }
+        }
+
+        const nextStructures = [...state.feeStructures];
+        if (input.createStructures !== false) {
+          const structureHeads = nextHeads.filter(
+            (h) => h.isActive && h.includeInStructure !== false,
+          );
+          const fallbackHeads =
+            structureHeads.length > 0 ? structureHeads.slice(0, 4) : nextHeads.slice(0, 3);
+
+          if (fallbackHeads.length > 0) {
+            for (const cls of targetClasses) {
+              const hasForClass = nextStructures.some(
+                (s) =>
+                  s.className.trim().toLowerCase() === cls.trim().toLowerCase() &&
+                  s.academicYear === targetYear,
+              );
+              if (hasForClass) continue;
+
+              const lines: FeeStructureLineRecord[] = fallbackHeads.map((h) => ({
+                id: randomUUID(),
+                feeHeadId: h.id,
+                feeHeadName: h.name,
+                category: h.category,
+                amountPaise: h.defaultAmountPaise,
+                dueDate: dueDateIso,
+              }));
+              const totalAmountPaise = lines.reduce((sum, l) => sum + l.amountPaise, 0);
+              nextStructures.push({
+                id: randomUUID(),
+                schoolId: actor.schoolId,
+                name: `${cls} Standard Fee Plan`,
+                academicYear: targetYear,
+                className: cls,
+                frequency: "TERM",
+                isActive: true,
+                description: "Starter class fee structure created via Quick Setup",
+                allowPartialPayment: true,
+                allowConcession: true,
+                enableInstallments: false,
+                lines,
+                totalAmountPaise,
+                createdByName: actor.userName,
+                createdAt: nowIso,
+                updatedAt: nowIso,
+              });
+              createdStructuresCount += 1;
+            }
+          }
+        }
+
+        return {
+          ...state,
+          feeCategories: nextCategories,
+          feeHeads: nextHeads,
+          feeStructures: nextStructures,
+        };
+      });
+
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.quick_bootstrapped",
+        entityType: "fee_structure",
+        entityId: actor.schoolId,
+        details: {
+          actorRole: actor.role,
+          academicYear: targetYear,
+          createdHeadsCount,
+          createdStructuresCount,
+          targetClasses,
+        },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+
+      return { createdHeadsCount, createdStructuresCount };
+    }
+
+    if (input.action === "SEND_FEE_REMINDER") {
+      const requestedIds = Array.from(new Set(input.studentIds));
+      const [state, studentSnap] = await Promise.all([
+        feesRepository.read(actor.schoolId),
+        studentRepository.getSnapshot(actor.schoolId, {
+          asPlatformAdmin: isPlatformRole(actor.role),
+        }),
+      ]);
+
+      const requestedSet = new Set(requestedIds);
+      const matchedStudents = studentSnap.students.filter((s) => requestedSet.has(s.id));
+      if (matchedStudents.length === 0) {
+        throw new NotFoundError("No matching students found in school tenant.");
+      }
+
+      const dueLedgers = matchedStudents
+        .map((s) =>
+          computeStudentFeeLedgerSummary({
+            student: {
+              id: s.id,
+              studentName: s.studentName,
+              admissionNumber: s.admissionNumber,
+              className: s.currentGrade,
+              sectionName: s.currentSection || "A",
+              academicYear: s.currentAcademicYear,
+            },
+            assignments: state.assignments,
+            concessions: state.concessions,
+            payments: state.payments,
+            todayIso,
+          }),
+        )
+        .filter((l) => l.outstandingPaise > 0);
+
+      if (dueLedgers.length === 0) {
+        throw new ValidationError("Selected students have no outstanding fee dues.");
+      }
+
+      const byClassSection = new Map<
+        string,
+        { className: string; sectionName: string; items: StudentFeeLedgerSummary[] }
+      >();
+      for (const ledger of dueLedgers) {
+        const key = `${ledger.className}::${ledger.sectionName || "A"}`;
+        const group = byClassSection.get(key) ?? {
+          className: ledger.className,
+          sectionName: ledger.sectionName || "A",
+          items: [],
+        };
+        group.items.push(ledger);
+        byClassSection.set(key, group);
+      }
+
+      await communicationStore.saveState(actor.schoolId, (commsState) => {
+        const newNotifications = Array.from(byClassSection.values()).map((group) => {
+          const single = group.items.length === 1 ? group.items[0]! : null;
+          const customNote = input.customMessage?.trim();
+          const title = single
+            ? `Fee Due Reminder · ${single.className}-${single.sectionName}`
+            : `Fee Payment Reminder · ${group.className}-${group.sectionName}`;
+          const message = customNote
+            ? customNote
+            : single
+              ? `Outstanding school fee of ${formatInrFromPaise(single.outstandingPaise)}${single.nextDueDate ? ` (due ${single.nextDueDate})` : ""}. Please review the Fees section in your portal or app.`
+              : `Fee installment payment reminder for ${group.className}-${group.sectionName}. Please check the Fees section in your ScholoNix portal for student balance & receipts.`;
+
+          return {
+            id: randomUUID(),
+            noticeId: null,
+            title,
+            message,
+            category: "FEE_REMINDER",
+            targetScope: "CLASSES" as const,
+            targetClasses: [group.className],
+            targetSections: [group.sectionName],
+            audienceRoles: ["PARENT", "STUDENT"] as Array<"PARENT" | "STUDENT">,
+            createdAt: nowIso,
+            readByUserIds: [],
+          };
+        });
+
+        return {
+          ...commsState,
+          inAppNotifications: [...newNotifications, ...commsState.inAppNotifications].slice(
+            0,
+            200,
+          ),
+        };
+      });
+
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.fees.reminder_sent",
+        entityType: "fee_reminder",
+        entityId: actor.schoolId,
+        details: {
+          actorRole: actor.role,
+          remindedCount: dueLedgers.length,
+          studentIds: dueLedgers.map((l) => l.studentId).slice(0, 50),
+        },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+
+      return { remindedCount: dueLedgers.length };
     }
 
     return {};

@@ -444,6 +444,19 @@ export const updateFeeSettingsSchema = z.object({
     .optional(),
 });
 
+export const quickBootstrapFeesSchema = z.object({
+  action: z.literal("QUICK_BOOTSTRAP_FEES"),
+  academicYear: z.string().trim().min(4).max(32).optional(),
+  classNames: z.array(z.string().trim().min(1).max(40)).max(30).optional(),
+  createStructures: z.boolean().optional(),
+});
+
+export const sendFeeReminderSchema = z.object({
+  action: z.literal("SEND_FEE_REMINDER"),
+  studentIds: z.array(z.string().trim().min(1).max(80)).min(1).max(200),
+  customMessage: z.string().trim().max(240).optional(),
+});
+
 export const feeActionSchema = z
   .discriminatedUnion("action", [
     createFeeHeadSchema,
@@ -470,6 +483,8 @@ export const feeActionSchema = z
     deleteActivityFeeSchema,
     assignActivityFeeSchema,
     updateFeeSettingsSchema,
+    quickBootstrapFeesSchema,
+    sendFeeReminderSchema,
   ])
   .superRefine((val, ctx) => {
     if (val.action === "APPLY_CONCESSION") {
