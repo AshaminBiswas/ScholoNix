@@ -905,12 +905,12 @@ async function buildPortalEnrichment(params: {
         ),
         receiverType: feesWs.paymentReceiverConfig.receiverType,
         upiId: feesWs.paymentReceiverConfig.upiId,
+        receiverPhone: feesWs.paymentReceiverConfig.merchantPhone,
         payeeName: feesWs.paymentReceiverConfig.payeeName,
         settlementMode: feesWs.paymentReceiverConfig.settlementMode,
         enabledPaymentMethods: feesWs.feeSettings?.enabledPaymentMethods ?? [
           "UPI",
-          "CARD",
-          "NETBANKING",
+          "CASH",
         ],
       }
     : undefined;

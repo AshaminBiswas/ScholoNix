@@ -39,6 +39,7 @@ export async function GET(
     return NextResponse.json({
       success: true,
       order: out.order,
+      checkout: out.checkout ?? null,
       feeSummary: out.feeSummary,
     });
   } catch (error) {

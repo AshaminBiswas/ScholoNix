@@ -223,6 +223,7 @@ export interface PortalFeePaymentConfigSummary {
   isUpiActive: boolean;
   receiverType: "UPI_ID" | "MOBILE_UPI" | "GATEWAY_PSP";
   upiId: string | null;
+  receiverPhone?: string | null;
   payeeName: string;
   settlementMode: "DIRECT_UPI_UTR" | "PSP_WEBHOOK" | "SANDBOX_INSTANT";
   enabledPaymentMethods?: string[];
@@ -250,6 +251,7 @@ export interface PortalFeePaymentOrderItem {
   amountPaise: number;
   paymentMode: "UPI" | "CARD" | "NETBANKING";
   receiverUpiId: string | null;
+  receiverPhone?: string | null;
   receiverName: string | null;
   upiUri: string | null;
   submittedUtr: string | null;
@@ -1017,6 +1019,15 @@ export interface MobileFeeOrderMutationResponse {
   success: true;
   settled?: boolean;
   order: PortalFeePaymentOrderItem;
+  checkout?: {
+    orderId: string;
+    amountPaise: number;
+    amountRupees: number;
+    upiUri: string;
+    qrImage?: string;
+    vpa: string;
+    merchantName: string;
+  } | null;
   receipt?: Record<string, unknown>;
   feeSummary?: PortalFeeSummary;
   message?: string;

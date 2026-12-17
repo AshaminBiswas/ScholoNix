@@ -2435,12 +2435,12 @@ export const feesService = {
         ),
         receiverType: state.paymentReceiverConfig.receiverType,
         upiId: state.paymentReceiverConfig.upiId,
+        receiverPhone: state.paymentReceiverConfig.merchantPhone,
         payeeName: state.paymentReceiverConfig.payeeName,
         settlementMode: state.paymentReceiverConfig.settlementMode,
         enabledPaymentMethods: state.feeSettings.enabledPaymentMethods ?? [
           "UPI",
-          "CARD",
-          "NETBANKING",
+          "CASH",
         ],
       },
       pendingOrders,
@@ -2981,8 +2981,21 @@ export const feesService = {
     }
 
     const state = await feesRepository.read(actor.schoolId);
+    const checkout =
+      order.status === "INITIATED" && order.paymentMode === "UPI" && order.receiverUpiId
+        ? await createUpiPayCheckout({
+            orderId: order.orderId,
+            amountPaise: order.amountPaise,
+            note: `${order.feeLabels[0] || "Fee"} (${order.admissionNumber})`,
+            callbackUrl: "",
+            redirectUrl: "",
+            vpa: order.receiverUpiId,
+            merchantName: order.receiverName || actor.schoolName,
+          }).catch(() => null)
+        : null;
     return {
       order,
+      checkout,
       feeSummary: await this.buildStudentFeeSummaryPayload({
         schoolId: actor.schoolId,
         student: {

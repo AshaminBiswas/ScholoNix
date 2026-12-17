@@ -158,6 +158,8 @@ export interface FeesViewProps {
   ) => Promise<{ order: PortalFeePaymentOrderItem; message?: string | null } | void>;
   onOpenUpiUrl?: (upiUri: string) => Promise<boolean> | boolean;
   onResetPaymentError?: () => void;
+  onActiveOrderChange?: (orderId: string | null) => void;
+  onFetchOrderCheckout?: (orderId: string) => Promise<FeesPayCheckoutMeta | null>;
   onDownloadPdf?: (input: BuildFeePdfInput, suggestedFileName: string) => Promise<void> | void;
   onBack: () => void;
   isFocused?: boolean;
@@ -288,6 +290,8 @@ export function FeesView({
   onCancelOrder,
   onOpenUpiUrl,
   onResetPaymentError,
+  onActiveOrderChange,
+  onFetchOrderCheckout,
   onDownloadPdf,
   onBack,
   isFocused = true,
@@ -573,7 +577,7 @@ export function FeesView({
 
   const openExistingOrderModal = (order: PortalFeePaymentOrderItem) => {
     setActivePayOrder(order);
-    setActiveCheckout(
+    const baseCheckout: FeesPayCheckoutMeta | null =
       order.upiUri && order.receiverUpiId
         ? {
             orderId: order.orderId,
@@ -583,13 +587,33 @@ export function FeesView({
             vpa: order.receiverUpiId,
             merchantName: order.receiverName || school?.name || "ScholoNix",
           }
-        : null,
-    );
+        : null;
+    setActiveCheckout(baseCheckout);
     setUtrInput(order.submittedUtr || "");
     setLocalModalError(null);
     onResetPaymentError?.();
     setPaymentModalOpen(true);
+    if (order.status === "INITIATED" && onFetchOrderCheckout) {
+      void onFetchOrderCheckout(order.orderId)
+        .then((fetched) => {
+          if (fetched) setActiveCheckout(fetched);
+        })
+        .catch(() => undefined);
+    }
   };
+
+  useEffect(() => {
+    if (!onActiveOrderChange) return;
+    if (
+      paymentModalOpen &&
+      activePayOrder &&
+      (activePayOrder.status === "INITIATED" || activePayOrder.status === "AWAITING_VERIFICATION")
+    ) {
+      onActiveOrderChange(activePayOrder.orderId);
+    } else {
+      onActiveOrderChange(null);
+    }
+  }, [activePayOrder, onActiveOrderChange, paymentModalOpen]);
 
   const actionablePendingOrders = useMemo(
     () =>
@@ -3263,13 +3287,26 @@ export function FeesView({
                     },
                   ]}
                 >
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flex: 1, gap: 2 }}>
                     <Text style={[styles.modalOptTitle, { color: tokens.textPrimary }]}>
                       {activePayOrder.receiverName || school?.name || wardDisplayName}
                     </Text>
-                    <Text style={[styles.recordSub, { color: tokens.textAccent }]} numberOfLines={1}>
-                      {activePayOrder.receiverUpiId || activeCheckout?.vpa || "School UPI"}
+                    <Text
+                      selectable
+                      style={[styles.recordSub, { color: tokens.textAccent }]}
+                      numberOfLines={1}
+                    >
+                      UPI ID: {activePayOrder.receiverUpiId || activeCheckout?.vpa || "School UPI"}
                     </Text>
+                    {activePayOrder.receiverPhone || paymentConfig?.receiverPhone ? (
+                      <Text
+                        selectable
+                        style={[styles.payCatMeta, { color: tokens.textPrimary, fontWeight: "700" }]}
+                        numberOfLines={1}
+                      >
+                        Mobile: {activePayOrder.receiverPhone || paymentConfig?.receiverPhone}
+                      </Text>
+                    ) : null}
                   </View>
                   <Text style={[styles.payDueHero, { color: "#6815F5" }]}>
                     {formatInrFromPaise(activePayOrder.amountPaise)}
@@ -3330,7 +3367,7 @@ export function FeesView({
                         const opened = await onOpenUpiUrl(activeCheckout.upiUri);
                         if (!opened) {
                           setLocalModalError(
-                            "No UPI app opened automatically. Scan the QR code or copy the UPI ID above, then enter your UTR.",
+                            "No UPI app opened automatically. Scan the QR code or copy the UPI ID / Mobile Number above, then enter your UTR.",
                           );
                         }
                       }}
@@ -3346,6 +3383,10 @@ export function FeesView({
                     </Pressable>
                   ) : null}
                 </View>
+
+                <Text style={[styles.payCatMeta, { color: tokens.textMuted }]}>
+                  Scan the QR code in Paytm / PhonePe / GPay (or pay to the Mobile Number / UPI ID above) and submit your 12-digit UTR.
+                </Text>
 
                 <View style={styles.sheetFieldGroup}>
                   <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>

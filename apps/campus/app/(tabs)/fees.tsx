@@ -44,6 +44,7 @@ export default function CampusFeesScreen() {
   const getClient = useCampusSessionStore((s) => s.getClient);
   const payAttemptNonceRef = useRef(0);
   const [trackedOrderId, setTrackedOrderId] = useState<string | null>(null);
+  const [manualRefreshing, setManualRefreshing] = useState(false);
 
   const openUpiIntentUrl = React.useCallback(async (upiUri: string): Promise<boolean> => {
     if (!upiUri || !upiUri.trim()) return false;
@@ -220,21 +221,27 @@ export default function CampusFeesScreen() {
     },
   });
 
-  const openPendingOrderId =
-    trackedOrderId ??
-    feeSummary?.pendingOrders?.find(
-      (o) => o.status === "INITIATED" || o.status === "AWAITING_VERIFICATION",
-    )?.orderId ??
-    null;
-
   const syncOrderAndPortalNow = React.useCallback(
     async (orderIdToCheck: string | null) => {
+      if (!orderIdToCheck) return;
       try {
-        if (orderIdToCheck) {
-          const statusRes = await getClient().getFeeOrderStatus(orderIdToCheck);
+        const statusRes = await getClient().getFeeOrderStatus(orderIdToCheck);
+        const currentOrder = feeSummary?.pendingOrders?.find(
+          (o) => o.orderId === orderIdToCheck,
+        );
+        const hasChanged =
+          !currentOrder ||
+          currentOrder.status !== statusRes.order.status ||
+          currentOrder.submittedUtr !== statusRes.order.submittedUtr ||
+          currentOrder.receiptNumber !== statusRes.order.receiptNumber ||
+          currentOrder.failureReason !== statusRes.order.failureReason;
+
+        if (hasChanged) {
           applyFreshFeeSummary(statusRes.feeSummary);
-          if (
-            statusRes.order.status === "PAID" ||
+          if (statusRes.order.status === "PAID") {
+            setTrackedOrderId(null);
+            void invalidateCampusPortalQueries(queryClient);
+          } else if (
             statusRes.order.status === "CANCELLED" ||
             statusRes.order.status === "EXPIRED"
           ) {
@@ -244,34 +251,42 @@ export default function CampusFeesScreen() {
       } catch {
         // Ignore transient offline sync checks
       }
-      void invalidateCampusPortalQueries(queryClient);
     },
-    [applyFreshFeeSummary, getClient, queryClient],
+    [applyFreshFeeSummary, feeSummary?.pendingOrders, getClient, queryClient],
   );
 
-  // Auto-refresh when returning to foreground from external UPI app (GPay / PhonePe / Paytm)
+  // Auto-check active order once when returning to foreground from external UPI app (GPay / PhonePe / Paytm)
   useEffect(() => {
-    if (!isFocused) return;
+    if (!isFocused || !trackedOrderId) return;
     let lastState = AppState.currentState;
     const sub = AppState.addEventListener("change", (nextState) => {
       const returnedToForeground =
         (lastState === "background" || lastState === "inactive") && nextState === "active";
       lastState = nextState;
       if (returnedToForeground) {
-        void syncOrderAndPortalNow(openPendingOrderId);
+        void syncOrderAndPortalNow(trackedOrderId);
       }
     });
     return () => sub.remove();
-  }, [isFocused, openPendingOrderId, syncOrderAndPortalNow]);
+  }, [isFocused, syncOrderAndPortalNow, trackedOrderId]);
 
-  // Poll active pending order every 4s so webhook settlement or accountant verification updates UI immediately
+  // Poll only while user actively has a payment order modal open
   useEffect(() => {
-    if (!isFocused || !openPendingOrderId) return;
+    if (!isFocused || !trackedOrderId) return;
     const timer = setInterval(() => {
-      void syncOrderAndPortalNow(openPendingOrderId);
-    }, 4000);
+      void syncOrderAndPortalNow(trackedOrderId);
+    }, 5000);
     return () => clearInterval(timer);
-  }, [isFocused, openPendingOrderId, syncOrderAndPortalNow]);
+  }, [isFocused, syncOrderAndPortalNow, trackedOrderId]);
+
+  const handleManualRefresh = React.useCallback(async () => {
+    setManualRefreshing(true);
+    try {
+      await portalQuery.refetch();
+    } finally {
+      setManualRefreshing(false);
+    }
+  }, [portalQuery]);
 
   const handleDownloadPdf = async (input: BuildFeePdfInput, suggestedFileName: string) => {
     const pdfContent = buildFeePdf(input);
@@ -352,7 +367,7 @@ export default function CampusFeesScreen() {
       selectedChildId={selectedChildId}
       feeSummary={feeSummary}
       loading={portalQuery.isLoading && !portalQuery.data}
-      refreshing={portalQuery.isRefetching}
+      refreshing={manualRefreshing}
       paying={payMutation.isPending}
       paymentError={
         payMutation.isError && payMutation.error instanceof Error
@@ -368,7 +383,7 @@ export default function CampusFeesScreen() {
             ? t("common.retry")
             : null
       }
-      onRefresh={() => void portalQuery.refetch()}
+      onRefresh={() => void handleManualRefresh()}
       onSelectChild={isParent ? (id) => setSelectedChildId(id) : undefined}
       onViewProfile={() => router.push("/(tabs)/more")}
       onPayDue={async (req) => {
@@ -410,6 +425,11 @@ export default function CampusFeesScreen() {
         payMutation.reset();
         confirmUtrMutation.reset();
         cancelOrderMutation.reset();
+      }}
+      onActiveOrderChange={(orderId) => setTrackedOrderId(orderId)}
+      onFetchOrderCheckout={async (orderId) => {
+        const res = await getClient().getFeeOrderStatus(orderId);
+        return res.checkout ?? null;
       }}
       onDownloadPdf={handleDownloadPdf}
       onBack={() => {
