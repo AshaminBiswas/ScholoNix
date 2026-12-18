@@ -729,4 +729,13 @@ export interface TeacherPortalPayload {
   notifications?: PortalNotificationItem[];
   leaveRequests?: TeacherLeaveRequestItem[];
   studentLeaveRequests?: StudentLeaveApplicationItem[];
+  contactVerification?: {
+    email: string | null;
+    phone: string | null;
+    emailVerified: boolean;
+    phoneVerified: boolean;
+    requiresEmailVerification: boolean;
+    requiresPhoneVerification: boolean;
+    requiresVerification: boolean;
+  } | null;
 }

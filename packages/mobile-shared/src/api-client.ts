@@ -4,6 +4,7 @@ import type {
   LiveBusWorkspaceSnapshot,
   MobileAuthResponse,
   MobileCommunicationsWorkspace,
+  MobileContactVerificationState,
   MobileFeeOrderMutationResponse,
   MobileFeePayResponse,
   MobileLeaveRequestItem,
@@ -392,6 +393,51 @@ export class ScholoNixMobileClient {
 
   me(): Promise<MobileMeResponse> {
     return this.request<MobileMeResponse>("/api/mobile/auth/me");
+  }
+
+  getContactVerification(): Promise<{ success: true; data: MobileContactVerificationState }> {
+    return this.request<{ success: true; data: MobileContactVerificationState }>(
+      "/api/auth/verify-contacts",
+    );
+  }
+
+  sendContactVerificationOtp(input: {
+    channel: "EMAIL" | "SMS";
+    targetValue?: string | null;
+  }): Promise<{
+    success: true;
+    data: {
+      channel: "EMAIL" | "SMS";
+      identifier: string;
+      destinationMasked: string;
+      cooldownSeconds: number;
+      expiresInMinutes: number;
+    };
+  }> {
+    return this.request("/api/auth/verify-contacts", {
+      method: "POST",
+      body: {
+        action: "SEND_OTP",
+        channel: input.channel,
+        targetValue: input.targetValue ?? null,
+      },
+    });
+  }
+
+  verifyContactOtp(input: {
+    channel: "EMAIL" | "SMS";
+    code: string;
+    targetValue?: string | null;
+  }): Promise<{ success: true; data: MobileContactVerificationState }> {
+    return this.request("/api/auth/verify-contacts", {
+      method: "POST",
+      body: {
+        action: "VERIFY_OTP",
+        channel: input.channel,
+        code: input.code,
+        targetValue: input.targetValue ?? null,
+      },
+    });
   }
 
   switchRole(role: AuthorizedCampusRole): Promise<{

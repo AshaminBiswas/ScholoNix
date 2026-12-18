@@ -1,6 +1,7 @@
 import "server-only";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
+import { contactVerificationService } from "@/server/auth/contact-verification-service";
 import { studentRepository } from "@/server/school/student-repository";
 import { studentDossierRepository } from "@/server/school/student-dossier-repository";
 import { parentRepository } from "@/server/school/parent-repository";
@@ -1352,6 +1353,7 @@ async function buildTeacherOperationalEnrichment(params: {
   notifications: NonNullable<TeacherPortalPayload["notifications"]>;
   leaveRequests: NonNullable<TeacherPortalPayload["leaveRequests"]>;
   studentLeaveRequests: NonNullable<TeacherPortalPayload["studentLeaveRequests"]>;
+  contactVerification: TeacherPortalPayload["contactVerification"];
 }> {
   const attendanceDate = new Date().toISOString().slice(0, 10);
   const scope = buildTeacherAssignmentScope(
@@ -1643,6 +1645,15 @@ async function buildTeacherOperationalEnrichment(params: {
     homeworkAssignments.push(...Array.from(hwMap.values()).slice(0, 25));
   }
 
+  const contactVerification = await contactVerificationService.resolveStateForTeacherActor({
+    userId: params.actor.userId,
+    schoolId: params.actor.schoolId,
+    role: params.actor.role,
+    fallbackEmail: params.actor.email,
+    fallbackPhone: params.actor.phone,
+    isPreviewMode: params.isPreviewMode,
+  });
+
   return {
     schoolInfo,
     rosterStudents,
@@ -1655,6 +1666,7 @@ async function buildTeacherOperationalEnrichment(params: {
     notifications,
     leaveRequests,
     studentLeaveRequests,
+    contactVerification,
   };
 }
 
@@ -2547,6 +2559,7 @@ export const portalService = {
           notifications: enrichment.notifications,
           leaveRequests: enrichment.leaveRequests,
           studentLeaveRequests: enrichment.studentLeaveRequests,
+          contactVerification: enrichment.contactVerification,
         };
       }
 
@@ -2635,6 +2648,7 @@ export const portalService = {
         notifications: enrichment.notifications,
         leaveRequests: enrichment.leaveRequests,
         studentLeaveRequests: enrichment.studentLeaveRequests,
+        contactVerification: enrichment.contactVerification,
       };
     }
 
@@ -2878,6 +2892,7 @@ export const portalService = {
         notifications: enrichment.notifications,
         leaveRequests: enrichment.leaveRequests,
         studentLeaveRequests: enrichment.studentLeaveRequests,
+        contactVerification: enrichment.contactVerification,
       };
     } catch (err) {
       logger.warn({ err, schoolId: actor.schoolId }, "Teacher portal data lookup failed");

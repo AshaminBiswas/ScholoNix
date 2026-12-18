@@ -34,6 +34,8 @@ export async function GET(req: NextRequest) {
         name: session.user.name,
         email: session.user.email,
         phone: session.user.phone,
+        emailVerified: Boolean(session.user.emailVerified),
+        phoneVerified: Boolean(session.user.phoneVerified),
         role: session.user.role,
         authorizedRoles,
         activeRole: authorizedRoles[0] ?? session.user.role,

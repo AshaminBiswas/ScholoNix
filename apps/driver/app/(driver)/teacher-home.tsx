@@ -15,6 +15,7 @@ import {
   FolderOpen,
   GraduationCap,
   NotebookPen,
+  ShieldCheck,
   Sparkles,
   Users,
   X,
@@ -37,6 +38,7 @@ import {
   TeacherHeroHeader,
   TeacherKpiCard,
 } from "../../src/components/ui";
+import { TeacherVerificationModal } from "../../src/components/teacher-verification-modal";
 import { useAppTheme } from "../../src/providers/app-providers";
 import {
   getTeacherNotificationPermissionState,
@@ -78,6 +80,8 @@ export default function TeacherHomeScreen() {
   const preferredStaffMode = useDriverStore((s) => s.preferredStaffMode);
   const needsPermissionPrompt = useDriverStore((s) => s.needsPermissionPrompt);
   const dismissPermissionPrompt = useDriverStore((s) => s.dismissPermissionPrompt);
+  const contactVerificationDismissed = useDriverStore((s) => s.contactVerificationDismissed);
+  const dismissContactVerification = useDriverStore((s) => s.dismissContactVerification);
   const isOnline = useDriverStore((s) => s.isOnline);
   const pendingSyncCount = useDriverStore((s) => s.pendingSyncCount);
   const flushOfflineQueue = useDriverStore((s) => s.flushOfflineQueue);
@@ -89,6 +93,7 @@ export default function TeacherHomeScreen() {
     null,
   );
   const [permModalOpen, setPermModalOpen] = useState(false);
+  const [verifyModalOpen, setVerifyModalOpen] = useState(false);
   const [permBusy, setPermBusy] = useState(false);
   const [markingAllRead, setMarkingAllRead] = useState(false);
   const [notifDrawerOpen, setNotifDrawerOpen] = useState(false);
@@ -104,8 +109,36 @@ export default function TeacherHomeScreen() {
     }
   }, [flushOfflineQueue, isOnline, pendingSyncCount]);
 
+  const portalQuery = useQuery({
+    queryKey: ["teacher-portal", token],
+    enabled: Boolean(token && staffMode === "TEACHER"),
+    queryFn: () => getClient().getTeacherPortal(),
+  });
+
+  const contactVerif = portalQuery.data?.contactVerification;
+  const emailVerifiedFlag = Boolean(
+    contactVerif ? contactVerif.emailVerified : user?.emailVerified,
+  );
+  const phoneVerifiedFlag = Boolean(
+    contactVerif ? contactVerif.phoneVerified : user?.phoneVerified,
+  );
+  const needsContactVerify = Boolean(
+    staffMode === "TEACHER" &&
+      user?.role?.toUpperCase() === "TEACHER" &&
+      (!emailVerifiedFlag || !phoneVerifiedFlag),
+  );
+
+  useEffect(() => {
+    if (needsContactVerify && !contactVerificationDismissed) {
+      setVerifyModalOpen(true);
+    } else if (!needsContactVerify) {
+      setVerifyModalOpen(false);
+    }
+  }, [contactVerificationDismissed, needsContactVerify]);
+
   useEffect(() => {
     if (staffMode !== "TEACHER" || !needsPermissionPrompt) return;
+    if (needsContactVerify && !contactVerificationDismissed) return;
     let mounted = true;
     getTeacherNotificationPermissionState()
       .then((snap) => {
@@ -122,13 +155,13 @@ export default function TeacherHomeScreen() {
     return () => {
       mounted = false;
     };
-  }, [dismissPermissionPrompt, needsPermissionPrompt, staffMode]);
-
-  const portalQuery = useQuery({
-    queryKey: ["teacher-portal", token],
-    enabled: Boolean(token && staffMode === "TEACHER"),
-    queryFn: () => getClient().getTeacherPortal(),
-  });
+  }, [
+    contactVerificationDismissed,
+    dismissPermissionPrompt,
+    needsContactVerify,
+    needsPermissionPrompt,
+    staffMode,
+  ]);
 
   const handleAllowNotifications = async () => {
     setPermBusy(true);
@@ -261,6 +294,37 @@ export default function TeacherHomeScreen() {
           }
           onRetry={() => void portalQuery.refetch()}
         />
+      ) : null}
+
+      {needsContactVerify ? (
+        <AppCard
+          style={{
+            backgroundColor: colors.warningBg,
+            borderColor: colors.warningText,
+          }}
+        >
+          <View style={styles.rowBetween}>
+            <View style={[styles.iconRow, { flex: 1 }]}>
+              <ShieldCheck size={18} color={colors.warningText} />
+              <Text style={[styles.caption, { color: colors.warningText, fontWeight: "700", flex: 1 }]}>
+                {t("teacher.verifyBannerText")}
+              </Text>
+            </View>
+            <Pressable
+              onPress={() => setVerifyModalOpen(true)}
+              style={{
+                paddingHorizontal: 12,
+                paddingVertical: 7,
+                borderRadius: RADII.pill,
+                backgroundColor: colors.brandPrimary,
+              }}
+            >
+              <Text style={{ fontSize: 11, fontWeight: "800", color: "#FFFFFF" }}>
+                {t("teacher.verifyNowBtn")}
+              </Text>
+            </Pressable>
+          </View>
+        </AppCard>
       ) : null}
 
       {/* 2x2 Faculty KPIs */}
@@ -665,6 +729,18 @@ export default function TeacherHomeScreen() {
           </View>
         </View>
       </Modal>
+
+      <TeacherVerificationModal
+        visible={verifyModalOpen}
+        initialEmail={contactVerif?.email ?? teacher?.email ?? user?.email}
+        initialPhone={contactVerif?.phone ?? teacher?.phone ?? user?.phone}
+        initialEmailVerified={emailVerifiedFlag}
+        initialPhoneVerified={phoneVerifiedFlag}
+        onDismiss={() => {
+          dismissContactVerification();
+          setVerifyModalOpen(false);
+        }}
+      />
 
       <AppPermissionsModal
         visible={permModalOpen}

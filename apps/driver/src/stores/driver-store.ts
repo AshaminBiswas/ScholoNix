@@ -88,6 +88,7 @@ interface DriverSessionState {
   locale: MobileLocale;
   onboardingCompleted: boolean;
   needsPermissionPrompt: boolean;
+  contactVerificationDismissed: boolean;
   error: string | null;
 
   getClient: () => ScholoNixMobileClient;
@@ -100,6 +101,13 @@ interface DriverSessionState {
   completeOnboarding: () => Promise<void>;
   resetOnboarding: () => Promise<void>;
   dismissPermissionPrompt: () => void;
+  dismissContactVerification: () => void;
+  updateVerifiedContacts: (patch: {
+    email?: string | null;
+    phone?: string | null;
+    emailVerified?: boolean;
+    phoneVerified?: boolean;
+  }) => Promise<void>;
   setOnline: (online: boolean) => void;
   setActiveTripId: (tripId: string | null, vehicleId?: string | null) => Promise<void>;
   setGpsTrackingActive: (active: boolean) => void;
@@ -141,6 +149,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
   locale: "en",
   onboardingCompleted: false,
   needsPermissionPrompt: false,
+  contactVerificationDismissed: false,
   error: null,
 
   getClient: () =>
@@ -311,6 +320,28 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
     set({ needsPermissionPrompt: false });
   },
 
+  dismissContactVerification: () => {
+    set({ contactVerificationDismissed: true });
+  },
+
+  updateVerifiedContacts: async (patch) => {
+    const currentUser = get().user;
+    if (!currentUser) return;
+    const nextUser: MobileAuthUser = {
+      ...currentUser,
+      ...(patch.email !== undefined ? { email: patch.email } : {}),
+      ...(patch.phone !== undefined ? { phone: patch.phone } : {}),
+      ...(patch.emailVerified !== undefined ? { emailVerified: patch.emailVerified } : {}),
+      ...(patch.phoneVerified !== undefined ? { phoneVerified: patch.phoneVerified } : {}),
+    };
+    await persistDriverSnapshot({
+      user: nextUser,
+      school: get().school,
+      entitlements: get().entitlements,
+    });
+    set({ user: nextUser });
+  },
+
   setLocale: async (locale: MobileLocale) => {
     await writeSecureValue(KEY_DRIVER_LOCALE, locale);
     set({ locale });
@@ -466,6 +497,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
         school: res.school,
         entitlements: res.entitlements,
         needsPermissionPrompt: !res.user.mustChangePassword,
+        contactVerificationDismissed: false,
         error: null,
       });
     } catch (err) {
@@ -526,6 +558,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
       lastTelemetryText: null,
       pendingSyncCount: 0,
       needsPermissionPrompt: false,
+      contactVerificationDismissed: false,
       error: null,
     });
   },

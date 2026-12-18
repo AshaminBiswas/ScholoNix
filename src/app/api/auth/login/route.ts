@@ -254,6 +254,8 @@ export async function POST(req: NextRequest) {
             name: user.name,
             phone: user.phone,
             email: user.email,
+            emailVerified: Boolean(user.emailVerified),
+            phoneVerified: Boolean(user.phoneVerified),
             role: user.role,
             termsAcceptedAt: consentUpdatedUser.termsAcceptedAt
               ? new Date(consentUpdatedUser.termsAcceptedAt).toISOString()
@@ -463,6 +465,8 @@ export async function POST(req: NextRequest) {
           name: user.name,
           email: user.email,
           phone: user.phone,
+          emailVerified: Boolean(user.emailVerified),
+          phoneVerified: Boolean(user.phoneVerified),
           loginId: user.loginId ?? null,
           role: user.role,
           mustChangePassword: Boolean(user.mustChangePassword),

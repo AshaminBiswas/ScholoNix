@@ -17,6 +17,8 @@ export async function GET(req: NextRequest) {
         name: sessionContext.user.name,
         email: sessionContext.user.email,
         phone: sessionContext.user.phone,
+        emailVerified: Boolean(sessionContext.user.emailVerified),
+        phoneVerified: Boolean(sessionContext.user.phoneVerified),
         role: sessionContext.user.role,
       },
       school: sessionContext.school

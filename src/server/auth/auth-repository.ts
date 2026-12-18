@@ -1789,6 +1789,12 @@ export const authRepository = {
 
     if (await isPrismaWorking()) {
       try {
+        const existing = await (db as any).user.findUnique({
+          where: { id: userId },
+          select: { status: true },
+        });
+        const nextStatus =
+          existing?.status === "PENDING_VERIFICATION" ? "ACTIVE" : existing?.status;
         const updated = await (db as any).user.update({
           where: { id: userId },
           data: {
@@ -1796,6 +1802,7 @@ export const authRepository = {
             phoneVerified: true,
             phoneVerifiedAt: now,
             phoneVerificationProvider: provider,
+            ...(nextStatus ? { status: nextStatus } : {}),
           },
           include: { school: true },
         });
@@ -1818,10 +1825,113 @@ export const authRepository = {
       user.phoneVerified = true;
       user.phoneVerifiedAt = now;
       user.phoneVerificationProvider = provider;
+      if (user.status === "PENDING_VERIFICATION") {
+        user.status = "ACTIVE";
+      }
       saveStore(storeMemory);
       const school = await this.findSchoolById(user.schoolId);
       return { ...user, school };
     }
+    return null;
+  },
+
+  /**
+   * Updates a user's email address and verification status following successful
+   * email verification (e.g. verified Email OTP).
+   */
+  async updateUserEmailVerification(
+    userId: string,
+    email: string,
+  ): Promise<UserRecord | null> {
+    const now = new Date();
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (await isPrismaWorking()) {
+      try {
+        const existing = await (db as any).user.findUnique({
+          where: { id: userId },
+          select: { status: true },
+        });
+        const nextStatus =
+          existing?.status === "PENDING_VERIFICATION" ? "ACTIVE" : existing?.status;
+        const updated = await (db as any).user.update({
+          where: { id: userId },
+          data: {
+            email: normalizedEmail,
+            emailVerified: true,
+            emailVerifiedAt: now,
+            ...(nextStatus ? { status: nextStatus } : {}),
+          },
+          include: { school: true },
+        });
+        if (updated) {
+          storeMemory.users[userId] = updated as unknown as UserRecord;
+          saveStore(storeMemory);
+          return updated as unknown as UserRecord;
+        }
+      } catch {
+        console.warn("[AuthRepository] Prisma updateUserEmailVerification failed, falling back");
+      }
+    }
+
+    if (!storeMemory.users[userId]) {
+      storeMemory = loadStore();
+    }
+    const user = storeMemory.users[userId];
+    if (user) {
+      user.email = normalizedEmail;
+      user.emailVerified = true;
+      user.emailVerifiedAt = now;
+      if (user.status === "PENDING_VERIFICATION") {
+        user.status = "ACTIVE";
+      }
+      saveStore(storeMemory);
+      const school = await this.findSchoolById(user.schoolId);
+      return { ...user, school };
+    }
+    return null;
+  },
+
+  /**
+   * Checks whether an email address is registered by any user, optionally excluding a specific user ID.
+   */
+  async findUserByEmail(email: string, excludeUserId?: string): Promise<UserRecord | null> {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) return null;
+
+    if (await isPrismaWorking()) {
+      try {
+        const user = await (db as any).user.findFirst({
+          where: {
+            email: { equals: normalizedEmail, mode: "insensitive" },
+            ...(excludeUserId ? { id: { not: excludeUserId } } : {}),
+          },
+          include: { school: true },
+        });
+        if (user) return user as unknown as UserRecord;
+      } catch {
+        // Fallback
+      }
+    }
+
+    const users = storeMemory.users || {};
+    for (const u of Object.values(users)) {
+      if (excludeUserId && u.id === excludeUserId) continue;
+      if (u.email && u.email.trim().toLowerCase() === normalizedEmail) {
+        const school = await this.findSchoolById(u.schoolId);
+        return { ...u, school };
+      }
+    }
+
+    storeMemory = loadStore();
+    for (const u of Object.values(storeMemory.users)) {
+      if (excludeUserId && u.id === excludeUserId) continue;
+      if (u.email && u.email.trim().toLowerCase() === normalizedEmail) {
+        const school = await this.findSchoolById(u.schoolId);
+        return { ...u, school };
+      }
+    }
+
     return null;
   },
 

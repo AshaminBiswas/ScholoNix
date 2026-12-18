@@ -356,6 +356,8 @@ export async function POST(req: NextRequest) {
         name: user.name,
         email: user.email,
         phone: user.phone,
+        emailVerified: Boolean(user.emailVerified),
+        phoneVerified: Boolean(user.phoneVerified),
         role: user.role,
         authorizedRoles,
         schoolId: school.id,

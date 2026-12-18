@@ -34,6 +34,7 @@ import {
   TeacherHeroHeader,
   TopHeaderBar,
 } from "../../src/components/ui";
+import { TeacherVerificationModal } from "../../src/components/teacher-verification-modal";
 import { useAppTheme } from "../../src/providers/app-providers";
 import {
   type DriverPermissionSnapshot,
@@ -72,6 +73,7 @@ export default function DriverSettingsScreen() {
     null,
   );
   const [permModalOpen, setPermModalOpen] = useState(false);
+  const [verifyModalOpen, setVerifyModalOpen] = useState(false);
   const [permBusy, setPermBusy] = useState(false);
 
   const { data: teacherPortal } = useQuery({
@@ -257,23 +259,59 @@ export default function DriverSettingsScreen() {
                 </Text>
               </View>
             ) : null}
-            {(teacherProfile?.email ?? user?.email) ? (
-              <View style={styles.infoLine}>
-                <Mail size={14} color={colors.textMuted} />
-                <Text style={[styles.infoText, { color: colors.textSecondary }]}>
-                  {teacherProfile?.email ?? user?.email}
-                </Text>
-              </View>
-            ) : null}
-            {(teacherProfile?.phone ?? user?.phone) ? (
-              <View style={styles.infoLine}>
-                <Phone size={14} color={colors.textMuted} />
-                <Text style={[styles.infoText, { color: colors.textSecondary }]}>
-                  {teacherProfile?.phone ?? user?.phone}
-                </Text>
-              </View>
-            ) : null}
+            <View style={styles.infoLine}>
+              <Mail size={14} color={colors.textMuted} />
+              <Text style={[styles.infoText, { color: colors.textSecondary }]}>
+                {teacherPortal?.contactVerification?.email ??
+                  teacherProfile?.email ??
+                  user?.email ??
+                  "—"}
+              </Text>
+              <StatusBadge
+                label={
+                  (teacherPortal?.contactVerification?.emailVerified ?? user?.emailVerified)
+                    ? t("teacher.verifiedBadge")
+                    : t("teacher.pendingBadge")
+                }
+                tone={
+                  (teacherPortal?.contactVerification?.emailVerified ?? user?.emailVerified)
+                    ? "success"
+                    : "warning"
+                }
+              />
+            </View>
+            <View style={styles.infoLine}>
+              <Phone size={14} color={colors.textMuted} />
+              <Text style={[styles.infoText, { color: colors.textSecondary }]}>
+                {teacherPortal?.contactVerification?.phone ??
+                  teacherProfile?.phone ??
+                  user?.phone ??
+                  "—"}
+              </Text>
+              <StatusBadge
+                label={
+                  (teacherPortal?.contactVerification?.phoneVerified ?? user?.phoneVerified)
+                    ? t("teacher.verifiedBadge")
+                    : t("teacher.pendingBadge")
+                }
+                tone={
+                  (teacherPortal?.contactVerification?.phoneVerified ?? user?.phoneVerified)
+                    ? "success"
+                    : "warning"
+                }
+              />
+            </View>
           </View>
+
+          {!(
+            (teacherPortal?.contactVerification?.emailVerified ?? user?.emailVerified) &&
+            (teacherPortal?.contactVerification?.phoneVerified ?? user?.phoneVerified)
+          ) ? (
+            <PrimaryButton
+              label={t("teacher.verifyNowBtn")}
+              onPress={() => setVerifyModalOpen(true)}
+            />
+          ) : null}
 
           {subjectsList.length > 0 ? (
             <View style={{ gap: 6 }}>
@@ -473,6 +511,27 @@ export default function DriverSettingsScreen() {
           {t("common.signOut")}
         </Text>
       </Pressable>
+
+      <TeacherVerificationModal
+        visible={verifyModalOpen}
+        initialEmail={
+          teacherPortal?.contactVerification?.email ??
+          teacherProfile?.email ??
+          user?.email
+        }
+        initialPhone={
+          teacherPortal?.contactVerification?.phone ??
+          teacherProfile?.phone ??
+          user?.phone
+        }
+        initialEmailVerified={Boolean(
+          teacherPortal?.contactVerification?.emailVerified ?? user?.emailVerified,
+        )}
+        initialPhoneVerified={Boolean(
+          teacherPortal?.contactVerification?.phoneVerified ?? user?.phoneVerified,
+        )}
+        onDismiss={() => setVerifyModalOpen(false)}
+      />
 
       <AppPermissionsModal
         visible={permModalOpen}

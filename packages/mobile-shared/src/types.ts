@@ -68,6 +68,8 @@ export interface MobileAuthUser {
   name: string;
   email: string | null;
   phone: string | null;
+  emailVerified?: boolean;
+  phoneVerified?: boolean;
   role: string;
   activeRole?: string | null;
   authorizedRoles: AuthorizedCampusRole[];
@@ -76,6 +78,20 @@ export interface MobileAuthUser {
   passwordStatus: string;
   termsAcceptedAt?: string | null;
   termsAcceptedVersion?: string | null;
+}
+
+export interface MobileContactVerificationState {
+  userId: string;
+  role: string;
+  email: string | null;
+  phone: string | null;
+  emailVerified: boolean;
+  phoneVerified: boolean;
+  emailVerifiedAt: string | null;
+  phoneVerifiedAt: string | null;
+  requiresEmailVerification: boolean;
+  requiresPhoneVerification: boolean;
+  requiresVerification: boolean;
 }
 
 export interface MobileSchoolSummary {
@@ -659,6 +675,7 @@ export interface TeacherPortalPayload {
   upcomingEvents?: PortalEventItem[];
   events?: PortalEventItem[];
   notifications?: PortalNotificationItem[];
+  contactVerification?: MobileContactVerificationState | null;
 }
 
 export interface MobileTransportStop {

@@ -14,9 +14,14 @@ import {
   LayoutGrid,
   Phone,
   Search,
+  ShieldCheck,
   Users,
 } from "lucide-react";
 import type { TeacherPortalPayload } from "@/modules/school/portals";
+import {
+  TeacherContactVerificationModal,
+  type WebContactVerificationState,
+} from "./teacher-contact-verification-modal";
 import {
   PortalTimetableWidget,
   PortalUpcomingEventsWidget,
@@ -59,6 +64,12 @@ export function TeacherPortalView({
   const [activeTab, setActiveTab] = useState<TeacherPortalTab>("overview");
   const [rosterFilterClass, setRosterFilterClass] = useState<string>("ALL");
   const [rosterSearch, setRosterSearch] = useState<string>("");
+  const [contactVerif, setContactVerif] = useState<WebContactVerificationState | null>(
+    data.contactVerification ?? null,
+  );
+  const [verifyModalOpen, setVerifyModalOpen] = useState<boolean>(
+    Boolean(!data.isPreviewMode && data.contactVerification?.requiresVerification),
+  );
 
   const roster = useMemo(() => {
     if (data.rosterStudents && data.rosterStudents.length > 0) {
@@ -124,6 +135,26 @@ export function TeacherPortalView({
   return (
     <div className="space-y-4">
       <PortalSchoolInfoBanner schoolInfo={data.schoolInfo} />
+
+      {!data.isPreviewMode && contactVerif?.requiresVerification && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs dark:border-amber-700/70 dark:bg-amber-950/40">
+          <div className="flex items-center gap-2 font-bold text-amber-900 dark:text-amber-200">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <span>
+              Verify your email ({contactVerif.emailVerified ? "Verified" : "Pending"}) &amp;
+              mobile number ({contactVerif.phoneVerified ? "Verified" : "Pending"}) to complete
+              your Teacher account setup.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setVerifyModalOpen(true)}
+            className="rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3.5 py-1.5 text-xs font-extrabold text-white shadow-xs hover:opacity-95"
+          >
+            Verify Now
+          </button>
+        </div>
+      )}
 
       {data.isPreviewMode && data.teacherOptions && data.teacherOptions.length > 1 && (
         <div className={`${CARD} flex flex-wrap items-center justify-between gap-3 py-3`}>
@@ -421,6 +452,15 @@ export function TeacherPortalView({
             events={data.upcomingEvents}
           />
         </div>
+      )}
+
+      {!data.isPreviewMode && contactVerif && (
+        <TeacherContactVerificationModal
+          open={verifyModalOpen}
+          initialState={contactVerif}
+          onClose={() => setVerifyModalOpen(false)}
+          onUpdated={(next) => setContactVerif(next)}
+        />
       )}
     </div>
   );

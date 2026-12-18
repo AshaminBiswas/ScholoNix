@@ -33,7 +33,7 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 type LoginMode = "otp" | "email" | "password" | "otp-verify";
 type OtpChannel = "phone" | "email";
-type LoginPersona = "staff" | "student" | "parent";
+type LoginPersona = "teacher" | "admin";
 
 const LOGIN_PERSONA_CONFIG: Record<
   LoginPersona,
@@ -46,29 +46,21 @@ const LOGIN_PERSONA_CONFIG: Record<
     icon: typeof Building2;
   }
 > = {
-  staff: {
-    label: "Staff / Admin",
-    title: "Sign In to Your School",
-    subtitle: "Access your school's workspace with your registered credentials.",
+  teacher: {
+    label: "Teacher",
+    title: "Teacher Sign In",
+    subtitle: "Access your classes, attendance, marks, timetable, and leave requests.",
+    emailPlaceholder: "teacher@sunriseis.edu.in",
+    idPlaceholder: "teacher@sunriseis.edu.in or Teacher ID",
+    icon: GraduationCap,
+  },
+  admin: {
+    label: "Admin",
+    title: "Admin Sign In",
+    subtitle: "Sign in to manage school operations, staff, fees, transport, and reports.",
     emailPlaceholder: "principal@sunriseis.edu.in",
     idPlaceholder: "principal@sunriseis.edu.in or 9876543210",
     icon: Building2,
-  },
-  student: {
-    label: "Student",
-    title: "Student Sign In",
-    subtitle: "Access your classes, attendance, timetable, and exam results.",
-    emailPlaceholder: "student@sunriseis.edu.in",
-    idPlaceholder: "student@sunriseis.edu.in or Student ID",
-    icon: GraduationCap,
-  },
-  parent: {
-    label: "Parent",
-    title: "Parent Sign In",
-    subtitle: "View your child's attendance, fees, results, and school updates.",
-    emailPlaceholder: "parent@sunriseis.edu.in",
-    idPlaceholder: "parent@sunriseis.edu.in or 9876543210",
-    icon: Users,
   },
 };
 
@@ -96,7 +88,7 @@ interface SchoolLoginPageProps {
 export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {}) {
   const router = useRouter();
   const [mode, setMode] = useState<LoginMode>("otp");
-  const [loginAs, setLoginAs] = useState<LoginPersona>("staff");
+  const [loginAs, setLoginAs] = useState<LoginPersona>("teacher");
   const [otpChannel, setOtpChannel] = useState<OtpChannel>("phone");
   const [countryDialCode, setCountryDialCode] = useState<string>("+91");
   const [phoneDigits, setPhoneDigits] = useState<string>("");
@@ -148,8 +140,10 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
         setCallbackUrl(cbParam);
       }
 
-      if (asParam === "student" || asParam === "parent" || asParam === "staff") {
+      if (asParam === "teacher" || asParam === "admin") {
         setLoginAs(asParam);
+      } else if (asParam === "staff") {
+        setLoginAs("admin");
       }
 
       if (channelParam === "email") {
@@ -508,7 +502,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                 </p>
               </div>
 
-              {/* Role Switcher: Staff / Admin, Student, Parent */}
+              {/* Role Switcher: Teacher & Admin */}
               <div className="mt-4">
                 <p className="mb-1.5 text-center text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
                   Login As
@@ -516,9 +510,9 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
                 <div
                   role="tablist"
                   aria-label="Login as"
-                  className="grid grid-cols-3 gap-1 rounded-[14px] border border-[#E2E8F0] bg-[#F1F3F9] p-1 dark:border-[#262B4D] dark:bg-[#0E1126]"
+                  className="grid grid-cols-2 gap-1 rounded-[14px] border border-[#E2E8F0] bg-[#F1F3F9] p-1 dark:border-[#262B4D] dark:bg-[#0E1126]"
                 >
-                  {(["staff", "student", "parent"] as const).map((personaKey) => {
+                  {(["teacher", "admin"] as const).map((personaKey) => {
                     const config = LOGIN_PERSONA_CONFIG[personaKey];
                     const Icon = config.icon;
                     const isSelected = loginAs === personaKey;
