@@ -105,6 +105,45 @@ export function verifyOtpHash(
 }
 
 /**
+ * Signs an encoded payload string with HMAC-SHA256 using AUTH_SECRET.
+ */
+export function signTokenPayload(encodedPayload: string): string {
+  return crypto.createHmac("sha256", getAuthSecret()).update(encodedPayload).digest("hex");
+}
+
+/**
+ * Verifies an HMAC-SHA256 signature for an encoded payload in constant time,
+ * supporting AUTH_SECRET_PREVIOUS fallback during secret rotation.
+ */
+export function verifyTokenSignature(encodedPayload: string, signatureHex: string): boolean {
+  if (!/^[0-9a-f]{64}$/i.test(signatureHex)) {
+    return false;
+  }
+  const checkWith = (secret: string): boolean => {
+    try {
+      const expectedHex = crypto
+        .createHmac("sha256", secret)
+        .update(encodedPayload)
+        .digest("hex");
+      const expectedBuf = Buffer.from(expectedHex, "hex");
+      const providedBuf = Buffer.from(signatureHex, "hex");
+      if (expectedBuf.length === 0 || expectedBuf.length !== providedBuf.length) {
+        return false;
+      }
+      return crypto.timingSafeEqual(expectedBuf, providedBuf);
+    } catch {
+      return false;
+    }
+  };
+
+  if (checkWith(getAuthSecret())) {
+    return true;
+  }
+  const previous = getPreviousAuthSecret();
+  return previous ? checkWith(previous) : false;
+}
+
+/**
  * Hashes a user password using bcrypt with 10 salt rounds.
  */
 export async function hashPassword(password: string): Promise<string> {

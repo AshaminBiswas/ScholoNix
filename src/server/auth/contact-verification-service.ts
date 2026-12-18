@@ -10,6 +10,7 @@ import { maskEmail, maskPhone, normalizePhone } from "@/server/security/crypto";
 
 export interface UserContactVerificationState {
   userId: string;
+  name?: string;
   role: string;
   email: string | null;
   phone: string | null;
@@ -99,7 +100,7 @@ async function syncTeacherContactRecord(params: {
 function buildStateFromValues(params: {
   user: Pick<
     UserRecord,
-    "id" | "role" | "email" | "phone" | "emailVerified" | "phoneVerified" | "emailVerifiedAt" | "phoneVerifiedAt"
+    "id" | "name" | "role" | "status" | "email" | "phone" | "emailVerified" | "phoneVerified" | "emailVerifiedAt" | "phoneVerifiedAt"
   >;
   teacherEmail?: string | null;
   teacherPhone?: string | null;
@@ -110,8 +111,17 @@ function buildStateFromValues(params: {
   const phoneVerified = Boolean(params.user.phoneVerified);
   const requiresEmailVerification = !emailVerified;
   const requiresPhoneVerification = !phoneVerified;
+  const upperRole = params.user.role.toUpperCase();
+  const statusStr = String(params.user.status || "");
+  const requiresVerification =
+    upperRole === "TEACHER"
+      ? requiresEmailVerification || requiresPhoneVerification
+      : (statusStr === "PENDING_VERIFICATION" || statusStr === "INVITED") &&
+        !emailVerified &&
+        !phoneVerified;
   return {
     userId: params.user.id,
+    name: params.user.name,
     role: params.user.role,
     email,
     phone,
@@ -125,9 +135,7 @@ function buildStateFromValues(params: {
       : null,
     requiresEmailVerification,
     requiresPhoneVerification,
-    requiresVerification:
-      params.user.role.toUpperCase() === "TEACHER" &&
-      (requiresEmailVerification || requiresPhoneVerification),
+    requiresVerification,
   };
 }
 
@@ -349,6 +357,17 @@ export const contactVerificationService = {
         channel: params.channel,
         verifiedValue: identifier,
       });
+      if (
+        resolvedUser.role.toUpperCase() === "TEACHER" &&
+        resolvedUser.emailVerified &&
+        resolvedUser.phoneVerified
+      ) {
+        await teacherRepository
+          .updatePortalAccess(resolvedUser.schoolId, teacherContacts.teacherId, "ACTIVATE", {
+            asPlatformAdmin: true,
+          })
+          .catch(() => null);
+      }
     }
 
     await sessionService.invalidateUserSessionsCache(resolvedUser.id);

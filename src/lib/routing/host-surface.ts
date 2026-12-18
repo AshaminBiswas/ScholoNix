@@ -28,6 +28,7 @@ const SHARED_PASSTHROUGH_PREFIXES = [
 
 const SCHOOL_PORTAL_ROOT_SEGMENTS = new Set([
   "login",
+  "verify-account",
   "dashboard",
   "academics",
   "admissions",

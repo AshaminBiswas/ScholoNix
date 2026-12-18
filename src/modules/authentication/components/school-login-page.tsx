@@ -336,6 +336,70 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
     }
   };
 
+  const handleLoginResponse = (
+    res: Response,
+    data: {
+      error?: { code?: string; message?: string; redirectTo?: string };
+      data?: {
+        requiresVerification?: boolean;
+        redirectTo?: string;
+        user?: {
+          name: string;
+          email?: string | null;
+          phone?: string | null;
+          role?: string;
+        };
+        school?: {
+          name?: string;
+          slug?: string;
+        } | null;
+      };
+    },
+    fallbackErrorMessage: string,
+  ) => {
+    const verificationPath =
+      data?.error?.code === "ACCOUNT_VERIFICATION_PENDING" || data?.data?.requiresVerification
+        ? data?.error?.redirectTo ||
+          data?.data?.redirectTo ||
+          (lockedSchoolSlug ? `/${lockedSchoolSlug}/verify-account` : "/verify-account")
+        : null;
+
+    if (verificationPath) {
+      const nextUrl = callbackUrl
+        ? `${verificationPath}?callbackUrl=${encodeURIComponent(callbackUrl)}`
+        : verificationPath;
+      router.prefetch(nextUrl as Route);
+      router.push(nextUrl as Route);
+      return;
+    }
+
+    if (!res.ok) {
+      throw new Error(data.error?.message || fallbackErrorMessage);
+    }
+
+    const user = data.data?.user;
+    if (!user) {
+      throw new Error(fallbackErrorMessage);
+    }
+
+    const targetUrl =
+      data.data?.redirectTo || resolvePostLoginUrl(data.data?.school?.slug, callbackUrl);
+    setCallbackUrl(targetUrl);
+    setLoggedInUser({
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+      schoolName: data.data?.school?.name,
+      schoolSlug: data.data?.school?.slug,
+    });
+    setLoginSuccess(true);
+    router.prefetch(targetUrl as Route);
+    redirectTimerRef.current = setTimeout(() => {
+      router.push(targetUrl as Route);
+    }, 1200);
+  };
+
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     const entered = otp.join("");
@@ -373,28 +437,11 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error?.message || "Invalid or expired verification code");
-      }
-      const targetUrl =
-        data.data.redirectTo || resolvePostLoginUrl(data.data.school?.slug, callbackUrl);
-      setCallbackUrl(targetUrl);
-      setLoggedInUser({
-        name: data.data.user.name,
-        email: data.data.user.email,
-        phone: data.data.user.phone,
-        role: data.data.user.role,
-        schoolName: data.data.school?.name,
-        schoolSlug: data.data.school?.slug,
-      });
-      setLoginSuccess(true);
-      router.prefetch(targetUrl as Route);
-      redirectTimerRef.current = setTimeout(() => {
-        router.push(targetUrl as Route);
-      }, 1200);
+      handleLoginResponse(res, data, "Invalid or expired verification code");
     } catch (err: unknown) {
       setErrorMessage(err instanceof Error ? err.message : "Verification failed. Please check your code.");
     } finally {
@@ -423,6 +470,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({
           method: "password",
           identifier: loginId,
@@ -433,25 +481,7 @@ export function SchoolLoginPage({ lockedSchoolSlug }: SchoolLoginPageProps = {})
         }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error?.message || "Invalid credentials. Please verify your details.");
-      }
-      const targetUrl =
-        data.data.redirectTo || resolvePostLoginUrl(data.data.school?.slug, callbackUrl);
-      setCallbackUrl(targetUrl);
-      setLoggedInUser({
-        name: data.data.user.name,
-        email: data.data.user.email,
-        phone: data.data.user.phone,
-        role: data.data.user.role,
-        schoolName: data.data.school?.name,
-        schoolSlug: data.data.school?.slug,
-      });
-      setLoginSuccess(true);
-      router.prefetch(targetUrl as Route);
-      redirectTimerRef.current = setTimeout(() => {
-        router.push(targetUrl as Route);
-      }, 1200);
+      handleLoginResponse(res, data, "Invalid credentials. Please verify your details.");
     } catch (err: unknown) {
       setErrorMessage(err instanceof Error ? err.message : "Invalid credentials. Please check your details.");
     } finally {

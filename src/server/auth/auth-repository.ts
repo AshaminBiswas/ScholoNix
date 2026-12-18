@@ -407,6 +407,28 @@ function mapPrismaOtpRecord(r: any): OtpRecord {
   };
 }
 
+function resolvePostVerificationStatus(params: {
+  currentStatus?: string | null;
+  role?: string | null;
+  emailVerified: boolean;
+  phoneVerified: boolean;
+}): UserRecord["status"] | undefined {
+  const status = params.currentStatus as
+    | UserRecord["status"]
+    | "INVITED"
+    | undefined
+    | null;
+  if (!status) return undefined;
+  if (status === "PENDING_VERIFICATION" || status === "INVITED") {
+    const isTeacher = String(params.role || "").toUpperCase() === "TEACHER";
+    const readyToActivate = isTeacher
+      ? params.emailVerified && params.phoneVerified
+      : params.emailVerified || params.phoneVerified;
+    return readyToActivate ? "ACTIVE" : (status as UserRecord["status"]);
+  }
+  return status;
+}
+
 export const authRepository = {
   // ----------------------------------------------------
   // OTP METHODS
@@ -1791,10 +1813,14 @@ export const authRepository = {
       try {
         const existing = await (db as any).user.findUnique({
           where: { id: userId },
-          select: { status: true },
+          select: { status: true, role: true, emailVerified: true },
         });
-        const nextStatus =
-          existing?.status === "PENDING_VERIFICATION" ? "ACTIVE" : existing?.status;
+        const nextStatus = resolvePostVerificationStatus({
+          currentStatus: existing?.status,
+          role: existing?.role,
+          emailVerified: Boolean(existing?.emailVerified),
+          phoneVerified: true,
+        });
         const updated = await (db as any).user.update({
           where: { id: userId },
           data: {
@@ -1825,8 +1851,14 @@ export const authRepository = {
       user.phoneVerified = true;
       user.phoneVerifiedAt = now;
       user.phoneVerificationProvider = provider;
-      if (user.status === "PENDING_VERIFICATION") {
-        user.status = "ACTIVE";
+      const nextStatus = resolvePostVerificationStatus({
+        currentStatus: user.status,
+        role: user.role,
+        emailVerified: Boolean(user.emailVerified),
+        phoneVerified: true,
+      });
+      if (nextStatus) {
+        user.status = nextStatus;
       }
       saveStore(storeMemory);
       const school = await this.findSchoolById(user.schoolId);
@@ -1850,10 +1882,14 @@ export const authRepository = {
       try {
         const existing = await (db as any).user.findUnique({
           where: { id: userId },
-          select: { status: true },
+          select: { status: true, role: true, phoneVerified: true },
         });
-        const nextStatus =
-          existing?.status === "PENDING_VERIFICATION" ? "ACTIVE" : existing?.status;
+        const nextStatus = resolvePostVerificationStatus({
+          currentStatus: existing?.status,
+          role: existing?.role,
+          emailVerified: true,
+          phoneVerified: Boolean(existing?.phoneVerified),
+        });
         const updated = await (db as any).user.update({
           where: { id: userId },
           data: {
@@ -1882,8 +1918,14 @@ export const authRepository = {
       user.email = normalizedEmail;
       user.emailVerified = true;
       user.emailVerifiedAt = now;
-      if (user.status === "PENDING_VERIFICATION") {
-        user.status = "ACTIVE";
+      const nextStatus = resolvePostVerificationStatus({
+        currentStatus: user.status,
+        role: user.role,
+        emailVerified: true,
+        phoneVerified: Boolean(user.phoneVerified),
+      });
+      if (nextStatus) {
+        user.status = nextStatus;
       }
       saveStore(storeMemory);
       const school = await this.findSchoolById(user.schoolId);

@@ -17,6 +17,7 @@ export const RESERVED_SCHOOL_SLUGS = new Set([
   "register",
   "forgot-password",
   "reset-password",
+  "verify-account",
   "dashboard",
   "help",
   "help-center",

@@ -3,10 +3,14 @@ import { z } from "zod";
 import { checkRateLimit } from "@/server/integrations/redis";
 import { toErrorResponse, RateLimitExceededError } from "@/lib/errors";
 import { getPlatformAdminPath } from "@/server/platform/admin-route-config";
-import { authRepository } from "@/server/auth/auth-repository";
-import { getDummyPasswordHash, verifyPassword } from "@/server/security/crypto";
+import { authRepository, type SchoolRecord, type UserRecord } from "@/server/auth/auth-repository";
+import { getDummyPasswordHash, normalizePhone, verifyPassword } from "@/server/security/crypto";
 import { sessionService } from "@/server/auth/session-service";
 import { otpService, OtpChannel } from "@/server/auth/otp-service";
+import {
+  createVerificationChallengeToken,
+  setVerificationChallengeCookie,
+} from "@/server/auth/verification-challenge";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { buildPortalPath, resolvePrimaryPortalForRole } from "@/modules/school/portals";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
@@ -90,6 +94,92 @@ async function enforceUniqueUrlAccess(params: {
   return { allowed: true, school: targetSchool };
 }
 
+function isAccountVerificationPending(user: UserRecord): boolean {
+  const statusUpper = String(user.status || "").toUpperCase();
+  const isSchoolProvisionedActive = statusUpper === "ACTIVE" && Boolean(user.loginId);
+  if (statusUpper === "PENDING_VERIFICATION" || statusUpper === "INVITED") {
+    return true;
+  }
+  if (!isSchoolProvisionedActive && !user.emailVerified && !user.phoneVerified) {
+    return true;
+  }
+  if (
+    user.role.toUpperCase() === "TEACHER" &&
+    !isSchoolProvisionedActive &&
+    (!user.emailVerified || !user.phoneVerified)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+async function buildVerificationPendingResponse(params: {
+  user: UserRecord;
+  activeSchool: SchoolRecord | null;
+  requestedSchoolSlug?: string;
+  loginMethod: "PASSWORD" | "OTP";
+  acceptedTerms?: boolean;
+  termsVersion?: string;
+  ip: string;
+  userAgent?: string;
+}): Promise<NextResponse> {
+  const verifyPath = params.requestedSchoolSlug?.trim()
+    ? `/${params.requestedSchoolSlug.trim().toLowerCase()}/verify-account`
+    : "/verify-account";
+
+  const { token, expiresAt } = createVerificationChallengeToken({
+    userId: params.user.id,
+    schoolId: params.activeSchool?.id ?? params.user.schoolId ?? null,
+    schoolSlug: params.activeSchool?.slug ?? null,
+    loginMethod: params.loginMethod,
+    acceptedTerms: params.acceptedTerms,
+    termsVersion: params.termsVersion,
+  });
+
+  await logAuditEvent({
+    schoolId: params.activeSchool?.id || params.user.schoolId || "system",
+    actorId: params.user.id,
+    action: "LOGIN_VERIFICATION_REQUIRED",
+    entityType: "User",
+    entityId: params.user.id,
+    details: {
+      loginMethod: params.loginMethod,
+      role: params.user.role,
+      emailVerified: Boolean(params.user.emailVerified),
+      phoneVerified: Boolean(params.user.phoneVerified),
+    },
+    ipAddress: params.ip,
+    userAgent: params.userAgent,
+  });
+
+  const response = NextResponse.json(
+    {
+      success: false,
+      error: {
+        code: "ACCOUNT_VERIFICATION_PENDING",
+        message:
+          "Account verification is pending. Both email and mobile verification must be completed.",
+        redirectTo: verifyPath,
+      },
+      data: {
+        requiresVerification: true,
+        redirectTo: verifyPath,
+        school: params.activeSchool
+          ? {
+              id: params.activeSchool.id,
+              name: params.activeSchool.name,
+              slug: params.activeSchool.slug,
+            }
+          : null,
+      },
+    },
+    { status: 403 },
+  );
+
+  setVerificationChallengeCookie(response, token, expiresAt);
+  return response;
+}
+
 // Process-ephemeral bcrypt hash helper used to keep missing-user timing consistent
 // without storing any hardcoded hash literal in source control.
 
@@ -171,12 +261,12 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // Check account status
-      if (user.status !== "ACTIVE") {
+      const userStatusUpper = String(user.status || "").toUpperCase();
+      if (userStatusUpper === "SUSPENDED" || userStatusUpper === "INACTIVE") {
         return NextResponse.json(
           {
             success: false,
-            error: { message: "Account is not active or verification is pending." },
+            error: { message: "Your account is currently suspended or inactive. Please contact support." },
           },
           { status: 403 },
         );
@@ -212,27 +302,71 @@ export async function POST(req: NextRequest) {
         );
       }
 
+      // Mark the contact used for login OTP as verified when it matches the user's contact
+      let resolvedOtpUser = user;
+      if (
+        channel === "EMAIL" &&
+        user.email &&
+        user.email.trim().toLowerCase() === identifier.trim().toLowerCase() &&
+        !user.emailVerified
+      ) {
+        resolvedOtpUser =
+          (await authRepository.updateUserEmailVerification(user.id, user.email)) ?? resolvedOtpUser;
+      } else if (
+        channel === "SMS" &&
+        user.phone &&
+        normalizePhone(user.phone) === normalizePhone(identifier) &&
+        !user.phoneVerified
+      ) {
+        resolvedOtpUser =
+          (await authRepository.updateUserPhoneVerification(user.id, user.phone, "SMS_OTP")) ??
+          resolvedOtpUser;
+      }
+
+      if (isAccountVerificationPending(resolvedOtpUser)) {
+        return buildVerificationPendingResponse({
+          user: resolvedOtpUser,
+          activeSchool,
+          requestedSchoolSlug: parsed.schoolSlug,
+          loginMethod: "OTP",
+          acceptedTerms: parsed.acceptedTerms,
+          termsVersion: parsed.termsVersion,
+          ip,
+          userAgent,
+        });
+      }
+
+      if (String(resolvedOtpUser.status || "").toUpperCase() !== "ACTIVE") {
+        return NextResponse.json(
+          {
+            success: false,
+            error: { message: "Account is not active or verification is pending." },
+          },
+          { status: 403 },
+        );
+      }
+
       // Create session
-      const { token, expiresAt } = await sessionService.createSession(user, {
+      const { token, expiresAt } = await sessionService.createSession(resolvedOtpUser, {
         ipAddress: ip,
         userAgent,
       });
 
-      let consentUpdatedUser = user;
+      let consentUpdatedUser = resolvedOtpUser;
       if (parsed.acceptedTerms === true) {
         const termsVersion = parsed.termsVersion || "2026-12";
         consentUpdatedUser =
           (await authRepository.recordTermsConsent({
-            userId: user.id,
+            userId: resolvedOtpUser.id,
             version: termsVersion,
             ipAddress: ip,
-          })) ?? user;
+          })) ?? resolvedOtpUser;
         await logAuditEvent({
-          schoolId: activeSchool?.id || user.schoolId || "system",
-          actorId: user.id,
+          schoolId: activeSchool?.id || resolvedOtpUser.schoolId || "system",
+          actorId: resolvedOtpUser.id,
           action: "TERMS_CONSENT_ACCEPTED",
           entityType: "User",
-          entityId: user.id,
+          entityId: resolvedOtpUser.id,
           details: { method: "OTP", termsVersion },
           ipAddress: ip,
           userAgent,
@@ -240,8 +374,8 @@ export async function POST(req: NextRequest) {
       }
 
       const redirectTo = activeSchool?.slug
-        ? buildPortalPath(activeSchool.slug, resolvePrimaryPortalForRole(user.role))
-        : user.role === "PLATFORM_SUPER_ADMIN"
+        ? buildPortalPath(activeSchool.slug, resolvePrimaryPortalForRole(resolvedOtpUser.role))
+        : resolvedOtpUser.role === "PLATFORM_SUPER_ADMIN"
           ? getPlatformAdminPath()
           : "/dashboard";
 
@@ -250,13 +384,13 @@ export async function POST(req: NextRequest) {
         message: "Login successful via OTP",
         data: {
           user: {
-            id: user.id,
-            name: user.name,
-            phone: user.phone,
-            email: user.email,
-            emailVerified: Boolean(user.emailVerified),
-            phoneVerified: Boolean(user.phoneVerified),
-            role: user.role,
+            id: resolvedOtpUser.id,
+            name: resolvedOtpUser.name,
+            phone: resolvedOtpUser.phone,
+            email: resolvedOtpUser.email,
+            emailVerified: Boolean(resolvedOtpUser.emailVerified),
+            phoneVerified: Boolean(resolvedOtpUser.phoneVerified),
+            role: resolvedOtpUser.role,
             termsAcceptedAt: consentUpdatedUser.termsAcceptedAt
               ? new Date(consentUpdatedUser.termsAcceptedAt).toISOString()
               : null,
@@ -315,27 +449,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Check account status and verification
-    // School-provisioned accounts with an assigned loginId and ACTIVE status can sign in directly
-    // (they are prompted to update their temporary password on first login).
-    const isSchoolProvisionedActive = user.status === "ACTIVE" && Boolean(user.loginId);
-    if (
-      user.status === "PENDING_VERIFICATION" ||
-      (!isSchoolProvisionedActive && !user.emailVerified && !user.phoneVerified)
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: {
-            message:
-              "Account verification is pending. Both email and mobile verification must be completed.",
-          },
-        },
-        { status: 403 },
-      );
-    }
-
-    if (user.status !== "ACTIVE") {
+    const userStatusUpper = String(user.status || "").toUpperCase();
+    if (userStatusUpper === "SUSPENDED" || userStatusUpper === "INACTIVE") {
       return NextResponse.json(
         {
           success: false,
@@ -400,6 +515,29 @@ export async function POST(req: NextRequest) {
             message:
               "This school workspace is currently suspended or inactive. Please contact ScholoNix support.",
           },
+        },
+        { status: 403 },
+      );
+    }
+
+    if (isAccountVerificationPending(user)) {
+      return buildVerificationPendingResponse({
+        user,
+        activeSchool,
+        requestedSchoolSlug: parsed.schoolSlug,
+        loginMethod: "PASSWORD",
+        acceptedTerms: parsed.acceptedTerms,
+        termsVersion: parsed.termsVersion,
+        ip,
+        userAgent,
+      });
+    }
+
+    if (userStatusUpper !== "ACTIVE") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: { message: "Your account is currently suspended or inactive. Please contact support." },
         },
         { status: 403 },
       );
