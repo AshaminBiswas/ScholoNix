@@ -22,13 +22,13 @@ import type {
   TeacherPortalPayload,
   TeacherRosterStudentItem,
 } from "@/modules/school/portals";
-
-const CARD =
-  "rounded-2xl border border-[#F7F9FC] bg-white/95 p-4 shadow-xs dark:border-[#1E293B] dark:bg-[#0F172A]/95";
-const SUBTLE =
-  "rounded-xl border border-[#F7F9FC] bg-[#F9FAFE] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1222]";
-const INPUT =
-  "w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] placeholder:text-[#64748B] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#F8FAFC] dark:placeholder:text-[#7E87B5]";
+import {
+  TEACHER_CARD as CARD,
+  TEACHER_INPUT as INPUT,
+  TEACHER_PRIMARY_BTN,
+  TEACHER_SUBTLE as SUBTLE,
+  deriveTeacherClassOptions as deriveClassOptions,
+} from "./teacher-portal-styles";
 
 type QuickAttendanceStatus = "PRESENT" | "ABSENT" | "LATE" | "LEAVE";
 
@@ -44,30 +44,7 @@ const STATUS_BADGE: Record<QuickAttendanceStatus, string> = {
 };
 
 const INACTIVE_STATUS_BTN =
-  "border-[#E2E8F0] bg-white text-[#3F446E] hover:bg-[#F3F5FC] dark:border-[#334155] dark:bg-[#0D1025] dark:text-[#B9C1E8] dark:hover:bg-[#191E42]";
-
-function deriveClassOptions(
-  classAssignments: TeacherPortalPayload["classAssignments"],
-  rosterStudents: TeacherRosterStudentItem[],
-): Array<{ key: string; className: string; sectionName: string }> {
-  const map = new Map<string, { key: string; className: string; sectionName: string }>();
-
-  for (const a of classAssignments) {
-    const cls = a.className.trim();
-    const sec = (a.sectionName || "A").trim() || "A";
-    const key = `${cls}::${sec}`;
-    if (!map.has(key)) map.set(key, { key, className: cls, sectionName: sec });
-  }
-
-  for (const r of rosterStudents) {
-    const cls = r.className.trim();
-    const sec = (r.sectionName || "A").trim() || "A";
-    const key = `${cls}::${sec}`;
-    if (!map.has(key)) map.set(key, { key, className: cls, sectionName: sec });
-  }
-
-  return Array.from(map.values());
-}
+  "border-[#E2E8F0] bg-white text-[#3F446E] hover:bg-[#F3F5FC] dark:border-[#2E2A69] dark:bg-[#0B0F24] dark:text-[#B9C1E8] dark:hover:bg-[#1E1B4B]";
 
 export function TeacherAttendanceMarkingPanel({
   defaultDate,
@@ -136,13 +113,31 @@ export function TeacherAttendanceMarkingPanel({
     return "PRESENT";
   }
 
-  function markAllPresent() {
+  function markAllStatus(status: QuickAttendanceStatus) {
     const next = { ...draftStatuses };
     for (const stu of matchingStudents) {
-      next[stu.studentId] = "PRESENT";
+      next[stu.studentId] = status;
     }
     setDraftStatuses(next);
   }
+
+  const liveCounts = useMemo(() => {
+    let present = 0;
+    let absent = 0;
+    let late = 0;
+    let leave = 0;
+    for (const stu of matchingStudents) {
+      const s =
+        draftStatuses[stu.studentId] ??
+        (savedSession?.statusByStudentId[stu.studentId] as QuickAttendanceStatus | undefined) ??
+        "PRESENT";
+      if (s === "ABSENT") absent += 1;
+      else if (s === "LATE") late += 1;
+      else if (s === "LEAVE") leave += 1;
+      else present += 1;
+    }
+    return { present, absent, late, leave };
+  }, [draftStatuses, matchingStudents, savedSession]);
 
   async function handleSaveAttendance(e: React.FormEvent) {
     e.preventDefault();
@@ -280,18 +275,63 @@ export function TeacherAttendanceMarkingPanel({
                 onChange={(e) => setAttendanceDate(e.target.value)}
               />
             </div>
-            <div className="flex items-end">
+            <div className="flex items-end gap-1.5">
               <button
                 type="button"
-                onClick={markAllPresent}
+                onClick={() => markAllStatus("PRESENT")}
                 disabled={matchingStudents.length === 0}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F7F8FD] px-3 py-2 text-xs font-bold text-[#1E293B] transition hover:bg-[#EDEFFE] disabled:opacity-50 dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#E2E6FA] dark:hover:bg-[#191E42]"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs font-bold text-[#0F172A] transition hover:border-[#10B981] hover:bg-emerald-50 disabled:opacity-50 dark:border-[#2E2A69] dark:bg-[#1E1B4B] dark:text-[#F8FAFC]"
               >
-                <UserCheck className="h-3.5 w-3.5" />
+                <UserCheck className="h-3.5 w-3.5 text-[#10B981]" />
                 Mark All Present ({matchingStudents.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => markAllStatus("ABSENT")}
+                disabled={matchingStudents.length === 0}
+                className="rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-50 disabled:opacity-50 dark:border-[#2E2A69] dark:bg-[#0B0F24] dark:text-rose-400"
+              >
+                All Absent
               </button>
             </div>
           </div>
+
+          {matchingStudents.length > 0 && (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs dark:border-emerald-800/60 dark:bg-emerald-950/30">
+                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                  Present
+                </span>
+                <p className="text-base font-extrabold tabular-nums text-emerald-800 dark:text-emerald-200">
+                  {liveCounts.present}
+                </p>
+              </div>
+              <div className="rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-2 text-xs dark:border-rose-800/60 dark:bg-rose-950/30">
+                <span className="text-[10px] font-bold text-rose-700 dark:text-rose-300">
+                  Absent
+                </span>
+                <p className="text-base font-extrabold tabular-nums text-rose-800 dark:text-rose-200">
+                  {liveCounts.absent}
+                </p>
+              </div>
+              <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs dark:border-amber-800/60 dark:bg-amber-950/30">
+                <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300">
+                  Late
+                </span>
+                <p className="text-base font-extrabold tabular-nums text-amber-800 dark:text-amber-200">
+                  {liveCounts.late}
+                </p>
+              </div>
+              <div className="rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs dark:border-sky-800/60 dark:bg-sky-950/30">
+                <span className="text-[10px] font-bold text-sky-700 dark:text-sky-300">
+                  On Leave
+                </span>
+                <p className="text-base font-extrabold tabular-nums text-sky-800 dark:text-sky-200">
+                  {liveCounts.leave}
+                </p>
+              </div>
+            </div>
+          )}
 
           {matchingStudents.length === 0 ? (
             <div className={SUBTLE}>
@@ -362,7 +402,7 @@ export function TeacherAttendanceMarkingPanel({
             <button
               type="submit"
               disabled={saving || matchingStudents.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2] disabled:opacity-50"
+              className={TEACHER_PRIMARY_BTN}
             >
               <ClipboardCheck className="h-3.5 w-3.5" />
               {saving ? "Saving Attendance..." : "Save Class Attendance"}
@@ -668,7 +708,7 @@ export function TeacherExamMarksPanel({
                 eligibleStudents.length === 0 ||
                 selectedPaper?.examStatus === "PUBLISHED"
               }
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A38E5] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#552AE2] disabled:opacity-50"
+              className={TEACHER_PRIMARY_BTN}
             >
               <Award className="h-3.5 w-3.5" />
               {saving ? "Saving Marks..." : "Save Subject Marks"}
@@ -693,6 +733,7 @@ export function TeacherLeaveAndNoticesPanel({
   initialStudentLeaveRequests = [],
   initialNotifications,
   notices,
+  mode = "all",
 }: {
   teacherId: string;
   defaultDate: string;
@@ -700,6 +741,7 @@ export function TeacherLeaveAndNoticesPanel({
   initialStudentLeaveRequests?: StudentLeaveApplicationItem[];
   initialNotifications: PortalNotificationItem[];
   notices: TeacherNoticeItem[];
+  mode?: "all" | "leave" | "notices";
 }) {
   const [leaveRequests, setLeaveRequests] = useState<TeacherLeaveRequestItem[]>(
     initialLeaveRequests,
@@ -816,8 +858,12 @@ export function TeacherLeaveAndNoticesPanel({
     }
   }
 
+  const showLeave = mode === "all" || mode === "leave";
+  const showNotices = mode === "all" || mode === "notices";
+
   return (
     <div className="space-y-4">
+      {showLeave && (
       <section className={CARD} aria-label="Class Student Leave Applications">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -899,8 +945,10 @@ export function TeacherLeaveAndNoticesPanel({
           )}
         </div>
       </section>
+      )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className={`grid grid-cols-1 gap-4 ${showLeave && showNotices ? "lg:grid-cols-2" : ""}`}>
+      {showLeave && (
       <section className={CARD} aria-label="Basic Leave Request Submission">
         <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
           <CalendarPlus className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" aria-hidden="true" />
@@ -1020,7 +1068,9 @@ export function TeacherLeaveAndNoticesPanel({
           )}
         </div>
       </section>
+      )}
 
+      {showNotices && (
       <section className={CARD} aria-label="School Notices and Notifications">
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
@@ -1062,6 +1112,7 @@ export function TeacherLeaveAndNoticesPanel({
           )}
         </div>
       </section>
+      )}
       </div>
     </div>
   );

@@ -4,7 +4,6 @@ import { portalService } from "@/server/school/portal-service";
 import { TenantUnauthorizedView } from "@/modules/school/components/tenant-unauthorized-view";
 import { TenantServiceUnavailableView } from "@/modules/school/components/tenant-service-unavailable-view";
 import { TenantFeatureLockedView } from "@/modules/school/components/tenant-feature-locked-view";
-import { TenantPortalShell } from "@/modules/school/components/portals/tenant-portal-shell";
 import { TeacherPortalView } from "@/modules/school/components/portals/teacher-portal-view";
 
 export const dynamic = "force-dynamic";
@@ -72,13 +71,26 @@ export default async function TeacherPortalPage({
   );
 
   return (
-    <TenantPortalShell
-      school={access.school}
-      user={access.session.user}
-      activePortal="teacher"
+    <TeacherPortalView
+      schoolSlug={access.school.slug}
+      data={data}
+      school={{
+        id: access.school.id,
+        name: access.school.name,
+        slug: access.school.slug,
+        uniqueId: access.school.uniqueId,
+        code: access.school.code,
+        affiliationBoard: access.school.affiliationBoard,
+      }}
+      user={{
+        id: access.session.user.id,
+        name: access.session.user.name,
+        role: access.session.user.role,
+        email: access.session.user.email,
+        phone: access.session.user.phone,
+      }}
       planName={access.entitlements.planName}
-    >
-      <TeacherPortalView schoolSlug={access.school.slug} data={data} />
-    </TenantPortalShell>
+      entitlements={access.entitlements}
+    />
   );
 }

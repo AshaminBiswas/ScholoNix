@@ -15,9 +15,17 @@ import type {
   PortalNotificationItem,
   StudentLeaveApplicationItem,
   StudentLeaveStatus,
+  TeacherDailyClassLogItem,
   TeacherLeaveRequestItem,
   TeacherLeaveStatus,
   TeacherLeaveType,
+  TeacherMockExamItem,
+  TeacherMockExamStatus,
+  TeacherMockMarkEntry,
+  TeacherMockQuestionItem,
+  TeacherQuestionPaperItem,
+  TeacherQuestionPaperSection,
+  TeacherQuestionPaperStatus,
 } from "@/modules/school/portals";
 
 interface StoredPortalNotification {
@@ -35,6 +43,9 @@ interface TenantPortalCoreState {
   notifications: StoredPortalNotification[];
   teacherLeaveRequests: TeacherLeaveRequestItem[];
   studentLeaveRequests: StudentLeaveApplicationItem[];
+  dailyClassLogs: TeacherDailyClassLogItem[];
+  mockExams: TeacherMockExamItem[];
+  questionPapers: TeacherQuestionPaperItem[];
 }
 
 const globalForPortalCore = globalThis as unknown as {
@@ -47,6 +58,9 @@ function defaultState(): TenantPortalCoreState {
     notifications: [],
     teacherLeaveRequests: [],
     studentLeaveRequests: [],
+    dailyClassLogs: [],
+    mockExams: [],
+    questionPapers: [],
   };
 }
 
@@ -58,6 +72,9 @@ function normalizeState(raw: Partial<TenantPortalCoreState> | null | undefined):
     notifications: Array.isArray(raw.notifications) ? raw.notifications : [],
     teacherLeaveRequests: Array.isArray(raw.teacherLeaveRequests) ? raw.teacherLeaveRequests : [],
     studentLeaveRequests: Array.isArray(raw.studentLeaveRequests) ? raw.studentLeaveRequests : [],
+    dailyClassLogs: Array.isArray(raw.dailyClassLogs) ? raw.dailyClassLogs : [],
+    mockExams: Array.isArray(raw.mockExams) ? raw.mockExams : [],
+    questionPapers: Array.isArray(raw.questionPapers) ? raw.questionPapers : [],
   };
 }
 
@@ -600,5 +617,351 @@ export const portalCoreStore = {
     });
 
     return updated;
+  },
+
+  async listDailyClassLogs(params: {
+    schoolId: string;
+    teacherId?: string | null;
+    isLeadership?: boolean;
+  }): Promise<TeacherDailyClassLogItem[]> {
+    const state = await getState(params.schoolId);
+    const items = params.teacherId
+      ? state.dailyClassLogs.filter((l) => l.teacherId === params.teacherId)
+      : params.isLeadership
+        ? state.dailyClassLogs
+        : [];
+    return items.slice(0, 80);
+  },
+
+  async upsertDailyClassLog(params: {
+    schoolId: string;
+    teacherId: string;
+    teacherName: string;
+    sessionDate: string;
+    periodNumber: number;
+    className: string;
+    sectionName: string;
+    subjectName: string;
+    topicTaught: string;
+    summary?: string | null;
+    homeworkNote?: string | null;
+  }): Promise<TeacherDailyClassLogItem> {
+    const nowIso = new Date().toISOString();
+    let saved!: TeacherDailyClassLogItem;
+
+    await saveState(params.schoolId, (state) => {
+      const existingIdx = state.dailyClassLogs.findIndex(
+        (l) =>
+          l.teacherId === params.teacherId &&
+          l.sessionDate === params.sessionDate &&
+          l.periodNumber === params.periodNumber &&
+          l.className.toLowerCase() === params.className.trim().toLowerCase() &&
+          l.sectionName.toLowerCase() === params.sectionName.trim().toLowerCase(),
+      );
+      if (existingIdx >= 0) {
+        const prev = state.dailyClassLogs[existingIdx]!;
+        saved = {
+          ...prev,
+          subjectName: params.subjectName.trim(),
+          topicTaught: params.topicTaught.trim(),
+          summary: params.summary?.trim() || null,
+          homeworkNote: params.homeworkNote?.trim() || null,
+          updatedAt: nowIso,
+        };
+        const nextList = [...state.dailyClassLogs];
+        nextList[existingIdx] = saved;
+        return { ...state, dailyClassLogs: nextList };
+      }
+
+      saved = {
+        id: randomUUID(),
+        schoolId: params.schoolId,
+        teacherId: params.teacherId,
+        teacherName: params.teacherName,
+        sessionDate: params.sessionDate,
+        periodNumber: params.periodNumber,
+        className: params.className.trim(),
+        sectionName: params.sectionName.trim() || "A",
+        subjectName: params.subjectName.trim(),
+        topicTaught: params.topicTaught.trim(),
+        summary: params.summary?.trim() || null,
+        homeworkNote: params.homeworkNote?.trim() || null,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      return {
+        ...state,
+        dailyClassLogs: [saved, ...state.dailyClassLogs].slice(0, 300),
+      };
+    });
+
+    return saved;
+  },
+
+  async listMockExams(params: {
+    schoolId: string;
+    teacherId?: string | null;
+    isLeadership?: boolean;
+  }): Promise<TeacherMockExamItem[]> {
+    const state = await getState(params.schoolId);
+    const items = params.teacherId
+      ? state.mockExams.filter((m) => m.teacherId === params.teacherId)
+      : params.isLeadership
+        ? state.mockExams
+        : [];
+    return items.slice(0, 80);
+  },
+
+  async findMockExamById(params: {
+    schoolId: string;
+    mockExamId: string;
+  }): Promise<TeacherMockExamItem | null> {
+    const state = await getState(params.schoolId);
+    return state.mockExams.find((m) => m.id === params.mockExamId) ?? null;
+  },
+
+  async saveMockExam(params: {
+    id?: string | null;
+    schoolId: string;
+    teacherId: string;
+    teacherName: string;
+    title: string;
+    className: string;
+    sectionName: string;
+    subjectName: string;
+    scheduledDate: string;
+    durationMinutes: number;
+    totalMarks: number;
+    passingMarks: number;
+    instructions?: string | null;
+    status: TeacherMockExamStatus;
+    questions: TeacherMockQuestionItem[];
+  }): Promise<TeacherMockExamItem> {
+    const nowIso = new Date().toISOString();
+    let saved!: TeacherMockExamItem;
+
+    await saveState(params.schoolId, (state) => {
+      if (params.id) {
+        const idx = state.mockExams.findIndex((m) => m.id === params.id);
+        if (idx < 0) throw new NotFoundError("Mock exam not found.");
+        const prev = state.mockExams[idx]!;
+        saved = {
+          ...prev,
+          title: params.title.trim(),
+          className: params.className.trim(),
+          sectionName: params.sectionName.trim() || "ALL",
+          subjectName: params.subjectName.trim(),
+          scheduledDate: params.scheduledDate,
+          durationMinutes: params.durationMinutes,
+          totalMarks: params.totalMarks,
+          passingMarks: params.passingMarks,
+          instructions: params.instructions?.trim() || null,
+          status: params.status,
+          questions: params.questions,
+          updatedAt: nowIso,
+        };
+        const nextList = [...state.mockExams];
+        nextList[idx] = saved;
+        return { ...state, mockExams: nextList };
+      }
+
+      saved = {
+        id: randomUUID(),
+        schoolId: params.schoolId,
+        teacherId: params.teacherId,
+        teacherName: params.teacherName,
+        title: params.title.trim(),
+        className: params.className.trim(),
+        sectionName: params.sectionName.trim() || "ALL",
+        subjectName: params.subjectName.trim(),
+        scheduledDate: params.scheduledDate,
+        durationMinutes: params.durationMinutes,
+        totalMarks: params.totalMarks,
+        passingMarks: params.passingMarks,
+        instructions: params.instructions?.trim() || null,
+        status: params.status,
+        questions: params.questions,
+        marks: [],
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      return {
+        ...state,
+        mockExams: [saved, ...state.mockExams].slice(0, 150),
+      };
+    });
+
+    return saved;
+  },
+
+  async deleteMockExam(params: { schoolId: string; mockExamId: string }): Promise<void> {
+    await saveState(params.schoolId, (state) => {
+      const exists = state.mockExams.some((m) => m.id === params.mockExamId);
+      if (!exists) throw new NotFoundError("Mock exam not found.");
+      return {
+        ...state,
+        mockExams: state.mockExams.filter((m) => m.id !== params.mockExamId),
+      };
+    });
+  },
+
+  async saveMockExamMarks(params: {
+    schoolId: string;
+    mockExamId: string;
+    entries: Array<{
+      studentId: string;
+      studentName: string;
+      marksObtained: number | null;
+      isAbsent: boolean;
+      remarks?: string | null;
+    }>;
+  }): Promise<TeacherMockExamItem> {
+    const nowIso = new Date().toISOString();
+    let updated!: TeacherMockExamItem;
+
+    await saveState(params.schoolId, (state) => {
+      const idx = state.mockExams.findIndex((m) => m.id === params.mockExamId);
+      if (idx < 0) throw new NotFoundError("Mock exam not found.");
+      const prev = state.mockExams[idx]!;
+      const byStudent = new Map<string, TeacherMockMarkEntry>(
+        prev.marks.map((entry) => [entry.studentId, entry]),
+      );
+      for (const e of params.entries) {
+        byStudent.set(e.studentId, {
+          studentId: e.studentId,
+          studentName: e.studentName,
+          marksObtained: e.isAbsent ? null : e.marksObtained,
+          isAbsent: e.isAbsent,
+          remarks: e.remarks?.trim() || null,
+          updatedAt: nowIso,
+        });
+      }
+      updated = {
+        ...prev,
+        marks: Array.from(byStudent.values()),
+        status: prev.status === "DRAFT" ? "COMPLETED" : prev.status,
+        updatedAt: nowIso,
+      };
+      const nextList = [...state.mockExams];
+      nextList[idx] = updated;
+      return { ...state, mockExams: nextList };
+    });
+
+    return updated;
+  },
+
+  async listQuestionPapers(params: {
+    schoolId: string;
+    teacherId?: string | null;
+    isLeadership?: boolean;
+  }): Promise<TeacherQuestionPaperItem[]> {
+    const state = await getState(params.schoolId);
+    const items = params.teacherId
+      ? state.questionPapers.filter((q) => q.teacherId === params.teacherId)
+      : params.isLeadership
+        ? state.questionPapers
+        : [];
+    return items.slice(0, 80);
+  },
+
+  async findQuestionPaperById(params: {
+    schoolId: string;
+    questionPaperId: string;
+  }): Promise<TeacherQuestionPaperItem | null> {
+    const state = await getState(params.schoolId);
+    return state.questionPapers.find((q) => q.id === params.questionPaperId) ?? null;
+  },
+
+  async saveQuestionPaper(params: {
+    id?: string | null;
+    schoolId: string;
+    teacherId: string;
+    teacherName: string;
+    examId?: string | null;
+    paperId?: string | null;
+    title: string;
+    term: string;
+    academicYear: string;
+    className: string;
+    sectionName: string;
+    subjectName: string;
+    durationMinutes: number;
+    maxMarks: number;
+    instructions?: string | null;
+    status: TeacherQuestionPaperStatus;
+    sections: TeacherQuestionPaperSection[];
+  }): Promise<TeacherQuestionPaperItem> {
+    const nowIso = new Date().toISOString();
+    let saved!: TeacherQuestionPaperItem;
+
+    await saveState(params.schoolId, (state) => {
+      if (params.id) {
+        const idx = state.questionPapers.findIndex((q) => q.id === params.id);
+        if (idx < 0) throw new NotFoundError("Question paper not found.");
+        const prev = state.questionPapers[idx]!;
+        saved = {
+          ...prev,
+          examId: params.examId?.trim() || null,
+          paperId: params.paperId?.trim() || null,
+          title: params.title.trim(),
+          term: params.term.trim(),
+          academicYear: params.academicYear.trim(),
+          className: params.className.trim(),
+          sectionName: params.sectionName.trim() || "ALL",
+          subjectName: params.subjectName.trim(),
+          durationMinutes: params.durationMinutes,
+          maxMarks: params.maxMarks,
+          instructions: params.instructions?.trim() || null,
+          status: params.status,
+          sections: params.sections,
+          updatedAt: nowIso,
+        };
+        const nextList = [...state.questionPapers];
+        nextList[idx] = saved;
+        return { ...state, questionPapers: nextList };
+      }
+
+      saved = {
+        id: randomUUID(),
+        schoolId: params.schoolId,
+        teacherId: params.teacherId,
+        teacherName: params.teacherName,
+        examId: params.examId?.trim() || null,
+        paperId: params.paperId?.trim() || null,
+        title: params.title.trim(),
+        term: params.term.trim(),
+        academicYear: params.academicYear.trim(),
+        className: params.className.trim(),
+        sectionName: params.sectionName.trim() || "ALL",
+        subjectName: params.subjectName.trim(),
+        durationMinutes: params.durationMinutes,
+        maxMarks: params.maxMarks,
+        instructions: params.instructions?.trim() || null,
+        status: params.status,
+        sections: params.sections,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      return {
+        ...state,
+        questionPapers: [saved, ...state.questionPapers].slice(0, 150),
+      };
+    });
+
+    return saved;
+  },
+
+  async deleteQuestionPaper(params: {
+    schoolId: string;
+    questionPaperId: string;
+  }): Promise<void> {
+    await saveState(params.schoolId, (state) => {
+      const exists = state.questionPapers.some((q) => q.id === params.questionPaperId);
+      if (!exists) throw new NotFoundError("Question paper not found.");
+      return {
+        ...state,
+        questionPapers: state.questionPapers.filter((q) => q.id !== params.questionPaperId),
+      };
+    });
   },
 };

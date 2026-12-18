@@ -730,4 +730,228 @@ describe("Starter Plan 9: Teacher Portal Core API, RBAC, Roster, Attendance, Mar
     expect(headmasterApprove.status).toBe(200);
     expect((await headmasterApprove.json()).leaveRequest.status).toBe("APPROVED");
   });
+
+  it("supports daily class logs, mock exams, mock marks entry, term question papers, assignment checks, and tenant isolation", async () => {
+    const tenant = await seedTeacherPortalTenant("assess");
+    const otherTenant = await seedTeacherPortalTenant("assess-iso");
+    const suffix = randomBytes(3).toString("hex");
+    const todayIso = new Date().toISOString().slice(0, 10);
+
+    // Enroll a student in Class V-A (Dr. Kavita Iyer's assigned class)
+    const stuRes = await studentsPost(
+      new NextRequest("http://localhost:3000/api/school/students", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.adminCookie },
+        body: JSON.stringify({
+          studentName: "Vivaan Kulkarni",
+          email: `vivaan-${suffix}@scholonix.example`,
+          grade: "Class V",
+          section: "A",
+          academicYear: "2026 – 2027",
+          guardianName: "Ramesh Kulkarni",
+          guardianRelation: "Father",
+          guardianPhone: "+919800055443",
+          guardianEmail: `ramesh-${suffix}@scholonix.example`,
+        }),
+      }),
+    );
+    expect(stuRes.status).toBe(201);
+    const studentId = String((await stuRes.json()).student.id);
+
+    // 1. LOG_DAILY_CLASS on assigned class succeeds; unassigned class blocked 403
+    const logOk = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "LOG_DAILY_CLASS",
+          sessionDate: todayIso,
+          periodNumber: 2,
+          className: "Class V",
+          sectionName: "A",
+          subjectName: "Physics",
+          topicTaught: "Force and Laws of Motion",
+          summary: "Solved numerical examples from Exercise 2.",
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(logOk.status).toBe(201);
+    expect((await logOk.json()).dailyClassLog.topicTaught).toBe("Force and Laws of Motion");
+
+    const logUnassigned = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "LOG_DAILY_CLASS",
+          sessionDate: todayIso,
+          periodNumber: 4,
+          className: "Class IX",
+          sectionName: "C",
+          subjectName: "History",
+          topicTaught: "Unauthorized Class Log",
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(logUnassigned.status).toBe(403);
+
+    // 2. SAVE_MOCK_EXAM + SAVE_MOCK_EXAM_MARKS + bounds & cross-tenant isolation
+    const mockCreate = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "SAVE_MOCK_EXAM",
+          title: "Weekly Kinematics Practice Test",
+          className: "Class V",
+          sectionName: "A",
+          subjectName: "Physics",
+          scheduledDate: todayIso,
+          durationMinutes: 45,
+          totalMarks: 20,
+          passingMarks: 8,
+          status: "PUBLISHED",
+          questions: [
+            {
+              prompt: "SI unit of acceleration?",
+              questionType: "MCQ",
+              marks: 2,
+              options: ["m/s", "m/s^2", "N", "J"],
+              correctAnswer: "m/s^2",
+            },
+          ],
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(mockCreate.status).toBe(201);
+    const mockExamId = String((await mockCreate.json()).mockExam.id);
+
+    const marksBadBounds = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "SAVE_MOCK_EXAM_MARKS",
+          mockExamId,
+          entries: [{ studentId, marksObtained: 25, isAbsent: false }],
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(marksBadBounds.status).toBe(400);
+
+    const marksOk = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "SAVE_MOCK_EXAM_MARKS",
+          mockExamId,
+          entries: [{ studentId, marksObtained: 18, isAbsent: false, remarks: "Well done" }],
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(marksOk.status).toBe(200);
+    expect((await marksOk.json()).mockExam.marks).toHaveLength(1);
+
+    const crossTenantMockDelete = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: otherTenant.teacherCookie },
+        body: JSON.stringify({
+          action: "DELETE_MOCK_EXAM",
+          mockExamId,
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect([400, 403, 404]).toContain(crossTenantMockDelete.status);
+
+    // 3. SAVE_QUESTION_PAPER + cross-tenant isolation
+    const qpCreate = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "SAVE_QUESTION_PAPER",
+          title: "Term 1 Summative Physics Paper",
+          term: "Term 1",
+          academicYear: "2026 – 2027",
+          className: "Class V",
+          sectionName: "A",
+          subjectName: "Physics",
+          durationMinutes: 120,
+          maxMarks: 100,
+          status: "FINALIZED",
+          sections: [
+            {
+              title: "Section A - Objective",
+              instructions: "Attempt all questions.",
+              questions: [
+                {
+                  prompt: "Define inertia with one example.",
+                  questionType: "SHORT",
+                  marks: 5,
+                  answerKey: "Tendency of an object to resist change in state of motion.",
+                },
+              ],
+            },
+          ],
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(qpCreate.status).toBe(201);
+    const qpId = String((await qpCreate.json()).questionPaper.id);
+
+    const portalGetRes = await portalGet(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        headers: { cookie: tenant.teacherCookie },
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(portalGetRes.status).toBe(200);
+    const portalPayload = (await portalGetRes.json()).data;
+    expect(portalPayload.dailyClassLogs.length).toBeGreaterThanOrEqual(1);
+    expect(portalPayload.mockExams.some((m: { id: string }) => m.id === mockExamId)).toBe(true);
+    expect(portalPayload.questionPapers.some((p: { id: string }) => p.id === qpId)).toBe(true);
+
+    const crossTenantQpDelete = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: otherTenant.teacherCookie },
+        body: JSON.stringify({
+          action: "DELETE_QUESTION_PAPER",
+          questionPaperId: qpId,
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect([400, 403, 404]).toContain(crossTenantQpDelete.status);
+
+    // 4. Owner cleanup
+    const delMockOk = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({ action: "DELETE_MOCK_EXAM", mockExamId }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(delMockOk.status).toBe(200);
+
+    const delQpOk = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({ action: "DELETE_QUESTION_PAPER", questionPaperId: qpId }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(delQpOk.status).toBe(200);
+  });
 });

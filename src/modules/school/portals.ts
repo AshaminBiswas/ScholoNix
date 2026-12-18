@@ -651,6 +651,106 @@ export interface TeacherHomeworkAssignmentSummary {
   submittedCount: number;
 }
 
+export type TeacherQuestionType = "MCQ" | "SHORT" | "LONG" | "NUMERICAL";
+
+export interface TeacherDailyClassLogItem {
+  id: string;
+  schoolId: string;
+  teacherId: string;
+  teacherName: string;
+  sessionDate: string;
+  periodNumber: number;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  topicTaught: string;
+  summary: string | null;
+  homeworkNote: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TeacherMockQuestionItem {
+  id: string;
+  prompt: string;
+  questionType: TeacherQuestionType;
+  marks: number;
+  options?: string[];
+  correctAnswer?: string | null;
+}
+
+export interface TeacherMockMarkEntry {
+  studentId: string;
+  studentName: string;
+  marksObtained: number | null;
+  isAbsent: boolean;
+  remarks: string | null;
+  updatedAt: string;
+}
+
+export type TeacherMockExamStatus = "DRAFT" | "PUBLISHED" | "COMPLETED";
+
+export interface TeacherMockExamItem {
+  id: string;
+  schoolId: string;
+  teacherId: string;
+  teacherName: string;
+  title: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  scheduledDate: string;
+  durationMinutes: number;
+  totalMarks: number;
+  passingMarks: number;
+  instructions: string | null;
+  status: TeacherMockExamStatus;
+  questions: TeacherMockQuestionItem[];
+  marks: TeacherMockMarkEntry[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TeacherQuestionPaperQuestion {
+  id: string;
+  prompt: string;
+  questionType: TeacherQuestionType;
+  marks: number;
+  options?: string[];
+  answerKey?: string | null;
+}
+
+export interface TeacherQuestionPaperSection {
+  id: string;
+  title: string;
+  instructions: string | null;
+  questions: TeacherQuestionPaperQuestion[];
+}
+
+export type TeacherQuestionPaperStatus = "DRAFT" | "FINALIZED";
+
+export interface TeacherQuestionPaperItem {
+  id: string;
+  schoolId: string;
+  teacherId: string;
+  teacherName: string;
+  examId: string | null;
+  paperId: string | null;
+  title: string;
+  term: string;
+  academicYear: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  durationMinutes: number;
+  maxMarks: number;
+  instructions: string | null;
+  status: TeacherQuestionPaperStatus;
+  sections: TeacherQuestionPaperSection[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface TeacherPortalPayload {
   linked: boolean;
   isPreviewMode: boolean;
@@ -726,6 +826,9 @@ export interface TeacherPortalPayload {
   existingExamMarks?: TeacherExamMarkItem[];
   notices?: TeacherNoticeItem[];
   homeworkAssignments?: TeacherHomeworkAssignmentSummary[];
+  dailyClassLogs?: TeacherDailyClassLogItem[];
+  mockExams?: TeacherMockExamItem[];
+  questionPapers?: TeacherQuestionPaperItem[];
   notifications?: PortalNotificationItem[];
   leaveRequests?: TeacherLeaveRequestItem[];
   studentLeaveRequests?: StudentLeaveApplicationItem[];

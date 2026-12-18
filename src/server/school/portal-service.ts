@@ -53,6 +53,7 @@ async function resolveStudentPhotoUrl(
   }
   return `/api/mobile/student/photo?studentId=${encodeURIComponent(studentId)}`;
 }
+import { randomUUID } from "crypto";
 import type {
   ParentPortalPayload,
   PortalExamScheduleItem,
@@ -63,13 +64,20 @@ import type {
   StudentLeaveStatus,
   StudentPortalPayload,
   TeacherAttendanceSessionSummary,
+  TeacherDailyClassLogItem,
   TeacherExamMarkItem,
   TeacherExamPaperOption,
   TeacherHomeworkAssignmentSummary,
   TeacherLeaveStatus,
   TeacherLeaveType,
+  TeacherMockExamItem,
+  TeacherMockExamStatus,
+  TeacherMockQuestionItem,
   TeacherNoticeItem,
   TeacherPortalPayload,
+  TeacherQuestionPaperItem,
+  TeacherQuestionPaperSection,
+  TeacherQuestionPaperStatus,
   TeacherRosterStudentItem,
 } from "@/modules/school/portals";
 
@@ -1349,6 +1357,9 @@ async function buildTeacherOperationalEnrichment(params: {
   assignedExamPapers: TeacherExamPaperOption[];
   existingExamMarks: TeacherExamMarkItem[];
   homeworkAssignments: TeacherHomeworkAssignmentSummary[];
+  dailyClassLogs: TeacherDailyClassLogItem[];
+  mockExams: TeacherMockExamItem[];
+  questionPapers: TeacherQuestionPaperItem[];
   notices: TeacherNoticeItem[];
   notifications: NonNullable<TeacherPortalPayload["notifications"]>;
   leaveRequests: NonNullable<TeacherPortalPayload["leaveRequests"]>;
@@ -1384,7 +1395,19 @@ async function buildTeacherOperationalEnrichment(params: {
     }
   }
 
-  const [schoolInfo, studentSnap, attWs, examsWs, coreFeed, leaveRequests, studentLeaveRequests, commsNotices] =
+  const [
+    schoolInfo,
+    studentSnap,
+    attWs,
+    examsWs,
+    coreFeed,
+    leaveRequests,
+    studentLeaveRequests,
+    dailyClassLogs,
+    mockExams,
+    questionPapers,
+    commsNotices,
+  ] =
     await Promise.all([
       resolveSchoolInfo(params.actor.schoolId, params.actor.schoolName),
       studentRepository.getSnapshot(params.actor.schoolId).catch(() => null),
@@ -1427,6 +1450,21 @@ async function buildTeacherOperationalEnrichment(params: {
       portalCoreStore.listStudentLeaveRequests({
         schoolId: params.actor.schoolId,
         classSections: params.isPreviewMode ? undefined : classTeacherPairs,
+        isLeadership: params.isPreviewMode,
+      }),
+      portalCoreStore.listDailyClassLogs({
+        schoolId: params.actor.schoolId,
+        teacherId: params.teacherId,
+        isLeadership: params.isPreviewMode,
+      }),
+      portalCoreStore.listMockExams({
+        schoolId: params.actor.schoolId,
+        teacherId: params.teacherId,
+        isLeadership: params.isPreviewMode,
+      }),
+      portalCoreStore.listQuestionPapers({
+        schoolId: params.actor.schoolId,
+        teacherId: params.teacherId,
         isLeadership: params.isPreviewMode,
       }),
       communicationService
@@ -1662,11 +1700,77 @@ async function buildTeacherOperationalEnrichment(params: {
     assignedExamPapers,
     existingExamMarks,
     homeworkAssignments,
+    dailyClassLogs,
+    mockExams,
+    questionPapers,
     notices,
     notifications,
     leaveRequests,
     studentLeaveRequests,
     contactVerification,
+  };
+}
+
+async function resolveTeacherActorAndAssertScope(
+  actor: PortalActorContext,
+  targetClass?: string,
+  targetSection?: string,
+  targetSubject?: string,
+): Promise<{
+  isLeadership: boolean;
+  teacherId: string;
+  teacherName: string;
+}> {
+  const upperRole = actor.role.toUpperCase();
+  const isLeadership = isSchoolLeadership(upperRole);
+  if (!isLeadership && upperRole !== "TEACHER") {
+    throw new AuthorizationError("Forbidden: Only Teachers or School Administrators can perform this action.");
+  }
+
+  const resolvedTeacher = await resolveTeacherProfileForActor(actor);
+  if (!resolvedTeacher.teacher && !isLeadership) {
+    throw new AuthorizationError("Forbidden: Your account is not linked to a teacher profile.");
+  }
+
+  const teacher = resolvedTeacher.teacher;
+  if (!isLeadership && teacher && targetClass) {
+    const scope = buildTeacherAssignmentScope(
+      teacher.allocations.map((a) => ({
+        className: a.className,
+        sectionName: a.sectionName,
+        subjectName: a.subjectName,
+      })),
+      teacher.assignedClasses,
+      teacher.subjects,
+    );
+    const cleanClass = targetClass.trim();
+    const cleanSection = (targetSection || "ALL").trim() || "ALL";
+    if (scope.classNames.size > 0) {
+      const classOk =
+        cleanSection.toUpperCase() === "ALL"
+          ? scope.classNames.has(cleanClass.toLowerCase())
+          : matchesTeacherClassSection(scope, cleanClass, cleanSection);
+      if (!classOk) {
+        throw new AuthorizationError(
+          `Forbidden: You are not assigned to ${cleanClass}${cleanSection.toUpperCase() === "ALL" ? "" : ` - ${cleanSection}`}.`,
+        );
+      }
+    }
+    if (
+      targetSubject &&
+      scope.subjects.size > 0 &&
+      !scope.subjects.has(targetSubject.trim().toLowerCase())
+    ) {
+      throw new AuthorizationError(
+        `Forbidden: You are not assigned to teach ${targetSubject.trim()}.`,
+      );
+    }
+  }
+
+  return {
+    isLeadership,
+    teacherId: teacher?.id ?? `leadership:${actor.userId}`,
+    teacherName: teacher?.fullName ?? actor.userName,
   };
 }
 
@@ -2644,6 +2748,9 @@ export const portalService = {
         assignedExamPapers: enrichment.assignedExamPapers,
         existingExamMarks: enrichment.existingExamMarks,
         homeworkAssignments: enrichment.homeworkAssignments,
+        dailyClassLogs: enrichment.dailyClassLogs,
+        mockExams: enrichment.mockExams,
+        questionPapers: enrichment.questionPapers,
         notices: enrichment.notices,
         notifications: enrichment.notifications,
         leaveRequests: enrichment.leaveRequests,
@@ -2888,6 +2995,9 @@ export const portalService = {
         assignedExamPapers: enrichment.assignedExamPapers,
         existingExamMarks: enrichment.existingExamMarks,
         homeworkAssignments: enrichment.homeworkAssignments,
+        dailyClassLogs: enrichment.dailyClassLogs,
+        mockExams: enrichment.mockExams,
+        questionPapers: enrichment.questionPapers,
         notices: enrichment.notices,
         notifications: enrichment.notifications,
         leaveRequests: enrichment.leaveRequests,
@@ -3928,5 +4038,404 @@ export const portalService = {
     });
 
     return result;
+  },
+
+  async logTeacherDailyClass(
+    actor: PortalActorContext,
+    input: {
+      sessionDate: string;
+      periodNumber: number;
+      className: string;
+      sectionName: string;
+      subjectName: string;
+      topicTaught: string;
+      summary?: string | null;
+      homeworkNote?: string | null;
+    },
+  ): Promise<TeacherDailyClassLogItem> {
+    const resolved = await resolveTeacherActorAndAssertScope(
+      actor,
+      input.className,
+      input.sectionName,
+      input.subjectName,
+    );
+
+    const logItem = await portalCoreStore.upsertDailyClassLog({
+      schoolId: actor.schoolId,
+      teacherId: resolved.teacherId,
+      teacherName: resolved.teacherName,
+      sessionDate: input.sessionDate,
+      periodNumber: input.periodNumber,
+      className: input.className,
+      sectionName: input.sectionName,
+      subjectName: input.subjectName,
+      topicTaught: input.topicTaught,
+      summary: input.summary,
+      homeworkNote: input.homeworkNote,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_TEACHER_DAILY_CLASS_LOGGED",
+      entityType: "teacher_daily_class_logs",
+      entityId: logItem.id,
+      details: {
+        sessionDate: logItem.sessionDate,
+        periodNumber: logItem.periodNumber,
+        className: logItem.className,
+        sectionName: logItem.sectionName,
+        subjectName: logItem.subjectName,
+      },
+    });
+
+    return logItem;
+  },
+
+  async saveTeacherMockExam(
+    actor: PortalActorContext,
+    input: {
+      id?: string | null;
+      title: string;
+      className: string;
+      sectionName: string;
+      subjectName: string;
+      scheduledDate: string;
+      durationMinutes: number;
+      totalMarks: number;
+      passingMarks: number;
+      instructions?: string | null;
+      status: TeacherMockExamStatus;
+      questions: Array<{
+        id?: string;
+        prompt: string;
+        questionType: "MCQ" | "SHORT" | "LONG" | "NUMERICAL";
+        marks: number;
+        options?: string[];
+        correctAnswer?: string | null;
+      }>;
+    },
+  ): Promise<TeacherMockExamItem> {
+    if (input.passingMarks > input.totalMarks) {
+      throw new ValidationError("Passing marks cannot exceed total marks.");
+    }
+    const resolved = await resolveTeacherActorAndAssertScope(
+      actor,
+      input.className,
+      input.sectionName,
+      input.subjectName,
+    );
+
+    if (input.id) {
+      const existing = await portalCoreStore.findMockExamById({
+        schoolId: actor.schoolId,
+        mockExamId: input.id,
+      });
+      if (!existing) throw new ValidationError("Mock exam not found.");
+      if (!resolved.isLeadership && existing.teacherId !== resolved.teacherId) {
+        throw new AuthorizationError("Forbidden: You can only edit mock exams you created.");
+      }
+    }
+
+    const normalizedQuestions: TeacherMockQuestionItem[] = input.questions.map((q) => ({
+      id: q.id?.trim() || randomUUID(),
+      prompt: q.prompt.trim(),
+      questionType: q.questionType,
+      marks: q.marks,
+      options: q.options?.map((o) => o.trim()).filter(Boolean),
+      correctAnswer: q.correctAnswer?.trim() || null,
+    }));
+
+    const saved = await portalCoreStore.saveMockExam({
+      id: input.id,
+      schoolId: actor.schoolId,
+      teacherId: resolved.teacherId,
+      teacherName: resolved.teacherName,
+      title: input.title,
+      className: input.className,
+      sectionName: input.sectionName,
+      subjectName: input.subjectName,
+      scheduledDate: input.scheduledDate,
+      durationMinutes: input.durationMinutes,
+      totalMarks: input.totalMarks,
+      passingMarks: input.passingMarks,
+      instructions: input.instructions,
+      status: input.status,
+      questions: normalizedQuestions,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: input.id ? "PORTAL_TEACHER_MOCK_EXAM_UPDATED" : "PORTAL_TEACHER_MOCK_EXAM_CREATED",
+      entityType: "teacher_mock_exams",
+      entityId: saved.id,
+      details: {
+        title: saved.title,
+        className: saved.className,
+        sectionName: saved.sectionName,
+        subjectName: saved.subjectName,
+        totalMarks: saved.totalMarks,
+        status: saved.status,
+      },
+    });
+
+    return saved;
+  },
+
+  async deleteTeacherMockExam(
+    actor: PortalActorContext,
+    input: { mockExamId: string },
+  ): Promise<{ deleted: true }> {
+    const resolved = await resolveTeacherActorAndAssertScope(actor);
+    const existing = await portalCoreStore.findMockExamById({
+      schoolId: actor.schoolId,
+      mockExamId: input.mockExamId,
+    });
+    if (!existing) throw new ValidationError("Mock exam not found.");
+    if (!resolved.isLeadership && existing.teacherId !== resolved.teacherId) {
+      throw new AuthorizationError("Forbidden: You can only delete mock exams you created.");
+    }
+
+    await portalCoreStore.deleteMockExam({
+      schoolId: actor.schoolId,
+      mockExamId: input.mockExamId,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_TEACHER_MOCK_EXAM_DELETED",
+      entityType: "teacher_mock_exams",
+      entityId: input.mockExamId,
+      details: { title: existing.title },
+    });
+
+    return { deleted: true };
+  },
+
+  async saveTeacherMockExamMarks(
+    actor: PortalActorContext,
+    input: {
+      mockExamId: string;
+      entries: Array<{
+        studentId: string;
+        marksObtained: number | null;
+        isAbsent: boolean;
+        remarks?: string | null;
+      }>;
+    },
+  ): Promise<TeacherMockExamItem> {
+    const existing = await portalCoreStore.findMockExamById({
+      schoolId: actor.schoolId,
+      mockExamId: input.mockExamId,
+    });
+    if (!existing) {
+      throw new ValidationError("Mock exam not found.");
+    }
+
+    const resolved = await resolveTeacherActorAndAssertScope(
+      actor,
+      existing.className,
+      existing.sectionName,
+      existing.subjectName,
+    );
+    if (!resolved.isLeadership && existing.teacherId !== resolved.teacherId) {
+      throw new AuthorizationError("Forbidden: You can only enter marks for your own mock exams.");
+    }
+
+    for (const entry of input.entries) {
+      if (!entry.isAbsent && entry.marksObtained !== null && entry.marksObtained > existing.totalMarks) {
+        throw new ValidationError(
+          `Marks obtained (${entry.marksObtained}) cannot exceed total marks (${existing.totalMarks}).`,
+        );
+      }
+    }
+
+    const studentSnap = await studentRepository.getSnapshot(actor.schoolId, {
+      asPlatformAdmin: resolved.isLeadership,
+    });
+    const studentById = new Map(studentSnap.students.map((s) => [s.id, s]));
+
+    const hydratedEntries = input.entries.map((entry) => {
+      const stu = studentById.get(entry.studentId);
+      if (!stu) {
+        throw new ValidationError("One or more students do not belong to this school.");
+      }
+      if (stu.currentGrade.trim().toLowerCase() !== existing.className.trim().toLowerCase()) {
+        throw new AuthorizationError(
+          `Forbidden: Student ${stu.studentName} is not enrolled in ${existing.className}.`,
+        );
+      }
+      return {
+        studentId: stu.id,
+        studentName: stu.studentName,
+        marksObtained: entry.marksObtained,
+        isAbsent: entry.isAbsent,
+        remarks: entry.remarks ?? null,
+      };
+    });
+
+    const updated = await portalCoreStore.saveMockExamMarks({
+      schoolId: actor.schoolId,
+      mockExamId: input.mockExamId,
+      entries: hydratedEntries,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_TEACHER_MOCK_MARKS_SAVED",
+      entityType: "teacher_mock_exams",
+      entityId: updated.id,
+      details: { count: hydratedEntries.length, title: updated.title },
+    });
+
+    return updated;
+  },
+
+  async saveTeacherQuestionPaper(
+    actor: PortalActorContext,
+    input: {
+      id?: string | null;
+      examId?: string | null;
+      paperId?: string | null;
+      title: string;
+      term: string;
+      academicYear: string;
+      className: string;
+      sectionName: string;
+      subjectName: string;
+      durationMinutes: number;
+      maxMarks: number;
+      instructions?: string | null;
+      status: TeacherQuestionPaperStatus;
+      sections: Array<{
+        id?: string;
+        title: string;
+        instructions?: string | null;
+        questions: Array<{
+          id?: string;
+          prompt: string;
+          questionType: "MCQ" | "SHORT" | "LONG" | "NUMERICAL";
+          marks: number;
+          options?: string[];
+          answerKey?: string | null;
+        }>;
+      }>;
+    },
+  ): Promise<TeacherQuestionPaperItem> {
+    const resolved = await resolveTeacherActorAndAssertScope(
+      actor,
+      input.className,
+      input.sectionName,
+      input.subjectName,
+    );
+
+    if (input.id) {
+      const existing = await portalCoreStore.findQuestionPaperById({
+        schoolId: actor.schoolId,
+        questionPaperId: input.id,
+      });
+      if (!existing) throw new ValidationError("Question paper not found.");
+      if (!resolved.isLeadership && existing.teacherId !== resolved.teacherId) {
+        throw new AuthorizationError("Forbidden: You can only edit question papers you created.");
+      }
+    }
+
+    const normalizedSections: TeacherQuestionPaperSection[] = input.sections.map((sec) => ({
+      id: sec.id?.trim() || randomUUID(),
+      title: sec.title.trim(),
+      instructions: sec.instructions?.trim() || null,
+      questions: sec.questions.map((q) => ({
+        id: q.id?.trim() || randomUUID(),
+        prompt: q.prompt.trim(),
+        questionType: q.questionType,
+        marks: q.marks,
+        options: q.options?.map((o) => o.trim()).filter(Boolean),
+        answerKey: q.answerKey?.trim() || null,
+      })),
+    }));
+
+    const totalSectionMarks = normalizedSections.reduce(
+      (sum, s) => sum + s.questions.reduce((qSum, q) => qSum + q.marks, 0),
+      0,
+    );
+    if (totalSectionMarks > input.maxMarks) {
+      throw new ValidationError(
+        `Total question marks (${totalSectionMarks}) exceed paper max marks (${input.maxMarks}).`,
+      );
+    }
+
+    const saved = await portalCoreStore.saveQuestionPaper({
+      id: input.id,
+      schoolId: actor.schoolId,
+      teacherId: resolved.teacherId,
+      teacherName: resolved.teacherName,
+      examId: input.examId,
+      paperId: input.paperId,
+      title: input.title,
+      term: input.term,
+      academicYear: input.academicYear,
+      className: input.className,
+      sectionName: input.sectionName,
+      subjectName: input.subjectName,
+      durationMinutes: input.durationMinutes,
+      maxMarks: input.maxMarks,
+      instructions: input.instructions,
+      status: input.status,
+      sections: normalizedSections,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: input.id
+        ? "PORTAL_TEACHER_QUESTION_PAPER_UPDATED"
+        : "PORTAL_TEACHER_QUESTION_PAPER_CREATED",
+      entityType: "teacher_question_papers",
+      entityId: saved.id,
+      details: {
+        title: saved.title,
+        term: saved.term,
+        className: saved.className,
+        subjectName: saved.subjectName,
+        maxMarks: saved.maxMarks,
+        status: saved.status,
+      },
+    });
+
+    return saved;
+  },
+
+  async deleteTeacherQuestionPaper(
+    actor: PortalActorContext,
+    input: { questionPaperId: string },
+  ): Promise<{ deleted: true }> {
+    const resolved = await resolveTeacherActorAndAssertScope(actor);
+    const existing = await portalCoreStore.findQuestionPaperById({
+      schoolId: actor.schoolId,
+      questionPaperId: input.questionPaperId,
+    });
+    if (!existing) throw new ValidationError("Question paper not found.");
+    if (!resolved.isLeadership && existing.teacherId !== resolved.teacherId) {
+      throw new AuthorizationError("Forbidden: You can only delete question papers you created.");
+    }
+
+    await portalCoreStore.deleteQuestionPaper({
+      schoolId: actor.schoolId,
+      questionPaperId: input.questionPaperId,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_TEACHER_QUESTION_PAPER_DELETED",
+      entityType: "teacher_question_papers",
+      entityId: input.questionPaperId,
+      details: { title: existing.title },
+    });
+
+    return { deleted: true };
   },
 };

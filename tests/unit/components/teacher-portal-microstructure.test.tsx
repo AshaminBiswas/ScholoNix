@@ -5,6 +5,14 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { TeacherPortalView } from "@/modules/school/components/portals/teacher-portal-view";
 import type { TeacherPortalPayload } from "@/modules/school/portals";
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    prefetch: vi.fn(),
+    refresh: vi.fn(),
+  }),
+}));
+
 function buildTeacherPayload(): TeacherPortalPayload {
   return {
     linked: true,
@@ -155,16 +163,19 @@ describe("Starter Plan 9: Teacher Portal Core Micro-Structure & Light/Dark UI", 
     vi.restoreAllMocks();
   });
 
-  it("renders dashboard, assigned classes, searchable roster, and full Light/Dark theme classes", () => {
+  it("renders redesigned workspace shell, KPI dashboard, roster search, and canonical Light/Dark theme classes", () => {
     const { container } = render(
       <TeacherPortalView schoolSlug="sunrise" data={buildTeacherPayload()} />,
     );
 
-    expect(screen.getByText("Sunrise Public School · CBSE")).toBeTruthy();
-    expect(screen.getByText("Dr. Kavita Iyer")).toBeTruthy();
+    expect(screen.getAllByText(/Sunrise Public School/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Dr. Kavita Iyer").length).toBeGreaterThan(0);
+    expect(screen.getByText("Science Symposium")).toBeTruthy();
+
+    // Navigate to Classes & Roster section via workspace sidebar
+    fireEvent.click(screen.getAllByRole("button", { name: /Classes & Roster/i })[0]!);
     expect(screen.getByText("Rohan Mehta")).toBeTruthy();
     expect(screen.getByText("Sneha Nair")).toBeTruthy();
-    expect(screen.getByText("Science Symposium")).toBeTruthy();
 
     // Filter student roster search
     fireEvent.change(screen.getByLabelText("Search roster students"), {
@@ -173,15 +184,108 @@ describe("Starter Plan 9: Teacher Portal Core Micro-Structure & Light/Dark UI", 
     expect(screen.queryByText("Rohan Mehta")).toBeNull();
     expect(screen.getByText("Sneha Nair")).toBeTruthy();
 
-    // Verify dual light/dark mode tokens across surface and text elements
+    // Verify canonical dual Light/Dark mode tokens across surface, border, and text elements
     const html = container.innerHTML;
-    expect(html).toContain("dark:bg-[#0F172A]/95");
+    expect(html).toContain("dark:bg-[#111827]");
+    expect(html).toContain("dark:bg-[#0B0F24]");
+    expect(html).toContain("dark:border-[#2E2A69]");
     expect(html).toContain("dark:text-[#F8FAFC]");
   });
 
-  it("supports personal timetable, class attendance marking, exam marks entry, and leave request submission", async () => {
+  it("supports daily & weekly classes, mock exams, question papers, attendance, exam marks, and leave requests", async () => {
     const fetchMock = vi.spyOn(global, "fetch").mockImplementation(async (_url, init) => {
       const body = JSON.parse(String(init?.body ?? "{}"));
+      if (body.action === "LOG_DAILY_CLASS") {
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            dailyClassLog: {
+              id: "dlog-1",
+              schoolId: "sch-1",
+              teacherId: "tch-1",
+              teacherName: "Dr. Kavita Iyer",
+              sessionDate: body.sessionDate,
+              periodNumber: body.periodNumber,
+              className: body.className,
+              sectionName: body.sectionName,
+              subjectName: body.subjectName,
+              topicTaught: body.topicTaught,
+              summary: body.summary ?? null,
+              homeworkNote: body.homeworkNote ?? null,
+              createdAt: "2026-12-02T10:00:00.000Z",
+              updatedAt: "2026-12-02T10:00:00.000Z",
+            },
+          }),
+        } as Response;
+      }
+      if (body.action === "SAVE_MOCK_EXAM") {
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            mockExam: {
+              id: "mock-1",
+              schoolId: "sch-1",
+              teacherId: "tch-1",
+              teacherName: "Dr. Kavita Iyer",
+              title: body.title,
+              className: body.className,
+              sectionName: body.sectionName,
+              subjectName: body.subjectName,
+              scheduledDate: body.scheduledDate,
+              durationMinutes: body.durationMinutes,
+              totalMarks: body.totalMarks,
+              passingMarks: body.passingMarks,
+              instructions: body.instructions ?? null,
+              status: body.status,
+              questions: (body.questions ?? []).map(
+                (q: Record<string, unknown>, idx: number) => ({
+                  id: `mq-${idx + 1}`,
+                  ...q,
+                }),
+              ),
+              marks: [],
+              createdAt: "2026-12-02T10:00:00.000Z",
+              updatedAt: "2026-12-02T10:00:00.000Z",
+            },
+          }),
+        } as Response;
+      }
+      if (body.action === "SAVE_QUESTION_PAPER") {
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            questionPaper: {
+              id: "qp-1",
+              schoolId: "sch-1",
+              teacherId: "tch-1",
+              teacherName: "Dr. Kavita Iyer",
+              examId: body.examId ?? null,
+              paperId: body.paperId ?? null,
+              title: body.title,
+              term: body.term,
+              academicYear: body.academicYear,
+              className: body.className,
+              sectionName: body.sectionName,
+              subjectName: body.subjectName,
+              durationMinutes: body.durationMinutes,
+              maxMarks: body.maxMarks,
+              instructions: body.instructions ?? null,
+              status: body.status,
+              sections: (body.sections ?? []).map(
+                (sec: Record<string, unknown>, sIdx: number) => ({
+                  id: `sec-${sIdx + 1}`,
+                  ...sec,
+                }),
+              ),
+              createdAt: "2026-12-02T10:00:00.000Z",
+              updatedAt: "2026-12-02T10:00:00.000Z",
+            },
+          }),
+        } as Response;
+      }
       if (body.action === "SUBMIT_LEAVE_REQUEST") {
         return {
           ok: true,
@@ -214,40 +318,72 @@ describe("Starter Plan 9: Teacher Portal Core Micro-Structure & Light/Dark UI", 
 
     render(<TeacherPortalView schoolSlug="sunrise" data={buildTeacherPayload()} />);
 
-    // 1. Personal Timetable tab
-    fireEvent.click(screen.getByRole("tab", { name: /My Timetable/i }));
-    expect(screen.getByText("My Personal Teaching Timetable")).toBeTruthy();
-    expect(screen.getByText(/Lab 2/)).toBeTruthy();
+    // 1. Daily Classes session logging
+    fireEvent.click(screen.getAllByRole("button", { name: /Daily Classes/i })[0]!);
+    fireEvent.change(screen.getByLabelText("Topic Taught"), {
+      target: { value: "Chapter 1: Kinematics & Motion" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Save Daily Class Log/i }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(String(fetchMock.mock.calls[0]?.[1]?.body)).toContain("LOG_DAILY_CLASS");
 
-    // 2. Class Attendance Marking tab -> mark Sneha Absent & save
-    fireEvent.click(screen.getByRole("tab", { name: /Mark Attendance/i }));
+    // 2. Weekly Classes Timetable
+    fireEvent.click(screen.getAllByRole("button", { name: /Weekly Classes/i })[0]!);
+    expect(screen.getByText("Weekly Classes Timetable")).toBeTruthy();
+    expect(screen.getAllByText(/Lab 2/).length).toBeGreaterThan(0);
+
+    // 3. Mock Exams Builder
+    fireEvent.click(screen.getAllByRole("button", { name: /Mock Exams/i })[0]!);
+    fireEvent.change(screen.getByLabelText("Mock Exam Title"), {
+      target: { value: "Unit 2 Kinematics Mock" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter question prompt..."), {
+      target: { value: "State Newton's second law of motion." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Create Mock Exam/i }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(String(fetchMock.mock.calls[1]?.[1]?.body)).toContain("SAVE_MOCK_EXAM");
+
+    // 4. Term Exam Question Paper Builder
+    fireEvent.click(screen.getAllByRole("button", { name: /Question Papers/i })[0]!);
+    fireEvent.change(screen.getByLabelText("Question Paper Title"), {
+      target: { value: "Term 1 Physics Question Paper" },
+    });
+    fireEvent.change(screen.getAllByPlaceholderText("Question prompt...")[0]!, {
+      target: { value: "Derive the third equation of motion." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Save Term Question Paper/i }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    expect(String(fetchMock.mock.calls[2]?.[1]?.body)).toContain("SAVE_QUESTION_PAPER");
+
+    // 5. Class Attendance Marking -> mark Sneha Absent & save
+    fireEvent.click(screen.getAllByRole("button", { name: /Mark Attendance/i })[0]!);
     const snehaGroup = screen.getByRole("group", { name: "Status for Sneha Nair" });
     fireEvent.click(snehaGroup.querySelector("button:nth-child(2)")!);
     fireEvent.click(screen.getByRole("button", { name: /Save Class Attendance/i }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(4));
+    expect(String(fetchMock.mock.calls[3]?.[1]?.body)).toContain("MARK_CLASS_ATTENDANCE");
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(String(fetchMock.mock.calls[0]?.[1]?.body)).toContain("MARK_CLASS_ATTENDANCE");
-
-    // 3. Exam Marks Entry tab -> enter 92 for Rohan & save
-    fireEvent.click(screen.getByRole("tab", { name: /Marks Entry/i }));
+    // 6. Official Exam Marks Entry -> enter 92 for Rohan & save
+    fireEvent.click(screen.getAllByRole("button", { name: /Marks Entry/i })[0]!);
     fireEvent.change(screen.getByLabelText("Marks for Rohan Mehta"), {
       target: { value: "92" },
     });
     fireEvent.click(screen.getByRole("button", { name: /Save Subject Marks/i }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(5));
+    expect(String(fetchMock.mock.calls[4]?.[1]?.body)).toContain("SAVE_EXAM_MARKS");
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-    expect(String(fetchMock.mock.calls[1]?.[1]?.body)).toContain("SAVE_EXAM_MARKS");
-
-    // 4. Notices, Calendar & Leave tab -> submit leave + mark notifications read
-    fireEvent.click(screen.getByRole("tab", { name: /Notices, Calendar & Leave/i }));
-    expect(screen.getByText("Faculty Meeting")).toBeTruthy();
-
+    // 7. Leave Requests -> submit teacher leave
+    fireEvent.click(screen.getAllByRole("button", { name: /Leave Requests/i })[0]!);
     fireEvent.change(screen.getByPlaceholderText("Reason for leave request..."), {
       target: { value: "Medical appointment scheduled." },
     });
     fireEvent.click(screen.getByRole("button", { name: /Submit Leave Request/i }));
-
     await waitFor(() => expect(screen.getByText("PENDING")).toBeTruthy());
-    expect(String(fetchMock.mock.calls[2]?.[1]?.body)).toContain("SUBMIT_LEAVE_REQUEST");
+    expect(String(fetchMock.mock.calls[5]?.[1]?.body)).toContain("SUBMIT_LEAVE_REQUEST");
+
+    // 8. Notices & Calendar
+    fireEvent.click(screen.getAllByRole("button", { name: /Notices & Calendar/i })[0]!);
+    expect(screen.getByText("Faculty Meeting")).toBeTruthy();
   });
 });

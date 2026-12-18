@@ -115,6 +115,106 @@ const portalActionSchema = z.discriminatedUnion("action", [
     title: z.string().trim().max(120).optional().nullable(),
     body: z.string().trim().min(3).max(800),
   }),
+  z.object({
+    action: z.literal("LOG_DAILY_CLASS"),
+    sessionDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
+    periodNumber: z.number().int().min(1).max(15),
+    className: z.string().trim().min(1).max(60),
+    sectionName: z.string().trim().min(1).max(20).default("A"),
+    subjectName: z.string().trim().min(1).max(100),
+    topicTaught: z.string().trim().min(2).max(240),
+    summary: z.string().trim().max(1000).optional().nullable(),
+    homeworkNote: z.string().trim().max(400).optional().nullable(),
+  }),
+  z.object({
+    action: z.literal("SAVE_MOCK_EXAM"),
+    id: z.string().trim().optional().nullable(),
+    title: z.string().trim().min(2).max(160),
+    className: z.string().trim().min(1).max(60),
+    sectionName: z.string().trim().min(1).max(20).default("ALL"),
+    subjectName: z.string().trim().min(1).max(100),
+    scheduledDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
+    durationMinutes: z.number().int().min(5).max(360).default(45),
+    totalMarks: z.number().finite().positive().max(1000),
+    passingMarks: z.number().finite().min(0).max(1000),
+    instructions: z.string().trim().max(1000).optional().nullable(),
+    status: z.enum(["DRAFT", "PUBLISHED", "COMPLETED"]).default("PUBLISHED"),
+    questions: z
+      .array(
+        z.object({
+          id: z.string().trim().optional(),
+          prompt: z.string().trim().min(2).max(600),
+          questionType: z.enum(["MCQ", "SHORT", "LONG", "NUMERICAL"]).default("MCQ"),
+          marks: z.number().finite().positive().max(200),
+          options: z.array(z.string().trim().max(240)).max(6).optional(),
+          correctAnswer: z.string().trim().max(400).optional().nullable(),
+        }),
+      )
+      .max(100)
+      .default([]),
+  }),
+  z.object({
+    action: z.literal("DELETE_MOCK_EXAM"),
+    mockExamId: z.string().trim().min(1),
+  }),
+  z.object({
+    action: z.literal("SAVE_MOCK_EXAM_MARKS"),
+    mockExamId: z.string().trim().min(1),
+    entries: z
+      .array(
+        z.object({
+          studentId: z.string().trim().min(1),
+          marksObtained: z.number().finite().min(0).nullable(),
+          isAbsent: z.boolean().default(false),
+          remarks: z.string().trim().max(240).optional().nullable(),
+        }),
+      )
+      .min(1)
+      .max(300),
+  }),
+  z.object({
+    action: z.literal("SAVE_QUESTION_PAPER"),
+    id: z.string().trim().optional().nullable(),
+    examId: z.string().trim().optional().nullable(),
+    paperId: z.string().trim().optional().nullable(),
+    title: z.string().trim().min(2).max(160),
+    term: z.string().trim().min(1).max(64),
+    academicYear: z.string().trim().min(4).max(32).default("2026 – 2027"),
+    className: z.string().trim().min(1).max(60),
+    sectionName: z.string().trim().min(1).max(20).default("ALL"),
+    subjectName: z.string().trim().min(1).max(100),
+    durationMinutes: z.number().int().min(15).max(360).default(180),
+    maxMarks: z.number().finite().positive().max(1000),
+    instructions: z.string().trim().max(1500).optional().nullable(),
+    status: z.enum(["DRAFT", "FINALIZED"]).default("FINALIZED"),
+    sections: z
+      .array(
+        z.object({
+          id: z.string().trim().optional(),
+          title: z.string().trim().min(1).max(120),
+          instructions: z.string().trim().max(400).optional().nullable(),
+          questions: z
+            .array(
+              z.object({
+                id: z.string().trim().optional(),
+                prompt: z.string().trim().min(2).max(800),
+                questionType: z.enum(["MCQ", "SHORT", "LONG", "NUMERICAL"]).default("SHORT"),
+                marks: z.number().finite().positive().max(200),
+                options: z.array(z.string().trim().max(240)).max(6).optional(),
+                answerKey: z.string().trim().max(600).optional().nullable(),
+              }),
+            )
+            .min(1)
+            .max(100),
+        }),
+      )
+      .min(1)
+      .max(12),
+  }),
+  z.object({
+    action: z.literal("DELETE_QUESTION_PAPER"),
+    questionPaperId: z.string().trim().min(1),
+  }),
 ]);
 
 export const dynamic = "force-dynamic";
@@ -374,6 +474,86 @@ export async function POST(
         body: parsed.body,
       });
       return NextResponse.json({ success: true, remark }, { status: 201 });
+    }
+
+    if (parsed.action === "LOG_DAILY_CLASS") {
+      const dailyClassLog = await portalService.logTeacherDailyClass(actor, {
+        sessionDate: parsed.sessionDate,
+        periodNumber: parsed.periodNumber,
+        className: parsed.className,
+        sectionName: parsed.sectionName,
+        subjectName: parsed.subjectName,
+        topicTaught: parsed.topicTaught,
+        summary: parsed.summary,
+        homeworkNote: parsed.homeworkNote,
+      });
+      return NextResponse.json({ success: true, dailyClassLog }, { status: 201 });
+    }
+
+    if (parsed.action === "SAVE_MOCK_EXAM") {
+      const mockExam = await portalService.saveTeacherMockExam(actor, {
+        id: parsed.id,
+        title: parsed.title,
+        className: parsed.className,
+        sectionName: parsed.sectionName,
+        subjectName: parsed.subjectName,
+        scheduledDate: parsed.scheduledDate,
+        durationMinutes: parsed.durationMinutes,
+        totalMarks: parsed.totalMarks,
+        passingMarks: parsed.passingMarks,
+        instructions: parsed.instructions,
+        status: parsed.status,
+        questions: parsed.questions,
+      });
+      return NextResponse.json(
+        { success: true, mockExam },
+        { status: parsed.id ? 200 : 201 },
+      );
+    }
+
+    if (parsed.action === "DELETE_MOCK_EXAM") {
+      const result = await portalService.deleteTeacherMockExam(actor, {
+        mockExamId: parsed.mockExamId,
+      });
+      return NextResponse.json({ success: true, ...result });
+    }
+
+    if (parsed.action === "SAVE_MOCK_EXAM_MARKS") {
+      const mockExam = await portalService.saveTeacherMockExamMarks(actor, {
+        mockExamId: parsed.mockExamId,
+        entries: parsed.entries,
+      });
+      return NextResponse.json({ success: true, mockExam });
+    }
+
+    if (parsed.action === "SAVE_QUESTION_PAPER") {
+      const questionPaper = await portalService.saveTeacherQuestionPaper(actor, {
+        id: parsed.id,
+        examId: parsed.examId,
+        paperId: parsed.paperId,
+        title: parsed.title,
+        term: parsed.term,
+        academicYear: parsed.academicYear,
+        className: parsed.className,
+        sectionName: parsed.sectionName,
+        subjectName: parsed.subjectName,
+        durationMinutes: parsed.durationMinutes,
+        maxMarks: parsed.maxMarks,
+        instructions: parsed.instructions,
+        status: parsed.status,
+        sections: parsed.sections,
+      });
+      return NextResponse.json(
+        { success: true, questionPaper },
+        { status: parsed.id ? 200 : 201 },
+      );
+    }
+
+    if (parsed.action === "DELETE_QUESTION_PAPER") {
+      const result = await portalService.deleteTeacherQuestionPaper(actor, {
+        questionPaperId: parsed.questionPaperId,
+      });
+      return NextResponse.json({ success: true, ...result });
     }
 
     await portalService.markNotificationsRead(actor, parsed.notificationId);
