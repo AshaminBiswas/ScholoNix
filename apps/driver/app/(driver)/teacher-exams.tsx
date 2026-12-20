@@ -237,6 +237,7 @@ export default function TeacherExamsDashboardScreen() {
     }
 
     for (const p of assignedPapers) {
+      if (p.paperId.startsWith("mock-paper-")) continue;
       rows.push({
         id: `paper-${p.examId}-${p.paperId}`,
         title: p.examTitle,
@@ -390,7 +391,7 @@ export default function TeacherExamsDashboardScreen() {
       label: "Exam Schedule",
       bg: tokens.blueTintBg,
       icon: <CalendarIcon size={20} color={tokens.electricBlue} />,
-      onPress: () => setActiveSheet("schedule"),
+      onPress: () => router.push("/(driver)/teacher-exam-schedule" as Href),
     },
     {
       key: "conduct",
@@ -593,7 +594,7 @@ export default function TeacherExamsDashboardScreen() {
                   </Text>
                 </View>
                 <Pressable
-                  onPress={() => setActiveSheet("schedule")}
+                  onPress={() => router.push("/(driver)/teacher-exam-schedule" as Href)}
                   style={[styles.rowCenter, webNoOutline, { gap: 3 }]}
                 >
                   <Text style={[styles.linkText, { color: tokens.primary }]}>View All</Text>
@@ -710,7 +711,7 @@ export default function TeacherExamsDashboardScreen() {
               <View style={styles.twoColSlot}>
                 <AnimatedScaleTile
                   accessibilityLabel="Active Exams"
-                  onPress={() => setActiveSheet("schedule")}
+                  onPress={() => router.push("/(driver)/teacher-exam-schedule" as Href)}
                   style={[
                     styles.statCard,
                     {
@@ -984,15 +985,13 @@ export default function TeacherExamsDashboardScreen() {
           >
             <View style={styles.modalHeader}>
               <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
-                {activeSheet === "schedule"
-                  ? "Exam Schedule"
-                  : activeSheet === "conduct"
-                    ? "Conduct Exam"
-                    : activeSheet === "results"
-                      ? "Exam Results Summary"
-                      : activeSheet === "announcements"
-                        ? "Exam Announcements"
-                        : "Exam Settings"}
+                {activeSheet === "conduct"
+                  ? "Conduct Exam"
+                  : activeSheet === "results"
+                    ? "Exam Results Summary"
+                    : activeSheet === "announcements"
+                      ? "Exam Announcements"
+                      : "Exam Settings"}
               </Text>
               <Pressable
                 onPress={() => setActiveSheet(null)}
@@ -1003,66 +1002,22 @@ export default function TeacherExamsDashboardScreen() {
               </Pressable>
             </View>
 
-            <ScrollView style={{ maxHeight: 340 }}>
-              {activeSheet === "schedule" ? (
-                upcomingExamRows.length === 0 ? (
-                  <Text style={[styles.itemMeta, { color: tokens.textMuted }]}>
-                    No scheduled exams or papers yet.
-                  </Text>
-                ) : (
-                  <View style={{ gap: 8 }}>
-                    {upcomingExamRows.map((row) => (
-                      <Pressable
-                        key={row.id}
-                        onPress={() => {
-                          setActiveSheet(null);
-                          setSelectedExam(row);
-                        }}
-                        style={[
-                          styles.sheetRowCard,
-                          webNoOutline,
-                          {
-                            backgroundColor: isDark ? tokens.surfaceElevated : "#F7F8FF",
-                            borderColor: subtleBorder,
-                          },
-                        ]}
-                      >
-                        <View style={{ flex: 1, minWidth: 0 }}>
-                          <Text
-                            style={[styles.itemTitle, { color: tokens.textPrimary }]}
-                            numberOfLines={1}
-                          >
-                            {row.title}
-                          </Text>
-                          <Text style={[styles.itemMeta, { color: tokens.textMuted }]}>
-                            {row.classLabel} · {row.subjectLabel}
-                            {row.dateIso ? ` · ${row.dateIso}` : ""}
-                          </Text>
-                        </View>
-                        <ChevronRight size={16} color={tokens.textMuted} />
-                      </Pressable>
-                    ))}
-                  </View>
-                )
-              ) : null}
-
+            <ScrollView style={{ maxHeight: 360 }}>
               {activeSheet === "conduct" ? (
-                mockExams.length === 0 ? (
-                  <View style={{ gap: 10 }}>
+                <View style={{ gap: 10 }}>
+                  <PrimaryButton
+                    label="Conduct New Exam"
+                    onPress={() => {
+                      setActiveSheet(null);
+                      router.push("/(driver)/teacher-create-exam" as Href);
+                    }}
+                  />
+                  {mockExams.length === 0 ? (
                     <Text style={[styles.itemMeta, { color: tokens.textMuted }]}>
-                      Create a mock exam first to publish or conduct it.
+                      Create an exam in the Conduct Exam wizard above to publish, add questions, and schedule for students.
                     </Text>
-                    <PrimaryButton
-                      label="Go to Mock Exam Builder"
-                      onPress={() => {
-                        setActiveSheet(null);
-                        router.push("/(driver)/teacher-marks?tab=mock" as Href);
-                      }}
-                    />
-                  </View>
-                ) : (
-                  <View style={{ gap: 8 }}>
-                    {mockExams.map((mx) => {
+                  ) : (
+                    mockExams.map((mx) => {
                       const busy = busyMockId === mx.id;
                       return (
                         <View
@@ -1084,43 +1039,62 @@ export default function TeacherExamsDashboardScreen() {
                             </Text>
                             <Text style={[styles.itemMeta, { color: tokens.textMuted }]}>
                               {formatClassLabel(mx.className, mx.sectionName)} · {mx.status} ·{" "}
-                              {mx.durationMinutes} min
+                              {mx.questions.length} Qs · {mx.durationMinutes} min
                             </Text>
                           </View>
-                          <Pressable
-                            disabled={busy}
-                            onPress={() => void handleToggleMockPublish(mx)}
-                            style={[
-                              styles.pillActionBtn,
-                              webNoOutline,
-                              {
-                                backgroundColor:
-                                  mx.status === "PUBLISHED"
-                                    ? tokens.successTintBg
-                                    : tokens.lavenderBg,
-                                opacity: busy ? 0.6 : 1,
-                              },
-                            ]}
-                          >
-                            <Text
+                          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                            <Pressable
+                              onPress={() => {
+                                setActiveSheet(null);
+                                router.push(
+                                  `/(driver)/teacher-create-exam?mockExamId=${mx.id}&step=2` as Href,
+                                );
+                              }}
                               style={[
-                                styles.pillActionText,
+                                styles.pillActionBtn,
+                                webNoOutline,
+                                { backgroundColor: tokens.blueTintBg },
+                              ]}
+                            >
+                              <Text style={[styles.pillActionText, { color: tokens.blueTintText }]}>
+                                Edit
+                              </Text>
+                            </Pressable>
+                            <Pressable
+                              disabled={busy}
+                              onPress={() => void handleToggleMockPublish(mx)}
+                              style={[
+                                styles.pillActionBtn,
+                                webNoOutline,
                                 {
-                                  color:
+                                  backgroundColor:
                                     mx.status === "PUBLISHED"
-                                      ? tokens.successTintText
-                                      : tokens.primary,
+                                      ? tokens.successTintBg
+                                      : tokens.lavenderBg,
+                                  opacity: busy ? 0.6 : 1,
                                 },
                               ]}
                             >
-                              {mx.status === "PUBLISHED" ? "Complete" : "Publish"}
-                            </Text>
-                          </Pressable>
+                              <Text
+                                style={[
+                                  styles.pillActionText,
+                                  {
+                                    color:
+                                      mx.status === "PUBLISHED"
+                                        ? tokens.successTintText
+                                        : tokens.primary,
+                                  },
+                                ]}
+                              >
+                                {mx.status === "PUBLISHED" ? "Complete" : "Publish"}
+                              </Text>
+                            </Pressable>
+                          </View>
                         </View>
                       );
-                    })}
-                  </View>
-                )
+                    })
+                  )}
+                </View>
               ) : null}
 
               {activeSheet === "results" ? (

@@ -46,6 +46,7 @@ import {
   StaggeredSection,
   TeacherPageHeroHeader,
 } from "../../src/components/ui";
+import { readSecureValue } from "../../src/lib/storage";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useDriverStore } from "../../src/stores/driver-store";
 
@@ -76,6 +77,26 @@ function shiftIsoDate(iso: string, deltaDays: number): string {
   if (Number.isNaN(base.getTime())) return new Date().toISOString().slice(0, 10);
   base.setUTCDate(base.getUTCDate() + deltaDays);
   return base.toISOString().slice(0, 10);
+}
+
+const WEEKDAY_NAMES = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+] as const;
+
+function getWeekdayName(iso: string): string {
+  if (!isIsoDate(iso)) return "";
+  const d = new Date(`${iso.trim()}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? "" : WEEKDAY_NAMES[d.getUTCDay()] ?? "";
+}
+
+function isSundayIso(iso: string): boolean {
+  return getWeekdayName(iso) === "Sunday";
 }
 
 function formatShortClassLabel(className: string, sectionName: string): string {
@@ -124,10 +145,19 @@ export default function TeacherAttendanceScreen() {
   const [bulkMenuOpen, setBulkMenuOpen] = useState(false);
   const [pickerModal, setPickerModal] = useState<"class" | "subject" | "date" | null>(null);
 
-  // Settings tab preferences
-  const [defaultAllPresent, setDefaultAllPresent] = useState(true);
+  // Settings tab preferences (Class Teacher must explicitly mark Present/Absent/Leave)
+  const [defaultAllPresent, setDefaultAllPresent] = useState(false);
   const [subjectWiseMode, setSubjectWiseMode] = useState(false);
   const [correctionReason, setCorrectionReason] = useState("");
+  const [overrideSunday, setOverrideSunday] = useState(false);
+  const [workingDaysPref, setWorkingDaysPref] = useState<string[]>([
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ]);
 
   // Save & feedback states
   const [saving, setSaving] = useState(false);
@@ -160,18 +190,64 @@ export default function TeacherAttendanceScreen() {
     return () => clearTimeout(id);
   }, [toast]);
 
+  useEffect(() => {
+    setOverrideSunday(false);
+  }, [selectedDate]);
+
+  useEffect(() => {
+    let active = true;
+    readSecureValue("scholonix_teacher_attendance_settings_v1")
+      .then((raw) => {
+        if (!active || !raw) return;
+        const parsed = JSON.parse(raw) as { workingDays?: string[]; defaultStatus?: string };
+        if (Array.isArray(parsed.workingDays) && parsed.workingDays.length > 0) {
+          setWorkingDaysPref(parsed.workingDays);
+        }
+        if (parsed.defaultStatus === "Present") {
+          setDefaultAllPresent(true);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Normalized section list from classAssignments, rosterStudents, and teacher.assignedClasses
   const sectionOptions = useMemo(() => {
-    const map = new Map<string, { key: string; className: string; sectionName: string }>();
+    const map = new Map<
+      string,
+      { key: string; className: string; sectionName: string; isClassTeacher: boolean }
+    >();
     for (const a of assignments) {
       const sec = a.sectionName || "A";
       const key = `${a.className}::${sec}`;
-      if (!map.has(key)) map.set(key, { key, className: a.className, sectionName: sec });
+      const existing = map.get(key);
+      if (existing) {
+        if (a.isClassTeacher) existing.isClassTeacher = true;
+      } else {
+        map.set(key, {
+          key,
+          className: a.className,
+          sectionName: sec,
+          isClassTeacher: Boolean(a.isClassTeacher),
+        });
+      }
     }
     for (const s of roster) {
       const sec = s.sectionName || "A";
       const key = `${s.className}::${sec}`;
-      if (!map.has(key)) map.set(key, { key, className: s.className, sectionName: sec });
+      const existing = map.get(key);
+      if (existing) {
+        if (s.isClassTeacher) existing.isClassTeacher = true;
+      } else {
+        map.set(key, {
+          key,
+          className: s.className,
+          sectionName: sec,
+          isClassTeacher: Boolean(s.isClassTeacher),
+        });
+      }
     }
     for (const rawCls of portal?.teacher?.assignedClasses ?? []) {
       const parts = rawCls
@@ -181,9 +257,13 @@ export default function TeacherAttendanceScreen() {
       const className = parts[0] ?? rawCls;
       const sectionName = parts[1] ?? "A";
       const key = `${className}::${sectionName}`;
-      if (!map.has(key)) map.set(key, { key, className, sectionName });
+      if (!map.has(key)) {
+        map.set(key, { key, className, sectionName, isClassTeacher: false });
+      }
     }
-    return Array.from(map.values());
+    return Array.from(map.values()).sort(
+      (a, b) => Number(b.isClassTeacher) - Number(a.isClassTeacher),
+    );
   }, [assignments, portal?.teacher?.assignedClasses, roster]);
 
   useEffect(() => {
@@ -198,6 +278,16 @@ export default function TeacherAttendanceScreen() {
 
   const activeSection =
     sectionOptions.find((s) => s.key === selectedSectionKey) ?? sectionOptions[0] ?? null;
+
+  const selectedWeekdayName = getWeekdayName(selectedDate);
+  const isSundayDate = isSundayIso(selectedDate);
+  const isWeeklyOff =
+    isSundayDate || (Boolean(selectedWeekdayName) && !workingDaysPref.includes(selectedWeekdayName));
+  const isMarkingBlockedByWeeklyOff = isWeeklyOff && !overrideSunday;
+  const isClassTeacherForActiveSection = Boolean(
+    activeSection?.isClassTeacher || assignments.length === 0,
+  );
+  const isBlockedNonClassTeacher = !subjectWiseMode && !isClassTeacherForActiveSection;
 
   const subjectOptions = useMemo(() => {
     const set = new Set<string>();
@@ -355,6 +445,20 @@ export default function TeacherAttendanceScreen() {
       setToast({ ok: false, text: "Please enter a valid YYYY-MM-DD date" });
       return;
     }
+    if (isMarkingBlockedByWeeklyOff) {
+      setToast({
+        ok: false,
+        text: `${selectedWeekdayName || "Sunday"} is a weekly off by default. Enable override or pick a working day.`,
+      });
+      return;
+    }
+    if (isBlockedNonClassTeacher) {
+      setToast({
+        ok: false,
+        text: "Only the assigned Class Teacher can mark daily Present/Absent attendance for this section.",
+      });
+      return;
+    }
 
     const unmarked = sectionStudents.find((stu) => !marksByStudentId[stu.studentId]);
     if (unmarked) {
@@ -375,6 +479,7 @@ export default function TeacherAttendanceScreen() {
             subjectWiseMode && selectedSubject && selectedSubject !== "ALL"
               ? selectedSubject
               : undefined,
+          overrideHoliday: isWeeklyOff && overrideSunday,
           correctionReason: correctionReason.trim() || undefined,
           entries: sectionStudents.map((stu) => ({
             studentId: stu.studentId,
@@ -623,6 +728,69 @@ export default function TeacherAttendanceScreen() {
                   </Text>
                 </AnimatedScaleTile>
               </View>
+
+              {/* Sunday / Weekly Off Notice Banner */}
+              {isWeeklyOff ? (
+                <View
+                  style={[
+                    styles.sectionCard,
+                    {
+                      backgroundColor: overrideSunday ? tokens.warningTintBg : tokens.lavenderBg,
+                      borderColor: overrideSunday ? tokens.warning : tokens.primary,
+                      paddingVertical: 12,
+                      gap: 8,
+                    },
+                  ]}
+                >
+                  <View style={styles.rowBetween}>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text
+                        style={{
+                          fontSize: 13,
+                          fontWeight: "800",
+                          color: overrideSunday ? tokens.warningTintText : tokens.primary,
+                        }}
+                      >
+                        {selectedWeekdayName || "Sunday"} — Weekly Off by Default
+                      </Text>
+                      <Text style={{ fontSize: 11.5, color: tokens.textMuted }}>
+                        {overrideSunday
+                          ? "Special working day override enabled. Class Teacher can mark attendance."
+                          : "Every Sunday is closed by default. Pick a working day (Mon–Sat) or enable override below."}
+                      </Text>
+                    </View>
+                    <Switch
+                      value={overrideSunday}
+                      onValueChange={setOverrideSunday}
+                      accessibilityLabel="Override Weekly Off"
+                      trackColor={{ false: tokens.surfaceBorder, true: tokens.warning }}
+                    />
+                  </View>
+                </View>
+              ) : null}
+
+              {/* Class Teacher Authorization Banner */}
+              {isBlockedNonClassTeacher ? (
+                <View
+                  style={[
+                    styles.sectionCard,
+                    {
+                      backgroundColor: tokens.pinkTintBg,
+                      borderColor: tokens.pink,
+                      paddingVertical: 11,
+                      gap: 4,
+                    },
+                  ]}
+                >
+                  <Text style={{ fontSize: 12.5, fontWeight: "800", color: tokens.pinkTintText }}>
+                    Class Teacher Only
+                  </Text>
+                  <Text style={{ fontSize: 11.5, color: tokens.pinkTintText }}>
+                    Daily Present, Absent &amp; Leave attendance must be marked by the assigned Class Teacher for{" "}
+                    {activeSection ? formatShortClassLabel(activeSection.className, activeSection.sectionName) : "this class"}.
+                  </Text>
+                </View>
+              ) : null}
 
               {/* Student Attendance List Card */}
               <View
@@ -1064,8 +1232,23 @@ export default function TeacherAttendanceScreen() {
         <View style={styles.stickySaveWrap} pointerEvents="box-none">
           <Pressable
             onPress={() => void handleSaveAttendance()}
-            disabled={saving || sectionStudents.length === 0}
-            style={[webNoOutline, { opacity: sectionStudents.length === 0 ? 0.55 : 1 }]}
+            disabled={
+              saving ||
+              sectionStudents.length === 0 ||
+              isMarkingBlockedByWeeklyOff ||
+              isBlockedNonClassTeacher
+            }
+            style={[
+              webNoOutline,
+              {
+                opacity:
+                  sectionStudents.length === 0 ||
+                  isMarkingBlockedByWeeklyOff ||
+                  isBlockedNonClassTeacher
+                    ? 0.55
+                    : 1,
+              },
+            ]}
           >
             <LinearGradient
               colors={[tokens.primary, tokens.deepPurple]}
@@ -1083,9 +1266,13 @@ export default function TeacherAttendanceScreen() {
               <Text style={styles.stickySaveText}>
                 {saving
                   ? "Saving Attendance..."
-                  : justSaved
-                    ? "Attendance Saved"
-                    : "Save Attendance"}
+                  : isMarkingBlockedByWeeklyOff
+                    ? `${selectedWeekdayName || "Sunday"} — Weekly Off`
+                    : isBlockedNonClassTeacher
+                      ? "Class Teacher Required"
+                      : justSaved
+                        ? "Attendance Saved"
+                        : "Save Attendance"}
               </Text>
             </LinearGradient>
           </Pressable>
@@ -1147,6 +1334,7 @@ export default function TeacherAttendanceScreen() {
                         }}
                       >
                         {formatShortClassLabel(sec.className, sec.sectionName)}
+                        {sec.isClassTeacher ? " · Class Teacher" : " · Subject"}
                       </Text>
                       {active ? <Check size={16} color={tokens.primary} /> : null}
                     </Pressable>

@@ -34,6 +34,7 @@ const portalActionSchema = z.discriminatedUnion("action", [
     className: z.string().trim().min(1).max(60),
     sectionName: z.string().trim().min(1).max(20).default("A"),
     subjectName: z.string().trim().max(120).optional(),
+    overrideHoliday: z.boolean().optional(),
     correctionReason: z.string().trim().max(400).optional().nullable(),
     entries: z
       .array(
@@ -220,12 +221,14 @@ const portalActionSchema = z.discriminatedUnion("action", [
     id: z.string().trim().optional().nullable(),
     title: z.string().trim().min(2).max(160),
     examType: z.string().trim().max(60).optional().nullable(),
+    academicSession: z.string().trim().max(40).optional().nullable(),
     className: z.string().trim().min(1).max(60),
     sectionName: z.string().trim().min(1).max(20).default("ALL"),
     subjectName: z.string().trim().min(1).max(100),
     scheduledDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
     startTime: z.string().trim().max(16).optional().nullable(),
     endTime: z.string().trim().max(16).optional().nullable(),
+    venue: z.string().trim().max(120).optional().nullable(),
     durationMinutes: z.number().int().min(5).max(360).default(45),
     examMode: z.enum(["Offline", "Online", "Hybrid"]).optional().nullable(),
     totalMarks: z.number().finite().positive().max(1000),
@@ -358,6 +361,38 @@ const portalActionSchema = z.discriminatedUnion("action", [
     action: z.literal("BULK_QUESTION_BANK_ACTION"),
     questionIds: z.array(z.string().trim().min(1)).min(1).max(100),
     operation: z.enum(["ARCHIVE", "RESTORE", "DELETE", "FAVORITE", "UNFAVORITE"]),
+  }),
+  z.object({
+    action: z.literal("SAVE_EXAM_SCHEDULE"),
+    examId: z.string().trim().optional().nullable(),
+    paperId: z.string().trim().optional().nullable(),
+    examName: z.string().trim().min(2).max(120),
+    examType: z.enum(["Written", "Unit Test", "Practical", "Oral / Viva"]).default("Written"),
+    academicYear: z.string().trim().min(4).max(32).default("2026 – 2027"),
+    className: z.string().trim().min(1).max(60),
+    sectionName: z.string().trim().min(1).max(20).default("A"),
+    instructions: z.string().trim().max(400).optional().nullable(),
+    targetStatus: z.enum(["DRAFT", "PUBLISHED", "COMPLETED"]).default("PUBLISHED"),
+    papers: z
+      .array(
+        z.object({
+          id: z.string().trim().optional().nullable(),
+          subjectName: z.string().trim().min(1).max(80),
+          examDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/),
+          startTime: z.string().trim().regex(/^\d{2}:\d{2}$/),
+          endTime: z.string().trim().regex(/^\d{2}:\d{2}$/),
+          roomName: z.string().trim().min(1).max(64),
+          maxMarks: z.number().finite().positive().max(500),
+          passingMarks: z.number().finite().positive().max(500),
+        }),
+      )
+      .min(1)
+      .max(25),
+  }),
+  z.object({
+    action: z.literal("DELETE_EXAM_SCHEDULE"),
+    examId: z.string().trim().min(1),
+    paperId: z.string().trim().min(1),
   }),
 ]);
 
@@ -531,6 +566,7 @@ export async function POST(
         className: parsed.className,
         sectionName: parsed.sectionName,
         subjectName: parsed.subjectName,
+        overrideHoliday: parsed.overrideHoliday,
         correctionReason: parsed.correctionReason,
         entries: parsed.entries,
       });
@@ -719,12 +755,14 @@ export async function POST(
         id: parsed.id,
         title: parsed.title,
         examType: parsed.examType,
+        academicSession: parsed.academicSession,
         className: parsed.className,
         sectionName: parsed.sectionName,
         subjectName: parsed.subjectName,
         scheduledDate: parsed.scheduledDate,
         startTime: parsed.startTime,
         endTime: parsed.endTime,
+        venue: parsed.venue,
         durationMinutes: parsed.durationMinutes,
         examMode: parsed.examMode,
         totalMarks: parsed.totalMarks,
@@ -833,6 +871,33 @@ export async function POST(
       const result = await portalService.bulkTeacherQuestionBankAction(actor, {
         questionIds: parsed.questionIds,
         operation: parsed.operation,
+      });
+      return NextResponse.json({ success: true, ...result });
+    }
+
+    if (parsed.action === "SAVE_EXAM_SCHEDULE") {
+      const result = await portalService.saveTeacherExamSchedule(actor, {
+        examId: parsed.examId,
+        paperId: parsed.paperId,
+        examName: parsed.examName,
+        examType: parsed.examType,
+        academicYear: parsed.academicYear,
+        className: parsed.className,
+        sectionName: parsed.sectionName,
+        instructions: parsed.instructions,
+        targetStatus: parsed.targetStatus,
+        papers: parsed.papers,
+      });
+      return NextResponse.json(
+        { success: true, ...result },
+        { status: parsed.paperId ? 200 : 201 },
+      );
+    }
+
+    if (parsed.action === "DELETE_EXAM_SCHEDULE") {
+      const result = await portalService.deleteTeacherExamSchedule(actor, {
+        examId: parsed.examId,
+        paperId: parsed.paperId,
       });
       return NextResponse.json({ success: true, ...result });
     }

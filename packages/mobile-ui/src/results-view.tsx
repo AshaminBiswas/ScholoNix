@@ -352,12 +352,13 @@ export function ResultsView({
     // Add published upcoming/pending exam schedules that don't yet have marks
     for (const sched of publishedExamSchedules) {
       const title = (sched.examTitle || sched.term || "Scheduled Exam").trim();
-      const key = `${fallbackAcademicYear}::${title.toLowerCase()}`;
+      const year = (sched.academicYear || fallbackAcademicYear).trim();
+      const key = `${year}::${title.toLowerCase()}`;
       if (!bucketMap.has(key)) {
         bucketMap.set(key, {
           title,
           term: sched.term || title,
-          academicYear: fallbackAcademicYear,
+          academicYear: year,
           rawDate: sched.examDate || null,
           statuses: ["PENDING"],
           subjects: [],
@@ -1093,13 +1094,61 @@ export function ResultsView({
               {/* Overall Result Summary Card */}
               {renderSummaryCard(activeDetailExam, true)}
 
-              {/* Subject wise Result Table */}
-              <View style={styles.tabStack}>
-                <Text style={[styles.sectionTitle, { color: tokens.textPrimary }]}>
-                  {t("results.subjectWiseResult")}
-                </Text>
-                {renderSubjectTable(activeDetailExam)}
-              </View>
+              {/* Subject wise Result OR Upcoming Exam Schedule */}
+              {activeDetailExam.subjects.length === 0 ? (
+                <View style={styles.tabStack}>
+                  <Text style={[styles.sectionTitle, { color: tokens.textPrimary }]}>
+                    Exam Timetable ({publishedExamSchedules.filter((s) => (s.examTitle || s.term || "").trim().toLowerCase() === activeDetailExam.title.trim().toLowerCase()).length})
+                  </Text>
+                  {publishedExamSchedules
+                    .filter(
+                      (s) =>
+                        (s.examTitle || s.term || "").trim().toLowerCase() ===
+                        activeDetailExam.title.trim().toLowerCase(),
+                    )
+                    .map((s) => (
+                      <View
+                        key={s.id}
+                        style={[
+                          styles.scheduleCardItem,
+                          { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
+                        ]}
+                      >
+                        <View style={styles.scheduleTopRow}>
+                          <Text style={[styles.scheduleSubject, { color: tokens.textPrimary }]}>
+                            {s.subjectName}
+                          </Text>
+                          <View style={[styles.statusPill, { backgroundColor: tokens.pillPending.bg }]}>
+                            <Clock size={12} color={tokens.pillPending.fg} />
+                            <Text style={[styles.statusPillText, { color: tokens.pillPending.fg }]}>
+                              {s.status || "Published"}
+                            </Text>
+                          </View>
+                        </View>
+                        <Text style={[styles.scheduleMetaLine, { color: tokens.textMuted }]}>
+                          {s.examDate} · {s.startTime} – {s.endTime}
+                          {s.roomName ? ` · ${s.roomName}` : ""}
+                        </Text>
+                        <Text style={[styles.scheduleMetaLine, { color: tokens.textAccent }]}>
+                          Max {s.maxMarks} Marks
+                          {s.passingMarks ? ` · Pass ${s.passingMarks}` : ""}
+                        </Text>
+                        {s.instructions ? (
+                          <Text style={[styles.scheduleInstr, { color: tokens.textMuted }]}>
+                            {s.instructions}
+                          </Text>
+                        ) : null}
+                      </View>
+                    ))}
+                </View>
+              ) : (
+                <View style={styles.tabStack}>
+                  <Text style={[styles.sectionTitle, { color: tokens.textPrimary }]}>
+                    {t("results.subjectWiseResult")}
+                  </Text>
+                  {renderSubjectTable(activeDetailExam)}
+                </View>
+              )}
 
               {/* Two-Column Highlights Cards (Highest & Lowest Marks) */}
               {detailSortedSubjects ? (
@@ -1407,6 +1456,64 @@ export function ResultsView({
                       <ChevronDown size={15} color={tokens.textPrimary} />
                     </Pressable>
                   </View>
+
+                  {/* Upcoming Published Exam Schedules */}
+                  {publishedExamSchedules.length > 0 ? (
+                    <View style={styles.tabStack}>
+                      <Text style={[styles.sectionTitle, { color: tokens.textPrimary }]}>
+                        Published Exam Schedule ({publishedExamSchedules.length})
+                      </Text>
+                      {publishedExamSchedules.slice(0, 6).map((s) => (
+                        <View
+                          key={`sched-${s.id}`}
+                          style={[
+                            styles.scheduleCardItem,
+                            { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
+                          ]}
+                        >
+                          <View style={styles.scheduleTopRow}>
+                            <View style={{ flex: 1, minWidth: 0 }}>
+                              <Text
+                                style={[styles.scheduleSubject, { color: tokens.textPrimary }]}
+                                numberOfLines={1}
+                              >
+                                {s.subjectName}
+                              </Text>
+                              <Text
+                                style={[styles.scheduleMetaLine, { color: tokens.textMuted }]}
+                                numberOfLines={1}
+                              >
+                                {s.examTitle}
+                              </Text>
+                            </View>
+                            <View
+                              style={[styles.statusPill, { backgroundColor: tokens.pillCompleted.bg }]}
+                            >
+                              <CalendarCheck size={12} color={tokens.pillCompleted.fg} />
+                              <Text
+                                style={[styles.statusPillText, { color: tokens.pillCompleted.fg }]}
+                              >
+                                {s.status || "Published"}
+                              </Text>
+                            </View>
+                          </View>
+                          <Text style={[styles.scheduleMetaLine, { color: tokens.textPrimary }]}>
+                            {s.examDate} · {s.startTime} – {s.endTime}
+                            {s.roomName ? ` · ${s.roomName}` : ""}
+                          </Text>
+                          <Text style={[styles.scheduleMetaLine, { color: tokens.textAccent }]}>
+                            Max {s.maxMarks}
+                            {s.passingMarks ? ` · Pass ${s.passingMarks}` : ""}
+                          </Text>
+                          {s.instructions ? (
+                            <Text style={[styles.scheduleInstr, { color: tokens.textMuted }]}>
+                              {s.instructions}
+                            </Text>
+                          ) : null}
+                        </View>
+                      ))}
+                    </View>
+                  ) : null}
 
                   {/* Colorful Tinted Examination Cards List */}
                   {yearFilteredExams.length === 0 ? (
@@ -2241,4 +2348,29 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   toastText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
+  scheduleCardItem: {
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 12,
+    gap: 4,
+  },
+  scheduleTopRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  scheduleSubject: {
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  scheduleMetaLine: {
+    fontSize: 12,
+    fontWeight: "500",
+  },
+  scheduleInstr: {
+    fontSize: 11.5,
+    fontStyle: "italic",
+    marginTop: 2,
+  },
 });

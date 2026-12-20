@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Award,
   CheckCircle2,
@@ -8,20 +8,27 @@ import {
   Eye,
   FileSpreadsheet,
   FileText,
+  Layers,
   Pencil,
   Plus,
   Printer,
+  Search,
   Send,
   Trash2,
+  Users,
   X,
 } from "lucide-react";
 import type {
+  StudentLeaveApplicationItem,
+  TeacherExamMode,
   TeacherExamPaperOption,
   TeacherMockExamItem,
   TeacherMockExamStatus,
   TeacherPortalPayload,
+  TeacherQuestionBankItem,
   TeacherQuestionPaperItem,
   TeacherQuestionPaperStatus,
+  TeacherQuestionSetType,
   TeacherQuestionType,
   TeacherRosterStudentItem,
 } from "@/modules/school/portals";
@@ -84,12 +91,18 @@ export function TeacherMockExamsPanel({
   classAssignments,
   subjects,
   rosterStudents,
+  studentLeaveRequests = [],
+  questionBankItems = [],
+  questionPapers = [],
   initialMockExams,
 }: {
   defaultDate: string;
   classAssignments: TeacherPortalPayload["classAssignments"];
   subjects: string[];
   rosterStudents: TeacherRosterStudentItem[];
+  studentLeaveRequests?: StudentLeaveApplicationItem[];
+  questionBankItems?: TeacherQuestionBankItem[];
+  questionPapers?: TeacherQuestionPaperItem[];
   initialMockExams: TeacherMockExamItem[];
 }) {
   const classOptions = useMemo(
@@ -104,15 +117,32 @@ export function TeacherMockExamsPanel({
   const [mockExams, setMockExams] = useState<TeacherMockExamItem[]>(initialMockExams);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
+  const [examType, setExamType] = useState("Unit Test");
+  const [academicSession, setAcademicSession] = useState("2026 – 2027");
   const [selectedClassKey, setSelectedClassKey] = useState(classOptions[0]?.key ?? "");
   const [subjectName, setSubjectName] = useState(subjectOptions[0] ?? "");
   const [scheduledDate, setScheduledDate] = useState(defaultDate);
-  const [durationMinutes, setDurationMinutes] = useState(45);
-  const [totalMarks, setTotalMarks] = useState(25);
-  const [passingMarks, setPassingMarks] = useState(10);
-  const [instructions, setInstructions] = useState("");
+  const [startTime, setStartTime] = useState("10:00");
+  const [endTime, setEndTime] = useState("11:00");
+  const [venue, setVenue] = useState("Exam Hall – A");
+  const [examMode, setExamMode] = useState<TeacherExamMode>("Offline");
+  const [gradingSystem, setGradingSystem] = useState("Percentage");
+  const [durationMinutes, setDurationMinutes] = useState(60);
+  const [totalMarks, setTotalMarks] = useState(50);
+  const [passingMarks, setPassingMarks] = useState(18);
+  const [instructions, setInstructions] = useState(
+    "Read all questions carefully before answering. Calculators and smartwatches are strictly prohibited.",
+  );
+  const [addToExamSchedule, setAddToExamSchedule] = useState(true);
+  const [shuffleQuestions, setShuffleQuestions] = useState(true);
+  const [showResultsToStudents, setShowResultsToStudents] = useState(false);
   const [status, setStatus] = useState<TeacherMockExamStatus>("PUBLISHED");
   const [questions, setQuestions] = useState<DraftQuestion[]>([makeDraftQuestion("MCQ", 5)]);
+
+  // Question Bank Import Modal state
+  const [bankPickerOpen, setBankPickerOpen] = useState(false);
+  const [bankSearch, setBankSearch] = useState("");
+  const [bankSelectedIds, setBankSelectedIds] = useState<Record<string, boolean>>({});
 
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -129,13 +159,25 @@ export function TeacherMockExamsPanel({
   const resetForm = () => {
     setEditingId(null);
     setTitle("");
+    setExamType("Unit Test");
+    setAcademicSession("2026 – 2027");
     setSelectedClassKey(classOptions[0]?.key ?? "");
     setSubjectName(subjectOptions[0] ?? "");
     setScheduledDate(defaultDate);
-    setDurationMinutes(45);
-    setTotalMarks(25);
-    setPassingMarks(10);
-    setInstructions("");
+    setStartTime("10:00");
+    setEndTime("11:00");
+    setVenue("Exam Hall – A");
+    setExamMode("Offline");
+    setGradingSystem("Percentage");
+    setDurationMinutes(60);
+    setTotalMarks(50);
+    setPassingMarks(18);
+    setInstructions(
+      "Read all questions carefully before answering. Calculators and smartwatches are strictly prohibited.",
+    );
+    setAddToExamSchedule(true);
+    setShuffleQuestions(true);
+    setShowResultsToStudents(false);
     setStatus("PUBLISHED");
     setQuestions([makeDraftQuestion("MCQ", 5)]);
   };
@@ -143,13 +185,23 @@ export function TeacherMockExamsPanel({
   const loadForEdit = (exam: TeacherMockExamItem) => {
     setEditingId(exam.id);
     setTitle(exam.title);
+    setExamType(exam.examType || "Unit Test");
+    setAcademicSession(exam.academicSession || "2026 – 2027");
     setSelectedClassKey(`${exam.className}::${exam.sectionName || "A"}`);
     setSubjectName(exam.subjectName);
     setScheduledDate(exam.scheduledDate);
+    setStartTime(exam.startTime || "10:00");
+    setEndTime(exam.endTime || "11:00");
+    setVenue(exam.venue || "Exam Hall – A");
+    setExamMode(exam.examMode || "Offline");
+    setGradingSystem(exam.gradingSystem || "Percentage");
     setDurationMinutes(exam.durationMinutes);
     setTotalMarks(exam.totalMarks);
     setPassingMarks(exam.passingMarks);
     setInstructions(exam.instructions ?? "");
+    setAddToExamSchedule(exam.addToExamSchedule ?? true);
+    setShuffleQuestions(exam.shuffleQuestions ?? true);
+    setShowResultsToStudents(exam.showResultsToStudents ?? false);
     setStatus(exam.status);
     setQuestions(
       exam.questions.length > 0
@@ -165,6 +217,78 @@ export function TeacherMockExamsPanel({
     );
     setFeedback(null);
   };
+
+  const classEligibility = useMemo(() => {
+    const [cls, sec] = selectedClassKey.split("::");
+    const targetCls = (cls ?? "").trim().toLowerCase();
+    const targetSec = (sec ?? "").trim().toLowerCase();
+    const enrolled = rosterStudents.filter(
+      (s) =>
+        targetCls &&
+        s.className.trim().toLowerCase() === targetCls &&
+        (!targetSec ||
+          targetSec === "all" ||
+          (s.sectionName || "A").trim().toLowerCase() === targetSec),
+    );
+    const enrolledIds = new Set(enrolled.map((s) => s.studentId));
+    const onLeaveIds = new Set<string>();
+    for (const lr of studentLeaveRequests) {
+      if (lr.status !== "APPROVED" || !enrolledIds.has(lr.studentId)) continue;
+      if (lr.startDate <= scheduledDate && scheduledDate <= lr.endDate) {
+        onLeaveIds.add(lr.studentId);
+      }
+    }
+    return {
+      enrolled: enrolled.length,
+      excluded: onLeaveIds.size,
+      eligible: Math.max(0, enrolled.length - onLeaveIds.size),
+    };
+  }, [rosterStudents, scheduledDate, selectedClassKey, studentLeaveRequests]);
+
+  const bankPool = useMemo(() => {
+    const list: Array<{
+      id: string;
+      source: string;
+      prompt: string;
+      questionType: TeacherQuestionType;
+      marks: number;
+      optionsText: string;
+      answer: string;
+    }> = [];
+    for (const qb of questionBankItems) {
+      if (qb.category === "archived") continue;
+      list.push({
+        id: `qb-${qb.id}`,
+        source: `Bank · ${qb.subjectName} (${qb.difficulty})`,
+        prompt: qb.prompt,
+        questionType: qb.questionType,
+        marks: qb.marks,
+        optionsText: (qb.options ?? []).join(", "),
+        answer: qb.answerKey ?? "",
+      });
+    }
+    for (const qp of questionPapers) {
+      for (const sec of qp.sections ?? []) {
+        for (const q of sec.questions ?? []) {
+          list.push({
+            id: `qp-${qp.id}-${q.id}`,
+            source: `Set: ${qp.title}`,
+            prompt: q.prompt,
+            questionType: q.questionType,
+            marks: q.marks,
+            optionsText: (q.options ?? []).join(", "),
+            answer: q.answerKey ?? "",
+          });
+        }
+      }
+    }
+    return list;
+  }, [questionBankItems, questionPapers]);
+
+  const allocatedQuestionMarks = useMemo(
+    () => questions.reduce((sum, q) => sum + (Number(q.marks) || 0), 0),
+    [questions],
+  );
 
   async function handleSaveMockExam(e: React.FormEvent) {
     e.preventDefault();
@@ -200,13 +324,23 @@ export function TeacherMockExamsPanel({
           action: "SAVE_MOCK_EXAM",
           id: editingId,
           title: title.trim(),
+          examType,
+          academicSession: academicSession.trim() || "2026 – 2027",
           className: cls,
           sectionName: sec || "ALL",
           subjectName: subjectName.trim(),
           scheduledDate,
-          durationMinutes: Number(durationMinutes) || 45,
-          totalMarks: Number(totalMarks) || 25,
+          startTime,
+          endTime,
+          venue: venue.trim() || "Exam Hall – A",
+          durationMinutes: Number(durationMinutes) || 60,
+          examMode,
+          gradingSystem,
+          totalMarks: Number(totalMarks) || 50,
           passingMarks: Number(passingMarks) || 0,
+          addToExamSchedule,
+          shuffleQuestions,
+          showResultsToStudents,
           instructions: instructions.trim() || null,
           status,
           questions: cleanQuestions,
@@ -496,6 +630,111 @@ export function TeacherMockExamsPanel({
             </div>
           </div>
 
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div>
+              <label
+                htmlFor="mock-exam-type"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
+              >
+                Exam Type
+              </label>
+              <select
+                id="mock-exam-type"
+                className={TEACHER_INPUT}
+                value={examType}
+                onChange={(e) => setExamType(e.target.value)}
+              >
+                <option value="Unit Test">Unit Test</option>
+                <option value="Half Yearly">Half Yearly</option>
+                <option value="Annual">Annual</option>
+                <option value="Monthly Test">Monthly Test</option>
+                <option value="Practical">Practical</option>
+              </select>
+            </div>
+            <div>
+              <label
+                htmlFor="mock-exam-session"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
+              >
+                Academic Session
+              </label>
+              <input
+                id="mock-exam-session"
+                type="text"
+                className={TEACHER_INPUT}
+                value={academicSession}
+                onChange={(e) => setAcademicSession(e.target.value)}
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="mock-exam-mode"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
+              >
+                Exam Mode
+              </label>
+              <select
+                id="mock-exam-mode"
+                className={TEACHER_INPUT}
+                value={examMode}
+                onChange={(e) => setExamMode(e.target.value as TeacherExamMode)}
+              >
+                <option value="Offline">Offline</option>
+                <option value="Online">Online</option>
+                <option value="Hybrid">Hybrid</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div>
+              <label
+                htmlFor="mock-exam-start"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
+              >
+                Start Time
+              </label>
+              <input
+                id="mock-exam-start"
+                type="time"
+                className={TEACHER_INPUT}
+                value={startTime}
+                onChange={(e) => setStartTime(e.target.value)}
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="mock-exam-end"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
+              >
+                End Time
+              </label>
+              <input
+                id="mock-exam-end"
+                type="time"
+                className={TEACHER_INPUT}
+                value={endTime}
+                onChange={(e) => setEndTime(e.target.value)}
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="mock-exam-venue"
+                className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
+              >
+                Venue / Room
+              </label>
+              <input
+                id="mock-exam-venue"
+                type="text"
+                className={TEACHER_INPUT}
+                value={venue}
+                onChange={(e) => setVenue(e.target.value)}
+                placeholder="Exam Hall – A"
+              />
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <div>
               <label
@@ -520,7 +759,7 @@ export function TeacherMockExamsPanel({
                 htmlFor="mock-exam-instructions"
                 className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
               >
-                Instructions (Optional)
+                Student Instructions
               </label>
               <input
                 id="mock-exam-instructions"
@@ -533,20 +772,73 @@ export function TeacherMockExamsPanel({
             </div>
           </div>
 
+          <div className={`${TEACHER_SUBTLE} flex flex-wrap items-center justify-between gap-2 text-xs`}>
+            <div className="flex flex-wrap gap-3">
+              <label className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                <input
+                  type="checkbox"
+                  checked={addToExamSchedule}
+                  onChange={(e) => setAddToExamSchedule(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-[#6D28D9]"
+                />
+                <span>Sync to Student Exam Schedule</span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                <input
+                  type="checkbox"
+                  checked={shuffleQuestions}
+                  onChange={(e) => setShuffleQuestions(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-[#6D28D9]"
+                />
+                <span>Shuffle Questions</span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                <input
+                  type="checkbox"
+                  checked={showResultsToStudents}
+                  onChange={(e) => setShowResultsToStudents(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-[#6D28D9]"
+                />
+                <span>Show Results</span>
+              </label>
+            </div>
+            <span className="inline-flex items-center gap-1.5 font-bold text-[#475569] dark:text-[#CBD5E1]">
+              <Users className="h-3.5 w-3.5 text-[#10B981]" />
+              Enrolled {classEligibility.enrolled} · Eligible {classEligibility.eligible} · Leave{" "}
+              {classEligibility.excluded}
+            </span>
+          </div>
+
           {/* Questions Builder */}
           <div className="space-y-2 pt-1">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                Mock Questions ({questions.length})
+                Exam Questions ({questions.length} Qs · {allocatedQuestionMarks}/{totalMarks} Marks)
               </p>
-              <button
-                type="button"
-                onClick={() => setQuestions((prev) => [...prev, makeDraftQuestion("MCQ", 2)])}
-                className={TEACHER_SECONDARY_BTN}
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>Add Question</span>
-              </button>
+              <div className="flex items-center gap-1.5">
+                {bankPool.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBankSearch("");
+                      setBankSelectedIds({});
+                      setBankPickerOpen(true);
+                    }}
+                    className={TEACHER_SECONDARY_BTN}
+                  >
+                    <Layers className="h-3.5 w-3.5 text-[#6D28D9]" />
+                    <span>Import from Bank</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setQuestions((prev) => [...prev, makeDraftQuestion("MCQ", 2)])}
+                  className={TEACHER_SECONDARY_BTN}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Add Question</span>
+                </button>
+              </div>
             </div>
 
             <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
@@ -869,6 +1161,108 @@ export function TeacherMockExamsPanel({
           </div>
         </div>
       )}
+
+      {/* Question Bank Import Modal inside Mock/Conduct Exam */}
+      {bankPickerOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs dark:bg-black/65"
+        >
+          <div className="w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xl dark:border-[#2E2A69] dark:bg-[#111827]">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3 dark:border-[#2E2A69]">
+              <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                Import Questions from Bank &amp; Sets
+              </h3>
+              <button
+                type="button"
+                onClick={() => setBankPickerOpen(false)}
+                aria-label="Close question bank import"
+                className="rounded-lg p-1 text-[#64748B] hover:bg-[#F8FAFC] dark:text-[#94A3B8] dark:hover:bg-[#1E1B4B]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="relative mt-3">
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#64748B]" />
+              <input
+                type="search"
+                className={`${TEACHER_INPUT} pl-8`}
+                value={bankSearch}
+                onChange={(e) => setBankSearch(e.target.value)}
+                placeholder="Search saved bank questions..."
+              />
+            </div>
+            <div className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1">
+              {bankPool
+                .filter(
+                  (b) =>
+                    !bankSearch.trim() ||
+                    b.prompt.toLowerCase().includes(bankSearch.trim().toLowerCase()) ||
+                    b.source.toLowerCase().includes(bankSearch.trim().toLowerCase()),
+                )
+                .map((b) => {
+                  const checked = Boolean(bankSelectedIds[b.id]);
+                  return (
+                    <label
+                      key={b.id}
+                      className={`${TEACHER_SUBTLE} flex cursor-pointer items-start gap-2.5`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          setBankSelectedIds((prev) => ({ ...prev, [b.id]: !prev[b.id] }))
+                        }
+                        className="mt-1 h-3.5 w-3.5 accent-[#6D28D9]"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[10px] font-bold text-[#6D28D9] dark:text-[#A78BFA]">
+                          {b.source} · {b.questionType} · {b.marks}m
+                        </p>
+                        <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                          {b.prompt}
+                        </p>
+                      </div>
+                    </label>
+                  );
+                })}
+            </div>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setBankPickerOpen(false)}
+                className={TEACHER_SECONDARY_BTN}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const picked = bankPool.filter((b) => bankSelectedIds[b.id]);
+                  if (picked.length > 0) {
+                    setQuestions((prev) => [
+                      ...prev.filter((q) => q.prompt.trim().length > 0),
+                      ...picked.map((p) => ({
+                        id: `imp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                        prompt: p.prompt,
+                        questionType: p.questionType,
+                        marks: p.marks,
+                        optionsText: p.optionsText,
+                        answer: p.answer,
+                      })),
+                    ]);
+                  }
+                  setBankPickerOpen(false);
+                }}
+                className={TEACHER_PRIMARY_BTN}
+              >
+                Add Selected Questions
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -878,12 +1272,18 @@ export function TeacherQuestionPaperBuilderPanel({
   classAssignments,
   subjects,
   assignedExamPapers,
+  questionBankItems = [],
+  seedBankItems = null,
+  onClearSeed,
   initialQuestionPapers,
 }: {
   schoolName: string;
   classAssignments: TeacherPortalPayload["classAssignments"];
   subjects: string[];
   assignedExamPapers: TeacherExamPaperOption[];
+  questionBankItems?: TeacherQuestionBankItem[];
+  seedBankItems?: TeacherQuestionBankItem[] | null;
+  onClearSeed?: () => void;
   initialQuestionPapers: TeacherQuestionPaperItem[];
 }) {
   const classOptions = useMemo(
@@ -901,6 +1301,7 @@ export function TeacherQuestionPaperBuilderPanel({
   const [linkedExamId, setLinkedExamId] = useState<string>("");
   const [title, setTitle] = useState("");
   const [term, setTerm] = useState("Term 1");
+  const [setType, setSetType] = useState<TeacherQuestionSetType>("Practice Set");
   const [academicYear, setAcademicYear] = useState("2026 – 2027");
   const [selectedClassKey, setSelectedClassKey] = useState(classOptions[0]?.key ?? "");
   const [subjectName, setSubjectName] = useState(subjectOptions[0] ?? "");
@@ -911,6 +1312,33 @@ export function TeacherQuestionPaperBuilderPanel({
   );
   const [status, setStatus] = useState<TeacherQuestionPaperStatus>("FINALIZED");
   const [sections, setSections] = useState<DraftSection[]>([makeDraftSection(0)]);
+
+  useEffect(() => {
+    if (!seedBankItems || seedBankItems.length === 0) return;
+    setEditingId(null);
+    setTitle(`${seedBankItems[0]!.subjectName} Question Set`);
+    setSetType("Practice Set");
+    setSubjectName(seedBankItems[0]!.subjectName);
+    setSelectedClassKey(`${seedBankItems[0]!.className}::${seedBankItems[0]!.sectionName || "A"}`);
+    const totalM = seedBankItems.reduce((sum, q) => sum + (Number(q.marks) || 0), 0);
+    if (totalM > 0) setMaxMarks(totalM);
+    setSections([
+      {
+        id: `sec-seed-${Date.now()}`,
+        title: "Section A (From Question Bank)",
+        instructions: "Answer all questions in this section.",
+        questions: seedBankItems.map((q) => ({
+          id: `qs-${q.id}-${Date.now()}`,
+          prompt: q.prompt,
+          questionType: q.questionType,
+          marks: q.marks,
+          optionsText: (q.options ?? []).join(", "),
+          answer: q.answerKey ?? "",
+        })),
+      },
+    ]);
+    onClearSeed?.();
+  }, [onClearSeed, seedBankItems]);
 
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -1049,6 +1477,7 @@ export function TeacherQuestionPaperBuilderPanel({
           maxMarks: Number(maxMarks) || 80,
           instructions: instructions.trim() || null,
           status,
+          setType,
           sections: normalizedSections,
         }),
       });
@@ -1274,6 +1703,25 @@ export function TeacherQuestionPaperBuilderPanel({
                   <option value="DRAFT">Draft</option>
                 </select>
               </div>
+              <div>
+                <label
+                  htmlFor="qp-set-type-select"
+                  className="mb-1 block text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]"
+                >
+                  Set Type
+                </label>
+                <select
+                  id="qp-set-type-select"
+                  className={TEACHER_INPUT}
+                  value={setType}
+                  onChange={(e) => setSetType(e.target.value as TeacherQuestionSetType)}
+                >
+                  <option value="Practice Set">Practice Set</option>
+                  <option value="Mock Test">Mock Test</option>
+                  <option value="Assignment">Assignment</option>
+                  <option value="Revision Set">Revision Set</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -1358,6 +1806,48 @@ export function TeacherQuestionPaperBuilderPanel({
                       className="max-w-xs rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-extrabold dark:border-[#2E2A69] dark:bg-[#111827] dark:text-[#F8FAFC]"
                     />
                     <div className="flex items-center gap-1.5">
+                      {questionBankItems.filter((qb) => qb.category !== "archived").length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const matching = questionBankItems.filter(
+                              (qb) =>
+                                qb.category !== "archived" &&
+                                (!subjectName.trim() ||
+                                  qb.subjectName.toLowerCase() === subjectName.trim().toLowerCase()),
+                            );
+                            const pool =
+                              matching.length > 0
+                                ? matching
+                                : questionBankItems.filter((qb) => qb.category !== "archived");
+                            const pick = pool[0];
+                            if (!pick) return;
+                            setSections((prev) =>
+                              prev.map((s) =>
+                                s.id === sec.id
+                                  ? {
+                                      ...s,
+                                      questions: [
+                                        ...s.questions.filter((q) => q.prompt.trim().length > 0),
+                                        {
+                                          id: `q-${pick.id}-${Date.now()}`,
+                                          prompt: pick.prompt,
+                                          questionType: pick.questionType,
+                                          marks: pick.marks,
+                                          optionsText: (pick.options ?? []).join(", "),
+                                          answer: pick.answerKey ?? "",
+                                        },
+                                      ],
+                                    }
+                                  : s,
+                              ),
+                            );
+                          }}
+                          className="rounded-lg border border-[#0EA5E9]/40 bg-[#E0F2FE] px-2.5 py-1 text-[11px] font-bold text-[#0284C7] dark:bg-[#0EA5E9]/20 dark:text-[#38BDF8]"
+                        >
+                          + From Bank
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() =>

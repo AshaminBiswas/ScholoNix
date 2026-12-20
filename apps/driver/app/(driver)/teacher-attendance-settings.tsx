@@ -86,7 +86,7 @@ const DEFAULT_SETTINGS: AttendanceSettingsState = {
   lockAfter: "7 Days",
   calculationMethod: "Exclude Leave",
   workingDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-  defaultStatus: "Present",
+  defaultStatus: "Unmarked",
   reminders: true,
   dailySummary: true,
 };

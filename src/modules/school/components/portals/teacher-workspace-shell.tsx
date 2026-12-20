@@ -23,6 +23,7 @@ import {
   GraduationCap,
   HelpCircle,
   KeyRound,
+  Layers,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -50,7 +51,9 @@ export type TeacherWorkspaceSection =
   | "classes"
   | "homework"
   | "attendance"
+  | "exam-schedule"
   | "mock-exams"
+  | "question-bank"
   | "question-papers"
   | "marks"
   | "leave"
@@ -262,16 +265,30 @@ export function TeacherWorkspaceShell({
         label: "Exams & Assessments",
         items: [
           {
+            id: "exam-schedule" as const,
+            label: "Exam Schedule",
+            hint: "Timetable, halls & student sync",
+            icon: Calendar,
+            badge: 0,
+          },
+          {
             id: "mock-exams" as const,
-            label: "Mock Exams",
-            hint: "Create mock tests & score sheets",
+            label: "Conduct & Mock Exams",
+            hint: "Exam wizard, eligibility & marks",
             icon: FileSpreadsheet,
             badge: 0,
           },
           {
+            id: "question-bank" as const,
+            label: "Question Bank",
+            hint: "Reusable questions & favorites",
+            icon: Layers,
+            badge: 0,
+          },
+          {
             id: "question-papers" as const,
-            label: "Question Papers",
-            hint: "Term exam question paper builder",
+            label: "Question Papers & Sets",
+            hint: "Term papers & practice sets",
             icon: FileText,
             badge: 0,
           },

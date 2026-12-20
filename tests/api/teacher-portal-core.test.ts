@@ -186,14 +186,13 @@ describe("Starter Plan 9: Teacher Portal Core API, RBAC, Roster, Attendance, Mar
     expect(studentForbidden.status).toBe(403);
 
     // 3. Teacher cannot mark attendance for an unassigned class (Class VII - B)
-    const todayIso = new Date().toISOString().slice(0, 10);
     const wrongClassAttRes = await portalPost(
       new NextRequest("http://localhost:3000/api/school/portals/teacher", {
         method: "POST",
         headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
         body: JSON.stringify({
           action: "MARK_CLASS_ATTENDANCE",
-          attendanceDate: todayIso,
+          attendanceDate: "2026-12-21",
           className: "Class VII",
           sectionName: "B",
           entries: [{ studentId: tenant.unassignedStudentId, status: "PRESENT" }],
@@ -221,7 +220,8 @@ describe("Starter Plan 9: Teacher Portal Core API, RBAC, Roster, Attendance, Mar
 
   it("delivers full Teacher Portal core workflow: roster, timetable, attendance marking, exam marks entry, calendar/notices, and leave requests", async () => {
     const tenant = await seedTeacherPortalTenant("e2e");
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const workingDayIso = "2026-12-21";
+    const sundayIso = "2026-12-20";
 
     // 1. Setup Personal Published Timetable + Unrelated Teacher Slot
     await academicsPost(
@@ -388,14 +388,14 @@ describe("Starter Plan 9: Teacher Portal Core API, RBAC, Roster, Attendance, Mar
     );
     expect(forbiddenMarks.status).toBe(403);
 
-    // 5. Teacher marks attendance for assigned Class V - A
+    // 5. Class Teacher marks attendance for assigned Class V - A on a working day
     const attPost = await portalPost(
       new NextRequest("http://localhost:3000/api/school/portals/teacher", {
         method: "POST",
         headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
         body: JSON.stringify({
           action: "MARK_CLASS_ATTENDANCE",
-          attendanceDate: todayIso,
+          attendanceDate: workingDayIso,
           className: "Class V",
           sectionName: "A",
           entries: [
@@ -407,6 +407,46 @@ describe("Starter Plan 9: Teacher Portal Core API, RBAC, Roster, Attendance, Mar
       { params: Promise.resolve({ portal: "teacher" }) },
     );
     expect(attPost.status).toBe(200);
+
+    // 5b. Sunday is off by default unless overrideHoliday is true
+    const sundayBlockedRes = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "MARK_CLASS_ATTENDANCE",
+          attendanceDate: sundayIso,
+          className: "Class V",
+          sectionName: "A",
+          entries: [
+            { studentId: tenant.classVStudent1Id, status: "PRESENT" },
+            { studentId: tenant.classVStudent2Id, status: "ABSENT" },
+          ],
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(sundayBlockedRes.status).toBe(400);
+
+    const sundayOverrideRes = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "MARK_CLASS_ATTENDANCE",
+          attendanceDate: sundayIso,
+          className: "Class V",
+          sectionName: "A",
+          overrideHoliday: true,
+          entries: [
+            { studentId: tenant.classVStudent1Id, status: "PRESENT" },
+            { studentId: tenant.classVStudent2Id, status: "ABSENT" },
+          ],
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(sundayOverrideRes.status).toBe(200);
 
     // 6. Teacher saves marks for assigned Class V - Physics paper
     const marksPost = await portalPost(
@@ -617,7 +657,22 @@ describe("Starter Plan 9: Teacher Portal Core API, RBAC, Roster, Attendance, Mar
     expect(stuLeaveSubmit.status).toBe(201);
     const leaveId = String((await stuLeaveSubmit.json()).application.id);
 
-    // 4. Subject-only teacher (NOT Class Teacher) sees 0 requests and is blocked (403) from reviewing
+    // 4. Subject-only teacher (NOT Class Teacher) sees 0 requests, is blocked from reviewing leaves, and blocked from marking daily attendance
+    const subjectDailyAttBlocked = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: subjectTeacherCookie },
+        body: JSON.stringify({
+          action: "MARK_CLASS_ATTENDANCE",
+          attendanceDate: "2026-12-21",
+          className: "Class V",
+          sectionName: "A",
+          entries: [{ studentId: childId, status: "PRESENT" }],
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(subjectDailyAttBlocked.status).toBe(403);
     const subjTeacherList = await leaveGet(
       new NextRequest("http://localhost:3000/api/mobile/leave", {
         headers: { cookie: subjectTeacherCookie },
@@ -1126,5 +1181,269 @@ describe("Starter Plan 9: Teacher Portal Core API, RBAC, Roster, Attendance, Mar
       { params: Promise.resolve({ portal: "teacher" }) },
     );
     expect(delQpOk.status).toBe(200);
+
+    // 5. Teacher Exam Schedule CRUD -> Main SaaS + Student Portal sync + conflict & tenant isolation
+    const schedPubRes = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "SAVE_EXAM_SCHEDULE",
+          examName: "Half Yearly Examination",
+          examType: "Written",
+          academicYear: "2026 – 2027",
+          className: "Class V",
+          sectionName: "A",
+          instructions: "Carry ID card and arrive 15 mins early.",
+          targetStatus: "PUBLISHED",
+          papers: [
+            {
+              subjectName: "Physics",
+              examDate: "2027-01-12",
+              startTime: "10:00",
+              endTime: "12:30",
+              roomName: "Exam Hall – A",
+              maxMarks: 100,
+              passingMarks: 35,
+            },
+          ],
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(schedPubRes.status).toBe(201);
+    const schedPubBody = await schedPubRes.json();
+    const schedExamId = String(schedPubBody.examId);
+    const pubPaperId = String(schedPubBody.paperIds[0]);
+
+    // Time overlap conflict in same class/section must fail cleanly
+    const schedConflictRes = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "SAVE_EXAM_SCHEDULE",
+          examName: "Unit Test – II",
+          examType: "Unit Test",
+          academicYear: "2026 – 2027",
+          className: "Class V",
+          sectionName: "A",
+          targetStatus: "DRAFT",
+          papers: [
+            {
+              subjectName: "Physics",
+              examDate: "2027-01-12",
+              startTime: "11:00",
+              endTime: "12:00",
+              roomName: "Exam Hall – B",
+              maxMarks: 50,
+              passingMarks: 18,
+            },
+          ],
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(schedConflictRes.status).toBe(400);
+
+    // Draft paper under an exam for an assigned subject remains hidden from Student portal
+    const schedDraftRes = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "SAVE_EXAM_SCHEDULE",
+          examName: "Unit Test – II",
+          examType: "Unit Test",
+          academicYear: "2026 – 2027",
+          className: "Class V",
+          sectionName: "A",
+          targetStatus: "DRAFT",
+          papers: [
+            {
+              subjectName: "Physics",
+              examDate: "2027-01-18",
+              startTime: "10:00",
+              endTime: "12:00",
+              roomName: "Exam Hall – B",
+              maxMarks: 100,
+              passingMarks: 35,
+            },
+          ],
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(schedDraftRes.status).toBe(201);
+    const draftBody = await schedDraftRes.json();
+    const draftExamId = String(draftBody.examId);
+    const draftPaperId = String(draftBody.paperIds[0]);
+
+    // Student portal (linked Class V - A student) sees the published paper (and NOT the draft paper),
+    // and main SaaS Examinations workspace sees the created exam & papers
+    const linkedStuUser = await platformRepository.createSchoolUser(tenant.school.id, {
+      name: "Vivaan Kulkarni",
+      email: `vivaan-${suffix}@scholonix.example`,
+      phone: `+9191${Math.floor(10000000 + Math.random() * 89999999)}`,
+      password: tenant.password,
+      role: "STUDENT",
+      status: "ACTIVE",
+      emailVerified: true,
+      phoneVerified: true,
+    });
+    const fullLinkedStu = await authRepository.findUserById(linkedStuUser.id);
+    const linkedStuSess = await sessionService.createSession({
+      ...fullLinkedStu!,
+      school: tenant.school,
+    });
+    const linkedStuCookie = `${getSessionCookieName()}=${linkedStuSess.token}`;
+
+    const studentPortalAfterPub = await portalGet(
+      new NextRequest("http://localhost:3000/api/school/portals/student", {
+        headers: { cookie: linkedStuCookie },
+      }),
+      { params: Promise.resolve({ portal: "student" }) },
+    );
+    expect(studentPortalAfterPub.status).toBe(200);
+    const studentPortalPayload = (await studentPortalAfterPub.json()).data;
+    expect(studentPortalPayload.linked).toBe(true);
+    const studentSchedules = studentPortalPayload.publishedExamSchedules ?? [];
+    expect(
+      studentSchedules.some(
+        (s: { id: string; roomName?: string | null; status?: string }) =>
+          s.id === pubPaperId && s.roomName === "Exam Hall – A" && s.status === "Published",
+      ),
+    ).toBe(true);
+    expect(studentSchedules.some((s: { id: string }) => s.id === draftPaperId)).toBe(false);
+
+    // Main SaaS Examinations module sees the synced exam & timetable paper
+    const mainExamsRes = await examsGet(
+      new NextRequest("http://localhost:3000/api/school/exams", {
+        headers: { cookie: tenant.adminCookie },
+      }),
+    );
+    expect(mainExamsRes.status).toBe(200);
+    const mainExamsData = (await mainExamsRes.json()).workspace;
+    expect(mainExamsData.papers.some((p: { id: string }) => p.id === pubPaperId)).toBe(true);
+
+    // Cleanup draft paper too
+    const draftDelOk = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "DELETE_EXAM_SCHEDULE",
+          examId: draftExamId,
+          paperId: draftPaperId,
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(draftDelOk.status).toBe(200);
+
+    // Cross-tenant teacher cannot delete this exam schedule
+    const crossTenantSchedDel = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: otherTenant.teacherCookie },
+        body: JSON.stringify({
+          action: "DELETE_EXAM_SCHEDULE",
+          examId: schedExamId,
+          paperId: pubPaperId,
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect([400, 403, 404]).toContain(crossTenantSchedDel.status);
+
+    // Owning teacher deletes schedule
+    const schedDelOk = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "DELETE_EXAM_SCHEDULE",
+          examId: schedExamId,
+          paperId: pubPaperId,
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(schedDelOk.status).toBe(200);
+
+    // 13. Conduct Exam Wizard (SAVE_MOCK_EXAM with academicSession, venue & addToExamSchedule sync)
+    const conductPubRes = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "SAVE_MOCK_EXAM",
+          title: "Unit Test – Algebra Conduct",
+          examType: "Unit Test",
+          academicSession: "2026 – 2027",
+          className: "Class V",
+          sectionName: "A",
+          subjectName: "Physics",
+          scheduledDate: "2027-02-02",
+          startTime: "10:00",
+          endTime: "11:00",
+          venue: "Exam Hall – C",
+          durationMinutes: 60,
+          examMode: "Offline",
+          totalMarks: 50,
+          passingMarks: 18,
+          addToExamSchedule: true,
+          instructions: "Calculators are strictly prohibited.",
+          status: "PUBLISHED",
+          questions: [
+            {
+              prompt: "Solve 2x + 5 = 15",
+              questionType: "MCQ",
+              marks: 5,
+              options: ["3", "5", "7", "10"],
+              correctAnswer: "5",
+            },
+          ],
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(conductPubRes.status).toBe(201);
+    const conductExam = (await conductPubRes.json()).mockExam;
+    expect(conductExam.venue).toBe("Exam Hall – C");
+    expect(conductExam.academicSession).toBe("2026 – 2027");
+    expect(conductExam.questions.length).toBe(1);
+
+    // Student portal sees the published Conduct Exam in publishedExamSchedules
+    const stuConductRes = await portalGet(
+      new NextRequest("http://localhost:3000/api/school/portals/student", {
+        headers: { cookie: linkedStuCookie },
+      }),
+      { params: Promise.resolve({ portal: "student" }) },
+    );
+    expect(stuConductRes.status).toBe(200);
+    const stuConductScheds = (await stuConductRes.json()).data.publishedExamSchedules ?? [];
+    expect(
+      stuConductScheds.some(
+        (s: { id: string; roomName?: string | null; examTitle?: string }) =>
+          s.id === `mock-paper-${conductExam.id}` &&
+          s.roomName === "Exam Hall – C" &&
+          s.examTitle === "Unit Test – Algebra Conduct",
+      ),
+    ).toBe(true);
+
+    // Deleting the mock exam also removes its synced schedule paper
+    const delConductRes = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "DELETE_MOCK_EXAM",
+          mockExamId: conductExam.id,
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(delConductRes.status).toBe(200);
   });
 });

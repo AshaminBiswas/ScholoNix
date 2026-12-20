@@ -51,24 +51,48 @@ export function TeacherAttendanceMarkingPanel({
   classAssignments,
   rosterStudents,
   initialSessions,
+  isPreviewMode = false,
 }: {
   defaultDate: string;
   classAssignments: TeacherPortalPayload["classAssignments"];
   rosterStudents: TeacherRosterStudentItem[];
   initialSessions: TeacherAttendanceSessionSummary[];
+  isPreviewMode?: boolean;
 }) {
-  const classOptions = useMemo(
-    () => deriveClassOptions(classAssignments, rosterStudents),
-    [classAssignments, rosterStudents],
-  );
+  const classOptions = useMemo(() => {
+    const base = deriveClassOptions(classAssignments, rosterStudents);
+    const ctKeys = new Set<string>();
+    for (const ca of classAssignments) {
+      if (ca.isClassTeacher) {
+        ctKeys.add(`${ca.className.trim()}::${(ca.sectionName || "A").trim() || "A"}`);
+      }
+    }
+    for (const st of rosterStudents) {
+      if (st.isClassTeacher) {
+        ctKeys.add(`${st.className.trim()}::${(st.sectionName || "A").trim() || "A"}`);
+      }
+    }
+    return base
+      .map((item) => ({ ...item, isClassTeacher: ctKeys.has(item.key) }))
+      .sort((a, b) => Number(b.isClassTeacher) - Number(a.isClassTeacher));
+  }, [classAssignments, rosterStudents]);
 
   const [selectedClassKey, setSelectedClassKey] = useState<string>(classOptions[0]?.key ?? "");
   const [attendanceDate, setAttendanceDate] = useState<string>(defaultDate);
+  const [overrideSunday, setOverrideSunday] = useState<boolean>(false);
   const [sessions, setSessions] = useState<TeacherAttendanceSessionSummary[]>(initialSessions);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
   const selectedClass = classOptions.find((c) => c.key === selectedClassKey) ?? classOptions[0] ?? null;
+  const isSunday = useMemo(() => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(attendanceDate)) return false;
+    return new Date(`${attendanceDate}T12:00:00Z`).getUTCDay() === 0;
+  }, [attendanceDate]);
+  const isClassTeacherForSelected = Boolean(
+    isPreviewMode || selectedClass?.isClassTeacher || classAssignments.length === 0,
+  );
+  const isMarkingBlocked = (isSunday && !overrideSunday) || !isClassTeacherForSelected;
 
   const matchingStudents = useMemo(() => {
     if (!selectedClass) return [];
@@ -103,14 +127,14 @@ export function TeacherAttendanceMarkingPanel({
     return init;
   });
 
-  function getStatusForStudent(studentId: string): QuickAttendanceStatus {
+  function getStatusForStudent(studentId: string): QuickAttendanceStatus | null {
     const draft = draftStatuses[studentId];
     if (draft) return draft;
     const saved = savedSession?.statusByStudentId[studentId];
     if (saved === "PRESENT" || saved === "ABSENT" || saved === "LATE" || saved === "LEAVE") {
       return saved;
     }
-    return "PRESENT";
+    return null;
   }
 
   function markAllStatus(status: QuickAttendanceStatus) {
@@ -126,29 +150,55 @@ export function TeacherAttendanceMarkingPanel({
     let absent = 0;
     let late = 0;
     let leave = 0;
+    let unmarked = 0;
     for (const stu of matchingStudents) {
       const s =
         draftStatuses[stu.studentId] ??
         (savedSession?.statusByStudentId[stu.studentId] as QuickAttendanceStatus | undefined) ??
-        "PRESENT";
-      if (s === "ABSENT") absent += 1;
+        null;
+      if (s === "PRESENT") present += 1;
+      else if (s === "ABSENT") absent += 1;
       else if (s === "LATE") late += 1;
       else if (s === "LEAVE") leave += 1;
-      else present += 1;
+      else unmarked += 1;
     }
-    return { present, absent, late, leave };
+    return { present, absent, late, leave, unmarked };
   }, [draftStatuses, matchingStudents, savedSession]);
 
   async function handleSaveAttendance(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedClass || matchingStudents.length === 0) return;
 
+    if (isSunday && !overrideSunday) {
+      setFeedback({
+        ok: false,
+        text: "Sunday is a weekly off by default. Enable Working Sunday override or pick a Mon–Sat date.",
+      });
+      return;
+    }
+    if (!isClassTeacherForSelected) {
+      setFeedback({
+        ok: false,
+        text: "Only the assigned Class Teacher can mark daily Present/Absent attendance for this class & section.",
+      });
+      return;
+    }
+
+    const unmarkedStudent = matchingStudents.find((stu) => !getStatusForStudent(stu.studentId));
+    if (unmarkedStudent) {
+      setFeedback({
+        ok: false,
+        text: `Please mark Present, Absent, Late, or Leave for ${unmarkedStudent.studentName} before saving.`,
+      });
+      return;
+    }
+
     setSaving(true);
     setFeedback(null);
     try {
       const entries = matchingStudents.map((stu) => ({
         studentId: stu.studentId,
-        status: getStatusForStudent(stu.studentId),
+        status: getStatusForStudent(stu.studentId)!,
       }));
 
       const res = await fetch("/api/school/portals/teacher", {
@@ -159,6 +209,7 @@ export function TeacherAttendanceMarkingPanel({
           attendanceDate,
           className: selectedClass.className,
           sectionName: selectedClass.sectionName,
+          overrideHoliday: isSunday && overrideSunday,
           entries,
         }),
       });
@@ -256,6 +307,7 @@ export function TeacherAttendanceMarkingPanel({
                 {classOptions.map((opt) => (
                   <option key={opt.key} value={opt.key}>
                     {opt.className} - Section {opt.sectionName}
+                    {opt.isClassTeacher ? " (Class Teacher)" : " (Subject Teacher)"}
                   </option>
                 ))}
               </select>
@@ -272,7 +324,10 @@ export function TeacherAttendanceMarkingPanel({
                 type="date"
                 className={INPUT}
                 value={attendanceDate}
-                onChange={(e) => setAttendanceDate(e.target.value)}
+                onChange={(e) => {
+                  setAttendanceDate(e.target.value);
+                  setOverrideSunday(false);
+                }}
               />
             </div>
             <div className="flex items-end gap-1.5">
@@ -296,8 +351,41 @@ export function TeacherAttendanceMarkingPanel({
             </div>
           </div>
 
+          {isSunday && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs dark:border-amber-700/60 dark:bg-amber-950/40">
+              <div>
+                <p className="font-extrabold text-amber-900 dark:text-amber-200">
+                  Sunday — Weekly Off by Default
+                </p>
+                <p className="text-[11px] text-amber-800 dark:text-amber-300">
+                  Attendance is off every Sunday unless Special Working Day override is enabled.
+                </p>
+              </div>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 font-bold text-amber-900 dark:text-amber-200">
+                <input
+                  type="checkbox"
+                  checked={overrideSunday}
+                  onChange={(e) => setOverrideSunday(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-[#6D28D9]"
+                />
+                <span>Override Working Sunday</span>
+              </label>
+            </div>
+          )}
+
+          {!isClassTeacherForSelected && (
+            <div className="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs dark:border-rose-700/60 dark:bg-rose-950/40">
+              <p className="font-extrabold text-rose-800 dark:text-rose-200">
+                Class Teacher Only
+              </p>
+              <p className="text-[11px] text-rose-700 dark:text-rose-300">
+                Daily Present, Absent, Late, and Leave attendance must be marked by the assigned Class Teacher for this section.
+              </p>
+            </div>
+          )}
+
           {matchingStudents.length > 0 && (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
               <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs dark:border-emerald-800/60 dark:bg-emerald-950/30">
                 <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                   Present
@@ -328,6 +416,14 @@ export function TeacherAttendanceMarkingPanel({
                 </span>
                 <p className="text-base font-extrabold tabular-nums text-sky-800 dark:text-sky-200">
                   {liveCounts.leave}
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs dark:border-[#2E2A69] dark:bg-[#1E1B4B]/60">
+                <span className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
+                  Unmarked
+                </span>
+                <p className="text-base font-extrabold tabular-nums text-[#0F172A] dark:text-[#F8FAFC]">
+                  {liveCounts.unmarked}
                 </p>
               </div>
             </div>
@@ -401,11 +497,17 @@ export function TeacherAttendanceMarkingPanel({
           <div className="flex justify-end">
             <button
               type="submit"
-              disabled={saving || matchingStudents.length === 0}
+              disabled={saving || matchingStudents.length === 0 || isMarkingBlocked}
               className={TEACHER_PRIMARY_BTN}
             >
               <ClipboardCheck className="h-3.5 w-3.5" />
-              {saving ? "Saving Attendance..." : "Save Class Attendance"}
+              {saving
+                ? "Saving Attendance..."
+                : isSunday && !overrideSunday
+                  ? "Sunday Weekly Off"
+                  : !isClassTeacherForSelected
+                    ? "Class Teacher Required"
+                    : "Save Class Attendance"}
             </button>
           </div>
         </form>

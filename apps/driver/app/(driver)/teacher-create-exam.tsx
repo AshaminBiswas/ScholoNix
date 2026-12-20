@@ -15,40 +15,35 @@ import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
+import Svg, { Circle, Path, Rect } from "react-native-svg";
 import {
   AlertCircle,
-  ArrowDown,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
-  ArrowUpDown,
-  BarChart3,
-  Bold,
+  Award,
   BookOpen,
+  Bookmark,
   Calendar as CalendarIcon,
   CalendarCheck2,
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronUp,
+  ClipboardCheck,
   ClipboardList,
-  Copy,
+  Clock,
   Edit3,
+  ExternalLink,
   Eye,
   FileText,
   FileUp,
-  Globe,
   GraduationCap,
   HelpCircle,
-  Hourglass,
-  Info,
-  Italic,
   Laptop,
   Layers,
   List,
-  ListOrdered,
   Lock,
-  Monitor,
-  Paperclip,
   PenTool,
   Plus,
   PlusCircle,
@@ -56,12 +51,13 @@ import {
   Search,
   Send,
   Settings,
+  ShieldCheck,
   Shuffle,
   Sparkles,
-  Target,
   Trash2,
-  Underline,
+  Users,
   X,
+  XCircle,
 } from "lucide-react-native";
 import {
   getTeacherAppThemeTokens,
@@ -77,7 +73,6 @@ import {
   AnimatedScaleTile,
   ErrorBanner,
   OfflineBanner,
-  PrimaryButton,
   ScreenScaffold,
   StaggeredSection,
   TeacherPageHeroHeader,
@@ -86,7 +81,7 @@ import { deleteSecureValue, readSecureValue, writeSecureValue } from "../../src/
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useDriverStore } from "../../src/stores/driver-store";
 
-type WizardStep = 1 | 2 | 3 | 4;
+type WizardStep = 1 | 2 | 3;
 
 interface QuestionDraft {
   id: string;
@@ -95,15 +90,31 @@ interface QuestionDraft {
   marksText: string;
   options: string[];
   correctAnswer: string;
+  selected: boolean;
+}
+
+interface BankItemEntry {
+  id: string;
+  sourceLabel: string;
+  sourceKind: "bank" | "set" | "exam";
+  difficulty: string;
+  favorite: boolean;
+  prompt: string;
+  questionType: TeacherQuestionType;
+  marks: number;
+  options?: string[];
+  correctAnswer?: string | null;
 }
 
 interface WizardDraftStorage {
   id: string | null;
   examName: string;
+  academicSession: string;
   examType: string;
   classKey: string;
   subjectName: string;
   scheduledDate: string;
+  venue: string;
   startTime: string;
   endTime: string;
   examMode: TeacherExamMode;
@@ -113,58 +124,29 @@ interface WizardDraftStorage {
   shuffleQuestions: boolean;
   showResultsToStudents: boolean;
   addToExamSchedule: boolean;
-  showInstructionsBeforeStart: boolean;
-  allowAttachments: boolean;
   preventSwitching: boolean;
-  instructionDisplayTime: string;
   examLanguage: string;
-  additionalGuidelines: string;
   instructions: string;
   questions: QuestionDraft[];
 }
 
-const DRAFT_STORAGE_KEY = "scholonix_teacher_create_exam_draft_v1";
+const DRAFT_STORAGE_KEY = "scholonix_conduct_exam_wizard_v2";
 const ACTIVE_GRADIENT: readonly [string, string] = ["#7028E4", "#4920B8"];
 
+const SESSION_OPTIONS = ["2026 – 2027", "2025 – 2026", "2027 – 2028"] as const;
 const EXAM_TYPE_OPTIONS = [
   "Unit Test",
-  "Monthly Test",
-  "Half-Yearly",
+  "Half Yearly",
   "Annual",
+  "Monthly Test",
   "Practical",
   "Other",
 ] as const;
-
 const GRADING_OPTIONS = ["Percentage", "Grade (A–F)", "GPA"] as const;
-const DISPLAY_TIME_OPTIONS = ["1 Minute", "2 Minutes", "3 Minutes", "5 Minutes"] as const;
 const EXAM_LANGUAGE_OPTIONS = ["English", "Hindi", "Bengali", "Arabic"] as const;
+
 const DEFAULT_EXAM_INSTRUCTIONS =
-  "• Read all questions carefully before answering.\n• Attempt all questions.\n• Write neat and clear answers.\n• Use of a calculator is not allowed.";
-
-const MONTH_SHORT_NAMES = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-] as const;
-
-function formatDisplayDate(iso: string): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
-  if (!m) return iso || "—";
-  const year = m[1];
-  const monthIdx = Number(m[2]) - 1;
-  const day = Number(m[3]);
-  const mon = MONTH_SHORT_NAMES[monthIdx] ?? m[2];
-  return `${day} ${mon} ${year}`;
-}
+  "Read all questions carefully before answering. Total duration is 60 minutes. Calculators and smartwatches are strictly prohibited.";
 
 const TIME_SLOTS = [
   "08:00",
@@ -184,26 +166,105 @@ const TIME_SLOTS = [
 
 const INSTRUCTION_PRESETS = [
   "Attempt all compulsory questions neatly.",
-  "Read every question carefully before answering.",
-  "Electronic gadgets and programmable calculators are not permitted.",
   "Show step-by-step calculations for full credit.",
+  "Electronic gadgets and smartwatches are strictly prohibited.",
   "No negative marking applies for incorrect responses.",
 ] as const;
 
-const QUESTION_TYPE_OPTIONS: Array<{ value: TeacherQuestionType; label: string; shortLabel: string }> = [
-  { value: "MCQ", label: "MCQ", shortLabel: "MCQ" },
-  { value: "SHORT", label: "Short Answer", shortLabel: "Short" },
-  { value: "LONG", label: "Long Answer", shortLabel: "Long" },
-  { value: "TRUE_FALSE", label: "True / False", shortLabel: "True / False" },
-  { value: "FILL_BLANK", label: "Fill in the Blanks", shortLabel: "Fill Blank" },
-  { value: "NUMERICAL", label: "Numerical", shortLabel: "Numerical" },
+const QUESTION_TYPE_OPTIONS: Array<{
+  value: TeacherQuestionType;
+  label: string;
+  bucket: "MCQ" | "SHORT" | "LONG" | "OTHER";
+}> = [
+  { value: "MCQ", label: "MCQ", bucket: "MCQ" },
+  { value: "SHORT", label: "Short", bucket: "SHORT" },
+  { value: "LONG", label: "Long", bucket: "LONG" },
+  { value: "TRUE_FALSE", label: "True / False", bucket: "OTHER" },
+  { value: "FILL_BLANK", label: "Fill Blank", bucket: "OTHER" },
+  { value: "NUMERICAL", label: "Numerical", bucket: "OTHER" },
 ];
+
+const MONTH_SHORT_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+const webNoOutline =
+  Platform.OS === "web" ? ({ outlineStyle: "none", outlineWidth: 0 } as never) : undefined;
+
+function getTodayIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
+    now.getDate(),
+  ).padStart(2, "0")}`;
+}
+
+function addDaysIso(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+    d.getDate(),
+  ).padStart(2, "0")}`;
+}
+
+function formatDisplayDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (!m) return iso || "—";
+  const mon = MONTH_SHORT_NAMES[Number(m[2]) - 1] ?? m[2];
+  return `${Number(m[3])} ${mon} ${m[1]}`;
+}
+
+function formatTimeRange(start: string, end: string): string {
+  const fmt = (hhmm: string) => {
+    const [hStr, mStr] = hhmm.split(":");
+    const h = Number(hStr);
+    if (!Number.isFinite(h)) return hhmm;
+    const suffix = h >= 12 ? "PM" : "AM";
+    const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+    return `${h12}:${mStr ?? "00"} ${suffix}`;
+  };
+  if (!start || !end) return "—";
+  return `${fmt(start)} – ${fmt(end)}`;
+}
+
+function parseMinutesFromTime(value: string): number | null {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
+  if (!m) return null;
+  const hh = Number(m[1]);
+  const mm = Number(m[2]);
+  if (!Number.isInteger(hh) || !Number.isInteger(mm) || hh < 0 || hh > 23 || mm < 0 || mm > 59) {
+    return null;
+  }
+  return hh * 60 + mm;
+}
+
+function makeQuestionId(): string {
+  return `q-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function formatClassLabel(className: string, sectionName?: string | null): string {
+  const sec = sectionName?.trim() || "A";
+  return /^class\b/i.test(className) ? `${className} – ${sec}` : `Class ${className} – ${sec}`;
+}
+
+function getBucketForType(qType: TeacherQuestionType): "MCQ" | "SHORT" | "LONG" | "OTHER" {
+  return QUESTION_TYPE_OPTIONS.find((o) => o.value === qType)?.bucket ?? "OTHER";
+}
 
 function parseImportedQuestionsText(raw: string): QuestionDraft[] {
   const trimmed = raw.trim();
   if (!trimmed) return [];
 
-  // 1. Try JSON array
   if (trimmed.startsWith("[")) {
     try {
       const parsed = JSON.parse(trimmed) as Array<Record<string, unknown>>;
@@ -237,16 +298,16 @@ function parseImportedQuestionsText(raw: string): QuestionDraft[] {
             marksText: String(marks),
             options: [...opts, "", "", "", ""].slice(0, 4),
             correctAnswer: String(item.correctAnswer ?? item.answer ?? "").trim(),
+            selected: true,
           });
         }
         return list;
       }
     } catch {
-      // fall through to line parser
+      // fall through
     }
   }
 
-  // 2. Parse line-by-line (numbered lines or CSV-like: prompt | type | marks | answer)
   const lines = trimmed
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -258,18 +319,17 @@ function parseImportedQuestionsText(raw: string): QuestionDraft[] {
       const [p, tRaw, mRaw, ans] = clean.split("|").map((s) => s.trim());
       if (!p || p.length < 2) continue;
       const upper = (tRaw || "SHORT").toUpperCase();
-      const qType: TeacherQuestionType =
-        upper.includes("MCQ")
-          ? "MCQ"
-          : upper.includes("LONG")
-            ? "LONG"
-            : upper.includes("TRUE")
-              ? "TRUE_FALSE"
-              : upper.includes("FILL")
-                ? "FILL_BLANK"
-                : upper.includes("NUM")
-                  ? "NUMERICAL"
-                  : "SHORT";
+      const qType: TeacherQuestionType = upper.includes("MCQ")
+        ? "MCQ"
+        : upper.includes("LONG")
+          ? "LONG"
+          : upper.includes("TRUE")
+            ? "TRUE_FALSE"
+            : upper.includes("FILL")
+              ? "FILL_BLANK"
+              : upper.includes("NUM")
+                ? "NUMERICAL"
+                : "SHORT";
       results.push({
         id: makeQuestionId(),
         prompt: p,
@@ -277,6 +337,7 @@ function parseImportedQuestionsText(raw: string): QuestionDraft[] {
         marksText: String(Math.max(1, Math.min(200, Number(mRaw) || 5))),
         options: ["", "", "", ""],
         correctAnswer: ans || "",
+        selected: true,
       });
     } else if (clean.length >= 2) {
       const marksMatch = /\((\d+)\s*(?:m|marks?)\)\s*$/i.exec(clean);
@@ -289,114 +350,67 @@ function parseImportedQuestionsText(raw: string): QuestionDraft[] {
         marksText: String(marks),
         options: ["", "", "", ""],
         correctAnswer: "",
+        selected: true,
       });
     }
   }
   return results;
 }
 
-function generateDraftQuestionsForSubject(params: {
+function generatePreviewQuestion(params: {
+  topic: string;
   subject: string;
   classLabel: string;
-  topic: string;
-  count: number;
-  targetMarks: number;
-  preferredType: TeacherQuestionType;
-}): QuestionDraft[] {
-  const cleanTopic = params.topic.trim() || `${params.subject} Core Concepts`;
-  const count = Math.max(1, Math.min(10, params.count));
-  const baseMarks = Math.max(1, Math.floor(params.targetMarks / count));
-  const remainder = Math.max(0, params.targetMarks - baseMarks * count);
-
-  const templates: Array<{
-    type: TeacherQuestionType;
-    buildPrompt: (idx: number) => string;
-    options?: string[];
-    answer?: string;
-  }> = [
-    {
-      type: "MCQ",
-      buildPrompt: () => `Which principle best explains the key concept in ${cleanTopic} (${params.subject})?`,
-      options: ["Fundamental Property", "Inverse Law", "Standard Theorem", "None of these"],
-      answer: "Option A",
-    },
-    {
-      type: "SHORT",
-      buildPrompt: () => `Define the core terms of ${cleanTopic} with one suitable example.`,
-      answer: `Concise definition and illustrative example from ${cleanTopic}.`,
-    },
-    {
-      type: "TRUE_FALSE",
-      buildPrompt: () => `True or False: All fundamental rules in ${cleanTopic} apply uniformly under standard conditions.`,
-      options: ["True", "False", "", ""],
-      answer: "True",
-    },
-    {
-      type: "FILL_BLANK",
-      buildPrompt: () => `The primary relationship studied in ${cleanTopic} is known as __________.`,
-      answer: `${cleanTopic} rule`,
-    },
-    {
-      type: "LONG",
-      buildPrompt: () => `Explain ${cleanTopic} in detail and derive its practical applications for ${params.classLabel}.`,
-      answer: "Structured explanation with steps and diagram/example.",
-    },
-  ];
-
-  const out: QuestionDraft[] = [];
-  for (let i = 0; i < count; i += 1) {
-    const marks = baseMarks + (i === count - 1 ? remainder : 0);
-    const chosenTemplate =
-      params.preferredType === "MCQ" && i === 0
-        ? templates[0]!
-        : templates.find((t) => t.type === params.preferredType) ?? templates[i % templates.length]!;
-    out.push({
+  type: TeacherQuestionType;
+}): QuestionDraft {
+  const cleanTopic = params.topic.trim() || `${params.subject || "Core"} Concepts`;
+  if (params.type === "MCQ") {
+    return {
       id: makeQuestionId(),
-      prompt: chosenTemplate.buildPrompt(i),
-      questionType: chosenTemplate.type,
-      marksText: String(Math.max(1, marks)),
-      options: chosenTemplate.options ? [...chosenTemplate.options, "", "", "", ""].slice(0, 4) : ["", "", "", ""],
-      correctAnswer: chosenTemplate.answer ?? "",
-    });
+      prompt: `Which statement best describes ${cleanTopic} in ${params.subject || "this subject"}?`,
+      questionType: "MCQ",
+      marksText: "2",
+      options: [
+        `Standard ${cleanTopic} principle`,
+        "Inverse approximation",
+        "Constant boundary case",
+        "None of the above",
+      ],
+      correctAnswer: `Standard ${cleanTopic} principle`,
+      selected: true,
+    };
   }
-  return out;
-}
-
-const webNoOutline =
-  Platform.OS === "web" ? ({ outlineStyle: "none", outlineWidth: 0 } as never) : undefined;
-
-function getTodayIso(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-function addDaysIso(days: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-function parseMinutesFromTime(value: string): number | null {
-  const m = /^(\d{1,2}):(\d{2})$/.exec(value.trim());
-  if (!m) return null;
-  const hh = Number(m[1]);
-  const mm = Number(m[2]);
-  if (!Number.isInteger(hh) || !Number.isInteger(mm) || hh < 0 || hh > 23 || mm < 0 || mm > 59) {
-    return null;
+  if (params.type === "SHORT") {
+    return {
+      id: makeQuestionId(),
+      prompt: `Solve and verify a ${cleanTopic} problem with step-by-step reasoning.`,
+      questionType: "SHORT",
+      marksText: "4",
+      options: ["", "", "", ""],
+      correctAnswer: `Step-by-step method for ${cleanTopic}.`,
+      selected: true,
+    };
   }
-  return hh * 60 + mm;
-}
-
-function makeQuestionId(): string {
-  return `q-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-}
-
-function formatClassLabel(className: string, sectionName?: string | null): string {
-  const sec = sectionName?.trim() || "A";
-  return /^class\b/i.test(className) ? `${className} – ${sec}` : `Class ${className} – ${sec}`;
+  if (params.type === "LONG") {
+    return {
+      id: makeQuestionId(),
+      prompt: `Explain ${cleanTopic} in detail and illustrate its application for ${params.classLabel}.`,
+      questionType: "LONG",
+      marksText: "8",
+      options: ["", "", "", ""],
+      correctAnswer: `Complete structured derivation and worked example on ${cleanTopic}.`,
+      selected: true,
+    };
+  }
+  return {
+    id: makeQuestionId(),
+    prompt: `True or False: All core laws of ${cleanTopic} hold under standard conditions.`,
+    questionType: params.type,
+    marksText: "2",
+    options: params.type === "TRUE_FALSE" ? ["True", "False", "", ""] : ["", "", "", ""],
+    correctAnswer: params.type === "TRUE_FALSE" ? "True" : cleanTopic,
+    selected: true,
+  };
 }
 
 function AnimatedToggleSwitch({
@@ -411,7 +425,6 @@ function AnimatedToggleSwitch({
   trackOffColor: string;
 }) {
   const anim = useRef(new Animated.Value(value ? 1 : 0)).current;
-
   useEffect(() => {
     Animated.timing(anim, {
       toValue: value ? 1 : 0,
@@ -420,10 +433,7 @@ function AnimatedToggleSwitch({
     }).start();
   }, [anim, value]);
 
-  const translateX = anim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, 20],
-  });
+  const translateX = anim.interpolate({ inputRange: [0, 1], outputRange: [0, 20] });
 
   return (
     <Pressable
@@ -451,6 +461,62 @@ function AnimatedToggleSwitch({
   );
 }
 
+function StepBannerIllustration({
+  variant,
+  isDark,
+  accent,
+}: {
+  variant: "details" | "questions" | "publish";
+  isDark: boolean;
+  accent: string;
+}) {
+  const cardBg = isDark ? "rgba(255,255,255,0.08)" : "#FFFFFF";
+  const softFill = isDark ? "rgba(139,92,246,0.22)" : "#EFE8FF";
+  return (
+    <View
+      style={[
+        styles.bannerArtWrap,
+        {
+          backgroundColor: softFill,
+          borderColor: isDark ? "rgba(139,92,246,0.35)" : "rgba(112,40,228,0.16)",
+        },
+      ]}
+    >
+      <Svg width={44} height={44} viewBox="0 0 44 44" fill="none">
+        <Rect x={6} y={7} width={32} height={30} rx={7} fill={cardBg} />
+        {variant === "details" ? (
+          <>
+            <Rect x={10} y={11} width={24} height={5} rx={2.5} fill={accent} />
+            <Rect x={10} y={20} width={16} height={3} rx={1.5} fill={accent} opacity={0.45} />
+            <Rect x={10} y={26} width={22} height={3} rx={1.5} fill={accent} opacity={0.35} />
+            <Circle cx={31} cy={27} r={4.5} fill="#10B981" />
+          </>
+        ) : variant === "questions" ? (
+          <>
+            <Circle cx={14} cy={16} r={3} fill={accent} />
+            <Rect x={20} y={14.5} width={13} height={3} rx={1.5} fill={accent} opacity={0.65} />
+            <Circle cx={14} cy={24} r={3} fill="#2B72EA" />
+            <Rect x={20} y={22.5} width={13} height={3} rx={1.5} fill="#2B72EA" opacity={0.65} />
+            <Circle cx={14} cy={32} r={3} fill="#10B981" />
+            <Rect x={20} y={30.5} width={10} height={3} rx={1.5} fill="#10B981" opacity={0.65} />
+          </>
+        ) : (
+          <>
+            <Circle cx={22} cy={22} r={10} fill="#10B981" opacity={0.2} />
+            <Path
+              d="M17 22.5L20.5 26L27.5 18.5"
+              stroke="#10B981"
+              strokeWidth={2.6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </>
+        )}
+      </Svg>
+    </View>
+  );
+}
+
 export default function TeacherCreateExamScreen() {
   const { t } = useTranslation();
   const { mode } = useAppTheme();
@@ -462,8 +528,11 @@ export default function TeacherCreateExamScreen() {
 
   const router = useRouter();
   const queryClient = useQueryClient();
-  const params = useLocalSearchParams<{ mockExamId?: string; step?: string }>();
-  const requestedExamId = typeof params.mockExamId === "string" ? params.mockExamId.trim() : "";
+  const params = useLocalSearchParams<{ mockExamId?: string; examId?: string; step?: string }>();
+  const requestedExamId =
+    (typeof params.mockExamId === "string" && params.mockExamId.trim()) ||
+    (typeof params.examId === "string" && params.examId.trim()) ||
+    "";
 
   const token = useDriverStore((s) => s.token);
   const user = useDriverStore((s) => s.user);
@@ -487,74 +556,88 @@ export default function TeacherCreateExamScreen() {
 
   const [step, setStep] = useState<WizardStep>(() => {
     const raw = typeof params.step === "string" ? Number(params.step) : 1;
-    return raw === 2 || raw === 3 || raw === 4 ? raw : 1;
+    return raw === 2 || raw === 3 ? raw : 1;
   });
 
   const [editingExamId, setEditingExamId] = useState<string | null>(requestedExamId || null);
   const [hydratedFromSource, setHydratedFromSource] = useState(false);
 
   // Step 1 fields
-  const [examName, setExamName] = useState("Unit Test – 2");
+  const [examName, setExamName] = useState("Unit Test – Chapter 2");
+  const [academicSession, setAcademicSession] = useState<string>("2026 – 2027");
   const [examType, setExamType] = useState<string>("Unit Test");
   const [classKey, setClassKey] = useState("");
   const [subjectName, setSubjectName] = useState("");
   const [scheduledDate, setScheduledDate] = useState(getTodayIso());
-  const [startTime, setStartTime] = useState("09:00");
-  const [endTime, setEndTime] = useState("10:00");
+  const [venue, setVenue] = useState("Exam Hall – A");
+  const [startTime, setStartTime] = useState("10:00");
+  const [endTime, setEndTime] = useState("11:00");
   const [examMode, setExamMode] = useState<TeacherExamMode>("Offline");
-  const [totalMarksText, setTotalMarksText] = useState("100");
-  const [passingMarksText, setPassingMarksText] = useState("33");
+  const [totalMarksText, setTotalMarksText] = useState("50");
+  const [passingMarksText, setPassingMarksText] = useState("18");
   const [gradingSystem, setGradingSystem] = useState<string>("Percentage");
   const [shuffleQuestions, setShuffleQuestions] = useState(true);
   const [showResultsToStudents, setShowResultsToStudents] = useState(false);
   const [addToExamSchedule, setAddToExamSchedule] = useState(true);
+  const [preventSwitching, setPreventSwitching] = useState(true);
+  const [examLanguage, setExamLanguage] = useState<string>("English");
+  const [instructions, setInstructions] = useState(DEFAULT_EXAM_INSTRUCTIONS);
+  const [advancedOptionsOpen, setAdvancedOptionsOpen] = useState(false);
+  const [step1ErrorBanner, setStep1ErrorBanner] = useState<string | null>(null);
 
-  // Step 2 fields & modals
+  // Step 2: Question Setup state & modals
   const [questions, setQuestions] = useState<QuestionDraft[]>([]);
-  const [draftQPrompt, setDraftQPrompt] = useState("");
-  const [draftQType, setDraftQType] = useState<TeacherQuestionType>("MCQ");
-  const [draftQMarks, setDraftQMarks] = useState("10");
-  const [draftQOptions, setDraftQOptions] = useState<string[]>(["", "", "", ""]);
-  const [draftQCorrect, setDraftQCorrect] = useState("");
+  const [bulkMenuOpen, setBulkMenuOpen] = useState(false);
+  const [viewDetailsOpen, setViewDetailsOpen] = useState(false);
+  const [qFormOpen, setQFormOpen] = useState(false);
   const [editingQId, setEditingQId] = useState<string | null>(null);
-  const [questionModalOpen, setQuestionModalOpen] = useState(false);
-  const [reorderMode, setReorderMode] = useState(false);
-  const [qBankSearch, setQBankSearch] = useState("");
+  const [qfPrompt, setQfPrompt] = useState("");
+  const [qfType, setQfType] = useState<TeacherQuestionType>("MCQ");
+  const [qfMarks, setQfMarks] = useState("5");
+  const [qfOptions, setQfOptions] = useState<string[]>(["", "", "", ""]);
+  const [qfCorrect, setQfCorrect] = useState("");
+  const [qfSaveToBank, setQfSaveToBank] = useState(true);
+
+  const [bankModalOpen, setBankModalOpen] = useState(false);
+  const [bankSearch, setBankSearch] = useState("");
+  const [bankFilterType, setBankFilterType] = useState<string>("all");
+  const [bankFilterDiff, setBankFilterDiff] = useState<string>("all");
+  const [bankCheckedIds, setBankCheckedIds] = useState<Record<string, boolean>>({});
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [importText, setImportText] = useState("");
-  const [aiModalOpen, setAiModalOpen] = useState(false);
-  const [aiTopic, setAiTopic] = useState("");
-  const [aiCountText, setAiCountText] = useState("3");
-  const [aiType, setAiType] = useState<TeacherQuestionType>("MCQ");
 
-  // Step 3 fields
-  const [instructions, setInstructions] = useState(DEFAULT_EXAM_INSTRUCTIONS);
-  const [additionalGuidelines, setAdditionalGuidelines] = useState(
-    "Ensure your roll number is written on all answer sheets.",
-  );
-  const [showInstructionsBeforeStart, setShowInstructionsBeforeStart] = useState(true);
-  const [allowAttachments, setAllowAttachments] = useState(false);
-  const [preventSwitching, setPreventSwitching] = useState(true);
-  const [instructionDisplayTime, setInstructionDisplayTime] = useState("2 Minutes");
-  const [examLanguage, setExamLanguage] = useState("English");
+  const [autoGenOpen, setAutoGenOpen] = useState(false);
+  const [agTopic, setAgTopic] = useState("Linear Equations");
+  const [agType, setAgType] = useState<TeacherQuestionType>("MCQ");
+  const [agPreview, setAgPreview] = useState<QuestionDraft | null>(null);
 
-  // Modals & UI feedback
+  const [pendingDeleteIds, setPendingDeleteIds] = useState<string[]>([]);
+
+  // Step 3: Review & Publish state & quick-edit modals
+  const [viewQuestionsOpen, setViewQuestionsOpen] = useState(false);
+  const [quickEditOverviewOpen, setQuickEditOverviewOpen] = useState(false);
+  const [qeTitle, setQeTitle] = useState("");
+  const [qeDate, setQeDate] = useState("");
+  const [qePassMarks, setQePassMarks] = useState("");
+  const [quickEditInstOpen, setQuickEditInstOpen] = useState(false);
+  const [qeInstText, setQeInstText] = useState("");
+
+  // Shared pickers, saving, confirmation & toast
   const [pickerModal, setPickerModal] = useState<
     | null
+    | "session"
     | "examType"
     | "class"
     | "subject"
     | "grading"
     | "startTime"
     | "endTime"
-    | "qbank"
-    | "displayTime"
     | "language"
   >(null);
   const [savingStatus, setSavingStatus] = useState<"idle" | "draft" | "publish">("idle");
-  const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
   const [publishConfirmOpen, setPublishConfirmOpen] = useState(false);
   const [publishedResult, setPublishedResult] = useState<TeacherMockExamItem | null>(null);
+  const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
 
   const stepMotionStyle = useSmoothKeyTransition(step, 10);
 
@@ -624,23 +707,16 @@ export default function TeacherCreateExamScreen() {
       if (sub && sub.toLowerCase() !== "class teacher") set.add(sub);
     }
     for (const a of portal?.classAssignments ?? []) {
-      if (a.subjectName && a.subjectName.toLowerCase() !== "class teacher") {
-        set.add(a.subjectName);
-      }
+      if (a.subjectName && a.subjectName.toLowerCase() !== "class teacher") set.add(a.subjectName);
     }
     for (const s of portal?.teacher?.subjects ?? []) {
       if (s && s.toLowerCase() !== "class teacher") set.add(s);
     }
-    if (subjectName && !set.has(subjectName)) {
-      set.add(subjectName);
-    }
-    if (set.size === 0) {
-      return ["Mathematics", "Science", "English"];
-    }
-    return Array.from(set);
+    if (subjectName && !set.has(subjectName)) set.add(subjectName);
+    return set.size > 0 ? Array.from(set) : ["Mathematics", "Science", "English"];
   }, [portal?.classAssignments, portal?.teacher?.subjects, selectedClassOption?.subjects, subjectName]);
 
-  // Hydrate either from requested mockExamId or local draft
+  // Hydrate either from existing mock exam or local draft
   useEffect(() => {
     if (hydratedFromSource) return;
 
@@ -649,12 +725,14 @@ export default function TeacherCreateExamScreen() {
       if (target) {
         setEditingExamId(target.id);
         setExamName(target.title);
+        setAcademicSession(target.academicSession || "2026 – 2027");
         setExamType(target.examType || "Unit Test");
         setClassKey(`${target.className}::${target.sectionName || "A"}`);
         setSubjectName(target.subjectName);
         setScheduledDate(target.scheduledDate || getTodayIso());
-        setStartTime(target.startTime || "09:00");
-        setEndTime(target.endTime || "10:00");
+        setVenue(target.venue || "Exam Hall – A");
+        setStartTime(target.startTime || "10:00");
+        setEndTime(target.endTime || "11:00");
         setExamMode(target.examMode || "Offline");
         setTotalMarksText(String(target.totalMarks));
         setPassingMarksText(String(target.passingMarks));
@@ -662,12 +740,8 @@ export default function TeacherCreateExamScreen() {
         setShuffleQuestions(target.shuffleQuestions ?? true);
         setShowResultsToStudents(target.showResultsToStudents ?? false);
         setAddToExamSchedule(target.addToExamSchedule ?? true);
-        setShowInstructionsBeforeStart(target.showInstructionsBeforeStart ?? true);
-        setAllowAttachments(target.allowAttachments ?? false);
         setPreventSwitching(target.preventSwitching ?? true);
-        setInstructionDisplayTime(target.instructionDisplayTime || "2 Minutes");
         setExamLanguage(target.examLanguage || "English");
-        setAdditionalGuidelines(target.additionalGuidelines ?? "");
         setInstructions(target.instructions ?? DEFAULT_EXAM_INSTRUCTIONS);
         setQuestions(
           (target.questions ?? []).map((q) => ({
@@ -677,6 +751,7 @@ export default function TeacherCreateExamScreen() {
             marksText: String(q.marks),
             options: q.options?.length ? [...q.options, "", "", "", ""].slice(0, 4) : ["", "", "", ""],
             correctAnswer: q.correctAnswer ?? "",
+            selected: true,
           })),
         );
         setHydratedFromSource(true);
@@ -693,45 +768,34 @@ export default function TeacherCreateExamScreen() {
             const parsed = JSON.parse(raw) as Partial<WizardDraftStorage>;
             if (parsed.id) setEditingExamId(parsed.id);
             if (parsed.examName) setExamName(parsed.examName);
+            if (parsed.academicSession) setAcademicSession(parsed.academicSession);
             if (parsed.examType) setExamType(parsed.examType);
             if (parsed.classKey) setClassKey(parsed.classKey);
             if (parsed.subjectName) setSubjectName(parsed.subjectName);
             if (parsed.scheduledDate) setScheduledDate(parsed.scheduledDate);
+            if (parsed.venue) setVenue(parsed.venue);
             if (parsed.startTime) setStartTime(parsed.startTime);
             if (parsed.endTime) setEndTime(parsed.endTime);
             if (parsed.examMode) setExamMode(parsed.examMode);
             if (parsed.totalMarksText) setTotalMarksText(parsed.totalMarksText);
             if (parsed.passingMarksText) setPassingMarksText(parsed.passingMarksText);
             if (parsed.gradingSystem) setGradingSystem(parsed.gradingSystem);
-            if (typeof parsed.shuffleQuestions === "boolean") {
-              setShuffleQuestions(parsed.shuffleQuestions);
-            }
-            if (typeof parsed.showResultsToStudents === "boolean") {
+            if (typeof parsed.shuffleQuestions === "boolean") setShuffleQuestions(parsed.shuffleQuestions);
+            if (typeof parsed.showResultsToStudents === "boolean")
               setShowResultsToStudents(parsed.showResultsToStudents);
-            }
-            if (typeof parsed.addToExamSchedule === "boolean") {
+            if (typeof parsed.addToExamSchedule === "boolean")
               setAddToExamSchedule(parsed.addToExamSchedule);
-            }
-            if (typeof parsed.showInstructionsBeforeStart === "boolean") {
-              setShowInstructionsBeforeStart(parsed.showInstructionsBeforeStart);
-            }
-            if (typeof parsed.allowAttachments === "boolean") {
-              setAllowAttachments(parsed.allowAttachments);
-            }
-            if (typeof parsed.preventSwitching === "boolean") {
-              setPreventSwitching(parsed.preventSwitching);
-            }
-            if (parsed.instructionDisplayTime) {
-              setInstructionDisplayTime(parsed.instructionDisplayTime);
-            }
-            if (parsed.examLanguage) {
-              setExamLanguage(parsed.examLanguage);
-            }
-            if (typeof parsed.additionalGuidelines === "string") {
-              setAdditionalGuidelines(parsed.additionalGuidelines);
-            }
+            if (typeof parsed.preventSwitching === "boolean") setPreventSwitching(parsed.preventSwitching);
+            if (parsed.examLanguage) setExamLanguage(parsed.examLanguage);
             if (typeof parsed.instructions === "string") setInstructions(parsed.instructions);
-            if (Array.isArray(parsed.questions)) setQuestions(parsed.questions);
+            if (Array.isArray(parsed.questions)) {
+              setQuestions(
+                parsed.questions.map((q) => ({
+                  ...q,
+                  selected: typeof q.selected === "boolean" ? q.selected : true,
+                })),
+              );
+            }
           }
           setHydratedFromSource(true);
         })
@@ -744,14 +808,11 @@ export default function TeacherCreateExamScreen() {
     }
   }, [hydratedFromSource, portal?.mockExams, requestedExamId]);
 
-  // Default class & subject once portal data arrives
   useEffect(() => {
     if (!classKey && classOptions.length > 0) {
       const first = classOptions[0]!;
       setClassKey(first.key);
-      if (!subjectName) {
-        setSubjectName(first.subjects[0] || subjectOptions[0] || "Mathematics");
-      }
+      if (!subjectName) setSubjectName(first.subjects[0] || subjectOptions[0] || "Mathematics");
     } else if (!subjectName && subjectOptions.length > 0) {
       setSubjectName(subjectOptions[0]!);
     }
@@ -763,10 +824,12 @@ export default function TeacherCreateExamScreen() {
     const payload: WizardDraftStorage = {
       id: editingExamId,
       examName,
+      academicSession,
       examType,
       classKey,
       subjectName,
       scheduledDate,
+      venue,
       startTime,
       endTime,
       examMode,
@@ -776,12 +839,8 @@ export default function TeacherCreateExamScreen() {
       shuffleQuestions,
       showResultsToStudents,
       addToExamSchedule,
-      showInstructionsBeforeStart,
-      allowAttachments,
       preventSwitching,
-      instructionDisplayTime,
       examLanguage,
-      additionalGuidelines,
       instructions,
       questions,
     };
@@ -790,9 +849,8 @@ export default function TeacherCreateExamScreen() {
     }, 450);
     return () => clearTimeout(timer);
   }, [
+    academicSession,
     addToExamSchedule,
-    additionalGuidelines,
-    allowAttachments,
     classKey,
     editingExamId,
     endTime,
@@ -802,27 +860,26 @@ export default function TeacherCreateExamScreen() {
     examType,
     gradingSystem,
     hydratedFromSource,
-    instructionDisplayTime,
     instructions,
     passingMarksText,
     preventSwitching,
     questions,
     requestedExamId,
     scheduledDate,
-    showInstructionsBeforeStart,
     showResultsToStudents,
     shuffleQuestions,
     startTime,
     subjectName,
     totalMarksText,
+    venue,
   ]);
 
-  // Derived validations matching HTML UI
+  // Live Schedule, Marks, Breakdown, Student Eligibility & Validation Calculations
   const durationMinutes = useMemo(() => {
-    const startMins = parseMinutesFromTime(startTime);
-    const endMins = parseMinutesFromTime(endTime);
-    if (startMins === null || endMins === null) return null;
-    return endMins - startMins;
+    const s = parseMinutesFromTime(startTime);
+    const e = parseMinutesFromTime(endTime);
+    if (s === null || e === null) return null;
+    return e - s;
   }, [endTime, startTime]);
 
   const isTimeValid = durationMinutes !== null && durationMinutes > 0;
@@ -833,16 +890,10 @@ export default function TeacherCreateExamScreen() {
     Number.isFinite(totalMarks) &&
     totalMarks > 0 &&
     Number.isFinite(passingMarks) &&
-    passingMarks >= 0 &&
+    passingMarks > 0 &&
     passingMarks <= totalMarks;
 
-  const isPassingExceedingTotal =
-    Number.isFinite(totalMarks) &&
-    totalMarks > 0 &&
-    Number.isFinite(passingMarks) &&
-    passingMarks > totalMarks;
-
-  const allocatedQuestionMarks = useMemo(
+  const allocatedMarks = useMemo(
     () =>
       questions.reduce((sum, q) => {
         const m = Number(q.marksText);
@@ -851,48 +902,37 @@ export default function TeacherCreateExamScreen() {
     [questions],
   );
 
-  const questionSummaryGroups = useMemo(() => {
-    const groups = new Map<
-      TeacherQuestionType,
-      { type: TeacherQuestionType; label: string; count: number; marks: number }
-    >();
+  const isOverMarks =
+    Number.isFinite(totalMarks) && totalMarks > 0 && allocatedMarks > totalMarks;
+
+  const questionBuckets = useMemo(() => {
+    const counts = {
+      MCQ: { count: 0, marks: 0 },
+      SHORT: { count: 0, marks: 0 },
+      LONG: { count: 0, marks: 0 },
+      OTHER: { count: 0, marks: 0 },
+    };
     for (const q of questions) {
       const m = Number(q.marksText);
-      const validMarks = Number.isFinite(m) && m > 0 ? m : 0;
-      const meta = QUESTION_TYPE_OPTIONS.find((o) => o.value === q.questionType);
-      const label = meta?.label ?? q.questionType;
-      const existing = groups.get(q.questionType);
-      if (existing) {
-        existing.count += 1;
-        existing.marks += validMarks;
-      } else {
-        groups.set(q.questionType, {
-          type: q.questionType,
-          label,
-          count: 1,
-          marks: validMarks,
-        });
-      }
+      const validM = Number.isFinite(m) && m > 0 ? m : 0;
+      const bucket = getBucketForType(q.questionType);
+      counts[bucket].count += 1;
+      counts[bucket].marks += validM;
     }
-    return Array.from(groups.values());
+    return counts;
   }, [questions]);
 
-  // Importable Question Bank entries from Question Bank + existing SaaS papers & mock exams
-  const questionBankPool = useMemo(() => {
-    const items: Array<{
-      id: string;
-      sourceTitle: string;
-      prompt: string;
-      questionType: TeacherQuestionType;
-      marks: number;
-      options?: string[];
-      correctAnswer?: string | null;
-    }> = [];
+  // Linked Question Bank Pool: Question Bank items + Question Sets + existing Mock Exams
+  const questionBankPool = useMemo<BankItemEntry[]>(() => {
+    const items: BankItemEntry[] = [];
     for (const qb of portal?.questionBankItems ?? []) {
       if (qb.category === "archived") continue;
       items.push({
         id: `qb-${qb.id}`,
-        sourceTitle: `Question Bank · ${qb.subjectName} (${qb.difficulty})`,
+        sourceLabel: `Question Bank · ${qb.subjectName}`,
+        sourceKind: "bank",
+        difficulty: qb.difficulty || "Medium",
+        favorite: Boolean(qb.isFavorite),
         prompt: qb.prompt,
         questionType: qb.questionType,
         marks: qb.marks,
@@ -905,7 +945,10 @@ export default function TeacherCreateExamScreen() {
         for (const q of sec.questions ?? []) {
           items.push({
             id: `qp-${qp.id}-${q.id}`,
-            sourceTitle: `${qp.title} (${qp.subjectName})`,
+            sourceLabel: `Saved Set: ${qp.title}`,
+            sourceKind: "set",
+            difficulty: "Medium",
+            favorite: false,
             prompt: q.prompt,
             questionType: q.questionType,
             marks: q.marks,
@@ -920,7 +963,10 @@ export default function TeacherCreateExamScreen() {
       for (const q of mx.questions ?? []) {
         items.push({
           id: `mx-${mx.id}-${q.id}`,
-          sourceTitle: `${mx.title} (${mx.subjectName})`,
+          sourceLabel: `Exam: ${mx.title}`,
+          sourceKind: "exam",
+          difficulty: "Medium",
+          favorite: false,
           prompt: q.prompt,
           questionType: q.questionType,
           marks: q.marks,
@@ -932,29 +978,107 @@ export default function TeacherCreateExamScreen() {
     return items;
   }, [editingExamId, portal?.mockExams, portal?.questionBankItems, portal?.questionPapers]);
 
+  // Live Enrolled / Eligible / Excluded calculation from SaaS rosterStudents + studentLeaveRequests
+  const classEligibility = useMemo(() => {
+    const targetClass = selectedClassOption?.className?.trim().toLowerCase() ?? "";
+    const targetSection = selectedClassOption?.sectionName?.trim().toLowerCase() ?? "";
+    const enrolledStudents = (portal?.rosterStudents ?? []).filter((stu) => {
+      if (!targetClass) return false;
+      const sameClass = stu.className.trim().toLowerCase() === targetClass;
+      const sameSec =
+        !targetSection ||
+        targetSection === "all" ||
+        (stu.sectionName?.trim().toLowerCase() || "a") === targetSection;
+      return sameClass && sameSec;
+    });
+
+    const enrolledIds = new Set(enrolledStudents.map((s) => s.studentId));
+    const onLeaveIds = new Set<string>();
+    if (isDateValid) {
+      for (const lr of portal?.studentLeaveRequests ?? []) {
+        if (lr.status !== "APPROVED") continue;
+        if (!enrolledIds.has(lr.studentId)) continue;
+        if (lr.startDate <= scheduledDate && scheduledDate <= lr.endDate) {
+          onLeaveIds.add(lr.studentId);
+        }
+      }
+    }
+
+    const enrolled = enrolledStudents.length;
+    const excluded = onLeaveIds.size;
+    const eligible = Math.max(0, enrolled - excluded);
+    return { enrolled, eligible, excluded };
+  }, [isDateValid, portal?.rosterStudents, portal?.studentLeaveRequests, scheduledDate, selectedClassOption]);
+
+  // 5-Point Final Validation Checklist (Step 3)
+  const validationChecks = useMemo(
+    () => [
+      {
+        label: "Exam details completed",
+        ok: Boolean(examName.trim().length >= 2 && isDateValid && subjectName.trim()),
+      },
+      {
+        label: "Questions added successfully",
+        ok: questions.length > 0,
+      },
+      {
+        label: "Total marks verified",
+        ok: isMarksValid && !isOverMarks,
+      },
+      {
+        label: "Instructions configured",
+        ok: instructions.trim().length >= 4,
+      },
+      {
+        label: "Exam schedule confirmed",
+        ok: Boolean(isTimeValid && selectedClassOption),
+      },
+    ],
+    [
+      examName,
+      instructions,
+      isDateValid,
+      isMarksValid,
+      isOverMarks,
+      isTimeValid,
+      questions.length,
+      selectedClassOption,
+      subjectName,
+    ],
+  );
+  const validationPassedCount = validationChecks.filter((c) => c.ok).length;
+  const allValidated = validationPassedCount === validationChecks.length;
+
   const validateStep1 = (): boolean => {
+    setStep1ErrorBanner(null);
     if (examName.trim().length < 2) {
-      showToast("Please enter an Exam Name (at least 2 characters).", false);
+      const msg = "Please enter an Exam Title (at least 2 characters).";
+      setStep1ErrorBanner(msg);
+      showToast(msg, false);
       return false;
     }
     if (!selectedClassOption) {
-      showToast("No assigned class found in your Teacher workspace.", false);
+      const msg = "No assigned class found in your Teacher workspace.";
+      setStep1ErrorBanner(msg);
+      showToast(msg, false);
       return false;
     }
     if (!subjectName.trim()) {
-      showToast("Please select a Subject.", false);
+      const msg = "Please select a Subject.";
+      setStep1ErrorBanner(msg);
+      showToast(msg, false);
       return false;
     }
-    if (!isDateValid) {
-      showToast("Use YYYY-MM-DD format for Exam Date.", false);
-      return false;
-    }
-    if (!isTimeValid) {
-      showToast("End Time must be later than Start Time.", false);
+    if (!isDateValid || !isTimeValid) {
+      const msg = "Please select a valid date and ensure End Time is after Start Time.";
+      setStep1ErrorBanner(msg);
+      showToast(msg, false);
       return false;
     }
     if (!isMarksValid) {
-      showToast("Passing marks cannot exceed Total Marks.", false);
+      const msg = "Passing Marks must be between 1 and Total Marks.";
+      setStep1ErrorBanner(msg);
+      showToast(msg, false);
       return false;
     }
     return true;
@@ -965,41 +1089,62 @@ export default function TeacherCreateExamScreen() {
       setStep(1);
       return;
     }
+    if (target === 3) {
+      if (questions.length === 0) {
+        showToast("Add at least one question before Review & Publish.", false);
+        setStep(2);
+        return;
+      }
+      if (isOverMarks) {
+        showToast(`Total marks (${allocatedMarks}) exceed the ${totalMarks}-mark limit.`, false);
+        setStep(2);
+        return;
+      }
+    }
+    setBulkMenuOpen(false);
     setStep(target);
   };
 
-  const resetQuestionComposer = () => {
-    setDraftQPrompt("");
-    setDraftQType("MCQ");
-    setDraftQMarks("10");
-    setDraftQOptions(["", "", "", ""]);
-    setDraftQCorrect("");
+  // Step 2 Question Handlers
+  const openCreateQuestionModal = () => {
     setEditingQId(null);
+    setQfPrompt("");
+    setQfType("MCQ");
+    const rem = Math.max(1, (Number.isFinite(totalMarks) ? totalMarks : 50) - allocatedMarks);
+    setQfMarks(String(Math.min(5, rem)));
+    setQfOptions(["", "", "", ""]);
+    setQfCorrect("");
+    setQfSaveToBank(true);
+    setQFormOpen(true);
   };
 
-  const openAddQuestionModal = () => {
-    resetQuestionComposer();
-    const remaining = Math.max(1, (Number.isFinite(totalMarks) ? totalMarks : 100) - allocatedQuestionMarks);
-    setDraftQMarks(String(Math.min(10, remaining)));
-    setQuestionModalOpen(true);
+  const openEditQuestionModal = (q: QuestionDraft) => {
+    setEditingQId(q.id);
+    setQfPrompt(q.prompt);
+    setQfType(q.questionType);
+    setQfMarks(q.marksText);
+    setQfOptions([...q.options, "", "", "", ""].slice(0, 4));
+    setQfCorrect(q.correctAnswer);
+    setQfSaveToBank(false);
+    setQFormOpen(true);
   };
 
-  const handleAddOrUpdateQuestion = () => {
-    const cleanPrompt = draftQPrompt.trim();
+  const handleSaveQuestionForm = async () => {
+    const cleanPrompt = qfPrompt.trim();
     if (cleanPrompt.length < 2) {
-      showToast("Enter question text and valid marks", false);
+      showToast("Please enter question text", false);
       return;
     }
-    const parsedNum = Number(draftQMarks);
-    if (!Number.isFinite(parsedNum) || parsedNum <= 0) {
-      showToast("Enter question text and valid marks", false);
+    const numMarks = Number(qfMarks);
+    if (!Number.isFinite(numMarks) || numMarks <= 0) {
+      showToast("Enter valid marks (1 or more)", false);
       return;
     }
-    const parsedMarks = Math.max(1, Math.min(200, Math.round(parsedNum)));
+    const parsedMarks = Math.max(1, Math.min(200, Math.round(numMarks)));
     const cleanedOptions =
-      draftQType === "MCQ"
-        ? draftQOptions.map((o) => o.trim()).filter(Boolean)
-        : draftQType === "TRUE_FALSE"
+      qfType === "MCQ"
+        ? qfOptions.map((o) => o.trim()).filter(Boolean)
+        : qfType === "TRUE_FALSE"
           ? ["True", "False"]
           : [];
 
@@ -1010,10 +1155,13 @@ export default function TeacherCreateExamScreen() {
             ? {
                 ...q,
                 prompt: cleanPrompt,
-                questionType: draftQType,
+                questionType: qfType,
                 marksText: String(parsedMarks),
-                options: cleanedOptions.length > 0 ? [...cleanedOptions, "", "", "", ""].slice(0, 4) : ["", "", "", ""],
-                correctAnswer: draftQCorrect.trim(),
+                options:
+                  cleanedOptions.length > 0
+                    ? [...cleanedOptions, "", "", "", ""].slice(0, 4)
+                    : ["", "", "", ""],
+                correctAnswer: qfCorrect.trim(),
               }
             : q,
         ),
@@ -1025,142 +1173,156 @@ export default function TeacherCreateExamScreen() {
         {
           id: makeQuestionId(),
           prompt: cleanPrompt,
-          questionType: draftQType,
+          questionType: qfType,
           marksText: String(parsedMarks),
-          options: cleanedOptions.length > 0 ? [...cleanedOptions, "", "", "", ""].slice(0, 4) : ["", "", "", ""],
-          correctAnswer: draftQCorrect.trim(),
+          options:
+            cleanedOptions.length > 0
+              ? [...cleanedOptions, "", "", "", ""].slice(0, 4)
+              : ["", "", "", ""],
+          correctAnswer: qfCorrect.trim(),
+          selected: true,
         },
       ]);
-      showToast("Question added");
+      if (qfSaveToBank && selectedClassOption && subjectName.trim()) {
+        try {
+          await sendTeacherAction(
+            {
+              action: "SAVE_QUESTION_BANK_ITEM",
+              prompt: cleanPrompt,
+              questionType: qfType,
+              difficulty: "Medium",
+              className: selectedClassOption.className,
+              sectionName: selectedClassOption.sectionName,
+              subjectName: subjectName.trim(),
+              marks: parsedMarks,
+              options: cleanedOptions.length > 0 ? cleanedOptions : undefined,
+              answerKey: qfCorrect.trim() || null,
+            },
+            true,
+          );
+          void queryClient.invalidateQueries({ queryKey: ["teacher-portal"] });
+          showToast("Added to exam & saved to Question Bank");
+        } catch {
+          showToast("Added to exam");
+        }
+      } else {
+        showToast("New question added");
+      }
     }
-    setQuestionModalOpen(false);
-    resetQuestionComposer();
+    setQFormOpen(false);
+    setEditingQId(null);
   };
 
-  const handleEditQuestion = (q: QuestionDraft) => {
-    setEditingQId(q.id);
-    setDraftQPrompt(q.prompt);
-    setDraftQType(q.questionType);
-    setDraftQMarks(q.marksText);
-    setDraftQOptions([...q.options, "", "", "", ""].slice(0, 4));
-    setDraftQCorrect(q.correctAnswer);
-    setQuestionModalOpen(true);
+  const handleToggleSelectAll = () => {
+    if (questions.length === 0) return;
+    const allSel = questions.every((q) => q.selected);
+    setQuestions((prev) => prev.map((q) => ({ ...q, selected: !allSel })));
+  };
+
+  const handleMoveQuestionUp = (idx: number) => {
+    if (questions.length < 2) return;
+    const swapIdx = idx > 0 ? idx - 1 : questions.length - 1;
+    setQuestions((prev) => {
+      const copy = [...prev];
+      const item = copy[idx]!;
+      copy[idx] = copy[swapIdx]!;
+      copy[swapIdx] = item;
+      return copy;
+    });
+    showToast("Question order updated");
+  };
+
+  const handleBulkAction = (kind: "type" | "marks" | "delete") => {
+    setBulkMenuOpen(false);
+    const selected = questions.filter((q) => q.selected);
+    if (selected.length === 0) {
+      showToast("Select at least one question first", false);
+      return;
+    }
+    if (kind === "delete") {
+      setPendingDeleteIds(selected.map((q) => q.id));
+      return;
+    }
+    if (kind === "type") {
+      setQuestions((prev) =>
+        prev.map((q) =>
+          q.selected
+            ? { ...q, questionType: q.questionType === "MCQ" ? "SHORT" : "MCQ" }
+            : q,
+        ),
+      );
+      showToast("Updated type for selected questions");
+      return;
+    }
+    setQuestions((prev) =>
+      prev.map((q) =>
+        q.selected ? { ...q, marksText: String((Number(q.marksText) || 0) + 1) } : q,
+      ),
+    );
+    showToast("Added +1 mark to selected questions");
+  };
+
+  const handleConfirmDelete = () => {
+    if (pendingDeleteIds.length === 0) return;
+    const setIds = new Set(pendingDeleteIds);
+    setQuestions((prev) => prev.filter((q) => !setIds.has(q.id)));
+    setPendingDeleteIds([]);
+    showToast("Question(s) removed");
+  };
+
+  const handleAddSelectedFromBank = () => {
+    const pickedIds = Object.entries(bankCheckedIds)
+      .filter(([, checked]) => checked)
+      .map(([id]) => id);
+    if (pickedIds.length === 0) {
+      showToast("Select at least one question", false);
+      return;
+    }
+    const existingPrompts = new Set(questions.map((q) => q.prompt.trim().toLowerCase()));
+    const toAdd: QuestionDraft[] = [];
+    for (const id of pickedIds) {
+      const b = questionBankPool.find((x) => x.id === id);
+      if (!b || existingPrompts.has(b.prompt.trim().toLowerCase())) continue;
+      existingPrompts.add(b.prompt.trim().toLowerCase());
+      toAdd.push({
+        id: makeQuestionId(),
+        prompt: b.prompt,
+        questionType: b.questionType,
+        marksText: String(Math.max(1, Math.round(b.marks || 5))),
+        options: b.options?.length ? [...b.options, "", "", "", ""].slice(0, 4) : ["", "", "", ""],
+        correctAnswer: b.correctAnswer ?? "",
+        selected: true,
+      });
+    }
+    if (toAdd.length > 0) {
+      setQuestions((prev) => [...prev, ...toAdd]);
+      showToast(`Added ${toAdd.length} question(s) from Question Bank`);
+    } else {
+      showToast("Selected questions are already in this exam");
+    }
+    setBankCheckedIds({});
+    setBankModalOpen(false);
   };
 
   const handleBatchImportText = () => {
     const parsed = parseImportedQuestionsText(importText);
     if (parsed.length === 0) {
-      showToast("Paste numbered questions, JSON array, or pipe-separated lines", false);
+      showToast("Paste numbered lines, JSON array, or pipe-separated lines", false);
       return;
     }
     setQuestions((prev) => [...prev, ...parsed]);
     setImportText("");
     setImportModalOpen(false);
-    showToast(`Imported ${parsed.length} question${parsed.length > 1 ? "s" : ""}`);
+    showToast(`Imported ${parsed.length} question(s)`);
   };
 
-  const handleAiGenerateQuestions = () => {
-    const count = Math.max(1, Math.min(10, Number(aiCountText) || 3));
-    const remaining = (Number.isFinite(totalMarks) ? totalMarks : 100) - allocatedQuestionMarks;
-    const targetMarks = remaining > 0 ? remaining : count * 5;
-    const generated = generateDraftQuestionsForSubject({
-      subject: subjectName || "Mathematics",
-      classLabel: selectedClassOption?.label ?? "Class",
-      topic: aiTopic,
-      count,
-      targetMarks,
-      preferredType: aiType,
-    });
-    setQuestions((prev) => [...prev, ...generated]);
-    setAiModalOpen(false);
-    setAiTopic("");
-    showToast(`Generated ${generated.length} draft questions`);
-  };
-
-  const getQuestionTypeBadge = (qt: TeacherQuestionType) => {
-    const meta = QUESTION_TYPE_OPTIONS.find((o) => o.value === qt);
-    const label = meta?.shortLabel ?? qt;
-    if (qt === "MCQ") {
-      return { label, bg: tokens.lavenderBg, text: tokens.primary };
-    }
-    if (qt === "SHORT") {
-      return { label, bg: tokens.blueTintBg, text: tokens.blueTintText };
-    }
-    if (qt === "LONG") {
-      return { label, bg: tokens.warningTintBg, text: tokens.warningTintText };
-    }
-    if (qt === "TRUE_FALSE") {
-      return { label, bg: tokens.tealTintBg, text: tokens.tealTintText };
-    }
-    if (qt === "FILL_BLANK") {
-      return { label, bg: tokens.pinkTintBg, text: tokens.pinkTintText };
-    }
-    return { label, bg: tokens.lavenderBg, text: tokens.lavenderText };
-  };
-
-  const handleMoveQuestion = (index: number, delta: -1 | 1) => {
-    const nextIndex = index + delta;
-    if (nextIndex < 0 || nextIndex >= questions.length) return;
-    setQuestions((prev) => {
-      const copy = [...prev];
-      const [item] = copy.splice(index, 1);
-      if (item) copy.splice(nextIndex, 0, item);
-      return copy;
-    });
-  };
-
-  const handleImportQuestion = (bankItem: (typeof questionBankPool)[number]) => {
-    setQuestions((prev) => [
-      ...prev,
-      {
-        id: makeQuestionId(),
-        prompt: bankItem.prompt,
-        questionType: bankItem.questionType,
-        marksText: String(bankItem.marks),
-        options: bankItem.options?.length
-          ? [...bankItem.options, "", "", "", ""].slice(0, 4)
-          : ["", "", "", ""],
-        correctAnswer: bankItem.correctAnswer ?? "",
-      },
-    ]);
-    showToast("Imported question from Question Bank");
-  };
-
-  const handleAppendInstruction = (line: string) => {
-    setInstructions((prev) => {
-      const trimmed = prev.trim();
-      if (!trimmed) return `• ${line}`.slice(0, 500);
-      if (trimmed.includes(line)) return prev;
-      return `${trimmed}\n• ${line}`.slice(0, 500);
-    });
-  };
-
-  const handleApplyInstructionFormat = (
-    cmd: "bold" | "italic" | "underline" | "bullet" | "numbered",
-  ) => {
-    setInstructions((prev) => {
-      if (cmd === "bold") {
-        return `${prev}${prev.endsWith("\n") || !prev ? "" : " "}**Important:** `.slice(0, 500);
-      }
-      if (cmd === "italic") {
-        return `${prev}${prev.endsWith("\n") || !prev ? "" : " "}_Note:_ `.slice(0, 500);
-      }
-      if (cmd === "underline") {
-        return `${prev}${prev.endsWith("\n") || !prev ? "" : " "}__Key rule:__ `.slice(0, 500);
-      }
-      if (cmd === "bullet") {
-        const prefix = prev.trim() ? `${prev.replace(/\s+$/, "")}\n• ` : "• ";
-        return prefix.slice(0, 500);
-      }
-      const existingNums = prev.split("\n").filter((l) => /^\d+\.\s/.test(l.trim())).length;
-      const nextNum = existingNums + 1;
-      const prefix = prev.trim() ? `${prev.replace(/\s+$/, "")}\n${nextNum}. ` : "1. ";
-      return prefix.slice(0, 500);
-    });
-  };
-
+  // Persist exam to ScholoNix SaaS (+ auto-sync to Exam Schedule & Student Portal when addToExamSchedule=true)
   const handlePersistExam = async (targetStatus: "DRAFT" | "PUBLISHED") => {
     if (!validateStep1()) return;
+    if (targetStatus === "PUBLISHED" && !allValidated) {
+      showToast("Complete all 5 validation items before publishing.", false);
+      return;
+    }
     const sec = selectedClassOption!;
     const safeDuration = Math.max(5, Math.min(360, durationMinutes ?? 60));
 
@@ -1186,12 +1348,14 @@ export default function TeacherCreateExamScreen() {
           id: editingExamId,
           title: examName.trim(),
           examType,
+          academicSession,
           className: sec.className,
           sectionName: sec.sectionName,
           subjectName: subjectName.trim(),
           scheduledDate: scheduledDate.trim(),
           startTime: startTime.trim(),
           endTime: endTime.trim(),
+          venue: venue.trim() || "Exam Hall – A",
           durationMinutes: safeDuration,
           examMode,
           totalMarks,
@@ -1200,12 +1364,12 @@ export default function TeacherCreateExamScreen() {
           shuffleQuestions,
           showResultsToStudents,
           addToExamSchedule,
-          showInstructionsBeforeStart,
-          allowAttachments,
+          showInstructionsBeforeStart: true,
+          allowAttachments: false,
           preventSwitching,
-          instructionDisplayTime,
+          instructionDisplayTime: "2 Minutes",
           examLanguage,
-          additionalGuidelines: additionalGuidelines.trim() || null,
+          additionalGuidelines: venue.trim() ? `Venue: ${venue.trim()}` : null,
           instructions: instructions.trim() || null,
           status: targetStatus,
           questions: formattedQuestions,
@@ -1214,9 +1378,7 @@ export default function TeacherCreateExamScreen() {
       );
 
       const savedMock = (res.response?.mockExam ?? null) as TeacherMockExamItem | null;
-      if (savedMock?.id) {
-        setEditingExamId(savedMock.id);
-      }
+      if (savedMock?.id) setEditingExamId(savedMock.id);
 
       await queryClient.invalidateQueries({ queryKey: ["teacher-portal"] });
 
@@ -1224,18 +1386,14 @@ export default function TeacherCreateExamScreen() {
         showToast(
           res.queued
             ? "Draft queued offline — will sync automatically"
-            : "Exam saved as draft in your workspace",
+            : "Exam saved as draft",
         );
       } else {
         await deleteSecureValue(DRAFT_STORAGE_KEY).catch(() => undefined);
         if (savedMock) {
           setPublishedResult(savedMock);
         } else {
-          showToast(
-            res.queued
-              ? "Exam queued offline — will publish when online"
-              : "Exam published successfully",
-          );
+          showToast("Exam published to students");
           router.replace("/(driver)/teacher-exams" as Href);
         }
       }
@@ -1246,47 +1404,65 @@ export default function TeacherCreateExamScreen() {
     }
   };
 
+  const filteredBankItems = useMemo(() => {
+    const qLower = bankSearch.trim().toLowerCase();
+    return questionBankPool.filter((b) => {
+      if (bankFilterType !== "all") {
+        const bucket = getBucketForType(b.questionType);
+        if (bucket !== bankFilterType) return false;
+      }
+      if (bankFilterDiff === "Favorites" && !b.favorite) return false;
+      if (
+        bankFilterDiff !== "all" &&
+        bankFilterDiff !== "Favorites" &&
+        b.difficulty.toLowerCase() !== bankFilterDiff.toLowerCase()
+      ) {
+        return false;
+      }
+      if (
+        qLower &&
+        !b.prompt.toLowerCase().includes(qLower) &&
+        !b.sourceLabel.toLowerCase().includes(qLower)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [bankFilterDiff, bankFilterType, bankSearch, questionBankPool]);
+
   if (staffMode !== "TEACHER") return null;
 
-  const stepsMeta: Array<{ num: WizardStep; label: string; shortLabel: string }> = [
-    { num: 1, label: "Exam Details", shortLabel: "Details" },
-    { num: 2, label: "Question Setup", shortLabel: "Questions" },
-    { num: 3, label: "Instructions", shortLabel: "Instructions" },
-    { num: 4, label: "Review & Publish", shortLabel: "Review" },
+  const stepsMeta: Array<{ num: WizardStep; activeLabel: string; shortLabel: string }> = [
+    { num: 1, activeLabel: "Exam Details", shortLabel: "Details" },
+    { num: 2, activeLabel: "Question Setup", shortLabel: "Questions" },
+    { num: 3, activeLabel: "Review & Publish", shortLabel: "Publish" },
   ];
 
-  const modeCards: Array<{
-    key: TeacherExamMode;
-    title: string;
-    subtitle: string;
-    icon: React.ReactNode;
-  }> = [
-    {
-      key: "Offline",
-      title: "Offline Exam",
-      subtitle: "Paper based",
-      icon: <PenTool size={18} color={tokens.primary} />,
-    },
-    {
-      key: "Online",
-      title: "Online Exam",
-      subtitle: "Attempt online",
-      icon: <Laptop size={18} color={tokens.primary} />,
-    },
-    {
-      key: "Hybrid",
-      title: "Hybrid Exam",
-      subtitle: "Online + offline",
-      icon: <Layers size={18} color={tokens.primary} />,
-    },
-  ];
+  const badgeStyleForType = (qType: TeacherQuestionType) => {
+    const b = getBucketForType(qType);
+    if (b === "MCQ") return { bg: tokens.lavenderBg, text: tokens.primary, label: "MCQ" };
+    if (b === "SHORT") return { bg: tokens.blueTintBg, text: tokens.blueTintText, label: "Short" };
+    if (b === "LONG")
+      return { bg: tokens.warningTintBg, text: tokens.warningTintText, label: "Long" };
+    return {
+      bg: tokens.successTintBg,
+      text: tokens.successTintText,
+      label: qType === "TRUE_FALSE" ? "T/F" : qType === "FILL_BLANK" ? "Fill" : "Other",
+    };
+  };
 
   const hero = (
     <TeacherPageHeroHeader
-      title={editingExamId ? "Edit Exam" : "Create Exam"}
-      subtitle={editingExamId ? `${examName} · Draft / Live` : undefined}
-      icon={<HelpCircle size={24} color="#FFFFFF" />}
-      onBack={() => router.back()}
+      title={editingExamId ? "Conduct Exam · Edit" : "Conduct Exam"}
+      subtitle="Create and manage an exam for your class."
+      icon={<ClipboardList size={22} color="#FFFFFF" />}
+      onBack={() => {
+        if (step > 1) {
+          goToStep((step - 1) as WizardStep);
+        } else {
+          router.back();
+        }
+      }}
     />
   );
 
@@ -1296,6 +1472,7 @@ export default function TeacherCreateExamScreen() {
       overlapOffset={-16}
       refreshing={portalQuery.isRefetching}
       onRefresh={() => void portalQuery.refetch()}
+      contentBottomPadding={40}
     >
       <OfflineBanner />
 
@@ -1317,32 +1494,24 @@ export default function TeacherCreateExamScreen() {
           />
         ) : null}
 
-        {/* 4-Step Progress Indicator Pill Bar */}
+        {/* 3-Step Conduct Exam Progress Bar */}
         <StaggeredSection index={0}>
           <View
             style={[
               styles.stepperCard,
-              {
-                backgroundColor: surfaceCardBg,
-                borderColor: subtleBorder,
-              },
+              { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
             ]}
           >
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.stepperScroll}
-            >
-              {stepsMeta.map((item) => {
-                const active = step === item.num;
-                const completed = item.num < step;
-                return (
+            {stepsMeta.map((item, idx) => {
+              const active = step === item.num;
+              const completed = item.num < step;
+              return (
+                <React.Fragment key={item.num}>
                   <Pressable
-                    key={item.num}
                     onPress={() => goToStep(item.num)}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: active }}
-                    style={[webNoOutline]}
+                    style={[webNoOutline, { flexShrink: active ? 0 : 1 }]}
                   >
                     {active ? (
                       <LinearGradient
@@ -1356,7 +1525,9 @@ export default function TeacherCreateExamScreen() {
                             {item.num}
                           </Text>
                         </View>
-                        <Text style={styles.stepLabelActive}>{item.label}</Text>
+                        <Text style={styles.stepLabelActive} numberOfLines={1}>
+                          {item.activeLabel}
+                        </Text>
                       </LinearGradient>
                     ) : completed ? (
                       <View style={styles.stepPillInactive}>
@@ -1368,7 +1539,10 @@ export default function TeacherCreateExamScreen() {
                         >
                           <Check size={11} color={tokens.success} />
                         </View>
-                        <Text style={[styles.stepLabelCompleted, { color: tokens.textPrimary }]}>
+                        <Text
+                          style={[styles.stepLabelCompleted, { color: tokens.textPrimary }]}
+                          numberOfLines={1}
+                        >
                           {item.shortLabel}
                         </Text>
                       </View>
@@ -1377,71 +1551,149 @@ export default function TeacherCreateExamScreen() {
                         <View
                           style={[
                             styles.stepCircleInactive,
-                            { borderColor: isDark ? tokens.primary : "rgba(112,40,228,0.4)" },
+                            { borderColor: subtleBorder, backgroundColor: inputBg },
                           ]}
                         >
-                          <Text style={[styles.stepNumText, { color: tokens.primary }]}>
+                          <Text style={[styles.stepNumText, { color: tokens.textMuted }]}>
                             {item.num}
                           </Text>
                         </View>
-                        <Text style={[styles.stepLabelInactive, { color: tokens.textMuted }]}>
+                        <Text
+                          style={[styles.stepLabelInactive, { color: tokens.textMuted }]}
+                          numberOfLines={1}
+                        >
                           {item.shortLabel}
                         </Text>
                       </View>
                     )}
                   </Pressable>
-                );
-              })}
-            </ScrollView>
+                  {idx < stepsMeta.length - 1 ? (
+                    <View
+                      style={[
+                        styles.stepConnector,
+                        { backgroundColor: item.num < step ? tokens.success : subtleBorder },
+                      ]}
+                    />
+                  ) : null}
+                </React.Fragment>
+              );
+            })}
           </View>
         </StaggeredSection>
 
         <Animated.View style={[{ gap: SPACING.md }, stepMotionStyle]}>
+          {/* =========================================================
+               STEP 1: EXAM DETAILS
+             ========================================================= */}
           {step === 1 ? (
             <>
-              {/* Card 1: Basic Information */}
+              {/* Step 1 Banner */}
+              <LinearGradient
+                colors={
+                  isDark
+                    ? ["rgba(112,40,228,0.18)", "rgba(73,32,184,0.12)"]
+                    : ["#FFFFFF", "#F3EDFF"]
+                }
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[styles.stepBannerCard, { borderColor: subtleBorder }]}
+              >
+                <View style={styles.stepBannerLeft}>
+                  <LinearGradient colors={ACTIVE_GRADIENT} style={styles.stepBannerIcon}>
+                    <FileText size={20} color="#FFFFFF" />
+                  </LinearGradient>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                      Exam Details
+                    </Text>
+                    <Text style={[styles.bannerSub, { color: tokens.textMuted }]}>
+                      Set the exam title, class, schedule, and marks before adding questions.
+                    </Text>
+                  </View>
+                </View>
+                <StepBannerIllustration variant="details" isDark={isDark} accent={tokens.primary} />
+              </LinearGradient>
+
+              {step1ErrorBanner ? (
+                <View
+                  style={[
+                    styles.alertBox,
+                    {
+                      backgroundColor: tokens.pinkTintBg,
+                      borderColor: tokens.pink,
+                    },
+                  ]}
+                >
+                  <AlertCircle size={18} color={tokens.pinkTintText} />
+                  <Text style={{ flex: 1, fontSize: 12.5, fontWeight: "600", color: tokens.pinkTintText }}>
+                    {step1ErrorBanner}
+                  </Text>
+                </View>
+              ) : null}
+
+              {/* Basic Information Card */}
               <View
                 style={[
                   styles.elevatedCard,
-                  {
-                    backgroundColor: surfaceCardBg,
-                    borderColor: subtleBorder,
-                  },
+                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
                 ]}
               >
                 <View style={[styles.cardHeader, { borderBottomColor: subtleBorder }]}>
-                  <FileText size={20} color={tokens.primary} />
+                  <Bookmark size={18} color={tokens.primary} />
                   <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
                     Basic Information
                   </Text>
                 </View>
 
+                <View>
+                  <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
+                    Exam Title <Text style={{ color: tokens.pink }}>*</Text>
+                  </Text>
+                  <TextInput
+                    value={examName}
+                    onChangeText={(txt) => {
+                      setExamName(txt);
+                      if (step1ErrorBanner) setStep1ErrorBanner(null);
+                    }}
+                    placeholder="e.g., Unit Test – Chapter 2 (Algebra)"
+                    placeholderTextColor={tokens.textMuted}
+                    style={[
+                      styles.textInput,
+                      webNoOutline,
+                      {
+                        backgroundColor: inputBg,
+                        borderColor: subtleBorder,
+                        color: tokens.textPrimary,
+                      },
+                    ]}
+                  />
+                </View>
+
                 <View style={styles.twoColRow}>
                   <View style={styles.colHalf}>
                     <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
-                      Exam Name <Text style={{ color: tokens.pink }}>*</Text>
+                      Academic Session
                     </Text>
-                    <TextInput
-                      value={examName}
-                      onChangeText={setExamName}
-                      placeholder="Unit Test – 2"
-                      placeholderTextColor={tokens.textMuted}
+                    <Pressable
+                      onPress={() => setPickerModal("session")}
                       style={[
-                        styles.textInput,
+                        styles.selectBtn,
                         webNoOutline,
-                        {
-                          backgroundColor: inputBg,
-                          borderColor: subtleBorder,
-                          color: tokens.textPrimary,
-                        },
+                        { backgroundColor: inputBg, borderColor: subtleBorder },
                       ]}
-                    />
+                    >
+                      <Text
+                        style={[styles.selectBtnText, { color: tokens.textPrimary, fontVariant: ["tabular-nums"] }]}
+                        numberOfLines={1}
+                      >
+                        {academicSession}
+                      </Text>
+                      <ChevronDown size={15} color={tokens.textMuted} />
+                    </Pressable>
                   </View>
 
                   <View style={styles.colHalf}>
-                    <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
-                      Exam Type <Text style={{ color: tokens.pink }}>*</Text>
-                    </Text>
+                    <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>Exam Type</Text>
                     <Pressable
                       onPress={() => setPickerModal("examType")}
                       style={[
@@ -1456,7 +1708,7 @@ export default function TeacherCreateExamScreen() {
                       >
                         {examType}
                       </Text>
-                      <ChevronDown size={16} color={tokens.textMuted} />
+                      <ChevronDown size={15} color={tokens.textMuted} />
                     </Pressable>
                   </View>
                 </View>
@@ -1464,7 +1716,7 @@ export default function TeacherCreateExamScreen() {
                 <View style={styles.twoColRow}>
                   <View style={styles.colHalf}>
                     <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
-                      Class &amp; Section <Text style={{ color: tokens.pink }}>*</Text>
+                      Class &amp; Section
                     </Text>
                     <Pressable
                       onPress={() => setPickerModal("class")}
@@ -1474,21 +1726,19 @@ export default function TeacherCreateExamScreen() {
                         { backgroundColor: inputBg, borderColor: subtleBorder },
                       ]}
                     >
-                      <GraduationCap size={15} color={tokens.primary} />
+                      <GraduationCap size={14} color={tokens.primary} />
                       <Text
                         style={[styles.selectBtnText, { color: tokens.textPrimary }]}
                         numberOfLines={1}
                       >
-                        {selectedClassOption ? selectedClassOption.label : "No class assigned"}
+                        {selectedClassOption ? selectedClassOption.label : "No class"}
                       </Text>
-                      <ChevronDown size={16} color={tokens.textMuted} />
+                      <ChevronDown size={15} color={tokens.textMuted} />
                     </Pressable>
                   </View>
 
                   <View style={styles.colHalf}>
-                    <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
-                      Subject <Text style={{ color: tokens.pink }}>*</Text>
-                    </Text>
+                    <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>Subject</Text>
                     <Pressable
                       onPress={() => setPickerModal("subject")}
                       style={[
@@ -1497,34 +1747,57 @@ export default function TeacherCreateExamScreen() {
                         { backgroundColor: inputBg, borderColor: subtleBorder },
                       ]}
                     >
-                      <BookOpen size={15} color={tokens.primary} />
+                      <BookOpen size={14} color={tokens.primary} />
                       <Text
                         style={[styles.selectBtnText, { color: tokens.textPrimary }]}
                         numberOfLines={1}
                       >
-                        {subjectName || "Select subject"}
+                        {subjectName || "Select"}
                       </Text>
-                      <ChevronDown size={16} color={tokens.textMuted} />
+                      <ChevronDown size={15} color={tokens.textMuted} />
                     </Pressable>
                   </View>
                 </View>
               </View>
 
-              {/* Card 2: Exam Schedule */}
+              {/* Schedule & Venue Card */}
               <View
                 style={[
                   styles.elevatedCard,
-                  {
-                    backgroundColor: surfaceCardBg,
-                    borderColor: subtleBorder,
-                  },
+                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
                 ]}
               >
-                <View style={[styles.cardHeader, { borderBottomColor: subtleBorder }]}>
-                  <CalendarIcon size={20} color={tokens.primary} />
-                  <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
-                    Exam Schedule
-                  </Text>
+                <View
+                  style={[
+                    styles.cardHeaderBetween,
+                    { borderBottomColor: subtleBorder },
+                  ]}
+                >
+                  <View style={styles.rowCenter}>
+                    <Clock size={18} color={tokens.primary} />
+                    <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                      Schedule &amp; Venue
+                    </Text>
+                  </View>
+                  <View
+                    style={[
+                      styles.pillBadge,
+                      {
+                        backgroundColor: isTimeValid ? tokens.lavenderBg : tokens.pinkTintBg,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: "700",
+                        fontVariant: ["tabular-nums"],
+                        color: isTimeValid ? tokens.primary : tokens.pinkTintText,
+                      }}
+                    >
+                      {isTimeValid ? `${durationMinutes} Minutes` : "Invalid Time"}
+                    </Text>
+                  </View>
                 </View>
 
                 <View style={styles.twoColRow}>
@@ -1553,65 +1826,55 @@ export default function TeacherCreateExamScreen() {
                         { label: "Today", val: getTodayIso() },
                         { label: "+3d", val: addDaysIso(3) },
                         { label: "+7d", val: addDaysIso(7) },
-                      ].map((chip) => (
-                        <Pressable
-                          key={chip.label}
-                          onPress={() => setScheduledDate(chip.val)}
-                          style={[
-                            styles.miniDateChip,
-                            webNoOutline,
-                            {
-                              backgroundColor:
-                                scheduledDate === chip.val ? tokens.lavenderBg : inputBg,
-                              borderColor:
-                                scheduledDate === chip.val ? tokens.primary : subtleBorder,
-                            },
-                          ]}
-                        >
-                          <Text
-                            style={{
-                              fontSize: 10.5,
-                              fontWeight: "600",
-                              color: scheduledDate === chip.val ? tokens.primary : tokens.textMuted,
-                            }}
+                      ].map((chip) => {
+                        const active = scheduledDate === chip.val;
+                        return (
+                          <Pressable
+                            key={chip.label}
+                            onPress={() => setScheduledDate(chip.val)}
+                            style={[
+                              styles.miniDateChip,
+                              webNoOutline,
+                              {
+                                backgroundColor: active ? tokens.lavenderBg : inputBg,
+                                borderColor: active ? tokens.primary : subtleBorder,
+                              },
+                            ]}
                           >
-                            {chip.label}
-                          </Text>
-                        </Pressable>
-                      ))}
+                            <Text
+                              style={{
+                                fontSize: 10.5,
+                                fontWeight: "600",
+                                color: active ? tokens.primary : tokens.textMuted,
+                              }}
+                            >
+                              {chip.label}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
                     </View>
                   </View>
 
                   <View style={styles.colHalf}>
                     <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
-                      Duration
+                      Venue / Room
                     </Text>
-                    <View
+                    <TextInput
+                      value={venue}
+                      onChangeText={setVenue}
+                      placeholder="e.g., Exam Hall – A"
+                      placeholderTextColor={tokens.textMuted}
                       style={[
-                        styles.durationPill,
+                        styles.textInput,
+                        webNoOutline,
                         {
-                          backgroundColor: isTimeValid ? tokens.lavenderBg : tokens.pinkTintBg,
-                          borderColor: isTimeValid
-                            ? isDark
-                              ? "rgba(139,92,246,0.35)"
-                              : "rgba(112,40,228,0.25)"
-                            : tokens.pink,
+                          backgroundColor: inputBg,
+                          borderColor: subtleBorder,
+                          color: tokens.textPrimary,
                         },
                       ]}
-                    >
-                      <Hourglass
-                        size={16}
-                        color={isTimeValid ? tokens.primary : tokens.pinkTintText}
-                      />
-                      <Text
-                        style={[
-                          styles.durationText,
-                          { color: isTimeValid ? tokens.primary : tokens.pinkTintText },
-                        ]}
-                      >
-                        {isTimeValid ? `${durationMinutes} min` : "Invalid"}
-                      </Text>
-                    </View>
+                    />
                   </View>
                 </View>
 
@@ -1624,7 +1887,7 @@ export default function TeacherCreateExamScreen() {
                       <TextInput
                         value={startTime}
                         onChangeText={setStartTime}
-                        placeholder="09:00"
+                        placeholder="10:00"
                         placeholderTextColor={tokens.textMuted}
                         style={[
                           styles.textInput,
@@ -1660,7 +1923,7 @@ export default function TeacherCreateExamScreen() {
                       <TextInput
                         value={endTime}
                         onChangeText={setEndTime}
-                        placeholder="10:00"
+                        placeholder="11:00"
                         placeholderTextColor={tokens.textMuted}
                         style={[
                           styles.textInput,
@@ -1688,122 +1951,32 @@ export default function TeacherCreateExamScreen() {
                     </View>
                   </View>
                 </View>
-
-                {!isTimeValid ? (
-                  <Text style={[styles.validationErr, { color: tokens.pinkTintText }]}>
-                    End Time must be later than Start Time.
-                  </Text>
-                ) : null}
               </View>
 
-              {/* Card 3: Exam Mode */}
+              {/* Marks & Instructions Card */}
               <View
                 style={[
                   styles.elevatedCard,
-                  {
-                    backgroundColor: surfaceCardBg,
-                    borderColor: subtleBorder,
-                  },
+                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
                 ]}
               >
                 <View style={[styles.cardHeader, { borderBottomColor: subtleBorder }]}>
-                  <Monitor size={20} color={tokens.primary} />
+                  <Award size={18} color={tokens.primary} />
                   <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
-                    Exam Mode
+                    Marks &amp; Instructions
                   </Text>
                 </View>
 
-                <View style={styles.modeGrid}>
-                  {modeCards.map((mc) => {
-                    const active = examMode === mc.key;
-                    return (
-                      <View key={mc.key} style={{ flex: 1 }}>
-                        <AnimatedScaleTile
-                          onPress={() => setExamMode(mc.key)}
-                          accessibilityLabel={mc.title}
-                          style={[
-                            styles.modeCard,
-                            {
-                              backgroundColor: active ? tokens.lavenderBg : inputBg,
-                              borderColor: active ? tokens.primary : subtleBorder,
-                              borderWidth: active ? 2 : 1,
-                              padding: isCompact ? 8 : 10,
-                            },
-                          ]}
-                        >
-                          <View style={styles.modeCardTop}>
-                            {mc.icon}
-                            <View
-                              style={[
-                                styles.radioOuter,
-                                {
-                                  borderColor: active ? tokens.primary : subtleBorder,
-                                  borderWidth: active ? 4 : 1.5,
-                                  backgroundColor: surfaceCardBg,
-                                },
-                              ]}
-                            />
-                          </View>
-                          <View>
-                            <Text
-                              style={[
-                                styles.modeTitle,
-                                {
-                                  color: tokens.textPrimary,
-                                  fontSize: isCompact ? 11.5 : 12.5,
-                                },
-                              ]}
-                              numberOfLines={2}
-                            >
-                              {mc.title}
-                            </Text>
-                            <Text
-                              style={[
-                                styles.modeSub,
-                                {
-                                  color: tokens.textMuted,
-                                  fontSize: isCompact ? 10.5 : 11.5,
-                                },
-                              ]}
-                              numberOfLines={1}
-                            >
-                              {mc.subtitle}
-                            </Text>
-                          </View>
-                        </AnimatedScaleTile>
-                      </View>
-                    );
-                  })}
-                </View>
-              </View>
-
-              {/* Card 4: Marks & Evaluation */}
-              <View
-                style={[
-                  styles.elevatedCard,
-                  {
-                    backgroundColor: surfaceCardBg,
-                    borderColor: subtleBorder,
-                  },
-                ]}
-              >
-                <View style={[styles.cardHeader, { borderBottomColor: subtleBorder }]}>
-                  <BarChart3 size={20} color={tokens.primary} />
-                  <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
-                    Marks &amp; Evaluation
-                  </Text>
-                </View>
-
-                <View style={styles.threeColRow}>
-                  <View style={{ flex: 1 }}>
+                <View style={styles.twoColRow}>
+                  <View style={styles.colHalf}>
                     <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
-                      Total <Text style={{ color: tokens.pink }}>*</Text>
+                      Total Marks <Text style={{ color: tokens.pink }}>*</Text>
                     </Text>
                     <TextInput
                       value={totalMarksText}
                       onChangeText={setTotalMarksText}
                       keyboardType="numeric"
-                      placeholder="100"
+                      placeholder="50"
                       placeholderTextColor={tokens.textMuted}
                       style={[
                         styles.textInput,
@@ -1818,215 +1991,446 @@ export default function TeacherCreateExamScreen() {
                     />
                   </View>
 
-                  <View style={{ flex: 1 }}>
+                  <View style={styles.colHalf}>
                     <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
-                      Passing <Text style={{ color: tokens.pink }}>*</Text>
+                      Passing Marks <Text style={{ color: tokens.pink }}>*</Text>
                     </Text>
                     <TextInput
                       value={passingMarksText}
                       onChangeText={setPassingMarksText}
                       keyboardType="numeric"
-                      placeholder="33"
+                      placeholder="18"
                       placeholderTextColor={tokens.textMuted}
                       style={[
                         styles.textInput,
                         webNoOutline,
                         {
                           backgroundColor: inputBg,
-                          borderColor: isPassingExceedingTotal ? tokens.pink : subtleBorder,
+                          borderColor:
+                            Number.isFinite(passingMarks) &&
+                            Number.isFinite(totalMarks) &&
+                            passingMarks > totalMarks
+                              ? tokens.pink
+                              : subtleBorder,
                           color: tokens.textPrimary,
                           fontVariant: ["tabular-nums"],
                         },
                       ]}
                     />
                   </View>
-
-                  <View style={{ flex: 1.25 }}>
-                    <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
-                      Grading
-                    </Text>
-                    <Pressable
-                      onPress={() => setPickerModal("grading")}
-                      style={[
-                        styles.selectBtn,
-                        webNoOutline,
-                        { backgroundColor: inputBg, borderColor: subtleBorder, paddingHorizontal: 8 },
-                      ]}
-                    >
-                      <Text
-                        style={[styles.selectBtnText, { color: tokens.textPrimary }]}
-                        numberOfLines={1}
-                      >
-                        {gradingSystem}
-                      </Text>
-                      <ChevronDown size={15} color={tokens.textMuted} />
-                    </Pressable>
-                  </View>
                 </View>
 
-                {isPassingExceedingTotal ? (
-                  <Text style={[styles.validationErr, { color: tokens.pink }]}>
-                    Passing marks cannot exceed Total Marks.
+                <View>
+                  <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
+                    Student Instructions
                   </Text>
-                ) : null}
+                  <TextInput
+                    value={instructions}
+                    onChangeText={setInstructions}
+                    multiline
+                    numberOfLines={3}
+                    placeholder="Enter instructions shown to students..."
+                    placeholderTextColor={tokens.textMuted}
+                    style={[
+                      styles.textAreaInput,
+                      webNoOutline,
+                      {
+                        backgroundColor: inputBg,
+                        borderColor: subtleBorder,
+                        color: tokens.textPrimary,
+                      },
+                    ]}
+                  />
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 6, marginTop: 8 }}
+                  >
+                    {INSTRUCTION_PRESETS.map((preset) => (
+                      <Pressable
+                        key={preset}
+                        onPress={() =>
+                          setInstructions((prev) =>
+                            prev.includes(preset)
+                              ? prev
+                              : prev.trim()
+                                ? `${prev.trim()} ${preset}`
+                                : preset,
+                          )
+                        }
+                        style={[
+                          styles.miniDateChip,
+                          webNoOutline,
+                          { backgroundColor: tokens.lavenderBg, borderColor: subtleBorder },
+                        ]}
+                      >
+                        <Text style={{ fontSize: 10.5, fontWeight: "600", color: tokens.primary }}>
+                          + {preset.slice(0, 26)}…
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </ScrollView>
+                </View>
               </View>
 
-              {/* Card 5: Additional Settings */}
+              {/* Collapsible Conduct & Schedule Sync Options */}
               <View
                 style={[
                   styles.elevatedCard,
-                  {
-                    backgroundColor: surfaceCardBg,
-                    borderColor: subtleBorder,
-                  },
+                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
                 ]}
               >
-                <View style={[styles.cardHeader, { borderBottomColor: subtleBorder }]}>
-                  <Settings size={20} color={tokens.primary} />
-                  <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
-                    Additional Settings
-                  </Text>
-                </View>
+                <Pressable
+                  onPress={() => setAdvancedOptionsOpen((v) => !v)}
+                  style={[styles.cardHeaderBetween, webNoOutline, { borderBottomWidth: advancedOptionsOpen ? 1 : 0, borderBottomColor: subtleBorder, paddingBottom: advancedOptionsOpen ? 8 : 0 }]}
+                >
+                  <View style={styles.rowCenter}>
+                    <Settings size={18} color={tokens.primary} />
+                    <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                      Conduct Mode &amp; Schedule Sync
+                    </Text>
+                  </View>
+                  <View style={styles.rowCenter}>
+                    <Text style={{ fontSize: 11.5, fontWeight: "600", color: tokens.primary }}>
+                      {examMode}
+                    </Text>
+                    {advancedOptionsOpen ? (
+                      <ChevronUp size={16} color={tokens.textMuted} />
+                    ) : (
+                      <ChevronDown size={16} color={tokens.textMuted} />
+                    )}
+                  </View>
+                </Pressable>
 
-                <View style={{ gap: 0 }}>
-                  <View style={[styles.settingRow, { borderBottomWidth: 1, borderBottomColor: subtleBorder }]}>
-                    <View style={styles.settingLeft}>
-                      <View style={[styles.settingIconBox, { backgroundColor: tokens.lavenderBg }]}>
-                        <Shuffle size={18} color={tokens.primary} />
+                {advancedOptionsOpen ? (
+                  <View style={{ gap: 12 }}>
+                    <View style={styles.threeColRow}>
+                      {(
+                        [
+                          {
+                            key: "Offline" as TeacherExamMode,
+                            label: "Offline",
+                            icon: <PenTool size={15} color={tokens.primary} />,
+                          },
+                          {
+                            key: "Online" as TeacherExamMode,
+                            label: "Online",
+                            icon: <Laptop size={15} color={tokens.primary} />,
+                          },
+                          {
+                            key: "Hybrid" as TeacherExamMode,
+                            label: "Hybrid",
+                            icon: <Layers size={15} color={tokens.primary} />,
+                          },
+                        ] as const
+                      ).map((m) => {
+                        const active = examMode === m.key;
+                        return (
+                          <Pressable
+                            key={m.key}
+                            onPress={() => setExamMode(m.key)}
+                            style={[
+                              styles.modePillCard,
+                              webNoOutline,
+                              {
+                                backgroundColor: active ? tokens.lavenderBg : inputBg,
+                                borderColor: active ? tokens.primary : subtleBorder,
+                                borderWidth: active ? 2 : 1,
+                              },
+                            ]}
+                          >
+                            {m.icon}
+                            <Text
+                              style={{
+                                fontSize: 12,
+                                fontWeight: "700",
+                                color: active ? tokens.primary : tokens.textPrimary,
+                              }}
+                            >
+                              {m.label}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+
+                    <View style={styles.twoColRow}>
+                      <View style={styles.colHalf}>
+                        <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
+                          Grading System
+                        </Text>
+                        <Pressable
+                          onPress={() => setPickerModal("grading")}
+                          style={[
+                            styles.selectBtn,
+                            webNoOutline,
+                            { backgroundColor: inputBg, borderColor: subtleBorder },
+                          ]}
+                        >
+                          <Text style={[styles.selectBtnText, { color: tokens.textPrimary }]}>
+                            {gradingSystem}
+                          </Text>
+                          <ChevronDown size={14} color={tokens.textMuted} />
+                        </Pressable>
                       </View>
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={[styles.settingTitle, { color: tokens.textPrimary }]}>
-                          Shuffle Questions
+                      <View style={styles.colHalf}>
+                        <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
+                          Language
                         </Text>
-                        <Text style={[styles.settingSub, { color: tokens.textMuted }]}>
-                          Random order for students
-                        </Text>
+                        <Pressable
+                          onPress={() => setPickerModal("language")}
+                          style={[
+                            styles.selectBtn,
+                            webNoOutline,
+                            { backgroundColor: inputBg, borderColor: subtleBorder },
+                          ]}
+                        >
+                          <Text style={[styles.selectBtnText, { color: tokens.textPrimary }]}>
+                            {examLanguage}
+                          </Text>
+                          <ChevronDown size={14} color={tokens.textMuted} />
+                        </Pressable>
                       </View>
                     </View>
-                    <AnimatedToggleSwitch
-                      value={shuffleQuestions}
-                      onToggle={() => setShuffleQuestions((v) => !v)}
-                      accessibilityLabel="Toggle Shuffle Questions"
-                      trackOffColor={subtleBorder}
-                    />
-                  </View>
 
-                  <View style={[styles.settingRow, { borderBottomWidth: 1, borderBottomColor: subtleBorder }]}>
-                    <View style={styles.settingLeft}>
-                      <View style={[styles.settingIconBox, { backgroundColor: tokens.lavenderBg }]}>
-                        <Eye size={18} color={tokens.primary} />
+                    <View style={[styles.settingRow, { borderBottomColor: subtleBorder, borderBottomWidth: 1 }]}>
+                      <View style={styles.settingLeft}>
+                        <CalendarCheck2 size={16} color={tokens.primary} />
+                        <View style={{ flex: 1 }}>
+                          <Text style={[styles.settingTitle, { color: tokens.textPrimary }]}>
+                            Publish to Student Exam Schedule
+                          </Text>
+                          <Text style={[styles.settingSub, { color: tokens.textMuted }]}>
+                            Shows date, room &amp; instructions in Student Portal
+                          </Text>
+                        </View>
                       </View>
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={[styles.settingTitle, { color: tokens.textPrimary }]}>
-                          Show Results to Students
-                        </Text>
-                        <Text style={[styles.settingSub, { color: tokens.textMuted }]}>
-                          View marks after evaluation
-                        </Text>
-                      </View>
+                      <AnimatedToggleSwitch
+                        value={addToExamSchedule}
+                        onToggle={() => setAddToExamSchedule((v) => !v)}
+                        accessibilityLabel="Toggle Publish to Student Exam Schedule"
+                        trackOffColor={subtleBorder}
+                      />
                     </View>
-                    <AnimatedToggleSwitch
-                      value={showResultsToStudents}
-                      onToggle={() => setShowResultsToStudents((v) => !v)}
-                      accessibilityLabel="Toggle Show Results to Students"
-                      trackOffColor={subtleBorder}
-                    />
-                  </View>
 
-                  <View style={[styles.settingRow, { paddingBottom: 2 }]}>
-                    <View style={styles.settingLeft}>
-                      <View style={[styles.settingIconBox, { backgroundColor: tokens.lavenderBg }]}>
-                        <CalendarCheck2 size={18} color={tokens.primary} />
+                    <View style={[styles.settingRow, { borderBottomColor: subtleBorder, borderBottomWidth: 1 }]}>
+                      <View style={styles.settingLeft}>
+                        <Shuffle size={16} color={tokens.primary} />
+                        <View style={{ flex: 1 }}>
+                          <Text style={[styles.settingTitle, { color: tokens.textPrimary }]}>
+                            Shuffle Questions
+                          </Text>
+                          <Text style={[styles.settingSub, { color: tokens.textMuted }]}>
+                            Randomize question order per student
+                          </Text>
+                        </View>
                       </View>
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={[styles.settingTitle, { color: tokens.textPrimary }]}>
-                          Add to Exam Schedule
-                        </Text>
-                        <Text style={[styles.settingSub, { color: tokens.textMuted }]}>
-                          Include in exam calendar
-                        </Text>
-                      </View>
+                      <AnimatedToggleSwitch
+                        value={shuffleQuestions}
+                        onToggle={() => setShuffleQuestions((v) => !v)}
+                        accessibilityLabel="Toggle Shuffle Questions"
+                        trackOffColor={subtleBorder}
+                      />
                     </View>
-                    <AnimatedToggleSwitch
-                      value={addToExamSchedule}
-                      onToggle={() => setAddToExamSchedule((v) => !v)}
-                      accessibilityLabel="Toggle Add to Exam Schedule"
-                      trackOffColor={subtleBorder}
-                    />
+
+                    <View style={[styles.settingRow, { borderBottomColor: subtleBorder, borderBottomWidth: 1 }]}>
+                      <View style={styles.settingLeft}>
+                        <Eye size={16} color={tokens.primary} />
+                        <View style={{ flex: 1 }}>
+                          <Text style={[styles.settingTitle, { color: tokens.textPrimary }]}>
+                            Show Results to Students
+                          </Text>
+                          <Text style={[styles.settingSub, { color: tokens.textMuted }]}>
+                            Display marks after evaluation
+                          </Text>
+                        </View>
+                      </View>
+                      <AnimatedToggleSwitch
+                        value={showResultsToStudents}
+                        onToggle={() => setShowResultsToStudents((v) => !v)}
+                        accessibilityLabel="Toggle Show Results to Students"
+                        trackOffColor={subtleBorder}
+                      />
+                    </View>
+
+                    <View style={[styles.settingRow, { paddingBottom: 0 }]}>
+                      <View style={styles.settingLeft}>
+                        <Lock size={16} color={tokens.primary} />
+                        <View style={{ flex: 1 }}>
+                          <Text style={[styles.settingTitle, { color: tokens.textPrimary }]}>
+                            Prevent Tab Switching
+                          </Text>
+                          <Text style={[styles.settingSub, { color: tokens.textMuted }]}>
+                            Monitor focus changes in online mode
+                          </Text>
+                        </View>
+                      </View>
+                      <AnimatedToggleSwitch
+                        value={preventSwitching}
+                        onToggle={() => setPreventSwitching((v) => !v)}
+                        accessibilityLabel="Toggle Prevent Tab Switching"
+                        trackOffColor={subtleBorder}
+                      />
+                    </View>
                   </View>
-                </View>
+                ) : null}
               </View>
             </>
           ) : null}
 
+          {/* =========================================================
+               STEP 2: QUESTION SETUP
+             ========================================================= */}
           {step === 2 ? (
             <>
-              {/* Exam Summary Banner */}
+              {/* Step 2 Banner */}
+              <LinearGradient
+                colors={
+                  isDark
+                    ? ["rgba(112,40,228,0.18)", "rgba(73,32,184,0.12)"]
+                    : ["#FFFFFF", "#F3EDFF"]
+                }
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[styles.stepBannerCard, { borderColor: subtleBorder }]}
+              >
+                <View style={styles.stepBannerLeft}>
+                  <LinearGradient colors={ACTIVE_GRADIENT} style={styles.stepBannerIcon}>
+                    <Layers size={20} color="#FFFFFF" />
+                  </LinearGradient>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                      Question Setup
+                    </Text>
+                    <Text style={[styles.bannerSub, { color: tokens.textMuted }]}>
+                      Add, reorder, or auto-generate questions for this exam.
+                    </Text>
+                  </View>
+                </View>
+                <StepBannerIllustration
+                  variant="questions"
+                  isDark={isDark}
+                  accent={tokens.primary}
+                />
+              </LinearGradient>
+
+              {/* Selected Examination Summary Card */}
               <View
                 style={[
-                  styles.summaryBannerCard,
-                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
+                  styles.elevatedCard,
+                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder, gap: 10 },
                 ]}
               >
-                <View style={styles.summaryBannerLeft}>
-                  <View style={[styles.summaryIconBox, { backgroundColor: tokens.lavenderBg }]}>
-                    <ClipboardList size={20} color={tokens.primary} />
-                  </View>
+                <View style={styles.selectedExamTopRow}>
                   <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={{ fontSize: 11, fontWeight: "700", color: tokens.primary }}>
+                      Selected Examination
+                    </Text>
                     <Text
-                      style={[styles.settingTitle, { color: tokens.textPrimary }]}
+                      style={[styles.cardTitle, { color: tokens.textPrimary, marginTop: 2 }]}
                       numberOfLines={1}
                     >
                       {examName.trim() || "Untitled Exam"}
                     </Text>
-                    <Text
-                      style={[styles.settingSub, { color: tokens.textMuted }]}
-                      numberOfLines={1}
-                    >
-                      {selectedClassOption?.label ?? "Class"} • {subjectName || "Subject"}
-                    </Text>
                   </View>
+                  <Pressable
+                    onPress={() => setViewDetailsOpen(true)}
+                    style={[
+                      styles.pillBadge,
+                      webNoOutline,
+                      { backgroundColor: tokens.lavenderBg },
+                    ]}
+                  >
+                    <Text style={{ fontSize: 11.5, fontWeight: "700", color: tokens.primary }}>
+                      View Details
+                    </Text>
+                  </Pressable>
                 </View>
 
-                <View style={styles.summaryBadgesRow}>
-                  <View style={[styles.summaryMetricChip, { backgroundColor: tokens.lavenderBg }]}>
-                    <Text style={[styles.summaryMetricText, { color: tokens.primary }]}>
-                      {durationMinutes ?? 60}m
+                <View
+                  style={[
+                    styles.metaBox2x2,
+                    { backgroundColor: inputBg, borderColor: subtleBorder },
+                  ]}
+                >
+                  <View style={styles.metaCell}>
+                    <GraduationCap size={14} color={tokens.primary} />
+                    <Text
+                      style={[styles.metaCellText, { color: tokens.textPrimary }]}
+                      numberOfLines={1}
+                    >
+                      {selectedClassOption?.label ?? "Class"}
                     </Text>
                   </View>
-                  <View
-                    style={[styles.summaryMetricChip, { backgroundColor: tokens.warningTintBg }]}
-                  >
-                    <Text style={[styles.summaryMetricText, { color: tokens.warning }]}>
-                      {Number.isFinite(totalMarks) ? totalMarks : 100}M
+                  <View style={styles.metaCell}>
+                    <BookOpen size={14} color={tokens.primary} />
+                    <Text
+                      style={[styles.metaCellText, { color: tokens.textPrimary }]}
+                      numberOfLines={1}
+                    >
+                      {subjectName || "Subject"}
+                    </Text>
+                  </View>
+                  <View style={styles.metaCell}>
+                    <Layers size={14} color={tokens.textMuted} />
+                    <Text
+                      style={[styles.metaCellText, { color: tokens.textMuted }]}
+                      numberOfLines={1}
+                    >
+                      {examType}
+                    </Text>
+                  </View>
+                  <View style={styles.metaCell}>
+                    <Award size={14} color={tokens.primary} />
+                    <Text
+                      style={[
+                        styles.metaCellText,
+                        { color: tokens.primary, fontWeight: "700", fontVariant: ["tabular-nums"] },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      Max: {Number.isFinite(totalMarks) ? totalMarks : 50} Marks
                     </Text>
                   </View>
                 </View>
               </View>
 
-              {/* Question Setup 4-Action Card */}
-              <View
-                style={[
-                  styles.elevatedCard,
-                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder, gap: SPACING.sm },
-                ]}
-              >
-                <View>
-                  <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
-                    Question Setup
+              {/* Add Questions (3 Interactive Cards matching Stitch UI) */}
+              <View style={{ gap: 8 }}>
+                <View style={styles.cardHeaderBetween}>
+                  <Text
+                    style={{ fontSize: 13.5, fontWeight: "700", color: tokens.textPrimary, paddingLeft: 2 }}
+                  >
+                    Add Questions
                   </Text>
-                  <Text style={[styles.settingSub, { color: tokens.textMuted, marginTop: 2 }]}>
-                    Add, manage and organize questions for this exam
-                  </Text>
+                  <Pressable
+                    onPress={() => setImportModalOpen(true)}
+                    style={[
+                      styles.pillBadge,
+                      webNoOutline,
+                      { backgroundColor: tokens.lavenderBg, flexDirection: "row", alignItems: "center", gap: 4 },
+                    ]}
+                  >
+                    <FileUp size={12} color={tokens.primary} />
+                    <Text style={{ fontSize: 11, fontWeight: "700", color: tokens.primary }}>
+                      Bulk Paste
+                    </Text>
+                  </Pressable>
                 </View>
 
-                <View style={styles.setupTileGrid}>
+                <View style={styles.threeColRow}>
                   <View style={{ flex: 1 }}>
                     <AnimatedScaleTile
-                      onPress={openAddQuestionModal}
-                      accessibilityLabel="Add Manually"
+                      onPress={() => {
+                        setBankSearch("");
+                        setBankFilterType("all");
+                        setBankFilterDiff("all");
+                        setBankCheckedIds({});
+                        setBankModalOpen(true);
+                      }}
+                      accessibilityLabel="Question Bank"
                       style={[
-                        styles.setupActionTile,
+                        styles.addActionCard,
                         {
                           backgroundColor: tokens.lavenderBg,
                           borderColor: tokens.primary,
@@ -2034,40 +2438,15 @@ export default function TeacherCreateExamScreen() {
                         },
                       ]}
                     >
-                      <PlusCircle size={20} color={tokens.primary} />
+                      <View style={[styles.addActionIconBox, { backgroundColor: tokens.primary }]}>
+                        <Layers size={18} color="#FFFFFF" />
+                      </View>
                       <Text
                         style={[
-                          styles.setupTileLabel,
-                          { color: tokens.textPrimary, fontSize: isCompact ? 10.5 : 11.5 },
+                          styles.addActionLabel,
+                          { color: isDark ? tokens.textPrimary : "#4920B8", fontSize: isCompact ? 11 : 12 },
                         ]}
-                      >
-                        Add Manually
-                      </Text>
-                    </AnimatedScaleTile>
-                  </View>
-
-                  <View style={{ flex: 1 }}>
-                    <AnimatedScaleTile
-                      onPress={() => {
-                        setQBankSearch("");
-                        setPickerModal("qbank");
-                      }}
-                      accessibilityLabel="Question Bank"
-                      style={[
-                        styles.setupActionTile,
-                        {
-                          backgroundColor: inputBg,
-                          borderColor: subtleBorder,
-                          borderWidth: 1,
-                        },
-                      ]}
-                    >
-                      <Layers size={20} color={tokens.electricBlue} />
-                      <Text
-                        style={[
-                          styles.setupTileLabel,
-                          { color: tokens.textPrimary, fontSize: isCompact ? 10.5 : 11.5 },
-                        ]}
+                        numberOfLines={1}
                       >
                         Question Bank
                       </Text>
@@ -2076,118 +2455,294 @@ export default function TeacherCreateExamScreen() {
 
                   <View style={{ flex: 1 }}>
                     <AnimatedScaleTile
-                      onPress={() => setImportModalOpen(true)}
-                      accessibilityLabel="Import Questions"
+                      onPress={openCreateQuestionModal}
+                      accessibilityLabel="Create New Question"
                       style={[
-                        styles.setupActionTile,
+                        styles.addActionCard,
                         {
-                          backgroundColor: inputBg,
+                          backgroundColor: surfaceCardBg,
                           borderColor: subtleBorder,
                           borderWidth: 1,
                         },
                       ]}
                     >
-                      <FileUp size={20} color={tokens.success} />
+                      <View
+                        style={[styles.addActionIconBox, { backgroundColor: tokens.blueTintBg }]}
+                      >
+                        <PlusCircle size={18} color={tokens.electricBlue} />
+                      </View>
                       <Text
                         style={[
-                          styles.setupTileLabel,
-                          { color: tokens.textPrimary, fontSize: isCompact ? 10.5 : 11.5 },
+                          styles.addActionLabel,
+                          { color: tokens.textPrimary, fontSize: isCompact ? 11 : 12 },
                         ]}
+                        numberOfLines={1}
                       >
-                        Import
+                        Create New
                       </Text>
                     </AnimatedScaleTile>
                   </View>
 
                   <View style={{ flex: 1 }}>
                     <AnimatedScaleTile
-                      onPress={() => setAiModalOpen(true)}
-                      accessibilityLabel="AI Generate Questions"
+                      onPress={() => {
+                        setAgTopic(subjectName ? `${subjectName} Core Concepts` : "Linear Equations");
+                        setAgPreview(null);
+                        setAutoGenOpen(true);
+                      }}
+                      accessibilityLabel="Auto Generate Questions"
                       style={[
-                        styles.setupActionTile,
+                        styles.addActionCard,
                         {
-                          backgroundColor: inputBg,
+                          backgroundColor: surfaceCardBg,
                           borderColor: subtleBorder,
                           borderWidth: 1,
                         },
                       ]}
                     >
-                      <Sparkles size={20} color={tokens.primary} />
-                      <Text
+                      <View
                         style={[
-                          styles.setupTileLabel,
-                          { color: tokens.textPrimary, fontSize: isCompact ? 10.5 : 11.5 },
+                          styles.addActionIconBox,
+                          { backgroundColor: tokens.successTintBg },
                         ]}
                       >
-                        AI Generate
+                        <Sparkles size={18} color={tokens.success} />
+                      </View>
+                      <Text
+                        style={[
+                          styles.addActionLabel,
+                          { color: tokens.textPrimary, fontSize: isCompact ? 11 : 12 },
+                        ]}
+                        numberOfLines={1}
+                      >
+                        Auto Generate
                       </Text>
                     </AnimatedScaleTile>
                   </View>
                 </View>
               </View>
 
-              {/* Question List Card */}
+              {/* Question Summary Card */}
               <View
                 style={[
                   styles.elevatedCard,
-                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder, gap: SPACING.xs },
+                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
                 ]}
               >
-                <View style={[styles.listCardHeader, { borderBottomColor: subtleBorder }]}>
+                <View style={[styles.cardHeaderBetween, { borderBottomColor: subtleBorder }]}>
                   <View style={styles.rowCenter}>
-                    <List size={18} color={tokens.primary} />
-                    <Text style={[styles.settingTitle, { color: tokens.textPrimary }]}>
-                      Question List ({questions.length})
+                    <ClipboardCheck size={18} color={tokens.primary} />
+                    <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                      Question Summary
                     </Text>
                   </View>
-                  <Pressable
-                    onPress={() => {
-                      if (questions.length < 2) {
-                        showToast("Add at least 2 questions to reorder");
-                        return;
-                      }
-                      setReorderMode((v) => !v);
-                    }}
+                  <View style={[styles.pillBadge, { backgroundColor: tokens.lavenderBg }]}>
+                    <Text
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: "700",
+                        color: tokens.primary,
+                        fontVariant: ["tabular-nums"],
+                      }}
+                    >
+                      {questions.length} Qs • {allocatedMarks} Marks
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.twoColRow}>
+                  <View
                     style={[
-                      styles.reorderPillBtn,
-                      webNoOutline,
-                      {
-                        backgroundColor: reorderMode ? tokens.lavenderBg : inputBg,
-                        borderColor: reorderMode ? tokens.primary : subtleBorder,
-                      },
+                      styles.summaryTile,
+                      { backgroundColor: tokens.pinkTintBg, borderColor: subtleBorder },
                     ]}
                   >
-                    <ArrowUpDown size={14} color={tokens.primary} />
+                    <Text style={{ fontSize: 12.5, fontWeight: "700", color: tokens.pinkTintText }}>
+                      MCQ
+                    </Text>
                     <Text
                       style={{
                         fontSize: 12,
                         fontWeight: "600",
-                        color: reorderMode ? tokens.primary : tokens.textPrimary,
+                        color: tokens.textPrimary,
+                        fontVariant: ["tabular-nums"],
                       }}
                     >
-                      {reorderMode ? "Done" : "Reorder"}
+                      {questionBuckets.MCQ.count} Qs • {questionBuckets.MCQ.marks}m
                     </Text>
-                  </Pressable>
+                  </View>
+                  <View
+                    style={[
+                      styles.summaryTile,
+                      { backgroundColor: tokens.blueTintBg, borderColor: subtleBorder },
+                    ]}
+                  >
+                    <Text style={{ fontSize: 12.5, fontWeight: "700", color: tokens.blueTintText }}>
+                      Short
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontWeight: "600",
+                        color: tokens.textPrimary,
+                        fontVariant: ["tabular-nums"],
+                      }}
+                    >
+                      {questionBuckets.SHORT.count} Qs • {questionBuckets.SHORT.marks}m
+                    </Text>
+                  </View>
                 </View>
 
-                {reorderMode && questions.length > 1 ? (
-                  <View style={styles.reorderHintRow}>
-                    <Text style={{ fontSize: 11.5, color: tokens.textMuted, flex: 1 }}>
-                      Use ↑ / ↓ arrows to reorder questions
+                <View style={styles.twoColRow}>
+                  <View
+                    style={[
+                      styles.summaryTile,
+                      { backgroundColor: tokens.warningTintBg, borderColor: subtleBorder },
+                    ]}
+                  >
+                    <Text
+                      style={{ fontSize: 12.5, fontWeight: "700", color: tokens.warningTintText }}
+                    >
+                      Long
                     </Text>
-                    <Pressable
-                      onPress={() => {
-                        setQuestions((prev) => [...prev].reverse());
-                        showToast("Question order reversed");
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontWeight: "600",
+                        color: tokens.textPrimary,
+                        fontVariant: ["tabular-nums"],
                       }}
+                    >
+                      {questionBuckets.LONG.count} Qs • {questionBuckets.LONG.marks}m
+                    </Text>
+                  </View>
+                  <View
+                    style={[
+                      styles.summaryTile,
+                      { backgroundColor: tokens.successTintBg, borderColor: subtleBorder },
+                    ]}
+                  >
+                    <Text
+                      style={{ fontSize: 12.5, fontWeight: "700", color: tokens.successTintText }}
+                    >
+                      Other
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontWeight: "600",
+                        color: tokens.textPrimary,
+                        fontVariant: ["tabular-nums"],
+                      }}
+                    >
+                      {questionBuckets.OTHER.count} Qs • {questionBuckets.OTHER.marks}m
+                    </Text>
+                  </View>
+                </View>
+
+                {isOverMarks ? (
+                  <View style={[styles.alertBox, { backgroundColor: tokens.pinkTintBg, borderColor: tokens.pink }]}>
+                    <AlertCircle size={17} color={tokens.pinkTintText} />
+                    <Text style={{ flex: 1, fontSize: 12, fontWeight: "600", color: tokens.pinkTintText }}>
+                      Total ({allocatedMarks} Marks) exceeds the {totalMarks}-mark exam limit.
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+
+              {/* Question List Card */}
+              <View
+                style={[
+                  styles.elevatedCard,
+                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
+                ]}
+              >
+                <View style={[styles.cardHeaderBetween, { borderBottomColor: subtleBorder }]}>
+                  <View style={styles.rowCenter}>
+                    <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                      Question List
+                    </Text>
+                    <View style={[styles.countPill, { backgroundColor: tokens.lavenderBg }]}>
+                      <Text
+                        style={{
+                          fontSize: 11,
+                          fontWeight: "700",
+                          color: tokens.primary,
+                          fontVariant: ["tabular-nums"],
+                        }}
+                      >
+                        {questions.length}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.rowCenter}>
+                    <Pressable
+                      onPress={handleToggleSelectAll}
                       style={[
-                        styles.reorderPillBtn,
+                        styles.miniToolBtn,
                         webNoOutline,
-                        { backgroundColor: tokens.lavenderBg, borderColor: tokens.primary },
+                        { backgroundColor: inputBg, borderColor: subtleBorder },
                       ]}
                     >
-                      <Text style={{ fontSize: 11, fontWeight: "700", color: tokens.primary }}>
-                        Reverse All
+                      <Text style={{ fontSize: 11.5, fontWeight: "600", color: tokens.textPrimary }}>
+                        {questions.length > 0 && questions.every((q) => q.selected)
+                          ? "Deselect"
+                          : "Select"}
+                      </Text>
+                    </Pressable>
+
+                    <Pressable
+                      onPress={() => setBulkMenuOpen((v) => !v)}
+                      style={[
+                        styles.miniToolBtn,
+                        webNoOutline,
+                        {
+                          backgroundColor: tokens.lavenderBg,
+                          borderColor: tokens.lavenderBg,
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: 3,
+                        },
+                      ]}
+                    >
+                      <Text style={{ fontSize: 11.5, fontWeight: "700", color: tokens.primary }}>
+                        Bulk
+                      </Text>
+                      <ChevronDown size={13} color={tokens.primary} />
+                    </Pressable>
+                  </View>
+                </View>
+
+                {bulkMenuOpen ? (
+                  <View
+                    style={[
+                      styles.bulkBar,
+                      { backgroundColor: inputBg, borderColor: subtleBorder },
+                    ]}
+                  >
+                    <Pressable
+                      onPress={() => handleBulkAction("type")}
+                      style={[styles.bulkChip, webNoOutline, { backgroundColor: surfaceCardBg, borderColor: subtleBorder }]}
+                    >
+                      <Text style={{ fontSize: 11.5, fontWeight: "600", color: tokens.textPrimary }}>
+                        Toggle MCQ/Short
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => handleBulkAction("marks")}
+                      style={[styles.bulkChip, webNoOutline, { backgroundColor: surfaceCardBg, borderColor: subtleBorder }]}
+                    >
+                      <Text style={{ fontSize: 11.5, fontWeight: "600", color: tokens.textPrimary }}>
+                        +1 Mark
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => handleBulkAction("delete")}
+                      style={[styles.bulkChip, webNoOutline, { backgroundColor: tokens.pinkTintBg, borderColor: tokens.pink }]}
+                    >
+                      <Text style={{ fontSize: 11.5, fontWeight: "700", color: tokens.pinkTintText }}>
+                        Remove Selected
                       </Text>
                     </Pressable>
                   </View>
@@ -2195,122 +2750,134 @@ export default function TeacherCreateExamScreen() {
 
                 {questions.length === 0 ? (
                   <View style={styles.emptyQuestionsWrap}>
-                    <HelpCircle size={28} color={tokens.textMuted} />
+                    <HelpCircle size={32} color={tokens.primary} />
                     <Text style={[styles.settingTitle, { color: tokens.textPrimary, marginTop: 6 }]}>
                       No questions added yet
                     </Text>
-                    <Text style={[styles.settingSub, { color: tokens.textMuted, textAlign: "center" }]}>
-                      Tap Add Manually, Question Bank, Import, or AI Generate above to build your exam.
+                    <Text
+                      style={[styles.settingSub, { color: tokens.textMuted, textAlign: "center" }]}
+                    >
+                      Use Question Bank, Create New, or Auto Generate above.
                     </Text>
                   </View>
                 ) : (
-                  <View>
+                  <View style={{ gap: 10 }}>
                     {questions.map((q, idx) => {
-                      const badge = getQuestionTypeBadge(q.questionType);
-                      const isLast = idx === questions.length - 1;
+                      const badge = badgeStyleForType(q.questionType);
                       return (
                         <View
                           key={q.id}
                           style={[
-                            styles.questionRow,
-                            !isLast && { borderBottomWidth: 1, borderBottomColor: subtleBorder },
+                            styles.questionItemCard,
+                            { backgroundColor: inputBg, borderColor: subtleBorder },
                           ]}
                         >
-                          <View style={styles.questionRowLeft}>
-                            <Text style={[styles.qIndexNum, { color: tokens.textMuted }]}>
-                              {idx + 1}.
-                            </Text>
-                            <View style={{ flex: 1, minWidth: 0 }}>
-                              <Text style={[styles.qRowPrompt, { color: tokens.textPrimary }]}>
-                                {q.prompt}
-                              </Text>
-                              <View style={styles.qRowMeta}>
-                                <View style={[styles.qTypeBadge, { backgroundColor: badge.bg }]}>
-                                  <Text style={[styles.qTypeBadgeText, { color: badge.text }]}>
-                                    {badge.label}
-                                  </Text>
-                                </View>
-                                <Text style={[styles.qMarksMeta, { color: tokens.textMuted }]}>
-                                  {q.marksText} Marks
+                          <Pressable
+                            onPress={() =>
+                              setQuestions((prev) =>
+                                prev.map((it) =>
+                                  it.id === q.id ? { ...it, selected: !it.selected } : it,
+                                ),
+                              )
+                            }
+                            accessibilityRole="checkbox"
+                            accessibilityState={{ checked: q.selected }}
+                            accessibilityLabel={`Select question ${idx + 1}`}
+                            style={[
+                              styles.checkBoxBox,
+                              webNoOutline,
+                              {
+                                backgroundColor: q.selected ? tokens.primary : surfaceCardBg,
+                                borderColor: q.selected ? tokens.primary : subtleBorder,
+                              },
+                            ]}
+                          >
+                            {q.selected ? <Check size={12} color="#FFFFFF" /> : null}
+                          </Pressable>
+
+                          <Pressable
+                            onPress={() => handleMoveQuestionUp(idx)}
+                            accessibilityLabel={`Move question ${idx + 1} up`}
+                            style={[styles.moveHandleBtn, webNoOutline]}
+                          >
+                            <ArrowUp size={15} color={tokens.textMuted} />
+                          </Pressable>
+
+                          <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+                            <View style={styles.qItemMetaRow}>
+                              <View
+                                style={[
+                                  styles.qNumBadge,
+                                  { backgroundColor: tokens.lavenderBg },
+                                ]}
+                              >
+                                <Text
+                                  style={{
+                                    fontSize: 11,
+                                    fontWeight: "700",
+                                    color: tokens.primary,
+                                    fontVariant: ["tabular-nums"],
+                                  }}
+                                >
+                                  Q{idx + 1}
                                 </Text>
                               </View>
-                              {q.questionType === "MCQ" && q.options.some((o) => o.trim()) ? (
-                                <Text
-                                  style={{ fontSize: 11, color: tokens.textMuted, marginTop: 3 }}
-                                  numberOfLines={1}
-                                >
-                                  {q.options
-                                    .filter((o) => o.trim())
-                                    .map((o, oi) => `${String.fromCharCode(65 + oi)}) ${o}`)
-                                    .join("  ·  ")}
+                              <View style={[styles.qTypeBadge, { backgroundColor: badge.bg }]}>
+                                <Text style={{ fontSize: 11, fontWeight: "700", color: badge.text }}>
+                                  {badge.label}
                                 </Text>
-                              ) : null}
+                              </View>
+                              <Text
+                                style={{
+                                  fontSize: 11.5,
+                                  fontWeight: "700",
+                                  color: tokens.textMuted,
+                                  marginLeft: "auto",
+                                  fontVariant: ["tabular-nums"],
+                                }}
+                              >
+                                {q.marksText} Marks
+                              </Text>
                             </View>
+                            <Text style={{ fontSize: 13, color: tokens.textPrimary, lineHeight: 18 }}>
+                              {q.prompt}
+                            </Text>
+                            {q.questionType === "MCQ" && q.options.some((o) => o.trim()) ? (
+                              <Text
+                                style={{ fontSize: 11, color: tokens.textMuted }}
+                                numberOfLines={1}
+                              >
+                                {q.options
+                                  .filter((o) => o.trim())
+                                  .map((o, oi) => `${String.fromCharCode(65 + oi)}) ${o}`)
+                                  .join("  ·  ")}
+                              </Text>
+                            ) : null}
                           </View>
 
-                          <View style={styles.questionRowActions}>
-                            {reorderMode ? (
-                              <>
-                                <Pressable
-                                  onPress={() => handleMoveQuestion(idx, -1)}
-                                  disabled={idx === 0}
-                                  accessibilityLabel={`Move question ${idx + 1} up`}
-                                  style={[
-                                    styles.circleActionBtn,
-                                    webNoOutline,
-                                    {
-                                      backgroundColor: tokens.lavenderBg,
-                                      opacity: idx === 0 ? 0.35 : 1,
-                                    },
-                                  ]}
-                                >
-                                  <ArrowUp size={14} color={tokens.primary} />
-                                </Pressable>
-                                <Pressable
-                                  onPress={() => handleMoveQuestion(idx, 1)}
-                                  disabled={isLast}
-                                  accessibilityLabel={`Move question ${idx + 1} down`}
-                                  style={[
-                                    styles.circleActionBtn,
-                                    webNoOutline,
-                                    {
-                                      backgroundColor: tokens.lavenderBg,
-                                      opacity: isLast ? 0.35 : 1,
-                                    },
-                                  ]}
-                                >
-                                  <ArrowDown size={14} color={tokens.primary} />
-                                </Pressable>
-                              </>
-                            ) : (
-                              <>
-                                <Pressable
-                                  onPress={() => handleEditQuestion(q)}
-                                  accessibilityLabel={`Edit question ${idx + 1}`}
-                                  style={[
-                                    styles.circleActionBtn,
-                                    webNoOutline,
-                                    { backgroundColor: tokens.lavenderBg },
-                                  ]}
-                                >
-                                  <Edit3 size={14} color={tokens.primary} />
-                                </Pressable>
-                                <Pressable
-                                  onPress={() => {
-                                    setQuestions((prev) => prev.filter((item) => item.id !== q.id));
-                                    showToast("Question removed");
-                                  }}
-                                  accessibilityLabel={`Delete question ${idx + 1}`}
-                                  style={[
-                                    styles.circleActionBtn,
-                                    webNoOutline,
-                                    { backgroundColor: tokens.pinkTintBg },
-                                  ]}
-                                >
-                                  <Trash2 size={14} color={tokens.pink} />
-                                </Pressable>
-                              </>
-                            )}
+                          <View style={{ gap: 6 }}>
+                            <Pressable
+                              onPress={() => openEditQuestionModal(q)}
+                              accessibilityLabel={`Edit question ${idx + 1}`}
+                              style={[
+                                styles.circleIconBtn,
+                                webNoOutline,
+                                { backgroundColor: tokens.lavenderBg },
+                              ]}
+                            >
+                              <Edit3 size={14} color={tokens.primary} />
+                            </Pressable>
+                            <Pressable
+                              onPress={() => setPendingDeleteIds([q.id])}
+                              accessibilityLabel={`Delete question ${idx + 1}`}
+                              style={[
+                                styles.circleIconBtn,
+                                webNoOutline,
+                                { backgroundColor: tokens.pinkTintBg },
+                              ]}
+                            >
+                              <Trash2 size={14} color={tokens.pink} />
+                            </Pressable>
                           </View>
                         </View>
                       );
@@ -2318,1045 +2885,779 @@ export default function TeacherCreateExamScreen() {
                   </View>
                 )}
               </View>
-
-              {/* Bottom 3-Column Status Strip */}
-              {(() => {
-                const targetTotal = Number.isFinite(totalMarks) && totalMarks > 0 ? totalMarks : 100;
-                const isBalanced = questions.length > 0 && allocatedQuestionMarks === targetTotal;
-                const isOver = allocatedQuestionMarks > targetTotal;
-                const stripBg = isBalanced
-                  ? tokens.successTintBg
-                  : isOver
-                    ? tokens.pinkTintBg
-                    : tokens.warningTintBg;
-                const stripBorder = isBalanced
-                  ? isDark
-                    ? "rgba(52,211,153,0.35)"
-                    : tokens.successTintBg
-                  : isOver
-                    ? tokens.pink
-                    : isDark
-                      ? "rgba(251,191,36,0.35)"
-                      : tokens.warningTintBg;
-                const stripColor = isBalanced
-                  ? tokens.success
-                  : isOver
-                    ? tokens.pinkTintText
-                    : tokens.warning;
-                const statusLabel = isBalanced
-                  ? "Ready"
-                  : isOver
-                    ? "Over Marks"
-                    : "Check Marks";
-                return (
-                  <View style={styles.statusStripGrid}>
-                    <View
-                      style={[
-                        styles.statusStripCard,
-                        { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
-                      ]}
-                    >
-                      <Target size={18} color={tokens.primary} />
-                      <View style={{ minWidth: 0 }}>
-                        <Text style={[styles.statusStripLabel, { color: tokens.textMuted }]}>
-                          Questions
-                        </Text>
-                        <Text
-                          style={[styles.statusStripVal, { color: tokens.textPrimary }]}
-                          numberOfLines={1}
-                        >
-                          {questions.length}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <View
-                      style={[
-                        styles.statusStripCard,
-                        { backgroundColor: stripBg, borderColor: stripBorder },
-                      ]}
-                    >
-                      <Layers size={18} color={stripColor} />
-                      <View style={{ minWidth: 0 }}>
-                        <Text style={[styles.statusStripLabel, { color: tokens.textMuted }]}>
-                          Marks
-                        </Text>
-                        <Text
-                          style={[styles.statusStripVal, { color: tokens.textPrimary }]}
-                          numberOfLines={1}
-                        >
-                          {allocatedQuestionMarks}/{targetTotal}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <View
-                      style={[
-                        styles.statusStripCard,
-                        { backgroundColor: stripBg, borderColor: stripBorder },
-                      ]}
-                    >
-                      {isBalanced ? (
-                        <CheckCircle2 size={18} color={tokens.success} />
-                      ) : (
-                        <AlertCircle size={18} color={stripColor} />
-                      )}
-                      <View style={{ minWidth: 0 }}>
-                        <Text style={[styles.statusStripLabel, { color: tokens.textMuted }]}>
-                          Status
-                        </Text>
-                        <Text
-                          style={[
-                            styles.statusStripStatus,
-                            { color: isBalanced ? tokens.successTintText : stripColor },
-                          ]}
-                          numberOfLines={1}
-                        >
-                          {statusLabel}
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                );
-              })()}
             </>
           ) : null}
 
+          {/* =========================================================
+               STEP 3: REVIEW & PUBLISH
+             ========================================================= */}
           {step === 3 ? (
             <>
-              {/* Exam Summary Banner (with 3rd Question Count pill) */}
-              <View
-                style={[
-                  styles.summaryBannerCard,
-                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
-                ]}
+              {/* Ready to Conduct Banner */}
+              <LinearGradient
+                colors={
+                  isDark
+                    ? ["rgba(16,185,129,0.16)", "rgba(112,40,228,0.12)"]
+                    : ["#FFFFFF", "#ECFAF4"]
+                }
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[styles.stepBannerCard, { borderColor: subtleBorder }]}
               >
-                <View style={styles.summaryBannerLeft}>
-                  <View style={[styles.summaryIconBox, { backgroundColor: tokens.lavenderBg }]}>
-                    <ClipboardList size={20} color={tokens.primary} />
+                <View style={styles.stepBannerLeft}>
+                  <View
+                    style={[styles.stepBannerIcon, { backgroundColor: tokens.successTintBg }]}
+                  >
+                    <CheckCircle2 size={21} color={tokens.success} />
                   </View>
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text
-                      style={[styles.settingTitle, { color: tokens.textPrimary }]}
-                      numberOfLines={1}
-                    >
-                      {examName.trim() || "Untitled Exam"}
+                    <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                      Ready to Conduct
                     </Text>
-                    <Text
-                      style={[styles.settingSub, { color: tokens.textMuted }]}
-                      numberOfLines={1}
-                    >
-                      {selectedClassOption?.label ?? "Class"} • {subjectName || "Subject"}
+                    <Text style={[styles.bannerSub, { color: tokens.textMuted }]}>
+                      Verify exam overview, question totals, and student instructions before publishing.
                     </Text>
                   </View>
                 </View>
+                <StepBannerIllustration variant="publish" isDark={isDark} accent={tokens.success} />
+              </LinearGradient>
 
-                <View style={styles.summaryBadgesRow}>
-                  <View style={[styles.summaryMetricChip, { backgroundColor: tokens.lavenderBg }]}>
-                    <Text style={[styles.summaryMetricText, { color: tokens.primary }]}>
-                      {durationMinutes ?? 60}m
-                    </Text>
-                  </View>
-                  <View
-                    style={[styles.summaryMetricChip, { backgroundColor: tokens.warningTintBg }]}
-                  >
-                    <Text style={[styles.summaryMetricText, { color: tokens.warning }]}>
-                      {Number.isFinite(totalMarks) ? totalMarks : 100}M
-                    </Text>
-                  </View>
-                  <View style={[styles.summaryMetricChip, { backgroundColor: tokens.blueTintBg }]}>
-                    <Text style={[styles.summaryMetricText, { color: tokens.blueTintText }]}>
-                      {questions.length}Q
-                    </Text>
-                  </View>
-                </View>
-              </View>
-
-              {/* Card 1: Exam Instructions */}
+              {/* 1. Exam Overview Card */}
               <View
                 style={[
                   styles.elevatedCard,
                   { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
                 ]}
               >
-                <View style={[styles.cardHeader, { borderBottomColor: subtleBorder }]}>
-                  <FileText size={20} color={tokens.primary} />
-                  <View style={{ flex: 1 }}>
+                <View style={[styles.cardHeaderBetween, { borderBottomColor: subtleBorder }]}>
+                  <View style={styles.rowCenter}>
+                    <ClipboardList size={18} color={tokens.primary} />
                     <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
-                      Exam Instructions
-                    </Text>
-                    <Text style={[styles.settingSub, { color: tokens.textMuted }]}>
-                      Add clear instructions and guidelines for students
+                      Exam Overview
                     </Text>
                   </View>
-                </View>
-
-                <View>
-                  <Text style={[styles.fieldLabel, { color: tokens.textPrimary, marginBottom: 6 }]}>
-                    Instructions for Students <Text style={{ color: tokens.pink }}>*</Text>
-                  </Text>
-                  <View
+                  <Pressable
+                    onPress={() => {
+                      setQeTitle(examName);
+                      setQeDate(scheduledDate);
+                      setQePassMarks(passingMarksText);
+                      setQuickEditOverviewOpen(true);
+                    }}
                     style={[
-                      styles.rteContainer,
-                      { backgroundColor: inputBg, borderColor: subtleBorder },
-                    ]}
-                  >
-                    <View
-                      style={[
-                        styles.rteToolbar,
-                        {
-                          backgroundColor: isDark
-                            ? "rgba(112,40,228,0.18)"
-                            : "rgba(241,236,255,0.6)",
-                          borderBottomColor: subtleBorder,
-                        },
-                      ]}
-                    >
-                      {(
-                        [
-                          {
-                            cmd: "bold",
-                            label: "Bold",
-                            icon: <Bold size={15} color={tokens.textPrimary} />,
-                          },
-                          {
-                            cmd: "italic",
-                            label: "Italic",
-                            icon: <Italic size={15} color={tokens.textPrimary} />,
-                          },
-                          {
-                            cmd: "underline",
-                            label: "Underline",
-                            icon: <Underline size={15} color={tokens.textPrimary} />,
-                          },
-                          {
-                            cmd: "bullet",
-                            label: "Bulleted list",
-                            icon: <List size={15} color={tokens.textPrimary} />,
-                          },
-                          {
-                            cmd: "numbered",
-                            label: "Numbered list",
-                            icon: <ListOrdered size={15} color={tokens.textPrimary} />,
-                          },
-                        ] as const
-                      ).map((tool) => (
-                        <Pressable
-                          key={tool.cmd}
-                          onPress={() => handleApplyInstructionFormat(tool.cmd)}
-                          accessibilityLabel={tool.label}
-                          style={({ pressed }) => [
-                            styles.rteToolBtn,
-                            webNoOutline,
-                            { backgroundColor: pressed ? tokens.lavenderBg : "transparent" },
-                          ]}
-                        >
-                          {tool.icon}
-                        </Pressable>
-                      ))}
-                    </View>
-
-                    <TextInput
-                      value={instructions}
-                      onChangeText={(txt) => setInstructions(txt.slice(0, 500))}
-                      maxLength={500}
-                      placeholder="Write instructions for students..."
-                      placeholderTextColor={tokens.textMuted}
-                      multiline
-                      numberOfLines={5}
-                      style={[
-                        styles.rteTextInput,
-                        webNoOutline,
-                        { color: tokens.textPrimary },
-                      ]}
-                    />
-
-                    <View style={styles.rteFooterRow}>
-                      <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        contentContainerStyle={{ gap: 6, paddingRight: 8 }}
-                      >
-                        {INSTRUCTION_PRESETS.map((preset) => (
-                          <Pressable
-                            key={preset}
-                            onPress={() => handleAppendInstruction(preset)}
-                            style={[
-                              styles.miniPresetChip,
-                              webNoOutline,
-                              { backgroundColor: tokens.lavenderBg, borderColor: subtleBorder },
-                            ]}
-                          >
-                            <Plus size={11} color={tokens.primary} />
-                            <Text
-                              style={{ fontSize: 10.5, fontWeight: "600", color: tokens.primary }}
-                              numberOfLines={1}
-                            >
-                              {preset}
-                            </Text>
-                          </Pressable>
-                        ))}
-                      </ScrollView>
-                      <Text style={[styles.charCountText, { color: tokens.textMuted }]}>
-                        {instructions.length} / 500
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-
-                <View>
-                  <View style={styles.labelRowBetween}>
-                    <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
-                      Additional Guidelines{" "}
-                      <Text style={{ color: tokens.textMuted, fontWeight: "500" }}>
-                        (Optional)
-                      </Text>
-                    </Text>
-                    <Text style={[styles.charCountText, { color: tokens.textMuted }]}>
-                      {additionalGuidelines.length} / 250
-                    </Text>
-                  </View>
-                  <TextInput
-                    value={additionalGuidelines}
-                    onChangeText={(txt) => setAdditionalGuidelines(txt.slice(0, 250))}
-                    maxLength={250}
-                    placeholder="Ensure your roll number is written on all answer sheets."
-                    placeholderTextColor={tokens.textMuted}
-                    multiline
-                    numberOfLines={2}
-                    style={[
-                      styles.multilineInput,
+                      styles.pillBadge,
                       webNoOutline,
                       {
-                        minHeight: 68,
-                        backgroundColor: inputBg,
-                        borderColor: subtleBorder,
-                        color: tokens.textPrimary,
-                      },
-                    ]}
-                  />
-                </View>
-              </View>
-
-              {/* Card 2: Exam Settings */}
-              <View
-                style={[
-                  styles.elevatedCard,
-                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder, gap: 4 },
-                ]}
-              >
-                <View style={[styles.cardHeader, { borderBottomColor: subtleBorder }]}>
-                  <Settings size={20} color={tokens.primary} />
-                  <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
-                    Exam Settings
-                  </Text>
-                </View>
-
-                <View>
-                  <View
-                    style={[
-                      styles.settingRow,
-                      { borderBottomWidth: 1, borderBottomColor: subtleBorder },
-                    ]}
-                  >
-                    <View style={styles.settingLeft}>
-                      <View style={[styles.settingIconBox, { backgroundColor: tokens.lavenderBg }]}>
-                        <Hourglass size={18} color={tokens.primary} />
-                      </View>
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={[styles.settingTitle, { color: tokens.textPrimary }]}>
-                          Show Instructions Before Start
-                        </Text>
-                        <Text style={[styles.settingSub, { color: tokens.textMuted }]}>
-                          Display before exam begins
-                        </Text>
-                      </View>
-                    </View>
-                    <AnimatedToggleSwitch
-                      value={showInstructionsBeforeStart}
-                      onToggle={() => setShowInstructionsBeforeStart((v) => !v)}
-                      accessibilityLabel="Toggle Show Instructions Before Start"
-                      trackOffColor={subtleBorder}
-                    />
-                  </View>
-
-                  <View
-                    style={[
-                      styles.settingRow,
-                      { borderBottomWidth: 1, borderBottomColor: subtleBorder },
-                    ]}
-                  >
-                    <View style={styles.settingLeft}>
-                      <View style={[styles.settingIconBox, { backgroundColor: tokens.lavenderBg }]}>
-                        <Paperclip size={18} color={tokens.primary} />
-                      </View>
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={[styles.settingTitle, { color: tokens.textPrimary }]}>
-                          Allow Attachments / Diagrams
-                        </Text>
-                        <Text style={[styles.settingSub, { color: tokens.textMuted }]}>
-                          Upload supporting files
-                        </Text>
-                      </View>
-                    </View>
-                    <AnimatedToggleSwitch
-                      value={allowAttachments}
-                      onToggle={() => setAllowAttachments((v) => !v)}
-                      accessibilityLabel="Toggle Allow Attachments"
-                      trackOffColor={subtleBorder}
-                    />
-                  </View>
-
-                  <View
-                    style={[
-                      styles.settingRow,
-                      { borderBottomWidth: 1, borderBottomColor: subtleBorder },
-                    ]}
-                  >
-                    <View style={styles.settingLeft}>
-                      <View style={[styles.settingIconBox, { backgroundColor: tokens.lavenderBg }]}>
-                        <Shuffle size={18} color={tokens.primary} />
-                      </View>
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={[styles.settingTitle, { color: tokens.textPrimary }]}>
-                          Randomize Question Order
-                        </Text>
-                        <Text style={[styles.settingSub, { color: tokens.textMuted }]}>
-                          Different order per student
-                        </Text>
-                      </View>
-                    </View>
-                    <AnimatedToggleSwitch
-                      value={shuffleQuestions}
-                      onToggle={() => setShuffleQuestions((v) => !v)}
-                      accessibilityLabel="Toggle Randomize Question Order"
-                      trackOffColor={subtleBorder}
-                    />
-                  </View>
-
-                  <View style={[styles.settingRow, { paddingBottom: 2 }]}>
-                    <View style={styles.settingLeft}>
-                      <View style={[styles.settingIconBox, { backgroundColor: tokens.lavenderBg }]}>
-                        <Lock size={18} color={tokens.primary} />
-                      </View>
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={[styles.settingTitle, { color: tokens.textPrimary }]}>
-                          Prevent Switching (Online)
-                        </Text>
-                        <Text style={[styles.settingSub, { color: tokens.textMuted }]}>
-                          Restrict tab or app switching
-                        </Text>
-                      </View>
-                    </View>
-                    <AnimatedToggleSwitch
-                      value={preventSwitching}
-                      onToggle={() => setPreventSwitching((v) => !v)}
-                      accessibilityLabel="Toggle Prevent Switching"
-                      trackOffColor={subtleBorder}
-                    />
-                  </View>
-                </View>
-              </View>
-
-              {/* Card 3: Display Settings */}
-              <View
-                style={[
-                  styles.elevatedCard,
-                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
-                ]}
-              >
-                <View style={[styles.cardHeader, { borderBottomColor: subtleBorder }]}>
-                  <Monitor size={20} color={tokens.primary} />
-                  <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
-                    Display Settings
-                  </Text>
-                </View>
-
-                <View style={styles.twoColRow}>
-                  <View style={styles.colHalf}>
-                    <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
-                      Display Time
-                    </Text>
-                    <Pressable
-                      onPress={() => setPickerModal("displayTime")}
-                      style={[
-                        styles.selectBtn,
-                        webNoOutline,
-                        { backgroundColor: inputBg, borderColor: subtleBorder },
-                      ]}
-                    >
-                      <Text
-                        style={[styles.selectBtnText, { color: tokens.textPrimary }]}
-                        numberOfLines={1}
-                      >
-                        {instructionDisplayTime}
-                      </Text>
-                      <ChevronDown size={16} color={tokens.textMuted} />
-                    </Pressable>
-                  </View>
-
-                  <View style={styles.colHalf}>
-                    <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
-                      Language
-                    </Text>
-                    <Pressable
-                      onPress={() => setPickerModal("language")}
-                      style={[
-                        styles.selectBtn,
-                        webNoOutline,
-                        { backgroundColor: inputBg, borderColor: subtleBorder },
-                      ]}
-                    >
-                      <Globe size={15} color={tokens.primary} />
-                      <Text
-                        style={[styles.selectBtnText, { color: tokens.textPrimary }]}
-                        numberOfLines={1}
-                      >
-                        {examLanguage}
-                      </Text>
-                      <ChevronDown size={16} color={tokens.textMuted} />
-                    </Pressable>
-                  </View>
-                </View>
-              </View>
-            </>
-          ) : null}
-
-          {step === 4 ? (
-            <>
-              {/* Section 1, 2 & 3: Review Exam Details Card */}
-              <View
-                style={[
-                  styles.elevatedCard,
-                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
-                ]}
-              >
-                <View style={styles.reviewHeaderRow}>
-                  <View style={styles.summaryBannerLeft}>
-                    <View style={[styles.reviewIconBox, { backgroundColor: tokens.lavenderBg }]}>
-                      <ClipboardList size={22} color={tokens.primary} />
-                    </View>
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text
-                        style={[styles.cardTitle, { color: tokens.textPrimary }]}
-                        numberOfLines={1}
-                      >
-                        {examName.trim() || "Untitled Exam"}
-                      </Text>
-                      <Text
-                        style={[styles.settingSub, { color: tokens.textMuted }]}
-                        numberOfLines={1}
-                      >
-                        {selectedClassOption?.label ?? "Class"} • {subjectName || "Subject"}
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View
-                    style={[
-                      styles.readyBadgePill,
-                      {
-                        backgroundColor:
-                          isTimeValid && isMarksValid && isDateValid
-                            ? tokens.successTintBg
-                            : tokens.warningTintBg,
+                        backgroundColor: tokens.lavenderBg,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 4,
                       },
                     ]}
                   >
-                    <Eye
-                      size={13}
-                      color={
-                        isTimeValid && isMarksValid && isDateValid
-                          ? tokens.success
-                          : tokens.warning
-                      }
-                    />
-                    <Text
-                      style={{
-                        fontSize: 11.5,
-                        fontWeight: "600",
-                        color:
-                          isTimeValid && isMarksValid && isDateValid
-                            ? tokens.successTintText
-                            : tokens.warningTintText,
-                      }}
-                    >
-                      {isTimeValid && isMarksValid && isDateValid
-                        ? "Ready to Publish"
-                        : "Check Details"}
-                    </Text>
-                  </View>
-                </View>
-
-                <View
-                  style={[
-                    styles.scheduleStripBox,
-                    { backgroundColor: inputBg, borderColor: subtleBorder },
-                  ]}
-                >
-                  <View style={styles.scheduleCol}>
-                    <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>
-                      Exam Date
-                    </Text>
-                    <Text style={[styles.reviewMetaVal, { color: tokens.textPrimary }]}>
-                      {formatDisplayDate(scheduledDate)}
-                    </Text>
-                  </View>
-                  <View style={styles.scheduleCol}>
-                    <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>Time</Text>
-                    <Text style={[styles.reviewMetaVal, { color: tokens.textPrimary }]}>
-                      {startTime} – {endTime}
-                    </Text>
-                  </View>
-                  <View style={styles.scheduleCol}>
-                    <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>
-                      Duration
-                    </Text>
-                    <Text style={[styles.reviewMetaVal, { color: tokens.textPrimary }]}>
-                      {durationMinutes ?? 60} Minutes
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.fourMetricGrid}>
-                  <View
-                    style={[
-                      styles.fourMetricBox,
-                      { backgroundColor: inputBg, borderColor: subtleBorder },
-                    ]}
-                  >
-                    <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>Marks</Text>
-                    <Text style={[styles.fourMetricVal, { color: tokens.textPrimary }]}>
-                      {Number.isFinite(totalMarks) ? totalMarks : 100}
-                    </Text>
-                  </View>
-                  <View
-                    style={[
-                      styles.fourMetricBox,
-                      { backgroundColor: inputBg, borderColor: subtleBorder },
-                    ]}
-                  >
-                    <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>
-                      Questions
-                    </Text>
-                    <Text style={[styles.fourMetricVal, { color: tokens.textPrimary }]}>
-                      {questions.length}
-                    </Text>
-                  </View>
-                  <View
-                    style={[
-                      styles.fourMetricBox,
-                      { backgroundColor: inputBg, borderColor: subtleBorder },
-                    ]}
-                  >
-                    <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>Type</Text>
-                    <Text
-                      style={[styles.fourMetricVal, { color: tokens.textPrimary, fontSize: 12 }]}
-                      numberOfLines={1}
-                    >
-                      {examType}
-                    </Text>
-                  </View>
-                  <View
-                    style={[
-                      styles.fourMetricBox,
-                      { backgroundColor: inputBg, borderColor: subtleBorder },
-                    ]}
-                  >
-                    <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>Mode</Text>
-                    <Text style={[styles.fourMetricVal, { color: tokens.textPrimary, fontSize: 12 }]}>
-                      {examMode}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.editRightRow}>
-                  <Pressable
-                    onPress={() => setStep(1)}
-                    style={[styles.inlineEditLink, webNoOutline]}
-                  >
-                    <Edit3 size={14} color={tokens.primary} />
-                    <Text style={{ fontSize: 12.5, fontWeight: "600", color: tokens.primary }}>
-                      Edit Exam Details
-                    </Text>
-                  </Pressable>
-                </View>
-              </View>
-
-              {/* Section 4: Question Summary Table Card */}
-              <View
-                style={[
-                  styles.elevatedCard,
-                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder, gap: SPACING.sm },
-                ]}
-              >
-                <View style={[styles.listCardHeader, { borderBottomColor: subtleBorder }]}>
-                  <View style={styles.rowCenter}>
-                    <FileText size={20} color={tokens.primary} />
-                    <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
-                      Question Summary
-                    </Text>
-                  </View>
-                  <Pressable
-                    onPress={() => setStep(2)}
-                    style={[styles.inlineEditLink, webNoOutline]}
-                  >
-                    <Text style={{ fontSize: 12.5, fontWeight: "600", color: tokens.primary }}>
-                      View Questions
-                    </Text>
-                    <ArrowRight size={14} color={tokens.primary} />
-                  </Pressable>
-                </View>
-
-                {questionSummaryGroups.length === 0 ? (
-                  <View style={[styles.warnBox, { backgroundColor: tokens.warningTintBg }]}>
-                    <AlertCircle size={16} color={tokens.warning} />
-                    <Text style={{ flex: 1, fontSize: 12, color: tokens.warningTintText }}>
-                      No questions added yet. You can still publish the schedule now or tap View Questions to add items.
-                    </Text>
-                  </View>
-                ) : (
-                  <View>
-                    <View
-                      style={[
-                        styles.qTableHead,
-                        { borderBottomWidth: 1, borderBottomColor: subtleBorder },
-                      ]}
-                    >
-                      <Text style={[styles.qTableHeadText, { color: tokens.textMuted, flex: 1.8 }]}>
-                        Type
-                      </Text>
-                      <Text
-                        style={[
-                          styles.qTableHeadText,
-                          { color: tokens.textMuted, flex: 1, textAlign: "center" },
-                        ]}
-                      >
-                        Questions
-                      </Text>
-                      <Text
-                        style={[
-                          styles.qTableHeadText,
-                          { color: tokens.textMuted, flex: 1.1, textAlign: "right" },
-                        ]}
-                      >
-                        Total Marks
-                      </Text>
-                    </View>
-
-                    {questionSummaryGroups.map((grp, idx) => (
-                      <View
-                        key={grp.type}
-                        style={[
-                          styles.qTableRow,
-                          idx < questionSummaryGroups.length - 1 && {
-                            borderBottomWidth: 1,
-                            borderBottomColor: subtleBorder,
-                          },
-                        ]}
-                      >
-                        <Text
-                          style={[styles.qTableCell, { color: tokens.textPrimary, flex: 1.8 }]}
-                        >
-                          {grp.label}
-                        </Text>
-                        <Text
-                          style={[
-                            styles.qTableCell,
-                            styles.tabularText,
-                            { color: tokens.textPrimary, flex: 1, textAlign: "center" },
-                          ]}
-                        >
-                          {grp.count}
-                        </Text>
-                        <Text
-                          style={[
-                            styles.qTableCell,
-                            styles.tabularText,
-                            { color: tokens.textPrimary, flex: 1.1, textAlign: "right" },
-                          ]}
-                        >
-                          {grp.marks}
-                        </Text>
-                      </View>
-                    ))}
-
-                    <View style={[styles.qTableTotalRow, { backgroundColor: tokens.lavenderBg }]}>
-                      <Text
-                        style={[styles.qTableTotalText, { color: tokens.textPrimary, flex: 1.8 }]}
-                      >
-                        Total
-                      </Text>
-                      <Text
-                        style={[
-                          styles.qTableTotalText,
-                          styles.tabularText,
-                          { color: tokens.textPrimary, flex: 1, textAlign: "center" },
-                        ]}
-                      >
-                        {questions.length}
-                      </Text>
-                      <Text
-                        style={[
-                          styles.qTableTotalText,
-                          styles.tabularText,
-                          { color: tokens.textPrimary, flex: 1.1, textAlign: "right" },
-                        ]}
-                      >
-                        {allocatedQuestionMarks}
-                      </Text>
-                    </View>
-                  </View>
-                )}
-              </View>
-
-              {/* Section 5: Instructions & Guidelines Card */}
-              <View
-                style={[
-                  styles.elevatedCard,
-                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder, gap: SPACING.sm },
-                ]}
-              >
-                <View style={[styles.listCardHeader, { borderBottomColor: subtleBorder }]}>
-                  <View style={styles.rowCenter}>
-                    <BookOpen size={20} color={tokens.primary} />
-                    <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
-                      Instructions
-                    </Text>
-                  </View>
-                  <Pressable
-                    onPress={() => setStep(3)}
-                    style={[styles.inlineEditLink, webNoOutline]}
-                  >
-                    <Edit3 size={14} color={tokens.primary} />
-                    <Text style={{ fontSize: 12.5, fontWeight: "600", color: tokens.primary }}>
+                    <Edit3 size={12} color={tokens.primary} />
+                    <Text style={{ fontSize: 11.5, fontWeight: "700", color: tokens.primary }}>
                       Edit
                     </Text>
                   </Pressable>
                 </View>
 
-                {instructions.trim() ? (
-                  <View style={{ gap: 4 }}>
-                    {instructions
-                      .split(/\r?\n/)
-                      .map((line) => line.trim())
-                      .filter(Boolean)
-                      .map((line, li) => (
-                        <Text
-                          key={`inst-line-${li}`}
-                          style={{ fontSize: 12.5, color: tokens.textPrimary, lineHeight: 18 }}
-                        >
-                          {line.startsWith("•") || /^\d+\./.test(line) ? line : `• ${line}`}
-                        </Text>
-                      ))}
+                <View
+                  style={[
+                    styles.overviewBlock,
+                    { backgroundColor: inputBg, borderColor: subtleBorder },
+                  ]}
+                >
+                  <Bookmark size={16} color={tokens.primary} style={{ marginTop: 2 }} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>
+                      Exam Title
+                    </Text>
+                    <Text style={[styles.reviewMetaVal, { color: tokens.textPrimary }]}>
+                      {examName.trim() || "Untitled Exam"}
+                    </Text>
                   </View>
-                ) : (
-                  <Text style={{ fontSize: 12.5, color: tokens.textMuted }}>
-                    No custom instructions added.
-                  </Text>
-                )}
+                </View>
 
-                {additionalGuidelines.trim() ? (
+                <View style={styles.twoColRow}>
                   <View
                     style={[
-                      styles.guidelineBox,
+                      styles.overviewBlock,
+                      styles.colHalf,
                       { backgroundColor: inputBg, borderColor: subtleBorder },
                     ]}
                   >
-                    <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>
-                      Additional Guidelines ({examLanguage} · {instructionDisplayTime})
-                    </Text>
-                    <Text style={{ fontSize: 12, color: tokens.textPrimary, marginTop: 2 }}>
-                      {additionalGuidelines}
-                    </Text>
-                  </View>
-                ) : null}
-
-                <View style={styles.fourMetricGrid}>
-                  {(
-                    [
-                      { label: "Display", enabled: showInstructionsBeforeStart },
-                      { label: "Files", enabled: allowAttachments },
-                      { label: "Random", enabled: shuffleQuestions },
-                      { label: "Proctor", enabled: preventSwitching },
-                    ] as const
-                  ).map((item) => (
-                    <View
-                      key={item.label}
-                      style={[
-                        styles.fourMetricBox,
-                        { backgroundColor: inputBg, borderColor: subtleBorder },
-                      ]}
-                    >
+                    <BookOpen size={15} color={tokens.primary} style={{ marginTop: 2 }} />
+                    <View style={{ flex: 1 }}>
                       <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>
-                        {item.label}
+                        Subject
+                      </Text>
+                      <Text
+                        style={[styles.reviewMetaVal, { color: tokens.textPrimary }]}
+                        numberOfLines={1}
+                      >
+                        {subjectName || "—"}
+                      </Text>
+                    </View>
+                  </View>
+                  <View
+                    style={[
+                      styles.overviewBlock,
+                      styles.colHalf,
+                      { backgroundColor: inputBg, borderColor: subtleBorder },
+                    ]}
+                  >
+                    <CalendarIcon size={15} color={tokens.primary} style={{ marginTop: 2 }} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>
+                        Session
+                      </Text>
+                      <Text
+                        style={[
+                          styles.reviewMetaVal,
+                          { color: tokens.textPrimary, fontVariant: ["tabular-nums"] },
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {academicSession}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+
+                <View style={styles.twoColRow}>
+                  <View
+                    style={[
+                      styles.overviewBlock,
+                      styles.colHalf,
+                      { backgroundColor: inputBg, borderColor: subtleBorder },
+                    ]}
+                  >
+                    <GraduationCap size={15} color={tokens.primary} style={{ marginTop: 2 }} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>
+                        Class &amp; Section
+                      </Text>
+                      <Text
+                        style={[styles.reviewMetaVal, { color: tokens.textPrimary }]}
+                        numberOfLines={1}
+                      >
+                        {selectedClassOption?.label ?? "Class"}
+                      </Text>
+                    </View>
+                  </View>
+                  <View
+                    style={[
+                      styles.overviewBlock,
+                      styles.colHalf,
+                      { backgroundColor: inputBg, borderColor: subtleBorder },
+                    ]}
+                  >
+                    <Layers size={15} color={tokens.primary} style={{ marginTop: 2 }} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>
+                        Exam Type
                       </Text>
                       <View
                         style={[
-                          styles.statusChipMini,
-                          {
-                            backgroundColor: item.enabled
-                              ? tokens.successTintBg
-                              : isDark
-                                ? tokens.surfaceCard
-                                : "rgba(229,231,245,0.65)",
-                          },
+                          styles.qTypeBadge,
+                          { backgroundColor: tokens.lavenderBg, alignSelf: "flex-start", marginTop: 2 },
                         ]}
                       >
-                        <Text
-                          style={{
-                            fontSize: 10.5,
-                            fontWeight: "600",
-                            color: item.enabled ? tokens.successTintText : tokens.textMuted,
-                          }}
-                        >
-                          {item.enabled ? "Enabled" : "Disabled"}
+                        <Text style={{ fontSize: 11, fontWeight: "700", color: tokens.primary }}>
+                          {examType}
                         </Text>
                       </View>
                     </View>
-                  ))}
+                  </View>
+                </View>
+
+                <View style={styles.twoColRow}>
+                  <View
+                    style={[
+                      styles.overviewBlock,
+                      styles.colHalf,
+                      { backgroundColor: inputBg, borderColor: subtleBorder },
+                    ]}
+                  >
+                    <CalendarCheck2 size={15} color={tokens.primary} style={{ marginTop: 2 }} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>
+                        Exam Date
+                      </Text>
+                      <Text
+                        style={[
+                          styles.reviewMetaVal,
+                          { color: tokens.textPrimary, fontVariant: ["tabular-nums"] },
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {formatDisplayDate(scheduledDate)}
+                      </Text>
+                    </View>
+                  </View>
+                  <View
+                    style={[
+                      styles.overviewBlock,
+                      styles.colHalf,
+                      { backgroundColor: inputBg, borderColor: subtleBorder },
+                    ]}
+                  >
+                    <Clock size={15} color={tokens.primary} style={{ marginTop: 2 }} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>
+                        Time &amp; Duration
+                      </Text>
+                      <Text
+                        style={[
+                          styles.reviewMetaVal,
+                          { color: tokens.textPrimary, fontVariant: ["tabular-nums"] },
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {formatTimeRange(startTime, endTime)}
+                      </Text>
+                      <Text style={{ fontSize: 11, color: tokens.textMuted }}>
+                        {durationMinutes ?? 60} Minutes · {venue.trim() || "Exam Hall – A"}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+
+                <View
+                  style={[
+                    styles.marksStripRow,
+                    { backgroundColor: tokens.lavenderBg, borderColor: subtleBorder },
+                  ]}
+                >
+                  <View>
+                    <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>
+                      Total Marks
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 15,
+                        fontWeight: "700",
+                        color: tokens.primary,
+                        fontVariant: ["tabular-nums"],
+                      }}
+                    >
+                      {Number.isFinite(totalMarks) ? totalMarks : 50} Marks
+                    </Text>
+                  </View>
+                  <View style={{ alignItems: "flex-end" }}>
+                    <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>
+                      Passing Marks
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 15,
+                        fontWeight: "700",
+                        color: tokens.textPrimary,
+                        fontVariant: ["tabular-nums"],
+                      }}
+                    >
+                      {Number.isFinite(passingMarks) ? passingMarks : 18} Marks
+                    </Text>
+                  </View>
                 </View>
               </View>
 
-              {/* Section 6: Publishing Info Banner */}
+              {/* 2. Question Summary Card */}
               <View
                 style={[
-                  styles.infoBannerCard,
-                  {
-                    backgroundColor: tokens.blueTintBg,
-                    borderColor: isDark ? "rgba(96,165,250,0.35)" : tokens.blueTintBg,
-                  },
+                  styles.elevatedCard,
+                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
                 ]}
               >
-                <Info size={20} color={tokens.electricBlue} style={{ marginTop: 1 }} />
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.settingTitle, { color: tokens.textPrimary }]}>
-                    What happens after publishing?
+                <View style={[styles.cardHeaderBetween, { borderBottomColor: subtleBorder }]}>
+                  <View style={styles.rowCenter}>
+                    <Layers size={18} color={tokens.primary} />
+                    <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                      Question Summary
+                    </Text>
+                  </View>
+                  <View style={[styles.pillBadge, { backgroundColor: tokens.lavenderBg }]}>
+                    <Text
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: "700",
+                        color: tokens.primary,
+                        fontVariant: ["tabular-nums"],
+                      }}
+                    >
+                      {questions.length} Qs • {allocatedMarks} Marks
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.twoColRow}>
+                  <View
+                    style={[
+                      styles.summaryRichCard,
+                      { backgroundColor: tokens.pinkTintBg, borderColor: subtleBorder },
+                    ]}
+                  >
+                    <View style={[styles.summaryCircleIcon, { backgroundColor: surfaceCardBg }]}>
+                      <CheckCircle2 size={16} color={tokens.pinkTintText} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontSize: 12.5, fontWeight: "700", color: tokens.pinkTintText }}>
+                        MCQ
+                      </Text>
+                      <Text
+                        style={{
+                          fontSize: 11.5,
+                          color: tokens.textPrimary,
+                          fontVariant: ["tabular-nums"],
+                        }}
+                      >
+                        {questionBuckets.MCQ.count} Qs • {questionBuckets.MCQ.marks} Marks
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View
+                    style={[
+                      styles.summaryRichCard,
+                      { backgroundColor: tokens.blueTintBg, borderColor: subtleBorder },
+                    ]}
+                  >
+                    <View style={[styles.summaryCircleIcon, { backgroundColor: surfaceCardBg }]}>
+                      <List size={16} color={tokens.blueTintText} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontSize: 12.5, fontWeight: "700", color: tokens.blueTintText }}>
+                        Short
+                      </Text>
+                      <Text
+                        style={{
+                          fontSize: 11.5,
+                          color: tokens.textPrimary,
+                          fontVariant: ["tabular-nums"],
+                        }}
+                      >
+                        {questionBuckets.SHORT.count} Qs • {questionBuckets.SHORT.marks} Marks
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+
+                <View style={styles.twoColRow}>
+                  <View
+                    style={[
+                      styles.summaryRichCard,
+                      { backgroundColor: tokens.warningTintBg, borderColor: subtleBorder },
+                    ]}
+                  >
+                    <View style={[styles.summaryCircleIcon, { backgroundColor: surfaceCardBg }]}>
+                      <FileText size={16} color={tokens.warningTintText} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text
+                        style={{ fontSize: 12.5, fontWeight: "700", color: tokens.warningTintText }}
+                      >
+                        Long
+                      </Text>
+                      <Text
+                        style={{
+                          fontSize: 11.5,
+                          color: tokens.textPrimary,
+                          fontVariant: ["tabular-nums"],
+                        }}
+                      >
+                        {questionBuckets.LONG.count} Qs • {questionBuckets.LONG.marks} Marks
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View
+                    style={[
+                      styles.summaryRichCard,
+                      { backgroundColor: tokens.successTintBg, borderColor: subtleBorder },
+                    ]}
+                  >
+                    <View style={[styles.summaryCircleIcon, { backgroundColor: surfaceCardBg }]}>
+                      <HelpCircle size={16} color={tokens.successTintText} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text
+                        style={{ fontSize: 12.5, fontWeight: "700", color: tokens.successTintText }}
+                      >
+                        Other
+                      </Text>
+                      <Text
+                        style={{
+                          fontSize: 11.5,
+                          color: tokens.textPrimary,
+                          fontVariant: ["tabular-nums"],
+                        }}
+                      >
+                        {questionBuckets.OTHER.count} Qs • {questionBuckets.OTHER.marks} Marks
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+
+                <Pressable
+                  onPress={() => setViewQuestionsOpen(true)}
+                  style={[
+                    styles.viewQuestionsBtn,
+                    webNoOutline,
+                    { backgroundColor: inputBg, borderColor: subtleBorder },
+                  ]}
+                >
+                  <Eye size={16} color={tokens.primary} />
+                  <Text style={{ fontSize: 12.5, fontWeight: "700", color: tokens.primary }}>
+                    View Selected Questions
                   </Text>
-                  <Text style={[styles.settingSub, { color: tokens.textMuted, marginTop: 2 }]}>
-                    The exam will be activated and visible to students as per the scheduled date and time.
+                </Pressable>
+              </View>
+
+              {/* 3. Exam Instructions Card */}
+              <View
+                style={[
+                  styles.elevatedCard,
+                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
+                ]}
+              >
+                <View style={[styles.cardHeaderBetween, { borderBottomColor: subtleBorder }]}>
+                  <View style={styles.rowCenter}>
+                    <FileText size={18} color={tokens.primary} />
+                    <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                      Exam Instructions
+                    </Text>
+                  </View>
+                  <Pressable
+                    onPress={() => {
+                      setQeInstText(instructions);
+                      setQuickEditInstOpen(true);
+                    }}
+                    style={[
+                      styles.pillBadge,
+                      webNoOutline,
+                      {
+                        backgroundColor: tokens.lavenderBg,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 4,
+                      },
+                    ]}
+                  >
+                    <Edit3 size={12} color={tokens.primary} />
+                    <Text style={{ fontSize: 11.5, fontWeight: "700", color: tokens.primary }}>
+                      Edit
+                    </Text>
+                  </Pressable>
+                </View>
+
+                <View
+                  style={[
+                    styles.overviewBlock,
+                    { backgroundColor: inputBg, borderColor: subtleBorder },
+                  ]}
+                >
+                  <Text style={{ fontSize: 12.5, color: tokens.textPrimary, lineHeight: 19 }}>
+                    {instructions.trim() || "No special instructions added."}
                   </Text>
                 </View>
+
+                <View style={styles.qItemMetaRow}>
+                  <View style={[styles.qTypeBadge, { backgroundColor: tokens.lavenderBg }]}>
+                    <Text style={{ fontSize: 11, fontWeight: "700", color: tokens.primary }}>
+                      {examMode} Mode
+                    </Text>
+                  </View>
+                  <View style={[styles.qTypeBadge, { backgroundColor: tokens.blueTintBg }]}>
+                    <Text style={{ fontSize: 11, fontWeight: "700", color: tokens.blueTintText }}>
+                      {examLanguage}
+                    </Text>
+                  </View>
+                  {addToExamSchedule ? (
+                    <View style={[styles.qTypeBadge, { backgroundColor: tokens.successTintBg }]}>
+                      <Text
+                        style={{ fontSize: 11, fontWeight: "700", color: tokens.successTintText }}
+                      >
+                        Syncs to Student Exam Schedule
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+              </View>
+
+              {/* 4. Student & Class Info Card */}
+              <View
+                style={[
+                  styles.elevatedCard,
+                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
+                ]}
+              >
+                <View style={[styles.cardHeaderBetween, { borderBottomColor: subtleBorder }]}>
+                  <View style={styles.rowCenter}>
+                    <Users size={18} color={tokens.primary} />
+                    <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                      Student &amp; Class Info
+                    </Text>
+                  </View>
+                  <View style={[styles.pillBadge, { backgroundColor: tokens.blueTintBg }]}>
+                    <Text style={{ fontSize: 11.5, fontWeight: "700", color: tokens.blueTintText }}>
+                      {selectedClassOption?.label ?? "Class"}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.threeColRow}>
+                  <View
+                    style={[
+                      styles.eligibilityBox,
+                      { backgroundColor: inputBg, borderColor: subtleBorder },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.eligibilityVal,
+                        { color: tokens.textPrimary, fontVariant: ["tabular-nums"] },
+                      ]}
+                    >
+                      {classEligibility.enrolled}
+                    </Text>
+                    <Text style={{ fontSize: 11, fontWeight: "600", color: tokens.textMuted }}>
+                      Enrolled
+                    </Text>
+                  </View>
+                  <View
+                    style={[
+                      styles.eligibilityBox,
+                      { backgroundColor: tokens.successTintBg, borderColor: subtleBorder },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.eligibilityVal,
+                        { color: tokens.successTintText, fontVariant: ["tabular-nums"] },
+                      ]}
+                    >
+                      {classEligibility.eligible}
+                    </Text>
+                    <Text style={{ fontSize: 11, fontWeight: "700", color: tokens.successTintText }}>
+                      Eligible
+                    </Text>
+                  </View>
+                  <View
+                    style={[
+                      styles.eligibilityBox,
+                      { backgroundColor: tokens.warningTintBg, borderColor: subtleBorder },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.eligibilityVal,
+                        { color: tokens.warningTintText, fontVariant: ["tabular-nums"] },
+                      ]}
+                    >
+                      {classEligibility.excluded}
+                    </Text>
+                    <Text style={{ fontSize: 11, fontWeight: "700", color: tokens.warningTintText }}>
+                      Excluded
+                    </Text>
+                  </View>
+                </View>
+
+                <Text style={{ fontSize: 12, color: tokens.textMuted }}>
+                  {classEligibility.excluded > 0
+                    ? `Excluded: ${classEligibility.excluded} student${classEligibility.excluded === 1 ? "" : "s"} on approved leave on ${formatDisplayDate(scheduledDate)}.`
+                    : classEligibility.enrolled > 0
+                      ? `All ${classEligibility.enrolled} enrolled students in ${selectedClassOption?.label ?? "this class"} are eligible to appear.`
+                      : "Student roster will load from your school workspace once enrolled."}
+                </Text>
+              </View>
+
+              {/* 5. Final Validation Checklist */}
+              <View
+                style={[
+                  styles.elevatedCard,
+                  { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
+                ]}
+              >
+                <View style={[styles.cardHeaderBetween, { borderBottomColor: subtleBorder }]}>
+                  <View style={styles.rowCenter}>
+                    <ShieldCheck size={18} color={allValidated ? tokens.success : tokens.pink} />
+                    <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                      Final Validation
+                    </Text>
+                  </View>
+                  <View
+                    style={[
+                      styles.pillBadge,
+                      {
+                        backgroundColor: allValidated ? tokens.successTintBg : tokens.pinkTintBg,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: "700",
+                        color: allValidated ? tokens.successTintText : tokens.pinkTintText,
+                        fontVariant: ["tabular-nums"],
+                      }}
+                    >
+                      {validationPassedCount} / {validationChecks.length} Ready
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={{ gap: 8 }}>
+                  {validationChecks.map((chk) => (
+                    <View
+                      key={chk.label}
+                      style={[
+                        styles.validationRow,
+                        { backgroundColor: inputBg, borderColor: subtleBorder },
+                      ]}
+                    >
+                      <Text style={{ fontSize: 12.5, color: tokens.textPrimary, fontWeight: "500" }}>
+                        {chk.label}
+                      </Text>
+                      {chk.ok ? (
+                        <CheckCircle2 size={17} color={tokens.success} />
+                      ) : (
+                        <XCircle size={17} color={tokens.pink} />
+                      )}
+                    </View>
+                  ))}
+                </View>
+
+                {!allValidated ? (
+                  <View
+                    style={[
+                      styles.alertBox,
+                      { backgroundColor: tokens.pinkTintBg, borderColor: tokens.pink },
+                    ]}
+                  >
+                    <AlertCircle size={17} color={tokens.pinkTintText} />
+                    <Text style={{ flex: 1, fontSize: 12, fontWeight: "600", color: tokens.pinkTintText }}>
+                      Complete all required items before publishing.
+                    </Text>
+                  </View>
+                ) : null}
               </View>
             </>
           ) : null}
 
           {/* Bottom Action Bar */}
           <View style={styles.bottomActionGrid}>
-            {step === 1 ? (
-              <AnimatedScaleTile
-                onPress={() => void handlePersistExam("DRAFT")}
-                disabled={savingStatus !== "idle"}
-                accessibilityLabel="Save as Draft"
-                style={[
-                  styles.draftOutlineBtn,
-                  {
-                    backgroundColor: surfaceCardBg,
-                    borderColor: isDark ? tokens.primary : "rgba(112,40,228,0.35)",
-                    opacity: savingStatus !== "idle" ? 0.65 : 1,
-                  },
-                ]}
-              >
-                <Save size={18} color={tokens.primary} />
-                <Text style={[styles.draftBtnText, { color: tokens.primary }]} numberOfLines={1}>
-                  {savingStatus === "draft" ? "Saving..." : "Save as Draft"}
-                </Text>
-              </AnimatedScaleTile>
-            ) : (
-              <AnimatedScaleTile
-                onPress={() => setStep((step - 1) as WizardStep)}
-                accessibilityLabel={
-                  step === 2
-                    ? "Previous: Details"
-                    : step === 3
-                      ? "Previous: Questions"
-                      : "Previous: Instructions"
-                }
-                style={[
-                  styles.draftOutlineBtn,
-                  {
-                    backgroundColor: surfaceCardBg,
-                    borderColor: isDark ? tokens.primary : "rgba(112,40,228,0.35)",
-                  },
-                ]}
-              >
-                <ArrowLeft size={18} color={tokens.primary} />
-                <Text style={[styles.draftBtnText, { color: tokens.primary }]} numberOfLines={1}>
-                  {step === 2
-                    ? "Previous: Details"
-                    : step === 3
-                      ? "Previous: Questions"
-                      : "Previous: Instructions"}
-                </Text>
-              </AnimatedScaleTile>
-            )}
+            <View style={{ flex: 1 }}>
+              {step === 1 ? (
+                <AnimatedScaleTile
+                  onPress={() => void handlePersistExam("DRAFT")}
+                  disabled={savingStatus !== "idle"}
+                  accessibilityLabel="Save Draft"
+                  style={[
+                    styles.draftOutlineBtn,
+                    {
+                      backgroundColor: surfaceCardBg,
+                      borderColor: tokens.primary,
+                      opacity: savingStatus !== "idle" ? 0.65 : 1,
+                    },
+                  ]}
+                >
+                  <Save size={17} color={tokens.primary} />
+                  <Text style={[styles.draftBtnText, { color: tokens.primary }]} numberOfLines={1}>
+                    {savingStatus === "draft" ? "Saving..." : "Save Draft"}
+                  </Text>
+                </AnimatedScaleTile>
+              ) : step === 2 ? (
+                <AnimatedScaleTile
+                  onPress={() => goToStep(1)}
+                  accessibilityLabel="Back to Exam Details"
+                  style={[
+                    styles.draftOutlineBtn,
+                    { backgroundColor: surfaceCardBg, borderColor: tokens.primary },
+                  ]}
+                >
+                  <ArrowLeft size={17} color={tokens.primary} />
+                  <Text style={[styles.draftBtnText, { color: tokens.primary }]} numberOfLines={1}>
+                    Back
+                  </Text>
+                </AnimatedScaleTile>
+              ) : (
+                <AnimatedScaleTile
+                  onPress={() => void handlePersistExam("DRAFT")}
+                  disabled={savingStatus !== "idle"}
+                  accessibilityLabel="Save as Draft"
+                  style={[
+                    styles.draftOutlineBtn,
+                    {
+                      backgroundColor: surfaceCardBg,
+                      borderColor: tokens.primary,
+                      opacity: savingStatus !== "idle" ? 0.65 : 1,
+                    },
+                  ]}
+                >
+                  <Save size={17} color={tokens.primary} />
+                  <Text style={[styles.draftBtnText, { color: tokens.primary }]} numberOfLines={1}>
+                    {savingStatus === "draft" ? "Saving..." : "Save as Draft"}
+                  </Text>
+                </AnimatedScaleTile>
+              )}
+            </View>
 
-            {step < 4 ? (
-              <AnimatedScaleTile
-                onPress={() => goToStep((step + 1) as WizardStep)}
-                accessibilityLabel={
-                  step === 1
-                    ? "Next: Question Setup"
-                    : step === 2
-                      ? "Next: Instructions"
-                      : "Next: Review & Publish"
-                }
-                style={{ flex: 1 }}
-              >
-                <LinearGradient
-                  colors={ACTIVE_GRADIENT}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={styles.nextGradBtn}
+            <View style={{ flex: 1 }}>
+              {step < 3 ? (
+                <AnimatedScaleTile
+                  onPress={() => goToStep((step + 1) as WizardStep)}
+                  accessibilityLabel={step === 1 ? "Question Setup" : "Review & Publish"}
+                  style={{ width: "100%" }}
                 >
-                  <Text style={styles.nextBtnText} numberOfLines={1}>
-                    {step === 1
-                      ? "Next: Question Setup"
-                      : step === 2
-                        ? "Next: Instructions"
-                        : "Next: Review & Publish"}
-                  </Text>
-                  <ArrowRight size={18} color="#FFFFFF" />
-                </LinearGradient>
-              </AnimatedScaleTile>
-            ) : (
-              <AnimatedScaleTile
-                onPress={() => setPublishConfirmOpen(true)}
-                disabled={savingStatus !== "idle"}
-                accessibilityLabel="Publish Exam"
-                style={{ flex: 1 }}
-              >
-                <LinearGradient
-                  colors={ACTIVE_GRADIENT}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={[styles.nextGradBtn, { opacity: savingStatus !== "idle" ? 0.65 : 1 }]}
+                  <LinearGradient
+                    colors={ACTIVE_GRADIENT}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={styles.nextGradBtn}
+                  >
+                    <Text style={styles.nextBtnText} numberOfLines={1}>
+                      {step === 1 ? "Question Setup" : "Review & Publish"}
+                    </Text>
+                    <ArrowRight size={17} color="#FFFFFF" />
+                  </LinearGradient>
+                </AnimatedScaleTile>
+              ) : (
+                <AnimatedScaleTile
+                  onPress={() => {
+                    if (!allValidated) {
+                      showToast("Complete all 5 validation items first", false);
+                      return;
+                    }
+                    setPublishConfirmOpen(true);
+                  }}
+                  disabled={savingStatus !== "idle"}
+                  accessibilityLabel="Publish Exam"
+                  style={{ width: "100%" }}
                 >
-                  <Send size={17} color="#FFFFFF" />
-                  <Text style={styles.nextBtnText} numberOfLines={1}>
-                    {savingStatus === "publish" ? "Publishing..." : "Publish Exam"}
-                  </Text>
-                </LinearGradient>
-              </AnimatedScaleTile>
-            )}
+                  <LinearGradient
+                    colors={ACTIVE_GRADIENT}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={[
+                      styles.nextGradBtn,
+                      { opacity: !allValidated || savingStatus !== "idle" ? 0.55 : 1 },
+                    ]}
+                  >
+                    <Send size={16} color="#FFFFFF" />
+                    <Text style={styles.nextBtnText} numberOfLines={1}>
+                      {savingStatus === "publish" ? "Publishing..." : "Publish Exam"}
+                    </Text>
+                  </LinearGradient>
+                </AnimatedScaleTile>
+              )}
+            </View>
           </View>
-
-          {step >= 2 ? (
-            <Pressable
-              onPress={() => void handlePersistExam("DRAFT")}
-              disabled={savingStatus !== "idle"}
-              style={[styles.inlineDraftLink, webNoOutline]}
-            >
-              <Save size={14} color={tokens.primary} />
-              <Text style={{ fontSize: 12.5, fontWeight: "600", color: tokens.primary }}>
-                {savingStatus === "draft" ? "Saving draft..." : "Save current progress as Draft"}
-              </Text>
-            </Pressable>
-          ) : null}
         </Animated.View>
       </View>
 
-      {/* Dropdown / Picker Modal */}
+      {/* =========================================================
+           MODALS: PICKERS, DETAILS PREVIEW, QUESTION BANK, CREATE QUESTION, AUTO-GEN
+         ========================================================= */}
       <Modal
         visible={pickerModal !== null}
         transparent
@@ -3372,61 +3673,85 @@ export default function TeacherCreateExamScreen() {
           >
             <View style={styles.modalHead}>
               <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
-                {pickerModal === "examType"
-                  ? "Select Exam Type"
-                  : pickerModal === "class"
-                    ? "Select Class & Section"
-                    : pickerModal === "subject"
-                      ? "Select Subject"
-                      : pickerModal === "grading"
-                        ? "Grading System"
-                        : pickerModal === "startTime"
-                          ? "Select Start Time"
-                          : pickerModal === "endTime"
-                            ? "Select End Time"
-                            : pickerModal === "displayTime"
-                              ? "Select Display Time"
-                              : pickerModal === "language"
-                                ? "Select Language"
-                                : "Import from Question Bank"}
+                {pickerModal === "session"
+                  ? "Academic Session"
+                  : pickerModal === "examType"
+                    ? "Exam Type"
+                    : pickerModal === "class"
+                      ? "Class & Section"
+                      : pickerModal === "subject"
+                        ? "Subject"
+                        : pickerModal === "grading"
+                          ? "Grading System"
+                          : pickerModal === "language"
+                            ? "Exam Language"
+                            : pickerModal === "startTime"
+                              ? "Start Time"
+                              : "End Time"}
               </Text>
               <Pressable onPress={() => setPickerModal(null)} style={webNoOutline}>
                 <X size={20} color={tokens.textMuted} />
               </Pressable>
             </View>
-
-            <ScrollView style={{ maxHeight: 360 }} contentContainerStyle={{ gap: 8 }}>
-              {pickerModal === "examType"
-                ? EXAM_TYPE_OPTIONS.map((opt) => {
-                    const active = opt === examType;
-                    return (
-                      <Pressable
-                        key={opt}
-                        onPress={() => {
-                          setExamType(opt);
-                          setPickerModal(null);
+            <ScrollView style={{ maxHeight: 340 }} contentContainerStyle={{ gap: 8 }}>
+              {pickerModal === "session"
+                ? SESSION_OPTIONS.map((opt) => (
+                    <Pressable
+                      key={opt}
+                      onPress={() => {
+                        setAcademicSession(opt);
+                        setPickerModal(null);
+                      }}
+                      style={[
+                        styles.pickerItem,
+                        webNoOutline,
+                        {
+                          backgroundColor: opt === academicSession ? tokens.lavenderBg : inputBg,
+                          borderColor: opt === academicSession ? tokens.primary : subtleBorder,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={{
+                          fontWeight: "600",
+                          color: opt === academicSession ? tokens.primary : tokens.textPrimary,
                         }}
-                        style={[
-                          styles.pickerItem,
-                          webNoOutline,
-                          {
-                            backgroundColor: active ? tokens.lavenderBg : inputBg,
-                            borderColor: active ? tokens.primary : subtleBorder,
-                          },
-                        ]}
                       >
-                        <Text
-                          style={{
-                            fontWeight: "600",
-                            color: active ? tokens.primary : tokens.textPrimary,
-                          }}
-                        >
-                          {opt}
-                        </Text>
-                        {active ? <Check size={16} color={tokens.primary} /> : null}
-                      </Pressable>
-                    );
-                  })
+                        {opt}
+                      </Text>
+                      {opt === academicSession ? <Check size={16} color={tokens.primary} /> : null}
+                    </Pressable>
+                  ))
+                : null}
+
+              {pickerModal === "examType"
+                ? EXAM_TYPE_OPTIONS.map((opt) => (
+                    <Pressable
+                      key={opt}
+                      onPress={() => {
+                        setExamType(opt);
+                        setPickerModal(null);
+                      }}
+                      style={[
+                        styles.pickerItem,
+                        webNoOutline,
+                        {
+                          backgroundColor: opt === examType ? tokens.lavenderBg : inputBg,
+                          borderColor: opt === examType ? tokens.primary : subtleBorder,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={{
+                          fontWeight: "600",
+                          color: opt === examType ? tokens.primary : tokens.textPrimary,
+                        }}
+                      >
+                        {opt}
+                      </Text>
+                      {opt === examType ? <Check size={16} color={tokens.primary} /> : null}
+                    </Pressable>
+                  ))
                 : null}
 
               {pickerModal === "class"
@@ -3471,75 +3796,98 @@ export default function TeacherCreateExamScreen() {
                 : null}
 
               {pickerModal === "subject"
-                ? subjectOptions.map((sub) => {
-                    const active = sub === subjectName;
-                    return (
-                      <Pressable
-                        key={sub}
-                        onPress={() => {
-                          setSubjectName(sub);
-                          setPickerModal(null);
+                ? subjectOptions.map((sub) => (
+                    <Pressable
+                      key={sub}
+                      onPress={() => {
+                        setSubjectName(sub);
+                        setPickerModal(null);
+                      }}
+                      style={[
+                        styles.pickerItem,
+                        webNoOutline,
+                        {
+                          backgroundColor: sub === subjectName ? tokens.lavenderBg : inputBg,
+                          borderColor: sub === subjectName ? tokens.primary : subtleBorder,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={{
+                          fontWeight: "600",
+                          color: sub === subjectName ? tokens.primary : tokens.textPrimary,
                         }}
-                        style={[
-                          styles.pickerItem,
-                          webNoOutline,
-                          {
-                            backgroundColor: active ? tokens.lavenderBg : inputBg,
-                            borderColor: active ? tokens.primary : subtleBorder,
-                          },
-                        ]}
                       >
-                        <Text
-                          style={{
-                            fontWeight: "600",
-                            color: active ? tokens.primary : tokens.textPrimary,
-                          }}
-                        >
-                          {sub}
-                        </Text>
-                        {active ? <Check size={16} color={tokens.primary} /> : null}
-                      </Pressable>
-                    );
-                  })
+                        {sub}
+                      </Text>
+                      {sub === subjectName ? <Check size={16} color={tokens.primary} /> : null}
+                    </Pressable>
+                  ))
                 : null}
 
               {pickerModal === "grading"
-                ? GRADING_OPTIONS.map((g) => {
-                    const active = g === gradingSystem;
-                    return (
-                      <Pressable
-                        key={g}
-                        onPress={() => {
-                          setGradingSystem(g);
-                          setPickerModal(null);
+                ? GRADING_OPTIONS.map((g) => (
+                    <Pressable
+                      key={g}
+                      onPress={() => {
+                        setGradingSystem(g);
+                        setPickerModal(null);
+                      }}
+                      style={[
+                        styles.pickerItem,
+                        webNoOutline,
+                        {
+                          backgroundColor: g === gradingSystem ? tokens.lavenderBg : inputBg,
+                          borderColor: g === gradingSystem ? tokens.primary : subtleBorder,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={{
+                          fontWeight: "600",
+                          color: g === gradingSystem ? tokens.primary : tokens.textPrimary,
                         }}
-                        style={[
-                          styles.pickerItem,
-                          webNoOutline,
-                          {
-                            backgroundColor: active ? tokens.lavenderBg : inputBg,
-                            borderColor: active ? tokens.primary : subtleBorder,
-                          },
-                        ]}
                       >
-                        <Text
-                          style={{
-                            fontWeight: "600",
-                            color: active ? tokens.primary : tokens.textPrimary,
-                          }}
-                        >
-                          {g}
-                        </Text>
-                        {active ? <Check size={16} color={tokens.primary} /> : null}
-                      </Pressable>
-                    );
-                  })
+                        {g}
+                      </Text>
+                      {g === gradingSystem ? <Check size={16} color={tokens.primary} /> : null}
+                    </Pressable>
+                  ))
+                : null}
+
+              {pickerModal === "language"
+                ? EXAM_LANGUAGE_OPTIONS.map((l) => (
+                    <Pressable
+                      key={l}
+                      onPress={() => {
+                        setExamLanguage(l);
+                        setPickerModal(null);
+                      }}
+                      style={[
+                        styles.pickerItem,
+                        webNoOutline,
+                        {
+                          backgroundColor: l === examLanguage ? tokens.lavenderBg : inputBg,
+                          borderColor: l === examLanguage ? tokens.primary : subtleBorder,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={{
+                          fontWeight: "600",
+                          color: l === examLanguage ? tokens.primary : tokens.textPrimary,
+                        }}
+                      >
+                        {l}
+                      </Text>
+                      {l === examLanguage ? <Check size={16} color={tokens.primary} /> : null}
+                    </Pressable>
+                  ))
                 : null}
 
               {pickerModal === "startTime" || pickerModal === "endTime"
                 ? TIME_SLOTS.map((slot) => {
-                    const active =
-                      pickerModal === "startTime" ? slot === startTime : slot === endTime;
+                    const active = pickerModal === "startTime" ? slot === startTime : slot === endTime;
                     return (
                       <Pressable
                         key={slot}
@@ -3571,234 +3919,854 @@ export default function TeacherCreateExamScreen() {
                     );
                   })
                 : null}
-
-              {pickerModal === "displayTime"
-                ? DISPLAY_TIME_OPTIONS.map((dt) => {
-                    const active = dt === instructionDisplayTime;
-                    return (
-                      <Pressable
-                        key={dt}
-                        onPress={() => {
-                          setInstructionDisplayTime(dt);
-                          setPickerModal(null);
-                        }}
-                        style={[
-                          styles.pickerItem,
-                          webNoOutline,
-                          {
-                            backgroundColor: active ? tokens.lavenderBg : inputBg,
-                            borderColor: active ? tokens.primary : subtleBorder,
-                          },
-                        ]}
-                      >
-                        <Text
-                          style={{
-                            fontWeight: "600",
-                            color: active ? tokens.primary : tokens.textPrimary,
-                          }}
-                        >
-                          {dt}
-                        </Text>
-                        {active ? <Check size={16} color={tokens.primary} /> : null}
-                      </Pressable>
-                    );
-                  })
-                : null}
-
-              {pickerModal === "language"
-                ? EXAM_LANGUAGE_OPTIONS.map((lang) => {
-                    const active = lang === examLanguage;
-                    return (
-                      <Pressable
-                        key={lang}
-                        onPress={() => {
-                          setExamLanguage(lang);
-                          setPickerModal(null);
-                        }}
-                        style={[
-                          styles.pickerItem,
-                          webNoOutline,
-                          {
-                            backgroundColor: active ? tokens.lavenderBg : inputBg,
-                            borderColor: active ? tokens.primary : subtleBorder,
-                          },
-                        ]}
-                      >
-                        <Text
-                          style={{
-                            fontWeight: "600",
-                            color: active ? tokens.primary : tokens.textPrimary,
-                          }}
-                        >
-                          {lang}
-                        </Text>
-                        {active ? <Check size={16} color={tokens.primary} /> : null}
-                      </Pressable>
-                    );
-                  })
-                : null}
-
-              {pickerModal === "qbank" ? (
-                <View style={{ gap: 8 }}>
-                  <View
-                    style={[
-                      styles.searchBarWrap,
-                      { backgroundColor: inputBg, borderColor: subtleBorder },
-                    ]}
-                  >
-                    <Search size={15} color={tokens.textMuted} />
-                    <TextInput
-                      value={qBankSearch}
-                      onChangeText={setQBankSearch}
-                      placeholder="Search saved question papers & mock exams..."
-                      placeholderTextColor={tokens.textMuted}
-                      style={[styles.searchBarInput, webNoOutline, { color: tokens.textPrimary }]}
-                    />
-                  </View>
-                  {(() => {
-                    const qFilter = qBankSearch.trim().toLowerCase();
-                    const filteredBank = qFilter
-                      ? questionBankPool.filter(
-                          (item) =>
-                            item.prompt.toLowerCase().includes(qFilter) ||
-                            item.sourceTitle.toLowerCase().includes(qFilter),
-                        )
-                      : questionBankPool;
-                    if (filteredBank.length === 0) {
-                      return (
-                        <Text style={{ fontSize: 13, color: tokens.textMuted, paddingVertical: 12 }}>
-                          {questionBankPool.length === 0
-                            ? "No saved questions in your Question Bank yet. Build a Question Paper or Mock Exam first."
-                            : "No matching questions found in your Question Bank."}
-                        </Text>
-                      );
-                    }
-                    return filteredBank.map((item) => (
-                      <Pressable
-                        key={item.id}
-                        onPress={() => {
-                          handleImportQuestion(item);
-                          setPickerModal(null);
-                        }}
-                        style={[
-                          styles.pickerItem,
-                          webNoOutline,
-                          { backgroundColor: inputBg, borderColor: subtleBorder },
-                        ]}
-                      >
-                        <View style={{ flex: 1, gap: 2 }}>
-                          <Text style={{ fontSize: 11, fontWeight: "700", color: tokens.primary }}>
-                            {item.sourceTitle} · {item.questionType} · {item.marks}M
-                          </Text>
-                          <Text style={{ fontSize: 13, color: tokens.textPrimary }} numberOfLines={2}>
-                            {item.prompt}
-                          </Text>
-                        </View>
-                        <Plus size={16} color={tokens.primary} />
-                      </Pressable>
-                    ));
-                  })()}
-                </View>
-              ) : null}
             </ScrollView>
           </View>
         </View>
       </Modal>
 
-      {/* Add / Edit Question Bottom Sheet Modal */}
+      {/* Exam Details Modal (from Step 2 "View Details") */}
       <Modal
-        visible={questionModalOpen}
+        visible={viewDetailsOpen}
         transparent
-        animationType="slide"
-        onRequestClose={() => setQuestionModalOpen(false)}
+        animationType="fade"
+        onRequestClose={() => setViewDetailsOpen(false)}
       >
-        <View style={styles.bottomSheetOverlay}>
+        <View style={styles.modalOverlay}>
           <View
             style={[
-              styles.bottomSheetCard,
+              styles.modalSheet,
               { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
             ]}
           >
-            <View style={[styles.modalHead, { borderBottomWidth: 1, borderBottomColor: subtleBorder }]}>
-              <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
-                {editingQId ? "Edit Question" : "Add Question"}
-              </Text>
-              <Pressable
-                onPress={() => {
-                  setQuestionModalOpen(false);
-                  resetQuestionComposer();
-                }}
-                accessibilityLabel="Close"
-                style={[styles.circleActionBtn, webNoOutline, { backgroundColor: tokens.lavenderBg }]}
+            <View style={styles.modalHead}>
+              <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>Exam Details</Text>
+              <Pressable onPress={() => setViewDetailsOpen(false)} style={webNoOutline}>
+                <X size={20} color={tokens.textMuted} />
+              </Pressable>
+            </View>
+            <View style={[styles.overviewBlock, { backgroundColor: inputBg, borderColor: subtleBorder }]}>
+              <View>
+                <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>Title</Text>
+                <Text style={[styles.reviewMetaVal, { color: tokens.textPrimary }]}>
+                  {examName.trim() || "Untitled Exam"}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.twoColRow}>
+              <View
+                style={[
+                  styles.overviewBlock,
+                  styles.colHalf,
+                  { backgroundColor: inputBg, borderColor: subtleBorder },
+                ]}
               >
-                <X size={16} color={tokens.primary} />
+                <View>
+                  <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>Class</Text>
+                  <Text style={[styles.reviewMetaVal, { color: tokens.textPrimary }]}>
+                    {selectedClassOption?.label ?? "—"}
+                  </Text>
+                </View>
+              </View>
+              <View
+                style={[
+                  styles.overviewBlock,
+                  styles.colHalf,
+                  { backgroundColor: inputBg, borderColor: subtleBorder },
+                ]}
+              >
+                <View>
+                  <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>Subject</Text>
+                  <Text style={[styles.reviewMetaVal, { color: tokens.textPrimary }]}>
+                    {subjectName || "—"}
+                  </Text>
+                </View>
+              </View>
+            </View>
+            <View style={styles.twoColRow}>
+              <View
+                style={[
+                  styles.overviewBlock,
+                  styles.colHalf,
+                  { backgroundColor: inputBg, borderColor: subtleBorder },
+                ]}
+              >
+                <View>
+                  <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>Date</Text>
+                  <Text style={[styles.reviewMetaVal, { color: tokens.textPrimary }]}>
+                    {formatDisplayDate(scheduledDate)}
+                  </Text>
+                </View>
+              </View>
+              <View
+                style={[
+                  styles.overviewBlock,
+                  styles.colHalf,
+                  { backgroundColor: inputBg, borderColor: subtleBorder },
+                ]}
+              >
+                <View>
+                  <Text style={[styles.reviewMetaLabel, { color: tokens.textMuted }]}>
+                    Max Marks
+                  </Text>
+                  <Text style={[styles.reviewMetaVal, { color: tokens.primary }]}>
+                    {Number.isFinite(totalMarks) ? totalMarks : 50} Marks
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Question Bank Browser Modal */}
+      <Modal
+        visible={bankModalOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setBankModalOpen(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View
+            style={[
+              styles.modalSheet,
+              { backgroundColor: surfaceCardBg, borderColor: subtleBorder, maxHeight: "86%" },
+            ]}
+          >
+            <View style={styles.modalHead}>
+              <View>
+                <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                  Question Bank
+                </Text>
+                <Pressable
+                  onPress={() => {
+                    setBankModalOpen(false);
+                    router.push("/(driver)/teacher-question-bank" as Href);
+                  }}
+                  style={[styles.rowCenter, webNoOutline, { gap: 4, marginTop: 2 }]}
+                >
+                  <Text style={{ fontSize: 12, fontWeight: "700", color: tokens.primary }}>
+                    Open Full Question Bank
+                  </Text>
+                  <ExternalLink size={12} color={tokens.primary} />
+                </Pressable>
+              </View>
+              <Pressable onPress={() => setBankModalOpen(false)} style={webNoOutline}>
+                <X size={20} color={tokens.textMuted} />
               </Pressable>
             </View>
 
-            <ScrollView style={{ maxHeight: 460 }} contentContainerStyle={{ gap: 10 }}>
+            <View
+              style={[
+                styles.searchBarWrap,
+                { backgroundColor: inputBg, borderColor: subtleBorder },
+              ]}
+            >
+              <Search size={15} color={tokens.textMuted} />
+              <TextInput
+                value={bankSearch}
+                onChangeText={setBankSearch}
+                placeholder="Search saved questions & sets..."
+                placeholderTextColor={tokens.textMuted}
+                style={[styles.searchBarInput, webNoOutline, { color: tokens.textPrimary }]}
+              />
+            </View>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 6 }}
+            >
+              {(["all", "MCQ", "SHORT", "LONG", "OTHER"] as const).map((tp) => {
+                const active = bankFilterType === tp;
+                return (
+                  <Pressable
+                    key={tp}
+                    onPress={() => setBankFilterType(tp)}
+                    style={[
+                      styles.filterChip,
+                      webNoOutline,
+                      {
+                        backgroundColor: active ? tokens.lavenderBg : inputBg,
+                        borderColor: active ? tokens.primary : subtleBorder,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: "600",
+                        color: active ? tokens.primary : tokens.textMuted,
+                      }}
+                    >
+                      {tp === "all" ? "All Types" : tp}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+              {(["all", "Favorites", "Easy", "Medium", "Hard"] as const).map((df) => {
+                const active = bankFilterDiff === df;
+                return (
+                  <Pressable
+                    key={df}
+                    onPress={() => setBankFilterDiff(df)}
+                    style={[
+                      styles.filterChip,
+                      webNoOutline,
+                      {
+                        backgroundColor: active ? tokens.blueTintBg : inputBg,
+                        borderColor: active ? tokens.electricBlue : subtleBorder,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: "600",
+                        color: active ? tokens.blueTintText : tokens.textMuted,
+                      }}
+                    >
+                      {df === "all" ? "All Diff" : df}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+
+            <ScrollView style={{ maxHeight: 300 }} contentContainerStyle={{ gap: 8 }}>
+              {filteredBankItems.length === 0 ? (
+                <Text
+                  style={{
+                    fontSize: 12.5,
+                    color: tokens.textMuted,
+                    textAlign: "center",
+                    paddingVertical: 18,
+                  }}
+                >
+                  {questionBankPool.length === 0
+                    ? "No questions in your Question Bank yet. Create a question or open Full Question Bank."
+                    : "No matching questions found."}
+                </Text>
+              ) : (
+                filteredBankItems.map((b) => {
+                  const checked = Boolean(bankCheckedIds[b.id]);
+                  const badge = badgeStyleForType(b.questionType);
+                  return (
+                    <Pressable
+                      key={b.id}
+                      onPress={() =>
+                        setBankCheckedIds((prev) => ({ ...prev, [b.id]: !prev[b.id] }))
+                      }
+                      style={[
+                        styles.bankRowCard,
+                        webNoOutline,
+                        {
+                          backgroundColor: checked ? tokens.lavenderBg : inputBg,
+                          borderColor: checked ? tokens.primary : subtleBorder,
+                        },
+                      ]}
+                    >
+                      <View
+                        style={[
+                          styles.checkBoxBox,
+                          {
+                            backgroundColor: checked ? tokens.primary : surfaceCardBg,
+                            borderColor: checked ? tokens.primary : subtleBorder,
+                          },
+                        ]}
+                      >
+                        {checked ? <Check size={12} color="#FFFFFF" /> : null}
+                      </View>
+                      <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+                        <View style={styles.qItemMetaRow}>
+                          <View style={[styles.qTypeBadge, { backgroundColor: badge.bg }]}>
+                            <Text style={{ fontSize: 10.5, fontWeight: "700", color: badge.text }}>
+                              {badge.label}
+                            </Text>
+                          </View>
+                          <View
+                            style={[styles.qTypeBadge, { backgroundColor: surfaceCardBg }]}
+                          >
+                            <Text style={{ fontSize: 10.5, fontWeight: "600", color: tokens.textMuted }}>
+                              {b.difficulty}
+                            </Text>
+                          </View>
+                          <Text
+                            style={{
+                              fontSize: 11,
+                              fontWeight: "700",
+                              color: tokens.primary,
+                              marginLeft: "auto",
+                              fontVariant: ["tabular-nums"],
+                            }}
+                          >
+                            {b.marks} Marks
+                          </Text>
+                        </View>
+                        <Text style={{ fontSize: 12.5, color: tokens.textPrimary }} numberOfLines={2}>
+                          {b.prompt}
+                        </Text>
+                        <Text style={{ fontSize: 10.5, color: tokens.textMuted }} numberOfLines={1}>
+                          {b.sourceLabel}
+                        </Text>
+                      </View>
+                    </Pressable>
+                  );
+                })
+              )}
+            </ScrollView>
+
+            <Pressable onPress={handleAddSelectedFromBank} style={webNoOutline}>
+              <LinearGradient
+                colors={ACTIVE_GRADIENT}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.nextGradBtn}
+              >
+                <Plus size={16} color="#FFFFFF" />
+                <Text style={styles.nextBtnText}>Add Selected Questions</Text>
+              </LinearGradient>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Create / Edit Question Modal */}
+      <Modal
+        visible={qFormOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setQFormOpen(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View
+            style={[
+              styles.modalSheet,
+              { backgroundColor: surfaceCardBg, borderColor: subtleBorder, maxHeight: "88%" },
+            ]}
+          >
+            <View style={styles.modalHead}>
+              <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                {editingQId ? "Edit Question" : "Create New Question"}
+              </Text>
+              <Pressable onPress={() => setQFormOpen(false)} style={webNoOutline}>
+                <X size={20} color={tokens.textMuted} />
+              </Pressable>
+            </View>
+            <ScrollView contentContainerStyle={{ gap: 10 }}>
               <View>
                 <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
                   Question Text <Text style={{ color: tokens.pink }}>*</Text>
                 </Text>
                 <TextInput
-                  value={draftQPrompt}
-                  onChangeText={setDraftQPrompt}
-                  placeholder="Enter question..."
-                  placeholderTextColor={tokens.textMuted}
+                  value={qfPrompt}
+                  onChangeText={setQfPrompt}
                   multiline
                   numberOfLines={3}
+                  placeholder="Enter question text..."
+                  placeholderTextColor={tokens.textMuted}
                   style={[
-                    styles.multilineInput,
+                    styles.textAreaInput,
                     webNoOutline,
                     { backgroundColor: inputBg, borderColor: subtleBorder, color: tokens.textPrimary },
                   ]}
                 />
               </View>
 
+              <View style={styles.twoColRow}>
+                <View style={styles.colHalf}>
+                  <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
+                    Question Type
+                  </Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 6 }}
+                  >
+                    {QUESTION_TYPE_OPTIONS.map((opt) => {
+                      const active = qfType === opt.value;
+                      return (
+                        <Pressable
+                          key={opt.value}
+                          onPress={() => setQfType(opt.value)}
+                          style={[
+                            styles.filterChip,
+                            webNoOutline,
+                            {
+                              backgroundColor: active ? tokens.lavenderBg : inputBg,
+                              borderColor: active ? tokens.primary : subtleBorder,
+                            },
+                          ]}
+                        >
+                          <Text
+                            style={{
+                              fontSize: 11.5,
+                              fontWeight: "600",
+                              color: active ? tokens.primary : tokens.textPrimary,
+                            }}
+                          >
+                            {opt.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+                </View>
+
+                <View style={{ width: 92 }}>
+                  <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>Marks</Text>
+                  <TextInput
+                    value={qfMarks}
+                    onChangeText={setQfMarks}
+                    keyboardType="numeric"
+                    placeholder="5"
+                    placeholderTextColor={tokens.textMuted}
+                    style={[
+                      styles.textInput,
+                      webNoOutline,
+                      {
+                        backgroundColor: inputBg,
+                        borderColor: subtleBorder,
+                        color: tokens.textPrimary,
+                        fontVariant: ["tabular-nums"],
+                      },
+                    ]}
+                  />
+                </View>
+              </View>
+
+              {qfType === "MCQ" ? (
+                <View style={{ gap: 6 }}>
+                  <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
+                    MCQ Options
+                  </Text>
+                  {qfOptions.map((optVal, oi) => (
+                    <TextInput
+                      key={`opt-${oi}`}
+                      value={optVal}
+                      onChangeText={(txt) =>
+                        setQfOptions((prev) => prev.map((o, j) => (j === oi ? txt : o)))
+                      }
+                      placeholder={`Option ${String.fromCharCode(65 + oi)}`}
+                      placeholderTextColor={tokens.textMuted}
+                      style={[
+                        styles.textInput,
+                        webNoOutline,
+                        { backgroundColor: inputBg, borderColor: subtleBorder, color: tokens.textPrimary },
+                      ]}
+                    />
+                  ))}
+                </View>
+              ) : null}
+
               <View>
+                <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
+                  Answer Key / Rubric (Optional)
+                </Text>
+                <TextInput
+                  value={qfCorrect}
+                  onChangeText={setQfCorrect}
+                  placeholder="Correct answer or marking hint"
+                  placeholderTextColor={tokens.textMuted}
+                  style={[
+                    styles.textInput,
+                    webNoOutline,
+                    { backgroundColor: inputBg, borderColor: subtleBorder, color: tokens.textPrimary },
+                  ]}
+                />
+              </View>
+
+              {!editingQId ? (
+                <View style={[styles.settingRow, { paddingVertical: 4 }]}>
+                  <View style={styles.settingLeft}>
+                    <Bookmark size={15} color={tokens.primary} />
+                    <Text style={{ fontSize: 12.5, fontWeight: "600", color: tokens.textPrimary }}>
+                      Also save to Question Bank
+                    </Text>
+                  </View>
+                  <AnimatedToggleSwitch
+                    value={qfSaveToBank}
+                    onToggle={() => setQfSaveToBank((v) => !v)}
+                    accessibilityLabel="Also save to Question Bank"
+                    trackOffColor={subtleBorder}
+                  />
+                </View>
+              ) : null}
+
+              <Pressable onPress={() => void handleSaveQuestionForm()} style={webNoOutline}>
+                <LinearGradient
+                  colors={ACTIVE_GRADIENT}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.nextGradBtn}
+                >
+                  <Check size={16} color="#FFFFFF" />
+                  <Text style={styles.nextBtnText}>Save Question</Text>
+                </LinearGradient>
+              </Pressable>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Auto Generate Modal with Preview */}
+      <Modal
+        visible={autoGenOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setAutoGenOpen(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View
+            style={[
+              styles.modalSheet,
+              { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
+            ]}
+          >
+            <View style={styles.modalHead}>
+              <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                Auto Generate Questions
+              </Text>
+              <Pressable onPress={() => setAutoGenOpen(false)} style={webNoOutline}>
+                <X size={20} color={tokens.textMuted} />
+              </Pressable>
+            </View>
+            <View style={styles.twoColRow}>
+              <View style={styles.colHalf}>
+                <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>Topic</Text>
+                <TextInput
+                  value={agTopic}
+                  onChangeText={setAgTopic}
+                  placeholder="Linear Equations"
+                  placeholderTextColor={tokens.textMuted}
+                  style={[
+                    styles.textInput,
+                    webNoOutline,
+                    { backgroundColor: inputBg, borderColor: subtleBorder, color: tokens.textPrimary },
+                  ]}
+                />
+              </View>
+              <View style={styles.colHalf}>
                 <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>Type</Text>
-                <View style={styles.typePillRow}>
-                  {QUESTION_TYPE_OPTIONS.map((opt) => {
-                    const active = draftQType === opt.value;
+                <View style={styles.threeColRow}>
+                  {(["MCQ", "SHORT", "LONG"] as TeacherQuestionType[]).map((tp) => {
+                    const active = agType === tp;
                     return (
                       <Pressable
-                        key={opt.value}
-                        onPress={() => setDraftQType(opt.value)}
+                        key={tp}
+                        onPress={() => setAgType(tp)}
                         style={[
-                          styles.typePill,
+                          styles.filterChip,
                           webNoOutline,
                           {
-                            backgroundColor: active ? tokens.primary : inputBg,
+                            flex: 1,
+                            alignItems: "center",
+                            backgroundColor: active ? tokens.lavenderBg : inputBg,
                             borderColor: active ? tokens.primary : subtleBorder,
                           },
                         ]}
                       >
                         <Text
                           style={{
-                            fontSize: 11.5,
-                            fontWeight: "600",
-                            color: active ? "#FFFFFF" : tokens.textPrimary,
+                            fontSize: 11,
+                            fontWeight: "700",
+                            color: active ? tokens.primary : tokens.textPrimary,
                           }}
                         >
-                          {opt.label}
+                          {tp}
                         </Text>
                       </Pressable>
                     );
                   })}
                 </View>
               </View>
+            </View>
 
+            <Pressable
+              onPress={() =>
+                setAgPreview(
+                  generatePreviewQuestion({
+                    topic: agTopic,
+                    subject: subjectName || "Mathematics",
+                    classLabel: selectedClassOption?.label ?? "Class",
+                    type: agType,
+                  }),
+                )
+              }
+              style={[
+                styles.draftOutlineBtn,
+                webNoOutline,
+                { backgroundColor: tokens.lavenderBg, borderColor: tokens.primary },
+              ]}
+            >
+              <Sparkles size={16} color={tokens.primary} />
+              <Text style={{ fontSize: 12.5, fontWeight: "700", color: tokens.primary }}>
+                Generate Preview
+              </Text>
+            </Pressable>
+
+            {agPreview ? (
+              <View
+                style={[
+                  styles.overviewBlock,
+                  {
+                    backgroundColor: inputBg,
+                    borderColor: subtleBorder,
+                    flexDirection: "column",
+                    gap: 8,
+                  },
+                ]}
+              >
+                <Text style={{ fontSize: 11.5, fontWeight: "700", color: tokens.primary }}>
+                  Preview (Not yet added) · {agPreview.questionType} · {agPreview.marksText} Marks
+                </Text>
+                <Text style={{ fontSize: 13, color: tokens.textPrimary }}>{agPreview.prompt}</Text>
+                <Pressable
+                  onPress={() => {
+                    setQuestions((prev) => [...prev, agPreview]);
+                    setAgPreview(null);
+                    setAutoGenOpen(false);
+                    showToast("Generated question added");
+                  }}
+                  style={webNoOutline}
+                >
+                  <LinearGradient
+                    colors={ACTIVE_GRADIENT}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={styles.nextGradBtn}
+                  >
+                    <Check size={16} color="#FFFFFF" />
+                    <Text style={styles.nextBtnText}>Confirm &amp; Add to Exam</Text>
+                  </LinearGradient>
+                </Pressable>
+              </View>
+            ) : null}
+          </View>
+        </View>
+      </Modal>
+
+      {/* Bulk Paste / Import Modal */}
+      <Modal
+        visible={importModalOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setImportModalOpen(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View
+            style={[
+              styles.modalSheet,
+              { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
+            ]}
+          >
+            <View style={styles.modalHead}>
+              <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                Bulk Import Questions
+              </Text>
+              <Pressable onPress={() => setImportModalOpen(false)} style={webNoOutline}>
+                <X size={20} color={tokens.textMuted} />
+              </Pressable>
+            </View>
+            <Text style={{ fontSize: 12, color: tokens.textMuted }}>
+              Paste numbered lines (e.g. `1. Solve 2x=10 (5m)`), pipe lines (`Question | SHORT | 5`), or JSON array.
+            </Text>
+            <TextInput
+              value={importText}
+              onChangeText={setImportText}
+              multiline
+              numberOfLines={5}
+              placeholder="1. Factorize x² − 5x + 6 (5m)"
+              placeholderTextColor={tokens.textMuted}
+              style={[
+                styles.textAreaInput,
+                webNoOutline,
+                { backgroundColor: inputBg, borderColor: subtleBorder, color: tokens.textPrimary },
+              ]}
+            />
+            <Pressable onPress={handleBatchImportText} style={webNoOutline}>
+              <LinearGradient
+                colors={ACTIVE_GRADIENT}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.nextGradBtn}
+              >
+                <FileUp size={16} color="#FFFFFF" />
+                <Text style={styles.nextBtnText}>Import Questions</Text>
+              </LinearGradient>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Confirm Delete Question(s) Dialog */}
+      <Modal
+        visible={pendingDeleteIds.length > 0}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setPendingDeleteIds([])}
+      >
+        <View style={styles.modalOverlay}>
+          <View
+            style={[
+              styles.modalSheet,
+              {
+                backgroundColor: surfaceCardBg,
+                borderColor: subtleBorder,
+                maxWidth: 340,
+                alignItems: "center",
+              },
+            ]}
+          >
+            <View style={[styles.successCircle, { backgroundColor: tokens.pinkTintBg }]}>
+              <Trash2 size={24} color={tokens.pink} />
+            </View>
+            <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+              Remove Question(s)?
+            </Text>
+            <Text style={{ fontSize: 12.5, color: tokens.textMuted, textAlign: "center" }}>
+              Remove {pendingDeleteIds.length} selected question
+              {pendingDeleteIds.length === 1 ? "" : "s"} from this exam?
+            </Text>
+            <View style={[styles.twoColRow, { width: "100%", marginTop: 4 }]}>
+              <Pressable
+                onPress={() => setPendingDeleteIds([])}
+                style={[
+                  styles.dialogCancelBtn,
+                  webNoOutline,
+                  { backgroundColor: inputBg, borderColor: subtleBorder },
+                ]}
+              >
+                <Text style={{ fontSize: 13, fontWeight: "600", color: tokens.textPrimary }}>
+                  Cancel
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={handleConfirmDelete}
+                style={[
+                  styles.dialogConfirmBtn,
+                  webNoOutline,
+                  { flex: 1, backgroundColor: tokens.pink },
+                ]}
+              >
+                <Text style={{ fontSize: 13, fontWeight: "700", color: "#FFFFFF" }}>Remove</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Step 3 View Selected Questions Sheet */}
+      <Modal
+        visible={viewQuestionsOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setViewQuestionsOpen(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View
+            style={[
+              styles.modalSheet,
+              { backgroundColor: surfaceCardBg, borderColor: subtleBorder, maxHeight: "82%" },
+            ]}
+          >
+            <View style={styles.modalHead}>
+              <View>
+                <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                  Selected Questions
+                </Text>
+                <Text style={{ fontSize: 12, color: tokens.textMuted }}>
+                  {questions.length} questions • {allocatedMarks} total marks
+                </Text>
+              </View>
+              <Pressable onPress={() => setViewQuestionsOpen(false)} style={webNoOutline}>
+                <X size={20} color={tokens.textMuted} />
+              </Pressable>
+            </View>
+            <ScrollView style={{ maxHeight: 360 }} contentContainerStyle={{ gap: 8 }}>
+              {questions.map((q, idx) => {
+                const badge = badgeStyleForType(q.questionType);
+                return (
+                  <View
+                    key={q.id}
+                    style={[
+                      styles.overviewBlock,
+                      {
+                        backgroundColor: inputBg,
+                        borderColor: subtleBorder,
+                        flexDirection: "column",
+                        gap: 4,
+                      },
+                    ]}
+                  >
+                    <View style={[styles.cardHeaderBetween, { width: "100%", borderBottomWidth: 0, paddingBottom: 0 }]}>
+                      <View style={[styles.qTypeBadge, { backgroundColor: badge.bg }]}>
+                        <Text style={{ fontSize: 11, fontWeight: "700", color: badge.text }}>
+                          Q{idx + 1} • {badge.label}
+                        </Text>
+                      </View>
+                      <Text
+                        style={{
+                          fontSize: 11.5,
+                          fontWeight: "700",
+                          color: tokens.primary,
+                          fontVariant: ["tabular-nums"],
+                        }}
+                      >
+                        {q.marksText} Marks
+                      </Text>
+                    </View>
+                    <Text style={{ fontSize: 12.5, color: tokens.textPrimary }}>{q.prompt}</Text>
+                  </View>
+                );
+              })}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Step 3 Quick Edit Overview Modal */}
+      <Modal
+        visible={quickEditOverviewOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setQuickEditOverviewOpen(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View
+            style={[
+              styles.modalSheet,
+              { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
+            ]}
+          >
+            <View style={styles.modalHead}>
+              <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                Edit Exam Details
+              </Text>
+              <Pressable onPress={() => setQuickEditOverviewOpen(false)} style={webNoOutline}>
+                <X size={20} color={tokens.textMuted} />
+              </Pressable>
+            </View>
+            <View style={{ gap: 10 }}>
+              <View>
+                <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>Exam Title</Text>
+                <TextInput
+                  value={qeTitle}
+                  onChangeText={setQeTitle}
+                  style={[
+                    styles.textInput,
+                    webNoOutline,
+                    { backgroundColor: inputBg, borderColor: subtleBorder, color: tokens.textPrimary },
+                  ]}
+                />
+              </View>
               <View style={styles.twoColRow}>
                 <View style={styles.colHalf}>
                   <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
-                    Marks <Text style={{ color: tokens.pink }}>*</Text>
+                    Exam Date (YYYY-MM-DD)
                   </Text>
                   <TextInput
-                    value={draftQMarks}
-                    onChangeText={setDraftQMarks}
-                    keyboardType="numeric"
-                    placeholder="10"
-                    placeholderTextColor={tokens.textMuted}
+                    value={qeDate}
+                    onChangeText={setQeDate}
                     style={[
                       styles.textInput,
                       webNoOutline,
@@ -3813,265 +4781,106 @@ export default function TeacherCreateExamScreen() {
                 </View>
                 <View style={styles.colHalf}>
                   <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
-                    Answer Key (optional)
+                    Passing Marks
                   </Text>
                   <TextInput
-                    value={draftQCorrect}
-                    onChangeText={setDraftQCorrect}
-                    placeholder={
-                      draftQType === "MCQ"
-                        ? "Option A"
-                        : draftQType === "TRUE_FALSE"
-                          ? "True / False"
-                          : "Expected answer"
-                    }
-                    placeholderTextColor={tokens.textMuted}
+                    value={qePassMarks}
+                    onChangeText={setQePassMarks}
+                    keyboardType="numeric"
                     style={[
                       styles.textInput,
                       webNoOutline,
-                      { backgroundColor: inputBg, borderColor: subtleBorder, color: tokens.textPrimary },
+                      {
+                        backgroundColor: inputBg,
+                        borderColor: subtleBorder,
+                        color: tokens.textPrimary,
+                        fontVariant: ["tabular-nums"],
+                      },
                     ]}
                   />
                 </View>
               </View>
-
-              {draftQType === "MCQ" ? (
-                <View style={{ gap: 8 }}>
-                  <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
-                    MCQ Options (optional)
-                  </Text>
-                  <View style={styles.twoColRow}>
-                    {[0, 1].map((idx) => (
-                      <TextInput
-                        key={`modal-opt-${idx}`}
-                        value={draftQOptions[idx] ?? ""}
-                        onChangeText={(txt) =>
-                          setDraftQOptions((prev) => {
-                            const next = [...prev];
-                            next[idx] = txt;
-                            return next;
-                          })
-                        }
-                        placeholder={`Option ${String.fromCharCode(65 + idx)}`}
-                        placeholderTextColor={tokens.textMuted}
-                        style={[
-                          styles.textInput,
-                          styles.colHalf,
-                          webNoOutline,
-                          { backgroundColor: inputBg, borderColor: subtleBorder, color: tokens.textPrimary },
-                        ]}
-                      />
-                    ))}
-                  </View>
-                  <View style={styles.twoColRow}>
-                    {[2, 3].map((idx) => (
-                      <TextInput
-                        key={`modal-opt-${idx}`}
-                        value={draftQOptions[idx] ?? ""}
-                        onChangeText={(txt) =>
-                          setDraftQOptions((prev) => {
-                            const next = [...prev];
-                            next[idx] = txt;
-                            return next;
-                          })
-                        }
-                        placeholder={`Option ${String.fromCharCode(65 + idx)}`}
-                        placeholderTextColor={tokens.textMuted}
-                        style={[
-                          styles.textInput,
-                          styles.colHalf,
-                          webNoOutline,
-                          { backgroundColor: inputBg, borderColor: subtleBorder, color: tokens.textPrimary },
-                        ]}
-                      />
-                    ))}
-                  </View>
-                </View>
-              ) : null}
-
-              <View style={{ marginTop: 4 }}>
-                <PrimaryButton
-                  label={editingQId ? "Save Changes" : "Add to Exam"}
-                  onPress={handleAddOrUpdateQuestion}
-                />
-              </View>
-            </ScrollView>
+              <Pressable
+                onPress={() => {
+                  if (qeTitle.trim().length >= 2) setExamName(qeTitle.trim());
+                  if (/^\d{4}-\d{2}-\d{2}$/.test(qeDate.trim())) setScheduledDate(qeDate.trim());
+                  if (Number(qePassMarks) > 0) setPassingMarksText(String(Number(qePassMarks)));
+                  setQuickEditOverviewOpen(false);
+                  showToast("Exam overview updated");
+                }}
+                style={webNoOutline}
+              >
+                <LinearGradient
+                  colors={ACTIVE_GRADIENT}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.nextGradBtn}
+                >
+                  <Text style={styles.nextBtnText}>Update Overview</Text>
+                </LinearGradient>
+              </Pressable>
+            </View>
           </View>
         </View>
       </Modal>
 
-      {/* Batch Import Questions Modal */}
+      {/* Step 3 Quick Edit Instructions Modal */}
       <Modal
-        visible={importModalOpen}
+        visible={quickEditInstOpen}
         transparent
-        animationType="slide"
-        onRequestClose={() => setImportModalOpen(false)}
+        animationType="fade"
+        onRequestClose={() => setQuickEditInstOpen(false)}
       >
-        <View style={styles.bottomSheetOverlay}>
+        <View style={styles.modalOverlay}>
           <View
             style={[
-              styles.bottomSheetCard,
+              styles.modalSheet,
               { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
             ]}
           >
-            <View style={[styles.modalHead, { borderBottomWidth: 1, borderBottomColor: subtleBorder }]}>
+            <View style={styles.modalHead}>
               <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
-                Import Questions
+                Edit Instructions
               </Text>
-              <Pressable
-                onPress={() => setImportModalOpen(false)}
-                accessibilityLabel="Close"
-                style={[styles.circleActionBtn, webNoOutline, { backgroundColor: tokens.lavenderBg }]}
-              >
-                <X size={16} color={tokens.primary} />
+              <Pressable onPress={() => setQuickEditInstOpen(false)} style={webNoOutline}>
+                <X size={20} color={tokens.textMuted} />
               </Pressable>
             </View>
-
-            <Text style={[styles.settingSub, { color: tokens.textMuted }]}>
-              Paste numbered questions (e.g. &quot;1. Solve 2x+5=15 (10 marks)&quot;), pipe format (prompt | MCQ | 5 | ans), or JSON array.
-            </Text>
-
-            <TextInput
-              value={importText}
-              onChangeText={setImportText}
-              placeholder={"1. What is the value of x in 2x + 5 = 15? (10 marks)\n2. Factorize x² – 5x + 6 | SHORT | 15 | (x-2)(x-3)"}
-              placeholderTextColor={tokens.textMuted}
-              multiline
-              numberOfLines={6}
-              style={[
-                styles.multilineInput,
-                webNoOutline,
-                {
-                  minHeight: 130,
-                  backgroundColor: inputBg,
-                  borderColor: subtleBorder,
-                  color: tokens.textPrimary,
-                },
-              ]}
-            />
-
-            <PrimaryButton
-              label="Parse & Add Questions"
-              onPress={handleBatchImportText}
-              icon={<FileUp size={16} color="#FFFFFF" />}
-            />
-          </View>
-        </View>
-      </Modal>
-
-      {/* Smart AI Question Generator Modal */}
-      <Modal
-        visible={aiModalOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setAiModalOpen(false)}
-      >
-        <View style={styles.bottomSheetOverlay}>
-          <View
-            style={[
-              styles.bottomSheetCard,
-              { backgroundColor: surfaceCardBg, borderColor: subtleBorder },
-            ]}
-          >
-            <View style={[styles.modalHead, { borderBottomWidth: 1, borderBottomColor: subtleBorder }]}>
-              <View style={styles.rowCenter}>
-                <Sparkles size={18} color={tokens.primary} />
-                <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
-                  AI Question Generator
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => setAiModalOpen(false)}
-                accessibilityLabel="Close"
-                style={[styles.circleActionBtn, webNoOutline, { backgroundColor: tokens.lavenderBg }]}
-              >
-                <X size={16} color={tokens.primary} />
-              </Pressable>
-            </View>
-
-            <Text style={[styles.settingSub, { color: tokens.textMuted }]}>
-              Auto-generate editable draft questions for {subjectName || "your subject"} ({selectedClassOption?.label ?? "assigned class"}).
-            </Text>
-
-            <View>
-              <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>Chapter / Topic</Text>
+            <View style={{ gap: 10 }}>
               <TextInput
-                value={aiTopic}
-                onChangeText={setAiTopic}
-                placeholder={`e.g. Linear Equations in ${subjectName || "Mathematics"}`}
-                placeholderTextColor={tokens.textMuted}
+                value={qeInstText}
+                onChangeText={setQeInstText}
+                multiline
+                numberOfLines={4}
                 style={[
-                  styles.textInput,
+                  styles.textAreaInput,
                   webNoOutline,
                   { backgroundColor: inputBg, borderColor: subtleBorder, color: tokens.textPrimary },
                 ]}
               />
+              <Pressable
+                onPress={() => {
+                  setInstructions(qeInstText.trim());
+                  setQuickEditInstOpen(false);
+                  showToast("Instructions updated");
+                }}
+                style={webNoOutline}
+              >
+                <LinearGradient
+                  colors={ACTIVE_GRADIENT}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.nextGradBtn}
+                >
+                  <Text style={styles.nextBtnText}>Update Instructions</Text>
+                </LinearGradient>
+              </Pressable>
             </View>
-
-            <View style={styles.twoColRow}>
-              <View style={styles.colHalf}>
-                <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>
-                  Question Count (1–10)
-                </Text>
-                <TextInput
-                  value={aiCountText}
-                  onChangeText={setAiCountText}
-                  keyboardType="numeric"
-                  placeholder="3"
-                  placeholderTextColor={tokens.textMuted}
-                  style={[
-                    styles.textInput,
-                    webNoOutline,
-                    { backgroundColor: inputBg, borderColor: subtleBorder, color: tokens.textPrimary },
-                  ]}
-                />
-              </View>
-              <View style={styles.colHalf}>
-                <Text style={[styles.fieldLabel, { color: tokens.textPrimary }]}>Primary Format</Text>
-                <View style={styles.typePillRow}>
-                  {(["MCQ", "SHORT", "LONG"] as TeacherQuestionType[]).map((qt) => {
-                    const active = aiType === qt;
-                    return (
-                      <Pressable
-                        key={`ai-${qt}`}
-                        onPress={() => setAiType(qt)}
-                        style={[
-                          styles.typePill,
-                          webNoOutline,
-                          {
-                            paddingHorizontal: 9,
-                            paddingVertical: 5,
-                            backgroundColor: active ? tokens.primary : inputBg,
-                            borderColor: active ? tokens.primary : subtleBorder,
-                          },
-                        ]}
-                      >
-                        <Text
-                          style={{
-                            fontSize: 11,
-                            fontWeight: "600",
-                            color: active ? "#FFFFFF" : tokens.textPrimary,
-                          }}
-                        >
-                          {qt}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-            </View>
-
-            <PrimaryButton
-              label="Generate Draft Questions"
-              onPress={handleAiGenerateQuestions}
-              icon={<Sparkles size={16} color="#FFFFFF" />}
-            />
           </View>
         </View>
       </Modal>
 
-      {/* Publish Confirmation Dialog Modal */}
+      {/* Confirm Publish Dialog */}
       <Modal
         visible={publishConfirmOpen}
         transparent
@@ -4082,16 +4891,23 @@ export default function TeacherCreateExamScreen() {
           <View
             style={[
               styles.modalSheet,
-              { backgroundColor: surfaceCardBg, borderColor: subtleBorder, maxWidth: 350 },
+              {
+                backgroundColor: surfaceCardBg,
+                borderColor: subtleBorder,
+                maxWidth: 350,
+                alignItems: "center",
+              },
             ]}
           >
+            <View style={[styles.successCircle, { backgroundColor: tokens.lavenderBg }]}>
+              <Send size={24} color={tokens.primary} />
+            </View>
             <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>Publish Exam?</Text>
-            <Text style={{ fontSize: 13, color: tokens.textMuted, lineHeight: 19 }}>
-              Publish &quot;{examName.trim() || "Untitled Exam"}&quot; (
-              {selectedClassOption?.label ?? "Class"} • {subjectName || "Subject"}) for{" "}
-              {formatDisplayDate(scheduledDate)}?
+            <Text style={{ fontSize: 12.5, color: tokens.textMuted, textAlign: "center", lineHeight: 18 }}>
+              Are you sure you want to publish &quot;{examName.trim()}&quot;? Students will be able
+              to view the published exam schedule.
             </Text>
-            <View style={[styles.rowGap, { marginTop: 6 }]}>
+            <View style={[styles.twoColRow, { width: "100%", marginTop: 4 }]}>
               <Pressable
                 onPress={() => setPublishConfirmOpen(false)}
                 style={[
@@ -4118,7 +4934,7 @@ export default function TeacherCreateExamScreen() {
                   style={styles.dialogConfirmBtn}
                 >
                   <Text style={{ fontSize: 13, fontWeight: "700", color: "#FFFFFF" }}>
-                    Publish
+                    Confirm &amp; Publish
                   </Text>
                 </LinearGradient>
               </Pressable>
@@ -4127,7 +4943,7 @@ export default function TeacherCreateExamScreen() {
         </View>
       </Modal>
 
-      {/* Published Confirmation Modal */}
+      {/* Success Published Modal */}
       <Modal
         visible={publishedResult !== null}
         transparent
@@ -4141,7 +4957,12 @@ export default function TeacherCreateExamScreen() {
           <View
             style={[
               styles.modalSheet,
-              { backgroundColor: surfaceCardBg, borderColor: subtleBorder, alignItems: "center" },
+              {
+                backgroundColor: surfaceCardBg,
+                borderColor: subtleBorder,
+                maxWidth: 350,
+                alignItems: "center",
+              },
             ]}
           >
             <View style={[styles.successCircle, { backgroundColor: tokens.successTintBg }]}>
@@ -4150,47 +4971,54 @@ export default function TeacherCreateExamScreen() {
             <Text style={[styles.cardTitle, { color: tokens.textPrimary, textAlign: "center" }]}>
               Exam Published!
             </Text>
-            <Text style={{ fontSize: 13, color: tokens.textMuted, textAlign: "center" }}>
-              {publishedResult?.title} ({publishedResult?.className} – {publishedResult?.sectionName}) is now live in your Exams workspace.
+            <Text style={{ fontSize: 12.5, color: tokens.textMuted, textAlign: "center", lineHeight: 18 }}>
+              Your examination is now live for{" "}
+              {formatClassLabel(publishedResult?.className ?? "", publishedResult?.sectionName)}.{" "}
+              Students can view the schedule on their dashboard.
             </Text>
-
-            <View style={[styles.rowGap, { width: "100%", marginTop: 8 }]}>
+            <View style={[styles.twoColRow, { width: "100%", marginTop: 6 }]}>
+              <Pressable
+                onPress={() => {
+                  setPublishedResult(null);
+                  router.replace("/(driver)/teacher-marks?tab=mock" as Href);
+                }}
+                style={[
+                  styles.dialogCancelBtn,
+                  webNoOutline,
+                  { backgroundColor: inputBg, borderColor: subtleBorder },
+                ]}
+              >
+                <Text style={{ fontSize: 13, fontWeight: "700", color: tokens.primary }}>
+                  Enter Marks
+                </Text>
+              </Pressable>
               <Pressable
                 onPress={() => {
                   setPublishedResult(null);
                   router.replace("/(driver)/teacher-exams" as Href);
                 }}
-                style={[
-                  styles.draftOutlineBtn,
-                  webNoOutline,
-                  { flex: 1, backgroundColor: surfaceCardBg, borderColor: subtleBorder },
-                ]}
+                style={{ flex: 1 }}
               >
-                <ArrowLeft size={16} color={tokens.textPrimary} />
-                <Text style={{ fontWeight: "700", color: tokens.textPrimary }}>Exams Home</Text>
+                <LinearGradient
+                  colors={ACTIVE_GRADIENT}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.dialogConfirmBtn}
+                >
+                  <Text style={{ fontSize: 13, fontWeight: "700", color: "#FFFFFF" }}>Done</Text>
+                </LinearGradient>
               </Pressable>
-              <View style={{ flex: 1 }}>
-                <PrimaryButton
-                  label="Enter Marks"
-                  onPress={() => {
-                    setPublishedResult(null);
-                    router.replace("/(driver)/teacher-marks?tab=mock" as Href);
-                  }}
-                  icon={<Copy size={15} color="#FFFFFF" />}
-                />
-              </View>
             </View>
           </View>
         </View>
       </Modal>
 
-      {/* Lightweight Feedback Toast */}
       {toast ? (
         <View
           pointerEvents="none"
           style={[
             styles.toastPill,
-            { backgroundColor: toast.ok ? (isDark ? "#1E1B3A" : "#17172E") : tokens.pinkTintText },
+            { backgroundColor: toast.ok ? (isDark ? "#1E1B3A" : "#17172E") : tokens.pink },
           ]}
         >
           <Text style={styles.toastText}>{toast.text}</Text>
@@ -4202,19 +5030,19 @@ export default function TeacherCreateExamScreen() {
 
 const styles = StyleSheet.create({
   stepperCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     borderRadius: RADII.hero,
     borderWidth: 1,
-    padding: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    gap: 4,
     shadowColor: "#4920B8",
     shadowOpacity: 0.08,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
-  },
-  stepperScroll: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
+    elevation: 2,
   },
   stepPillActive: {
     flexDirection: "row",
@@ -4222,34 +5050,29 @@ const styles = StyleSheet.create({
     gap: 6,
     borderRadius: RADII.pill,
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 5,
   },
   stepCircleActive: {
-    width: 18,
-    height: 18,
+    width: 17,
+    height: 17,
     borderRadius: 9,
     backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
   },
-  stepLabelActive: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#FFFFFF",
-  },
+  stepLabelActive: { fontSize: 11.5, fontWeight: "700", color: "#FFFFFF" },
   stepPillInactive: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    borderRadius: RADII.pill,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
+    gap: 5,
+    paddingHorizontal: 4,
+    paddingVertical: 4,
   },
   stepCircleInactive: {
     width: 18,
     height: 18,
     borderRadius: 9,
-    borderWidth: 1.5,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -4260,28 +5083,53 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  stepLabelCompleted: {
-    fontSize: 12,
-    fontWeight: "600",
+  stepNumText: { fontSize: 10.5, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  stepLabelCompleted: { fontSize: 11.5, fontWeight: "700" },
+  stepLabelInactive: { fontSize: 11.5, fontWeight: "600" },
+  stepConnector: { flex: 1, height: 2, borderRadius: 2, maxWidth: 20, minWidth: 6 },
+  stepBannerCard: {
+    borderRadius: RADII.hero,
+    borderWidth: 1,
+    padding: SPACING.md,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
   },
-  stepNumText: {
-    fontSize: 11,
-    fontWeight: "700",
-    fontVariant: ["tabular-nums"],
+  stepBannerLeft: { flex: 1, flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  stepBannerIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  stepLabelInactive: {
-    fontSize: 12,
-    fontWeight: "600",
+  bannerSub: { fontSize: 12, lineHeight: 17, marginTop: 2 },
+  bannerArtWrap: {
+    width: 56,
+    height: 56,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  alertBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    padding: 10,
   },
   elevatedCard: {
     borderRadius: RADII.hero,
     borderWidth: 1,
     padding: SPACING.md,
-    gap: SPACING.md,
+    gap: SPACING.sm,
     shadowColor: "#4920B8",
     shadowOpacity: 0.08,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 5 },
     elevation: 2,
   },
   cardHeader: {
@@ -4291,44 +5139,35 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     borderBottomWidth: 1,
   },
-  cardTitle: {
-    fontSize: 15,
-    fontWeight: "700",
-  },
-  twoColRow: {
+  cardHeaderBetween: {
     flexDirection: "row",
-    gap: 10,
-  },
-  threeColRow: {
-    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: 8,
+    paddingBottom: 8,
+    borderBottomWidth: 1,
   },
-  colHalf: {
-    flex: 1,
-    minWidth: 0,
-  },
-  fieldLabel: {
-    fontSize: 12,
-    fontWeight: "600",
-    marginBottom: 4,
-  },
+  rowCenter: { flexDirection: "row", alignItems: "center", gap: 7 },
+  cardTitle: { fontSize: 15, fontWeight: "700" },
+  twoColRow: { flexDirection: "row", gap: 10 },
+  threeColRow: { flexDirection: "row", gap: 8 },
+  colHalf: { flex: 1, minWidth: 0 },
+  fieldLabel: { fontSize: 12, fontWeight: "600", marginBottom: 4 },
   textInput: {
     borderRadius: RADII.card,
     borderWidth: 1,
     paddingHorizontal: 10,
     paddingVertical: 9,
     fontSize: 13,
-    fontWeight: "500",
   },
-  multilineInput: {
+  textAreaInput: {
     borderRadius: RADII.card,
     borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 9,
     fontSize: 13,
-    fontWeight: "500",
+    minHeight: 74,
     textAlignVertical: "top",
-    minHeight: 82,
   },
   selectBtn: {
     flexDirection: "row",
@@ -4339,701 +5178,217 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 9,
   },
-  selectBtnText: {
-    flex: 1,
-    fontSize: 12.5,
-    fontWeight: "600",
-  },
-  quickDateRow: {
-    flexDirection: "row",
-    gap: 6,
-    marginTop: 6,
-  },
+  selectBtnText: { flex: 1, fontSize: 12.5, fontWeight: "600" },
+  pillBadge: { borderRadius: RADII.pill, paddingHorizontal: 10, paddingVertical: 4 },
+  quickDateRow: { flexDirection: "row", gap: 5, marginTop: 6 },
   miniDateChip: {
     borderRadius: RADII.pill,
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
-  durationPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    borderRadius: RADII.card,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 9,
-  },
-  durationText: {
-    fontSize: 13,
-    fontWeight: "700",
-    fontVariant: ["tabular-nums"],
-  },
-  timeInputWrap: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
+  timeInputWrap: { flexDirection: "row", alignItems: "center", gap: 5 },
   clockChipBtn: {
     width: 32,
     height: 36,
-    borderRadius: RADII.input,
+    borderRadius: RADII.card,
     alignItems: "center",
     justifyContent: "center",
   },
-  validationErr: {
-    fontSize: 12,
-    fontWeight: "600",
-    marginTop: -4,
-  },
-  modeGrid: {
-    flexDirection: "row",
-    gap: 8,
-    alignItems: "stretch",
-  },
-  modeCard: {
+  modePillCard: {
+    flex: 1,
     borderRadius: RADII.card,
-    justifyContent: "space-between",
-    minHeight: 84,
-    gap: 6,
-  },
-  modeCardTop: {
-    flexDirection: "row",
+    paddingVertical: 9,
     alignItems: "center",
-    justifyContent: "space-between",
-  },
-  radioOuter: {
-    width: 15,
-    height: 15,
-    borderRadius: 8,
-  },
-  modeTitle: {
-    fontWeight: "700",
-    lineHeight: 16,
-  },
-  modeSub: {
-    fontWeight: "500",
-    marginTop: 2,
+    justifyContent: "center",
+    gap: 4,
   },
   settingRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
-    paddingVertical: 10,
+    paddingVertical: 8,
   },
-  settingLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    flex: 1,
-    minWidth: 0,
-  },
-  settingIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: RADII.input,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  settingTitle: {
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  settingSub: {
-    fontSize: 12,
-    fontWeight: "500",
-  },
-  switchHit: {
-    padding: 2,
-  },
-  switchTrack: {
-    width: 48,
-    height: 28,
-    borderRadius: 14,
-    padding: 2,
-    justifyContent: "center",
-  },
-  switchKnob: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: "#FFFFFF",
-    shadowColor: "#000000",
-    shadowOpacity: 0.16,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 2,
-  },
-  bottomActionGrid: {
-    flexDirection: "row",
-    gap: 10,
-    paddingTop: 4,
-  },
-  draftOutlineBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    borderRadius: RADII.hero,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 13,
-  },
-  draftBtnText: {
-    fontSize: 13,
-    fontWeight: "700",
-  },
-  nextGradBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    borderRadius: RADII.hero,
-    paddingHorizontal: 12,
-    paddingVertical: 14,
-    shadowColor: "#7028E4",
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
-  },
-  nextBtnText: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#FFFFFF",
-  },
-  budgetTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  rowCenter: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  rowGap: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  budgetBadge: {
-    borderRadius: RADII.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  importBankBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    borderRadius: RADII.card,
-    borderWidth: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-  },
-  importBankText: {
-    fontSize: 12.5,
-    fontWeight: "700",
-  },
-  typePillRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 6,
-  },
-  typePill: {
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  qCardTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  qBadge: {
-    borderRadius: RADII.pill,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  iconMiniBtn: {
-    padding: 4,
-  },
-  qPromptText: {
-    fontSize: 13.5,
-    fontWeight: "600",
-    lineHeight: 19,
-  },
-  summaryBannerCard: {
-    borderRadius: RADII.hero,
-    borderWidth: 1,
-    paddingHorizontal: SPACING.sm + 2,
-    paddingVertical: SPACING.sm + 2,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-    shadowColor: "#4920B8",
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 2,
-  },
-  summaryBannerLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    flex: 1,
-    minWidth: 0,
-  },
-  summaryIconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: RADII.input,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  summaryBadgesRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-  summaryMetricChip: {
-    borderRadius: RADII.input,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-  },
-  summaryMetricText: {
-    fontSize: 12,
-    fontWeight: "700",
-    fontVariant: ["tabular-nums"],
-  },
-  setupTileGrid: {
-    flexDirection: "row",
-    gap: 6,
-    alignItems: "stretch",
-  },
-  setupActionTile: {
-    borderRadius: RADII.card,
-    paddingHorizontal: 4,
-    paddingVertical: 10,
-    minHeight: 74,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 5,
-  },
-  setupTileLabel: {
-    fontWeight: "600",
-    textAlign: "center",
-    lineHeight: 14,
-  },
-  listCardHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-  },
-  reorderPillBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  reorderHintRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingVertical: 6,
-  },
-  emptyQuestionsWrap: {
-    alignItems: "center",
-    paddingVertical: 20,
-    paddingHorizontal: 12,
-    gap: 4,
-  },
-  questionRow: {
+  settingLeft: { flex: 1, flexDirection: "row", alignItems: "center", gap: 9 },
+  settingTitle: { fontSize: 13, fontWeight: "600" },
+  settingSub: { fontSize: 11.5, marginTop: 1 },
+  switchHit: { paddingVertical: 2 },
+  switchTrack: { width: 44, height: 24, borderRadius: 12, padding: 2, justifyContent: "center" },
+  switchKnob: { width: 20, height: 20, borderRadius: 10, backgroundColor: "#FFFFFF" },
+  selectedExamTopRow: {
     flexDirection: "row",
     alignItems: "flex-start",
     justifyContent: "space-between",
     gap: 8,
-    paddingVertical: 11,
   },
-  questionRowLeft: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 6,
-    flex: 1,
-    minWidth: 0,
-  },
-  qIndexNum: {
-    fontSize: 12.5,
-    fontWeight: "600",
-    fontVariant: ["tabular-nums"],
-    paddingTop: 1,
-  },
-  qRowPrompt: {
-    fontSize: 13,
-    fontWeight: "500",
-    lineHeight: 18,
-  },
-  qRowMeta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginTop: 5,
-  },
-  qTypeBadge: {
-    borderRadius: RADII.pill,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  qTypeBadgeText: {
-    fontSize: 11,
-    fontWeight: "600",
-  },
-  qMarksMeta: {
-    fontSize: 12,
-    fontWeight: "600",
-    fontVariant: ["tabular-nums"],
-  },
-  questionRowActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  circleActionBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  statusStripGrid: {
-    flexDirection: "row",
-    gap: 6,
-    alignItems: "stretch",
-  },
-  statusStripCard: {
-    flex: 1,
+  metaBox2x2: {
     borderRadius: RADII.card,
     borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 9,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  statusStripLabel: {
-    fontSize: 11,
-    fontWeight: "500",
-    lineHeight: 14,
-  },
-  statusStripVal: {
-    fontSize: 14,
-    fontWeight: "800",
-    fontVariant: ["tabular-nums"],
-    lineHeight: 18,
-  },
-  statusStripStatus: {
-    fontSize: 12.5,
-    fontWeight: "700",
-    lineHeight: 17,
-  },
-  inlineDraftLink: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingVertical: 6,
-  },
-  searchBarWrap: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    borderRadius: RADII.card,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-  },
-  searchBarInput: {
-    flex: 1,
-    fontSize: 13,
-    paddingVertical: 0,
-  },
-  bottomSheetOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(15,12,32,0.5)",
-    justifyContent: "flex-end",
-  },
-  bottomSheetCard: {
-    width: "100%",
-    maxWidth: 480,
-    alignSelf: "center",
-    borderTopLeftRadius: RADII.hero,
-    borderTopRightRadius: RADII.hero,
-    borderWidth: 1,
-    padding: SPACING.md,
-    gap: SPACING.sm,
-  },
-  presetWrap: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 6,
-  },
-  presetChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  rteContainer: {
-    borderRadius: RADII.card,
-    borderWidth: 1,
-    overflow: "hidden",
-  },
-  rteToolbar: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    borderBottomWidth: 1,
-  },
-  rteToolBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: RADII.input,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  rteTextInput: {
-    minHeight: 112,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 13,
-    fontWeight: "500",
-    lineHeight: 19,
-    textAlignVertical: "top",
-  },
-  rteFooterRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 10,
-    paddingBottom: 8,
-    gap: 8,
-  },
-  miniPresetChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  charCountText: {
-    fontSize: 11.5,
-    fontWeight: "500",
-    fontVariant: ["tabular-nums"],
-  },
-  labelRowBetween: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 4,
-  },
-  reviewGrid: {
+    padding: 10,
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
   },
-  reviewBox: {
-    width: "48%",
-    flexGrow: 1,
-    borderRadius: RADII.card,
-    borderWidth: 1,
-    padding: 10,
-    gap: 3,
-  },
-  reviewLabel: {
-    fontSize: 11,
-    fontWeight: "600",
-  },
-  reviewVal: {
-    fontSize: 13,
-    fontWeight: "700",
-  },
-  reviewSub: {
-    fontSize: 11.5,
-    fontWeight: "600",
-  },
-  summaryStrip: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderRadius: RADII.card,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  reviewHeaderRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  reviewIconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: RADII.input,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  readyBadgePill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    borderRadius: RADII.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  scheduleStripBox: {
-    flexDirection: "row",
-    borderRadius: RADII.card,
-    borderWidth: 1,
-    padding: 10,
-    gap: 6,
-  },
-  scheduleCol: {
-    flex: 1,
-    minWidth: 0,
-  },
-  reviewMetaLabel: {
-    fontSize: 11,
-    fontWeight: "500",
-    lineHeight: 14,
-  },
-  reviewMetaVal: {
-    fontSize: 12,
-    fontWeight: "700",
-    fontVariant: ["tabular-nums"],
-    marginTop: 2,
-  },
-  fourMetricGrid: {
-    flexDirection: "row",
-    gap: 6,
-    alignItems: "stretch",
-  },
-  fourMetricBox: {
-    flex: 1,
-    borderRadius: RADII.card,
-    borderWidth: 1,
-    paddingVertical: 8,
+  metaCell: { width: "47%", flexDirection: "row", alignItems: "center", gap: 6 },
+  metaCellText: { fontSize: 12, fontWeight: "500", flex: 1 },
+  addActionCard: {
+    borderRadius: RADII.hero,
+    paddingVertical: 12,
     paddingHorizontal: 6,
     alignItems: "center",
     justifyContent: "center",
+    gap: 7,
   },
-  fourMetricVal: {
-    fontSize: 13,
-    fontWeight: "700",
-    fontVariant: ["tabular-nums"],
-    marginTop: 2,
-  },
-  editRightRow: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-  },
-  inlineEditLink: {
-    flexDirection: "row",
+  addActionIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     alignItems: "center",
-    gap: 4,
+    justifyContent: "center",
   },
-  qTableHead: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 6,
-  },
-  qTableHeadText: {
-    fontSize: 11.5,
-    fontWeight: "600",
-  },
-  qTableRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 8,
-  },
-  qTableCell: {
-    fontSize: 12.5,
-    fontWeight: "500",
-  },
-  tabularText: {
-    fontVariant: ["tabular-nums"],
-  },
-  qTableTotalRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: RADII.input,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-    marginTop: 2,
-  },
-  qTableTotalText: {
-    fontSize: 13,
-    fontWeight: "700",
-  },
-  guidelineBox: {
+  addActionLabel: { fontWeight: "700", textAlign: "center" },
+  summaryTile: {
+    flex: 1,
     borderRadius: RADII.card,
     borderWidth: 1,
-    padding: 9,
+    paddingHorizontal: 10,
+    paddingVertical: 9,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
-  statusChipMini: {
-    borderRadius: RADII.pill,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    marginTop: 5,
-  },
-  infoBannerCard: {
-    borderRadius: RADII.hero,
+  countPill: { borderRadius: RADII.pill, paddingHorizontal: 8, paddingVertical: 2 },
+  miniToolBtn: {
+    borderRadius: 8,
     borderWidth: 1,
-    padding: SPACING.md,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+  },
+  bulkBar: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    padding: 8,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+  },
+  bulkChip: { borderRadius: 8, borderWidth: 1, paddingHorizontal: 9, paddingVertical: 5 },
+  emptyQuestionsWrap: { alignItems: "center", paddingVertical: 22, paddingHorizontal: 12 },
+  questionItemCard: {
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    padding: 10,
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 10,
+    gap: 8,
   },
-  dialogCancelBtn: {
-    flex: 1,
-    borderRadius: RADII.input,
+  checkBoxBox: {
+    width: 19,
+    height: 19,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 2,
+  },
+  moveHandleBtn: { padding: 2, marginTop: 1 },
+  qItemMetaRow: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" },
+  qNumBadge: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  qTypeBadge: { borderRadius: RADII.pill, paddingHorizontal: 8, paddingVertical: 2 },
+  circleIconBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  overviewBlock: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+    borderRadius: RADII.card,
     borderWidth: 1,
-    paddingVertical: 10,
-    alignItems: "center",
-    justifyContent: "center",
+    padding: 10,
   },
-  dialogConfirmBtn: {
-    borderRadius: RADII.input,
-    paddingVertical: 10,
+  reviewMetaLabel: { fontSize: 11, fontWeight: "600" },
+  reviewMetaVal: { fontSize: 13, fontWeight: "700", marginTop: 1 },
+  marksStripRow: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "space-between",
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
-  warnBox: {
+  summaryRichCard: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
     borderRadius: RADII.card,
+    borderWidth: 1,
     padding: 10,
   },
+  summaryCircleIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  viewQuestionsBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    paddingVertical: 10,
+  },
+  eligibilityBox: {
+    flex: 1,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    paddingVertical: 10,
+    alignItems: "center",
+    gap: 2,
+  },
+  eligibilityVal: { fontSize: 19, fontWeight: "700" },
+  validationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  bottomActionGrid: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 4 },
+  draftOutlineBtn: {
+    width: "100%",
+    height: 46,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    borderRadius: RADII.card,
+    borderWidth: 1.5,
+    paddingHorizontal: 10,
+  },
+  draftBtnText: { fontSize: 13.5, fontWeight: "700" },
+  nextGradBtn: {
+    width: "100%",
+    height: 46,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    borderRadius: RADII.card,
+    paddingHorizontal: 10,
+  },
+  nextBtnText: { fontSize: 13.5, fontWeight: "700", color: "#FFFFFF" },
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(15,12,32,0.55)",
@@ -5045,7 +5400,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: SPACING.md,
     gap: SPACING.sm,
-    maxWidth: 460,
+    maxWidth: 450,
     width: "100%",
     alignSelf: "center",
   },
@@ -5062,13 +5417,51 @@ const styles = StyleSheet.create({
     borderRadius: RADII.card,
     borderWidth: 1,
     paddingHorizontal: 12,
-    paddingVertical: 11,
+    paddingVertical: 10,
     gap: 8,
   },
+  searchBarWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+  searchBarInput: { flex: 1, fontSize: 13 },
+  filterChip: {
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  bankRowCard: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    padding: 10,
+  },
+  dialogCancelBtn: {
+    flex: 1,
+    height: 44,
+    borderRadius: RADII.input,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dialogConfirmBtn: {
+    height: 44,
+    borderRadius: RADII.input,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   successCircle: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -5085,9 +5478,5 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 5,
   },
-  toastText: {
-    color: "#FFFFFF",
-    fontSize: 12,
-    fontWeight: "600",
-  },
+  toastText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600" },
 });

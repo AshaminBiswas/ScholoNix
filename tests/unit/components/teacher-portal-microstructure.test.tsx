@@ -356,10 +356,15 @@ describe("Starter Plan 9: Teacher Portal Core Micro-Structure & Light/Dark UI", 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
     expect(String(fetchMock.mock.calls[2]?.[1]?.body)).toContain("SAVE_QUESTION_PAPER");
 
-    // 5. Class Attendance Marking -> mark Sneha Absent & save
+    // 5. Class Attendance Marking -> unmarked students must be explicitly marked before saving
     fireEvent.click(screen.getAllByRole("button", { name: /Mark Attendance/i })[0]!);
     const snehaGroup = screen.getByRole("group", { name: "Status for Sneha Nair" });
     fireEvent.click(snehaGroup.querySelector("button:nth-child(2)")!);
+    fireEvent.click(screen.getByRole("button", { name: /Save Class Attendance/i }));
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+
+    const rohanGroup = screen.getByRole("group", { name: "Status for Rohan Mehta" });
+    fireEvent.click(rohanGroup.querySelector("button:nth-child(1)")!);
     fireEvent.click(screen.getByRole("button", { name: /Save Class Attendance/i }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(4));
     expect(String(fetchMock.mock.calls[3]?.[1]?.body)).toContain("MARK_CLASS_ATTENDANCE");

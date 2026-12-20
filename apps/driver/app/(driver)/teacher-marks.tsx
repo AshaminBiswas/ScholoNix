@@ -19,7 +19,6 @@ import {
   Eye,
   FileSpreadsheet,
   FileText,
-  Plus,
   Search,
   Trash2,
   X,
@@ -32,7 +31,6 @@ import {
   TYPOGRAPHY,
   type TeacherMockExamItem,
   type TeacherQuestionPaperItem,
-  type TeacherQuestionType,
 } from "@scholonix/mobile-shared";
 import { useSmoothKeyTransition } from "@scholonix/mobile-ui";
 import {
@@ -56,14 +54,6 @@ interface MarkDraft {
   scoreText: string;
   isAbsent: boolean;
   remarks: string;
-}
-
-interface DraftMockQ {
-  id: string;
-  prompt: string;
-  questionType: TeacherQuestionType;
-  marks: string;
-  answer: string;
 }
 
 export default function TeacherMarksScreen() {
@@ -90,18 +80,7 @@ export default function TeacherMarksScreen() {
   const [drafts, setDrafts] = useState<Record<string, MarkDraft>>({});
   const [saving, setSaving] = useState(false);
 
-  // Mock Exam Builder state
-  const [mockTitle, setMockTitle] = useState("");
-  const [mockClassKey, setMockClassKey] = useState("");
-  const [mockSubject, setMockSubject] = useState("");
-  const [mockDate, setMockDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [mockDuration, setMockDuration] = useState("45");
-  const [mockTotalMarks, setMockTotalMarks] = useState("25");
-  const [mockPassingMarks, setMockPassingMarks] = useState("10");
-  const [mockQuestions, setMockQuestions] = useState<DraftMockQ[]>([
-    { id: "mq-1", prompt: "", questionType: "MCQ", marks: "2", answer: "" },
-  ]);
-  const [savingMock, setSavingMock] = useState(false);
+  // Mock Exam Marks Modal state
   const [mockMarksExam, setMockMarksExam] = useState<TeacherMockExamItem | null>(null);
   const [mockMarksDraft, setMockMarksDraft] = useState<Record<string, MarkDraft>>({});
   const [savingMockMarks, setSavingMockMarks] = useState(false);
@@ -178,16 +157,12 @@ export default function TeacherMarksScreen() {
   useEffect(() => {
     if (sectionOptions.length > 0) {
       const first = sectionOptions[0]!;
-      if (!mockClassKey) {
-        setMockClassKey(first.key);
-        if (!mockSubject) setMockSubject(first.subject);
-      }
       if (!qpClassKey) {
         setQpClassKey(first.key);
         if (!qpSubject) setQpSubject(first.subject);
       }
     }
-  }, [mockClassKey, mockSubject, qpClassKey, qpSubject, sectionOptions]);
+  }, [qpClassKey, qpSubject, sectionOptions]);
 
   useEffect(() => {
     if (!selectedPaperId && papers.length > 0) {
@@ -309,55 +284,6 @@ export default function TeacherMarksScreen() {
       });
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleSaveMockExam = async () => {
-    const sec = sectionOptions.find((s) => s.key === mockClassKey) ?? sectionOptions[0];
-    if (!sec || mockTitle.trim().length < 2) {
-      setBanner({ ok: false, text: "Enter mock exam title and select a class." });
-      return;
-    }
-    const questions = mockQuestions
-      .filter((q) => q.prompt.trim().length > 0)
-      .map((q) => ({
-        prompt: q.prompt.trim(),
-        questionType: q.questionType,
-        marks: Math.max(1, Number(q.marks) || 1),
-        correctAnswer: q.answer.trim() || null,
-      }));
-    if (questions.length === 0) {
-      setBanner({ ok: false, text: "Add at least one mock question prompt." });
-      return;
-    }
-
-    setSavingMock(true);
-    setBanner(null);
-    try {
-      await sendTeacherAction(
-        {
-          action: "SAVE_MOCK_EXAM",
-          title: mockTitle.trim(),
-          className: sec.className,
-          sectionName: sec.sectionName,
-          subjectName: mockSubject.trim() || sec.subject,
-          scheduledDate: mockDate.trim(),
-          durationMinutes: Math.max(5, Number(mockDuration) || 45),
-          totalMarks: Math.max(1, Number(mockTotalMarks) || 25),
-          passingMarks: Math.max(0, Number(mockPassingMarks) || 10),
-          status: "PUBLISHED",
-          questions,
-        },
-        false,
-      );
-      setMockTitle("");
-      setMockQuestions([{ id: "mq-1", prompt: "", questionType: "MCQ", marks: "2", answer: "" }]);
-      setBanner({ ok: true, text: "Mock exam created and published to your workspace." });
-      await queryClient.invalidateQueries({ queryKey: ["teacher-portal"] });
-    } catch (err) {
-      setBanner({ ok: false, text: err instanceof Error ? err.message : t("common.retry") });
-    } finally {
-      setSavingMock(false);
     }
   };
 
@@ -776,151 +702,15 @@ export default function TeacherMarksScreen() {
               <View style={styles.iconRow}>
                 <FileSpreadsheet size={18} color={tokens.primary} />
                 <Text style={[styles.sectionTitle, { color: tokens.textPrimary }]}>
-                  {t("teacher.createMockExamBtn")}
+                  Conduct &amp; Mock Exams
                 </Text>
               </View>
-
-              <View style={styles.wrapRow}>
-                {sectionOptions.map((sec) => {
-                  const active = mockClassKey === sec.key;
-                  return (
-                    <Pressable
-                      key={sec.key}
-                      onPress={() => {
-                        setMockClassKey(sec.key);
-                        setMockSubject(sec.subject);
-                      }}
-                      style={[
-                        styles.chip,
-                        {
-                          backgroundColor: active ? tokens.deepPurple : tokens.tileBg,
-                          borderColor: active ? tokens.deepPurple : tokens.tileBorder,
-                        },
-                      ]}
-                    >
-                      <Text style={{ fontSize: 11, fontWeight: "700", color: active ? "#FFFFFF" : tokens.textPrimary }}>
-                        {sec.className}-{sec.sectionName}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-
-              <TextInput
-                value={mockTitle}
-                onChangeText={setMockTitle}
-                placeholder="Mock Exam Title (e.g. Unit 2 Weekly Practice)"
-                placeholderTextColor={tokens.textMuted}
-                style={[styles.remarkInput, { borderColor: tokens.surfaceBorder, backgroundColor: tokens.tileBg, color: tokens.textPrimary, paddingVertical: 10 }]}
-              />
-
-              <View style={styles.rowGap8}>
-                <TextInput
-                  value={mockSubject}
-                  onChangeText={setMockSubject}
-                  placeholder="Subject"
-                  placeholderTextColor={tokens.textMuted}
-                  style={[styles.remarkInput, { flex: 1, borderColor: tokens.surfaceBorder, backgroundColor: tokens.tileBg, color: tokens.textPrimary, paddingVertical: 10 }]}
-                />
-                <TextInput
-                  value={mockDate}
-                  onChangeText={setMockDate}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor={tokens.textMuted}
-                  style={[styles.remarkInput, { width: 118, borderColor: tokens.surfaceBorder, backgroundColor: tokens.tileBg, color: tokens.textPrimary, paddingVertical: 10 }]}
-                />
-              </View>
-
-              <View style={styles.rowGap8}>
-                <TextInput
-                  value={mockDuration}
-                  onChangeText={setMockDuration}
-                  keyboardType="number-pad"
-                  placeholder="Mins"
-                  placeholderTextColor={tokens.textMuted}
-                  style={[styles.remarkInput, { flex: 1, borderColor: tokens.surfaceBorder, backgroundColor: tokens.tileBg, color: tokens.textPrimary, paddingVertical: 10 }]}
-                />
-                <TextInput
-                  value={mockTotalMarks}
-                  onChangeText={setMockTotalMarks}
-                  keyboardType="number-pad"
-                  placeholder="Total Marks"
-                  placeholderTextColor={tokens.textMuted}
-                  style={[styles.remarkInput, { flex: 1, borderColor: tokens.surfaceBorder, backgroundColor: tokens.tileBg, color: tokens.textPrimary, paddingVertical: 10 }]}
-                />
-                <TextInput
-                  value={mockPassingMarks}
-                  onChangeText={setMockPassingMarks}
-                  keyboardType="number-pad"
-                  placeholder="Pass Marks"
-                  placeholderTextColor={tokens.textMuted}
-                  style={[styles.remarkInput, { flex: 1, borderColor: tokens.surfaceBorder, backgroundColor: tokens.tileBg, color: tokens.textPrimary, paddingVertical: 10 }]}
-                />
-              </View>
-
-              {mockQuestions.map((q, idx) => (
-                <View key={q.id} style={[styles.subCard, { backgroundColor: tokens.tileBg, borderColor: tokens.tileBorder }]}>
-                  <View style={styles.rowBetween}>
-                    <Text style={{ fontSize: 12, fontWeight: "800", color: tokens.primary }}>
-                      Question {idx + 1}
-                    </Text>
-                    <View style={styles.rowGap8}>
-                      {(["MCQ", "SHORT", "LONG"] as TeacherQuestionType[]).map((qt) => (
-                        <Pressable
-                          key={qt}
-                          onPress={() =>
-                            setMockQuestions((prev) =>
-                              prev.map((item) => (item.id === q.id ? { ...item, questionType: qt } : item)),
-                            )
-                          }
-                          style={[
-                            styles.miniChip,
-                            {
-                              backgroundColor: q.questionType === qt ? tokens.deepPurple : tokens.surfaceElevated,
-                            },
-                          ]}
-                        >
-                          <Text style={{ fontSize: 10, fontWeight: "800", color: q.questionType === qt ? "#FFFFFF" : tokens.textPrimary }}>
-                            {qt}
-                          </Text>
-                        </Pressable>
-                      ))}
-                    </View>
-                  </View>
-
-                  <TextInput
-                    value={q.prompt}
-                    onChangeText={(val) =>
-                      setMockQuestions((prev) =>
-                        prev.map((item) => (item.id === q.id ? { ...item, prompt: val } : item)),
-                      )
-                    }
-                    placeholder="Question prompt..."
-                    placeholderTextColor={tokens.textMuted}
-                    style={[styles.remarkInput, { borderColor: tokens.surfaceBorder, backgroundColor: tokens.surfaceElevated, color: tokens.textPrimary, paddingVertical: 9 }]}
-                  />
-                </View>
-              ))}
-
-              <Pressable
-                onPress={() =>
-                  setMockQuestions((prev) => [
-                    ...prev,
-                    { id: `mq-${Date.now()}`, prompt: "", questionType: "SHORT", marks: "5", answer: "" },
-                  ])
-                }
-                style={styles.inlineLink}
-              >
-                <Plus size={14} color={tokens.primary} />
-                <Text style={{ fontSize: 12, fontWeight: "800", color: tokens.primary }}>
-                  Add Question
-                </Text>
-              </Pressable>
-
+              <Text style={[styles.caption, { color: tokens.textMuted }]}>
+                Create exams with Question Bank questions, instructions, and student schedule sync in the unified Conduct Exam wizard, then record student marks here.
+              </Text>
               <PrimaryButton
-                label={t("teacher.createMockExamBtn")}
-                onPress={() => void handleSaveMockExam()}
-                loading={savingMock}
+                label="Conduct New Exam"
+                onPress={() => router.push("/(driver)/teacher-create-exam" as Href)}
               />
             </AppCard>
 
@@ -948,6 +738,16 @@ export default function TeacherMarksScreen() {
                       >
                         <Text style={{ fontSize: 11, fontWeight: "800", color: "#FFFFFF" }}>
                           Enter Mock Marks ({m.marks.length})
+                        </Text>
+                      </AnimatedScaleTile>
+                      <AnimatedScaleTile
+                        onPress={() =>
+                          router.push(`/(driver)/teacher-create-exam?mockExamId=${m.id}` as Href)
+                        }
+                        style={[styles.miniCta, { backgroundColor: tokens.lavenderBg }]}
+                      >
+                        <Text style={{ fontSize: 11, fontWeight: "800", color: tokens.primary }}>
+                          Edit
                         </Text>
                       </AnimatedScaleTile>
                       <AnimatedScaleTile

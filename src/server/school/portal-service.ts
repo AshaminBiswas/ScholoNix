@@ -9,8 +9,9 @@ import { academicsRepository } from "@/server/school/academics-repository";
 import { attendanceRepository } from "@/server/school/attendance-repository";
 import { attendanceService } from "@/server/school/attendance-service";
 import { examsService } from "@/server/school/exams-service";
+import { examsRepository } from "@/server/school/exams-repository";
 import { feesService } from "@/server/school/fees-service";
-import { portalCoreStore } from "@/server/school/portal-core-store";
+import { portalCoreStore, type TeacherExamScheduleMetaRecord } from "@/server/school/portal-core-store";
 import { communicationService } from "@/server/school/communication-service";
 import { resourceService } from "@/server/school/resource-service";
 import { leaderboardService } from "@/server/school/leaderboard-service";
@@ -32,6 +33,7 @@ import { getObjectStorageAdapter } from "@/server/storage/storage-registry";
 import { isCalendarEventVisibleToRole } from "@/modules/academics/calendar-utils";
 import { academicStructureStore } from "./academic-structure-store";
 import type { StudentMarkStatus } from "@/modules/attendance/types";
+import type { ExamRecord, ExamTimetablePaperRecord, ExamType } from "@/modules/exams/types";
 
 async function resolveStudentPhotoUrl(
   studentId: string,
@@ -709,6 +711,8 @@ async function buildPortalEnrichment(params: {
     transportAssignment,
     leaveRequests,
     admSnap,
+    examScheduleMeta,
+    examsState,
   ] = await Promise.all([
     resolveSchoolInfo(params.actor.schoolId, params.actor.schoolName),
     examsService
@@ -797,19 +801,40 @@ async function buildPortalEnrichment(params: {
     params.className
       ? admissionsRepository.getTenantSnapshot(params.actor.schoolId).catch(() => null)
       : Promise.resolve(null),
+    portalCoreStore
+      .listExamScheduleMeta({ schoolId: params.actor.schoolId })
+      .catch(() => ({} as Record<string, TeacherExamScheduleMetaRecord>)),
+    examsRepository.getState(params.actor.schoolId).catch(() => null),
   ]);
 
-  // Published Exam Schedules matching student's class (or ALL)
+  // Published Exam Schedules matching student's class & section (or ALL)
   const publishedExamSchedules: PortalExamScheduleItem[] = [];
-  if (examsWs) {
-    const examById = new Map(examsWs.exams.map((ex) => [ex.id, ex]));
-    for (const paper of examsWs.papers) {
+  if (examsState) {
+    const examById = new Map(examsState.exams.map((ex) => [ex.id, ex]));
+    for (const paper of examsState.papers) {
       const exam = examById.get(paper.examId);
-      if (!exam || exam.status === "DRAFT") continue;
+      if (!exam) continue;
+      const meta = examScheduleMeta[paper.id];
+      const effectiveStatus =
+        meta?.paperStatus ??
+        (exam.status === "DRAFT"
+          ? "DRAFT"
+          : exam.status === "PUBLISHED"
+            ? "COMPLETED"
+            : "PUBLISHED");
+      if (effectiveStatus === "DRAFT") continue;
       if (
         params.className &&
         paper.className.toLowerCase() !== "all" &&
         paper.className.toLowerCase() !== params.className.toLowerCase()
+      ) {
+        continue;
+      }
+      if (
+        params.sectionName &&
+        paper.sectionName &&
+        paper.sectionName.toLowerCase() !== "all" &&
+        paper.sectionName.toLowerCase() !== params.sectionName.toLowerCase()
       ) {
         continue;
       }
@@ -818,14 +843,24 @@ async function buildPortalEnrichment(params: {
         examId: exam.id,
         examTitle: exam.title,
         term: exam.term,
+        academicYear: exam.academicYear,
+        examType: meta?.examTypeLabel ?? exam.examType ?? null,
+        className: paper.className,
+        sectionName: paper.sectionName,
         subjectName: paper.subjectName,
         examDate: paper.examDate,
         startTime: paper.startTime,
         endTime: paper.endTime,
         roomName: paper.roomName,
         maxMarks: paper.maxMarks,
+        passingMarks: paper.passingMarks,
+        instructions: meta?.instructions ?? exam.description ?? null,
+        status: effectiveStatus === "COMPLETED" ? "Completed" : "Published",
       });
     }
+    publishedExamSchedules.sort(
+      (a, b) => a.examDate.localeCompare(b.examDate) || a.startTime.localeCompare(b.startTime),
+    );
   }
 
   // Merge published Exam Results from examsModuleV1 when DB exam rows are absent
@@ -1424,6 +1459,7 @@ async function buildTeacherOperationalEnrichment(params: {
     homeworkMetaList,
     homeworkSettings,
     commsNotices,
+    examScheduleMeta,
   ] =
     await Promise.all([
       resolveSchoolInfo(params.actor.schoolId, params.actor.schoolName),
@@ -1512,6 +1548,9 @@ async function buildTeacherOperationalEnrichment(params: {
           })),
         })
         .catch(() => ({ notices: [], inAppNotifications: [] })),
+      portalCoreStore
+        .listExamScheduleMeta({ schoolId: params.actor.schoolId })
+        .catch(() => ({} as Record<string, TeacherExamScheduleMetaRecord>)),
     ]);
 
   const rosterByStudentId = new Map<string, TeacherRosterStudentItem>();
@@ -1598,17 +1637,29 @@ async function buildTeacherOperationalEnrichment(params: {
   for (const paper of examsWs?.papers ?? []) {
     const exam = examMap.get(paper.examId);
     if (!exam) continue;
+    const meta = examScheduleMeta[paper.id];
     const clsLower = paper.className.trim().toLowerCase();
     const subjLower = paper.subjectName.trim().toLowerCase();
+    const createdByMe = Boolean(meta?.teacherId && meta.teacherId === params.teacherId);
     const classAllowed =
       scope.classNames.size === 0 ? params.isPreviewMode : scope.classNames.has(clsLower);
     const subjectAllowed = scope.subjects.size === 0 ? true : scope.subjects.has(subjLower);
-    if (!params.isPreviewMode && (!classAllowed || !subjectAllowed)) continue;
+    if (!params.isPreviewMode && !createdByMe && (!classAllowed || !subjectAllowed)) continue;
+
+    const effectivePaperStatus: "DRAFT" | "PUBLISHED" | "COMPLETED" =
+      meta?.paperStatus ??
+      (exam.status === "DRAFT"
+        ? "DRAFT"
+        : exam.status === "PUBLISHED"
+          ? "COMPLETED"
+          : "PUBLISHED");
 
     assignedExamPapers.push({
       examId: exam.id,
       examTitle: exam.title,
       examStatus: exam.status,
+      examType: exam.examType ?? null,
+      examTypeLabel: meta?.examTypeLabel ?? null,
       term: exam.term,
       academicYear: exam.academicYear,
       paperId: paper.id,
@@ -1618,8 +1669,12 @@ async function buildTeacherOperationalEnrichment(params: {
       examDate: paper.examDate,
       startTime: paper.startTime,
       endTime: paper.endTime,
+      roomName: paper.roomName,
       maxMarks: paper.maxMarks,
       passingMarks: paper.passingMarks,
+      instructions: meta?.instructions ?? exam.description ?? null,
+      paperStatus: effectivePaperStatus,
+      createdByTeacherId: meta?.teacherId ?? null,
     });
   }
 
@@ -3228,12 +3283,24 @@ export const portalService = {
       className: string;
       sectionName: string;
       subjectName?: string;
+      overrideHoliday?: boolean;
       entries: Array<{ studentId: string; status: StudentMarkStatus; remarks?: string | null }>;
       correctionReason?: string | null;
     },
   ) {
     const isLeadership = isSchoolLeadership(actor.role);
     const resolvedTeacher = await resolveTeacherProfileForActor(actor);
+
+    const parsedDay = /^\d{4}-\d{2}-\d{2}$/.test(input.attendanceDate.trim())
+      ? new Date(`${input.attendanceDate.trim()}T12:00:00Z`).getUTCDay()
+      : -1;
+    if (parsedDay === 0 && !input.overrideHoliday) {
+      throw new ValidationError(
+        "Sunday is a weekly off by default. Enable Working Sunday override to mark attendance.",
+      );
+    }
+
+    const isDailyMode = !input.subjectName || input.subjectName.trim() === "DAY_START";
 
     if (!isLeadership) {
       if (!resolvedTeacher.teacher) {
@@ -3256,6 +3323,24 @@ export const portalService = {
           `Forbidden: You are not assigned to mark attendance for ${input.className} - ${input.sectionName || "A"}.`,
         );
       }
+
+      if (isDailyMode && resolvedTeacher.teacher.allocations.length > 0) {
+        const ctAllocs = resolvedTeacher.teacher.allocations.filter((a) => a.isClassTeacher);
+        const ctScope = buildTeacherAssignmentScope(
+          ctAllocs.map((a) => ({
+            className: a.className,
+            sectionName: a.sectionName,
+            subjectName: a.subjectName,
+          })),
+          [],
+          [],
+        );
+        if (!matchesTeacherClassSection(ctScope, input.className, input.sectionName || "A")) {
+          throw new AuthorizationError(
+            `Forbidden: Only the assigned Class Teacher for ${input.className} - ${input.sectionName || "A"} can mark daily attendance.`,
+          );
+        }
+      }
     }
 
     return attendanceService.saveSession(
@@ -3271,12 +3356,12 @@ export const portalService = {
       },
       {
         attendanceDate: input.attendanceDate,
-        mode: input.subjectName && input.subjectName !== "DAY_START" ? "EVERY_CLASS" : "DAILY_START",
+        mode: !isDailyMode ? "EVERY_CLASS" : "DAILY_START",
         className: input.className,
         sectionName: input.sectionName || "A",
         subjectName: input.subjectName?.trim() || "DAY_START",
         periodLabel: "DAY",
-        overrideHoliday: false,
+        overrideHoliday: Boolean(input.overrideHoliday),
         correctionReason: input.correctionReason ?? null,
         entries: input.entries,
       },
@@ -4658,12 +4743,14 @@ export const portalService = {
       id?: string | null;
       title: string;
       examType?: string | null;
+      academicSession?: string | null;
       className: string;
       sectionName: string;
       subjectName: string;
       scheduledDate: string;
       startTime?: string | null;
       endTime?: string | null;
+      venue?: string | null;
       durationMinutes: number;
       examMode?: "Offline" | "Online" | "Hybrid" | null;
       totalMarks: number;
@@ -4727,12 +4814,14 @@ export const portalService = {
       teacherName: resolved.teacherName,
       title: input.title,
       examType: input.examType,
+      academicSession: input.academicSession,
       className: input.className,
       sectionName: input.sectionName,
       subjectName: input.subjectName,
       scheduledDate: input.scheduledDate,
       startTime: input.startTime,
       endTime: input.endTime,
+      venue: input.venue,
       durationMinutes: input.durationMinutes,
       examMode: input.examMode,
       totalMarks: input.totalMarks,
@@ -4751,6 +4840,115 @@ export const portalService = {
       status: input.status,
       questions: normalizedQuestions,
     });
+
+    // Sync linked exam schedule paper for student/parent portal visibility when addToExamSchedule is enabled
+    const mockPaperId = `mock-paper-${saved.id}`;
+    const mockExamRecordId = `mock-exam-${saved.id}`;
+    const syncStart = saved.startTime?.trim() || "10:00";
+    const syncEnd = saved.endTime?.trim() || "11:00";
+    const hasValidTimes =
+      /^\d{2}:\d{2}$/.test(syncStart) && /^\d{2}:\d{2}$/.test(syncEnd) && syncEnd > syncStart;
+    const mappedExamType: ExamType =
+      (saved.examType ?? "").toLowerCase().includes("unit")
+        ? "UNIT_TEST"
+        : (saved.examType ?? "").toLowerCase().includes("practical")
+          ? "PRACTICAL"
+          : "TERM_EXAM";
+
+    if (saved.addToExamSchedule !== false && hasValidTimes) {
+      let syncedSchedule = false;
+      await examsRepository.saveState(actor.schoolId, (state) => {
+        const cleanSection = saved.sectionName.trim() || "A";
+        const otherPapers = state.papers.filter((p) => p.id !== mockPaperId);
+        const hasClash = otherPapers.some(
+          (existing) =>
+            existing.className.trim().toLowerCase() === saved.className.trim().toLowerCase() &&
+            (existing.sectionName.trim().toLowerCase() === cleanSection.toLowerCase() ||
+              existing.sectionName.trim().toLowerCase() === "all" ||
+              cleanSection.toLowerCase() === "all") &&
+            existing.examDate === saved.scheduledDate &&
+            syncStart < existing.endTime &&
+            syncEnd > existing.startTime,
+        );
+        if (hasClash) {
+          return state;
+        }
+        syncedSchedule = true;
+        const exams = [...state.exams];
+        const exIdx = exams.findIndex((e) => e.id === mockExamRecordId);
+        const exStatus =
+          saved.status === "DRAFT"
+            ? "DRAFT"
+            : saved.status === "COMPLETED"
+              ? "PUBLISHED"
+              : "SCHEDULED";
+        const nextExamRecord: ExamRecord = {
+          id: mockExamRecordId,
+          schoolId: actor.schoolId,
+          title: saved.title,
+          examType: mappedExamType,
+          academicYear: saved.academicSession?.trim() || "2026 – 2027",
+          term: saved.examType?.trim() || saved.title,
+          classScope: saved.className,
+          startDate: saved.scheduledDate,
+          endDate: saved.scheduledDate,
+          description: saved.instructions,
+          status: exStatus,
+          publishedAt:
+            saved.status === "DRAFT"
+              ? null
+              : (exIdx >= 0 ? exams[exIdx]!.publishedAt : null) ?? saved.updatedAt,
+          publishedByName: saved.status === "DRAFT" ? null : saved.teacherName,
+          createdByName: exIdx >= 0 ? exams[exIdx]!.createdByName : saved.teacherName,
+          createdAt: exIdx >= 0 ? exams[exIdx]!.createdAt : saved.createdAt,
+          updatedAt: saved.updatedAt,
+        };
+        if (exIdx >= 0) exams[exIdx] = nextExamRecord;
+        else exams.unshift(nextExamRecord);
+
+        const papers = [...state.papers];
+        const pIdx = papers.findIndex((p) => p.id === mockPaperId);
+        const nextPaper: ExamTimetablePaperRecord = {
+          id: mockPaperId,
+          examId: mockExamRecordId,
+          className: saved.className,
+          sectionName: cleanSection,
+          subjectName: saved.subjectName,
+          examDate: saved.scheduledDate,
+          startTime: syncStart,
+          endTime: syncEnd,
+          roomName: saved.venue?.trim() || "Exam Hall – A",
+          invigilatorName: saved.teacherName,
+          maxMarks: saved.totalMarks,
+          passingMarks: saved.passingMarks,
+          sortOrder: pIdx >= 0 ? papers[pIdx]!.sortOrder : papers.length + 1,
+        };
+        if (pIdx >= 0) papers[pIdx] = nextPaper;
+        else papers.push(nextPaper);
+        return { ...state, exams, papers };
+      });
+      if (syncedSchedule) {
+        await portalCoreStore.upsertExamScheduleMeta({
+          schoolId: actor.schoolId,
+          records: [
+            {
+              paperId: mockPaperId,
+              examId: mockExamRecordId,
+              paperStatus: saved.status,
+              examTypeLabel: saved.examType?.trim() || "Unit Test",
+              instructions: saved.instructions,
+              teacherId: resolved.teacherId,
+            },
+          ],
+        });
+      }
+    } else if (saved.addToExamSchedule === false) {
+      await examsRepository.saveState(actor.schoolId, (state) => ({
+        ...state,
+        exams: state.exams.filter((e) => e.id !== mockExamRecordId),
+        papers: state.papers.filter((p) => p.id !== mockPaperId),
+      }));
+    }
 
     await logAuditEvent({
       schoolId: actor.schoolId,
@@ -4789,6 +4987,17 @@ export const portalService = {
       schoolId: actor.schoolId,
       mockExamId: input.mockExamId,
     });
+
+    const mockPaperId = `mock-paper-${input.mockExamId}`;
+    const mockExamRecordId = `mock-exam-${input.mockExamId}`;
+    await examsRepository.saveState(actor.schoolId, (state) => ({
+      ...state,
+      exams: state.exams.filter((e) => e.id !== mockExamRecordId),
+      papers: state.papers.filter((p) => p.id !== mockPaperId),
+    }));
+    await portalCoreStore
+      .deleteExamScheduleMeta({ schoolId: actor.schoolId, paperId: mockPaperId })
+      .catch(() => undefined);
 
     await logAuditEvent({
       schoolId: actor.schoolId,
@@ -5173,5 +5382,302 @@ export const portalService = {
     });
 
     return { affected };
+  },
+
+  async saveTeacherExamSchedule(
+    actor: PortalActorContext,
+    input: {
+      examId?: string | null;
+      paperId?: string | null;
+      examName: string;
+      examType: "Written" | "Unit Test" | "Practical" | "Oral / Viva";
+      academicYear: string;
+      className: string;
+      sectionName: string;
+      instructions?: string | null;
+      targetStatus: "DRAFT" | "PUBLISHED" | "COMPLETED";
+      papers: Array<{
+        id?: string | null;
+        subjectName: string;
+        examDate: string;
+        startTime: string;
+        endTime: string;
+        roomName: string;
+        maxMarks: number;
+        passingMarks: number;
+      }>;
+    },
+  ): Promise<{ examId: string; paperIds: string[] }> {
+    const cleanExamName = input.examName.trim();
+    const cleanYear = input.academicYear.trim() || "2026 – 2027";
+    const cleanClass = input.className.trim();
+    const cleanSection = input.sectionName.trim() || "A";
+    const cleanInstructions = input.instructions?.trim() || null;
+
+    if (!cleanExamName) throw new ValidationError("Examination Name is required.");
+    if (input.papers.length === 0) {
+      throw new ValidationError("Add at least one subject schedule.");
+    }
+
+    let resolvedActor!: Awaited<ReturnType<typeof resolveTeacherActorAndAssertScope>>;
+    for (const p of input.papers) {
+      if (p.endTime <= p.startTime) {
+        throw new ValidationError(`${p.subjectName}: End time must be after start time.`);
+      }
+      if (p.passingMarks > p.maxMarks) {
+        throw new ValidationError(`${p.subjectName}: Passing marks cannot exceed max marks.`);
+      }
+      resolvedActor = await resolveTeacherActorAndAssertScope(
+        actor,
+        cleanClass,
+        cleanSection,
+        p.subjectName,
+      );
+    }
+
+    const mappedExamType: ExamType =
+      input.examType === "Unit Test"
+        ? "UNIT_TEST"
+        : input.examType === "Practical" || input.examType === "Oral / Viva"
+          ? "PRACTICAL"
+          : "TERM_EXAM";
+
+    const existingMeta = await portalCoreStore.listExamScheduleMeta({ schoolId: actor.schoolId });
+    const nowIso = new Date().toISOString();
+    let targetExamId = "";
+    const savedPaperIds: string[] = [];
+
+    await examsRepository.saveState(actor.schoolId, (state) => {
+      const normalizedPapers = [...state.papers];
+      const normalizedExams = [...state.exams];
+
+      // Determine or create target ExamRecord matching (title, academicYear) or examId when single-exam edit
+      let targetExam: ExamRecord | undefined;
+      if (input.examId) {
+        const byId = normalizedExams.find((e) => e.id === input.examId);
+        if (
+          byId &&
+          byId.title.trim().toLowerCase() === cleanExamName.toLowerCase() &&
+          byId.academicYear.trim() === cleanYear
+        ) {
+          targetExam = byId;
+        }
+      }
+      if (!targetExam) {
+        targetExam = normalizedExams.find(
+          (e) =>
+            e.title.trim().toLowerCase() === cleanExamName.toLowerCase() &&
+            e.academicYear.trim() === cleanYear,
+        );
+      }
+
+      const sortedDates = input.papers.map((p) => p.examDate).sort();
+      const batchStart = sortedDates[0]!;
+      const batchEnd = sortedDates[sortedDates.length - 1]!;
+
+      if (!targetExam) {
+        targetExam = {
+          id: randomUUID(),
+          schoolId: actor.schoolId,
+          title: cleanExamName,
+          examType: mappedExamType,
+          academicYear: cleanYear,
+          term: cleanExamName,
+          classScope: cleanClass,
+          startDate: batchStart,
+          endDate: batchEnd,
+          description: cleanInstructions,
+          status: input.targetStatus === "DRAFT" ? "DRAFT" : "SCHEDULED",
+          publishedAt: input.targetStatus === "DRAFT" ? null : nowIso,
+          publishedByName: input.targetStatus === "DRAFT" ? null : resolvedActor.teacherName,
+          createdByName: resolvedActor.teacherName,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+        normalizedExams.unshift(targetExam);
+      }
+      targetExamId = targetExam.id;
+
+      // Conflict detection across active papers + batch papers
+      for (let i = 0; i < input.papers.length; i++) {
+        const candidate = input.papers[i]!;
+        const targetPaperId =
+          (i === 0 ? input.paperId?.trim() : null) || candidate.id?.trim() || randomUUID();
+
+        const checkAgainst = normalizedPapers.filter((existing) => existing.id !== targetPaperId);
+        const dupSubject = checkAgainst.find(
+          (existing) =>
+            existing.examId === targetExamId &&
+            existing.className.trim().toLowerCase() === cleanClass.toLowerCase() &&
+            (existing.sectionName.trim().toLowerCase() === cleanSection.toLowerCase() ||
+              existing.sectionName.trim().toLowerCase() === "all" ||
+              cleanSection.toLowerCase() === "all") &&
+            existing.subjectName.trim().toLowerCase() === candidate.subjectName.trim().toLowerCase(),
+        );
+        if (dupSubject) {
+          throw new ValidationError(
+            `${candidate.subjectName} is already scheduled in "${cleanExamName}" for ${cleanClass} – ${cleanSection}.`,
+          );
+        }
+
+        const timeOverlap = checkAgainst.find(
+          (existing) =>
+            existing.className.trim().toLowerCase() === cleanClass.toLowerCase() &&
+            (existing.sectionName.trim().toLowerCase() === cleanSection.toLowerCase() ||
+              existing.sectionName.trim().toLowerCase() === "all" ||
+              cleanSection.toLowerCase() === "all") &&
+            existing.examDate === candidate.examDate &&
+            candidate.startTime < existing.endTime &&
+            candidate.endTime > existing.startTime,
+        );
+        if (timeOverlap) {
+          throw new ValidationError(
+            `Schedule conflict with ${timeOverlap.subjectName} on ${candidate.examDate} (${timeOverlap.startTime}–${timeOverlap.endTime}).`,
+          );
+        }
+
+        const idx = normalizedPapers.findIndex((p) => p.id === targetPaperId);
+        const nextPaper: ExamTimetablePaperRecord = {
+          id: targetPaperId,
+          examId: targetExamId,
+          className: cleanClass,
+          sectionName: cleanSection,
+          subjectName: candidate.subjectName.trim(),
+          examDate: candidate.examDate,
+          startTime: candidate.startTime,
+          endTime: candidate.endTime,
+          roomName: candidate.roomName.trim(),
+          invigilatorName: idx >= 0 ? normalizedPapers[idx]!.invigilatorName ?? null : null,
+          maxMarks: candidate.maxMarks,
+          passingMarks: candidate.passingMarks,
+          sortOrder: idx >= 0 ? normalizedPapers[idx]!.sortOrder : normalizedPapers.length + 1,
+        };
+        if (idx >= 0) normalizedPapers[idx] = nextPaper;
+        else normalizedPapers.push(nextPaper);
+        savedPaperIds.push(targetPaperId);
+      }
+
+      // Recompute target exam date range and status
+      const examPapers = normalizedPapers.filter((p) => p.examId === targetExamId);
+      const dates = examPapers.map((p) => p.examDate).sort();
+      const anyNonDraft = examPapers.some((p) => {
+        if (savedPaperIds.includes(p.id)) return input.targetStatus !== "DRAFT";
+        const m = existingMeta[p.id];
+        return m ? m.paperStatus !== "DRAFT" : targetExam!.status !== "DRAFT";
+      });
+
+      const examIdx = normalizedExams.findIndex((e) => e.id === targetExamId);
+      if (examIdx >= 0) {
+        const prevEx = normalizedExams[examIdx]!;
+        normalizedExams[examIdx] = {
+          ...prevEx,
+          examType: mappedExamType,
+          startDate: dates[0] ?? prevEx.startDate,
+          endDate: dates[dates.length - 1] ?? prevEx.endDate,
+          description: cleanInstructions ?? prevEx.description,
+          status:
+            prevEx.status === "PUBLISHED"
+              ? "PUBLISHED"
+              : anyNonDraft
+                ? "SCHEDULED"
+                : "DRAFT",
+          publishedAt: anyNonDraft ? prevEx.publishedAt ?? nowIso : null,
+          publishedByName: anyNonDraft ? prevEx.publishedByName ?? resolvedActor.teacherName : null,
+          updatedAt: nowIso,
+        };
+      }
+
+      return { ...state, exams: normalizedExams, papers: normalizedPapers };
+    });
+
+    await portalCoreStore.upsertExamScheduleMeta({
+      schoolId: actor.schoolId,
+      records: savedPaperIds.map((paperId) => ({
+        paperId,
+        examId: targetExamId,
+        paperStatus: input.targetStatus,
+        examTypeLabel: input.examType,
+        instructions: cleanInstructions,
+        teacherId: resolvedActor.teacherId,
+      })),
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: input.paperId
+        ? "PORTAL_TEACHER_EXAM_SCHEDULE_UPDATED"
+        : "PORTAL_TEACHER_EXAM_SCHEDULE_CREATED",
+      entityType: "exam_timetable_papers",
+      entityId: savedPaperIds[0] ?? targetExamId,
+      details: {
+        examName: cleanExamName,
+        className: cleanClass,
+        sectionName: cleanSection,
+        targetStatus: input.targetStatus,
+        paperCount: savedPaperIds.length,
+      },
+    });
+
+    return { examId: targetExamId, paperIds: savedPaperIds };
+  },
+
+  async deleteTeacherExamSchedule(
+    actor: PortalActorContext,
+    input: { examId: string; paperId: string },
+  ): Promise<{ deleted: true }> {
+    const ws = await examsRepository.getState(actor.schoolId);
+    const paper = ws.papers.find((p) => p.id === input.paperId && p.examId === input.examId);
+    if (!paper) throw new ValidationError("Exam schedule not found.");
+
+    const resolved = await resolveTeacherActorAndAssertScope(
+      actor,
+      paper.className,
+      paper.sectionName,
+      paper.subjectName,
+    );
+    const meta = (await portalCoreStore.listExamScheduleMeta({ schoolId: actor.schoolId }))[
+      paper.id
+    ];
+    if (!resolved.isLeadership && meta?.teacherId && meta.teacherId !== resolved.teacherId) {
+      throw new AuthorizationError("Forbidden: You can only delete exam schedules you created.");
+    }
+
+    await examsRepository.saveState(actor.schoolId, (state) => {
+      const nextPapers = state.papers.filter((p) => p.id !== input.paperId);
+      const nextMarks = state.marks.filter((m) => m.paperId !== input.paperId);
+      const remainingForExam = nextPapers.some((p) => p.examId === input.examId);
+      const hasMarksForExam = nextMarks.some((m) => m.examId === input.examId);
+      const nextExams =
+        !remainingForExam && !hasMarksForExam
+          ? state.exams.filter((e) => e.id !== input.examId)
+          : state.exams;
+      return {
+        ...state,
+        exams: nextExams,
+        papers: nextPapers,
+        marks: nextMarks,
+      };
+    });
+
+    await portalCoreStore.deleteExamScheduleMeta({
+      schoolId: actor.schoolId,
+      paperId: input.paperId,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_TEACHER_EXAM_SCHEDULE_DELETED",
+      entityType: "exam_timetable_papers",
+      entityId: input.paperId,
+      details: {
+        examId: input.examId,
+        subjectName: paper.subjectName,
+        className: paper.className,
+      },
+    });
+
+    return { deleted: true };
   },
 };

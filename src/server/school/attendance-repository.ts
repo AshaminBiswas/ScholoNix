@@ -674,6 +674,15 @@ class AttendanceRepository extends BaseTenantRepository {
         subjectName,
       });
 
+      const isSunday =
+        /^\d{4}-\d{2}-\d{2}$/.test(input.attendanceDate.trim()) &&
+        new Date(`${input.attendanceDate.trim()}T12:00:00Z`).getUTCDay() === 0;
+      if (isSunday && !input.overrideHoliday) {
+        throw new ValidationError(
+          `Date ${input.attendanceDate} is a Sunday (weekly off by default). Enable override to mark attendance.`,
+        );
+      }
+
       const holiday = Object.values(mem.calendarEvents).find(
         (ev) =>
           ev.eventType === "HOLIDAY" &&
@@ -841,6 +850,11 @@ class AttendanceRepository extends BaseTenantRepository {
         });
 
         const dateObj = new Date(`${input.attendanceDate}T00:00:00Z`);
+        if (dateObj.getUTCDay() === 0 && !input.overrideHoliday) {
+          throw new ValidationError(
+            `Date ${input.attendanceDate} is a Sunday (weekly off by default). Enable holiday override to mark attendance.`,
+          );
+        }
         const holiday = await tx.schoolCalendarEvent.findFirst({
           where: {
             schoolId,

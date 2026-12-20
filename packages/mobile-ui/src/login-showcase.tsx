@@ -514,7 +514,9 @@ export function LoginShowcase({
               </View>
 
               {/* Active Identifier Field */}
-              <Animated.View style={[styles.formStack, formMotion]}>
+              {(() => {
+                const formBody = (
+                  <Animated.View style={[styles.formStack, formMotion]}>
                 {method === "userid" ? (
                   <View
                     style={[
@@ -635,6 +637,9 @@ export function LoginShowcase({
                       }}
                       secureTextEntry={!showPassword}
                       autoCapitalize="none"
+                      autoComplete="current-password"
+                      returnKeyType="go"
+                      onSubmitEditing={() => void handleSubmit()}
                       placeholder={t("auth.passwordPlaceholder")}
                       placeholderTextColor={tokens.inputPlaceholder}
                       style={[styles.inputField, { color: tokens.inputText }, webNoOutline]}
@@ -866,6 +871,24 @@ export function LoginShowcase({
                   </Pressable>
                 </View>
               </Animated.View>
+                );
+
+                if (Platform.OS === "web") {
+                  return (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void handleSubmit();
+                      }}
+                      style={{ width: "100%" }}
+                    >
+                      {formBody}
+                    </form>
+                  );
+                }
+
+                return formBody;
+              })()}
             </Animated.View>
 
             {/* Bottom Glowing Campus Landscape SVG */}

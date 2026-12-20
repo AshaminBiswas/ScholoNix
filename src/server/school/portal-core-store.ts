@@ -57,6 +57,16 @@ interface TeacherHomeworkMetaRecord {
   updatedAt: string;
 }
 
+export interface TeacherExamScheduleMetaRecord {
+  paperId: string;
+  examId: string;
+  paperStatus: "DRAFT" | "PUBLISHED" | "COMPLETED";
+  examTypeLabel: string | null;
+  instructions: string | null;
+  teacherId: string | null;
+  updatedAt: string;
+}
+
 interface TenantPortalCoreState {
   helpdeskRequests: PortalHelpdeskRequestItem[];
   notifications: StoredPortalNotification[];
@@ -69,6 +79,7 @@ interface TenantPortalCoreState {
   homeworkDrafts: TeacherHomeworkDraftItem[];
   homeworkMeta: TeacherHomeworkMetaRecord[];
   homeworkSettingsByTeacher: Record<string, TeacherHomeworkSettingsState>;
+  examScheduleMetaByPaperId: Record<string, TeacherExamScheduleMetaRecord>;
 }
 
 const DEFAULT_HOMEWORK_SETTINGS: TeacherHomeworkSettingsState = {
@@ -102,6 +113,7 @@ function defaultState(): TenantPortalCoreState {
     homeworkDrafts: [],
     homeworkMeta: [],
     homeworkSettingsByTeacher: {},
+    examScheduleMetaByPaperId: {},
   };
 }
 
@@ -122,6 +134,10 @@ function normalizeState(raw: Partial<TenantPortalCoreState> | null | undefined):
     homeworkSettingsByTeacher:
       raw.homeworkSettingsByTeacher && typeof raw.homeworkSettingsByTeacher === "object"
         ? raw.homeworkSettingsByTeacher
+        : {},
+    examScheduleMetaByPaperId:
+      raw.examScheduleMetaByPaperId && typeof raw.examScheduleMetaByPaperId === "object"
+        ? raw.examScheduleMetaByPaperId
         : {},
   };
 }
@@ -775,12 +791,14 @@ export const portalCoreStore = {
     teacherName: string;
     title: string;
     examType?: string | null;
+    academicSession?: string | null;
     className: string;
     sectionName: string;
     subjectName: string;
     scheduledDate: string;
     startTime?: string | null;
     endTime?: string | null;
+    venue?: string | null;
     durationMinutes: number;
     examMode?: "Offline" | "Online" | "Hybrid" | null;
     totalMarks: number;
@@ -811,12 +829,20 @@ export const portalCoreStore = {
           ...prev,
           title: params.title.trim(),
           examType: params.examType?.trim() || prev.examType || "Unit Test",
+          academicSession:
+            params.academicSession !== undefined
+              ? params.academicSession?.trim() || null
+              : prev.academicSession ?? "2026 – 2027",
           className: params.className.trim(),
           sectionName: params.sectionName.trim() || "ALL",
           subjectName: params.subjectName.trim(),
           scheduledDate: params.scheduledDate,
           startTime: params.startTime !== undefined ? (params.startTime?.trim() || null) : prev.startTime ?? null,
           endTime: params.endTime !== undefined ? (params.endTime?.trim() || null) : prev.endTime ?? null,
+          venue:
+            params.venue !== undefined
+              ? params.venue?.trim() || null
+              : prev.venue ?? "Exam Hall – A",
           durationMinutes: params.durationMinutes,
           examMode: params.examMode ?? prev.examMode ?? "Offline",
           totalMarks: params.totalMarks,
@@ -853,12 +879,14 @@ export const portalCoreStore = {
         teacherName: params.teacherName,
         title: params.title.trim(),
         examType: params.examType?.trim() || "Unit Test",
+        academicSession: params.academicSession?.trim() || "2026 – 2027",
         className: params.className.trim(),
         sectionName: params.sectionName.trim() || "ALL",
         subjectName: params.subjectName.trim(),
         scheduledDate: params.scheduledDate,
         startTime: params.startTime?.trim() || null,
         endTime: params.endTime?.trim() || null,
+        venue: params.venue?.trim() || "Exam Hall – A",
         durationMinutes: params.durationMinutes,
         examMode: params.examMode ?? "Offline",
         totalMarks: params.totalMarks,
@@ -1432,5 +1460,54 @@ export const portalCoreStore = {
       },
     }));
     return saved;
+  },
+
+  async listExamScheduleMeta(params: {
+    schoolId: string;
+  }): Promise<Record<string, TeacherExamScheduleMetaRecord>> {
+    const state = await getState(params.schoolId);
+    return state.examScheduleMetaByPaperId ?? {};
+  },
+
+  async upsertExamScheduleMeta(params: {
+    schoolId: string;
+    records: Array<{
+      paperId: string;
+      examId: string;
+      paperStatus: "DRAFT" | "PUBLISHED" | "COMPLETED";
+      examTypeLabel?: string | null;
+      instructions?: string | null;
+      teacherId?: string | null;
+    }>;
+  }): Promise<void> {
+    if (params.records.length === 0) return;
+    const nowIso = new Date().toISOString();
+    await saveState(params.schoolId, (state) => {
+      const next = { ...state.examScheduleMetaByPaperId };
+      for (const rec of params.records) {
+        next[rec.paperId] = {
+          paperId: rec.paperId,
+          examId: rec.examId,
+          paperStatus: rec.paperStatus,
+          examTypeLabel: rec.examTypeLabel?.trim() || null,
+          instructions: rec.instructions?.trim() || null,
+          teacherId: rec.teacherId?.trim() || null,
+          updatedAt: nowIso,
+        };
+      }
+      return { ...state, examScheduleMetaByPaperId: next };
+    });
+  },
+
+  async deleteExamScheduleMeta(params: {
+    schoolId: string;
+    paperId: string;
+  }): Promise<void> {
+    await saveState(params.schoolId, (state) => {
+      if (!state.examScheduleMetaByPaperId[params.paperId]) return state;
+      const next = { ...state.examScheduleMetaByPaperId };
+      delete next[params.paperId];
+      return { ...state, examScheduleMetaByPaperId: next };
+    });
   },
 };

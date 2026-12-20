@@ -18,12 +18,16 @@ import {
   FileSpreadsheet,
   FileText,
   GraduationCap,
+  Layers,
   Phone,
   ShieldCheck,
   Users,
 } from "lucide-react";
 import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
-import type { TeacherPortalPayload } from "@/modules/school/portals";
+import type {
+  TeacherPortalPayload,
+  TeacherQuestionBankItem,
+} from "@/modules/school/portals";
 import {
   TeacherContactVerificationModal,
   type WebContactVerificationState,
@@ -44,6 +48,10 @@ import {
   TeacherMockExamsPanel,
   TeacherQuestionPaperBuilderPanel,
 } from "./teacher-assessments-panels";
+import {
+  TeacherExamSchedulePanel,
+  TeacherQuestionBankPanel,
+} from "./teacher-question-bank-schedule-panels";
 import {
   TeacherWorkspaceShell,
   type TeacherWorkspaceSection,
@@ -110,6 +118,10 @@ export function TeacherPortalView({
     Boolean(!data.isPreviewMode && data.contactVerification?.requiresVerification),
   );
   const [notifications, setNotifications] = useState(data.notifications ?? []);
+  const [questionBankItems, setQuestionBankItems] = useState<TeacherQuestionBankItem[]>(
+    data.questionBankItems ?? [],
+  );
+  const [seedSetQuestions, setSeedSetQuestions] = useState<TeacherQuestionBankItem[] | null>(null);
 
   const resolvedSchool = useMemo(
     () =>
@@ -566,9 +578,23 @@ export function TeacherPortalView({
                       "bg-[#8B5CF6]/15 text-[#6D28D9] dark:bg-[#8B5CF6]/25 dark:text-[#A78BFA]",
                   },
                   {
-                    label: "Create Mock Exam",
+                    label: "Conduct Mock Exam",
                     section: "mock-exams" as const,
                     icon: FileSpreadsheet,
+                    iconCls:
+                      "bg-[#0EA5E9]/15 text-[#0284C7] dark:bg-[#0EA5E9]/25 dark:text-[#38BDF8]",
+                  },
+                  {
+                    label: "Exam Schedule",
+                    section: "exam-schedule" as const,
+                    icon: Calendar,
+                    iconCls:
+                      "bg-[#6D28D9]/15 text-[#6D28D9] dark:bg-[#6D28D9]/25 dark:text-[#C4B5FD]",
+                  },
+                  {
+                    label: "Question Bank",
+                    section: "question-bank" as const,
+                    icon: Layers,
                     iconCls:
                       "bg-[#0EA5E9]/15 text-[#0284C7] dark:bg-[#0EA5E9]/25 dark:text-[#38BDF8]",
                   },
@@ -750,6 +776,8 @@ export function TeacherPortalView({
           subjects={t.subjects}
           rosterStudents={roster}
           initialHomework={homeworkList}
+          initialDrafts={data.homeworkDrafts ?? []}
+          initialSettings={data.homeworkSettings}
         />
       )}
 
@@ -759,6 +787,17 @@ export function TeacherPortalView({
           classAssignments={data.classAssignments}
           rosterStudents={roster}
           initialSessions={sessionsToday}
+          isPreviewMode={data.isPreviewMode}
+        />
+      )}
+
+      {activeSection === "exam-schedule" && (
+        <TeacherExamSchedulePanel
+          defaultDate={defaultDate}
+          classAssignments={data.classAssignments}
+          subjects={t.subjects}
+          rosterStudents={roster}
+          initialPapers={data.assignedExamPapers ?? []}
         />
       )}
 
@@ -768,7 +807,24 @@ export function TeacherPortalView({
           classAssignments={data.classAssignments}
           subjects={t.subjects}
           rosterStudents={roster}
+          studentLeaveRequests={data.studentLeaveRequests ?? []}
+          questionBankItems={questionBankItems}
+          questionPapers={questionPapers}
           initialMockExams={mockExams}
+        />
+      )}
+
+      {activeSection === "question-bank" && (
+        <TeacherQuestionBankPanel
+          classAssignments={data.classAssignments}
+          subjects={t.subjects}
+          rosterStudents={roster}
+          items={questionBankItems}
+          onChangeItems={setQuestionBankItems}
+          onCreateSetFromSelected={(selected) => {
+            setSeedSetQuestions(selected);
+            setActiveSection("question-papers");
+          }}
         />
       )}
 
@@ -778,6 +834,9 @@ export function TeacherPortalView({
           classAssignments={data.classAssignments}
           subjects={t.subjects}
           assignedExamPapers={data.assignedExamPapers ?? []}
+          questionBankItems={questionBankItems}
+          seedBankItems={seedSetQuestions}
+          onClearSeed={() => setSeedSetQuestions(null)}
           initialQuestionPapers={questionPapers}
         />
       )}

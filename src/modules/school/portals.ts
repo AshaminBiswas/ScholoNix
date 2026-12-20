@@ -140,12 +140,19 @@ export interface PortalExamScheduleItem {
   examId: string;
   examTitle: string;
   term: string;
+  academicYear?: string;
+  examType?: string | null;
+  className?: string;
+  sectionName?: string;
   subjectName: string;
   examDate: string;
   startTime: string;
   endTime: string;
   roomName: string | null;
   maxMarks: number;
+  passingMarks?: number;
+  instructions?: string | null;
+  status?: string;
 }
 
 export interface StudentPortalPayload {
@@ -592,10 +599,14 @@ export interface TeacherRosterStudentItem {
   isClassTeacher: boolean;
 }
 
+export type TeacherExamSchedulePaperStatus = "DRAFT" | "PUBLISHED" | "COMPLETED";
+
 export interface TeacherExamPaperOption {
   examId: string;
   examTitle: string;
   examStatus: string;
+  examType?: string | null;
+  examTypeLabel?: string | null;
   term: string;
   academicYear: string;
   paperId: string;
@@ -605,8 +616,12 @@ export interface TeacherExamPaperOption {
   examDate: string;
   startTime: string;
   endTime: string;
+  roomName?: string | null;
   maxMarks: number;
   passingMarks: number;
+  instructions?: string | null;
+  paperStatus?: TeacherExamSchedulePaperStatus | null;
+  createdByTeacherId?: string | null;
 }
 
 export interface TeacherExamMarkItem {
@@ -764,12 +779,14 @@ export interface TeacherMockExamItem {
   teacherName: string;
   title: string;
   examType?: string | null;
+  academicSession?: string | null;
   className: string;
   sectionName: string;
   subjectName: string;
   scheduledDate: string;
   startTime?: string | null;
   endTime?: string | null;
+  venue?: string | null;
   durationMinutes: number;
   examMode?: TeacherExamMode | null;
   totalMarks: number;

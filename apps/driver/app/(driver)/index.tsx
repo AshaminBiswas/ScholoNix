@@ -40,6 +40,7 @@ export default function DriverTripScreen() {
   const queryClient = useQueryClient();
 
   const school = useDriverStore((s) => s.school);
+  const token = useDriverStore((s) => s.token);
   const user = useDriverStore((s) => s.user);
   const preferredStaffMode = useDriverStore((s) => s.preferredStaffMode);
   const staffMode = resolveActiveStaffAppMode(user, preferredStaffMode);
@@ -77,7 +78,7 @@ export default function DriverTripScreen() {
   }, [isOnline, pendingSyncCount, flushOfflineQueue]);
 
   useEffect(() => {
-    if (staffMode === "TEACHER") return;
+    if (!token || !user || staffMode === "TEACHER") return;
     let mounted = true;
     getDriverPermissionState()
       .then((snap) => {
@@ -100,7 +101,7 @@ export default function DriverTripScreen() {
     return () => {
       mounted = false;
     };
-  }, [dismissPermissionPrompt, gpsTrackingActive, needsPermissionPrompt, staffMode]);
+  }, [dismissPermissionPrompt, gpsTrackingActive, needsPermissionPrompt, staffMode, token, user]);
 
   const handleGrantPermissions = async () => {
     setPostLoginPermBusy(true);
@@ -156,14 +157,14 @@ export default function DriverTripScreen() {
   ];
 
   const transportQuery = useQuery({
-    queryKey: ["driver-transport-workspace"],
-    enabled: staffMode === "DRIVER",
+    queryKey: ["driver-transport-workspace", token],
+    enabled: Boolean(token && user && staffMode === "DRIVER"),
     queryFn: () => getClient().getTransportWorkspace(),
   });
 
   const liveQuery = useQuery({
-    queryKey: ["driver-live-snapshot"],
-    enabled: staffMode === "DRIVER" && isModuleEnabled(entitlements, "transportLiveGps"),
+    queryKey: ["driver-live-snapshot", token],
+    enabled: Boolean(token && user && staffMode === "DRIVER" && isModuleEnabled(entitlements, "transportLiveGps")),
     queryFn: () => getClient().getLiveBusSnapshot(),
     refetchInterval: 15_000,
   });
