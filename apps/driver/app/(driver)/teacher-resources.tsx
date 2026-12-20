@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { Linking, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useRouter } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ExternalLink, FileText, FolderOpen, Plus, Search, Trash2, X } from "lucide-react-native";
-import { RADII, resolveActiveStaffAppMode, SPACING, TYPOGRAPHY } from "@scholonix/mobile-shared";
+import { getTeacherAppThemeTokens, RADII, resolveActiveStaffAppMode, SPACING, TYPOGRAPHY } from "@scholonix/mobile-shared";
 import {
   AppCard,
   ErrorBanner,
@@ -12,7 +13,7 @@ import {
   PrimaryButton,
   ScreenScaffold,
   StatusBadge,
-  TeacherHeroHeader,
+  TeacherPageHeroHeader,
 } from "../../src/components/ui";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useDriverStore } from "../../src/stores/driver-store";
@@ -21,7 +22,9 @@ type ResourceTypeOpt = "PDF" | "NOTES" | "WORKSHEET" | "PRESENTATION";
 
 export default function TeacherResourcesScreen() {
   const { t } = useTranslation();
-  const { colors } = useAppTheme();
+  const { mode, colors } = useAppTheme();
+  const tokens = useMemo(() => getTeacherAppThemeTokens(mode), [mode]);
+  const router = useRouter();
   const queryClient = useQueryClient();
 
   const token = useDriverStore((s) => s.token);
@@ -150,14 +153,13 @@ export default function TeacherResourcesScreen() {
   if (staffMode !== "TEACHER") return null;
 
   const schoolName = portalQuery.data?.schoolInfo?.name || school?.name || t("common.driverAppName");
-  const teacherName = portalQuery.data?.teacher?.fullName || user?.name || "";
 
   const hero = (
-    <TeacherHeroHeader
-      schoolName={schoolName}
-      schoolLogoUrl={school?.logoUrl}
-      teacherName={teacherName}
-      subtitle={t("teacher.resourcesTitle")}
+    <TeacherPageHeroHeader
+      title={t("teacher.resourcesTitle")}
+      subtitle={schoolName}
+      icon={<FolderOpen size={22} color="#FFFFFF" />}
+      onBack={() => router.back()}
       rightAction={
         <Pressable
           onPress={() => {
@@ -181,6 +183,7 @@ export default function TeacherResourcesScreen() {
   return (
     <ScreenScaffold
       hero={hero}
+      overlapOffset={-16}
       refreshing={resourcesQuery.isRefetching}
       onRefresh={() => void resourcesQuery.refetch()}
     >
@@ -235,8 +238,8 @@ export default function TeacherResourcesScreen() {
               style={[
                 styles.chip,
                 {
-                  backgroundColor: active ? colors.brandPrimary : colors.surface,
-                  borderColor: active ? colors.brandPrimary : colors.border,
+                  backgroundColor: active ? tokens.deepPurple : tokens.surfaceCard,
+                  borderColor: active ? tokens.deepPurple : tokens.surfaceBorder,
                 },
               ]}
             >

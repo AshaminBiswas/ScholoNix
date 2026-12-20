@@ -41,7 +41,11 @@ function parseUpstashValue<T>(data: unknown): T | null {
 }
 
 const REDIS_OP_TIMEOUT_MS = 1200;
-const L1_CACHE_MAX_ENTRIES = 1000;
+const parsedL1Max = Number.parseInt(process.env.L1_CACHE_MAX_ENTRIES || "", 10);
+const L1_CACHE_MAX_ENTRIES =
+  Number.isFinite(parsedL1Max) && parsedL1Max >= 500
+    ? Math.min(parsedL1Max, 100_000)
+    : 10_000;
 const L1_CACHE_MAX_TTL_SECONDS = 30;
 const REDIS_CIRCUIT_COOLDOWN_MS = 60_000;
 const inFlightTenantLoads = new Map<string, Promise<unknown>>();
@@ -104,14 +108,22 @@ function getL1Cached<T>(fullKey: string): T | null {
 function setL1Cached<T>(fullKey: string, value: T, ttlSeconds: number): void {
   const store = getL1Store();
   if (!store || ttlSeconds <= 0) return;
+  const now = Date.now();
   const effectiveTtlSec = Math.min(ttlSeconds, L1_CACHE_MAX_TTL_SECONDS);
   if (store.size >= L1_CACHE_MAX_ENTRIES && !store.has(fullKey)) {
-    const oldestKey = store.keys().next().value;
-    if (oldestKey) store.delete(oldestKey);
+    for (const [k, entry] of store) {
+      if (entry.expiresAtMs <= now) {
+        store.delete(k);
+      }
+    }
+    if (store.size >= L1_CACHE_MAX_ENTRIES) {
+      const oldestKey = store.keys().next().value;
+      if (oldestKey) store.delete(oldestKey);
+    }
   }
   store.set(fullKey, {
     value,
-    expiresAtMs: Date.now() + effectiveTtlSec * 1000,
+    expiresAtMs: now + effectiveTtlSec * 1000,
   });
 }
 

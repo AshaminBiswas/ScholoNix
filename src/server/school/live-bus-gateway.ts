@@ -1,5 +1,10 @@
 import "server-only";
 import { getUpstashRedis, hasExplicitTcpRedisUrl, redis } from "@/server/integrations/redis/client";
+import {
+  isCrossInstancePubSubEnabled,
+  publishRealtimeChannel,
+  subscribeRealtimeChannel,
+} from "@/server/integrations/redis/pubsub";
 import type { LiveBusPosition } from "@/modules/transport/live-gps-types";
 
 export interface TripRealtimeEvent {
@@ -16,6 +21,7 @@ type TripListener = (event: TripRealtimeEvent) => void;
 const globalForLiveBus = globalThis as unknown as {
   __scholonixLiveBusPositions?: Record<string, LiveBusPosition>;
   __scholonixLiveBusListeners?: Record<string, Set<TripListener>>;
+  __scholonixLiveBusPubSubUnsubs?: Record<string, () => void>;
 };
 
 function posKey(schoolId: string, tripId: string): string {
@@ -32,6 +38,68 @@ function channelKey(schoolId: string, tripId: string): string {
 
 function schoolChannelKey(schoolId: string): string {
   return `${schoolId}:*`;
+}
+
+function redisBusChannel(key: string): string {
+  return `scholonix:rt:bus:${key}`;
+}
+
+function getPubSubUnsubsMap(): Record<string, () => void> {
+  if (!globalForLiveBus.__scholonixLiveBusPubSubUnsubs) {
+    globalForLiveBus.__scholonixLiveBusPubSubUnsubs = {};
+  }
+  return globalForLiveBus.__scholonixLiveBusPubSubUnsubs;
+}
+
+function deliverEventLocally(key: string, event: TripRealtimeEvent): number {
+  const listeners = getListenersMap()[key];
+  if (!listeners || listeners.size === 0) return 0;
+  for (const fn of listeners) {
+    try {
+      fn(event);
+    } catch {
+      // Isolate individual listener errors
+    }
+  }
+  return listeners.size;
+}
+
+function registerListenerWithPubSub(
+  key: string,
+  listener: TripListener,
+): () => void {
+  const map = getListenersMap();
+  const unsubs = getPubSubUnsubsMap();
+  const isFirst = !map[key] || map[key]!.size === 0;
+  if (!map[key]) {
+    map[key] = new Set();
+  }
+  map[key]!.add(listener);
+
+  if (isFirst && isCrossInstancePubSubEnabled()) {
+    unsubs[key] = subscribeRealtimeChannel(redisBusChannel(key), (payload) => {
+      if (payload && typeof payload === "object" && "type" in payload && "schoolId" in payload) {
+        deliverEventLocally(key, payload as TripRealtimeEvent);
+      }
+    });
+  }
+
+  let removed = false;
+  return () => {
+    if (removed) return;
+    removed = true;
+    const current = map[key];
+    if (!current) return;
+    current.delete(listener);
+    if (current.size === 0) {
+      delete map[key];
+      const unsubRemote = unsubs[key];
+      if (unsubRemote) {
+        delete unsubs[key];
+        unsubRemote();
+      }
+    }
+  };
 }
 
 function getLocalPositions(): Record<string, LiveBusPosition> {
@@ -59,39 +127,11 @@ export const liveBusGateway = {
     tripId: string,
     listener: TripListener,
   ): () => void {
-    const map = getListenersMap();
-    const key = channelKey(schoolId, tripId);
-    if (!map[key]) {
-      map[key] = new Set();
-    }
-    map[key]!.add(listener);
-
-    return () => {
-      const current = map[key];
-      if (!current) return;
-      current.delete(listener);
-      if (current.size === 0) {
-        delete map[key];
-      }
-    };
+    return registerListenerWithPubSub(channelKey(schoolId, tripId), listener);
   },
 
   subscribeSchoolUpdates(schoolId: string, listener: TripListener): () => void {
-    const map = getListenersMap();
-    const key = schoolChannelKey(schoolId);
-    if (!map[key]) {
-      map[key] = new Set();
-    }
-    map[key]!.add(listener);
-
-    return () => {
-      const current = map[key];
-      if (!current) return;
-      current.delete(listener);
-      if (current.size === 0) {
-        delete map[key];
-      }
-    };
+    return registerListenerWithPubSub(schoolChannelKey(schoolId), listener);
   },
 
   async publishBusLocation(position: LiveBusPosition): Promise<{ fannedOutTo: number }> {
@@ -122,11 +162,17 @@ export const liveBusGateway = {
       }
     }
 
-    // Cost-control invariant: only fan out real-time stream events when >= 1 viewer is watching
-    const tripListeners = getListenersMap()[channelKey(schoolId, tripId)];
-    const schoolListeners = getListenersMap()[schoolChannelKey(schoolId)];
-    const totalWatchers = (tripListeners?.size ?? 0) + (schoolListeners?.size ?? 0);
-    if (totalWatchers === 0) {
+    // Cost-control invariant: only fan out locally when >= 1 viewer is watching.
+    // When cross-instance Redis Pub/Sub is enabled, also broadcast to peer instances
+    // so viewers connected to other containers receive the update.
+    const tKey = channelKey(schoolId, tripId);
+    const sKey = schoolChannelKey(schoolId);
+    const crossInstance = isCrossInstancePubSubEnabled();
+    const localTripCount = getListenersMap()[tKey]?.size ?? 0;
+    const localSchoolCount = getListenersMap()[sKey]?.size ?? 0;
+    const totalWatchers = localTripCount + localSchoolCount;
+
+    if (totalWatchers === 0 && !crossInstance) {
       return { fannedOutTo: 0 };
     }
 
@@ -137,33 +183,35 @@ export const liveBusGateway = {
       timestamp: position.recordedAt,
       position,
     };
-    for (const set of [tripListeners, schoolListeners]) {
-      if (!set) continue;
-      for (const fn of set) {
-        try {
-          fn(event);
-        } catch {
-          // Isolate individual listener errors
-        }
-      }
+
+    if (localTripCount > 0) deliverEventLocally(tKey, event);
+    if (localSchoolCount > 0) deliverEventLocally(sKey, event);
+
+    if (crossInstance) {
+      void Promise.all([
+        publishRealtimeChannel(redisBusChannel(tKey), event),
+        publishRealtimeChannel(redisBusChannel(sKey), event),
+      ]);
     }
     return { fannedOutTo: totalWatchers };
   },
 
   publishTripEvent(event: TripRealtimeEvent): number {
-    const tripListeners = getListenersMap()[channelKey(event.schoolId, event.tripId)];
-    const schoolListeners = getListenersMap()[schoolChannelKey(event.schoolId)];
-    const total = (tripListeners?.size ?? 0) + (schoolListeners?.size ?? 0);
-    if (total === 0) return 0;
-    for (const set of [tripListeners, schoolListeners]) {
-      if (!set) continue;
-      for (const fn of set) {
-        try {
-          fn(event);
-        } catch {
-          // Isolate listener error
-        }
-      }
+    const tKey = channelKey(event.schoolId, event.tripId);
+    const sKey = schoolChannelKey(event.schoolId);
+    const crossInstance = isCrossInstancePubSubEnabled();
+    const localTripCount = getListenersMap()[tKey]?.size ?? 0;
+    const localSchoolCount = getListenersMap()[sKey]?.size ?? 0;
+    const total = localTripCount + localSchoolCount;
+
+    if (localTripCount > 0) deliverEventLocally(tKey, event);
+    if (localSchoolCount > 0) deliverEventLocally(sKey, event);
+
+    if (crossInstance) {
+      void Promise.all([
+        publishRealtimeChannel(redisBusChannel(tKey), event),
+        publishRealtimeChannel(redisBusChannel(sKey), event),
+      ]);
     }
     return total;
   },

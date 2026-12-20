@@ -2343,6 +2343,127 @@ export function getAcademicsThemeTokens(mode: ResolvedThemeMode): AcademicsTheme
   };
 }
 
+export interface TeacherAppThemeTokens {
+  mode: ResolvedThemeMode;
+  canvasBg: string;
+  canvasGradient: readonly [string, string, string];
+  headerGradient: readonly [string, string, string];
+  sessionPillBg: string;
+  sessionPillBorder: string;
+  surfaceCard: string;
+  surfaceElevated: string;
+  surfaceBorder: string;
+  textPrimary: string;
+  textSecondary: string;
+  textMuted: string;
+  primary: string;
+  deepPurple: string;
+  electricBlue: string;
+  tileBg: string;
+  tileBorder: string;
+  lavenderBg: string;
+  lavenderText: string;
+  success: string;
+  successTintBg: string;
+  successTintText: string;
+  warning: string;
+  warningTintBg: string;
+  warningTintText: string;
+  pink: string;
+  pinkTintBg: string;
+  pinkTintText: string;
+  blueTintBg: string;
+  blueTintText: string;
+  teal: string;
+  tealTintBg: string;
+  tealTintText: string;
+  navBg: string;
+  navBorder: string;
+  navActiveGradient: readonly [string, string];
+}
+
+export function getTeacherAppThemeTokens(mode: ResolvedThemeMode): TeacherAppThemeTokens {
+  if (mode === "dark") {
+    return {
+      mode: "dark",
+      canvasBg: "#080B24",
+      canvasGradient: ["#080B24", "#0D1138", "#0B0F2E"],
+      headerGradient: ["#1E1B4B", "#4920B8", "#1D4ED8"],
+      sessionPillBg: "rgba(30, 27, 75, 0.72)",
+      sessionPillBorder: "rgba(255, 255, 255, 0.24)",
+      surfaceCard: "#141731",
+      surfaceElevated: "#1B2044",
+      surfaceBorder: "#2A305C",
+      textPrimary: "#F8FAFC",
+      textSecondary: "#CBD5E1",
+      textMuted: "#94A3B8",
+      primary: "#A78BFA",
+      deepPurple: "#7C3AED",
+      electricBlue: "#60A5FA",
+      tileBg: "#1B1F42",
+      tileBorder: "#2E356B",
+      lavenderBg: "#251E4D",
+      lavenderText: "#DDD6FE",
+      success: "#34D399",
+      successTintBg: "#064E3B",
+      successTintText: "#A7F3D0",
+      warning: "#FBBF24",
+      warningTintBg: "#451A03",
+      warningTintText: "#FDE68A",
+      pink: "#F472B6",
+      pinkTintBg: "#500724",
+      pinkTintText: "#FBCFE8",
+      blueTintBg: "#0C4A6E",
+      blueTintText: "#BAE6FD",
+      teal: "#2DD4BF",
+      tealTintBg: "#134E4A",
+      tealTintText: "#99F6E4",
+      navBg: "rgba(20, 23, 49, 0.96)",
+      navBorder: "#2E356B",
+      navActiveGradient: ["#7028E4", "#4920B8"],
+    };
+  }
+
+  return {
+    mode: "light",
+    canvasBg: "#F4F1FF",
+    canvasGradient: ["#F6F3FF", "#F7F8FF", "#EFF3FF"],
+    headerGradient: ["#4920B8", "#7028E4", "#2878F0"],
+    sessionPillBg: "rgba(73, 32, 184, 0.62)",
+    sessionPillBorder: "rgba(255, 255, 255, 0.28)",
+    surfaceCard: "#F7F8FF",
+    surfaceElevated: "#FFFFFF",
+    surfaceBorder: "#E5E7F5",
+    textPrimary: "#17172E",
+    textSecondary: "#3E4160",
+    textMuted: "#595D7A",
+    primary: "#7028E4",
+    deepPurple: "#4920B8",
+    electricBlue: "#2878F0",
+    tileBg: "#F3EFFF",
+    tileBorder: "#E5E7F5",
+    lavenderBg: "#F1ECFF",
+    lavenderText: "#4920B8",
+    success: "#0B825B",
+    successTintBg: "#E6F9F2",
+    successTintText: "#065F46",
+    warning: "#9F6607",
+    warningTintBg: "#FFF4E5",
+    warningTintText: "#92400E",
+    pink: "#EC4899",
+    pinkTintBg: "#FCE7F3",
+    pinkTintText: "#9D174D",
+    blueTintBg: "#EBF3FF",
+    blueTintText: "#1E40AF",
+    teal: "#0D9488",
+    tealTintBg: "#E6F7F5",
+    tealTintText: "#115E59",
+    navBg: "rgba(255, 255, 255, 0.96)",
+    navBorder: "#E5E7F5",
+    navActiveGradient: ["#7028E4", "#4920B8"],
+  };
+}
+
 export const SPACING = {
   xs: 4,
   sm: 8,

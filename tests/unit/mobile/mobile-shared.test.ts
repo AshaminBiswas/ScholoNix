@@ -39,6 +39,7 @@ import {
   getResourcesThemeTokens,
   getResultsThemeTokens,
   getSubjectsThemeTokens,
+  getTeacherAppThemeTokens,
   getTransportThemeTokens,
   hi,
   isCampusStudentOrParentAuthorized,
@@ -193,6 +194,19 @@ describe("@scholonix/mobile-shared", () => {
     expect(contrastRatio(lightProf.logoutText, lightProf.logoutBg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(lightProf.editFieldText, lightProf.editFieldBg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(lightProf.accentCountText, "#ECEBFF")).toBeGreaterThanOrEqual(4.5);
+
+    // Teacher App Redesign WCAG 2.2 AA contrast in Light & Dark modes
+    for (const teacherTheme of [getTeacherAppThemeTokens("light"), getTeacherAppThemeTokens("dark")]) {
+      expect(contrastRatio(teacherTheme.textPrimary, teacherTheme.surfaceCard)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(teacherTheme.textPrimary, teacherTheme.tileBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(teacherTheme.textMuted, teacherTheme.surfaceCard)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(teacherTheme.lavenderText, teacherTheme.lavenderBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(teacherTheme.successTintText, teacherTheme.successTintBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(teacherTheme.warningTintText, teacherTheme.warningTintBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(teacherTheme.pinkTintText, teacherTheme.pinkTintBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(teacherTheme.blueTintText, teacherTheme.blueTintBg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(teacherTheme.tealTintText, teacherTheme.tealTintBg)).toBeGreaterThanOrEqual(4.5);
+    }
     expect(contrastRatio(darkProf.verifiedText, darkProf.verifiedBg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(darkProf.editingBadgeText, darkProf.editingBadgeBg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(darkProf.logoutText, darkProf.logoutBg)).toBeGreaterThanOrEqual(4.5);

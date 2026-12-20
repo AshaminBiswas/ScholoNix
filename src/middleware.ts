@@ -47,6 +47,21 @@ const MOBILE_AUTH_PUBLIC_PATHS = new Set([
   "/api/auth/reset-password",
 ]);
 
+const PUBLIC_CACHEABLE_MARKETING_PATHS = new Set([
+  "/",
+  "/features",
+  "/pricing",
+  "/for-schools",
+  "/faq",
+  "/faqs",
+  "/guide",
+  "/guides",
+  "/help-center",
+  "/blog",
+  "/contact",
+  "/feedback",
+]);
+
 function isCorsEnabledApiPath(pathname: string): boolean {
   return (
     pathname.startsWith("/api/mobile") ||
@@ -138,6 +153,17 @@ export async function middleware(request: NextRequest) {
   }
   if (isMobileApi) {
     applyMobileCorsHeaders(response.headers, requestOrigin);
+  }
+  if (
+    resolved.surface === "public" &&
+    !resolved.rewritePath &&
+    (request.method === "GET" || request.method === "HEAD") &&
+    PUBLIC_CACHEABLE_MARKETING_PATHS.has(request.nextUrl.pathname)
+  ) {
+    response.headers.set(
+      "Cache-Control",
+      "public, s-maxage=300, stale-while-revalidate=3600",
+    );
   }
 
   return response;

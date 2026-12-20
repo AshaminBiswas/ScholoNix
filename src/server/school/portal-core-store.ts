@@ -16,6 +16,11 @@ import type {
   StudentLeaveApplicationItem,
   StudentLeaveStatus,
   TeacherDailyClassLogItem,
+  TeacherHomeworkAttachmentItem,
+  TeacherHomeworkDraftItem,
+  TeacherHomeworkSettingsState,
+  TeacherHomeworkSubmissionType,
+  TeacherHomeworkTargetMode,
   TeacherLeaveRequestItem,
   TeacherLeaveStatus,
   TeacherLeaveType,
@@ -23,9 +28,14 @@ import type {
   TeacherMockExamStatus,
   TeacherMockMarkEntry,
   TeacherMockQuestionItem,
+  TeacherQuestionBankCategory,
+  TeacherQuestionBankItem,
+  TeacherQuestionDifficulty,
   TeacherQuestionPaperItem,
   TeacherQuestionPaperSection,
   TeacherQuestionPaperStatus,
+  TeacherQuestionSetType,
+  TeacherQuestionType,
 } from "@/modules/school/portals";
 
 interface StoredPortalNotification {
@@ -38,6 +48,15 @@ interface StoredPortalNotification {
   readByUserIds: string[];
 }
 
+interface TeacherHomeworkMetaRecord {
+  key: string;
+  instructions: string | null;
+  submissionType: TeacherHomeworkSubmissionType;
+  targetMode: TeacherHomeworkTargetMode;
+  attachments: TeacherHomeworkAttachmentItem[];
+  updatedAt: string;
+}
+
 interface TenantPortalCoreState {
   helpdeskRequests: PortalHelpdeskRequestItem[];
   notifications: StoredPortalNotification[];
@@ -46,7 +65,25 @@ interface TenantPortalCoreState {
   dailyClassLogs: TeacherDailyClassLogItem[];
   mockExams: TeacherMockExamItem[];
   questionPapers: TeacherQuestionPaperItem[];
+  questionBankItems: TeacherQuestionBankItem[];
+  homeworkDrafts: TeacherHomeworkDraftItem[];
+  homeworkMeta: TeacherHomeworkMetaRecord[];
+  homeworkSettingsByTeacher: Record<string, TeacherHomeworkSettingsState>;
 }
+
+const DEFAULT_HOMEWORK_SETTINGS: TeacherHomeworkSettingsState = {
+  creationPermission: true,
+  editAssigned: false,
+  cutoffTime: "23:59",
+  autoLock: true,
+  allowedSubmissionTypes: ["FILE", "LINK", "TEXT"],
+  allowedFileTypes: ["PDF", "DOC", "JPG", "PNG"],
+  maxFileSizeMb: 10,
+  maxFilesPerSubmission: 5,
+  assignNotify: true,
+  submitNotify: true,
+  reminderLead: "1 Day Before",
+};
 
 const globalForPortalCore = globalThis as unknown as {
   __scholonixPortalCoreStore?: Record<string, TenantPortalCoreState>;
@@ -61,6 +98,10 @@ function defaultState(): TenantPortalCoreState {
     dailyClassLogs: [],
     mockExams: [],
     questionPapers: [],
+    questionBankItems: [],
+    homeworkDrafts: [],
+    homeworkMeta: [],
+    homeworkSettingsByTeacher: {},
   };
 }
 
@@ -75,6 +116,13 @@ function normalizeState(raw: Partial<TenantPortalCoreState> | null | undefined):
     dailyClassLogs: Array.isArray(raw.dailyClassLogs) ? raw.dailyClassLogs : [],
     mockExams: Array.isArray(raw.mockExams) ? raw.mockExams : [],
     questionPapers: Array.isArray(raw.questionPapers) ? raw.questionPapers : [],
+    questionBankItems: Array.isArray(raw.questionBankItems) ? raw.questionBankItems : [],
+    homeworkDrafts: Array.isArray(raw.homeworkDrafts) ? raw.homeworkDrafts : [],
+    homeworkMeta: Array.isArray(raw.homeworkMeta) ? raw.homeworkMeta : [],
+    homeworkSettingsByTeacher:
+      raw.homeworkSettingsByTeacher && typeof raw.homeworkSettingsByTeacher === "object"
+        ? raw.homeworkSettingsByTeacher
+        : {},
   };
 }
 
@@ -726,13 +774,27 @@ export const portalCoreStore = {
     teacherId: string;
     teacherName: string;
     title: string;
+    examType?: string | null;
     className: string;
     sectionName: string;
     subjectName: string;
     scheduledDate: string;
+    startTime?: string | null;
+    endTime?: string | null;
     durationMinutes: number;
+    examMode?: "Offline" | "Online" | "Hybrid" | null;
     totalMarks: number;
     passingMarks: number;
+    gradingSystem?: string | null;
+    shuffleQuestions?: boolean;
+    showResultsToStudents?: boolean;
+    addToExamSchedule?: boolean;
+    showInstructionsBeforeStart?: boolean;
+    allowAttachments?: boolean;
+    preventSwitching?: boolean;
+    instructionDisplayTime?: string | null;
+    examLanguage?: string | null;
+    additionalGuidelines?: string | null;
     instructions?: string | null;
     status: TeacherMockExamStatus;
     questions: TeacherMockQuestionItem[];
@@ -748,13 +810,32 @@ export const portalCoreStore = {
         saved = {
           ...prev,
           title: params.title.trim(),
+          examType: params.examType?.trim() || prev.examType || "Unit Test",
           className: params.className.trim(),
           sectionName: params.sectionName.trim() || "ALL",
           subjectName: params.subjectName.trim(),
           scheduledDate: params.scheduledDate,
+          startTime: params.startTime !== undefined ? (params.startTime?.trim() || null) : prev.startTime ?? null,
+          endTime: params.endTime !== undefined ? (params.endTime?.trim() || null) : prev.endTime ?? null,
           durationMinutes: params.durationMinutes,
+          examMode: params.examMode ?? prev.examMode ?? "Offline",
           totalMarks: params.totalMarks,
           passingMarks: params.passingMarks,
+          gradingSystem: params.gradingSystem?.trim() || prev.gradingSystem || "Percentage",
+          shuffleQuestions: params.shuffleQuestions ?? prev.shuffleQuestions ?? true,
+          showResultsToStudents: params.showResultsToStudents ?? prev.showResultsToStudents ?? false,
+          addToExamSchedule: params.addToExamSchedule ?? prev.addToExamSchedule ?? true,
+          showInstructionsBeforeStart:
+            params.showInstructionsBeforeStart ?? prev.showInstructionsBeforeStart ?? true,
+          allowAttachments: params.allowAttachments ?? prev.allowAttachments ?? false,
+          preventSwitching: params.preventSwitching ?? prev.preventSwitching ?? true,
+          instructionDisplayTime:
+            params.instructionDisplayTime?.trim() || prev.instructionDisplayTime || "2 Minutes",
+          examLanguage: params.examLanguage?.trim() || prev.examLanguage || "English",
+          additionalGuidelines:
+            params.additionalGuidelines !== undefined
+              ? (params.additionalGuidelines?.trim() || null)
+              : prev.additionalGuidelines ?? null,
           instructions: params.instructions?.trim() || null,
           status: params.status,
           questions: params.questions,
@@ -771,13 +852,27 @@ export const portalCoreStore = {
         teacherId: params.teacherId,
         teacherName: params.teacherName,
         title: params.title.trim(),
+        examType: params.examType?.trim() || "Unit Test",
         className: params.className.trim(),
         sectionName: params.sectionName.trim() || "ALL",
         subjectName: params.subjectName.trim(),
         scheduledDate: params.scheduledDate,
+        startTime: params.startTime?.trim() || null,
+        endTime: params.endTime?.trim() || null,
         durationMinutes: params.durationMinutes,
+        examMode: params.examMode ?? "Offline",
         totalMarks: params.totalMarks,
         passingMarks: params.passingMarks,
+        gradingSystem: params.gradingSystem?.trim() || "Percentage",
+        shuffleQuestions: params.shuffleQuestions ?? true,
+        showResultsToStudents: params.showResultsToStudents ?? false,
+        addToExamSchedule: params.addToExamSchedule ?? true,
+        showInstructionsBeforeStart: params.showInstructionsBeforeStart ?? true,
+        allowAttachments: params.allowAttachments ?? false,
+        preventSwitching: params.preventSwitching ?? true,
+        instructionDisplayTime: params.instructionDisplayTime?.trim() || "2 Minutes",
+        examLanguage: params.examLanguage?.trim() || "English",
+        additionalGuidelines: params.additionalGuidelines?.trim() || null,
         instructions: params.instructions?.trim() || null,
         status: params.status,
         questions: params.questions,
@@ -889,6 +984,7 @@ export const portalCoreStore = {
     maxMarks: number;
     instructions?: string | null;
     status: TeacherQuestionPaperStatus;
+    setType?: TeacherQuestionSetType | null;
     sections: TeacherQuestionPaperSection[];
   }): Promise<TeacherQuestionPaperItem> {
     const nowIso = new Date().toISOString();
@@ -913,6 +1009,7 @@ export const portalCoreStore = {
           maxMarks: params.maxMarks,
           instructions: params.instructions?.trim() || null,
           status: params.status,
+          setType: params.setType !== undefined ? params.setType ?? null : prev.setType ?? null,
           sections: params.sections,
           updatedAt: nowIso,
         };
@@ -938,6 +1035,7 @@ export const portalCoreStore = {
         maxMarks: params.maxMarks,
         instructions: params.instructions?.trim() || null,
         status: params.status,
+        setType: params.setType ?? null,
         sections: params.sections,
         createdAt: nowIso,
         updatedAt: nowIso,
@@ -963,5 +1061,376 @@ export const portalCoreStore = {
         questionPapers: state.questionPapers.filter((q) => q.id !== params.questionPaperId),
       };
     });
+  },
+
+  async listQuestionBankItems(params: {
+    schoolId: string;
+    teacherId?: string | null;
+    isLeadership?: boolean;
+  }): Promise<TeacherQuestionBankItem[]> {
+    const state = await getState(params.schoolId);
+    const items = params.isLeadership
+      ? state.questionBankItems
+      : params.teacherId
+        ? state.questionBankItems.filter(
+            (q) => q.teacherId === params.teacherId || q.category === "shared",
+          )
+        : [];
+    return items.slice(0, 300);
+  },
+
+  async findQuestionBankItemById(params: {
+    schoolId: string;
+    questionId: string;
+  }): Promise<TeacherQuestionBankItem | null> {
+    const state = await getState(params.schoolId);
+    return state.questionBankItems.find((q) => q.id === params.questionId) ?? null;
+  },
+
+  async saveQuestionBankItem(params: {
+    id?: string | null;
+    schoolId: string;
+    teacherId: string;
+    teacherName: string;
+    prompt: string;
+    questionType: TeacherQuestionType;
+    difficulty: TeacherQuestionDifficulty;
+    className: string;
+    sectionName: string;
+    subjectName: string;
+    marks: number;
+    options?: string[];
+    singleCorrect?: boolean;
+    correctOptionIndices?: number[];
+    answerKey?: string | null;
+    explanation?: string | null;
+    imageDataUrl?: string | null;
+    explanationImageDataUrl?: string | null;
+    tags: string[];
+    category: TeacherQuestionBankCategory;
+    isFavorite: boolean;
+  }): Promise<TeacherQuestionBankItem> {
+    const nowIso = new Date().toISOString();
+    let saved!: TeacherQuestionBankItem;
+
+    await saveState(params.schoolId, (state) => {
+      if (params.id) {
+        const idx = state.questionBankItems.findIndex((q) => q.id === params.id);
+        if (idx < 0) throw new NotFoundError("Question bank item not found.");
+        const prev = state.questionBankItems[idx]!;
+        saved = {
+          ...prev,
+          prompt: params.prompt.trim(),
+          questionType: params.questionType,
+          difficulty: params.difficulty,
+          className: params.className.trim(),
+          sectionName: params.sectionName.trim() || "A",
+          subjectName: params.subjectName.trim(),
+          marks: params.marks,
+          options: params.options,
+          singleCorrect: params.singleCorrect ?? prev.singleCorrect ?? true,
+          correctOptionIndices: params.correctOptionIndices ?? prev.correctOptionIndices,
+          answerKey: params.answerKey?.trim() || null,
+          explanation:
+            params.explanation !== undefined
+              ? (params.explanation?.trim() || null)
+              : prev.explanation ?? null,
+          imageDataUrl:
+            params.imageDataUrl !== undefined
+              ? (params.imageDataUrl?.trim() || null)
+              : prev.imageDataUrl ?? null,
+          explanationImageDataUrl:
+            params.explanationImageDataUrl !== undefined
+              ? (params.explanationImageDataUrl?.trim() || null)
+              : prev.explanationImageDataUrl ?? null,
+          tags: params.tags,
+          category: params.category,
+          isFavorite: params.isFavorite,
+          updatedAt: nowIso,
+        };
+        const nextList = [...state.questionBankItems];
+        nextList[idx] = saved;
+        return { ...state, questionBankItems: nextList };
+      }
+
+      saved = {
+        id: randomUUID(),
+        schoolId: params.schoolId,
+        teacherId: params.teacherId,
+        teacherName: params.teacherName,
+        prompt: params.prompt.trim(),
+        questionType: params.questionType,
+        difficulty: params.difficulty,
+        className: params.className.trim(),
+        sectionName: params.sectionName.trim() || "A",
+        subjectName: params.subjectName.trim(),
+        marks: params.marks,
+        options: params.options,
+        singleCorrect: params.singleCorrect ?? true,
+        correctOptionIndices: params.correctOptionIndices,
+        answerKey: params.answerKey?.trim() || null,
+        explanation: params.explanation?.trim() || null,
+        imageDataUrl: params.imageDataUrl?.trim() || null,
+        explanationImageDataUrl: params.explanationImageDataUrl?.trim() || null,
+        tags: params.tags,
+        category: params.category,
+        isFavorite: params.isFavorite,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      return {
+        ...state,
+        questionBankItems: [saved, ...state.questionBankItems].slice(0, 400),
+      };
+    });
+
+    return saved;
+  },
+
+  async deleteQuestionBankItem(params: {
+    schoolId: string;
+    questionId: string;
+  }): Promise<void> {
+    await saveState(params.schoolId, (state) => {
+      const exists = state.questionBankItems.some((q) => q.id === params.questionId);
+      if (!exists) throw new NotFoundError("Question bank item not found.");
+      return {
+        ...state,
+        questionBankItems: state.questionBankItems.filter((q) => q.id !== params.questionId),
+      };
+    });
+  },
+
+  async bulkUpdateQuestionBankItems(params: {
+    schoolId: string;
+    teacherId: string;
+    isLeadership: boolean;
+    questionIds: string[];
+    operation: "ARCHIVE" | "RESTORE" | "DELETE" | "FAVORITE" | "UNFAVORITE";
+  }): Promise<number> {
+    const idSet = new Set(params.questionIds);
+    const nowIso = new Date().toISOString();
+    let affected = 0;
+
+    await saveState(params.schoolId, (state) => {
+      if (params.operation === "DELETE") {
+        const nextItems = state.questionBankItems.filter((q) => {
+          if (!idSet.has(q.id)) return true;
+          if (!params.isLeadership && q.teacherId !== params.teacherId) return true;
+          affected += 1;
+          return false;
+        });
+        return { ...state, questionBankItems: nextItems };
+      }
+
+      if (params.operation === "FAVORITE" || params.operation === "UNFAVORITE") {
+        const nextFav = params.operation === "FAVORITE";
+        const nextItems = state.questionBankItems.map((q) => {
+          if (!idSet.has(q.id)) return q;
+          if (!params.isLeadership && q.teacherId !== params.teacherId) return q;
+          affected += 1;
+          return { ...q, isFavorite: nextFav, updatedAt: nowIso };
+        });
+        return { ...state, questionBankItems: nextItems };
+      }
+
+      const nextCategory: TeacherQuestionBankCategory =
+        params.operation === "ARCHIVE" ? "archived" : "mine";
+      const nextItems = state.questionBankItems.map((q) => {
+        if (!idSet.has(q.id)) return q;
+        if (!params.isLeadership && q.teacherId !== params.teacherId) return q;
+        affected += 1;
+        return { ...q, category: nextCategory, updatedAt: nowIso };
+      });
+      return { ...state, questionBankItems: nextItems };
+    });
+
+    return affected;
+  },
+
+  async listHomeworkDrafts(params: {
+    schoolId: string;
+    teacherId?: string | null;
+    isLeadership?: boolean;
+  }): Promise<TeacherHomeworkDraftItem[]> {
+    const state = await getState(params.schoolId);
+    const rows =
+      !params.isLeadership && params.teacherId
+        ? state.homeworkDrafts.filter((d) => d.teacherId === params.teacherId)
+        : state.homeworkDrafts;
+    return [...rows].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  },
+
+  async saveHomeworkDraft(params: {
+    schoolId: string;
+    id?: string | null;
+    teacherId: string;
+    className: string;
+    sectionName: string;
+    subject: string;
+    title: string;
+    instructions: string;
+    assignedOn: string;
+    dueDate: string;
+    submissionType: TeacherHomeworkSubmissionType;
+    targetMode: TeacherHomeworkTargetMode;
+    targetStudentIds: string[];
+    attachments: TeacherHomeworkAttachmentItem[];
+  }): Promise<TeacherHomeworkDraftItem> {
+    const nowIso = new Date().toISOString();
+    let saved!: TeacherHomeworkDraftItem;
+
+    await saveState(params.schoolId, (state) => {
+      const targetId = params.id?.trim() || "";
+      const existingIdx = targetId
+        ? state.homeworkDrafts.findIndex(
+            (d) => d.id === targetId && d.teacherId === params.teacherId,
+          )
+        : -1;
+      saved = {
+        id: existingIdx >= 0 ? targetId : randomUUID(),
+        teacherId: params.teacherId,
+        className: params.className.trim(),
+        sectionName: (params.sectionName || "A").trim() || "A",
+        subject: params.subject.trim(),
+        title: params.title.trim(),
+        instructions: params.instructions,
+        assignedOn: params.assignedOn,
+        dueDate: params.dueDate,
+        submissionType: params.submissionType,
+        targetMode: params.targetMode,
+        targetStudentIds: Array.from(new Set(params.targetStudentIds)).slice(0, 300),
+        attachments: params.attachments.slice(0, 5),
+        updatedAt: nowIso,
+      };
+      if (existingIdx >= 0) {
+        const nextList = [...state.homeworkDrafts];
+        nextList[existingIdx] = saved;
+        return { ...state, homeworkDrafts: nextList };
+      }
+      return {
+        ...state,
+        homeworkDrafts: [saved, ...state.homeworkDrafts].slice(0, 60),
+      };
+    });
+
+    return saved;
+  },
+
+  async deleteHomeworkDraft(params: {
+    schoolId: string;
+    draftId: string;
+    teacherId?: string | null;
+    isLeadership?: boolean;
+  }): Promise<void> {
+    await saveState(params.schoolId, (state) => ({
+      ...state,
+      homeworkDrafts: state.homeworkDrafts.filter((d) => {
+        if (d.id !== params.draftId) return true;
+        if (!params.isLeadership && params.teacherId && d.teacherId !== params.teacherId) {
+          return true;
+        }
+        return false;
+      }),
+    }));
+  },
+
+  async listHomeworkMeta(params: { schoolId: string }): Promise<TeacherHomeworkMetaRecord[]> {
+    const state = await getState(params.schoolId);
+    return state.homeworkMeta;
+  },
+
+  async saveHomeworkMeta(params: {
+    schoolId: string;
+    key: string;
+    instructions: string | null;
+    submissionType: TeacherHomeworkSubmissionType;
+    targetMode: TeacherHomeworkTargetMode;
+    attachments: TeacherHomeworkAttachmentItem[];
+  }): Promise<void> {
+    const nowIso = new Date().toISOString();
+    await saveState(params.schoolId, (state) => {
+      const filtered = state.homeworkMeta.filter((m) => m.key !== params.key);
+      const record: TeacherHomeworkMetaRecord = {
+        key: params.key,
+        instructions: params.instructions,
+        submissionType: params.submissionType,
+        targetMode: params.targetMode,
+        attachments: params.attachments.slice(0, 5),
+        updatedAt: nowIso,
+      };
+      return {
+        ...state,
+        homeworkMeta: [record, ...filtered].slice(0, 200),
+      };
+    });
+  },
+
+  async deleteHomeworkMeta(params: { schoolId: string; key: string }): Promise<void> {
+    await saveState(params.schoolId, (state) => ({
+      ...state,
+      homeworkMeta: state.homeworkMeta.filter((m) => m.key !== params.key),
+    }));
+  },
+
+  async addPortalNotifications(params: {
+    schoolId: string;
+    items: Array<{
+      targetUserId: string | null;
+      title: string;
+      message: string;
+      category: string;
+    }>;
+  }): Promise<void> {
+    if (params.items.length === 0) return;
+    const nowIso = new Date().toISOString();
+    await saveState(params.schoolId, (state) => ({
+      ...state,
+      notifications: [
+        ...params.items.map((item) => ({
+          id: randomUUID(),
+          targetUserId: item.targetUserId,
+          title: item.title,
+          message: item.message,
+          category: item.category,
+          createdAt: nowIso,
+          readByUserIds: [],
+        })),
+        ...state.notifications,
+      ].slice(0, 120),
+    }));
+  },
+
+  async getHomeworkSettings(params: {
+    schoolId: string;
+    teacherId?: string | null;
+  }): Promise<TeacherHomeworkSettingsState> {
+    const state = await getState(params.schoolId);
+    const key = params.teacherId?.trim() || "__default__";
+    const stored =
+      state.homeworkSettingsByTeacher[key] ??
+      state.homeworkSettingsByTeacher["__default__"];
+    return stored ? { ...DEFAULT_HOMEWORK_SETTINGS, ...stored } : { ...DEFAULT_HOMEWORK_SETTINGS };
+  },
+
+  async saveHomeworkSettings(params: {
+    schoolId: string;
+    teacherId?: string | null;
+    settings: TeacherHomeworkSettingsState;
+  }): Promise<TeacherHomeworkSettingsState> {
+    const key = params.teacherId?.trim() || "__default__";
+    const saved: TeacherHomeworkSettingsState = {
+      ...DEFAULT_HOMEWORK_SETTINGS,
+      ...params.settings,
+      updatedAt: new Date().toISOString(),
+    };
+    await saveState(params.schoolId, (state) => ({
+      ...state,
+      homeworkSettingsByTeacher: {
+        ...state.homeworkSettingsByTeacher,
+        [key]: saved,
+      },
+    }));
+    return saved;
   },
 };

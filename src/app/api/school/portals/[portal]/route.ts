@@ -105,8 +105,97 @@ const portalActionSchema = z.discriminatedUnion("action", [
     sectionName: z.string().trim().min(1).max(20).default("A"),
     subject: z.string().trim().min(1).max(100),
     title: z.string().trim().min(2).max(240),
+    assignedOn: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD").optional(),
     dueDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
     remarks: z.string().trim().max(240).optional().nullable(),
+    instructions: z.string().trim().max(4000).optional().nullable(),
+    submissionType: z.enum(["FILE", "LINK", "TEXT"]).optional().default("FILE"),
+    targetMode: z.enum(["ALL", "SELECTED"]).optional().default("ALL"),
+    targetStudentIds: z.array(z.string().uuid()).max(300).optional().default([]),
+    attachments: z
+      .array(
+        z.object({
+          id: z.string().trim().min(1).max(260),
+          name: z.string().trim().min(1).max(200),
+          mimeType: z.string().trim().max(120).optional().nullable(),
+          sizeBytes: z.number().int().min(0).max(10 * 1024 * 1024).optional().nullable(),
+          sizeLabel: z.string().trim().max(40).optional().nullable(),
+          storageKey: z.string().trim().max(300).optional().nullable(),
+          externalUrl: z.string().trim().max(500).optional().nullable(),
+        }),
+      )
+      .max(5)
+      .optional()
+      .default([]),
+    draftId: z.string().trim().max(120).optional().nullable(),
+  }),
+  z.object({
+    action: z.literal("SAVE_HOMEWORK_DRAFT"),
+    id: z.string().trim().max(120).optional().nullable(),
+    className: z.string().trim().min(1).max(60),
+    sectionName: z.string().trim().min(1).max(20).default("A"),
+    subject: z.string().trim().max(100).default(""),
+    title: z.string().trim().max(240).default(""),
+    instructions: z.string().max(4000).default(""),
+    assignedOn: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
+    dueDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
+    submissionType: z.enum(["FILE", "LINK", "TEXT"]).default("FILE"),
+    targetMode: z.enum(["ALL", "SELECTED"]).default("ALL"),
+    targetStudentIds: z.array(z.string().uuid()).max(300).default([]),
+    attachments: z
+      .array(
+        z.object({
+          id: z.string().trim().min(1).max(260),
+          name: z.string().trim().min(1).max(200),
+          mimeType: z.string().trim().max(120).optional().nullable(),
+          sizeBytes: z.number().int().min(0).max(10 * 1024 * 1024).optional().nullable(),
+          sizeLabel: z.string().trim().max(40).optional().nullable(),
+          storageKey: z.string().trim().max(300).optional().nullable(),
+          externalUrl: z.string().trim().max(500).optional().nullable(),
+        }),
+      )
+      .max(5)
+      .default([]),
+  }),
+  z.object({
+    action: z.literal("DELETE_HOMEWORK_DRAFT"),
+    draftId: z.string().trim().min(1).max(120),
+  }),
+  z.object({
+    action: z.literal("SEND_HOMEWORK_REMINDER"),
+    homeworkId: z.string().uuid(),
+    studentId: z.string().uuid(),
+    homeworkTitle: z.string().trim().min(1).max(240),
+    message: z.string().trim().max(500).optional().nullable(),
+  }),
+  z.object({
+    action: z.literal("SAVE_HOMEWORK_SETTINGS"),
+    creationPermission: z.boolean(),
+    editAssigned: z.boolean(),
+    cutoffTime: z.string().trim().regex(/^\d{2}:\d{2}$/, "Use HH:MM"),
+    autoLock: z.boolean(),
+    allowedSubmissionTypes: z.array(z.enum(["FILE", "LINK", "TEXT"])).min(1).max(3),
+    allowedFileTypes: z.array(z.string().trim().min(1).max(16)).min(1).max(10),
+    maxFileSizeMb: z.number().int().min(1).max(100),
+    maxFilesPerSubmission: z.number().int().min(1).max(20),
+    assignNotify: z.boolean(),
+    submitNotify: z.boolean(),
+    reminderLead: z.string().trim().min(2).max(60),
+  }),
+  z.object({
+    action: z.literal("UPDATE_HOMEWORK_SUBMISSION_STATUS"),
+    homeworkIds: z.array(z.string().uuid()).min(1).max(300),
+    status: z.enum(["PENDING", "SUBMITTED"]),
+    remarks: z.string().trim().max(240).optional().nullable(),
+  }),
+  z.object({
+    action: z.literal("DELETE_CLASS_HOMEWORK"),
+    className: z.string().trim().min(1).max(60),
+    sectionName: z.string().trim().min(1).max(20).default("A"),
+    subject: z.string().trim().min(1).max(100),
+    title: z.string().trim().min(1).max(240),
+    assignedOn: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
+    dueDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
   }),
   z.object({
     action: z.literal("ADD_STUDENT_REMARK"),
@@ -130,21 +219,37 @@ const portalActionSchema = z.discriminatedUnion("action", [
     action: z.literal("SAVE_MOCK_EXAM"),
     id: z.string().trim().optional().nullable(),
     title: z.string().trim().min(2).max(160),
+    examType: z.string().trim().max(60).optional().nullable(),
     className: z.string().trim().min(1).max(60),
     sectionName: z.string().trim().min(1).max(20).default("ALL"),
     subjectName: z.string().trim().min(1).max(100),
     scheduledDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
+    startTime: z.string().trim().max(16).optional().nullable(),
+    endTime: z.string().trim().max(16).optional().nullable(),
     durationMinutes: z.number().int().min(5).max(360).default(45),
+    examMode: z.enum(["Offline", "Online", "Hybrid"]).optional().nullable(),
     totalMarks: z.number().finite().positive().max(1000),
     passingMarks: z.number().finite().min(0).max(1000),
-    instructions: z.string().trim().max(1000).optional().nullable(),
+    gradingSystem: z.string().trim().max(40).optional().nullable(),
+    shuffleQuestions: z.boolean().optional(),
+    showResultsToStudents: z.boolean().optional(),
+    addToExamSchedule: z.boolean().optional(),
+    showInstructionsBeforeStart: z.boolean().optional(),
+    allowAttachments: z.boolean().optional(),
+    preventSwitching: z.boolean().optional(),
+    instructionDisplayTime: z.string().trim().max(40).optional().nullable(),
+    examLanguage: z.string().trim().max(40).optional().nullable(),
+    additionalGuidelines: z.string().trim().max(400).optional().nullable(),
+    instructions: z.string().trim().max(1500).optional().nullable(),
     status: z.enum(["DRAFT", "PUBLISHED", "COMPLETED"]).default("PUBLISHED"),
     questions: z
       .array(
         z.object({
           id: z.string().trim().optional(),
           prompt: z.string().trim().min(2).max(600),
-          questionType: z.enum(["MCQ", "SHORT", "LONG", "NUMERICAL"]).default("MCQ"),
+          questionType: z
+            .enum(["MCQ", "SHORT", "LONG", "NUMERICAL", "TRUE_FALSE", "FILL_BLANK"])
+            .default("MCQ"),
           marks: z.number().finite().positive().max(200),
           options: z.array(z.string().trim().max(240)).max(6).optional(),
           correctAnswer: z.string().trim().max(400).optional().nullable(),
@@ -187,6 +292,10 @@ const portalActionSchema = z.discriminatedUnion("action", [
     maxMarks: z.number().finite().positive().max(1000),
     instructions: z.string().trim().max(1500).optional().nullable(),
     status: z.enum(["DRAFT", "FINALIZED"]).default("FINALIZED"),
+    setType: z
+      .enum(["Practice Set", "Mock Test", "Assignment", "Revision Set"])
+      .optional()
+      .nullable(),
     sections: z
       .array(
         z.object({
@@ -197,8 +306,11 @@ const portalActionSchema = z.discriminatedUnion("action", [
             .array(
               z.object({
                 id: z.string().trim().optional(),
+                sourceQuestionBankId: z.string().trim().optional().nullable(),
                 prompt: z.string().trim().min(2).max(800),
-                questionType: z.enum(["MCQ", "SHORT", "LONG", "NUMERICAL"]).default("SHORT"),
+                questionType: z
+                  .enum(["MCQ", "SHORT", "LONG", "NUMERICAL", "TRUE_FALSE", "FILL_BLANK"])
+                  .default("SHORT"),
                 marks: z.number().finite().positive().max(200),
                 options: z.array(z.string().trim().max(240)).max(6).optional(),
                 answerKey: z.string().trim().max(600).optional().nullable(),
@@ -214,6 +326,38 @@ const portalActionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("DELETE_QUESTION_PAPER"),
     questionPaperId: z.string().trim().min(1),
+  }),
+  z.object({
+    action: z.literal("SAVE_QUESTION_BANK_ITEM"),
+    id: z.string().trim().optional().nullable(),
+    prompt: z.string().trim().min(2).max(800),
+    questionType: z
+      .enum(["MCQ", "SHORT", "LONG", "NUMERICAL", "TRUE_FALSE", "FILL_BLANK"])
+      .default("MCQ"),
+    difficulty: z.enum(["Easy", "Medium", "Hard"]).default("Easy"),
+    className: z.string().trim().min(1).max(60),
+    sectionName: z.string().trim().min(1).max(20).default("A"),
+    subjectName: z.string().trim().min(1).max(100),
+    marks: z.number().finite().positive().max(200).default(5),
+    options: z.array(z.string().trim().max(240)).max(6).optional(),
+    singleCorrect: z.boolean().optional(),
+    correctOptionIndices: z.array(z.number().int().min(0).max(5)).max(6).optional(),
+    answerKey: z.string().trim().max(1000).optional().nullable(),
+    explanation: z.string().trim().max(1000).optional().nullable(),
+    imageDataUrl: z.string().trim().max(800_000).optional().nullable(),
+    explanationImageDataUrl: z.string().trim().max(800_000).optional().nullable(),
+    tags: z.array(z.string().trim().min(1).max(40)).max(12).default([]),
+    category: z.enum(["mine", "shared", "archived"]).default("mine"),
+    isFavorite: z.boolean().default(false),
+  }),
+  z.object({
+    action: z.literal("DELETE_QUESTION_BANK_ITEM"),
+    questionId: z.string().trim().min(1),
+  }),
+  z.object({
+    action: z.literal("BULK_QUESTION_BANK_ACTION"),
+    questionIds: z.array(z.string().trim().min(1)).min(1).max(100),
+    operation: z.enum(["ARCHIVE", "RESTORE", "DELETE", "FAVORITE", "UNFAVORITE"]),
   }),
 ]);
 
@@ -460,10 +604,90 @@ export async function POST(
         sectionName: parsed.sectionName,
         subject: parsed.subject,
         title: parsed.title,
+        assignedOn: parsed.assignedOn,
         dueDate: parsed.dueDate,
         remarks: parsed.remarks,
+        instructions: parsed.instructions,
+        submissionType: parsed.submissionType,
+        targetMode: parsed.targetMode,
+        targetStudentIds: parsed.targetStudentIds,
+        attachments: parsed.attachments,
+        draftId: parsed.draftId,
       });
       return NextResponse.json({ success: true, homework }, { status: 201 });
+    }
+
+    if (parsed.action === "SAVE_HOMEWORK_DRAFT") {
+      const draft = await portalService.saveTeacherHomeworkDraft(actor, {
+        id: parsed.id,
+        className: parsed.className,
+        sectionName: parsed.sectionName,
+        subject: parsed.subject,
+        title: parsed.title,
+        instructions: parsed.instructions,
+        assignedOn: parsed.assignedOn,
+        dueDate: parsed.dueDate,
+        submissionType: parsed.submissionType,
+        targetMode: parsed.targetMode,
+        targetStudentIds: parsed.targetStudentIds,
+        attachments: parsed.attachments,
+      });
+      return NextResponse.json({ success: true, draft }, { status: parsed.id ? 200 : 201 });
+    }
+
+    if (parsed.action === "DELETE_HOMEWORK_DRAFT") {
+      const result = await portalService.deleteTeacherHomeworkDraft(actor, {
+        draftId: parsed.draftId,
+      });
+      return NextResponse.json({ success: true, ...result });
+    }
+
+    if (parsed.action === "SEND_HOMEWORK_REMINDER") {
+      const result = await portalService.sendTeacherHomeworkReminder(actor, {
+        homeworkId: parsed.homeworkId,
+        studentId: parsed.studentId,
+        homeworkTitle: parsed.homeworkTitle,
+        message: parsed.message,
+      });
+      return NextResponse.json({ success: true, ...result });
+    }
+
+    if (parsed.action === "SAVE_HOMEWORK_SETTINGS") {
+      const settings = await portalService.saveTeacherHomeworkSettings(actor, {
+        creationPermission: parsed.creationPermission,
+        editAssigned: parsed.editAssigned,
+        cutoffTime: parsed.cutoffTime,
+        autoLock: parsed.autoLock,
+        allowedSubmissionTypes: parsed.allowedSubmissionTypes,
+        allowedFileTypes: parsed.allowedFileTypes,
+        maxFileSizeMb: parsed.maxFileSizeMb,
+        maxFilesPerSubmission: parsed.maxFilesPerSubmission,
+        assignNotify: parsed.assignNotify,
+        submitNotify: parsed.submitNotify,
+        reminderLead: parsed.reminderLead,
+      });
+      return NextResponse.json({ success: true, settings });
+    }
+
+    if (parsed.action === "UPDATE_HOMEWORK_SUBMISSION_STATUS") {
+      const result = await portalService.updateTeacherHomeworkSubmissionStatus(actor, {
+        homeworkIds: parsed.homeworkIds,
+        status: parsed.status,
+        remarks: parsed.remarks,
+      });
+      return NextResponse.json({ success: true, result });
+    }
+
+    if (parsed.action === "DELETE_CLASS_HOMEWORK") {
+      const result = await portalService.deleteTeacherClassHomework(actor, {
+        className: parsed.className,
+        sectionName: parsed.sectionName,
+        subject: parsed.subject,
+        title: parsed.title,
+        assignedOn: parsed.assignedOn,
+        dueDate: parsed.dueDate,
+      });
+      return NextResponse.json({ success: true, result });
     }
 
     if (parsed.action === "ADD_STUDENT_REMARK") {
@@ -494,13 +718,27 @@ export async function POST(
       const mockExam = await portalService.saveTeacherMockExam(actor, {
         id: parsed.id,
         title: parsed.title,
+        examType: parsed.examType,
         className: parsed.className,
         sectionName: parsed.sectionName,
         subjectName: parsed.subjectName,
         scheduledDate: parsed.scheduledDate,
+        startTime: parsed.startTime,
+        endTime: parsed.endTime,
         durationMinutes: parsed.durationMinutes,
+        examMode: parsed.examMode,
         totalMarks: parsed.totalMarks,
         passingMarks: parsed.passingMarks,
+        gradingSystem: parsed.gradingSystem,
+        shuffleQuestions: parsed.shuffleQuestions,
+        showResultsToStudents: parsed.showResultsToStudents,
+        addToExamSchedule: parsed.addToExamSchedule,
+        showInstructionsBeforeStart: parsed.showInstructionsBeforeStart,
+        allowAttachments: parsed.allowAttachments,
+        preventSwitching: parsed.preventSwitching,
+        instructionDisplayTime: parsed.instructionDisplayTime,
+        examLanguage: parsed.examLanguage,
+        additionalGuidelines: parsed.additionalGuidelines,
         instructions: parsed.instructions,
         status: parsed.status,
         questions: parsed.questions,
@@ -541,6 +779,7 @@ export async function POST(
         maxMarks: parsed.maxMarks,
         instructions: parsed.instructions,
         status: parsed.status,
+        setType: parsed.setType,
         sections: parsed.sections,
       });
       return NextResponse.json(
@@ -552,6 +791,48 @@ export async function POST(
     if (parsed.action === "DELETE_QUESTION_PAPER") {
       const result = await portalService.deleteTeacherQuestionPaper(actor, {
         questionPaperId: parsed.questionPaperId,
+      });
+      return NextResponse.json({ success: true, ...result });
+    }
+
+    if (parsed.action === "SAVE_QUESTION_BANK_ITEM") {
+      const questionBankItem = await portalService.saveTeacherQuestionBankItem(actor, {
+        id: parsed.id,
+        prompt: parsed.prompt,
+        questionType: parsed.questionType,
+        difficulty: parsed.difficulty,
+        className: parsed.className,
+        sectionName: parsed.sectionName,
+        subjectName: parsed.subjectName,
+        marks: parsed.marks,
+        options: parsed.options,
+        singleCorrect: parsed.singleCorrect,
+        correctOptionIndices: parsed.correctOptionIndices,
+        answerKey: parsed.answerKey,
+        explanation: parsed.explanation,
+        imageDataUrl: parsed.imageDataUrl,
+        explanationImageDataUrl: parsed.explanationImageDataUrl,
+        tags: parsed.tags,
+        category: parsed.category,
+        isFavorite: parsed.isFavorite,
+      });
+      return NextResponse.json(
+        { success: true, questionBankItem },
+        { status: parsed.id ? 200 : 201 },
+      );
+    }
+
+    if (parsed.action === "DELETE_QUESTION_BANK_ITEM") {
+      const result = await portalService.deleteTeacherQuestionBankItem(actor, {
+        questionId: parsed.questionId,
+      });
+      return NextResponse.json({ success: true, ...result });
+    }
+
+    if (parsed.action === "BULK_QUESTION_BANK_ACTION") {
+      const result = await portalService.bulkTeacherQuestionBankAction(actor, {
+        questionIds: parsed.questionIds,
+        operation: parsed.operation,
       });
       return NextResponse.json({ success: true, ...result });
     }

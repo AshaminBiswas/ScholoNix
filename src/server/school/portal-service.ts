@@ -24,7 +24,7 @@ import {
   computeFeeItemAnnualPaise,
 } from "@/modules/school/admissions/types";
 import { buildPortalFeeBreakdownAndInvoices } from "@/modules/fees/calculator";
-import { AuthorizationError, ValidationError } from "@/lib/errors";
+import { AuthorizationError, NotFoundError, ValidationError } from "@/lib/errors";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { logger } from "@/lib/logger";
 import { singleFlightCache } from "@/server/integrations/redis";
@@ -68,6 +68,11 @@ import type {
   TeacherExamMarkItem,
   TeacherExamPaperOption,
   TeacherHomeworkAssignmentSummary,
+  TeacherHomeworkAttachmentItem,
+  TeacherHomeworkDraftItem,
+  TeacherHomeworkSettingsState,
+  TeacherHomeworkSubmissionType,
+  TeacherHomeworkTargetMode,
   TeacherLeaveStatus,
   TeacherLeaveType,
   TeacherMockExamItem,
@@ -75,9 +80,14 @@ import type {
   TeacherMockQuestionItem,
   TeacherNoticeItem,
   TeacherPortalPayload,
+  TeacherQuestionBankCategory,
+  TeacherQuestionBankItem,
+  TeacherQuestionDifficulty,
   TeacherQuestionPaperItem,
   TeacherQuestionPaperSection,
   TeacherQuestionPaperStatus,
+  TeacherQuestionSetType,
+  TeacherQuestionType,
   TeacherRosterStudentItem,
 } from "@/modules/school/portals";
 
@@ -1357,9 +1367,12 @@ async function buildTeacherOperationalEnrichment(params: {
   assignedExamPapers: TeacherExamPaperOption[];
   existingExamMarks: TeacherExamMarkItem[];
   homeworkAssignments: TeacherHomeworkAssignmentSummary[];
+  homeworkDrafts: TeacherHomeworkDraftItem[];
+  homeworkSettings: TeacherHomeworkSettingsState;
   dailyClassLogs: TeacherDailyClassLogItem[];
   mockExams: TeacherMockExamItem[];
   questionPapers: TeacherQuestionPaperItem[];
+  questionBankItems: TeacherQuestionBankItem[];
   notices: TeacherNoticeItem[];
   notifications: NonNullable<TeacherPortalPayload["notifications"]>;
   leaveRequests: NonNullable<TeacherPortalPayload["leaveRequests"]>;
@@ -1406,6 +1419,10 @@ async function buildTeacherOperationalEnrichment(params: {
     dailyClassLogs,
     mockExams,
     questionPapers,
+    questionBankItems,
+    homeworkDrafts,
+    homeworkMetaList,
+    homeworkSettings,
     commsNotices,
   ] =
     await Promise.all([
@@ -1466,6 +1483,23 @@ async function buildTeacherOperationalEnrichment(params: {
         schoolId: params.actor.schoolId,
         teacherId: params.teacherId,
         isLeadership: params.isPreviewMode,
+      }),
+      portalCoreStore.listQuestionBankItems({
+        schoolId: params.actor.schoolId,
+        teacherId: params.teacherId,
+        isLeadership: params.isPreviewMode,
+      }),
+      portalCoreStore.listHomeworkDrafts({
+        schoolId: params.actor.schoolId,
+        teacherId: params.teacherId,
+        isLeadership: params.isPreviewMode,
+      }),
+      portalCoreStore.listHomeworkMeta({
+        schoolId: params.actor.schoolId,
+      }),
+      portalCoreStore.getHomeworkSettings({
+        schoolId: params.actor.schoolId,
+        teacherId: params.teacherId,
       }),
       communicationService
         .getPublishedNoticesForPortalViewer({
@@ -1652,6 +1686,7 @@ async function buildTeacherOperationalEnrichment(params: {
       });
     }).catch(() => []);
 
+    const hwMetaByKey = new Map(homeworkMetaList.map((m) => [m.key, m]));
     const hwMap = new Map<string, TeacherHomeworkAssignmentSummary>();
     for (const row of hwRows) {
       const stu = rosterById.get(row.studentId);
@@ -1661,6 +1696,16 @@ async function buildTeacherOperationalEnrichment(params: {
       const key = `${stu.className}::${stu.sectionName}::${row.subject}::${row.title}::${assignedOn}::${dueDate}`;
       let group = hwMap.get(key);
       if (!group) {
+        const meta = hwMetaByKey.get(
+          buildHomeworkMetaKey(
+            stu.className,
+            stu.sectionName,
+            row.subject,
+            row.title,
+            assignedOn,
+            dueDate,
+          ),
+        );
         group = {
           id: row.id,
           className: stu.className,
@@ -1670,17 +1715,36 @@ async function buildTeacherOperationalEnrichment(params: {
           assignedOn,
           dueDate,
           remarks: row.remarks ?? null,
+          instructions: meta?.instructions ?? row.remarks ?? null,
+          submissionType: meta?.submissionType ?? "FILE",
+          targetMode: meta?.targetMode ?? "ALL",
+          attachments: meta?.attachments ?? [],
           totalStudents: 0,
           submittedCount: 0,
+          submissions: [],
         };
         hwMap.set(key, group);
       }
+      const normStatus =
+        String(row.status).toUpperCase() === "SUBMITTED" ? "SUBMITTED" : "PENDING";
       group.totalStudents += 1;
-      if (String(row.status).toUpperCase() === "SUBMITTED") {
+      if (normStatus === "SUBMITTED") {
         group.submittedCount += 1;
       }
+      if (!group.submissions) {
+        group.submissions = [];
+      }
+      group.submissions.push({
+        id: row.id,
+        studentId: row.studentId,
+        studentName: stu.studentName,
+        rollNumber: stu.rollNumber ?? null,
+        status: normStatus,
+        remarks: row.remarks ?? null,
+        updatedAt: row.updatedAt ? row.updatedAt.toISOString() : undefined,
+      });
     }
-    homeworkAssignments.push(...Array.from(hwMap.values()).slice(0, 25));
+    homeworkAssignments.push(...Array.from(hwMap.values()).slice(0, 50));
   }
 
   const contactVerification = await contactVerificationService.resolveStateForTeacherActor({
@@ -1700,15 +1764,36 @@ async function buildTeacherOperationalEnrichment(params: {
     assignedExamPapers,
     existingExamMarks,
     homeworkAssignments,
+    homeworkDrafts,
+    homeworkSettings,
     dailyClassLogs,
     mockExams,
     questionPapers,
+    questionBankItems,
     notices,
     notifications,
     leaveRequests,
     studentLeaveRequests,
     contactVerification,
   };
+}
+
+function buildHomeworkMetaKey(
+  className: string,
+  sectionName: string,
+  subject: string,
+  title: string,
+  assignedOn: string,
+  dueDate: string,
+): string {
+  return [
+    className.trim().toLowerCase(),
+    (sectionName || "A").trim().toLowerCase(),
+    subject.trim().toLowerCase(),
+    title.trim().toLowerCase(),
+    assignedOn.trim(),
+    dueDate.trim(),
+  ].join("::");
 }
 
 async function resolveTeacherActorAndAssertScope(
@@ -2748,9 +2833,12 @@ export const portalService = {
         assignedExamPapers: enrichment.assignedExamPapers,
         existingExamMarks: enrichment.existingExamMarks,
         homeworkAssignments: enrichment.homeworkAssignments,
+        homeworkDrafts: enrichment.homeworkDrafts,
+        homeworkSettings: enrichment.homeworkSettings,
         dailyClassLogs: enrichment.dailyClassLogs,
         mockExams: enrichment.mockExams,
         questionPapers: enrichment.questionPapers,
+        questionBankItems: enrichment.questionBankItems,
         notices: enrichment.notices,
         notifications: enrichment.notifications,
         leaveRequests: enrichment.leaveRequests,
@@ -2995,9 +3083,12 @@ export const portalService = {
         assignedExamPapers: enrichment.assignedExamPapers,
         existingExamMarks: enrichment.existingExamMarks,
         homeworkAssignments: enrichment.homeworkAssignments,
+        homeworkDrafts: enrichment.homeworkDrafts,
+        homeworkSettings: enrichment.homeworkSettings,
         dailyClassLogs: enrichment.dailyClassLogs,
         mockExams: enrichment.mockExams,
         questionPapers: enrichment.questionPapers,
+        questionBankItems: enrichment.questionBankItems,
         notices: enrichment.notices,
         notifications: enrichment.notifications,
         leaveRequests: enrichment.leaveRequests,
@@ -3858,8 +3949,15 @@ export const portalService = {
       sectionName: string;
       subject: string;
       title: string;
+      assignedOn?: string | null;
       dueDate: string;
       remarks?: string | null;
+      instructions?: string | null;
+      submissionType?: TeacherHomeworkSubmissionType;
+      targetMode?: TeacherHomeworkTargetMode;
+      targetStudentIds?: string[];
+      attachments?: TeacherHomeworkAttachmentItem[];
+      draftId?: string | null;
     },
   ): Promise<{
     assignedCount: number;
@@ -3867,12 +3965,478 @@ export const portalService = {
     sectionName: string;
     subject: string;
     title: string;
+    assignedOn: string;
     dueDate: string;
   }> {
     const upperRole = actor.role.toUpperCase();
     const isLeadership = isSchoolLeadership(upperRole);
     if (!isLeadership && upperRole !== "TEACHER") {
       throw new AuthorizationError("Forbidden: Only Teachers or School Admin can assign class homework.");
+    }
+
+    const targetClass = input.className.trim();
+    const targetSection = (input.sectionName || "A").trim() || "A";
+    let resolvedTeacherId = actor.userId;
+    if (!isLeadership) {
+      const resolvedTeacher = await resolveTeacherProfileForActor(actor);
+      if (!resolvedTeacher.teacher) {
+        throw new AuthorizationError("Forbidden: Your account is not linked to a teacher profile.");
+      }
+      resolvedTeacherId = resolvedTeacher.teacher.id;
+      const scope = buildTeacherAssignmentScope(
+        resolvedTeacher.teacher.allocations.map((a) => ({
+          className: a.className,
+          sectionName: a.sectionName,
+          subjectName: a.subjectName,
+        })),
+        resolvedTeacher.teacher.assignedClasses,
+        resolvedTeacher.teacher.subjects,
+      );
+      if (
+        scope.classNames.size > 0 &&
+        !matchesTeacherClassSection(scope, targetClass, targetSection)
+      ) {
+        throw new AuthorizationError(
+          `Forbidden: You are not assigned to ${targetClass} - ${targetSection}.`,
+        );
+      }
+    }
+
+    const hwSettings = await portalCoreStore.getHomeworkSettings({
+      schoolId: actor.schoolId,
+      teacherId: resolvedTeacherId,
+    });
+    if (!isLeadership && !hwSettings.creationPermission) {
+      throw new AuthorizationError(
+        "Homework creation is currently paused in Homework Settings.",
+      );
+    }
+
+    const assignedOn = input.assignedOn?.trim() || new Date().toISOString().slice(0, 10);
+    if (input.dueDate < assignedOn) {
+      throw new ValidationError("Due date cannot be earlier than assign date.");
+    }
+
+    const studentSnap = await studentRepository.getSnapshot(actor.schoolId, {
+      asPlatformAdmin: isLeadership,
+    });
+    const classStudents = studentSnap.students.filter(
+      (s) =>
+        s.status !== "WITHDRAWN" &&
+        s.status !== "ALUMNI" &&
+        s.currentGrade.trim().toLowerCase() === targetClass.toLowerCase() &&
+        (s.currentSection || "A").trim().toLowerCase() === targetSection.toLowerCase(),
+    );
+
+    const targetMode: TeacherHomeworkTargetMode = input.targetMode === "SELECTED" ? "SELECTED" : "ALL";
+    let matchedStudents = classStudents;
+    if (targetMode === "SELECTED") {
+      const selectedSet = new Set(
+        (input.targetStudentIds ?? []).map((id) => id.trim()).filter(Boolean),
+      );
+      if (selectedSet.size === 0) {
+        throw new ValidationError("Select at least one student when assigning to specific students.");
+      }
+      matchedStudents = classStudents.filter((s) => selectedSet.has(s.id));
+    }
+
+    if (matchedStudents.length === 0) {
+      throw new ValidationError(`No matching active students found in ${targetClass} - ${targetSection}.`);
+    }
+
+    const fullInstructions = (input.instructions ?? input.remarks ?? "").trim();
+    const summaryRemarks = fullInstructions ? fullInstructions.slice(0, 240) : null;
+
+    for (const stu of matchedStudents) {
+      await studentDossierRepository.applyAction(
+        actor.schoolId,
+        stu.id,
+        {
+          userId: actor.userId,
+          userName: actor.userName,
+          role: actor.role,
+          asPlatformAdmin: isLeadership,
+        },
+        {
+          action: "ADD_HOMEWORK",
+          subject: input.subject.trim(),
+          title: input.title.trim(),
+          assignedOn,
+          dueDate: input.dueDate,
+          status: "PENDING",
+          remarks: summaryRemarks,
+        },
+      );
+    }
+
+    await portalCoreStore.saveHomeworkMeta({
+      schoolId: actor.schoolId,
+      key: buildHomeworkMetaKey(
+        targetClass,
+        targetSection,
+        input.subject,
+        input.title,
+        assignedOn,
+        input.dueDate,
+      ),
+      instructions: fullInstructions || null,
+      submissionType: input.submissionType ?? "FILE",
+      targetMode,
+      attachments: input.attachments ?? [],
+    });
+
+    if (input.draftId?.trim()) {
+      await portalCoreStore.deleteHomeworkDraft({
+        schoolId: actor.schoolId,
+        draftId: input.draftId.trim(),
+        teacherId: resolvedTeacherId,
+        isLeadership,
+      });
+    }
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_TEACHER_HOMEWORK_ASSIGNED",
+      entityType: "student_homework_items",
+      entityId: `${targetClass}-${targetSection}`,
+      details: {
+        className: targetClass,
+        sectionName: targetSection,
+        subject: input.subject.trim(),
+        title: input.title.trim(),
+        assignedOn,
+        dueDate: input.dueDate,
+        submissionType: input.submissionType ?? "FILE",
+        targetMode,
+        attachmentCount: input.attachments?.length ?? 0,
+        assignedCount: matchedStudents.length,
+      },
+    });
+
+    return {
+      assignedCount: matchedStudents.length,
+      className: targetClass,
+      sectionName: targetSection,
+      subject: input.subject.trim(),
+      title: input.title.trim(),
+      assignedOn,
+      dueDate: input.dueDate,
+    };
+  },
+
+  async saveTeacherHomeworkDraft(
+    actor: PortalActorContext,
+    input: {
+      id?: string | null;
+      className: string;
+      sectionName: string;
+      subject: string;
+      title: string;
+      instructions: string;
+      assignedOn: string;
+      dueDate: string;
+      submissionType: TeacherHomeworkSubmissionType;
+      targetMode: TeacherHomeworkTargetMode;
+      targetStudentIds: string[];
+      attachments: TeacherHomeworkAttachmentItem[];
+    },
+  ): Promise<TeacherHomeworkDraftItem> {
+    const resolved = await resolveTeacherActorAndAssertScope(
+      actor,
+      input.className,
+      input.sectionName,
+    );
+    return portalCoreStore.saveHomeworkDraft({
+      schoolId: actor.schoolId,
+      id: input.id,
+      teacherId: resolved.teacherId,
+      className: input.className,
+      sectionName: input.sectionName,
+      subject: input.subject,
+      title: input.title,
+      instructions: input.instructions,
+      assignedOn: input.assignedOn,
+      dueDate: input.dueDate,
+      submissionType: input.submissionType,
+      targetMode: input.targetMode,
+      targetStudentIds: input.targetStudentIds,
+      attachments: input.attachments,
+    });
+  },
+
+  async deleteTeacherHomeworkDraft(
+    actor: PortalActorContext,
+    input: { draftId: string },
+  ): Promise<{ deleted: true }> {
+    const resolved = await resolveTeacherActorAndAssertScope(actor);
+    await portalCoreStore.deleteHomeworkDraft({
+      schoolId: actor.schoolId,
+      draftId: input.draftId,
+      teacherId: resolved.teacherId,
+      isLeadership: resolved.isLeadership,
+    });
+    return { deleted: true };
+  },
+
+  async sendTeacherHomeworkReminder(
+    actor: PortalActorContext,
+    input: {
+      homeworkId: string;
+      studentId: string;
+      homeworkTitle: string;
+      message?: string | null;
+    },
+  ): Promise<{ sent: true; studentId: string; studentName: string; recipientCount: number }> {
+    const initialAuth = await resolveTeacherActorAndAssertScope(actor);
+
+    const studentSnap = await studentRepository.getSnapshot(actor.schoolId, {
+      asPlatformAdmin: initialAuth.isLeadership,
+    });
+    const student = studentSnap.students.find((s) => s.id === input.studentId);
+    if (!student) {
+      throw new NotFoundError("Student");
+    }
+    await resolveTeacherActorAndAssertScope(
+      actor,
+      student.currentGrade,
+      student.currentSection || "A",
+    );
+
+    const targetUserIds: string[] = [];
+    if (canUseDb()) {
+      const existingHw = await runTenantPortalTx(actor.schoolId, async (tx) => {
+        return tx.studentHomeworkItem.findFirst({
+          where: {
+            id: input.homeworkId,
+            schoolId: actor.schoolId,
+            studentId: input.studentId,
+          },
+          select: { id: true },
+        });
+      });
+      if (!existingHw) {
+        throw new NotFoundError("Homework submission");
+      }
+
+      const phones = [student.guardianPhone].filter((p): p is string => Boolean(p?.trim()));
+      const matchedUsers = await runTenantPortalTx(actor.schoolId, async (tx) => {
+        if (phones.length === 0) return [];
+        return tx.user.findMany({
+          where: {
+            schoolId: actor.schoolId,
+            status: "ACTIVE",
+            role: { in: ["STUDENT", "PARENT"] },
+            phone: { in: phones },
+          },
+          select: { id: true },
+          take: 10,
+        });
+      }).catch(() => []);
+      for (const u of matchedUsers) {
+        if (!targetUserIds.includes(u.id)) targetUserIds.push(u.id);
+      }
+    }
+
+    const cleanTitle = input.homeworkTitle.trim();
+    const cleanMsg =
+      input.message?.trim() ||
+      `Reminder: Homework submission for "${cleanTitle}" is pending. Please submit before the due date.`;
+
+    if (targetUserIds.length > 0) {
+      await portalCoreStore.addPortalNotifications({
+        schoolId: actor.schoolId,
+        items: targetUserIds.map((uid) => ({
+          targetUserId: uid,
+          title: `Homework Reminder · ${cleanTitle}`,
+          message: cleanMsg,
+          category: "HOMEWORK",
+        })),
+      });
+    }
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_TEACHER_HOMEWORK_REMINDER_SENT",
+      entityType: "student_homework_items",
+      entityId: input.homeworkId,
+      details: {
+        studentId: input.studentId,
+        studentName: student.studentName,
+        homeworkTitle: cleanTitle,
+        recipientCount: targetUserIds.length,
+      },
+    });
+
+    return {
+      sent: true,
+      studentId: student.id,
+      studentName: student.studentName,
+      recipientCount: targetUserIds.length,
+    };
+  },
+
+  async saveTeacherHomeworkSettings(
+    actor: PortalActorContext,
+    input: TeacherHomeworkSettingsState,
+  ): Promise<TeacherHomeworkSettingsState> {
+    const resolved = await resolveTeacherActorAndAssertScope(actor);
+    const saved = await portalCoreStore.saveHomeworkSettings({
+      schoolId: actor.schoolId,
+      teacherId: resolved.teacherId,
+      settings: input,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_TEACHER_HOMEWORK_SETTINGS_SAVED",
+      entityType: "teacher_homework_settings",
+      entityId: resolved.teacherId,
+      details: {
+        creationPermission: saved.creationPermission,
+        editAssigned: saved.editAssigned,
+        cutoffTime: saved.cutoffTime,
+        autoLock: saved.autoLock,
+        maxFileSizeMb: saved.maxFileSizeMb,
+        maxFilesPerSubmission: saved.maxFilesPerSubmission,
+      },
+    });
+
+    return saved;
+  },
+
+  async updateTeacherHomeworkSubmissionStatus(
+    actor: PortalActorContext,
+    input: {
+      homeworkIds: string[];
+      status: "PENDING" | "SUBMITTED";
+      remarks?: string | null;
+    },
+  ): Promise<{ updatedCount: number; status: "PENDING" | "SUBMITTED" }> {
+    const upperRole = actor.role.toUpperCase();
+    const isLeadership = isSchoolLeadership(upperRole);
+    if (!isLeadership && upperRole !== "TEACHER") {
+      throw new AuthorizationError(
+        "Forbidden: Only Teachers or School Admin can update homework submission status.",
+      );
+    }
+
+    const ids = Array.from(new Set(input.homeworkIds.map((id) => id.trim()).filter(Boolean))).slice(
+      0,
+      300,
+    );
+    if (ids.length === 0) {
+      throw new ValidationError("At least one homework submission ID is required.");
+    }
+
+    let teacherScope: ReturnType<typeof buildTeacherAssignmentScope> | null = null;
+    if (!isLeadership) {
+      const resolvedTeacher = await resolveTeacherProfileForActor(actor);
+      if (!resolvedTeacher.teacher) {
+        throw new AuthorizationError("Forbidden: Your account is not linked to a teacher profile.");
+      }
+      teacherScope = buildTeacherAssignmentScope(
+        resolvedTeacher.teacher.allocations.map((a) => ({
+          className: a.className,
+          sectionName: a.sectionName,
+          subjectName: a.subjectName,
+        })),
+        resolvedTeacher.teacher.assignedClasses,
+        resolvedTeacher.teacher.subjects,
+      );
+    }
+
+    let updatedCount = 0;
+    if (canUseDb()) {
+      const existingRows = await runTenantPortalTx(actor.schoolId, async (tx) => {
+        return tx.studentHomeworkItem.findMany({
+          where: {
+            schoolId: actor.schoolId,
+            id: { in: ids },
+          },
+          select: {
+            id: true,
+            studentId: true,
+          },
+        });
+      });
+
+      if (existingRows.length === 0) {
+        throw new NotFoundError("Homework submission");
+      }
+
+      if (teacherScope && teacherScope.classNames.size > 0) {
+        const studentSnap = await studentRepository.getSnapshot(actor.schoolId, {
+          asPlatformAdmin: false,
+        });
+        const studentMap = new Map(studentSnap.students.map((s) => [s.id, s]));
+        for (const row of existingRows) {
+          const stu = studentMap.get(row.studentId);
+          if (
+            stu &&
+            !matchesTeacherClassSection(
+              teacherScope,
+              stu.currentGrade,
+              stu.currentSection || "A",
+            )
+          ) {
+            throw new AuthorizationError(
+              `Forbidden: You are not assigned to ${stu.currentGrade} - ${stu.currentSection || "A"}.`,
+            );
+          }
+        }
+      }
+
+      const validIds = existingRows.map((r) => r.id);
+      const res = await runTenantPortalTx(actor.schoolId, async (tx) => {
+        return tx.studentHomeworkItem.updateMany({
+          where: {
+            schoolId: actor.schoolId,
+            id: { in: validIds },
+          },
+          data: {
+            status: input.status,
+            ...(input.remarks !== undefined ? { remarks: input.remarks?.trim() || null } : {}),
+          },
+        });
+      });
+      updatedCount = res.count;
+    }
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_TEACHER_HOMEWORK_STATUS_UPDATED",
+      entityType: "student_homework_items",
+      entityId: ids[0]!,
+      details: {
+        updatedCount,
+        status: input.status,
+      },
+    });
+
+    return { updatedCount, status: input.status };
+  },
+
+  async deleteTeacherClassHomework(
+    actor: PortalActorContext,
+    input: {
+      className: string;
+      sectionName: string;
+      subject: string;
+      title: string;
+      assignedOn: string;
+      dueDate: string;
+    },
+  ): Promise<{ deletedCount: number }> {
+    const upperRole = actor.role.toUpperCase();
+    const isLeadership = isSchoolLeadership(upperRole);
+    if (!isLeadership && upperRole !== "TEACHER") {
+      throw new AuthorizationError(
+        "Forbidden: Only Teachers or School Admin can delete class homework.",
+      );
     }
 
     const targetClass = input.className.trim();
@@ -3904,45 +4468,47 @@ export const portalService = {
     const studentSnap = await studentRepository.getSnapshot(actor.schoolId, {
       asPlatformAdmin: isLeadership,
     });
-    const matchedStudents = studentSnap.students.filter(
-      (s) =>
-        s.status !== "WITHDRAWN" &&
-        s.status !== "ALUMNI" &&
-        s.currentGrade.trim().toLowerCase() === targetClass.toLowerCase() &&
-        (s.currentSection || "A").trim().toLowerCase() === targetSection.toLowerCase(),
-    );
+    const studentIds = studentSnap.students
+      .filter(
+        (s) =>
+          s.currentGrade.trim().toLowerCase() === targetClass.toLowerCase() &&
+          (s.currentSection || "A").trim().toLowerCase() === targetSection.toLowerCase(),
+      )
+      .map((s) => s.id);
 
-    if (matchedStudents.length === 0) {
-      throw new ValidationError(`No active students found in ${targetClass} - ${targetSection}.`);
+    let deletedCount = 0;
+    if (canUseDb() && studentIds.length > 0) {
+      const res = await runTenantPortalTx(actor.schoolId, async (tx) => {
+        return tx.studentHomeworkItem.deleteMany({
+          where: {
+            schoolId: actor.schoolId,
+            studentId: { in: studentIds },
+            subject: input.subject.trim(),
+            title: input.title.trim(),
+            assignedOn: new Date(`${input.assignedOn}T00:00:00.000Z`),
+            dueDate: new Date(`${input.dueDate}T00:00:00.000Z`),
+          },
+        });
+      });
+      deletedCount = res.count;
     }
 
-    const assignedOn = new Date().toISOString().slice(0, 10);
-    for (const stu of matchedStudents) {
-      await studentDossierRepository.applyAction(
-        actor.schoolId,
-        stu.id,
-        {
-          userId: actor.userId,
-          userName: actor.userName,
-          role: actor.role,
-          asPlatformAdmin: isLeadership,
-        },
-        {
-          action: "ADD_HOMEWORK",
-          subject: input.subject.trim(),
-          title: input.title.trim(),
-          assignedOn,
-          dueDate: input.dueDate,
-          status: "PENDING",
-          remarks: input.remarks?.trim() || null,
-        },
-      );
-    }
+    await portalCoreStore.deleteHomeworkMeta({
+      schoolId: actor.schoolId,
+      key: buildHomeworkMetaKey(
+        targetClass,
+        targetSection,
+        input.subject,
+        input.title,
+        input.assignedOn,
+        input.dueDate,
+      ),
+    });
 
     await logAuditEvent({
       schoolId: actor.schoolId,
       actorId: actor.userId,
-      action: "PORTAL_TEACHER_HOMEWORK_ASSIGNED",
+      action: "PORTAL_TEACHER_HOMEWORK_DELETED",
       entityType: "student_homework_items",
       entityId: `${targetClass}-${targetSection}`,
       details: {
@@ -3950,19 +4516,13 @@ export const portalService = {
         sectionName: targetSection,
         subject: input.subject.trim(),
         title: input.title.trim(),
+        assignedOn: input.assignedOn,
         dueDate: input.dueDate,
-        assignedCount: matchedStudents.length,
+        deletedCount,
       },
     });
 
-    return {
-      assignedCount: matchedStudents.length,
-      className: targetClass,
-      sectionName: targetSection,
-      subject: input.subject.trim(),
-      title: input.title.trim(),
-      dueDate: input.dueDate,
-    };
+    return { deletedCount };
   },
 
   async addTeacherStudentRemark(
@@ -4097,19 +4657,33 @@ export const portalService = {
     input: {
       id?: string | null;
       title: string;
+      examType?: string | null;
       className: string;
       sectionName: string;
       subjectName: string;
       scheduledDate: string;
+      startTime?: string | null;
+      endTime?: string | null;
       durationMinutes: number;
+      examMode?: "Offline" | "Online" | "Hybrid" | null;
       totalMarks: number;
       passingMarks: number;
+      gradingSystem?: string | null;
+      shuffleQuestions?: boolean;
+      showResultsToStudents?: boolean;
+      addToExamSchedule?: boolean;
+      showInstructionsBeforeStart?: boolean;
+      allowAttachments?: boolean;
+      preventSwitching?: boolean;
+      instructionDisplayTime?: string | null;
+      examLanguage?: string | null;
+      additionalGuidelines?: string | null;
       instructions?: string | null;
       status: TeacherMockExamStatus;
       questions: Array<{
         id?: string;
         prompt: string;
-        questionType: "MCQ" | "SHORT" | "LONG" | "NUMERICAL";
+        questionType: "MCQ" | "SHORT" | "LONG" | "NUMERICAL" | "TRUE_FALSE" | "FILL_BLANK";
         marks: number;
         options?: string[];
         correctAnswer?: string | null;
@@ -4152,13 +4726,27 @@ export const portalService = {
       teacherId: resolved.teacherId,
       teacherName: resolved.teacherName,
       title: input.title,
+      examType: input.examType,
       className: input.className,
       sectionName: input.sectionName,
       subjectName: input.subjectName,
       scheduledDate: input.scheduledDate,
+      startTime: input.startTime,
+      endTime: input.endTime,
       durationMinutes: input.durationMinutes,
+      examMode: input.examMode,
       totalMarks: input.totalMarks,
       passingMarks: input.passingMarks,
+      gradingSystem: input.gradingSystem,
+      shuffleQuestions: input.shuffleQuestions,
+      showResultsToStudents: input.showResultsToStudents,
+      addToExamSchedule: input.addToExamSchedule,
+      showInstructionsBeforeStart: input.showInstructionsBeforeStart,
+      allowAttachments: input.allowAttachments,
+      preventSwitching: input.preventSwitching,
+      instructionDisplayTime: input.instructionDisplayTime,
+      examLanguage: input.examLanguage,
+      additionalGuidelines: input.additionalGuidelines,
       instructions: input.instructions,
       status: input.status,
       questions: normalizedQuestions,
@@ -4310,14 +4898,16 @@ export const portalService = {
       maxMarks: number;
       instructions?: string | null;
       status: TeacherQuestionPaperStatus;
+      setType?: TeacherQuestionSetType | null;
       sections: Array<{
         id?: string;
         title: string;
         instructions?: string | null;
         questions: Array<{
           id?: string;
+          sourceQuestionBankId?: string | null;
           prompt: string;
-          questionType: "MCQ" | "SHORT" | "LONG" | "NUMERICAL";
+          questionType: "MCQ" | "SHORT" | "LONG" | "NUMERICAL" | "TRUE_FALSE" | "FILL_BLANK";
           marks: number;
           options?: string[];
           answerKey?: string | null;
@@ -4349,6 +4939,7 @@ export const portalService = {
       instructions: sec.instructions?.trim() || null,
       questions: sec.questions.map((q) => ({
         id: q.id?.trim() || randomUUID(),
+        sourceQuestionBankId: q.sourceQuestionBankId?.trim() || null,
         prompt: q.prompt.trim(),
         questionType: q.questionType,
         marks: q.marks,
@@ -4384,6 +4975,7 @@ export const portalService = {
       maxMarks: input.maxMarks,
       instructions: input.instructions,
       status: input.status,
+      setType: input.setType,
       sections: normalizedSections,
     });
 
@@ -4437,5 +5029,149 @@ export const portalService = {
     });
 
     return { deleted: true };
+  },
+
+  async saveTeacherQuestionBankItem(
+    actor: PortalActorContext,
+    input: {
+      id?: string | null;
+      prompt: string;
+      questionType: TeacherQuestionType;
+      difficulty: TeacherQuestionDifficulty;
+      className: string;
+      sectionName: string;
+      subjectName: string;
+      marks: number;
+      options?: string[];
+      singleCorrect?: boolean;
+      correctOptionIndices?: number[];
+      answerKey?: string | null;
+      explanation?: string | null;
+      imageDataUrl?: string | null;
+      explanationImageDataUrl?: string | null;
+      tags: string[];
+      category: TeacherQuestionBankCategory;
+      isFavorite: boolean;
+    },
+  ): Promise<TeacherQuestionBankItem> {
+    const resolved = await resolveTeacherActorAndAssertScope(
+      actor,
+      input.className,
+      input.sectionName,
+      input.subjectName,
+    );
+
+    if (input.id) {
+      const existing = await portalCoreStore.findQuestionBankItemById({
+        schoolId: actor.schoolId,
+        questionId: input.id,
+      });
+      if (!existing) throw new ValidationError("Question bank item not found.");
+      if (!resolved.isLeadership && existing.teacherId !== resolved.teacherId) {
+        throw new AuthorizationError("Forbidden: You can only edit questions you created.");
+      }
+    }
+
+    const saved = await portalCoreStore.saveQuestionBankItem({
+      id: input.id,
+      schoolId: actor.schoolId,
+      teacherId: resolved.teacherId,
+      teacherName: resolved.teacherName,
+      prompt: input.prompt,
+      questionType: input.questionType,
+      difficulty: input.difficulty,
+      className: input.className,
+      sectionName: input.sectionName,
+      subjectName: input.subjectName,
+      marks: input.marks,
+      options: input.options?.map((o) => o.trim()).filter(Boolean),
+      singleCorrect: input.singleCorrect,
+      correctOptionIndices: input.correctOptionIndices,
+      answerKey: input.answerKey,
+      explanation: input.explanation,
+      imageDataUrl: input.imageDataUrl,
+      explanationImageDataUrl: input.explanationImageDataUrl,
+      tags: Array.from(new Set(input.tags.map((t) => t.trim()).filter(Boolean))),
+      category: input.category,
+      isFavorite: input.isFavorite,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: input.id
+        ? "PORTAL_TEACHER_QUESTION_BANK_UPDATED"
+        : "PORTAL_TEACHER_QUESTION_BANK_CREATED",
+      entityType: "teacher_question_bank_items",
+      entityId: saved.id,
+      details: {
+        questionType: saved.questionType,
+        difficulty: saved.difficulty,
+        className: saved.className,
+        subjectName: saved.subjectName,
+        category: saved.category,
+      },
+    });
+
+    return saved;
+  },
+
+  async deleteTeacherQuestionBankItem(
+    actor: PortalActorContext,
+    input: { questionId: string },
+  ): Promise<{ deleted: true }> {
+    const resolved = await resolveTeacherActorAndAssertScope(actor);
+    const existing = await portalCoreStore.findQuestionBankItemById({
+      schoolId: actor.schoolId,
+      questionId: input.questionId,
+    });
+    if (!existing) throw new ValidationError("Question bank item not found.");
+    if (!resolved.isLeadership && existing.teacherId !== resolved.teacherId) {
+      throw new AuthorizationError("Forbidden: You can only delete questions you created.");
+    }
+
+    await portalCoreStore.deleteQuestionBankItem({
+      schoolId: actor.schoolId,
+      questionId: input.questionId,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "PORTAL_TEACHER_QUESTION_BANK_DELETED",
+      entityType: "teacher_question_bank_items",
+      entityId: input.questionId,
+      details: { subjectName: existing.subjectName, className: existing.className },
+    });
+
+    return { deleted: true };
+  },
+
+  async bulkTeacherQuestionBankAction(
+    actor: PortalActorContext,
+    input: {
+      questionIds: string[];
+      operation: "ARCHIVE" | "RESTORE" | "DELETE" | "FAVORITE" | "UNFAVORITE";
+    },
+  ): Promise<{ affected: number }> {
+    const resolved = await resolveTeacherActorAndAssertScope(actor);
+    const affected = await portalCoreStore.bulkUpdateQuestionBankItems({
+      schoolId: actor.schoolId,
+      teacherId: resolved.teacherId,
+      isLeadership: resolved.isLeadership,
+      questionIds: input.questionIds,
+      operation: input.operation,
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: `PORTAL_TEACHER_QUESTION_BANK_BULK_${input.operation}`,
+      entityType: "teacher_question_bank_items",
+      entityId: input.questionIds[0] ?? "bulk",
+      details: { count: affected, requested: input.questionIds.length },
+    });
+
+    return { affected };
   },
 };

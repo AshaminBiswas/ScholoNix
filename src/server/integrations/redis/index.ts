@@ -20,3 +20,11 @@ export {
   withCacheTtlJitter,
 } from "./cache";
 export { checkRateLimit, type RateLimitResult } from "./rate-limit";
+export {
+  isCrossInstancePubSubEnabled,
+  getRealtimeProcessOriginId,
+  publishRealtimeChannel,
+  subscribeRealtimeChannel,
+  closeRedisSubscriber,
+  type RealtimeEnvelope,
+} from "./pubsub";

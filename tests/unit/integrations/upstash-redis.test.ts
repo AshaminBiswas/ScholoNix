@@ -7,6 +7,7 @@ const mockUpstashState = {
   set: vi.fn(),
   del: vi.fn(),
   expire: vi.fn(),
+  eval: vi.fn(),
   ping: vi.fn(),
   pipelineIncr: vi.fn(),
   pipelineTtl: vi.fn(),
@@ -33,6 +34,10 @@ vi.mock("@upstash/redis", () => {
 
     expire(key: string, seconds: number) {
       return mockUpstashState.expire(key, seconds);
+    }
+
+    eval(script: string, keys: string[], args: unknown[]) {
+      return mockUpstashState.eval(script, keys, args);
     }
 
     ping() {
@@ -78,6 +83,7 @@ describe("Upstash Redis integration", () => {
     mockUpstashState.set = vi.fn().mockResolvedValue("OK");
     mockUpstashState.del = vi.fn().mockResolvedValue(1);
     mockUpstashState.expire = vi.fn().mockResolvedValue(1);
+    mockUpstashState.eval = vi.fn().mockResolvedValue([1, 300]);
     mockUpstashState.ping = vi.fn().mockResolvedValue("PONG");
     mockUpstashState.pipelineIncr = vi.fn();
     mockUpstashState.pipelineTtl = vi.fn();
@@ -188,7 +194,7 @@ describe("Upstash Redis integration", () => {
     expect(mockUpstashState.del).toHaveBeenCalledWith("tenant:school_123:settings");
   });
 
-  it("enforces rate limits via Upstash pipeline and falls back cleanly on errors", async () => {
+  it("enforces rate limits atomically in 1 Upstash Lua eval round-trip and falls back cleanly on errors", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("VERCEL", "1");
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://mock-ratelimit.upstash.io");
@@ -196,11 +202,15 @@ describe("Upstash Redis integration", () => {
 
     const { checkRateLimit } = await import("@/server/integrations/redis/rate-limit");
 
-    mockUpstashState.pipelineExec.mockResolvedValueOnce([1, -1]);
+    mockUpstashState.eval.mockResolvedValueOnce([1, 300]);
     const first = await checkRateLimit("otp:user-1", 5, 300);
-    expect(mockUpstashState.pipelineIncr).toHaveBeenCalledWith("ratelimit:otp:user-1");
-    expect(mockUpstashState.pipelineTtl).toHaveBeenCalledWith("ratelimit:otp:user-1");
-    expect(mockUpstashState.expire).toHaveBeenCalledWith("ratelimit:otp:user-1", 300);
+    expect(mockUpstashState.eval).toHaveBeenCalledTimes(1);
+    expect(mockUpstashState.eval).toHaveBeenCalledWith(
+      expect.stringContaining("INCR"),
+      ["ratelimit:otp:user-1"],
+      [300],
+    );
+    expect(mockUpstashState.expire).not.toHaveBeenCalled();
     expect(first).toEqual({
       allowed: true,
       limit: 5,
@@ -208,7 +218,7 @@ describe("Upstash Redis integration", () => {
       resetInSeconds: 300,
     });
 
-    mockUpstashState.pipelineExec.mockResolvedValueOnce([6, 120]);
+    mockUpstashState.eval.mockResolvedValueOnce([6, 120]);
     const blocked = await checkRateLimit("otp:user-1", 5, 300);
     expect(blocked).toEqual({
       allowed: false,
@@ -217,7 +227,7 @@ describe("Upstash Redis integration", () => {
       resetInSeconds: 120,
     });
 
-    mockUpstashState.pipelineExec.mockRejectedValueOnce(new Error("Upstash timeout"));
+    mockUpstashState.eval.mockRejectedValueOnce(new Error("Upstash timeout"));
     const fallback = await checkRateLimit("otp:user-fallback", 3, 60);
     expect(fallback).toEqual({
       allowed: true,

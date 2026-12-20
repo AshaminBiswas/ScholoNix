@@ -4,6 +4,7 @@ import { teacherRepository } from "@/server/school/teacher-repository";
 import { studentRepository } from "@/server/school/student-repository";
 import { parentRepository } from "@/server/school/parent-repository";
 import { logAuditEvent } from "@/server/security/audit-logger";
+import { chatRealtimeGateway } from "@/server/school/chat-realtime-gateway";
 import { logger } from "@/lib/logger";
 import {
   AuthorizationError,
@@ -442,6 +443,7 @@ export const chatVideoService = {
           senderRole: actorRole,
           body: input.body,
         });
+        chatRealtimeGateway.publishRoomMessage(actor.schoolId, room.id, message);
         return { message };
       }
 

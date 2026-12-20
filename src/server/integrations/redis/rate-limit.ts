@@ -12,10 +12,40 @@ export interface RateLimitResult {
   resetInSeconds: number;
 }
 
+const MEMORY_WINDOWS_MAX_KEYS = 10_000;
+const RATE_LIMIT_LUA = `
+local current = redis.call('INCR', KEYS[1])
+if current == 1 then
+  redis.call('EXPIRE', KEYS[1], ARGV[1])
+end
+local ttl = redis.call('TTL', KEYS[1])
+if ttl < 0 then
+  redis.call('EXPIRE', KEYS[1], ARGV[1])
+  ttl = tonumber(ARGV[1])
+end
+return { current, ttl }
+`;
+
 const memoryWindows = new Map<string, { count: number; expiresAt: number }>();
 const globalForRateLimit = globalThis as unknown as {
   __scholonixRateLimitRedisDisabledUntil?: number;
 };
+
+function pruneMemoryWindows(now: number): void {
+  if (memoryWindows.size <= MEMORY_WINDOWS_MAX_KEYS) {
+    return;
+  }
+  for (const [k, entry] of memoryWindows) {
+    if (entry.expiresAt <= now) {
+      memoryWindows.delete(k);
+    }
+  }
+  while (memoryWindows.size > MEMORY_WINDOWS_MAX_KEYS) {
+    const oldestKey = memoryWindows.keys().next().value;
+    if (oldestKey === undefined) break;
+    memoryWindows.delete(oldestKey);
+  }
+}
 
 async function withTimeout<T>(promise: Promise<T>, ms = 1000): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -37,6 +67,7 @@ function checkMemoryRateLimit(
   windowSeconds: number,
 ): RateLimitResult {
   const now = Date.now();
+  pruneMemoryWindows(now);
   const existing = memoryWindows.get(key);
   if (!existing || existing.expiresAt <= now) {
     memoryWindows.set(key, { count: 1, expiresAt: now + windowSeconds * 1000 });
@@ -56,9 +87,25 @@ function checkMemoryRateLimit(
   };
 }
 
+function normalizeEvalPair(
+  raw: unknown,
+  fallbackWindowSeconds: number,
+): [number, number] {
+  if (!Array.isArray(raw) || raw.length < 2) {
+    throw new Error("Unexpected Redis rate-limit Lua response");
+  }
+  const current = Number(raw[0]);
+  const ttl = Number(raw[1]);
+  if (!Number.isFinite(current)) {
+    throw new Error("Invalid Redis rate-limit counter");
+  }
+  return [current, Number.isFinite(ttl) && ttl > 0 ? ttl : fallbackWindowSeconds];
+}
+
 /**
- * Sliding/fixed window rate limiter backed by Redis with fast fail-over
- * to per-worker in-memory tracking when Redis is unconfigured or closed.
+ * Fixed-window rate limiter backed by a single atomic Redis Lua script (1 round-trip
+ * for both Upstash REST and TCP ioredis) with fast fail-over to bounded per-worker
+ * in-memory tracking when Redis is unconfigured or unavailable.
  */
 export async function checkRateLimit(
   key: string,
@@ -66,9 +113,10 @@ export async function checkRateLimit(
   windowSeconds: number = 60,
 ): Promise<RateLimitResult> {
   const redisKey = `ratelimit:${key}`;
+  const safeWindow = Math.max(1, Math.floor(windowSeconds));
 
   if (process.env.NODE_ENV === "test") {
-    return checkMemoryRateLimit(redisKey, limit, windowSeconds);
+    return checkMemoryRateLimit(redisKey, limit, safeWindow);
   }
 
   const upstash = getUpstashRedis();
@@ -78,42 +126,34 @@ export async function checkRateLimit(
       redis.status === "end" ||
       (globalForRateLimit.__scholonixRateLimitRedisDisabledUntil ?? 0) > Date.now())
   ) {
-    return checkMemoryRateLimit(redisKey, limit, windowSeconds);
+    return checkMemoryRateLimit(redisKey, limit, safeWindow);
   }
 
   try {
-    let current: number;
-    let ttl: number;
+    const raw = upstash
+      ? await withTimeout(
+          upstash.eval<[number], [number, number]>(
+            RATE_LIMIT_LUA,
+            [redisKey],
+            [safeWindow],
+          ),
+        )
+      : await withTimeout(
+          redis.eval(RATE_LIMIT_LUA, 1, redisKey, String(safeWindow)),
+        );
 
-    if (upstash) {
-      const [nextCount, existingTtl] = await withTimeout(
-        upstash.pipeline().incr(redisKey).ttl(redisKey).exec<[number, number]>(),
-      );
-
-      current = nextCount;
-      ttl = existingTtl;
-      if (current === 1 || ttl < 0) {
-        await withTimeout(upstash.expire(redisKey, windowSeconds));
-        ttl = windowSeconds;
-      }
-    } else {
-      current = await withTimeout(redis.incr(redisKey));
-      if (current === 1) {
-        await withTimeout(redis.expire(redisKey, windowSeconds));
-      }
-      ttl = await withTimeout(redis.ttl(redisKey));
-    }
+    const [current, ttl] = normalizeEvalPair(raw, safeWindow);
 
     return {
       allowed: current <= limit,
       limit,
       remaining: Math.max(0, limit - current),
-      resetInSeconds: ttl > 0 ? ttl : windowSeconds,
+      resetInSeconds: ttl,
     };
   } catch {
     if (!upstash) {
       globalForRateLimit.__scholonixRateLimitRedisDisabledUntil = Date.now() + 60_000;
     }
-    return checkMemoryRateLimit(redisKey, limit, windowSeconds);
+    return checkMemoryRateLimit(redisKey, limit, safeWindow);
   }
 }

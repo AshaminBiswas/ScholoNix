@@ -16,6 +16,7 @@ import type {
   ParentPortalPayload,
   StudentLeaveApplicationItem,
   StudentPortalPayload,
+  TeacherHomeworkAttachmentItem,
   TeacherPortalPayload,
   TransportWorkspaceSnapshot,
 } from "./types";
@@ -750,6 +751,61 @@ export class ScholoNixMobileClient {
       return `${this.baseUrl}${downloadUrlOrId}`;
     }
     return `${this.baseUrl}/api/school/resources/${encodeURIComponent(downloadUrlOrId)}/download`;
+  }
+
+  resolveHomeworkAttachmentDownloadUrl(storageKey: string): string {
+    return `${this.baseUrl}/api/mobile/homework/attachments?key=${encodeURIComponent(storageKey)}`;
+  }
+
+  async uploadHomeworkAttachment(
+    formData: FormData,
+  ): Promise<{ success: true; uploaded: TeacherHomeworkAttachmentItem }> {
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      ...(await this.getAuthHeaders()),
+    };
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    let response: Response;
+    try {
+      response = await this.fetchImpl(`${this.baseUrl}/api/mobile/homework/attachments`, {
+        method: "POST",
+        headers,
+        body: formData,
+        signal: controller.signal,
+      });
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") {
+        throw new MobileApiError({
+          status: 408,
+          code: "TIMEOUT",
+          message: "Upload timed out. Please check your connection and try again.",
+        });
+      }
+      throw new MobileApiError({
+        status: 0,
+        code: "NETWORK_ERROR",
+        message: "Unable to upload homework file while offline.",
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+
+    if (response.status === 401) {
+      await this.onUnauthorized?.();
+    }
+    if (!response.ok) {
+      throw parseApiErrorPayload(response.status, payload);
+    }
+    this.onOnlineConfirmed?.();
+    return payload as { success: true; uploaded: TeacherHomeworkAttachmentItem };
   }
 
   acknowledgeNotice(noticeId: string): Promise<{

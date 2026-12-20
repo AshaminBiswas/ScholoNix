@@ -797,21 +797,77 @@ describe("Starter Plan 9: Teacher Portal Core API, RBAC, Roster, Attendance, Mar
     );
     expect(logUnassigned.status).toBe(403);
 
-    // 2. SAVE_MOCK_EXAM + SAVE_MOCK_EXAM_MARKS + bounds & cross-tenant isolation
+    // 2. SAVE_MOCK_EXAM (Draft with extended wizard metadata -> Publish update) + SAVE_MOCK_EXAM_MARKS + bounds & cross-tenant isolation
+    const mockDraft = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "SAVE_MOCK_EXAM",
+          title: "Unit Test – 2 Draft",
+          examType: "Unit Test",
+          className: "Class V",
+          sectionName: "A",
+          subjectName: "Physics",
+          scheduledDate: todayIso,
+          startTime: "09:00",
+          endTime: "10:00",
+          durationMinutes: 60,
+          examMode: "Hybrid",
+          totalMarks: 20,
+          passingMarks: 8,
+          gradingSystem: "Percentage",
+          shuffleQuestions: true,
+          showResultsToStudents: false,
+          addToExamSchedule: true,
+          status: "DRAFT",
+          questions: [],
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(mockDraft.status).toBe(201);
+    const draftPayload = (await mockDraft.json()).mockExam;
+    expect(draftPayload.status).toBe("DRAFT");
+    expect(draftPayload.examType).toBe("Unit Test");
+    expect(draftPayload.examMode).toBe("Hybrid");
+    expect(draftPayload.startTime).toBe("09:00");
+    expect(draftPayload.endTime).toBe("10:00");
+    expect(draftPayload.gradingSystem).toBe("Percentage");
+    expect(draftPayload.shuffleQuestions).toBe(true);
+    expect(draftPayload.showResultsToStudents).toBe(false);
+    expect(draftPayload.addToExamSchedule).toBe(true);
+
     const mockCreate = await portalPost(
       new NextRequest("http://localhost:3000/api/school/portals/teacher", {
         method: "POST",
         headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
         body: JSON.stringify({
           action: "SAVE_MOCK_EXAM",
+          id: draftPayload.id,
           title: "Weekly Kinematics Practice Test",
+          examType: "Unit Test",
           className: "Class V",
           sectionName: "A",
           subjectName: "Physics",
           scheduledDate: todayIso,
+          startTime: "09:00",
+          endTime: "09:45",
           durationMinutes: 45,
+          examMode: "Online",
           totalMarks: 20,
           passingMarks: 8,
+          gradingSystem: "Grade (A–F)",
+          shuffleQuestions: true,
+          showResultsToStudents: true,
+          addToExamSchedule: true,
+          showInstructionsBeforeStart: true,
+          allowAttachments: true,
+          preventSwitching: true,
+          instructionDisplayTime: "3 Minutes",
+          examLanguage: "Bengali",
+          additionalGuidelines: "Write roll number clearly.",
+          instructions: "Attempt all questions neatly.",
           status: "PUBLISHED",
           questions: [
             {
@@ -821,13 +877,35 @@ describe("Starter Plan 9: Teacher Portal Core API, RBAC, Roster, Attendance, Mar
               options: ["m/s", "m/s^2", "N", "J"],
               correctAnswer: "m/s^2",
             },
+            {
+              prompt: "Velocity is a vector quantity.",
+              questionType: "TRUE_FALSE",
+              marks: 2,
+              options: ["True", "False"],
+              correctAnswer: "True",
+            },
+            {
+              prompt: "Rate of change of momentum equals net ________.",
+              questionType: "FILL_BLANK",
+              marks: 2,
+              correctAnswer: "Force",
+            },
           ],
         }),
       }),
       { params: Promise.resolve({ portal: "teacher" }) },
     );
-    expect(mockCreate.status).toBe(201);
-    const mockExamId = String((await mockCreate.json()).mockExam.id);
+    expect(mockCreate.status).toBe(200);
+    const createdMock = (await mockCreate.json()).mockExam;
+    expect(createdMock.examMode).toBe("Online");
+    expect(createdMock.gradingSystem).toBe("Grade (A–F)");
+    expect(createdMock.showResultsToStudents).toBe(true);
+    expect(createdMock.allowAttachments).toBe(true);
+    expect(createdMock.preventSwitching).toBe(true);
+    expect(createdMock.instructionDisplayTime).toBe("3 Minutes");
+    expect(createdMock.examLanguage).toBe("Bengali");
+    expect(createdMock.additionalGuidelines).toBe("Write roll number clearly.");
+    const mockExamId = String(createdMock.id);
 
     const marksBadBounds = await portalPost(
       new NextRequest("http://localhost:3000/api/school/portals/teacher", {
@@ -887,12 +965,14 @@ describe("Starter Plan 9: Teacher Portal Core API, RBAC, Roster, Attendance, Mar
           durationMinutes: 120,
           maxMarks: 100,
           status: "FINALIZED",
+          setType: "Practice Set",
           sections: [
             {
               title: "Section A - Objective",
               instructions: "Attempt all questions.",
               questions: [
                 {
+                  sourceQuestionBankId: "qb-src-1",
                   prompt: "Define inertia with one example.",
                   questionType: "SHORT",
                   marks: 5,
@@ -906,7 +986,10 @@ describe("Starter Plan 9: Teacher Portal Core API, RBAC, Roster, Attendance, Mar
       { params: Promise.resolve({ portal: "teacher" }) },
     );
     expect(qpCreate.status).toBe(201);
-    const qpId = String((await qpCreate.json()).questionPaper.id);
+    const qpPayload = await qpCreate.json();
+    const qpId = String(qpPayload.questionPaper.id);
+    expect(qpPayload.questionPaper.setType).toBe("Practice Set");
+    expect(qpPayload.questionPaper.sections[0].questions[0].sourceQuestionBankId).toBe("qb-src-1");
 
     const portalGetRes = await portalGet(
       new NextRequest("http://localhost:3000/api/school/portals/teacher", {
@@ -932,6 +1015,96 @@ describe("Starter Plan 9: Teacher Portal Core API, RBAC, Roster, Attendance, Mar
       { params: Promise.resolve({ portal: "teacher" }) },
     );
     expect([400, 403, 404]).toContain(crossTenantQpDelete.status);
+
+    // 3b. SAVE_QUESTION_BANK_ITEM + BULK_QUESTION_BANK_ACTION + cross-tenant isolation
+    const qbCreate = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "SAVE_QUESTION_BANK_ITEM",
+          prompt: "What is the SI unit of work?",
+          questionType: "MCQ",
+          difficulty: "Easy",
+          className: "Class V",
+          sectionName: "A",
+          subjectName: "Physics",
+          marks: 2,
+          options: ["Joule", "Newton", "Watt", "Pascal"],
+          singleCorrect: true,
+          correctOptionIndices: [0],
+          answerKey: "Joule",
+          explanation: "Work is measured in Joules (N·m).",
+          tags: ["work", "energy"],
+          category: "mine",
+          isFavorite: true,
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(qbCreate.status).toBe(201);
+    const qbItem = (await qbCreate.json()).questionBankItem;
+    expect(qbItem.isFavorite).toBe(true);
+    expect(qbItem.difficulty).toBe("Easy");
+    expect(qbItem.singleCorrect).toBe(true);
+    expect(qbItem.correctOptionIndices).toEqual([0]);
+    expect(qbItem.explanation).toBe("Work is measured in Joules (N·m).");
+
+    const qbArchive = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "BULK_QUESTION_BANK_ACTION",
+          questionIds: [qbItem.id],
+          operation: "ARCHIVE",
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(qbArchive.status).toBe(200);
+    expect((await qbArchive.json()).affected).toBe(1);
+
+    const qbUnfav = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "BULK_QUESTION_BANK_ACTION",
+          questionIds: [qbItem.id],
+          operation: "UNFAVORITE",
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(qbUnfav.status).toBe(200);
+    expect((await qbUnfav.json()).affected).toBe(1);
+
+    const crossTenantQbDelete = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: otherTenant.teacherCookie },
+        body: JSON.stringify({
+          action: "DELETE_QUESTION_BANK_ITEM",
+          questionId: qbItem.id,
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect([400, 403, 404]).toContain(crossTenantQbDelete.status);
+
+    const qbDeleteOk = await portalPost(
+      new NextRequest("http://localhost:3000/api/school/portals/teacher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacherCookie },
+        body: JSON.stringify({
+          action: "DELETE_QUESTION_BANK_ITEM",
+          questionId: qbItem.id,
+        }),
+      }),
+      { params: Promise.resolve({ portal: "teacher" }) },
+    );
+    expect(qbDeleteOk.status).toBe(200);
 
     // 4. Owner cleanup
     const delMockOk = await portalPost(

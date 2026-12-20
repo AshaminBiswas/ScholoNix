@@ -228,3 +228,106 @@ export function useSmoothKeyTransition(keyOrFlag: string | number | boolean, off
     [opacity, translateY],
   );
 }
+
+/**
+ * Staggered slide-up + fade entrance matching cubic-bezier(0.2, 0, 0, 1) (220ms)
+ * for list cards and categorized grid sections on screen focus.
+ */
+export function useStaggeredEntrance(index: number, isFocused = true) {
+  const opacity = useRef(new Animated.Value(isFocused ? 1 : 0)).current;
+  const translateY = useRef(new Animated.Value(isFocused ? 0 : 12)).current;
+  const mountedRef = useRef(false);
+
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    const delay = Math.min(index, 8) * 45;
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      opacity.setValue(0.05);
+      translateY.setValue(12);
+    }
+    if (isFocused) {
+      const anim = Animated.parallel([
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration: 220,
+          delay,
+          easing: Easing.bezier(0.2, 0, 0, 1),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+        Animated.timing(translateY, {
+          toValue: 0,
+          duration: 240,
+          delay,
+          easing: Easing.bezier(0.2, 0, 0, 1),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+      ]);
+      anim.start();
+      return () => anim.stop();
+    }
+    opacity.setValue(0.05);
+    translateY.setValue(12);
+    return undefined;
+  }, [index, isFocused, opacity, translateY]);
+
+  return useMemo(
+    () =>
+      Platform.OS === "web"
+        ? ({
+            opacity: isFocused ? 1 : 0,
+            transform: [{ translateY: isFocused ? 0 : 10 }],
+            transitionProperty: "opacity, transform",
+            transitionDuration: "220ms",
+            transitionDelay: `${Math.min(index, 8) * 40}ms`,
+            transitionTimingFunction: "cubic-bezier(0.2, 0, 0, 1)",
+          } as unknown as ViewStyle)
+        : {
+            opacity,
+            transform: [{ translateY }],
+          },
+    [index, isFocused, opacity, translateY],
+  );
+}
+
+/**
+ * Tactile 120ms spring press-scale feedback for interactive tiles and buttons.
+ */
+export function useSmoothPressScale(pressedScale = 0.96) {
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const onPressIn = useCallback(() => {
+    if (Platform.OS === "web") return;
+    Animated.timing(scale, {
+      toValue: pressedScale,
+      duration: 110,
+      easing: Easing.out(Easing.ease),
+      useNativeDriver: USE_NATIVE_DRIVER,
+    }).start();
+  }, [pressedScale, scale]);
+
+  const onPressOut = useCallback(() => {
+    if (Platform.OS === "web") return;
+    Animated.spring(scale, {
+      toValue: 1,
+      damping: 16,
+      stiffness: 260,
+      mass: 0.7,
+      useNativeDriver: USE_NATIVE_DRIVER,
+    }).start();
+  }, [scale]);
+
+  const animatedStyle = useMemo(
+    () =>
+      Platform.OS === "web"
+        ? ({
+            transitionProperty: "transform",
+            transitionDuration: "120ms",
+            transitionTimingFunction: "ease-out",
+          } as unknown as ViewStyle)
+        : { transform: [{ scale }] },
+    [scale],
+  );
+
+  return { onPressIn, onPressOut, animatedStyle };
+}

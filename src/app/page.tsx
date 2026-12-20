@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { HomePage } from "@/modules/marketing/components/landing-page";
 import { platformPlansService } from "@/server/platform/platform-plans-service";
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "ScholoNix | Run Your School Smarter, Simpler & More Efficiently",

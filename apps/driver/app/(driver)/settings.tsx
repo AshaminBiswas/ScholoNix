@@ -1,23 +1,36 @@
-import React, { useEffect, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useMemo, useState } from "react";
+import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   Bell,
+  BookOpen,
   Briefcase,
+  Building2,
+  CalendarClock,
+  CheckCircle2,
+  ChevronRight,
+  ClipboardList,
   Globe,
   GraduationCap,
+  Layers,
   LogOut,
   Mail,
+  Moon,
   Palette,
   Phone,
   ShieldCheck,
+  Smartphone,
   Sparkles,
+  Sun,
   UserCheck,
+  Users,
+  X,
 } from "lucide-react-native";
 import {
   canSwitchStaffAppMode,
+  getTeacherAppThemeTokens,
   RADII,
   resolveActiveStaffAppMode,
   SPACING,
@@ -27,11 +40,13 @@ import {
 } from "@scholonix/mobile-shared";
 import { AppPermissionsModal, type AppPermissionItem } from "@scholonix/mobile-ui";
 import {
+  AnimatedScaleTile,
   AppCard,
   PrimaryButton,
   ScreenScaffold,
+  StaggeredSection,
   StatusBadge,
-  TeacherHeroHeader,
+  TeacherPageHeroHeader,
   TopHeaderBar,
 } from "../../src/components/ui";
 import { TeacherVerificationModal } from "../../src/components/teacher-verification-modal";
@@ -47,9 +62,23 @@ import {
 } from "../../src/services/location-task";
 import { useDriverStore } from "../../src/stores/driver-store";
 
+const webNoOutline =
+  Platform.OS === "web" ? ({ outlineStyle: "none", outlineWidth: 0 } as never) : undefined;
+
+function getInitials(name: string): string {
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "T";
+  if (parts.length === 1) return (parts[0] ?? "T").slice(0, 2).toUpperCase();
+  return `${parts[0]?.[0] ?? ""}${parts[parts.length - 1]?.[0] ?? ""}`.toUpperCase();
+}
+
 export default function DriverSettingsScreen() {
   const { t } = useTranslation();
   const { mode, colors } = useAppTheme();
+  const tokens = useMemo(() => getTeacherAppThemeTokens(mode), [mode]);
   const router = useRouter();
 
   const token = useDriverStore((s) => s.token);
@@ -74,6 +103,8 @@ export default function DriverSettingsScreen() {
   );
   const [permModalOpen, setPermModalOpen] = useState(false);
   const [verifyModalOpen, setVerifyModalOpen] = useState(false);
+  const [signOutModalOpen, setSignOutModalOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [permBusy, setPermBusy] = useState(false);
 
   const { data: teacherPortal } = useQuery({
@@ -176,50 +207,53 @@ export default function DriverSettingsScreen() {
     },
   ];
 
-  const handleSignOut = () => {
-    Alert.alert(t("common.signOut"), t("driver.settingsTitle"), [
-      { text: t("common.cancel"), style: "cancel" },
-      {
-        text: t("common.signOut"),
-        style: "destructive",
-        onPress: () => {
-          void (async () => {
-            await stopDriverBackgroundTracking();
-            await signOut();
-            router.replace("/login" as Href);
-          })();
-        },
-      },
-    ]);
+  const performSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await stopDriverBackgroundTracking();
+      await signOut();
+      setSignOutModalOpen(false);
+      router.replace("/login" as Href);
+    } finally {
+      setSigningOut(false);
+    }
   };
 
   const teacherProfile = teacherPortal?.teacher ?? null;
-  const unreadNotifs = (teacherPortal?.notifications ?? []).filter(
-    (n) => !n.read && !n.isRead,
-  ).length;
+  const fullName = teacherProfile?.fullName ?? user?.name ?? t("tabs.teacherProfile");
+  const schoolName = teacherPortal?.schoolInfo?.name ?? school?.name ?? t("common.driverAppName");
   const subjectsList = (teacherProfile?.subjects ?? []).filter(
     (s) => s && s.toLowerCase() !== "class teacher",
   );
   const assignedClasses = teacherProfile?.assignedClasses ?? [];
+  const emailAddress =
+    teacherPortal?.contactVerification?.email ?? teacherProfile?.email ?? user?.email ?? "—";
+  const phoneNumber =
+    teacherPortal?.contactVerification?.phone ?? teacherProfile?.phone ?? user?.phone ?? "—";
+  const emailVerified = Boolean(
+    teacherPortal?.contactVerification?.emailVerified ?? user?.emailVerified,
+  );
+  const phoneVerified = Boolean(
+    teacherPortal?.contactVerification?.phoneVerified ?? user?.phoneVerified,
+  );
+  const allContactsVerified = emailVerified && phoneVerified;
 
   const hero = isTeacher ? (
-    <TeacherHeroHeader
-      schoolName={teacherPortal?.schoolInfo?.name ?? school?.name ?? "ScholoNix"}
-      schoolLogoUrl={school?.logoUrl}
-      teacherName={teacherProfile?.fullName ?? user?.name ?? t("teacher.welcomeTag")}
+    <TeacherPageHeroHeader
+      title={t("teacher.teacherProfileTitle")}
       subtitle={
         teacherProfile
-          ? `${teacherProfile.designation} · ${teacherProfile.employeeCode}`
-          : t("tabs.teacherProfile")
+          ? `${teacherProfile.designation} · ${teacherProfile.department}`
+          : schoolName
       }
-      badgeText={teacherProfile?.department ?? t("driver.teacherModeLabel")}
-      unreadCount={unreadNotifs}
-      onPressNotifications={() => router.push("/(driver)/teacher-home" as Href)}
+      icon={<GraduationCap size={22} color="#FFFFFF" />}
+      onBack={() => router.back()}
     />
   ) : undefined;
 
   return (
-    <ScreenScaffold hero={hero}>
+    <ScreenScaffold hero={hero} overlapOffset={isTeacher ? -20 : 0}>
       {!isTeacher ? (
         <TopHeaderBar
           title={t("driver.settingsTitle")}
@@ -227,250 +261,451 @@ export default function DriverSettingsScreen() {
         />
       ) : null}
 
-      {/* TEACHER PROFILE DETAILS */}
+      {/* TEACHER PROFILE IDENTITY CARD */}
       {isTeacher ? (
-        <AppCard>
-          <View style={styles.rowBetween}>
-            <View style={styles.iconRow}>
-              <GraduationCap size={18} color={colors.brandAccent} />
-              <Text style={[styles.title, { color: colors.textPrimary }]}>
-                {t("teacher.teacherProfileTitle")}
-              </Text>
-            </View>
-            {teacherProfile ? (
-              <StatusBadge label={teacherProfile.employeeCode} tone="brand" />
-            ) : null}
-          </View>
-
-          <View style={[styles.infoBox, { backgroundColor: colors.backgroundSecondary, borderColor: colors.border }]}>
-            <View style={styles.infoLine}>
-              <Briefcase size={14} color={colors.brandAccent} />
-              <Text style={[styles.infoText, { color: colors.textPrimary }]}>
-                {teacherProfile
-                  ? `${teacherProfile.designation} · ${teacherProfile.department}`
-                  : user?.role ?? "TEACHER"}
-              </Text>
-            </View>
-            {teacherProfile ? (
-              <View style={styles.infoLine}>
-                <Sparkles size={14} color={colors.brandAccent} />
-                <Text style={[styles.infoText, { color: colors.textSecondary }]}>
-                  {t("teacher.weeklyLoadLabel", { periods: teacherProfile.weeklyLoadPeriods })}
+        <StaggeredSection index={0}>
+          <View
+            style={[
+              styles.profileCard,
+              { backgroundColor: tokens.surfaceCard, borderColor: tokens.surfaceBorder },
+            ]}
+          >
+            {/* Avatar & Name Row */}
+            <View style={styles.identityHeader}>
+              <View
+                style={[
+                  styles.avatarCircle,
+                  {
+                    backgroundColor: tokens.lavenderBg,
+                    borderColor: tokens.primary,
+                  },
+                ]}
+              >
+                <Text style={[styles.avatarInitials, { color: tokens.primary }]}>
+                  {getInitials(fullName)}
                 </Text>
               </View>
-            ) : null}
-            <View style={styles.infoLine}>
-              <Mail size={14} color={colors.textMuted} />
-              <Text style={[styles.infoText, { color: colors.textSecondary }]}>
-                {teacherPortal?.contactVerification?.email ??
-                  teacherProfile?.email ??
-                  user?.email ??
-                  "—"}
-              </Text>
-              <StatusBadge
-                label={
-                  (teacherPortal?.contactVerification?.emailVerified ?? user?.emailVerified)
-                    ? t("teacher.verifiedBadge")
-                    : t("teacher.pendingBadge")
-                }
-                tone={
-                  (teacherPortal?.contactVerification?.emailVerified ?? user?.emailVerified)
-                    ? "success"
-                    : "warning"
-                }
-              />
+
+              <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+                <Text style={[styles.profileName, { color: tokens.textPrimary }]} numberOfLines={1}>
+                  {fullName}
+                </Text>
+                <View style={styles.inlineMeta}>
+                  <Briefcase size={13} color={tokens.primary} />
+                  <Text style={[styles.profileRole, { color: tokens.textSecondary }]} numberOfLines={1}>
+                    {teacherProfile
+                      ? `${teacherProfile.designation} · ${teacherProfile.department}`
+                      : user?.role ?? "TEACHER"}
+                  </Text>
+                </View>
+                <View style={styles.inlineMeta}>
+                  <Building2 size={13} color={tokens.textMuted} />
+                  <Text style={[styles.schoolSub, { color: tokens.textMuted }]} numberOfLines={1}>
+                    {schoolName}
+                  </Text>
+                </View>
+              </View>
+
+              {allContactsVerified ? (
+                <View style={[styles.verifiedSeal, { backgroundColor: tokens.successTintBg }]}>
+                  <CheckCircle2 size={14} color={tokens.successTintText} />
+                  <Text style={[styles.verifiedSealText, { color: tokens.successTintText }]}>
+                    {t("teacher.verifiedBadge")}
+                  </Text>
+                </View>
+              ) : null}
             </View>
-            <View style={styles.infoLine}>
-              <Phone size={14} color={colors.textMuted} />
-              <Text style={[styles.infoText, { color: colors.textSecondary }]}>
-                {teacherPortal?.contactVerification?.phone ??
-                  teacherProfile?.phone ??
-                  user?.phone ??
-                  "—"}
-              </Text>
-              <StatusBadge
-                label={
-                  (teacherPortal?.contactVerification?.phoneVerified ?? user?.phoneVerified)
-                    ? t("teacher.verifiedBadge")
-                    : t("teacher.pendingBadge")
-                }
-                tone={
-                  (teacherPortal?.contactVerification?.phoneVerified ?? user?.phoneVerified)
-                    ? "success"
-                    : "warning"
-                }
-              />
+
+            {/* 3-Column Faculty Metrics Strip */}
+            <View
+              style={[
+                styles.metricsStrip,
+                { backgroundColor: tokens.tileBg, borderColor: tokens.surfaceBorder },
+              ]}
+            >
+              <View style={styles.metricCell}>
+                <Text style={[styles.metricValue, { color: tokens.textPrimary }]} numberOfLines={1}>
+                  {teacherProfile?.employeeCode ?? "—"}
+                </Text>
+                <Text style={[styles.metricLabel, { color: tokens.textMuted }]} numberOfLines={1}>
+                  Staff ID
+                </Text>
+              </View>
+              <View style={[styles.metricDivider, { backgroundColor: tokens.surfaceBorder }]} />
+              <View style={styles.metricCell}>
+                <Text style={[styles.metricValue, { color: tokens.primary }]} numberOfLines={1}>
+                  {teacherProfile ? `${teacherProfile.weeklyLoadPeriods}` : "0"}
+                </Text>
+                <Text style={[styles.metricLabel, { color: tokens.textMuted }]} numberOfLines={1}>
+                  Periods/Wk
+                </Text>
+              </View>
+              <View style={[styles.metricDivider, { backgroundColor: tokens.surfaceBorder }]} />
+              <View style={styles.metricCell}>
+                <Text style={[styles.metricValue, { color: tokens.electricBlue }]} numberOfLines={1}>
+                  {assignedClasses.length}
+                </Text>
+                <Text style={[styles.metricLabel, { color: tokens.textMuted }]} numberOfLines={1}>
+                  {t("teacher.classesStat")}
+                </Text>
+              </View>
+            </View>
+
+            {/* Contact Info & Verification Status */}
+            <View
+              style={[
+                styles.contactBox,
+                { backgroundColor: tokens.tileBg, borderColor: tokens.surfaceBorder },
+              ]}
+            >
+              <View style={styles.contactRow}>
+                <View style={[styles.contactIconWrap, { backgroundColor: tokens.lavenderBg }]}>
+                  <Mail size={14} color={tokens.primary} />
+                </View>
+                <Text style={[styles.contactValue, { color: tokens.textPrimary }]} numberOfLines={1}>
+                  {emailAddress}
+                </Text>
+                <StatusBadge
+                  label={emailVerified ? t("teacher.verifiedBadge") : t("teacher.pendingBadge")}
+                  tone={emailVerified ? "success" : "warning"}
+                />
+              </View>
+
+              <View style={[styles.contactDivider, { backgroundColor: tokens.surfaceBorder }]} />
+
+              <View style={styles.contactRow}>
+                <View style={[styles.contactIconWrap, { backgroundColor: tokens.blueTintBg }]}>
+                  <Phone size={14} color={tokens.electricBlue} />
+                </View>
+                <Text style={[styles.contactValue, { color: tokens.textPrimary }]} numberOfLines={1}>
+                  {phoneNumber}
+                </Text>
+                <StatusBadge
+                  label={phoneVerified ? t("teacher.verifiedBadge") : t("teacher.pendingBadge")}
+                  tone={phoneVerified ? "success" : "warning"}
+                />
+              </View>
+            </View>
+
+            {!allContactsVerified ? (
+              <AnimatedScaleTile
+                onPress={() => setVerifyModalOpen(true)}
+                style={[styles.verifyCta, { backgroundColor: tokens.deepPurple }]}
+              >
+                <ShieldCheck size={16} color="#FFFFFF" />
+                <Text style={styles.verifyCtaText}>{t("teacher.verifyNowBtn")}</Text>
+              </AnimatedScaleTile>
+            ) : null}
+
+            {/* Subjects & Classes Allocations */}
+            {subjectsList.length > 0 ? (
+              <View style={{ gap: 7 }}>
+                <View style={styles.inlineMeta}>
+                  <BookOpen size={14} color={tokens.primary} />
+                  <Text style={[styles.subGroupTitle, { color: tokens.textMuted }]}>
+                    {t("teacher.subjectsTaughtLabel")}
+                  </Text>
+                </View>
+                <View style={styles.chipRow}>
+                  {subjectsList.map((sub) => (
+                    <View
+                      key={sub}
+                      style={[
+                        styles.tagPill,
+                        { backgroundColor: tokens.lavenderBg, borderColor: tokens.tileBorder },
+                      ]}
+                    >
+                      <Text style={[styles.tagPillText, { color: tokens.primary }]}>{sub}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            ) : null}
+
+            {assignedClasses.length > 0 ? (
+              <View style={{ gap: 7 }}>
+                <View style={styles.inlineMeta}>
+                  <Layers size={14} color={tokens.electricBlue} />
+                  <Text style={[styles.subGroupTitle, { color: tokens.textMuted }]}>
+                    {t("teacher.classesAssigned", { count: assignedClasses.length })}
+                  </Text>
+                </View>
+                <View style={styles.chipRow}>
+                  {assignedClasses.map((cls) => (
+                    <View
+                      key={cls}
+                      style={[
+                        styles.tagPill,
+                        { backgroundColor: tokens.blueTintBg, borderColor: tokens.surfaceBorder },
+                      ]}
+                    >
+                      <Text style={[styles.tagPillText, { color: tokens.blueTintText }]}>{cls}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            ) : null}
+          </View>
+        </StaggeredSection>
+      ) : null}
+
+      {/* TEACHER QUICK WORKSPACE LINKS */}
+      {isTeacher ? (
+        <StaggeredSection index={1}>
+          <View
+            style={[
+              styles.cardBox,
+              { backgroundColor: tokens.surfaceCard, borderColor: tokens.surfaceBorder },
+            ]}
+          >
+            <View style={styles.rowBetween}>
+              <View style={styles.iconRow}>
+                <Sparkles size={17} color={tokens.primary} />
+                <Text style={[styles.cardHeading, { color: tokens.textPrimary }]}>
+                  {t("teacher.moreSubtitle")}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.shortcutGrid}>
+              {[
+                {
+                  key: "tasks",
+                  label: t("teacher.pendingTasksTitle"),
+                  icon: <ClipboardList size={18} color={tokens.pink} />,
+                  bg: tokens.pinkTintBg,
+                  route: "/(driver)/teacher-tasks",
+                },
+                {
+                  key: "students",
+                  label: t("teacher.studentsStat"),
+                  icon: <Users size={18} color={tokens.electricBlue} />,
+                  bg: tokens.blueTintBg,
+                  route: "/(driver)/teacher-students",
+                },
+                {
+                  key: "schedule",
+                  label: t("tabs.teacherSchedule"),
+                  icon: <CalendarClock size={18} color={tokens.success} />,
+                  bg: tokens.successTintBg,
+                  route: "/(driver)/teacher-schedule",
+                },
+              ].map((item) => (
+                <View key={item.key} style={{ flex: 1 }}>
+                  <AnimatedScaleTile
+                    onPress={() => router.push(item.route as Href)}
+                    style={[
+                      styles.shortcutTile,
+                      {
+                        backgroundColor: tokens.tileBg,
+                        borderColor: tokens.surfaceBorder,
+                      },
+                    ]}
+                  >
+                    <View style={[styles.shortcutIcon, { backgroundColor: item.bg }]}>
+                      {item.icon}
+                    </View>
+                    <Text
+                      style={[styles.shortcutLabel, { color: tokens.textPrimary }]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.78}
+                    >
+                      {item.label}
+                    </Text>
+                  </AnimatedScaleTile>
+                </View>
+              ))}
             </View>
           </View>
-
-          {!(
-            (teacherPortal?.contactVerification?.emailVerified ?? user?.emailVerified) &&
-            (teacherPortal?.contactVerification?.phoneVerified ?? user?.phoneVerified)
-          ) ? (
-            <PrimaryButton
-              label={t("teacher.verifyNowBtn")}
-              onPress={() => setVerifyModalOpen(true)}
-            />
-          ) : null}
-
-          {subjectsList.length > 0 ? (
-            <View style={{ gap: 6 }}>
-              <Text style={[styles.caption, { color: colors.textMuted, fontWeight: "700" }]}>
-                {t("teacher.subjectsTaughtLabel")}
-              </Text>
-              <View style={styles.chipRow}>
-                {subjectsList.map((sub) => (
-                  <StatusBadge key={sub} label={sub} tone="info" />
-                ))}
-              </View>
-            </View>
-          ) : null}
-
-          {assignedClasses.length > 0 ? (
-            <View style={{ gap: 6 }}>
-              <Text style={[styles.caption, { color: colors.textMuted, fontWeight: "700" }]}>
-                {t("teacher.classesAssigned", { count: assignedClasses.length })}
-              </Text>
-              <View style={styles.chipRow}>
-                {assignedClasses.map((cls) => (
-                  <StatusBadge key={cls} label={cls} tone="neutral" />
-                ))}
-              </View>
-            </View>
-          ) : null}
-        </AppCard>
+        </StaggeredSection>
       ) : null}
 
       {/* TEACHER NOTIFICATION PERMISSION OR DRIVER GPS PERMISSION */}
-      {isTeacher ? (
-        <AppCard>
-          <View style={styles.rowBetween}>
+      <StaggeredSection index={2}>
+        {isTeacher ? (
+          <View
+            style={[
+              styles.cardBox,
+              { backgroundColor: tokens.surfaceCard, borderColor: tokens.surfaceBorder },
+            ]}
+          >
+            <View style={styles.rowBetween}>
+              <View style={styles.iconRow}>
+                <Bell size={18} color={tokens.primary} />
+                <Text style={[styles.cardHeading, { color: tokens.textPrimary }]}>
+                  {t("teacher.notificationsPermissionCard")}
+                </Text>
+              </View>
+              <StatusBadge
+                label={
+                  notifPerm?.notifications
+                    ? t("permissions.statusGranted")
+                    : t("permissions.statusRequired")
+                }
+                tone={notifPerm?.notifications ? "success" : "warning"}
+              />
+            </View>
+            <Text style={[styles.caption, { color: tokens.textMuted }]}>
+              {t("permissions.notificationsDescTeacher")}
+            </Text>
+            {!notifPerm?.notifications ? (
+              <AnimatedScaleTile
+                onPress={() => setPermModalOpen(true)}
+                style={[styles.actionRowBtn, { backgroundColor: tokens.lavenderBg }]}
+              >
+                <Text style={[styles.actionRowBtnText, { color: tokens.primary }]}>
+                  {t("teacher.enableNotificationsBtn")}
+                </Text>
+                <ChevronRight size={16} color={tokens.primary} />
+              </AnimatedScaleTile>
+            ) : null}
+          </View>
+        ) : (
+          <AppCard>
             <View style={styles.iconRow}>
-              <Bell size={18} color={colors.brandAccent} />
-              <Text style={[styles.title, { color: colors.textPrimary }]}>
-                {t("teacher.notificationsPermissionCard")}
+              <ShieldCheck size={18} color={colors.brandAccent} />
+              <Text style={[styles.cardHeading, { color: colors.textPrimary }]}>
+                {t("driver.gpsStatus")}
               </Text>
             </View>
-            <StatusBadge
-              label={notifPerm?.notifications ? t("permissions.statusGranted") : t("permissions.statusRequired")}
-              tone={notifPerm?.notifications ? "success" : "warning"}
-            />
-          </View>
-          <Text style={[styles.caption, { color: colors.textMuted }]}>
-            {t("permissions.notificationsDescTeacher")}
-          </Text>
-          {!notifPerm?.notifications ? (
+            <Text style={[styles.caption, { color: colors.textMuted }]}>
+              Foreground GPS: {perms?.foreground ? "Granted" : "Required"} · Background GPS:{" "}
+              {perms?.background ? "Granted" : "Recommended"}
+            </Text>
             <PrimaryButton
-              label={t("teacher.enableNotificationsBtn")}
+              label={t("permissions.allowAllCta")}
               onPress={() => setPermModalOpen(true)}
             />
-          ) : null}
-        </AppCard>
-      ) : (
-        <AppCard>
-          <View style={styles.iconRow}>
-            <ShieldCheck size={18} color={colors.brandAccent} />
-            <Text style={[styles.title, { color: colors.textPrimary }]}>
-              {t("driver.gpsStatus")}
-            </Text>
-          </View>
-          <Text style={[styles.caption, { color: colors.textMuted }]}>
-            Foreground GPS: {perms?.foreground ? "Granted" : "Required"} · Background GPS:{" "}
-            {perms?.background ? "Granted" : "Recommended"}
-          </Text>
-          <PrimaryButton
-            label={t("permissions.allowAllCta")}
-            onPress={() => setPermModalOpen(true)}
-          />
-        </AppCard>
-      )}
+          </AppCard>
+        )}
+      </StaggeredSection>
 
       {/* THEME SELECTOR */}
-      <AppCard>
-        <View style={styles.iconRow}>
-          <Palette size={18} color={colors.brandAccent} />
-          <Text style={[styles.title, { color: colors.textPrimary }]}>
-            {t("profile.themeLabel")}
-          </Text>
+      <StaggeredSection index={3}>
+        <View
+          style={[
+            styles.cardBox,
+            { backgroundColor: tokens.surfaceCard, borderColor: tokens.surfaceBorder },
+          ]}
+        >
+          <View style={styles.iconRow}>
+            <Palette size={18} color={tokens.primary} />
+            <Text style={[styles.cardHeading, { color: tokens.textPrimary }]}>
+              {t("profile.themeLabel")}
+            </Text>
+          </View>
+          <View style={styles.segmentedRow}>
+            {(
+              [
+                {
+                  key: "light",
+                  icon: (active: boolean) => (
+                    <Sun size={15} color={active ? "#FFFFFF" : tokens.warning} />
+                  ),
+                },
+                {
+                  key: "dark",
+                  icon: (active: boolean) => (
+                    <Moon size={15} color={active ? "#FFFFFF" : tokens.primary} />
+                  ),
+                },
+                {
+                  key: "system",
+                  icon: (active: boolean) => (
+                    <Smartphone size={15} color={active ? "#FFFFFF" : tokens.textSecondary} />
+                  ),
+                },
+              ] as Array<{ key: ThemePreference; icon: (active: boolean) => React.ReactNode }>
+            ).map((opt) => {
+              const active = themePreference === opt.key;
+              return (
+                <View key={opt.key} style={{ flex: 1 }}>
+                  <AnimatedScaleTile
+                    onPress={() => void setThemePreference(opt.key)}
+                    style={[
+                      styles.segmentBtn,
+                      {
+                        borderColor: active ? tokens.deepPurple : tokens.surfaceBorder,
+                        backgroundColor: active ? tokens.deepPurple : tokens.tileBg,
+                      },
+                    ]}
+                  >
+                    {opt.icon(active)}
+                    <Text
+                      style={[
+                        styles.chipText,
+                        { color: active ? "#FFFFFF" : tokens.textPrimary },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {t(`profile.theme_${opt.key}`)}
+                    </Text>
+                  </AnimatedScaleTile>
+                </View>
+              );
+            })}
+          </View>
         </View>
-        <View style={styles.chipRow}>
-          {(["light", "dark", "system"] as ThemePreference[]).map((opt) => {
-            const active = themePreference === opt;
-            return (
-              <Pressable
-                key={opt}
-                onPress={() => void setThemePreference(opt)}
-                style={[
-                  styles.chip,
-                  {
-                    borderColor: active ? colors.brandAccent : colors.border,
-                    backgroundColor: active ? colors.brandAccent : colors.backgroundSecondary,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.chipText,
-                    { color: active ? "#FFFFFF" : colors.textPrimary },
-                  ]}
-                >
-                  {t(`profile.theme_${opt}`)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </AppCard>
+      </StaggeredSection>
 
       {/* LANGUAGE SELECTOR */}
-      <AppCard>
-        <View style={styles.iconRow}>
-          <Globe size={18} color={colors.brandAccent} />
-          <Text style={[styles.title, { color: colors.textPrimary }]}>
-            {t("profile.languageLabel")}
-          </Text>
+      <StaggeredSection index={4}>
+        <View
+          style={[
+            styles.cardBox,
+            { backgroundColor: tokens.surfaceCard, borderColor: tokens.surfaceBorder },
+          ]}
+        >
+          <View style={styles.iconRow}>
+            <Globe size={18} color={tokens.electricBlue} />
+            <Text style={[styles.cardHeading, { color: tokens.textPrimary }]}>
+              {t("profile.languageLabel")}
+            </Text>
+          </View>
+          <View style={styles.segmentedRow}>
+            {(
+              [
+                { code: "en", label: "English" },
+                { code: "hi", label: "हिन्दी" },
+                { code: "ar", label: "العربية" },
+              ] as Array<{ code: MobileLocale; label: string }>
+            ).map((item) => {
+              const active = locale === item.code;
+              return (
+                <View key={item.code} style={{ flex: 1 }}>
+                  <AnimatedScaleTile
+                    onPress={() => void setLocale(item.code)}
+                    style={[
+                      styles.segmentBtn,
+                      {
+                        borderColor: active ? tokens.deepPurple : tokens.surfaceBorder,
+                        backgroundColor: active ? tokens.deepPurple : tokens.tileBg,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        { color: active ? "#FFFFFF" : tokens.textPrimary },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {item.label}
+                    </Text>
+                  </AnimatedScaleTile>
+                </View>
+              );
+            })}
+          </View>
         </View>
-        <View style={styles.chipRow}>
-          {(
-            [
-              { code: "en", label: "English" },
-              { code: "hi", label: "हिन्दी" },
-              { code: "ar", label: "العربية" },
-            ] as Array<{ code: MobileLocale; label: string }>
-          ).map((item) => {
-            const active = locale === item.code;
-            return (
-              <Pressable
-                key={item.code}
-                onPress={() => void setLocale(item.code)}
-                style={[
-                  styles.chip,
-                  {
-                    borderColor: active ? colors.brandAccent : colors.border,
-                    backgroundColor: active ? colors.brandAccent : colors.backgroundSecondary,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.chipText,
-                    { color: active ? "#FFFFFF" : colors.textPrimary },
-                  ]}
-                >
-                  {item.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </AppCard>
+      </StaggeredSection>
 
-      {/* DUAL-ROLE WORKSPACE SWITCHER (ONLY IF STAFF HOLDS BOTH DRIVER & TEACHER ACCESS) */}
-      {canSwitchMode ? (
+      {/* DUAL-ROLE WORKSPACE SWITCHER (HIDDEN IN TEACHER-ONLY BUILD) */}
+      {canSwitchMode && !isTeacher ? (
         <AppCard>
           <View style={styles.iconRow}>
             <UserCheck size={18} color={colors.brandAccent} />
-            <Text style={[styles.title, { color: colors.textPrimary }]}>
+            <Text style={[styles.cardHeading, { color: colors.textPrimary }]}>
               {t("driver.portalModeTitle")}
             </Text>
           </View>
@@ -499,18 +734,101 @@ export default function DriverSettingsScreen() {
         </AppCard>
       ) : null}
 
-      <Pressable
-        onPress={handleSignOut}
-        style={[
-          styles.signOutBtn,
-          { backgroundColor: colors.dangerBg, borderColor: colors.dangerText },
-        ]}
+      {/* SIGN OUT CTA */}
+      <StaggeredSection index={5}>
+        <AnimatedScaleTile
+          onPress={() => setSignOutModalOpen(true)}
+          style={[
+            styles.signOutBtn,
+            { backgroundColor: colors.dangerBg, borderColor: colors.dangerText },
+          ]}
+        >
+          <LogOut size={17} color={colors.dangerText} />
+          <Text style={[styles.signOutText, { color: colors.dangerText }]}>
+            {t("common.signOut")}
+          </Text>
+        </AnimatedScaleTile>
+      </StaggeredSection>
+
+      {/* SIGN-OUT CONFIRMATION MODAL (WEB + MOBILE SAFE) */}
+      <Modal
+        visible={signOutModalOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          if (!signingOut) setSignOutModalOpen(false);
+        }}
       >
-        <LogOut size={16} color={colors.dangerText} />
-        <Text style={[styles.signOutText, { color: colors.dangerText }]}>
-          {t("common.signOut")}
-        </Text>
-      </Pressable>
+        <View style={styles.modalOverlay}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: tokens.surfaceElevated,
+                borderColor: tokens.surfaceBorder,
+              },
+            ]}
+          >
+            <View style={styles.rowBetween}>
+              <View style={styles.iconRow}>
+                <View style={[styles.modalIconBox, { backgroundColor: colors.dangerBg }]}>
+                  <LogOut size={18} color={colors.dangerText} />
+                </View>
+                <Text style={[styles.modalTitle, { color: tokens.textPrimary }]}>
+                  {t("common.signOut")}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => setSignOutModalOpen(false)}
+                disabled={signingOut}
+                accessibilityLabel={t("common.close")}
+                style={[styles.modalCloseBtn, webNoOutline]}
+              >
+                <X size={18} color={tokens.textMuted} />
+              </Pressable>
+            </View>
+
+            <Text style={[styles.modalBody, { color: tokens.textSecondary }]}>
+              {t("teacher.signOutConfirmBody")}
+            </Text>
+
+            <View style={styles.modalActionRow}>
+              <Pressable
+                onPress={() => setSignOutModalOpen(false)}
+                disabled={signingOut}
+                style={[
+                  styles.modalCancelBtn,
+                  webNoOutline,
+                  {
+                    backgroundColor: tokens.tileBg,
+                    borderColor: tokens.surfaceBorder,
+                  },
+                ]}
+              >
+                <Text style={[styles.modalBtnText, { color: tokens.textPrimary }]}>
+                  {t("common.cancel")}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => void performSignOut()}
+                disabled={signingOut}
+                style={[
+                  styles.modalConfirmBtn,
+                  webNoOutline,
+                  {
+                    backgroundColor: colors.dangerText,
+                    opacity: signingOut ? 0.65 : 1,
+                  },
+                ]}
+              >
+                <Text style={[styles.modalBtnText, { color: "#FFFFFF" }]}>
+                  {t("common.signOut")}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       <TeacherVerificationModal
         visible={verifyModalOpen}
@@ -524,12 +842,8 @@ export default function DriverSettingsScreen() {
           teacherProfile?.phone ??
           user?.phone
         }
-        initialEmailVerified={Boolean(
-          teacherPortal?.contactVerification?.emailVerified ?? user?.emailVerified,
-        )}
-        initialPhoneVerified={Boolean(
-          teacherPortal?.contactVerification?.phoneVerified ?? user?.phoneVerified,
-        )}
+        initialEmailVerified={emailVerified}
+        initialPhoneVerified={phoneVerified}
         onDismiss={() => setVerifyModalOpen(false)}
       />
 
@@ -559,34 +873,206 @@ export default function DriverSettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: SPACING.sm },
-  iconRow: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
-  title: { fontSize: TYPOGRAPHY.headingSize, fontWeight: "800" },
-  caption: { fontSize: TYPOGRAPHY.captionSize },
-  infoBox: {
-    borderRadius: RADII.input,
+  profileCard: {
+    borderRadius: 24,
     borderWidth: 1,
-    padding: SPACING.md,
+    padding: 16,
+    gap: 14,
+    shadowColor: "#4920B8",
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 10 },
+    shadowRadius: 22,
+    elevation: 6,
+  },
+  identityHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  avatarCircle: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarInitials: { fontSize: 20, fontWeight: "800" },
+  profileName: { fontSize: 18, fontWeight: "800" },
+  inlineMeta: { flexDirection: "row", alignItems: "center", gap: 6 },
+  profileRole: { fontSize: 12, fontWeight: "700", flexShrink: 1 },
+  schoolSub: { fontSize: 11.5, fontWeight: "600", flexShrink: 1 },
+  verifiedSeal: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: RADII.pill,
+  },
+  verifiedSealText: { fontSize: 11, fontWeight: "800" },
+  metricsStrip: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 16,
+    borderWidth: 1,
+    paddingVertical: 11,
+    paddingHorizontal: 8,
+  },
+  metricCell: { flex: 1, alignItems: "center", gap: 2, paddingHorizontal: 4 },
+  metricValue: { fontSize: 14, fontWeight: "800" },
+  metricLabel: { fontSize: 10.5, fontWeight: "600" },
+  metricDivider: { width: 1, height: 28 },
+  contactBox: {
+    borderRadius: 16,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     gap: 8,
   },
-  infoLine: { flexDirection: "row", alignItems: "center", gap: 8 },
-  infoText: { fontSize: TYPOGRAPHY.captionSize, fontWeight: "600", flex: 1 },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm },
-  chip: {
-    borderWidth: 1,
-    borderRadius: RADII.pill,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: 8,
+  contactRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+    paddingVertical: 3,
   },
-  chipText: { fontSize: TYPOGRAPHY.captionSize, fontWeight: "700" },
+  contactIconWrap: {
+    width: 28,
+    height: 28,
+    borderRadius: 9,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  contactValue: { flex: 1, fontSize: 12.5, fontWeight: "600" },
+  contactDivider: { height: 1 },
+  verifyCta: {
+    minHeight: 44,
+    borderRadius: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  verifyCtaText: { color: "#FFFFFF", fontSize: 13.5, fontWeight: "800" },
+  subGroupTitle: { fontSize: 11.5, fontWeight: "700" },
+  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
+  tagPill: {
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+  },
+  tagPillText: { fontSize: 11.5, fontWeight: "700" },
+  cardBox: {
+    borderRadius: 22,
+    borderWidth: 1,
+    padding: 16,
+    gap: 12,
+    shadowColor: "#4920B8",
+    shadowOpacity: 0.06,
+    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 16,
+    elevation: 3,
+  },
+  rowBetween: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: SPACING.sm,
+  },
+  iconRow: { flexDirection: "row", alignItems: "center", gap: SPACING.sm },
+  cardHeading: { fontSize: 15, fontWeight: "800" },
+  caption: { fontSize: TYPOGRAPHY.captionSize, lineHeight: 18 },
+  shortcutGrid: { flexDirection: "row", gap: 9 },
+  shortcutTile: {
+    borderRadius: 16,
+    borderWidth: 1,
+    paddingVertical: 11,
+    paddingHorizontal: 6,
+    alignItems: "center",
+    gap: 7,
+  },
+  shortcutIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  shortcutLabel: { fontSize: 11, fontWeight: "700", textAlign: "center" },
+  actionRowBtn: {
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  actionRowBtnText: { fontSize: 13, fontWeight: "800" },
+  segmentedRow: { flexDirection: "row", gap: 8 },
+  segmentBtn: {
+    minHeight: 42,
+    borderRadius: 14,
+    borderWidth: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingHorizontal: 8,
+  },
+  chipText: { fontSize: 12.5, fontWeight: "700" },
   signOutBtn: {
-    minHeight: 46,
-    borderRadius: RADII.button,
+    minHeight: 48,
+    borderRadius: 18,
     borderWidth: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: SPACING.sm,
   },
-  signOutText: { fontSize: TYPOGRAPHY.bodySize, fontWeight: "800" },
+  signOutText: { fontSize: 14.5, fontWeight: "800" },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(15, 16, 36, 0.55)",
+    justifyContent: "center",
+    paddingHorizontal: 22,
+  },
+  modalCard: {
+    borderRadius: 24,
+    borderWidth: 1,
+    padding: 18,
+    gap: 14,
+    shadowColor: "#17172E",
+    shadowOpacity: 0.25,
+    shadowOffset: { width: 0, height: 14 },
+    shadowRadius: 28,
+    elevation: 14,
+  },
+  modalIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalTitle: { fontSize: 16.5, fontWeight: "800" },
+  modalCloseBtn: { padding: 4 },
+  modalBody: { fontSize: 13.5, lineHeight: 20, fontWeight: "500" },
+  modalActionRow: { flexDirection: "row", gap: 10, marginTop: 4 },
+  modalCancelBtn: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: 14,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalConfirmBtn: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  modalBtnText: { fontSize: 13.5, fontWeight: "800" },
 });

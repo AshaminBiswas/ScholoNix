@@ -102,6 +102,21 @@ export const FloatingTabBar = React.memo(function FloatingTabBar({
   ) {
     activeSlotIndex = visibleRoutes.findIndex((r) => r.name === "index");
   }
+  if (
+    activeSlotIndex < 0 &&
+    (currentRouteName === "teacher-marks" ||
+      currentRouteName === "teacher-resources" ||
+      currentRouteName === "teacher-subjects" ||
+      currentRouteName === "settings")
+  ) {
+    activeSlotIndex = visibleRoutes.findIndex((r) => r.name === "teacher-more");
+  }
+  if (activeSlotIndex < 0 && currentRouteName === "teacher-tasks") {
+    activeSlotIndex = visibleRoutes.findIndex((r) => r.name === "teacher-home");
+  }
+  if (activeSlotIndex < 0 && currentRouteName === "teacher-students") {
+    activeSlotIndex = visibleRoutes.findIndex((r) => r.name === "teacher-academics");
+  }
 
   const [trackWidth, setTrackWidth] = useState(0);
   const slotWidth =

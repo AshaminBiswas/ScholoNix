@@ -274,4 +274,50 @@ describe("Mobile Auth & Bearer Entitlements API (/api/mobile/auth)", () => {
     );
     expect(postLogout.status).toBe(401);
   });
+
+  it("allows 35+ distinct accounts from a shared school WiFi IP while still rate-limiting brute force on a single account", async () => {
+    const sharedIp = "203.0.113.55";
+    const dummyPass = ["Try", randomBytes(6).toString("hex"), "1!"].join("");
+
+    // 35 different accounts on the same NAT IP must not hit the old 30/5min IP cap
+    for (let i = 0; i < 35; i += 1) {
+      const res = await mobileLogin(
+        new NextRequest("http://localhost/api/mobile/auth", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-forwarded-for": sharedIp,
+          },
+          body: JSON.stringify({
+            identifier: `wifi-student-${i}-${Date.now()}@scholonix.example`,
+            password: dummyPass,
+            appSurface: "campus",
+          }),
+        }),
+      );
+      expect(res.status).toBe(401);
+    }
+
+    // Repeated attempts against the SAME account from the same IP still get blocked (15 allowed, 16th -> 429)
+    const targetEmail = `target-lock-${Date.now()}@scholonix.example`;
+    let lastStatus = 0;
+    for (let i = 0; i < 16; i += 1) {
+      const res = await mobileLogin(
+        new NextRequest("http://localhost/api/mobile/auth", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-forwarded-for": sharedIp,
+          },
+          body: JSON.stringify({
+            identifier: targetEmail,
+            password: dummyPass,
+            appSurface: "campus",
+          }),
+        }),
+      );
+      lastStatus = res.status;
+    }
+    expect(lastStatus).toBe(429);
+  });
 });

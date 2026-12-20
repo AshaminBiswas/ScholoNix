@@ -4,39 +4,44 @@ import { useRouter, type Href } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
+  ArrowRight,
   Award,
   Bell,
   BookOpen,
   Calendar,
+  CalendarCheck,
   CalendarClock,
+  CalendarOff,
   CheckCheck,
-  ClipboardCheck,
+  ChevronRight,
   ClipboardList,
   FolderOpen,
   GraduationCap,
+  Layers,
+  LayoutGrid,
   NotebookPen,
   ShieldCheck,
-  Sparkles,
   Users,
   X,
 } from "lucide-react-native";
 import {
+  getTeacherAppThemeTokens,
   RADII,
   resolveActiveStaffAppMode,
   SPACING,
-  TYPOGRAPHY,
+  type PortalTimetableSlotItem,
 } from "@scholonix/mobile-shared";
 import { AppPermissionsModal, type AppPermissionItem } from "@scholonix/mobile-ui";
 import {
-  AppCard,
+  AnimatedScaleTile,
+  AttendanceProgressRing,
   ErrorBanner,
-  LoadingSkeleton,
   OfflineBanner,
   PrimaryButton,
   ScreenScaffold,
+  StaggeredSection,
   StatusBadge,
-  TeacherHeroHeader,
-  TeacherKpiCard,
+  TeacherDashboardHeader,
 } from "../../src/components/ui";
 import { TeacherVerificationModal } from "../../src/components/teacher-verification-modal";
 import { useAppTheme } from "../../src/providers/app-providers";
@@ -47,7 +52,7 @@ import {
 } from "../../src/services/location-task";
 import { useDriverStore } from "../../src/stores/driver-store";
 
-const WEEKDAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT"] as const;
+const SESSION_OPTIONS = ["2026 – 2027", "2025 – 2026", "2024 – 2025"] as const;
 
 function getTodayDayCode(): string {
   const day = new Date().getDay();
@@ -69,7 +74,8 @@ function normalizeDayCode(raw: string): string {
 
 export default function TeacherHomeScreen() {
   const { t } = useTranslation();
-  const { mode, colors } = useAppTheme();
+  const { mode } = useAppTheme();
+  const tokens = useMemo(() => getTeacherAppThemeTokens(mode), [mode]);
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -89,6 +95,7 @@ export default function TeacherHomeScreen() {
   const getClient = useDriverStore((s) => s.getClient);
 
   const staffMode = resolveActiveStaffAppMode(user, preferredStaffMode);
+  const [selectedSession, setSelectedSession] = useState<string>(SESSION_OPTIONS[0]);
   const [notifPerm, setNotifPerm] = useState<{ notifications: boolean; canAskAgain: boolean } | null>(
     null,
   );
@@ -97,11 +104,7 @@ export default function TeacherHomeScreen() {
   const [permBusy, setPermBusy] = useState(false);
   const [markingAllRead, setMarkingAllRead] = useState(false);
   const [notifDrawerOpen, setNotifDrawerOpen] = useState(false);
-  const [weeklyModalOpen, setWeeklyModalOpen] = useState(false);
-  const [selectedDay, setSelectedDay] = useState<string>(() => {
-    const today = getTodayDayCode();
-    return today === "SUN" ? "MON" : today;
-  });
+  const [selectedSlot, setSelectedSlot] = useState<PortalTimetableSlotItem | null>(null);
 
   useEffect(() => {
     if (isOnline && pendingSyncCount > 0) {
@@ -196,20 +199,30 @@ export default function TeacherHomeScreen() {
   const portal = portalQuery.data;
   const teacher = portal?.teacher;
   const schoolName = portal?.schoolInfo?.name || school?.name || t("common.driverAppName");
-  const classAssignments = portal?.classAssignments ?? [];
+  const classAssignments = useMemo(() => portal?.classAssignments ?? [], [portal?.classAssignments]);
+  const classesCount = Math.max(classAssignments.length, teacher?.assignedClasses?.length ?? 0);
   const rosterCount = portal?.rosterStudents?.length ?? portal?.linkedStudents?.length ?? 0;
+  const uniqueSubjectsCount = useMemo(() => {
+    const set = new Set<string>();
+    for (const s of teacher?.subjects ?? []) {
+      if (s && s.toLowerCase() !== "class teacher") set.add(s);
+    }
+    for (const a of classAssignments) {
+      if (a.subjectName) set.add(a.subjectName);
+    }
+    return set.size;
+  }, [classAssignments, teacher?.subjects]);
+
   const timetableSlots = useMemo(
     () => portal?.timetableSlots ?? portal?.timetable ?? [],
     [portal?.timetable, portal?.timetableSlots],
   );
   const notifications = portal?.notifications ?? [];
-  const notices = portal?.notices ?? [];
-  const upcomingEvents = portal?.upcomingEvents ?? portal?.events ?? [];
-  const assignedExamPapers = portal?.assignedExamPapers ?? [];
   const pendingStudentLeaves = (portal?.studentLeaveRequests ?? []).filter(
     (item) => item.status === "PENDING",
   );
   const unreadNotifs = notifications.filter((n) => !n.read && !n.isRead);
+  const tasksCount = pendingStudentLeaves.length + (portal?.assignedExamPapers?.length ?? 0);
 
   const todayCode = getTodayDayCode();
   const todaysPeriods = useMemo(
@@ -220,21 +233,24 @@ export default function TeacherHomeScreen() {
     [timetableSlots, todayCode],
   );
 
-  const selectedDayPeriods = useMemo(
-    () =>
-      timetableSlots
-        .filter((s) => normalizeDayCode(s.dayOfWeek) === selectedDay)
-        .sort((a, b) => a.periodNumber - b.periodNumber),
-    [timetableSlots, selectedDay],
-  );
-
-  const classTeacherSections = useMemo(
-    () =>
-      classAssignments
-        .filter((a) => a.isClassTeacher)
-        .map((a) => `${a.className}-${a.sectionName}`),
-    [classAssignments],
-  );
+  // Live attendance metrics for the circular progress card
+  const attendanceStats = useMemo(() => {
+    const sessions = portal?.todayAttendanceSessions ?? [];
+    let present = 0;
+    let total = 0;
+    for (const sess of sessions) {
+      present += sess.presentCount ?? 0;
+      total += sess.totalStudents ?? 0;
+    }
+    if (total === 0) {
+      return { present: 0, total: rosterCount, pct: rosterCount > 0 ? 0 : 100 };
+    }
+    return {
+      present,
+      total,
+      pct: Math.round((present / total) * 100),
+    };
+  }, [portal?.todayAttendanceSessions, rosterCount]);
 
   if (staffMode !== "TEACHER") {
     return null;
@@ -255,412 +271,405 @@ export default function TeacherHomeScreen() {
   ];
 
   const hero = (
-    <TeacherHeroHeader
+    <TeacherDashboardHeader
       schoolName={schoolName}
       schoolLogoUrl={school?.logoUrl}
       teacherName={teacher?.fullName || user?.name || t("teacher.welcomeTag")}
-      subtitle={
+      roleBadge={
         teacher
-          ? `${teacher.designation} · ${teacher.department} · ${teacher.employeeCode}`
-          : t("teacher.welcomeTag")
-      }
-      badgeText={
-        classTeacherSections.length > 0
-          ? t("teacher.classTeacherOf", { sections: classTeacherSections.join(", ") })
-          : teacher
-            ? t("teacher.weeklyLoadLabel", { periods: teacher.weeklyLoadPeriods })
-            : null
+          ? `${teacher.designation}${teacher.department ? ` · ${teacher.department}` : ""}`
+          : user?.role ?? null
       }
       unreadCount={unreadNotifs.length}
+      sessionValue={selectedSession}
+      sessionOptions={SESSION_OPTIONS}
+      onSelectSession={(next) => setSelectedSession(next)}
       onPressNotifications={() => setNotifDrawerOpen(true)}
+      onPressMessages={() => router.push("/(driver)/teacher-messages" as Href)}
+      onPressAvatar={() => router.push("/(driver)/settings" as Href)}
     />
   );
+
+  const quickModules = [
+    {
+      key: "attendance",
+      label: t("campus.attendance"),
+      icon: <CalendarCheck size={24} color={tokens.primary} />,
+      route: "/(driver)/teacher-attendance",
+    },
+    {
+      key: "homework",
+      label: t("teacher.homeworkTab"),
+      icon: <NotebookPen size={24} color={tokens.warning} />,
+      route: "/(driver)/teacher-homework",
+    },
+    {
+      key: "exams",
+      label: t("teacher.quickExams"),
+      icon: <Award size={24} color={tokens.electricBlue} />,
+      route: "/(driver)/teacher-exams",
+    },
+    {
+      key: "study",
+      label: t("teacher.toolLibrary"),
+      icon: <Layers size={24} color={tokens.deepPurple} />,
+      route: "/(driver)/teacher-resources",
+    },
+    {
+      key: "leave",
+      label: t("campus.leave"),
+      icon: <CalendarOff size={24} color={tokens.pink} />,
+      route: "/(driver)/teacher-academics?tab=studentLeaves",
+    },
+    {
+      key: "students",
+      label: t("teacher.rosterTab"),
+      icon: <Users size={24} color={tokens.blueTintText} />,
+      route: "/(driver)/teacher-students",
+    },
+    {
+      key: "timetable",
+      label: t("campus.timetable"),
+      icon: <CalendarClock size={24} color={tokens.teal} />,
+      route: "/(driver)/teacher-schedule",
+    },
+    {
+      key: "more",
+      label: t("teacher.moreTitle"),
+      icon: <LayoutGrid size={24} color={tokens.primary} />,
+      route: "/(driver)/teacher-more",
+    },
+  ] as const;
+
+  const displayedClasses =
+    todaysPeriods.length > 0
+      ? todaysPeriods.slice(0, 4)
+      : classAssignments.slice(0, 3).map((a, idx) => ({
+          id: a.id,
+          dayOfWeek: todayCode,
+          periodNumber: idx + 1,
+          startTime: `${String(9 + idx).padStart(2, "0")}:00`,
+          endTime: `${String(9 + idx).padStart(2, "0")}:45`,
+          subjectName: a.subjectName,
+          className: a.className,
+          sectionName: a.sectionName,
+          roomNumber: null,
+        }));
 
   return (
     <ScreenScaffold
       hero={hero}
+      overlapOffset={-24}
       refreshing={portalQuery.isRefetching}
       onRefresh={() => void portalQuery.refetch()}
     >
       <OfflineBanner />
 
-      {portalQuery.isLoading && !portal ? <LoadingSkeleton /> : null}
       {portalQuery.isError ? (
         <ErrorBanner
           message={
-            portalQuery.error instanceof Error
-              ? portalQuery.error.message
-              : t("common.retry")
+            portalQuery.error instanceof Error ? portalQuery.error.message : t("common.retry")
           }
           onRetry={() => void portalQuery.refetch()}
         />
       ) : null}
 
-      {needsContactVerify ? (
-        <AppCard
-          style={{
-            backgroundColor: colors.warningBg,
-            borderColor: colors.warningText,
-          }}
+      {/* Overlapping 4-Column Teacher Overview Stats Card */}
+      <StaggeredSection index={0}>
+        <View
+          style={[
+            styles.statsCard,
+            {
+              backgroundColor: tokens.surfaceCard,
+              borderColor: tokens.surfaceBorder,
+            },
+          ]}
         >
-          <View style={styles.rowBetween}>
-            <View style={[styles.iconRow, { flex: 1 }]}>
-              <ShieldCheck size={18} color={colors.warningText} />
-              <Text style={[styles.caption, { color: colors.warningText, fontWeight: "700", flex: 1 }]}>
+          {[
+            {
+              label: t("teacher.classesStat"),
+              value: classesCount,
+              icon: <Users size={22} color={tokens.primary} />,
+              onPress: () => router.push("/(driver)/teacher-academics" as Href),
+            },
+            {
+              label: t("teacher.studentsStat"),
+              value: rosterCount,
+              icon: <GraduationCap size={22} color={tokens.electricBlue} />,
+              onPress: () => router.push("/(driver)/teacher-students" as Href),
+            },
+            {
+              label: t("teacher.subjectsStat"),
+              value: uniqueSubjectsCount,
+              icon: <BookOpen size={22} color={tokens.success} />,
+              onPress: () => router.push("/(driver)/teacher-subjects" as Href),
+            },
+            {
+              label: t("teacher.tasksStat"),
+              value: tasksCount,
+              icon: <ClipboardList size={22} color={tokens.pink} />,
+              onPress: () => router.push("/(driver)/teacher-tasks" as Href),
+            },
+          ].map((stat, idx) => (
+            <View
+              key={stat.label}
+              style={[
+                styles.statCol,
+                idx > 0 && { borderLeftWidth: 1, borderLeftColor: tokens.surfaceBorder },
+              ]}
+            >
+              <AnimatedScaleTile onPress={stat.onPress} style={styles.statInner}>
+                {stat.icon}
+                <Text style={[styles.statNumber, { color: tokens.textPrimary }]} numberOfLines={1}>
+                  {stat.value}
+                </Text>
+                <Text style={[styles.statLabel, { color: tokens.textMuted }]} numberOfLines={1}>
+                  {stat.label}
+                </Text>
+              </AnimatedScaleTile>
+            </View>
+          ))}
+        </View>
+      </StaggeredSection>
+
+      {/* Verification Reminder */}
+      {needsContactVerify ? (
+        <StaggeredSection index={1}>
+          <View
+            style={[
+              styles.verifyCard,
+              { backgroundColor: tokens.warningTintBg, borderColor: tokens.warning },
+            ]}
+          >
+            <View style={styles.rowGap}>
+              <ShieldCheck size={18} color={tokens.warningTintText} />
+              <Text style={[styles.verifyText, { color: tokens.warningTintText }]}>
                 {t("teacher.verifyBannerText")}
               </Text>
             </View>
             <Pressable
               onPress={() => setVerifyModalOpen(true)}
-              style={{
-                paddingHorizontal: 12,
-                paddingVertical: 7,
-                borderRadius: RADII.pill,
-                backgroundColor: colors.brandPrimary,
-              }}
+              style={[styles.verifyBtn, { backgroundColor: tokens.deepPurple }]}
             >
-              <Text style={{ fontSize: 11, fontWeight: "800", color: "#FFFFFF" }}>
-                {t("teacher.verifyNowBtn")}
-              </Text>
+              <Text style={styles.verifyBtnText}>{t("teacher.verifyNowBtn")}</Text>
             </Pressable>
           </View>
-        </AppCard>
+        </StaggeredSection>
       ) : null}
 
-      {/* 2x2 Faculty KPIs */}
-      <View style={styles.kpiGridRow}>
-        <TeacherKpiCard
-          icon={<BookOpen size={17} color="#6D28D9" />}
-          iconBg={mode === "dark" ? "rgba(139, 92, 246, 0.22)" : "#F3E8FF"}
-          label={t("tabs.teacherAcademics")}
-          value={classAssignments.length}
-          sublabel={
-            teacher ? t("teacher.weeklyLoadLabel", { periods: teacher.weeklyLoadPeriods }) : undefined
-          }
-          onPress={() => router.push("/(driver)/teacher-academics" as Href)}
-        />
-        <TeacherKpiCard
-          icon={<Users size={17} color="#059669" />}
-          iconBg={mode === "dark" ? "rgba(16, 185, 129, 0.20)" : "#ECFDF5"}
-          label={t("teacher.rosterTab")}
-          value={rosterCount}
-          sublabel={`${(portal?.todayAttendanceSessions ?? []).length} marked today`}
-          onPress={() => router.push("/(driver)/teacher-academics?tab=roster" as Href)}
-        />
-      </View>
-
-      <View style={styles.kpiGridRow}>
-        <TeacherKpiCard
-          icon={<ClipboardList size={17} color="#D97706" />}
-          iconBg={mode === "dark" ? "rgba(245, 158, 11, 0.20)" : "#FEF3C7"}
-          label={t("teacher.studentLeavesTitle")}
-          value={pendingStudentLeaves.length}
-          sublabel={
-            pendingStudentLeaves.length > 0
-              ? `${pendingStudentLeaves[0]?.studentName ?? ""}`
-              : "All caught up"
-          }
-          onPress={() => router.push("/(driver)/teacher-academics?tab=studentLeaves" as Href)}
-        />
-        <TeacherKpiCard
-          icon={<Award size={17} color="#0284C7" />}
-          iconBg={mode === "dark" ? "rgba(14, 165, 233, 0.20)" : "#E0F2FE"}
-          label={t("tabs.teacherMarks")}
-          value={assignedExamPapers.length}
-          sublabel={`${portal?.homeworkAssignments?.length ?? 0} homework active`}
-          onPress={() => router.push("/(driver)/teacher-marks" as Href)}
-        />
-      </View>
-
-      {/* Quick Actions */}
-      <AppCard>
-        <View style={styles.iconRow}>
-          <Sparkles size={16} color={colors.brandAccent} />
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-            Quick Classroom Actions
-          </Text>
-        </View>
+      {/* Quick Access Modules (2x4 Grid) */}
+      <StaggeredSection index={2}>
         <View style={styles.quickGrid}>
-          {(
-            [
-              {
-                label: t("teacher.markAttendance"),
-                icon: <ClipboardCheck size={16} color={colors.brandAccent} />,
-                route: "/(driver)/teacher-academics?tab=attendance",
-              },
-              {
-                label: t("teacher.homeworkTab"),
-                icon: <NotebookPen size={16} color="#059669" />,
-                route: "/(driver)/teacher-academics?tab=homework",
-              },
-              {
-                label: t("tabs.teacherMarks"),
-                icon: <Award size={16} color="#0284C7" />,
-                route: "/(driver)/teacher-marks",
-              },
-              {
-                label: t("tabs.teacherResources"),
-                icon: <FolderOpen size={16} color="#D97706" />,
-                route: "/(driver)/teacher-resources",
-              },
-            ] as const
-          ).map((item) => (
-            <Pressable
-              key={item.label}
-              onPress={() => router.push(item.route as Href)}
-              accessibilityRole="button"
-              style={[
-                styles.quickTile,
-                {
-                  backgroundColor: colors.backgroundSecondary,
-                  borderColor: colors.border,
-                },
-              ]}
-            >
-              {item.icon}
-              <Text style={[styles.quickTileLabel, { color: colors.textPrimary }]} numberOfLines={1}>
-                {item.label}
-              </Text>
-            </Pressable>
+          {quickModules.map((item) => (
+            <View key={item.key} style={styles.quickCell}>
+              <AnimatedScaleTile
+                onPress={() => router.push(item.route as Href)}
+                accessibilityLabel={item.label}
+                style={[
+                  styles.quickTile,
+                  {
+                    backgroundColor: tokens.tileBg,
+                    borderColor: tokens.tileBorder,
+                  },
+                ]}
+              >
+                {item.icon}
+                <Text
+                  style={[styles.quickTileLabel, { color: tokens.textPrimary }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.72}
+                >
+                  {item.label}
+                </Text>
+              </AnimatedScaleTile>
+            </View>
           ))}
         </View>
-      </AppCard>
+      </StaggeredSection>
 
-      {/* Pending Leave Banner */}
-      {pendingStudentLeaves.length > 0 ? (
-        <Pressable
-          onPress={() => router.push("/(driver)/teacher-academics?tab=studentLeaves" as Href)}
-          accessibilityRole="button"
+      {/* Today's Classes Vertical Timeline */}
+      <StaggeredSection index={3}>
+        <View
+          style={[
+            styles.elevatedCard,
+            { backgroundColor: tokens.surfaceCard, borderColor: tokens.surfaceBorder },
+          ]}
         >
-          <AppCard style={{ backgroundColor: colors.warningBg, borderColor: colors.border }}>
-            <View style={styles.rowBetween}>
-              <View style={styles.iconRow}>
-                <ClipboardList size={18} color={colors.warningText} />
-                <Text style={[styles.sectionTitle, { color: colors.warningText }]}>
-                  {t("teacher.pendingStudentLeaves")}
-                </Text>
-              </View>
-              <StatusBadge label={String(pendingStudentLeaves.length)} tone="warning" />
-            </View>
-            <Text style={[styles.caption, { color: colors.warningText }]}>
-              {pendingStudentLeaves[0]?.studentName} ({pendingStudentLeaves[0]?.className}-
-              {pendingStudentLeaves[0]?.sectionName}) · {pendingStudentLeaves[0]?.startDate}
-            </Text>
-          </AppCard>
-        </Pressable>
-      ) : null}
-
-      {/* Today's Teaching Schedule */}
-      <AppCard>
-        <View style={styles.rowBetween}>
-          <View style={styles.iconRow}>
-            <CalendarClock size={17} color={colors.brandAccent} />
-            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-              {t("teacher.todayScheduleTitle")} ({todayCode})
-            </Text>
-          </View>
-          {timetableSlots.length > 0 ? (
-            <Pressable onPress={() => setWeeklyModalOpen(true)} accessibilityRole="button">
-              <Text style={[styles.linkText, { color: colors.brandAccent }]}>
-                {t("teacher.viewWeeklyBtn")}
+          <View style={styles.cardHeaderRow}>
+            <View style={styles.rowGap}>
+              <Calendar size={18} color={tokens.primary} />
+              <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                {t("teacher.todaysClassesHeading")}
               </Text>
-            </Pressable>
-          ) : null}
-        </View>
-
-        {timetableSlots.length === 0 ? (
-          <Text style={[styles.caption, { color: colors.textMuted }]}>
-            {t("teacher.noTimetable")}
-          </Text>
-        ) : todaysPeriods.length === 0 ? (
-          <Text style={[styles.caption, { color: colors.textMuted }]}>
-            No periods scheduled for {todayCode}. Tap &ldquo;{t("teacher.viewWeeklyBtn")}&rdquo; to browse all days.
-          </Text>
-        ) : (
-          todaysPeriods.map((slot) => (
-            <View
-              key={slot.id}
-              style={[styles.rowItem, { borderTopColor: colors.border }]}
-            >
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
-                  {slot.subjectName} · {slot.className}-{slot.sectionName}
-                </Text>
-                <Text style={[styles.caption, { color: colors.textMuted }]}>
-                  {slot.startTime} - {slot.endTime}
-                  {slot.roomNumber ? ` · Room ${slot.roomNumber}` : ""}
-                </Text>
-              </View>
-              <StatusBadge label={`P${slot.periodNumber}`} tone="info" />
             </View>
-          ))
-        )}
-      </AppCard>
 
-      {/* Class & Subject Allocations */}
-      <AppCard>
-        <View style={styles.rowBetween}>
-          <View style={styles.iconRow}>
-            <GraduationCap size={17} color={colors.brandAccent} />
-            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-              Class &amp; Subject Allocations
-            </Text>
-          </View>
-          <StatusBadge label={`${classAssignments.length}`} tone="brand" />
-        </View>
-        {classAssignments.length === 0 ? (
-          <Text style={[styles.caption, { color: colors.textMuted }]}>
-            No classes or subjects mapped yet.
-          </Text>
-        ) : (
-          classAssignments.map((item) => (
-            <View
-              key={item.id}
-              style={[styles.rowItem, { borderTopColor: colors.border }]}
+            <AnimatedScaleTile
+              onPress={() => router.push("/(driver)/teacher-schedule" as Href)}
+              style={[styles.pillCta, { backgroundColor: tokens.lavenderBg }]}
             >
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
-                  {item.subjectName}
-                </Text>
-                <Text style={[styles.caption, { color: colors.textMuted }]}>
-                  {item.className} - {item.sectionName}
-                  {item.weeklyPeriods ? ` · ${item.weeklyPeriods}p/wk` : ""}
-                </Text>
-              </View>
-              {item.isClassTeacher ? (
-                <StatusBadge label="Class Teacher" tone="success" />
-              ) : (
-                <StatusBadge label="Subject" tone="neutral" />
-              )}
-            </View>
-          ))
-        )}
-      </AppCard>
-
-      {/* Upcoming Events & School Notices */}
-      <AppCard>
-        <View style={styles.rowBetween}>
-          <View style={styles.iconRow}>
-            <Calendar size={17} color={colors.brandAccent} />
-            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-              {t("teacher.eventsTitle")} &amp; {t("teacher.noticesTitle")}
-            </Text>
-          </View>
-          {unreadNotifs.length > 0 ? (
-            <Pressable onPress={() => void handleMarkAllRead()} disabled={markingAllRead}>
-              <Text style={[styles.linkText, { color: colors.brandAccent }]}>
-                {t("teacher.markAllRead")}
+              <Text style={[styles.pillCtaText, { color: tokens.primary }]}>
+                {t("teacher.viewFullSchedule")}
               </Text>
-            </Pressable>
-          ) : null}
-        </View>
-        {upcomingEvents.length === 0 && notices.length === 0 ? (
-          <Text style={[styles.caption, { color: colors.textMuted }]}>
-            No upcoming events or school notices published.
-          </Text>
-        ) : (
-          <>
-            {upcomingEvents.slice(0, 3).map((ev) => (
-              <View key={ev.id} style={[styles.rowItem, { borderTopColor: colors.border }]}>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>{ev.title}</Text>
-                  <Text style={[styles.caption, { color: colors.textMuted }]}>
-                    {ev.startDate.slice(0, 10)}
-                    {ev.venue ? ` · ${ev.venue}` : ""}
-                  </Text>
-                </View>
-                <StatusBadge label={ev.eventType} tone="info" />
-              </View>
-            ))}
-            {notices.slice(0, 4).map((notice) => (
-              <View key={notice.id} style={[styles.rowItem, { borderTopColor: colors.border }]}>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
-                    {notice.title}
-                  </Text>
-                  <Text style={[styles.caption, { color: colors.textSecondary }]} numberOfLines={2}>
-                    {notice.body}
-                  </Text>
-                </View>
-                <StatusBadge label={notice.type} tone="brand" />
-              </View>
-            ))}
-          </>
-        )}
-      </AppCard>
+              <ArrowRight size={14} color={tokens.primary} />
+            </AnimatedScaleTile>
+          </View>
 
-      {/* Weekly Timetable Modal */}
+          {displayedClasses.length === 0 ? (
+            <Text style={[styles.emptyCopy, { color: tokens.textMuted }]}>
+              {t("teacher.noTimetable")}
+            </Text>
+          ) : (
+            <View style={styles.timelineWrap}>
+              <View style={[styles.timelineRail, { backgroundColor: tokens.lavenderBg }]} />
+              {displayedClasses.map((slot) => (
+                <View key={slot.id} style={styles.timelineRow}>
+                  <View
+                    style={[
+                      styles.timelineDot,
+                      {
+                        backgroundColor: tokens.primary,
+                        borderColor: tokens.surfaceCard,
+                      },
+                    ]}
+                  />
+                  <View style={styles.timelineMain}>
+                    <View style={[styles.timeBadge, { backgroundColor: tokens.lavenderBg }]}>
+                      <Text style={[styles.timeBadgeText, { color: tokens.lavenderText }]}>
+                        {slot.startTime} – {slot.endTime}
+                      </Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.slotTitle, { color: tokens.textPrimary }]} numberOfLines={1}>
+                        {slot.className || "Class"} {slot.sectionName ? `– ${slot.sectionName}` : ""}
+                      </Text>
+                      <Text style={[styles.slotSub, { color: tokens.textMuted }]} numberOfLines={1}>
+                        {slot.subjectName}
+                        {slot.roomNumber ? ` · Room ${slot.roomNumber}` : ""}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <AnimatedScaleTile
+                    onPress={() => setSelectedSlot(slot)}
+                    accessibilityLabel={`Open ${slot.className} ${slot.subjectName}`}
+                    style={[
+                      styles.chevronBtn,
+                      {
+                        backgroundColor: tokens.surfaceElevated,
+                        borderColor: tokens.surfaceBorder,
+                      },
+                    ]}
+                  >
+                    <ChevronRight size={17} color={tokens.primary} />
+                  </AnimatedScaleTile>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+      </StaggeredSection>
+
+      {/* Attendance & Homework 2-Column Tinted Overview Cards */}
+      <StaggeredSection index={4}>
+        <View style={styles.twoColRow}>
+          <View style={{ flex: 1 }}>
+            <AnimatedScaleTile
+              onPress={() => router.push("/(driver)/teacher-attendance" as Href)}
+              style={[styles.tintedCard, { backgroundColor: tokens.successTintBg }]}
+            >
+              <AttendanceProgressRing
+                percentage={attendanceStats.pct}
+                ringColor={tokens.success}
+                trackColor={mode === "dark" ? "rgba(167,243,208,0.22)" : "rgba(6,95,70,0.16)"}
+                textColor={tokens.successTintText}
+              />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.tintedTitle, { color: tokens.successTintText }]} numberOfLines={1}>
+                  {t("teacher.attendanceSummaryCard")}
+                </Text>
+                <Text style={[styles.tintedSub, { color: tokens.successTintText }]} numberOfLines={1}>
+                  {t("teacher.presentOutOf", {
+                    present: attendanceStats.present,
+                    total: attendanceStats.total,
+                  })}
+                </Text>
+              </View>
+            </AnimatedScaleTile>
+          </View>
+
+          <View style={{ flex: 1 }}>
+            <AnimatedScaleTile
+              onPress={() => router.push("/(driver)/teacher-homework" as Href)}
+              style={[styles.tintedCard, { backgroundColor: tokens.warningTintBg }]}
+            >
+              <FolderOpen size={26} color={tokens.warning} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.tintedMetric, { color: tokens.warningTintText }]}>
+                  {portal?.homeworkAssignments?.length ?? 0}
+                </Text>
+                <Text style={[styles.tintedTitle, { color: tokens.warningTintText }]} numberOfLines={1}>
+                  {t("teacher.homeworkSummaryCard")}
+                </Text>
+              </View>
+            </AnimatedScaleTile>
+          </View>
+        </View>
+      </StaggeredSection>
+
+      {/* Class Quick-Action Sheet (from Timeline Chevron) */}
       <Modal
-        visible={weeklyModalOpen}
+        visible={Boolean(selectedSlot)}
         transparent
-        animationType="slide"
-        onRequestClose={() => setWeeklyModalOpen(false)}
+        animationType="fade"
+        onRequestClose={() => setSelectedSlot(null)}
       >
         <View style={styles.modalOverlay}>
           <View
             style={[
               styles.modalSheet,
-              { backgroundColor: colors.surface, borderColor: colors.border },
+              { backgroundColor: tokens.surfaceElevated, borderColor: tokens.surfaceBorder },
             ]}
           >
-            <View style={styles.rowBetween}>
-              <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-                {t("teacher.weeklyScheduleTitle")}
-              </Text>
-              <Pressable onPress={() => setWeeklyModalOpen(false)} accessibilityRole="button">
-                <X size={20} color={colors.textPrimary} />
+            <View style={styles.cardHeaderRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                  {selectedSlot?.className} {selectedSlot?.sectionName ? `– ${selectedSlot.sectionName}` : ""}
+                </Text>
+                <Text style={[styles.emptyCopy, { color: tokens.textMuted }]}>
+                  {selectedSlot?.subjectName} · {selectedSlot?.startTime} – {selectedSlot?.endTime}
+                </Text>
+              </View>
+              <Pressable onPress={() => setSelectedSlot(null)} accessibilityRole="button">
+                <X size={20} color={tokens.textPrimary} />
               </Pressable>
             </View>
 
-            <View style={styles.dayChipRow}>
-              {WEEKDAYS.map((d) => {
-                const active = selectedDay === d;
-                return (
-                  <Pressable
-                    key={d}
-                    onPress={() => setSelectedDay(d)}
-                    style={[
-                      styles.dayChip,
-                      {
-                        backgroundColor: active ? colors.brandPrimary : colors.backgroundSecondary,
-                        borderColor: active ? colors.brandPrimary : colors.border,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 11,
-                        fontWeight: "800",
-                        color: active ? colors.brandOnPrimary : colors.textPrimary,
-                      }}
-                    >
-                      {d}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+            <View style={{ gap: SPACING.sm, marginTop: SPACING.xs }}>
+              <PrimaryButton
+                label={t("teacher.logClassSession")}
+                onPress={() => {
+                  setSelectedSlot(null);
+                  router.push("/(driver)/teacher-schedule?tab=daily" as Href);
+                }}
+              />
+              <PrimaryButton
+                label={t("teacher.markAttendance")}
+                variant="secondary"
+                onPress={() => {
+                  setSelectedSlot(null);
+                  router.push("/(driver)/teacher-attendance" as Href);
+                }}
+              />
+              <PrimaryButton
+                label={t("teacher.assignHomeworkTitle")}
+                variant="secondary"
+                onPress={() => {
+                  setSelectedSlot(null);
+                  router.push("/(driver)/teacher-homework?tab=create" as Href);
+                }}
+              />
             </View>
-
-            {selectedDayPeriods.length === 0 ? (
-              <Text style={[styles.caption, { color: colors.textMuted, paddingVertical: 16 }]}>
-                No periods assigned on {selectedDay}.
-              </Text>
-            ) : (
-              selectedDayPeriods.map((slot) => (
-                <View key={slot.id} style={[styles.rowItem, { borderTopColor: colors.border }]}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
-                      {slot.subjectName} · {slot.className}-{slot.sectionName}
-                    </Text>
-                    <Text style={[styles.caption, { color: colors.textMuted }]}>
-                      {slot.startTime} - {slot.endTime}
-                      {slot.roomNumber ? ` · Room ${slot.roomNumber}` : ""}
-                    </Text>
-                  </View>
-                  <StatusBadge label={`P${slot.periodNumber}`} tone="info" />
-                </View>
-              ))
-            )}
           </View>
         </View>
       </Modal>
@@ -676,18 +685,18 @@ export default function TeacherHomeScreen() {
           <View
             style={[
               styles.modalSheet,
-              { backgroundColor: colors.surface, borderColor: colors.border },
+              { backgroundColor: tokens.surfaceElevated, borderColor: tokens.surfaceBorder },
             ]}
           >
-            <View style={styles.rowBetween}>
-              <View style={styles.iconRow}>
-                <Bell size={18} color={colors.brandAccent} />
-                <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
-                  {t("teacher.noticesTitle")}
+            <View style={styles.cardHeaderRow}>
+              <View style={styles.rowGap}>
+                <Bell size={18} color={tokens.primary} />
+                <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+                  {t("notifications.title")}
                 </Text>
               </View>
               <Pressable onPress={() => setNotifDrawerOpen(false)} accessibilityRole="button">
-                <X size={20} color={colors.textPrimary} />
+                <X size={20} color={tokens.textPrimary} />
               </Pressable>
             </View>
 
@@ -701,26 +710,29 @@ export default function TeacherHomeScreen() {
             ) : null}
 
             {notifications.length === 0 ? (
-              <Text style={[styles.caption, { color: colors.textMuted, paddingVertical: 14 }]}>
+              <Text style={[styles.emptyCopy, { color: tokens.textMuted, paddingVertical: 14 }]}>
                 {t("notifications.emptyTitle")}
               </Text>
             ) : (
-              notifications.slice(0, 12).map((notif) => {
+              notifications.slice(0, 10).map((notif) => {
                 const isUnread = !notif.read && !notif.isRead;
                 return (
-                  <View key={notif.id} style={[styles.rowItem, { borderTopColor: colors.border }]}>
+                  <View
+                    key={notif.id}
+                    style={[styles.notifRow, { borderTopColor: tokens.surfaceBorder }]}
+                  >
                     <View style={{ flex: 1 }}>
-                      <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
+                      <Text style={[styles.slotTitle, { color: tokens.textPrimary }]}>
                         {notif.title}
                       </Text>
-                      <Text style={[styles.caption, { color: colors.textSecondary }]}>
+                      <Text style={[styles.slotSub, { color: tokens.textSecondary }]}>
                         {notif.message}
                       </Text>
                     </View>
                     {isUnread ? (
                       <StatusBadge label={t("notifications.unreadLabel")} tone="brand" />
                     ) : (
-                      <CheckCheck size={15} color={colors.textMuted} />
+                      <CheckCheck size={15} color={tokens.textMuted} />
                     )}
                   </View>
                 );
@@ -763,38 +775,163 @@ export default function TeacherHomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  rowBetween: {
+  statsCard: {
+    position: "relative",
+    zIndex: 30,
     flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: SPACING.sm,
-  },
-  iconRow: { flexDirection: "row", alignItems: "center", gap: SPACING.sm, flexShrink: 1 },
-  sectionTitle: { fontSize: TYPOGRAPHY.headingSize, fontWeight: "800" },
-  itemTitle: { fontSize: TYPOGRAPHY.bodySize, fontWeight: "700" },
-  caption: { fontSize: TYPOGRAPHY.captionSize, lineHeight: 18 },
-  linkText: { fontSize: TYPOGRAPHY.captionSize, fontWeight: "800" },
-  kpiGridRow: { flexDirection: "row", gap: SPACING.md },
-  quickGrid: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm },
-  quickTile: {
-    width: "48%",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    borderRadius: 14,
+    borderRadius: 24,
     borderWidth: 1,
+    paddingVertical: 14,
+    shadowColor: "#4920B8",
+    shadowOpacity: 0.14,
+    shadowOffset: { width: 0, height: 10 },
+    shadowRadius: 22,
+    elevation: 10,
   },
-  quickTileLabel: { flex: 1, fontSize: 12, fontWeight: "700" },
-  rowItem: {
+  statCol: { flex: 1 },
+  statInner: { alignItems: "center", justifyContent: "center", gap: 4, paddingHorizontal: 4 },
+  statNumber: { fontSize: 21, fontWeight: "800", marginTop: 2 },
+  statLabel: { fontSize: 11, fontWeight: "600", textAlign: "center" },
+  verifyCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 12,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: SPACING.sm,
-    paddingTop: SPACING.sm,
-    borderTopWidth: 1,
+    gap: 10,
   },
+  rowGap: { flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 },
+  verifyText: { flex: 1, fontSize: 12, fontWeight: "700" },
+  verifyBtn: { borderRadius: RADII.pill, paddingHorizontal: 12, paddingVertical: 7 },
+  verifyBtnText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
+  quickGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    marginHorizontal: -5,
+  },
+  quickCell: {
+    width: "25%",
+    padding: 5,
+  },
+  quickTile: {
+    minHeight: 84,
+    borderRadius: 18,
+    borderWidth: 1,
+    paddingHorizontal: 2,
+    paddingVertical: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+    shadowColor: "#4920B8",
+    shadowOpacity: 0.06,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 10,
+    elevation: 2,
+  },
+  quickTileLabel: {
+    fontSize: 10.5,
+    fontWeight: "700",
+    textAlign: "center",
+    lineHeight: 14,
+  },
+  elevatedCard: {
+    borderRadius: 24,
+    borderWidth: 1,
+    padding: 16,
+    gap: 14,
+    shadowColor: "#4920B8",
+    shadowOpacity: 0.08,
+    shadowOffset: { width: 0, height: 8 },
+    shadowRadius: 20,
+    elevation: 4,
+  },
+  cardHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  cardTitle: { fontSize: 15, fontWeight: "800" },
+  pillCta: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: RADII.pill,
+  },
+  pillCtaText: { fontSize: 11, fontWeight: "700" },
+  emptyCopy: { fontSize: 12, fontWeight: "500" },
+  timelineWrap: {
+    position: "relative",
+    paddingLeft: 18,
+    gap: 14,
+  },
+  timelineRail: {
+    position: "absolute",
+    left: 4.5,
+    top: 12,
+    bottom: 12,
+    width: 2,
+  },
+  timelineRow: {
+    position: "relative",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  timelineDot: {
+    position: "absolute",
+    left: -18,
+    width: 11,
+    height: 11,
+    borderRadius: 6,
+    borderWidth: 2,
+  },
+  timelineMain: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  timeBadge: {
+    borderRadius: 12,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+  },
+  timeBadgeText: { fontSize: 11, fontWeight: "700" },
+  slotTitle: { fontSize: 13, fontWeight: "700" },
+  slotSub: { fontSize: 11.5, fontWeight: "500", marginTop: 1 },
+  chevronBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  twoColRow: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  tintedCard: {
+    minHeight: 82,
+    borderRadius: 20,
+    padding: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    shadowColor: "#0B825B",
+    shadowOpacity: 0.08,
+    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 14,
+    elevation: 3,
+  },
+  tintedTitle: { fontSize: 13, fontWeight: "800" },
+  tintedSub: { fontSize: 11.5, fontWeight: "600", marginTop: 2, opacity: 0.88 },
+  tintedMetric: { fontSize: 22, fontWeight: "800", lineHeight: 25 },
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(15, 23, 42, 0.52)",
@@ -808,16 +945,12 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
     maxHeight: "82%",
   },
-  dayChipRow: {
+  notifRow: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 6,
-    marginVertical: 4,
-  },
-  dayChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    paddingTop: 10,
+    borderTopWidth: 1,
   },
 });

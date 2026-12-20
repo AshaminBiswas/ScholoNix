@@ -4,7 +4,12 @@ import { checkRateLimit } from "@/server/integrations/redis";
 import { toErrorResponse, RateLimitExceededError } from "@/lib/errors";
 import { getPlatformAdminPath } from "@/server/platform/admin-route-config";
 import { authRepository, type SchoolRecord, type UserRecord } from "@/server/auth/auth-repository";
-import { getDummyPasswordHash, normalizePhone, verifyPassword } from "@/server/security/crypto";
+import {
+  getDummyPasswordHash,
+  hashToken,
+  normalizePhone,
+  verifyPassword,
+} from "@/server/security/crypto";
 import { sessionService } from "@/server/auth/session-service";
 import { otpService, OtpChannel } from "@/server/auth/otp-service";
 import {
@@ -188,16 +193,34 @@ export async function POST(req: NextRequest) {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
     const userAgent = req.headers.get("user-agent") || undefined;
 
-    // Rate limit: max 15 login attempts per IP per 10 minutes
-    const rateCheck = await checkRateLimit(`login:${ip}`, 15, 600);
-    if (!rateCheck.allowed) {
+    // Shared-IP burst shield: allows school labs / office NAT WiFi while blocking raw floods.
+    const ipBurstCheck = await checkRateLimit(`login_ip_burst:${ip}`, 300, 600);
+    if (!ipBurstCheck.allowed) {
       throw new RateLimitExceededError(
-        "Too many login attempts. Please wait a few minutes before trying again.",
+        "Too many login attempts from this network. Please wait a few minutes before trying again.",
       );
     }
 
     const body = await req.json();
     const parsed = loginSchema.parse(body);
+
+    // Account-scoped dual rate limits: strict per-IP+account and distributed per-account.
+    const rawIdentifier =
+      parsed.method === "otp"
+        ? (parsed.email || parsed.phone || "").trim().toLowerCase()
+        : parsed.identifier.trim().toLowerCase();
+    if (rawIdentifier) {
+      const idHash = hashToken(rawIdentifier).slice(0, 24);
+      const [ipAccountCheck, accountCheck] = await Promise.all([
+        checkRateLimit(`login:${ip}:${idHash}`, 15, 600),
+        checkRateLimit(`login_acct:${idHash}`, 40, 600),
+      ]);
+      if (!ipAccountCheck.allowed || !accountCheck.allowed) {
+        throw new RateLimitExceededError(
+          "Too many login attempts for this account. Please wait a few minutes before trying again.",
+        );
+      }
+    }
 
     if (parsed.acceptedTerms === false) {
       return NextResponse.json(

@@ -7,7 +7,12 @@ import { entitlementService } from "@/server/authorization/entitlement-service";
 import { checkRateLimit } from "@/server/integrations/redis";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { resolveAuthorizedCampusRoles } from "@/server/auth/mobile-roles";
-import { getDummyPasswordHash, normalizePhone, verifyPassword } from "@/server/security/crypto";
+import {
+  getDummyPasswordHash,
+  hashToken,
+  normalizePhone,
+  verifyPassword,
+} from "@/server/security/crypto";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import {
   isStudentPortalRestricted,
@@ -40,16 +45,28 @@ export async function POST(req: NextRequest) {
       req.headers.get("x-real-ip") ||
       "unknown";
 
-    const rl = await checkRateLimit(`mobile_login:${ip}`, 30, 300);
-    const perfRlMs = Math.round(performance.now() - perfT0);
-    if (!rl.allowed) {
+    // Shared-IP burst shield: accommodates morning school-WiFi / bus-stop login rushes on NAT IPs.
+    const ipBurst = await checkRateLimit(`mobile_login_ip_burst:${ip}`, 500, 300);
+    if (!ipBurst.allowed) {
       throw new RateLimitExceededError(
-        "Too many mobile login attempts. Please try again later.",
+        "Too many mobile login attempts from this network. Please try again later.",
       );
     }
 
     const body = await req.json();
     const parsed = mobileLoginSchema.parse(body);
+
+    const idHash = hashToken(parsed.identifier.trim().toLowerCase()).slice(0, 24);
+    const [ipAccountRl, accountRl] = await Promise.all([
+      checkRateLimit(`mobile_login:${ip}:${idHash}`, 15, 300),
+      checkRateLimit(`mobile_login_acct:${idHash}`, 40, 300),
+    ]);
+    const perfRlMs = Math.round(performance.now() - perfT0);
+    if (!ipAccountRl.allowed || !accountRl.allowed) {
+      throw new RateLimitExceededError(
+        "Too many mobile login attempts for this account. Please try again later.",
+      );
+    }
 
     if (parsed.acceptedTerms === false) {
       return NextResponse.json(

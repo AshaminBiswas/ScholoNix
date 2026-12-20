@@ -3,14 +3,15 @@ import { Easing, Platform } from "react-native";
 import { Tabs, useRouter, useSegments, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
-  Award,
-  BookOpenCheck,
-  ClipboardCheck,
-  FolderOpen,
-  LayoutDashboard,
+  CalendarDays,
+  Home,
+  LayoutGrid,
+  MessageSquare,
   Navigation,
+  ClipboardCheck,
   Settings,
   User,
+  Users,
 } from "lucide-react-native";
 import { resolveActiveStaffAppMode } from "@scholonix/mobile-shared";
 import { FloatingTabBar } from "@scholonix/mobile-ui";
@@ -49,8 +50,8 @@ export default function DriverTabsLayout() {
         transitionSpec: {
           animation: "timing",
           config: {
-            duration: 240,
-            easing: Easing.out(Easing.cubic),
+            duration: 220,
+            easing: Easing.bezier(0.2, 0, 0, 1),
           },
         },
         tabBarActiveTintColor: colors.brandAccent,
@@ -91,7 +92,15 @@ export default function DriverTabsLayout() {
         options={{
           title: t("tabs.teacherHome"),
           href: isTeacher ? undefined : null,
-          tabBarIcon: ({ color, size }) => <LayoutDashboard size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-schedule"
+        options={{
+          title: t("tabs.teacherSchedule"),
+          href: isTeacher ? undefined : null,
+          tabBarIcon: ({ color, size }) => <CalendarDays size={size} color={color} />,
         }}
       />
       <Tabs.Screen
@@ -99,29 +108,142 @@ export default function DriverTabsLayout() {
         options={{
           title: t("tabs.teacherAcademics"),
           href: isTeacher ? undefined : null,
-          tabBarIcon: ({ color, size }) => <BookOpenCheck size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Users size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-messages"
+        options={{
+          title: t("tabs.teacherMessages"),
+          href: isTeacher ? undefined : null,
+          tabBarIcon: ({ color, size }) => <MessageSquare size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-more"
+        options={{
+          title: t("tabs.teacherMore"),
+          href: isTeacher ? undefined : null,
+          tabBarIcon: ({ color, size }) => <LayoutGrid size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="teacher-marks"
         options={{
           title: t("tabs.teacherMarks"),
-          href: isTeacher ? undefined : null,
-          tabBarIcon: ({ color, size }) => <Award size={size} color={color} />,
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-exams"
+        options={{
+          title: t("teacher.quickExams"),
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-create-exam"
+        options={{
+          title: "Create Exam",
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-question-bank"
+        options={{
+          title: t("teacher.toolQuestionBank"),
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-add-question"
+        options={{
+          title: "Add Question",
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-create-set"
+        options={{
+          title: "Create Set",
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-favorite-questions"
+        options={{
+          title: "Favorite Questions",
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-homework"
+        options={{
+          title: t("teacher.hwPageTitle"),
+          href: null,
         }}
       />
       <Tabs.Screen
         name="teacher-resources"
         options={{
           title: t("tabs.teacherResources"),
-          href: isTeacher ? undefined : null,
-          tabBarIcon: ({ color, size }) => <FolderOpen size={size} color={color} />,
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-tasks"
+        options={{
+          title: t("teacher.pendingTasksTitle"),
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-students"
+        options={{
+          title: t("teacher.studentsTitle"),
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-subjects"
+        options={{
+          title: t("teacher.subjectsTitle"),
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-attendance"
+        options={{
+          title: t("campus.attendance"),
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-attendance-reports"
+        options={{
+          title: t("teacher.toolReports"),
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-attendance-history"
+        options={{
+          title: "History",
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-attendance-settings"
+        options={{
+          title: t("teacher.toolSettings"),
+          href: null,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: isTeacher ? t("tabs.teacherProfile") : t("tabs.settings"),
+          href: isTeacher ? null : undefined,
           tabBarIcon: ({ color, size }) =>
             isTeacher ? <User size={size} color={color} /> : <Settings size={size} color={color} />,
         }}
