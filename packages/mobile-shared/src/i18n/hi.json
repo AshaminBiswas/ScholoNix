@@ -1412,6 +1412,7 @@
       "downloadPdf": "रिपोर्ट डाउनलोड",
       "cancel": "रद्द करें",
       "saveResult": "सहेजें",
+      "saveDraft": "ड्राफ़्ट सहेजें",
       "confirmDelete": "अंक हटाएँ",
       "importCsv": "आयात पुष्टि करें",
       "shareTemplate": "CSV टेम्पलेट साझा करें",
@@ -1482,11 +1483,59 @@
     "templateLabel": "ScholoNix टेम्पलेट",
     "toasts": {
       "saved": "परिणाम सुरक्षित हो गया",
+      "draftSaved": "परिणाम ड्राफ़्ट के रूप में सहेजा गया",
       "deleted": "अंक प्रविष्टि हटाई गई",
       "imported": "{{count}} अंक आयात किए गए",
       "published": "छात्र व अभिभावक पोर्टल पर प्रकाशित",
       "reopened": "परीक्षा संपादन के लिए पुनः खुली",
       "pdfReady": "रिपोर्ट कार्ड PDF तैयार"
+    }
+  },
+  "examSettings": {
+    "title": "परीक्षा सेटिंग्स",
+    "readOnlyBanner": "केवल देखने का मोड — स्कूल-स्तरीय परीक्षा सेटिंग्स केवल एडमिन या प्रिंसिपल बदल सकते हैं।",
+    "summary": {
+      "examTypes": "परीक्षा प्रकार",
+      "gradingScales": "ग्रेडिंग स्केल",
+      "resultRules": "परिणाम नियम",
+      "reportCards": "रिपोर्ट टेम्पलेट"
+    },
+    "tabs": {
+      "general": "सामान्य",
+      "examTypes": "परीक्षा प्रकार",
+      "grading": "ग्रेडिंग",
+      "resultRules": "परिणाम नियम",
+      "reportCards": "रिपोर्ट कार्ड"
+    },
+    "general": {
+      "academicYear": "डिफ़ॉल्ट शैक्षणिक वर्ष",
+      "academicYearDesc": "परीक्षाओं के लिए सक्रिय शैक्षणिक वर्ष",
+      "resultCalc": "परिणाम गणना",
+      "resultCalcDesc": "कुल अंक और प्रतिशत कैसे गणना करें",
+      "passPercent": "उत्तीर्ण प्रतिशत",
+      "passPercentDesc": "उत्तीर्ण होने के लिए न्यूनतम प्रतिशत",
+      "decimalPrecision": "दशमलव परिशुद्धता",
+      "decimalPrecisionDesc": "अंक व % में दशमलव स्थान",
+      "autoGrade": "ऑटो ग्रेड गणना",
+      "autoGradeDesc": "प्रतिशत से स्वतः ग्रेड असाइन करें",
+      "showRank": "रैंक दिखाएँ",
+      "showRankDesc": "परिणाम में छात्र रैंक प्रदर्शित करें",
+      "publishVerify": "सत्यापन के बाद प्रकाशित करें",
+      "publishVerifyDesc": "प्रकाशन से पहले अनुमोदन आवश्यक",
+      "unsavedBanner": "आपके पास असहेजे परिवर्तन हैं",
+      "discard": "हटाएँ",
+      "saveChanges": "परिवर्तन सहेजें",
+      "saving": "सहेजा जा रहा है...",
+      "confirmTitle": "संवेदनशील परिवर्तन की पुष्टि करें",
+      "confirmBtn": "पुष्टि करें व सहेजें"
+    },
+    "toasts": {
+      "generalSaved": "सामान्य परीक्षा सेटिंग्स सहेजी गईं",
+      "typesSaved": "परीक्षा प्रकार School SaaS से सिंक हो गए",
+      "gradingSaved": "ग्रेडिंग स्केल सहेजा गया",
+      "rulesSaved": "परिणाम नियम सहेजे और संस्करणित किए गए",
+      "templatesSaved": "रिपोर्ट कार्ड टेम्पलेट अपडेट किए गए",
+      "discarded": "असहेजे परिवर्तन हटाए गए"
     }
   }
 }

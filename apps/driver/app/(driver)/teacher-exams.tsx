@@ -63,6 +63,7 @@ type ExamStatusKind = "scheduled" | "published" | "draft" | "completed";
 
 interface UnifiedExamRow {
   id: string;
+  examId?: string;
   title: string;
   classLabel: string;
   subjectLabel: string;
@@ -240,6 +241,7 @@ export default function TeacherExamsDashboardScreen() {
       if (p.paperId.startsWith("mock-paper-")) continue;
       rows.push({
         id: `paper-${p.examId}-${p.paperId}`,
+        examId: p.examId,
         title: p.examTitle,
         classLabel: formatClassLabel(p.className, p.sectionName),
         subjectLabel: p.subjectName,
@@ -322,7 +324,7 @@ export default function TeacherExamsDashboardScreen() {
           meta: `${p.className} – ${p.sectionName} · Published`,
           dayNum: String(p.maxMarks),
           monthLabel: "Max",
-          route: "/(driver)/teacher-marks?tab=official" as Href,
+          route: `/(driver)/teacher-exam-results?examId=${encodeURIComponent(p.examId)}` as Href,
         });
       }
     }
@@ -419,14 +421,14 @@ export default function TeacherExamsDashboardScreen() {
       label: "Results",
       bg: tokens.successTintBg,
       icon: <BarChart3 size={20} color={tokens.success} />,
-      onPress: () => setActiveSheet("results"),
+      onPress: () => router.push("/(driver)/teacher-exam-results" as Href),
     },
     {
       key: "settings",
       label: "Settings",
       bg: tokens.lavenderBg,
       icon: <Settings size={20} color={tokens.primary} />,
-      onPress: () => setActiveSheet("settings"),
+      onPress: () => router.push("/(driver)/teacher-exam-settings" as Href),
     },
   ];
 
@@ -758,7 +760,7 @@ export default function TeacherExamsDashboardScreen() {
                     Recent Results
                   </Text>
                   <Pressable
-                    onPress={() => setActiveSheet("results")}
+                    onPress={() => router.push("/(driver)/teacher-exam-results" as Href)}
                     style={webNoOutline}
                   >
                     <Text style={[styles.seeAllText, { color: tokens.primary }]}>See All</Text>
@@ -956,16 +958,33 @@ export default function TeacherExamsDashboardScreen() {
                   />
                 </View>
               </View>
-              <PrimaryButton
-                label="Evaluate & Publish"
-                onPress={() => {
-                  const evalRoute = selectedExam
-                    ? (`/(driver)/teacher-exam-evaluation?examId=${encodeURIComponent(selectedExam.id)}&examSource=${selectedExam.source === "mock" ? "mock" : "paper"}` as Href)
-                    : ("/(driver)/teacher-exam-evaluation" as Href);
-                  setSelectedExam(null);
-                  router.push(evalRoute);
-                }}
-              />
+              <View style={styles.twoColRow}>
+                <View style={{ flex: 1 }}>
+                  <PrimaryButton
+                    label="View Results"
+                    variant="secondary"
+                    onPress={() => {
+                      const resRoute = selectedExam?.examId
+                        ? (`/(driver)/teacher-exam-results?examId=${encodeURIComponent(selectedExam.examId)}` as Href)
+                        : ("/(driver)/teacher-exam-results" as Href);
+                      setSelectedExam(null);
+                      router.push(resRoute);
+                    }}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <PrimaryButton
+                    label="Evaluate & Publish"
+                    onPress={() => {
+                      const evalRoute = selectedExam
+                        ? (`/(driver)/teacher-exam-evaluation?examId=${encodeURIComponent(selectedExam.id)}&examSource=${selectedExam.source === "mock" ? "mock" : "paper"}` as Href)
+                        : ("/(driver)/teacher-exam-evaluation" as Href);
+                      setSelectedExam(null);
+                      router.push(evalRoute);
+                    }}
+                  />
+                </View>
+              </View>
             </View>
           </Pressable>
         </Pressable>
@@ -1148,10 +1167,10 @@ export default function TeacherExamsDashboardScreen() {
                     ))
                   )}
                   <PrimaryButton
-                    label="Open Marks & Results Hub"
+                    label="Open Exam Results"
                     onPress={() => {
                       setActiveSheet(null);
-                      router.push("/(driver)/teacher-marks?tab=official" as Href);
+                      router.push("/(driver)/teacher-exam-results" as Href);
                     }}
                   />
                 </View>

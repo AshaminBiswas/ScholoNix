@@ -2,7 +2,7 @@ import React from "react";
 import { Platform, Share } from "react-native";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
-import { useIsFocused, useRouter } from "expo-router";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { buildExamResultPdf, type BuildExamResultPdfInput } from "@scholonix/mobile-shared";
@@ -20,6 +20,7 @@ function safePdfFileName(studentName: string, examTitle: string): string {
 export default function CampusResultsScreen() {
   const router = useRouter();
   const isFocused = useIsFocused();
+  const params = useLocalSearchParams<{ examId?: string }>();
   const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { mode } = useAppTheme();
@@ -117,6 +118,7 @@ export default function CampusResultsScreen() {
         locale={locale}
         school={school}
         workspace={teacherExamsQuery.data ?? null}
+        initialExamId={params.examId?.trim() || undefined}
         canPublish={canPublish}
         loading={teacherExamsQuery.isLoading && !teacherExamsQuery.data}
         refreshing={teacherExamsQuery.isRefetching}

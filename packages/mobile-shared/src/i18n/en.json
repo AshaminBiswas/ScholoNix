@@ -1412,6 +1412,7 @@
       "downloadPdf": "Download Report",
       "cancel": "Cancel",
       "saveResult": "Save Result",
+      "saveDraft": "Save Draft",
       "confirmDelete": "Delete Mark",
       "importCsv": "Confirm Import",
       "shareTemplate": "Share CSV Template",
@@ -1482,11 +1483,59 @@
     "templateLabel": "ScholoNix Template",
     "toasts": {
       "saved": "Result saved to School SaaS",
+      "draftSaved": "Result saved as draft",
       "deleted": "Mark entry deleted",
       "imported": "Imported {{count}} mark(s)",
       "published": "Results published to Student & Parent portals",
       "reopened": "Exam reopened for edits",
       "pdfReady": "Report card PDF ready"
+    }
+  },
+  "examSettings": {
+    "title": "Exam Settings",
+    "readOnlyBanner": "View-only mode — only School Admins or Principals can modify school-wide exam settings.",
+    "summary": {
+      "examTypes": "Exam Types",
+      "gradingScales": "Grading Scales",
+      "resultRules": "Result Rules",
+      "reportCards": "Report Card Templates"
+    },
+    "tabs": {
+      "general": "General",
+      "examTypes": "Exam Types",
+      "grading": "Grading",
+      "resultRules": "Result Rules",
+      "reportCards": "Report Cards"
+    },
+    "general": {
+      "academicYear": "Default Academic Year",
+      "academicYearDesc": "Active academic year for examinations",
+      "resultCalc": "Result Calculation",
+      "resultCalcDesc": "How total and percentage are computed",
+      "passPercent": "Pass Percentage",
+      "passPercentDesc": "Minimum percentage to pass",
+      "decimalPrecision": "Decimal Precision",
+      "decimalPrecisionDesc": "Decimal places for marks and %",
+      "autoGrade": "Auto Grade Calculation",
+      "autoGradeDesc": "Assign grades automatically from %",
+      "showRank": "Show Rank",
+      "showRankDesc": "Display student rank on results",
+      "publishVerify": "Publish After Verification",
+      "publishVerifyDesc": "Require approval before publishing",
+      "unsavedBanner": "You have unsaved changes",
+      "discard": "Discard",
+      "saveChanges": "Save Changes",
+      "saving": "Saving...",
+      "confirmTitle": "Confirm Sensitive Change",
+      "confirmBtn": "Confirm & Save"
+    },
+    "toasts": {
+      "generalSaved": "General exam settings saved",
+      "typesSaved": "Exam types synced to School SaaS",
+      "gradingSaved": "Grading scale saved",
+      "rulesSaved": "Result rules saved & versioned",
+      "templatesSaved": "Report card templates updated",
+      "discarded": "Unsaved changes discarded"
     }
   }
 }

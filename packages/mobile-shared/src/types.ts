@@ -1588,8 +1588,90 @@ export interface MobileExamGradingScale {
   roundingMode: "NONE" | "NEAREST" | "FLOOR" | "CEIL";
   overallPassPercentage: number;
   bands: MobileExamGradingBand[];
+  settings?: {
+    gradingMethod: "PERCENTAGE" | "GPA" | "LETTER";
+    defaultTotalMarks: number;
+    passGrade: string;
+    failGrade: string;
+    autoCalculatePercentage: boolean;
+    autoAssignGrade: boolean;
+    calculateGpa: boolean;
+    includeInOverallResult: boolean;
+  };
   updatedAt: string;
   updatedByName: string;
+}
+
+export type MobileExamTypeCategory = "Formative" | "Summative" | "Practical" | "Annual";
+
+export interface MobileExamTypeDefinition {
+  id: string;
+  name: string;
+  code?: string | null;
+  category?: MobileExamTypeCategory;
+  durationMinutes?: number | null;
+  description: string | null;
+  weightage: number | null;
+  isActive: boolean;
+  sortOrder: number;
+  linkedSchedulesCount?: number;
+}
+
+export interface MobileExamCustomResultRule {
+  id: string;
+  name: string;
+  description: string;
+  enabled: boolean;
+  createdAt: string;
+}
+
+export interface MobileExamResultRules {
+  overallMinPct: number;
+  subjectMinPct: number;
+  subjectWisePassing: boolean;
+  graceMarksEnabled: boolean;
+  maxGraceMarks: number;
+  graceEligibility: "MAX_1_SUBJECT" | "MAX_2_SUBJECTS";
+  attendanceEligibilityEnabled: boolean;
+  minAttendancePct: number;
+  absentHandling: "MARK_AB_ZERO" | "EXCLUDE_FROM_TOTAL";
+  optionalSubjectExclusion: boolean;
+  teacherVerificationRequired: boolean;
+  adminApprovalRequired: boolean;
+  customRules: MobileExamCustomResultRule[];
+}
+
+export interface MobileExamReportCardTemplate {
+  id: string;
+  name: string;
+  schoolName: string;
+  schoolAddress: string;
+  description: string;
+  includeRankAndAttendance: boolean;
+  includeRemarks: boolean;
+  includeSignatures: boolean;
+  isDefault: boolean;
+  status: "Active" | "Inactive";
+  updatedAt: string;
+}
+
+export interface MobileExamSettingsExtended {
+  defaultAcademicYear?: string;
+  defaultExamType?: string;
+  defaultMaxMarks?: number;
+  defaultPassingMarks?: number;
+  resultCalculation?: "PERCENTAGE" | "GPA" | "MANUAL";
+  resultCalculationMode?: "TOTAL_MARKS" | "SUBJECT_WISE_PCT" | "WEIGHTED_AVG";
+  decimalPlaces?: number;
+  useGradingScale?: boolean;
+  gradingScaleLabel?: string;
+  gradingScalePreset?: "STANDARD_7" | "SENIOR_9" | "CUSTOM";
+  gradingScaleEnabled?: boolean;
+  resultRules?: MobileExamResultRules;
+  reportCardTemplates?: MobileExamReportCardTemplate[];
+  settingsVersion?: number;
+  updatedAt?: string;
+  [key: string]: unknown;
 }
 
 export interface MobileExamSettings {
@@ -1599,6 +1681,7 @@ export interface MobileExamSettings {
   showRankOnReportCard: boolean;
   showClassAverage: boolean;
   notifyParentsOnPublish: boolean;
+  extended?: MobileExamSettingsExtended;
 }
 
 export interface MobileExamRecord {
@@ -1735,6 +1818,7 @@ export interface MobileExamsWorkspace {
   marks: MobileExamMarkRecord[];
   gradingScale: MobileExamGradingScale;
   examSettings?: MobileExamSettings;
+  examTypes?: MobileExamTypeDefinition[];
   recentChanges: MobileExamAuditChange[];
   calculatedResultsByExam: Record<string, MobileCalculatedStudentResult[]>;
 }
@@ -1771,4 +1855,30 @@ export interface MobileImportExamMarksResponse {
   skippedRows: Array<{ index: number; identifier: string; reason: string }>;
   examId?: string;
   savedMarksCount?: number;
+}
+
+export interface MobileExamSettingsResponse {
+  success: true;
+  settings: MobileExamSettings | null;
+  examTypes: MobileExamTypeDefinition[];
+}
+
+export interface MobileUpdateExamSettingsInput {
+  allowTeacherMarksEntry: boolean;
+  requireApprovalBeforePublish: boolean;
+  lockMarksAfterPublish: boolean;
+  showRankOnReportCard: boolean;
+  showClassAverage: boolean;
+  notifyParentsOnPublish: boolean;
+  extended?: MobileExamSettingsExtended;
+  examTypes?: MobileExamTypeDefinition[];
+  resultRules?: MobileExamResultRules;
+  reportCardTemplates?: MobileExamReportCardTemplate[];
+}
+
+export interface MobileUpdateGradingScaleInput {
+  roundingMode: "NONE" | "NEAREST" | "FLOOR" | "CEIL";
+  overallPassPercentage: number;
+  bands: MobileExamGradingBand[];
+  settings?: MobileExamGradingScale["settings"];
 }

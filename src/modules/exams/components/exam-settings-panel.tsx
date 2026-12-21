@@ -22,6 +22,9 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import type {
+  ExamCustomResultRule,
+  ExamReportCardTemplateRecord,
+  ExamResultRulesConfig,
   ExamSettingsConfig,
   ExamSettingsExtendedConfig,
   ExamTypeDefinitionRecord,
@@ -43,6 +46,8 @@ interface ExamSettingsPanelProps {
     notifyParentsOnPublish: boolean;
     extended: ExamSettingsExtendedConfig;
     examTypes: ExamTypeDefinitionRecord[];
+    resultRules?: ExamResultRulesConfig;
+    reportCardTemplates?: ExamReportCardTemplateRecord[];
   }) => Promise<boolean>;
 }
 
@@ -177,6 +182,61 @@ export function ExamSettingsPanel({
     initialExamTypes.length > 0 ? initialExamTypes : DEFAULT_TYPES,
   );
 
+  const [resultRules, setResultRules] = useState<ExamResultRulesConfig>(() => ({
+    overallMinPct: 33,
+    subjectMinPct: 33,
+    subjectWisePassing: true,
+    graceMarksEnabled: false,
+    maxGraceMarks: 5,
+    graceEligibility: "MAX_2_SUBJECTS",
+    attendanceEligibilityEnabled: true,
+    minAttendancePct: 75,
+    absentHandling: "MARK_AB_ZERO",
+    optionalSubjectExclusion: true,
+    teacherVerificationRequired: true,
+    adminApprovalRequired: true,
+    customRules: [],
+    ...(examSettings.extended?.resultRules ?? {}),
+  }));
+  const [newRuleName, setNewRuleName] = useState("");
+  const [newRuleDesc, setNewRuleDesc] = useState("");
+
+  const [templates, setTemplates] = useState<ExamReportCardTemplateRecord[]>(() =>
+    examSettings.extended?.reportCardTemplates &&
+    examSettings.extended.reportCardTemplates.length > 0
+      ? examSettings.extended.reportCardTemplates
+      : [
+          {
+            id: "tpl-classic",
+            name: "ScholoNix Classic Academic",
+            schoolName: "ScholoNix Academy",
+            schoolAddress: "Main Campus",
+            description: "Standard term-wise report with rank, attendance & dual signatures.",
+            includeRankAndAttendance: true,
+            includeRemarks: true,
+            includeSignatures: true,
+            isDefault: true,
+            status: "Active",
+            updatedAt: new Date().toISOString().slice(0, 10),
+          },
+          {
+            id: "tpl-compact",
+            name: "Compact Progress Sheet",
+            schoolName: "ScholoNix Academy",
+            schoolAddress: "Main Campus",
+            description: "Single-page subject marks & grade summary for unit tests.",
+            includeRankAndAttendance: false,
+            includeRemarks: true,
+            includeSignatures: true,
+            isDefault: false,
+            status: "Active",
+            updatedAt: new Date().toISOString().slice(0, 10),
+          },
+        ],
+  );
+  const [newTplName, setNewTplName] = useState("");
+  const [newTplDesc, setNewTplDesc] = useState("");
+
   // Add / Edit Exam Type inline form
   const [typeFormOpen, setTypeFormOpen] = useState(false);
   const [editingTypeId, setEditingTypeId] = useState<string | null>(null);
@@ -262,6 +322,8 @@ export function ExamSettingsPanel({
       ...core,
       extended: ext,
       examTypes: typesList,
+      resultRules,
+      reportCardTemplates: templates,
     });
   };
 
@@ -951,6 +1013,283 @@ export function ExamSettingsPanel({
                 />
               </div>
             ))}
+          </div>
+        </section>
+      </div>
+
+      {/* Row 4: Synced Result Rules & Report Card Templates (Teacher App Parity) */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <section className={`${CARD_SURFACE} xl:col-span-6`}>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ListChecks className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
+              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                Result Rules &amp; Policies
+              </h2>
+            </div>
+            {typeof examSettings.extended?.settingsVersion === "number" && (
+              <span className="rounded-full bg-[#F1ECFF] px-2.5 py-0.5 text-[11px] font-bold text-[#7028E4] dark:bg-[#1D183D] dark:text-[#C4B5FD]">
+                v{examSettings.extended.settingsVersion}
+              </span>
+            )}
+          </div>
+
+          <div className="mt-4 space-y-3 text-xs">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="rr-overall" className={LABEL_CLASS}>Overall Min %</label>
+                <input
+                  id="rr-overall"
+                  type="number"
+                  min={0}
+                  max={100}
+                  disabled={!canManageStructure}
+                  value={resultRules.overallMinPct}
+                  onChange={(e) =>
+                    setResultRules((r) => ({
+                      ...r,
+                      overallMinPct: Math.min(100, Math.max(0, Number(e.target.value) || 0)),
+                    }))
+                  }
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label htmlFor="rr-subject" className={LABEL_CLASS}>Subject Min %</label>
+                <input
+                  id="rr-subject"
+                  type="number"
+                  min={0}
+                  max={100}
+                  disabled={!canManageStructure}
+                  value={resultRules.subjectMinPct}
+                  onChange={(e) =>
+                    setResultRules((r) => ({
+                      ...r,
+                      subjectMinPct: Math.min(100, Math.max(0, Number(e.target.value) || 0)),
+                    }))
+                  }
+                  className={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-[#334155] dark:text-[#CBD5E1]">Subject-wise Passing</span>
+              <ToggleSwitch
+                checked={resultRules.subjectWisePassing}
+                disabled={!canManageStructure}
+                label="Subject-wise Passing"
+                onChange={(v) => setResultRules((r) => ({ ...r, subjectWisePassing: v }))}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-[#334155] dark:text-[#CBD5E1]">
+                Grace Marks Policy (Max {resultRules.maxGraceMarks})
+              </span>
+              <ToggleSwitch
+                checked={resultRules.graceMarksEnabled}
+                disabled={!canManageStructure}
+                label="Grace Marks Policy"
+                onChange={(v) => setResultRules((r) => ({ ...r, graceMarksEnabled: v }))}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-[#334155] dark:text-[#CBD5E1]">
+                Attendance Eligibility ({resultRules.minAttendancePct}%)
+              </span>
+              <ToggleSwitch
+                checked={resultRules.attendanceEligibilityEnabled}
+                disabled={!canManageStructure}
+                label="Attendance Eligibility"
+                onChange={(v) =>
+                  setResultRules((r) => ({ ...r, attendanceEligibilityEnabled: v }))
+                }
+              />
+            </div>
+
+            {resultRules.customRules.length > 0 && (
+              <div className="space-y-2 border-t border-[#E2E8F0] pt-3 dark:border-[#1E293B]">
+                {resultRules.customRules.map((cr) => (
+                  <div
+                    key={cr.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 dark:border-[#1E293B] dark:bg-[#0D1025]"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-bold text-[#0F172A] dark:text-[#F8FAFC]">{cr.name}</p>
+                      <p className="truncate text-[11px] text-[#64748B] dark:text-[#94A3B8]">{cr.description}</p>
+                    </div>
+                    {canManageStructure && (
+                      <button
+                        type="button"
+                        aria-label={`Remove ${cr.name}`}
+                        onClick={() =>
+                          setResultRules((r) => ({
+                            ...r,
+                            customRules: r.customRules.filter((x) => x.id !== cr.id),
+                          }))
+                        }
+                        className="rounded-full bg-rose-50 p-1.5 text-rose-600 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {canManageStructure && (
+              <div className="grid grid-cols-1 gap-2 border-t border-[#E2E8F0] pt-3 sm:grid-cols-12 dark:border-[#1E293B]">
+                <input
+                  type="text"
+                  placeholder="Custom rule name"
+                  value={newRuleName}
+                  onChange={(e) => setNewRuleName(e.target.value)}
+                  className={`${INPUT_CLASS} sm:col-span-4`}
+                />
+                <input
+                  type="text"
+                  placeholder="Condition & behavior"
+                  value={newRuleDesc}
+                  onChange={(e) => setNewRuleDesc(e.target.value)}
+                  className={`${INPUT_CLASS} sm:col-span-5`}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (newRuleName.trim().length < 2 || newRuleDesc.trim().length < 2) return;
+                    const created: ExamCustomResultRule = {
+                      id: `rule-${Date.now()}`,
+                      name: newRuleName.trim(),
+                      description: newRuleDesc.trim(),
+                      enabled: true,
+                      createdAt: new Date().toISOString(),
+                    };
+                    setResultRules((r) => ({ ...r, customRules: [...r.customRules, created] }));
+                    setNewRuleName("");
+                    setNewRuleDesc("");
+                  }}
+                  className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#7A38E5] px-3 py-2 text-xs font-bold text-white hover:opacity-90 sm:col-span-3"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Add
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className={`${CARD_SURFACE} xl:col-span-6`}>
+          <div className="flex items-center gap-2">
+            <FileText className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
+            <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+              Report Card Templates ({templates.length})
+            </h2>
+          </div>
+
+          <div className="mt-4 space-y-2.5 text-xs">
+            {templates.map((tpl) => (
+              <div
+                key={tpl.id}
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2.5 ${
+                  tpl.isDefault
+                    ? "border-[#7A38E5]/60 bg-[#F6F2FF] dark:border-[#8B5CF6]/60 dark:bg-[#1D1538]"
+                    : "border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#1E293B] dark:bg-[#0D1025]"
+                }`}
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <p className="truncate font-bold text-[#0F172A] dark:text-[#F8FAFC]">{tpl.name}</p>
+                    {tpl.isDefault && (
+                      <span className="rounded-full bg-[#7A38E5] px-2 py-0.5 text-[10px] font-bold text-white">
+                        Default
+                      </span>
+                    )}
+                  </div>
+                  <p className="truncate text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                    {tpl.description}
+                  </p>
+                </div>
+
+                {canManageStructure && (
+                  <div className="flex items-center gap-1.5">
+                    {!tpl.isDefault && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setTemplates((prev) =>
+                            prev.map((x) => ({ ...x, isDefault: x.id === tpl.id })),
+                          )
+                        }
+                        className="rounded-lg border border-[#DCE0F4] bg-white px-2 py-1 text-[10px] font-bold text-[#4666E5] dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#C4B5FD]"
+                      >
+                        Set Default
+                      </button>
+                    )}
+                    {!tpl.isDefault && (
+                      <button
+                        type="button"
+                        aria-label={`Delete ${tpl.name}`}
+                        onClick={() =>
+                          setTemplates((prev) => prev.filter((x) => x.id !== tpl.id))
+                        }
+                        className="rounded-full bg-rose-50 p-1.5 text-rose-600 dark:bg-rose-950/50 dark:text-rose-300"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {canManageStructure && (
+              <div className="grid grid-cols-1 gap-2 border-t border-[#E2E8F0] pt-3 sm:grid-cols-12 dark:border-[#1E293B]">
+                <input
+                  type="text"
+                  placeholder="New template name"
+                  value={newTplName}
+                  onChange={(e) => setNewTplName(e.target.value)}
+                  className={`${INPUT_CLASS} sm:col-span-4`}
+                />
+                <input
+                  type="text"
+                  placeholder="Description"
+                  value={newTplDesc}
+                  onChange={(e) => setNewTplDesc(e.target.value)}
+                  className={`${INPUT_CLASS} sm:col-span-5`}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (newTplName.trim().length < 2) return;
+                    setTemplates((prev) => [
+                      ...prev,
+                      {
+                        id: `tpl-${Date.now()}`,
+                        name: newTplName.trim(),
+                        schoolName: "ScholoNix Academy",
+                        schoolAddress: "Main Campus",
+                        description: newTplDesc.trim() || "Custom report card template.",
+                        includeRankAndAttendance: true,
+                        includeRemarks: true,
+                        includeSignatures: true,
+                        isDefault: false,
+                        status: "Active",
+                        updatedAt: new Date().toISOString().slice(0, 10),
+                      },
+                    ]);
+                    setNewTplName("");
+                    setNewTplDesc("");
+                  }}
+                  className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#4666E5] px-3 py-2 text-xs font-bold text-white hover:opacity-90 sm:col-span-3"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Create
+                </button>
+              </div>
+            )}
           </div>
         </section>
       </div>

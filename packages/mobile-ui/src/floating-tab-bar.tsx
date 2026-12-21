@@ -105,6 +105,8 @@ export const FloatingTabBar = React.memo(function FloatingTabBar({
   if (
     activeSlotIndex < 0 &&
     (currentRouteName === "teacher-marks" ||
+      currentRouteName === "teacher-exam-results" ||
+      currentRouteName === "teacher-exam-settings" ||
       currentRouteName === "teacher-resources" ||
       currentRouteName === "teacher-subjects" ||
       currentRouteName === "settings")

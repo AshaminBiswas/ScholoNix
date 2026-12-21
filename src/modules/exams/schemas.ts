@@ -111,13 +111,49 @@ export const gradingScaleSettingsSchema = z.object({
   includeInOverallResult: z.boolean().default(true),
 });
 
-export const updateGradingScaleSchema = z.object({
+const updateGradingScaleBaseSchema = z.object({
   action: z.literal("UPDATE_GRADING_SCALE"),
   roundingMode: z.enum(["NONE", "NEAREST", "FLOOR", "CEIL"]),
   overallPassPercentage: z.number().finite().min(1).max(100),
   bands: z.array(gradingScaleBandSchema).min(2, "Provide at least 2 grade bands.").max(12),
   settings: gradingScaleSettingsSchema.optional(),
 });
+
+function validateGradingBands(
+  val: { bands: Array<{ grade: string; minPercentage: number; maxPercentage: number }> },
+  ctx: z.RefinementCtx,
+) {
+  const seen = new Set<string>();
+  for (let i = 0; i < val.bands.length; i++) {
+    const b = val.bands[i]!;
+    const norm = b.grade.trim().toLowerCase();
+    if (seen.has(norm)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Duplicate grade label "${b.grade}" in grading scale.`,
+        path: ["bands", i, "grade"],
+      });
+    }
+    seen.add(norm);
+    for (let j = i + 1; j < val.bands.length; j++) {
+      const other = val.bands[j]!;
+      const overlaps = !(
+        b.maxPercentage < other.minPercentage || b.minPercentage > other.maxPercentage
+      );
+      if (overlaps) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Grade band "${b.grade}" (${b.minPercentage}-${b.maxPercentage}%) overlaps with "${other.grade}" (${other.minPercentage}-${other.maxPercentage}%).`,
+          path: ["bands", j, "minPercentage"],
+        });
+      }
+    }
+  }
+}
+
+export const updateGradingScaleSchema = updateGradingScaleBaseSchema.superRefine(
+  validateGradingBands,
+);
 
 export const publishExamSchema = z.object({
   action: z.literal("PUBLISH_EXAM"),
@@ -130,16 +166,57 @@ export const reopenExamSchema = z.object({
   reason: z.string().trim().min(3, "Reason is required to reopen published exam marks.").max(240),
 });
 
+export const examCustomResultRuleSchema = z.object({
+  id: z.string().trim().min(1),
+  name: z.string().trim().min(2).max(120),
+  description: z.string().trim().min(2).max(320),
+  enabled: z.boolean().default(true),
+  createdAt: z.string().trim().min(1).max(64),
+});
+
+export const examResultRulesSchema = z.object({
+  overallMinPct: z.number().finite().min(0).max(100).default(33),
+  subjectMinPct: z.number().finite().min(0).max(100).default(33),
+  subjectWisePassing: z.boolean().default(true),
+  graceMarksEnabled: z.boolean().default(false),
+  maxGraceMarks: z.number().finite().min(0).max(20).default(5),
+  graceEligibility: z.enum(["MAX_1_SUBJECT", "MAX_2_SUBJECTS"]).default("MAX_2_SUBJECTS"),
+  attendanceEligibilityEnabled: z.boolean().default(true),
+  minAttendancePct: z.number().finite().min(0).max(100).default(75),
+  absentHandling: z.enum(["MARK_AB_ZERO", "EXCLUDE_FROM_TOTAL"]).default("MARK_AB_ZERO"),
+  optionalSubjectExclusion: z.boolean().default(true),
+  teacherVerificationRequired: z.boolean().default(true),
+  adminApprovalRequired: z.boolean().default(true),
+  customRules: z.array(examCustomResultRuleSchema).max(30).default([]),
+});
+
+export const examReportCardTemplateSchema = z.object({
+  id: z.string().trim().min(1),
+  name: z.string().trim().min(2).max(120),
+  schoolName: z.string().trim().min(1).max(160).default(""),
+  schoolAddress: z.string().trim().max(240).default(""),
+  description: z.string().trim().max(320).default(""),
+  includeRankAndAttendance: z.boolean().default(true),
+  includeRemarks: z.boolean().default(true),
+  includeSignatures: z.boolean().default(true),
+  isDefault: z.boolean().default(false),
+  status: z.enum(["Active", "Inactive"]).default("Active"),
+  updatedAt: z.string().trim().min(1).max(64),
+});
+
 export const examTypeDefinitionSchema = z.object({
   id: z.string().trim().min(1),
   name: z.string().trim().min(1).max(80),
+  code: z.string().trim().max(8).optional().nullable(),
+  category: z.enum(["Formative", "Summative", "Practical", "Annual"]).optional(),
+  durationMinutes: z.number().finite().int().min(10).max(600).optional().nullable(),
   description: z.string().trim().max(240).optional().nullable().default(null),
   weightage: z.number().finite().min(0).max(100).optional().nullable().default(null),
   isActive: z.boolean().default(true),
   sortOrder: z.number().int().min(1).max(100).default(1),
 });
 
-export const updateExamSettingsSchema = z.object({
+const updateExamSettingsBaseSchema = z.object({
   action: z.literal("UPDATE_EXAM_SETTINGS"),
   allowTeacherMarksEntry: z.boolean().default(true),
   requireApprovalBeforePublish: z.boolean().default(true),
@@ -149,7 +226,59 @@ export const updateExamSettingsSchema = z.object({
   notifyParentsOnPublish: z.boolean().default(true),
   extended: z.record(z.unknown()).optional(),
   examTypes: z.array(examTypeDefinitionSchema).max(20).optional(),
+  resultRules: examResultRulesSchema.optional(),
+  reportCardTemplates: z.array(examReportCardTemplateSchema).max(20).optional(),
 });
+
+function validateExamSettingsRules(
+  val: {
+    examTypes?: Array<{ name: string; code?: string | null }>;
+    reportCardTemplates?: Array<{ isDefault: boolean }>;
+  },
+  ctx: z.RefinementCtx,
+) {
+  if (val.examTypes) {
+    const names = new Set<string>();
+    const codes = new Set<string>();
+    for (let i = 0; i < val.examTypes.length; i++) {
+      const et = val.examTypes[i]!;
+      const normName = et.name.trim().toLowerCase();
+      if (names.has(normName)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Duplicate exam type name "${et.name}".`,
+          path: ["examTypes", i, "name"],
+        });
+      }
+      names.add(normName);
+      if (et.code && et.code.trim()) {
+        const normCode = et.code.trim().toUpperCase();
+        if (codes.has(normCode)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: `Duplicate exam type code "${normCode}".`,
+            path: ["examTypes", i, "code"],
+          });
+        }
+        codes.add(normCode);
+      }
+    }
+  }
+  if (val.reportCardTemplates && val.reportCardTemplates.length > 0) {
+    const defaultCount = val.reportCardTemplates.filter((t) => t.isDefault).length;
+    if (defaultCount !== 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Exactly one report card template must be marked as default.",
+        path: ["reportCardTemplates"],
+      });
+    }
+  }
+}
+
+export const updateExamSettingsSchema = updateExamSettingsBaseSchema.superRefine(
+  validateExamSettingsRules,
+);
 
 export const updateExamBaseSchema = z.object({
   action: z.literal("UPDATE_EXAM"),
@@ -188,10 +317,10 @@ const examActionUnion = z.discriminatedUnion("action", [
   copyTimetableSchema,
   saveSubjectMarksSchema,
   deleteSubjectMarkSchema,
-  updateGradingScaleSchema,
+  updateGradingScaleBaseSchema,
   publishExamSchema,
   reopenExamSchema,
-  updateExamSettingsSchema,
+  updateExamSettingsBaseSchema,
 ]);
 
 export const examActionSchema = examActionUnion.superRefine((val, ctx) => {
@@ -217,6 +346,12 @@ export const examActionSchema = examActionUnion.superRefine((val, ctx) => {
         path: ["passingMarks"],
       });
     }
+  }
+  if (val.action === "UPDATE_GRADING_SCALE") {
+    validateGradingBands(val, ctx);
+  }
+  if (val.action === "UPDATE_EXAM_SETTINGS") {
+    validateExamSettingsRules(val, ctx);
   }
 });
 

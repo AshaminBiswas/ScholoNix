@@ -6,6 +6,8 @@ import type {
   MobileCommunicationsWorkspace,
   MobileContactVerificationState,
   MobileDeleteExamMarkInput,
+  MobileExamGradingScale,
+  MobileExamSettingsResponse,
   MobileExamsWorkspace,
   MobileFeeOrderMutationResponse,
   MobileFeePayResponse,
@@ -18,6 +20,8 @@ import type {
   MobileSettingsState,
   MobileSupportTicketItem,
   MobileTransportResponse,
+  MobileUpdateExamSettingsInput,
+  MobileUpdateGradingScaleInput,
   ParentPortalPayload,
   StudentLeaveApplicationItem,
   StudentPortalPayload,
@@ -1062,5 +1066,34 @@ export class ScholoNixMobileClient {
     const query = new URLSearchParams({ studentId: params.studentId });
     if (params.examId) query.set("examId", params.examId);
     return `${this.baseUrl}/api/school/exams/report-card/pdf?${query.toString()}`;
+  }
+
+  getExamSettings(): Promise<MobileExamSettingsResponse> {
+    return this.request<MobileExamSettingsResponse>("/api/school/exams/settings");
+  }
+
+  updateExamSettings(
+    input: MobileUpdateExamSettingsInput,
+  ): Promise<{ success: true }> {
+    return this.request<{ success: true }>("/api/school/exams/settings", {
+      method: "PATCH",
+      body: { action: "UPDATE_EXAM_SETTINGS", ...input },
+    });
+  }
+
+  async getGradingScale(): Promise<MobileExamGradingScale> {
+    const res = await this.request<{ success: true; gradingScale: MobileExamGradingScale }>(
+      "/api/school/exams/grading-scale",
+    );
+    return res.gradingScale;
+  }
+
+  updateGradingScale(
+    input: MobileUpdateGradingScaleInput,
+  ): Promise<{ success: true }> {
+    return this.request<{ success: true }>("/api/school/exams/grading-scale", {
+      method: "PATCH",
+      body: { action: "UPDATE_GRADING_SCALE", ...input },
+    });
   }
 }

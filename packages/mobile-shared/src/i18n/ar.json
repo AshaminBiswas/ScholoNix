@@ -1412,6 +1412,7 @@
       "downloadPdf": "تحميل التقرير",
       "cancel": "إلغاء",
       "saveResult": "حفظ النتيجة",
+      "saveDraft": "حفظ كمسودة",
       "confirmDelete": "حذف الدرجة",
       "importCsv": "تأكيد الاستيراد",
       "shareTemplate": "مشاركة قالب CSV",
@@ -1482,11 +1483,59 @@
     "templateLabel": "قالب ScholoNix",
     "toasts": {
       "saved": "تم حفظ النتيجة",
+      "draftSaved": "تم حفظ النتيجة كمسودة",
       "deleted": "تم حذف الدرجة",
       "imported": "تم استيراد {{count}} درجة",
       "published": "تم نشر النتائج للطلاب وأولياء الأمور",
       "reopened": "تمت إعادة فتح الامتحان للتعديل",
       "pdfReady": "تقرير PDF جاهز"
+    }
+  },
+  "examSettings": {
+    "title": "إعدادات الامتحانات",
+    "readOnlyBanner": "وضع العرض فقط — يمكن لمدير المدرسة فقط تعديل إعدادات الامتحانات.",
+    "summary": {
+      "examTypes": "أنواع الامتحانات",
+      "gradingScales": "سلالم التقدير",
+      "resultRules": "قواعد النتائج",
+      "reportCards": "قوالب التقارير"
+    },
+    "tabs": {
+      "general": "عام",
+      "examTypes": "أنواع الامتحانات",
+      "grading": "التقديرات",
+      "resultRules": "قواعد النتائج",
+      "reportCards": "بطاقات التقارير"
+    },
+    "general": {
+      "academicYear": "العام الدراسي الافتراضي",
+      "academicYearDesc": "العام الدراسي النشط للامتحانات",
+      "resultCalc": "حساب النتيجة",
+      "resultCalcDesc": "طريقة حساب المجموع والنسبة",
+      "passPercent": "نسبة النجاح",
+      "passPercentDesc": "الحد الأدنى للنجاح",
+      "decimalPrecision": "الدقة العشرية",
+      "decimalPrecisionDesc": "منازل عشرية للدرجات والنسبة",
+      "autoGrade": "حساب التقدير التلقائي",
+      "autoGradeDesc": "تعيين التقدير تلقائياً من النسبة",
+      "showRank": "إظهار الترتيب",
+      "showRankDesc": "عرض ترتيب الطالب في النتائج",
+      "publishVerify": "النشر بعد التحقق",
+      "publishVerifyDesc": "يتطلب الموافقة قبل النشر",
+      "unsavedBanner": "لديك تغييرات غير محفوظة",
+      "discard": "تجاهل",
+      "saveChanges": "حفظ التغييرات",
+      "saving": "جاري الحفظ...",
+      "confirmTitle": "تأكيد تغيير حساس",
+      "confirmBtn": "تأكيد وحفظ"
+    },
+    "toasts": {
+      "generalSaved": "تم حفظ الإعدادات العامة",
+      "typesSaved": "تمت مزامنة أنواع الامتحانات",
+      "gradingSaved": "تم حفظ سلم التقديرات",
+      "rulesSaved": "تم حفظ قواعد النتائج",
+      "templatesSaved": "تم تحديث قوالب التقارير",
+      "discarded": "تم تجاهل التغييرات"
     }
   }
 }

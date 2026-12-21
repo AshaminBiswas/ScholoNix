@@ -2,23 +2,71 @@ export type ExamStatus = "DRAFT" | "SCHEDULED" | "PUBLISHED";
 
 export type ExamType = "UNIT_TEST" | "TERM_EXAM" | "FINAL_EXAM" | "PRACTICAL";
 
+export type ExamTypeCategory = "Formative" | "Summative" | "Practical" | "Annual";
+
 export interface ExamTypeDefinitionRecord {
   id: string;
   name: string;
+  code?: string | null;
+  category?: ExamTypeCategory;
+  durationMinutes?: number | null;
   description: string | null;
   weightage: number | null;
   isActive: boolean;
   sortOrder: number;
+  linkedSchedulesCount?: number;
+}
+
+export interface ExamCustomResultRule {
+  id: string;
+  name: string;
+  description: string;
+  enabled: boolean;
+  createdAt: string;
+}
+
+export interface ExamResultRulesConfig {
+  overallMinPct: number;
+  subjectMinPct: number;
+  subjectWisePassing: boolean;
+  graceMarksEnabled: boolean;
+  maxGraceMarks: number;
+  graceEligibility: "MAX_1_SUBJECT" | "MAX_2_SUBJECTS";
+  attendanceEligibilityEnabled: boolean;
+  minAttendancePct: number;
+  absentHandling: "MARK_AB_ZERO" | "EXCLUDE_FROM_TOTAL";
+  optionalSubjectExclusion: boolean;
+  teacherVerificationRequired: boolean;
+  adminApprovalRequired: boolean;
+  customRules: ExamCustomResultRule[];
+}
+
+export interface ExamReportCardTemplateRecord {
+  id: string;
+  name: string;
+  schoolName: string;
+  schoolAddress: string;
+  description: string;
+  includeRankAndAttendance: boolean;
+  includeRemarks: boolean;
+  includeSignatures: boolean;
+  isDefault: boolean;
+  status: "Active" | "Inactive";
+  updatedAt: string;
 }
 
 export interface ExamSettingsExtendedConfig {
+  defaultAcademicYear?: string;
   defaultExamType: string;
   defaultMaxMarks: number;
   defaultPassingMarks: number;
   resultCalculation: "PERCENTAGE" | "GPA" | "MANUAL";
+  resultCalculationMode?: "TOTAL_MARKS" | "SUBJECT_WISE_PCT" | "WEIGHTED_AVG";
   decimalPlaces: number;
   useGradingScale: boolean;
   gradingScaleLabel: string;
+  gradingScalePreset?: "STANDARD_7" | "SENIOR_9" | "CUSTOM";
+  gradingScaleEnabled?: boolean;
   calculateGpa: boolean;
   includeGradeInResult: boolean;
   includeOverallPercentage: boolean;
@@ -46,6 +94,14 @@ export interface ExamSettingsExtendedConfig {
   notifyOnMarksCorrection: boolean;
   sendReportCardToParents: boolean;
   examTimetableReminders: boolean;
+  resultRules?: ExamResultRulesConfig;
+  reportCardTemplates?: ExamReportCardTemplateRecord[];
+  examTypeMeta?: Record<
+    string,
+    { code?: string | null; category?: ExamTypeCategory; durationMinutes?: number | null }
+  >;
+  settingsVersion?: number;
+  updatedAt?: string;
 }
 
 export interface ExamSettingsConfig {

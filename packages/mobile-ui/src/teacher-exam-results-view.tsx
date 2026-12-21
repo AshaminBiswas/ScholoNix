@@ -67,6 +67,7 @@ export interface TeacherExamResultsViewProps {
   locale: MobileLocale;
   school?: MobileSchoolSummary | null;
   workspace: MobileExamsWorkspace | null;
+  initialExamId?: string;
   canPublish?: boolean;
   loading?: boolean;
   refreshing?: boolean;
@@ -189,6 +190,7 @@ export function TeacherExamResultsView({
   locale,
   school,
   workspace,
+  initialExamId,
   canPublish = false,
   loading = false,
   refreshing = false,
@@ -278,6 +280,20 @@ export function TeacherExamResultsView({
   }, [toastMsg]);
 
   useEffect(() => {
+    if (!initialExamId || !workspace?.exams?.length) return;
+    const match = workspace.exams.find((e) => e.id === initialExamId);
+    if (!match) return;
+    if (match.academicYear && match.academicYear !== selectedYear) {
+      setSelectedYear(match.academicYear);
+    }
+    setSelectedExamId(match.id);
+    setFilterClass("all");
+    setPage(1);
+    // Only apply when initialExamId or exams list first resolves
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialExamId, workspace?.exams?.length]);
+
+  useEffect(() => {
     if (!selectedYear && academicYears.length > 0) {
       setSelectedYear(academicYears[0]!);
     }
@@ -361,9 +377,9 @@ export function TeacherExamResultsView({
     return filteredResults.slice(start, start + PAGE_SIZE);
   }, [filteredResults, safePage]);
 
-  // Subject-wise aggregation (real marks from workspace)
+  // Subject-wise aggregation (only computed when Subject Wise tab is active)
   const subjectSummary = useMemo(() => {
-    if (!selectedExam || !workspace) return [];
+    if (activeTab !== "subject-wise" || !selectedExam || !workspace) return [];
     const marksForExam = workspace.marks.filter((m) => m.examId === selectedExam.id);
     return examPapers.map((paper) => {
       const paperMarks = marksForExam.filter((m) => m.paperId === paper.id);
@@ -390,10 +406,11 @@ export function TeacherExamResultsView({
         grade,
       };
     });
-  }, [examPapers, selectedExam, workspace]);
+  }, [activeTab, examPapers, selectedExam, workspace]);
 
-  // Class-wise aggregation
+  // Class-wise aggregation (only computed when Class Wise tab is active)
   const classSummary = useMemo(() => {
+    if (activeTab !== "class-wise") return [];
     const map = new Map<
       string,
       { label: string; total: number; passed: number; failed: number; high: number; max: number; sumPct: number }
@@ -421,10 +438,24 @@ export function TeacherExamResultsView({
       ...c,
       avgPct: c.total > 0 ? (c.sumPct / c.total).toFixed(1) : "0.0",
     }));
-  }, [examResults]);
+  }, [activeTab, examResults]);
 
-  // Analysis metrics
+  // Analysis metrics (only computed when Analysis or Publish modal is open)
   const analysisStats = useMemo(() => {
+    if (!analysisOpen && !publishOpen) {
+      return {
+        total: examResults.length,
+        evaluatedCount: 0,
+        passed: 0,
+        failed: 0,
+        passRate: 0,
+        failRate: 0,
+        avgPct: "0.0",
+        highest: 0,
+        lowest: 0,
+        gradeDist: [] as Array<[string, number]>,
+      };
+    }
     const total = examResults.length;
     const evaluated = examResults.filter((r) => r.evaluatedCount > 0);
     const passed = examResults.filter((r) => r.overallStatus === "PASS").length;
@@ -462,12 +493,12 @@ export function TeacherExamResultsView({
       lowest,
       gradeDist,
     };
-  }, [examResults]);
+  }, [analysisOpen, examResults, publishOpen]);
 
   const recentChangesForExam = useMemo(() => {
-    if (!selectedExam || !workspace) return [];
+    if (!analysisOpen || !selectedExam || !workspace) return [];
     return workspace.recentChanges.filter((c) => c.examId === selectedExam.id).slice(0, 6);
-  }, [selectedExam, workspace]);
+  }, [analysisOpen, selectedExam, workspace]);
 
   const selectedFormPaper = useMemo(
     () => examPapers.find((p) => p.id === formPaperId) ?? null,
@@ -550,7 +581,7 @@ export function TeacherExamResultsView({
     }
   };
 
-  const handleSubmitMarks = async () => {
+  const handleSubmitMarks = async (isDraft = false) => {
     if (!selectedExam || !selectedFormPaper || !formStudentId) {
       setFormError(t("teacherExams.form.selectPaperAndStudent"));
       return;
@@ -574,7 +605,8 @@ export function TeacherExamResultsView({
       await onSaveMarks({
         examId: selectedExam.id,
         paperId: selectedFormPaper.id,
-        reason: formReason.trim() || null,
+        reason:
+          formReason.trim() || (isDraft ? "Saved as draft via Teacher App" : null),
         entries: [
           {
             studentId: formStudentId,
@@ -585,7 +617,7 @@ export function TeacherExamResultsView({
         ],
       });
       setFormOpen(false);
-      showToast(t("teacherExams.toasts.saved"));
+      showToast(isDraft ? t("teacherExams.toasts.draftSaved") : t("teacherExams.toasts.saved"));
     } catch (err) {
       setFormError(err instanceof Error ? err.message : t("common.retry"));
     } finally {
@@ -1106,6 +1138,34 @@ export function TeacherExamResultsView({
                           );
                         })}
                       </ScrollView>
+                      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+                        {(
+                          [
+                            { key: "roll", label: t("teacherExams.sortRoll") },
+                            { key: "marks-desc", label: t("teacherExams.sortMarksDesc") },
+                            { key: "marks-asc", label: t("teacherExams.sortMarksAsc") },
+                          ] as const
+                        ).map((opt) => {
+                          const active = sortBy === opt.key;
+                          return (
+                            <Pressable
+                              key={opt.key}
+                              onPress={() => setSortBy(opt.key)}
+                              style={[
+                                styles.chip,
+                                {
+                                  backgroundColor: active ? palette.deepPurple : palette.subtleCard,
+                                  borderColor: active ? palette.deepPurple : palette.border,
+                                },
+                              ]}
+                            >
+                              <Text style={[styles.chipText, { color: active ? "#FFFFFF" : palette.text }]}>
+                                {opt.label}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </ScrollView>
                     </View>
                   ) : null}
 
@@ -1129,9 +1189,12 @@ export function TeacherExamResultsView({
                     </View>
                   ) : (
                     <>
-                      {paginatedResults.map((item) => {
+                      {paginatedResults.map((item, idx) => {
                         const gradeTone = gradeBadgeTone(item.grade);
                         const statusTone = statusBadgeTone(item.overallStatus);
+                        const rollIndex = String(
+                          item.classRank ?? (safePage - 1) * PAGE_SIZE + idx + 1,
+                        ).padStart(3, "0");
                         return (
                           <View
                             key={item.studentId}
@@ -1142,6 +1205,9 @@ export function TeacherExamResultsView({
                           >
                             <View style={[styles.resultTop, rtl && styles.rowReverse]}>
                               <View style={[styles.studentInfo, rtl && styles.rowReverse]}>
+                                <Text style={[styles.rollIndexText, { color: palette.muted }]}>
+                                  #{rollIndex}
+                                </Text>
                                 <View style={[styles.avatarCircle, { backgroundColor: palette.lavender, borderColor: palette.border }]}>
                                   <Text style={[styles.avatarText, { color: palette.primary }]}>
                                     {getInitials(item.studentName)}
@@ -1485,8 +1551,9 @@ export function TeacherExamResultsView({
       </ScrollView>
 
       {/* Exam / Year Picker Modal */}
+      {pickerType !== null ? (
       <Modal
-        visible={pickerType !== null}
+        visible
         transparent
         animationType="fade"
         onRequestClose={() => setPickerType(null)}
@@ -1561,10 +1628,12 @@ export function TeacherExamResultsView({
           </View>
         </View>
       </Modal>
+      ) : null}
 
       {/* MODAL 1: ADD / EDIT RESULT */}
+      {formOpen ? (
       <Modal
-        visible={formOpen}
+        visible
         transparent
         animationType="slide"
         onRequestClose={() => setFormOpen(false)}
@@ -1739,7 +1808,7 @@ export function TeacherExamResultsView({
                 ]}
               />
 
-              <View style={styles.twoColBtns}>
+              <View style={styles.threeColBtns}>
                 <Pressable
                   onPress={() => setFormOpen(false)}
                   style={[styles.secondaryBtn, { borderColor: palette.border }]}
@@ -1749,7 +1818,23 @@ export function TeacherExamResultsView({
                   </Text>
                 </Pressable>
                 <Pressable
-                  onPress={() => void handleSubmitMarks()}
+                  onPress={() => void handleSubmitMarks(true)}
+                  disabled={formBusy}
+                  style={[
+                    styles.draftBtn,
+                    {
+                      backgroundColor: palette.lavender,
+                      borderColor: palette.primary + "55",
+                      opacity: formBusy ? 0.6 : 1,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.draftBtnText, { color: palette.primary }]} numberOfLines={1}>
+                    {t("teacherExams.actions.saveDraft")}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => void handleSubmitMarks(false)}
                   disabled={formBusy}
                   style={styles.primaryBtnWrap}
                 >
@@ -1762,7 +1847,7 @@ export function TeacherExamResultsView({
                     {formBusy ? (
                       <ActivityIndicator size="small" color="#FFFFFF" />
                     ) : (
-                      <Text style={styles.primaryBtnText}>
+                      <Text style={styles.primaryBtnText} numberOfLines={1}>
                         {t("teacherExams.actions.saveResult")}
                       </Text>
                     )}
@@ -1773,10 +1858,12 @@ export function TeacherExamResultsView({
           </View>
         </View>
       </Modal>
+      ) : null}
 
       {/* MODAL 2: VIEW RESULT DETAILS */}
+      {viewResult !== null ? (
       <Modal
-        visible={viewResult !== null}
+        visible
         transparent
         animationType="fade"
         onRequestClose={() => setViewResult(null)}
@@ -1860,9 +1947,31 @@ export function TeacherExamResultsView({
                             </Text>
                           ) : null}
                         </View>
-                        <Text style={[styles.marksStrong, { color: palette.text }]}>
-                          {sub.isAbsent ? "AB" : `${sub.marksObtained ?? "—"}/${sub.maxMarks}`} ({sub.grade})
-                        </Text>
+                        <View style={styles.subRightRow}>
+                          <Text style={[styles.marksStrong, { color: palette.text }]}>
+                            {sub.isAbsent ? "AB" : `${sub.marksObtained ?? "—"}/${sub.maxMarks}`} ({sub.grade})
+                          </Text>
+                          {!writesDisabled && (sub.marksObtained !== null || sub.isAbsent) ? (
+                            <Pressable
+                              onPress={() => {
+                                const target = viewResult;
+                                setViewResult(null);
+                                setDeleteReason("");
+                                setDeleteTarget({
+                                  studentId: target.studentId,
+                                  studentName: target.studentName,
+                                  paperId: sub.paperId,
+                                  subjectName: sub.subjectName,
+                                });
+                              }}
+                              accessibilityRole="button"
+                              accessibilityLabel={t("teacherExams.actions.delete")}
+                              style={[styles.subDeleteIcon, { backgroundColor: palette.dangerBg }]}
+                            >
+                              <Trash2 size={12} color={palette.dangerFg} />
+                            </Pressable>
+                          ) : null}
+                        </View>
                       </View>
                     ))
                   )}
@@ -1907,10 +2016,12 @@ export function TeacherExamResultsView({
           </View>
         </View>
       </Modal>
+      ) : null}
 
       {/* MODAL 3: DELETE CONFIRMATION */}
+      {deleteTarget !== null ? (
       <Modal
-        visible={deleteTarget !== null}
+        visible
         transparent
         animationType="fade"
         onRequestClose={() => setDeleteTarget(null)}
@@ -1966,10 +2077,12 @@ export function TeacherExamResultsView({
           </View>
         </View>
       </Modal>
+      ) : null}
 
       {/* MODAL 4: BULK CSV UPLOAD */}
+      {bulkOpen ? (
       <Modal
-        visible={bulkOpen}
+        visible
         transparent
         animationType="slide"
         onRequestClose={() => setBulkOpen(false)}
@@ -2066,10 +2179,12 @@ export function TeacherExamResultsView({
           </View>
         </View>
       </Modal>
+      ) : null}
 
       {/* MODAL 5: RESULT ANALYSIS + AUDIT TRAIL */}
+      {analysisOpen ? (
       <Modal
-        visible={analysisOpen}
+        visible
         transparent
         animationType="slide"
         onRequestClose={() => setAnalysisOpen(false)}
@@ -2174,10 +2289,12 @@ export function TeacherExamResultsView({
           </View>
         </View>
       </Modal>
+      ) : null}
 
       {/* MODAL 6: PUBLISH / REOPEN EXAM */}
+      {publishOpen ? (
       <Modal
-        visible={publishOpen}
+        visible
         transparent
         animationType="fade"
         onRequestClose={() => setPublishOpen(false)}
@@ -2282,6 +2399,7 @@ export function TeacherExamResultsView({
           </View>
         </View>
       </Modal>
+      ) : null}
 
       {/* Toast Feedback */}
       {toastMsg ? (
@@ -2301,7 +2419,7 @@ export function TeacherExamResultsView({
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  scrollContent: { paddingBottom: 32 },
+  scrollContent: { paddingBottom: 112 },
   rowReverse: { flexDirection: "row-reverse" },
   header: {
     paddingHorizontal: 16,
@@ -2437,6 +2555,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   studentInfo: { flexDirection: "row", alignItems: "center", gap: 9, flex: 1, minWidth: 0 },
+  rollIndexText: { fontSize: 11, fontWeight: "700", fontVariant: ["tabular-nums"] },
   avatarCircle: {
     width: 36,
     height: 36,
@@ -2570,6 +2689,25 @@ const styles = StyleSheet.create({
   inlineError: { borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7 },
   inlineErrorText: { fontSize: 12, fontWeight: "600" },
   twoColBtns: { flexDirection: "row", gap: 8, marginTop: 6 },
+  threeColBtns: { flexDirection: "row", gap: 6, marginTop: 6 },
+  draftBtn: {
+    flex: 1,
+    height: 42,
+    borderRadius: 999,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 6,
+  },
+  draftBtnText: { fontSize: 12, fontWeight: "700" },
+  subRightRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  subDeleteIcon: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   secondaryBtn: {
     flex: 1,
     height: 42,

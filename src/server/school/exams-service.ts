@@ -258,6 +258,38 @@ export const examsService = {
         ? structure.terms.map((t) => t.name)
         : ["Term 1", "Mid-Term", "Term 2", "Final Term"];
 
+    const linkedCountByName = new Map<string, number>();
+    for (const ex of state.exams) {
+      const tKey = (ex.examType || "").trim().toUpperCase();
+      if (tKey === "UNIT_TEST") {
+        linkedCountByName.set("unit test", (linkedCountByName.get("unit test") ?? 0) + 1);
+      } else if (tKey === "TERM_EXAM") {
+        linkedCountByName.set("term examination", (linkedCountByName.get("term examination") ?? 0) + 1);
+        linkedCountByName.set("mid-term examination", (linkedCountByName.get("mid-term examination") ?? 0) + 1);
+        linkedCountByName.set("half-yearly exam", (linkedCountByName.get("half-yearly exam") ?? 0) + 1);
+      } else if (tKey === "FINAL_EXAM") {
+        linkedCountByName.set("annual examination", (linkedCountByName.get("annual examination") ?? 0) + 1);
+        linkedCountByName.set("final annual exam", (linkedCountByName.get("final annual exam") ?? 0) + 1);
+      } else if (tKey === "PRACTICAL") {
+        linkedCountByName.set("practical lab assessment", (linkedCountByName.get("practical lab assessment") ?? 0) + 1);
+        linkedCountByName.set("practical assessment", (linkedCountByName.get("practical assessment") ?? 0) + 1);
+      }
+      const exactTitle = ex.title.trim().toLowerCase();
+      linkedCountByName.set(exactTitle, (linkedCountByName.get(exactTitle) ?? 0) + 1);
+    }
+    const typeMeta = state.examSettings.extended?.examTypeMeta ?? {};
+    const enrichedExamTypes = state.examTypes.map((t) => {
+      const normName = t.name.trim().toLowerCase();
+      const meta = typeMeta[normName] ?? typeMeta[t.id] ?? {};
+      return {
+        ...t,
+        code: t.code ?? meta.code ?? null,
+        category: t.category ?? meta.category,
+        durationMinutes: t.durationMinutes ?? meta.durationMinutes ?? null,
+        linkedSchedulesCount: linkedCountByName.get(normName) ?? 0,
+      };
+    });
+
     return {
       schoolId: actor.schoolId,
       schoolName: actor.schoolName,
@@ -277,7 +309,7 @@ export const examsService = {
       marks: visibleMarks,
       gradingScale: state.gradingScale,
       examSettings: state.examSettings,
-      examTypes: state.examTypes,
+      examTypes: enrichedExamTypes,
       recentChanges: ownedIds ? [] : state.recentChanges.slice(0, 30),
       calculatedResultsByExam,
       studentHistory: buildStudentHistory({ state, studentId: selectedStudentId }),
@@ -1006,28 +1038,69 @@ export const examsService = {
     }
 
     if (input.action === "UPDATE_EXAM_SETTINGS") {
-      await examsRepository.saveState(actor.schoolId, (state) => ({
-        ...state,
-        examSettings: {
-          allowTeacherMarksEntry: input.allowTeacherMarksEntry,
-          requireApprovalBeforePublish: input.requireApprovalBeforePublish,
-          lockMarksAfterPublish: input.lockMarksAfterPublish,
-          showRankOnReportCard: input.showRankOnReportCard,
-          showClassAverage: input.showClassAverage,
-          notifyParentsOnPublish: input.notifyParentsOnPublish,
-          ...(input.extended
-            ? {
-                extended:
-                  input.extended as unknown as NonNullable<
-                    typeof state.examSettings.extended
-                  >,
-              }
-            : state.examSettings.extended
-              ? { extended: state.examSettings.extended }
-              : {}),
-        },
-        ...(input.examTypes ? { examTypes: input.examTypes } : {}),
-      }));
+      let nextVersion = 1;
+      await examsRepository.saveState(actor.schoolId, (state) => {
+        const prevExtended = (state.examSettings.extended ?? {}) as Record<string, unknown>;
+        const incomingExtended = (input.extended ?? {}) as Record<string, unknown>;
+        const mergedExtended: Record<string, unknown> = {
+          ...prevExtended,
+          ...incomingExtended,
+        };
+
+        if (input.examTypes) {
+          const nextMeta: Record<
+            string,
+            { code?: string | null; category?: string; durationMinutes?: number | null }
+          > = {
+            ...((prevExtended.examTypeMeta as Record<
+              string,
+              { code?: string | null; category?: string; durationMinutes?: number | null }
+            >) ?? {}),
+          };
+          for (const et of input.examTypes) {
+            nextMeta[et.name.trim().toLowerCase()] = {
+              code: et.code ? et.code.trim().toUpperCase() : null,
+              ...(et.category ? { category: et.category } : {}),
+              durationMinutes: et.durationMinutes ?? null,
+            };
+          }
+          mergedExtended.examTypeMeta = nextMeta;
+        }
+
+        if (input.resultRules) {
+          mergedExtended.resultRules = input.resultRules;
+        }
+
+        if (input.reportCardTemplates) {
+          mergedExtended.reportCardTemplates = input.reportCardTemplates;
+          const def = input.reportCardTemplates.find((tpl) => tpl.isDefault);
+          if (def) {
+            mergedExtended.reportCardTemplate = def.name;
+          }
+        }
+
+        const prevVersion =
+          typeof prevExtended.settingsVersion === "number" ? prevExtended.settingsVersion : 0;
+        nextVersion = prevVersion + 1;
+        mergedExtended.settingsVersion = nextVersion;
+        mergedExtended.updatedAt = nowIso;
+
+        return {
+          ...state,
+          examSettings: {
+            allowTeacherMarksEntry: input.allowTeacherMarksEntry,
+            requireApprovalBeforePublish: input.requireApprovalBeforePublish,
+            lockMarksAfterPublish: input.lockMarksAfterPublish,
+            showRankOnReportCard: input.showRankOnReportCard,
+            showClassAverage: input.showClassAverage,
+            notifyParentsOnPublish: input.notifyParentsOnPublish,
+            extended: mergedExtended as unknown as NonNullable<
+              typeof state.examSettings.extended
+            >,
+          },
+          ...(input.examTypes ? { examTypes: input.examTypes } : {}),
+        };
+      });
 
       await logAuditEvent({
         schoolId: actor.schoolId,
@@ -1035,7 +1108,13 @@ export const examsService = {
         action: "school.exams.settings_updated",
         entityType: "exam_settings",
         entityId: actor.schoolId,
-        details: { actorRole: actor.role },
+        details: {
+          actorRole: actor.role,
+          settingsVersion: nextVersion,
+          updatedExamTypes: Boolean(input.examTypes),
+          updatedResultRules: Boolean(input.resultRules),
+          updatedReportCardTemplates: Boolean(input.reportCardTemplates),
+        },
         ipAddress: actor.ipAddress,
         userAgent: actor.userAgent,
       });
