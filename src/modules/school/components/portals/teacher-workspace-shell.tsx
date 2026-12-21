@@ -55,6 +55,8 @@ export type TeacherWorkspaceSection =
   | "mock-exams"
   | "question-bank"
   | "question-papers"
+  | "submissions"
+  | "evaluation"
   | "marks"
   | "leave"
   | "notices";
@@ -290,6 +292,20 @@ export function TeacherWorkspaceShell({
             label: "Question Papers & Sets",
             hint: "Term papers & practice sets",
             icon: FileText,
+            badge: 0,
+          },
+          {
+            id: "submissions" as const,
+            label: "Exam Submissions",
+            hint: "Submission tracking, reminders & reports",
+            icon: Send,
+            badge: 0,
+          },
+          {
+            id: "evaluation" as const,
+            label: "Evaluation & Results",
+            hint: "Grade answers, summary & publish",
+            icon: CheckCircle2,
             badge: 0,
           },
           {

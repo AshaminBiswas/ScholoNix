@@ -1389,3 +1389,187 @@ export interface MobileCommunicationsWorkspace {
   };
   notices: MobileSchoolNoticeItem[];
 }
+
+export type ExamSubmissionStatus = "SUBMITTED" | "PENDING" | "NOT_ATTEMPTED";
+export type ExamSubmissionSource = "mock" | "paper";
+export type ExamSubmissionExportFormat = "pdf" | "excel" | "student" | "class" | "answers";
+
+export interface ExamSubmissionAnswerItem {
+  questionId: string;
+  prompt: string;
+  questionType: string;
+  responseText: string;
+  maxMarks: number;
+  obtainedMarks?: number | null;
+  isCorrect?: boolean | null;
+}
+
+export interface ExamSubmissionStudentRow {
+  id: string;
+  examId: string;
+  examSource: ExamSubmissionSource;
+  studentId: string;
+  admissionNumber: string;
+  studentName: string;
+  rollNumber: string;
+  className: string;
+  sectionName: string;
+  photoUrl: string | null;
+  status: ExamSubmissionStatus;
+  submittedAt: string | null;
+  submittedLabel: string;
+  questionsAttempted: number;
+  totalQuestions: number;
+  timeSpentMinutes: number;
+  marksObtained: number | null;
+  totalMarks: number;
+  answers: ExamSubmissionAnswerItem[];
+  teacherFeedback: string | null;
+  reminderSentAt: string | null;
+  reminderCount: number;
+}
+
+export interface ExamSubmissionSummaryStats {
+  totalStudents: number;
+  submittedCount: number;
+  pendingCount: number;
+  notAttemptedCount: number;
+  submittedPct: number;
+  pendingPct: number;
+  notAttemptedPct: number;
+  averageTimeMinutes: number;
+}
+
+export interface ExamSubmissionTrendPoint {
+  label: string;
+  count: number;
+  pctOfMax: number;
+}
+
+export interface ExamSubmissionClassRow {
+  className: string;
+  sectionName: string;
+  label: string;
+  totalStudents: number;
+  submittedCount: number;
+  pendingCount: number;
+  notAttemptedCount: number;
+  submissionRatePct: number;
+}
+
+export interface ExamSubmissionExamOption {
+  id: string;
+  source: ExamSubmissionSource;
+  examId: string;
+  paperId: string | null;
+  title: string;
+  subjectName: string;
+  className: string;
+  sectionName: string;
+  examType: string;
+  status: string;
+  scheduledDate: string;
+  startTime: string | null;
+  endTime: string | null;
+  totalMarks: number;
+  passingMarks: number;
+  totalQuestions: number;
+  acceptingSubmissions: boolean;
+}
+
+export interface ExamSubmissionsWorkspaceResponse {
+  selectedExam: ExamSubmissionExamOption | null;
+  availableExams: ExamSubmissionExamOption[];
+  summary: ExamSubmissionSummaryStats;
+  trend: ExamSubmissionTrendPoint[];
+  trendDateLabel: string;
+  classBreakdown: ExamSubmissionClassRow[];
+  rows: ExamSubmissionStudentRow[];
+  totalFiltered: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export type StudentEvaluationStatus = "EVALUATED" | "PENDING" | "NOT_ATTEMPTED";
+export type StudentEvaluationResult = "PASSED" | "FAILED" | "PENDING" | "NOT_ATTEMPTED";
+export type EvaluationExportFormat = "pdf" | "excel" | "summary" | "pending";
+export type EvaluationSortBy = "roll" | "name" | "status" | "marks";
+
+export interface EvaluationQuestionDetail {
+  questionId: string;
+  prompt: string;
+  questionType: string;
+  isObjective: boolean;
+  maxMarks: number;
+  awardedMarks: number;
+  studentResponse: string;
+  answerKey: string | null;
+}
+
+export interface StudentEvaluationRow {
+  id: string;
+  examId: string;
+  examSource: ExamSubmissionSource;
+  studentId: string;
+  admissionNumber: string;
+  studentName: string;
+  rollNumber: string;
+  className: string;
+  sectionName: string;
+  status: StudentEvaluationStatus;
+  isDraft: boolean;
+  reviewed: boolean;
+  marksObtained: number | null;
+  totalMarks: number;
+  percentage: number | null;
+  grade: string | null;
+  result: StudentEvaluationResult;
+  submittedLabel: string;
+  evaluatedAt: string | null;
+  teacherFeedback: string;
+  questions: EvaluationQuestionDetail[];
+}
+
+export interface EvaluationGradeBucket {
+  grade: "A+" | "A" | "B" | "C" | "D";
+  rangeLabel: string;
+  minScore: number;
+  maxScore: number;
+  count: number;
+  pct: number;
+  color: string;
+}
+
+export interface EvaluationOverviewStats {
+  totalStudents: number;
+  evaluatedCount: number;
+  pendingCount: number;
+  notAttemptedCount: number;
+  evaluatedPct: number;
+  pendingPct: number;
+  notAttemptedPct: number;
+  awardedMarksSum: number;
+  possibleMarksSum: number;
+  passedCount: number;
+  failedCount: number;
+  passedPct: number;
+  failedPct: number;
+  highestMarks: number;
+  lowestMarks: number;
+  averageMarks: number;
+  passPercentage: number;
+}
+
+export interface EvaluationWorkspaceResponse {
+  selectedExam: ExamSubmissionExamOption | null;
+  availableExams: ExamSubmissionExamOption[];
+  overview: EvaluationOverviewStats;
+  gradeBuckets: EvaluationGradeBucket[];
+  resultsPublished: boolean;
+  rows: StudentEvaluationRow[];
+  totalFiltered: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}

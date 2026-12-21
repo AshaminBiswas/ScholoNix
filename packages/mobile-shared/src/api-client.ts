@@ -503,6 +503,122 @@ export class ScholoNixMobileClient {
     });
   }
 
+  async getExamSubmissions(params?: {
+    examId?: string;
+    examSource?: "mock" | "paper";
+    search?: string;
+    status?: "all" | "SUBMITTED" | "PENDING" | "NOT_ATTEMPTED";
+    sectionName?: string;
+    dateFilter?: string;
+    page?: number;
+    pageSize?: number;
+  }): Promise<import("./types").ExamSubmissionsWorkspaceResponse> {
+    const query = new URLSearchParams();
+    if (params?.examId) query.set("examId", params.examId);
+    if (params?.examSource) query.set("examSource", params.examSource);
+    if (params?.search) query.set("search", params.search);
+    if (params?.status) query.set("status", params.status);
+    if (params?.sectionName) query.set("sectionName", params.sectionName);
+    if (params?.dateFilter) query.set("dateFilter", params.dateFilter);
+    if (params?.page) query.set("page", String(params.page));
+    if (params?.pageSize) query.set("pageSize", String(params.pageSize));
+    const qs = query.toString();
+    const res = await this.request<{
+      success: true;
+      data: import("./types").ExamSubmissionsWorkspaceResponse;
+    }>(`/api/school/exam-submissions${qs ? `?${qs}` : ""}`);
+    return res.data;
+  }
+
+  mutateExamSubmission(
+    body: Record<string, unknown>,
+  ): Promise<{ success: true } & Record<string, unknown>> {
+    return this.request("/api/school/exam-submissions", {
+      method: "POST",
+      body,
+    });
+  }
+
+  async downloadExamSubmissionReport(params: {
+    examId?: string;
+    examSource?: "mock" | "paper";
+    format: "pdf" | "excel" | "student" | "class" | "answers";
+  }): Promise<{
+    success: true;
+    format: string;
+    filename: string;
+    mimeType: string;
+    content: string;
+    htmlPreview?: string;
+  }> {
+    const query = new URLSearchParams();
+    if (params.examId) query.set("examId", params.examId);
+    if (params.examSource) query.set("examSource", params.examSource);
+    query.set("format", params.format);
+    query.set("mode", "json");
+    return this.request(`/api/school/exam-submissions/export?${query.toString()}`);
+  }
+
+  async getExamEvaluation(params?: {
+    examId?: string;
+    examSource?: "mock" | "paper";
+    search?: string;
+    status?: "all" | "EVALUATED" | "PENDING" | "NOT_ATTEMPTED";
+    result?: "all" | "PASSED" | "FAILED";
+    className?: string;
+    sectionName?: string;
+    sortBy?: "roll" | "name" | "status" | "marks";
+    page?: number;
+    pageSize?: number;
+  }): Promise<import("./types").EvaluationWorkspaceResponse> {
+    const query = new URLSearchParams();
+    if (params?.examId) query.set("examId", params.examId);
+    if (params?.examSource) query.set("examSource", params.examSource);
+    if (params?.search) query.set("search", params.search);
+    if (params?.status) query.set("status", params.status);
+    if (params?.result) query.set("result", params.result);
+    if (params?.className) query.set("className", params.className);
+    if (params?.sectionName) query.set("sectionName", params.sectionName);
+    if (params?.sortBy) query.set("sortBy", params.sortBy);
+    if (params?.page) query.set("page", String(params.page));
+    if (params?.pageSize) query.set("pageSize", String(params.pageSize));
+    const qs = query.toString();
+    const res = await this.request<{
+      success: true;
+      data: import("./types").EvaluationWorkspaceResponse;
+    }>(`/api/school/exam-evaluation${qs ? `?${qs}` : ""}`);
+    return res.data;
+  }
+
+  mutateExamEvaluation(
+    body: Record<string, unknown>,
+  ): Promise<{ success: true } & Record<string, unknown>> {
+    return this.request("/api/school/exam-evaluation", {
+      method: "POST",
+      body,
+    });
+  }
+
+  async downloadExamEvaluationReport(params: {
+    examId?: string;
+    examSource?: "mock" | "paper";
+    format: "pdf" | "excel" | "summary" | "pending";
+  }): Promise<{
+    success: true;
+    format: string;
+    filename: string;
+    mimeType: string;
+    content: string;
+    htmlPreview?: string;
+  }> {
+    const query = new URLSearchParams();
+    if (params.examId) query.set("examId", params.examId);
+    if (params.examSource) query.set("examSource", params.examSource);
+    query.set("format", params.format);
+    query.set("mode", "json");
+    return this.request(`/api/school/exam-evaluation/export?${query.toString()}`);
+  }
+
   submitHomework(input: {
     homeworkId: string;
     fileName?: string;

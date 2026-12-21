@@ -142,6 +142,20 @@ export default function DriverTabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="teacher-exam-submissions"
+        options={{
+          title: "Exam Submissions",
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-exam-evaluation"
+        options={{
+          title: "Exam Evaluation",
+          href: null,
+        }}
+      />
+      <Tabs.Screen
         name="teacher-exam-schedule"
         options={{
           title: "Exam Schedule",

@@ -405,14 +405,14 @@ export default function TeacherExamsDashboardScreen() {
       label: "Submissions",
       bg: tokens.pinkTintBg,
       icon: <Users size={20} color={tokens.pink} />,
-      onPress: () => router.push("/(driver)/teacher-marks?tab=official" as Href),
+      onPress: () => router.push("/(driver)/teacher-exam-submissions" as Href),
     },
     {
       key: "evaluation",
       label: "Evaluation",
       bg: tokens.blueTintBg,
       icon: <ClipboardCheck size={20} color={tokens.electricBlue} />,
-      onPress: () => router.push("/(driver)/teacher-marks?tab=official" as Href),
+      onPress: () => router.push("/(driver)/teacher-exam-evaluation" as Href),
     },
     {
       key: "results",
@@ -926,31 +926,46 @@ export default function TeacherExamsDashboardScreen() {
               </Pressable>
             </View>
 
-            <View style={styles.twoColRow}>
-              <View style={{ flex: 1 }}>
-                <PrimaryButton
-                  label="Edit Exam"
-                  variant="secondary"
-                  onPress={() => {
-                    const editRoute =
-                      selectedExam?.source === "mock" && selectedExam.mockExam
-                        ? (`/(driver)/teacher-create-exam?mockExamId=${selectedExam.mockExam.id}` as Href)
-                        : selectedExam?.targetRoute;
-                    setSelectedExam(null);
-                    if (editRoute) router.push(editRoute);
-                  }}
-                />
+            <View style={{ gap: 10 }}>
+              <View style={styles.twoColRow}>
+                <View style={{ flex: 1 }}>
+                  <PrimaryButton
+                    label="Edit Exam"
+                    variant="secondary"
+                    onPress={() => {
+                      const editRoute =
+                        selectedExam?.source === "mock" && selectedExam.mockExam
+                          ? (`/(driver)/teacher-create-exam?mockExamId=${selectedExam.mockExam.id}` as Href)
+                          : selectedExam?.targetRoute;
+                      setSelectedExam(null);
+                      if (editRoute) router.push(editRoute);
+                    }}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <PrimaryButton
+                    label="Submissions"
+                    variant="secondary"
+                    onPress={() => {
+                      const subRoute = selectedExam
+                        ? (`/(driver)/teacher-exam-submissions?examId=${encodeURIComponent(selectedExam.id)}&examSource=${selectedExam.source === "mock" ? "mock" : "paper"}` as Href)
+                        : ("/(driver)/teacher-exam-submissions" as Href);
+                      setSelectedExam(null);
+                      router.push(subRoute);
+                    }}
+                  />
+                </View>
               </View>
-              <View style={{ flex: 1 }}>
-                <PrimaryButton
-                  label="Open Exam"
-                  onPress={() => {
-                    const target = selectedExam?.targetRoute;
-                    setSelectedExam(null);
-                    if (target) router.push(target);
-                  }}
-                />
-              </View>
+              <PrimaryButton
+                label="Evaluate & Publish"
+                onPress={() => {
+                  const evalRoute = selectedExam
+                    ? (`/(driver)/teacher-exam-evaluation?examId=${encodeURIComponent(selectedExam.id)}&examSource=${selectedExam.source === "mock" ? "mock" : "paper"}` as Href)
+                    : ("/(driver)/teacher-exam-evaluation" as Href);
+                  setSelectedExam(null);
+                  router.push(evalRoute);
+                }}
+              />
             </View>
           </Pressable>
         </Pressable>

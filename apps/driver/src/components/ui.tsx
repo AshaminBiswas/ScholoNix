@@ -153,12 +153,14 @@ export function AnimatedScaleTile({
   children,
   onPress,
   style,
+  containerStyle,
   accessibilityLabel,
   disabled = false,
 }: {
   children: React.ReactNode;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
+  containerStyle?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
   disabled?: boolean;
 }) {
@@ -172,7 +174,7 @@ export function AnimatedScaleTile({
       disabled={disabled || !onPress}
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={accessibilityLabel}
-      style={webNoOutline}
+      style={[webNoOutline, containerStyle]}
     >
       <Animated.View style={[style, animatedStyle]}>{children}</Animated.View>
     </Pressable>

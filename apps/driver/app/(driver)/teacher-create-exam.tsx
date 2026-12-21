@@ -1459,8 +1459,10 @@ export default function TeacherCreateExamScreen() {
       onBack={() => {
         if (step > 1) {
           goToStep((step - 1) as WizardStep);
-        } else {
+        } else if (router.canGoBack()) {
           router.back();
+        } else {
+          router.push("/(driver)/teacher-exams" as Href);
         }
       }}
     />

@@ -74,6 +74,10 @@ function isCorsEnabledApiPath(pathname: string): boolean {
     pathname.startsWith("/api/school/transport/") ||
     pathname === "/api/school/communications" ||
     pathname.startsWith("/api/school/communications/") ||
+    pathname === "/api/school/exam-submissions" ||
+    pathname.startsWith("/api/school/exam-submissions/") ||
+    pathname === "/api/school/exam-evaluation" ||
+    pathname.startsWith("/api/school/exam-evaluation/") ||
     pathname.startsWith("/api/school/portals/")
   );
 }

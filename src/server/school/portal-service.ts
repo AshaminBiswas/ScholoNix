@@ -5680,4 +5680,13 @@ export const portalService = {
 
     return { deleted: true };
   },
+
+  resolveTeacherScope(
+    actor: PortalActorContext,
+    targetClass?: string,
+    targetSection?: string,
+    targetSubject?: string,
+  ) {
+    return resolveTeacherActorAndAssertScope(actor, targetClass, targetSection, targetSubject);
+  },
 };

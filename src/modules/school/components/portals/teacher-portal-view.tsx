@@ -52,6 +52,8 @@ import {
   TeacherExamSchedulePanel,
   TeacherQuestionBankPanel,
 } from "./teacher-question-bank-schedule-panels";
+import { TeacherSubmissionsPanel } from "./teacher-submissions-panel";
+import { TeacherEvaluationPanel } from "./teacher-evaluation-panel";
 import {
   TeacherWorkspaceShell,
   type TeacherWorkspaceSection,
@@ -839,6 +841,17 @@ export function TeacherPortalView({
           onClearSeed={() => setSeedSetQuestions(null)}
           initialQuestionPapers={questionPapers}
         />
+      )}
+
+      {activeSection === "submissions" && (
+        <TeacherSubmissionsPanel
+          onBackToExams={() => setActiveSection("mock-exams")}
+          onEvaluateExam={() => setActiveSection("evaluation")}
+        />
+      )}
+
+      {activeSection === "evaluation" && (
+        <TeacherEvaluationPanel onBackToExams={() => setActiveSection("mock-exams")} />
       )}
 
       {activeSection === "marks" && (
