@@ -1,0 +1,36 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+
+  - job_name: "scholonix-app"
+    metrics_path: /api/metrics
+    scheme: http
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/secrets/metrics_token
+    static_configs:
+      - targets:
+          - "10.0.0.11:3000"
+          - "10.0.0.12:3000"
+        labels:
+          service: "scholonix-web"
+          env: "production"
+
+  # Optional exporters when installed on VMs / managed DB monitoring:
+  # - job_name: "node-exporter"
+  #   static_configs:
+  #     - targets: ["10.0.0.11:9100", "10.0.0.12:9100", "10.0.0.13:9100"]
+  # - job_name: "postgres-exporter"
+  #   static_configs:
+  #     - targets: ["10.0.0.20:9187"]
+  # - job_name: "redis-exporter"
+  #   static_configs:
+  #     - targets: ["10.0.0.21:9121"]

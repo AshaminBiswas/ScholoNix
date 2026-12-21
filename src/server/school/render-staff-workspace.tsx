@@ -7,7 +7,7 @@ import { portalCoreStore } from "@/server/school/portal-core-store";
 import { hasPermission } from "@/server/authorization/permissions";
 import { ServiceUnavailableError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
-import { captureException } from "@/lib/observability/sentry";
+import { captureException } from "@/lib/observability/error-reporter";
 import { buildSchoolRoute, buildSchoolShellProps } from "@/modules/school/utils/shell-props";
 import { SchoolWorkspaceShell } from "@/modules/school/components/school-workspace-shell";
 import { TenantUnauthorizedView } from "@/modules/school/components/tenant-unauthorized-view";

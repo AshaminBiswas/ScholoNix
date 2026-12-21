@@ -14,7 +14,7 @@ const secretPatterns = [
 ];
 
 const ignoredDirs = new Set(['.git', 'node_modules', '.next', '.vinext', '.cloudflare', 'dist', 'build', '.gemini']);
-const ignoredFiles = new Set(['.env', '.env.local', 'package-lock.json', 'scan-secrets.js']);
+const ignoredFiles = new Set(['.env', '.env.local', 'package-lock.json', 'pnpm-lock.yaml', 'scan-secrets.js']);
 
 let findings = [];
 

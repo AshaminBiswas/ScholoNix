@@ -20,31 +20,34 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+          cache: pnpm
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Validate Prisma schema
-        run: npm run db:validate
+        run: pnpm db:validate
 
       - name: Generate Prisma client
-        run: npm run db:generate
+        run: pnpm db:generate
 
       - name: Lint
-        run: npm run lint
+        run: pnpm lint
 
       - name: Type-check
-        run: npm run typecheck
+        run: pnpm typecheck
 
       - name: Run unit tests
-        run: npm run test:unit
+        run: pnpm test:unit
 
       - name: Build Next.js application
         env:
           SKIP_ENV_VALIDATION: "true"
-        run: npm run build
+        run: pnpm build

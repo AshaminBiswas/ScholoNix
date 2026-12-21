@@ -35,6 +35,27 @@ const nextConfig: NextConfig = {
   compiler: {
     removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error"] } : false,
   },
+  webpack: (config) => {
+    // Use native Node crypto SHA-256 instead of Webpack's WasmHash for Node 24 compatibility.
+    config.output.hashFunction = "sha256";
+    return config;
+  },
+  async rewrites() {
+    const fastifyApiUrl = process.env.FASTIFY_API_URL?.trim().replace(/\/+$/, "");
+    if (!fastifyApiUrl || isCloudflareVinextBuild) {
+      return [];
+    }
+    return {
+      beforeFiles: [
+        {
+          source: "/api/:path*",
+          destination: `${fastifyApiUrl}/api/:path*`,
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       {

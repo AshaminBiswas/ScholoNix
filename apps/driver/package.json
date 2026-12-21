@@ -12,8 +12,8 @@
   },
   "dependencies": {
     "@react-native-community/netinfo": "^12.0.1",
-    "@scholonix/mobile-shared": "*",
-    "@scholonix/mobile-ui": "*",
+    "@scholonix/mobile-shared": "workspace:*",
+    "@scholonix/mobile-ui": "workspace:*",
     "@tanstack/react-query": "^5.108.7",
     "expo": "~58.1.4",
     "expo-constants": "^58.0.16",

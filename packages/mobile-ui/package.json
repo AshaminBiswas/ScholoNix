@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@scholonix/mobile-shared": "*",
+    "@scholonix/mobile-shared": "workspace:*",
     "expo-linear-gradient": "^58.0.4",
     "lucide-react-native": "^1.91.0",
     "maplibre-gl": "^6.22.0",

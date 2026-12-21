@@ -3,21 +3,27 @@
 FROM node:22-alpine AS base
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+RUN corepack enable pnpm
 
-# 1. Install production and build dependencies from lockfile
+# 1. Install production and build dependencies with pnpm
 FROM base AS deps
 RUN apk add --no-cache libc6-compat
-COPY package.json package-lock.json* ./
-RUN if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY apps/api/package.json ./apps/api/
+COPY apps/campus/package.json ./apps/campus/
+COPY apps/driver/package.json ./apps/driver/
+COPY packages/mobile-shared/package.json ./packages/mobile-shared/
+COPY packages/mobile-ui/package.json ./packages/mobile-ui/
+RUN pnpm install --frozen-lockfile
 
 # 2. Generate Prisma Client and build Next.js standalone bundle
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npx prisma generate
-RUN npm run build
+RUN pnpm db:generate
+RUN pnpm build
 
-# 3. Minimal non-root production runtime image
+# 3. Minimal non-root production runtime image (Next.js Web)
 FROM base AS runner
 ENV NODE_ENV=production
 ENV PORT=3000

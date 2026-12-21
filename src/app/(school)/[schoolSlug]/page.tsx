@@ -7,7 +7,7 @@ import { TenantServiceUnavailableView } from "@/modules/school/components/tenant
 import { TenantFeatureLockedView } from "@/modules/school/components/tenant-feature-locked-view";
 import { getConfiguredPlatformAdminSlug } from "@/server/platform/admin-route-config";
 import { renderCompanyAdminPage } from "@/server/platform/render-company-admin";
-import { captureException } from "@/lib/observability/sentry";
+import { captureException } from "@/lib/observability/error-reporter";
 import type { SchoolDashboardData } from "@/modules/school/types";
 
 export const dynamic = "force-dynamic";

@@ -5,7 +5,7 @@ import { schoolDashboardService } from "@/server/school/school-dashboard-service
 import { authRepository, SchoolRecord } from "@/server/auth/auth-repository";
 import { TenantServiceUnavailableView } from "@/modules/school/components/tenant-service-unavailable-view";
 import { ServiceUnavailableError } from "@/lib/errors";
-import { captureException } from "@/lib/observability/sentry";
+import { captureException } from "@/lib/observability/error-reporter";
 
 export const dynamic = "force-dynamic";
 

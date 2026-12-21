@@ -51,6 +51,7 @@ prisma/*.db-journal
 # Local runtime data & fallback storage (NEVER commit runtime state or tokens)
 .data/
 /.data/
+monitoring/prometheus/secrets/
 *.tmp
 *.tmp.*
 *.json.tmp.*

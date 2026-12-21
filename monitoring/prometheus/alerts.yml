@@ -1,0 +1,41 @@
+groups:
+  - name: scholonix-app-alerts
+    rules:
+      - alert: ScholoNixAppInstanceDown
+        expr: up{job="scholonix-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "ScholoNix app instance {{ $labels.instance }} is down"
+          description: "Prometheus cannot scrape /api/metrics from {{ $labels.instance }} for more than 1 minute."
+
+      - alert: ScholoNixHighExceptionRate
+        expr: sum by (area) (rate(scholonix_exceptions_total[5m])) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated exception rate in area {{ $labels.area }}"
+          description: "Exception rate exceeded 0.5/sec over the last 5 minutes in {{ $labels.area }}."
+
+      - alert: ScholoNixHigh5xxRate
+        expr: |
+          (sum(rate(scholonix_http_requests_total{status=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(scholonix_http_requests_total[5m])), 0.001)) > 0.02
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "ScholoNix HTTP 5xx error rate above 2%"
+          description: "More than 2% of HTTP requests returned 5xx responses over the last 5 minutes."
+
+      - alert: ScholoNixHighMemoryUsage
+        expr: scholonix_nodejs_memory_resident_bytes > 3221225472
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High RSS memory on {{ $labels.instance }}"
+          description: "Node.js resident memory exceeded 3 GiB for 5 minutes."

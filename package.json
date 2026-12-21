@@ -3,10 +3,7 @@
   "version": "1.0.0",
   "license": "MIT",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
+  "packageManager": "pnpm@10.12.1",
   "engines": {
     "node": "22.x"
   },
@@ -16,9 +13,12 @@
     "build": "prisma generate && next build && node scripts/development/copy-standalone-assets.mjs",
     "start": "next start",
     "worker": "tsx scripts/worker.ts",
-    "campus:dev": "npm run start --workspace=@scholonix/campus",
-    "driver:dev": "npm run start --workspace=@scholonix/driver",
-    "mobile:typecheck": "npm run typecheck --workspace=@scholonix/mobile-shared && npm run typecheck --workspace=@scholonix/mobile-ui && npm run typecheck --workspace=@scholonix/campus && npm run typecheck --workspace=@scholonix/driver",
+    "api:dev": "pnpm --filter @scholonix/api dev",
+    "api:start": "pnpm --filter @scholonix/api start",
+    "api:typecheck": "pnpm --filter @scholonix/api typecheck",
+    "campus:dev": "pnpm --filter @scholonix/campus start",
+    "driver:dev": "pnpm --filter @scholonix/driver start",
+    "mobile:typecheck": "pnpm --filter @scholonix/mobile-shared typecheck && pnpm --filter @scholonix/mobile-ui typecheck && pnpm --filter @scholonix/campus typecheck && pnpm --filter @scholonix/driver typecheck",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write \"**/*.{ts,tsx,md,json,yml,yaml}\"",
@@ -120,6 +120,14 @@
     "install": {
       "exclude": ["react", "react-dom"]
     }
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "esbuild",
+      "prisma"
+    ]
   },
   "type": "module"
 }

@@ -189,7 +189,7 @@ function runPrismaCli(args) {
   );
   if (!fs.existsSync(prismaEntry)) {
     throw new Error(
-      "Prisma CLI entrypoint not found at node_modules/prisma/build/index.js. Run npm install first."
+      "Prisma CLI entrypoint not found at node_modules/prisma/build/index.js. Run pnpm install first."
     );
   }
   execFileSync(process.execPath, [prismaEntry, ...args], {
@@ -202,7 +202,7 @@ function printUsage() {
   console.log(
     [
       "Usage:",
-      "  npm run db:bootstrap",
+      "  pnpm db:bootstrap",
       "  node scripts/bootstrap-postgres.mjs [--dry-run]",
       "",
       "Purpose:",

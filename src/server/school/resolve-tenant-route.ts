@@ -10,7 +10,7 @@ import {
 } from "@/server/school/request-cache";
 import { isReservedSchoolSlug } from "@/modules/schools/services/registration-service";
 import { ServiceUnavailableError } from "@/lib/errors";
-import { captureException } from "@/lib/observability/sentry";
+import { captureException } from "@/lib/observability/error-reporter";
 import { logAuditEvent } from "@/server/security/audit-logger";
 
 export type TenantRouteAccessResult =

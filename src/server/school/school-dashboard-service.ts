@@ -3,7 +3,7 @@ import { authRepository, SchoolRecord, UserRecord } from "@/server/auth/auth-rep
 import { tenantCache } from "@/server/integrations/redis";
 import { ServiceUnavailableError, TenantMismatchError, TenantNotFoundError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
-import { captureException } from "@/lib/observability/sentry";
+import { captureException } from "@/lib/observability/error-reporter";
 import { formatAvatarInitials, formatRoleLabel } from "@/modules/school/utils/shell-props";
 import { ADMISSION_STATUS_META } from "@/modules/school/admissions/types";
 import type { SchoolDashboardData } from "@/modules/school/types";
