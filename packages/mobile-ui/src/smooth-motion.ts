@@ -121,8 +121,8 @@ const WEB_ENTRANCE_ACTIVE = {
 } as unknown as ViewStyle;
 
 const WEB_ENTRANCE_IDLE = {
-  opacity: 0.85,
-  transform: [{ translateY: 4 }],
+  opacity: 1,
+  transform: [{ translateY: 0 }],
   transitionProperty: "opacity, transform",
   transitionDuration: "140ms",
   transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
@@ -275,11 +275,11 @@ export function useStaggeredEntrance(index: number, isFocused = true) {
     () =>
       Platform.OS === "web"
         ? ({
-            opacity: isFocused ? 1 : 0,
-            transform: [{ translateY: isFocused ? 0 : 10 }],
+            opacity: index <= 1 ? 1 : isFocused ? 1 : 0.96,
+            transform: [{ translateY: index <= 1 || isFocused ? 0 : 8 }],
             transitionProperty: "opacity, transform",
-            transitionDuration: "220ms",
-            transitionDelay: `${Math.min(index, 8) * 40}ms`,
+            transitionDuration: index <= 1 ? "120ms" : "200ms",
+            transitionDelay: index <= 1 ? "0ms" : `${Math.min(index, 8) * 35}ms`,
             transitionTimingFunction: "cubic-bezier(0.2, 0, 0, 1)",
           } as unknown as ViewStyle)
         : {

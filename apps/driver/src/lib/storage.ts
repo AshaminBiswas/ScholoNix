@@ -4,6 +4,17 @@ import type { QueueStorageAdapter } from "@scholonix/mobile-shared";
 
 const memoryFallback = new Map<string, string>();
 
+export function readSyncWebSecureValue(key: string): string | null {
+  if (Platform.OS !== "web" || typeof window === "undefined") {
+    return null;
+  }
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return memoryFallback.get(key) ?? null;
+  }
+}
+
 export async function readSecureValue(key: string): Promise<string | null> {
   if (Platform.OS === "web") {
     try {

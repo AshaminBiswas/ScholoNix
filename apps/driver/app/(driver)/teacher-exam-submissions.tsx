@@ -63,6 +63,7 @@ import {
   StaggeredSection,
   TeacherPageHeroHeader,
 } from "../../src/components/ui";
+import { resolveCachedExamPreview } from "../../src/lib/exam-preview-cache";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useDriverStore } from "../../src/stores/driver-store";
 
@@ -192,8 +193,13 @@ export default function TeacherExamSubmissionsScreen() {
       }),
   });
 
-  const selectedExam = workspace?.selectedExam ?? null;
-  const availableExams = workspace?.availableExams ?? [];
+  const cachedExamPreview = useMemo(
+    () =>
+      resolveCachedExamPreview(queryClient, token, selectedExamId, selectedExamSource),
+    [queryClient, selectedExamId, selectedExamSource, token],
+  );
+  const selectedExam = workspace?.selectedExam ?? cachedExamPreview.selectedExam;
+  const availableExams = workspace?.availableExams ?? cachedExamPreview.availableExams;
   const summary = workspace?.summary ?? {
     totalStudents: 0,
     submittedCount: 0,

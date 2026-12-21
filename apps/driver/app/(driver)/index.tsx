@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { Redirect, type Href } from "expo-router";
 import { AlertTriangle, Bus, CheckCircle2, Navigation, Pause, Radio } from "lucide-react-native";
 import {
   isModuleEnabled,
@@ -35,6 +36,18 @@ import {
 import { useDriverStore } from "../../src/stores/driver-store";
 
 export default function DriverTripScreen() {
+  const user = useDriverStore((s) => s.user);
+  const preferredStaffMode = useDriverStore((s) => s.preferredStaffMode);
+  const staffMode = resolveActiveStaffAppMode(user, preferredStaffMode);
+
+  if (staffMode === "TEACHER") {
+    return <Redirect href={"/(driver)/teacher-home" as Href} />;
+  }
+
+  return <DriverTripContent />;
+}
+
+function DriverTripContent() {
   const { t } = useTranslation();
   const { mode, colors } = useAppTheme();
   const queryClient = useQueryClient();
@@ -169,8 +182,8 @@ export default function DriverTripScreen() {
     refetchInterval: 15_000,
   });
 
-  const routes = transportQuery.data?.routes ?? [];
-  const vehicles = transportQuery.data?.vehicles ?? [];
+  const routes = useMemo(() => transportQuery.data?.routes ?? [], [transportQuery.data?.routes]);
+  const vehicles = useMemo(() => transportQuery.data?.vehicles ?? [], [transportQuery.data?.vehicles]);
   const activeTrip =
     liveQuery.data?.activeTrips.find((tr) => tr.driverUserId === user?.id) ??
     liveQuery.data?.activeTrips[0] ??

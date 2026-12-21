@@ -1,6 +1,11 @@
 import React, { createContext, useContext, useEffect, useMemo } from "react";
 import { I18nManager, Platform, useColorScheme } from "react-native";
-import { useFonts } from "expo-font";
+import { FontDisplay, useFonts, type FontSource } from "expo-font";
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const MONTSERRAT_REGULAR: unknown = require("../../assets/fonts/Montserrat-Regular.ttf");
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const MONTSERRAT_BOLD: unknown = require("../../assets/fonts/Montserrat-Bold.ttf");
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { I18nextProvider } from "react-i18next";
 import NetInfo from "@react-native-community/netinfo";
@@ -41,11 +46,32 @@ const queryClient = new QueryClient({
   },
 });
 
+function withWebSwapFont(source: unknown): FontSource {
+  if (typeof source === "string" || typeof source === "number") {
+    return { uri: source, display: FontDisplay.SWAP };
+  }
+  if (source && typeof source === "object") {
+    const obj = source as { uri?: string | number; localUri?: string; default?: string };
+    const resolved = obj.uri ?? obj.localUri ?? obj.default;
+    if (resolved !== undefined) {
+      return { uri: resolved, display: FontDisplay.SWAP };
+    }
+  }
+  return source as FontSource;
+}
+
 export function DriverProviders({ children }: { children: React.ReactNode }) {
-  useFonts({
-    Montserrat: require("../../assets/fonts/Montserrat-Regular.ttf"),
-    "Montserrat-Bold": require("../../assets/fonts/Montserrat-Bold.ttf"),
-  });
+  useFonts(
+    Platform.OS === "web"
+      ? {
+          Montserrat: withWebSwapFont(MONTSERRAT_REGULAR),
+          "Montserrat-Bold": withWebSwapFont(MONTSERRAT_BOLD),
+        }
+      : {
+          Montserrat: MONTSERRAT_REGULAR as FontSource,
+          "Montserrat-Bold": MONTSERRAT_BOLD as FontSource,
+        },
+  );
   const systemScheme = useColorScheme();
   const hydrate = useDriverStore((s) => s.hydrate);
   const themePreference = useDriverStore((s) => s.themePreference);

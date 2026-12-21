@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { create } from "zustand";
 import {
   MobileApiError,
@@ -17,7 +18,13 @@ import {
   type StaffAppMode,
   type ThemePreference,
 } from "@scholonix/mobile-shared";
-import { DriverQueueStorage, deleteSecureValue, readSecureValue, writeSecureValue } from "../lib/storage";
+import {
+  DriverQueueStorage,
+  deleteSecureValue,
+  readSecureValue,
+  readSyncWebSecureValue,
+  writeSecureValue,
+} from "../lib/storage";
 
 export const DRIVER_BEARER_KEY = "scholonix_driver_bearer";
 const KEY_DRIVER_SNAPSHOT = "scholonix_driver_session_snapshot";
@@ -130,24 +137,90 @@ interface DriverSessionState {
   signOut: () => Promise<void>;
 }
 
+function buildInitialDriverState() {
+  const defaults = {
+    hydrated: false,
+    baseUrl: DEFAULT_DRIVER_API_URL,
+    token: null as string | null,
+    user: null as MobileAuthUser | null,
+    school: null as MobileSchoolSummary | null,
+    entitlements: null as EffectiveTenantEntitlements | null,
+    preferredStaffMode: null as StaffAppMode | null,
+    activeTripId: null as string | null,
+    themePreference: "system" as ThemePreference,
+    locale: "en" as MobileLocale,
+    onboardingCompleted: false,
+  };
+
+  if (Platform.OS !== "web" || typeof window === "undefined") {
+    return defaults;
+  }
+
+  const storedToken = readSyncWebSecureValue(DRIVER_BEARER_KEY);
+  const storedSnapshotRaw = readSyncWebSecureValue(KEY_DRIVER_SNAPSHOT);
+  const storedUrl = readSyncWebSecureValue(KEY_DRIVER_BASE_URL);
+  const storedTripId = readSyncWebSecureValue(KEY_DRIVER_ACTIVE_TRIP);
+  const storedTheme = readSyncWebSecureValue(KEY_DRIVER_THEME);
+  const storedLocale = readSyncWebSecureValue(KEY_DRIVER_LOCALE);
+  const storedOnboarding = readSyncWebSecureValue(KEY_DRIVER_ONBOARDING);
+  const storedStaffMode = readSyncWebSecureValue(KEY_DRIVER_STAFF_MODE);
+
+  let cachedSnapshot: CachedDriverSnapshot | null = null;
+  if (storedToken && storedSnapshotRaw) {
+    try {
+      cachedSnapshot = JSON.parse(storedSnapshotRaw) as CachedDriverSnapshot;
+    } catch {
+      cachedSnapshot = null;
+    }
+  }
+
+  const { url: nextUrl } = resolveHydratedMobileApiUrl(storedUrl, DEFAULT_DRIVER_API_URL);
+  const nextTheme: ThemePreference =
+    storedTheme === "light" || storedTheme === "dark" || storedTheme === "system"
+      ? storedTheme
+      : "system";
+  const nextLocale: MobileLocale =
+    storedLocale === "hi" || storedLocale === "ar" ? storedLocale : "en";
+  const nextStaffMode: StaffAppMode | null =
+    storedStaffMode === "TEACHER" || storedStaffMode === "DRIVER"
+      ? storedStaffMode
+      : null;
+
+  return {
+    hydrated: true,
+    baseUrl: nextUrl,
+    token: storedToken,
+    user: cachedSnapshot?.user ?? null,
+    school: cachedSnapshot?.school ?? null,
+    entitlements: cachedSnapshot?.entitlements ?? null,
+    preferredStaffMode: nextStaffMode,
+    activeTripId: storedTripId,
+    themePreference: nextTheme,
+    locale: nextLocale,
+    onboardingCompleted: storedOnboarding === "1",
+  };
+}
+
+const initialDriverState = buildInitialDriverState();
+
 export const useDriverStore = create<DriverSessionState>((set, get) => ({
-  hydrated: false,
+  hydrated: initialDriverState.hydrated,
   isLoading: false,
   isOnline: true,
   pendingSyncCount: 0,
-  baseUrl: DEFAULT_DRIVER_API_URL,
-  token: null,
-  user: null,
-  school: null,
-  entitlements: null,
-  preferredStaffMode: null,
-  activeTripId: null,
+  baseUrl: initialDriverState.baseUrl,
+  token: initialDriverState.token,
+  user: initialDriverState.user,
+  school: initialDriverState.school,
+  entitlements: initialDriverState.entitlements,
+  preferredStaffMode: initialDriverState.preferredStaffMode,
+  activeTripId: initialDriverState.activeTripId,
   activeVehicleId: null,
   gpsTrackingActive: false,
   lastTelemetryText: null,
-  themePreference: "system",
-  locale: "en",
-  onboardingCompleted: false,
+  themePreference: initialDriverState.themePreference,
+  locale: initialDriverState.locale,
+  onboardingCompleted: initialDriverState.onboardingCompleted,
   needsPermissionPrompt: false,
   contactVerificationDismissed: false,
   error: null,

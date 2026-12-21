@@ -1,6 +1,12 @@
-import "../src/services/location-task";
 import React, { useEffect } from "react";
+import { Platform } from "react-native";
 import { Stack, useRouter, useSegments, type Href } from "expo-router";
+
+if (Platform.OS !== "web") {
+  // Register background GPS task only on native driver platforms.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require("../src/services/location-task");
+}
 import { resolveActiveStaffAppMode } from "@scholonix/mobile-shared";
 import { AppLaunchSkeleton } from "@scholonix/mobile-ui";
 import { DriverProviders, useAppTheme } from "../src/providers/app-providers";
