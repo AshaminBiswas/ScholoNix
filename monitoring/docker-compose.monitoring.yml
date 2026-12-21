@@ -24,7 +24,8 @@ services:
       - prometheus
     environment:
       GF_SECURITY_ADMIN_USER: "${GRAFANA_ADMIN_USER:-admin}"
-      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD before starting Grafana}"
+      # Read from environment at runtime (fails fast if unset); never hardcode a password here
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?required}
       GF_USERS_ALLOW_SIGN_UP: "false"
     ports:
       # Bind to localhost / private VPC interface; place behind authenticated TLS proxy or VPN

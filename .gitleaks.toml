@@ -32,3 +32,12 @@ regexes = [
   '''<[Yy]our[^>]*[Pp]assword[^>]*>''',
   '''\[your-secure-password\]''',
 ]
+
+[[allowlists]]
+description = "Docker Compose environment variable substitution syntax (${VAR:?msg}) is not a hardcoded secret"
+paths = [
+  ".*docker-compose.*\\.ya?ml$",
+]
+regexes = [
+  '''\$\{[A-Z][A-Z0-9_]*(:[?-][^}]*)?\}''',
+]
