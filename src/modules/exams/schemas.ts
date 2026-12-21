@@ -77,6 +77,14 @@ export const saveSubjectMarksSchema = z.object({
   entries: z.array(markEntryItemSchema).min(1, "At least one student mark entry is required.").max(300),
 });
 
+export const deleteSubjectMarkSchema = z.object({
+  action: z.literal("DELETE_SUBJECT_MARK"),
+  examId: z.string().trim().min(1),
+  paperId: z.string().trim().min(1),
+  studentId: z.string().trim().min(1),
+  reason: z.string().trim().max(240).optional().nullable(),
+});
+
 export const gradingScaleBandSchema = z
   .object({
     id: z.string().trim().min(1),
@@ -179,6 +187,7 @@ const examActionUnion = z.discriminatedUnion("action", [
   publishTimetableSchema,
   copyTimetableSchema,
   saveSubjectMarksSchema,
+  deleteSubjectMarkSchema,
   updateGradingScaleSchema,
   publishExamSchema,
   reopenExamSchema,

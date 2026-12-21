@@ -4,8 +4,9 @@ import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { useIsFocused, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { buildExamResultPdf, type BuildExamResultPdfInput } from "@scholonix/mobile-shared";
-import { ResultsView } from "@scholonix/mobile-ui";
+import { ResultsView, TeacherExamResultsView } from "@scholonix/mobile-ui";
 import { useCampusPortalQuery } from "../../src/lib/use-campus-portal";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useCampusSessionStore } from "../../src/stores/session-store";
@@ -19,17 +20,31 @@ function safePdfFileName(studentName: string, examTitle: string): string {
 export default function CampusResultsScreen() {
   const router = useRouter();
   const isFocused = useIsFocused();
+  const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { mode } = useAppTheme();
 
   const locale = useCampusSessionStore((s) => s.locale);
   const school = useCampusSessionStore((s) => s.school);
+  const user = useCampusSessionStore((s) => s.user);
+  const getClient = useCampusSessionStore((s) => s.getClient);
   const selectedChildId = useCampusSessionStore((s) => s.selectedChildId);
   const setSelectedChildId = useCampusSessionStore((s) => s.setSelectedChildId);
 
   const portalQuery = useCampusPortalQuery();
 
   const res = portalQuery.data;
+  const isTeacher = res?.role === "TEACHER";
+  const canPublish = ["SCHOOL_ADMIN", "PRINCIPAL", "PLATFORM_SUPER_ADMIN"].includes(
+    (user?.role || "").toUpperCase(),
+  );
+
+  const teacherExamsQuery = useQuery({
+    queryKey: ["teacher-exams-workspace", user?.id, school?.id],
+    enabled: Boolean(isTeacher),
+    queryFn: () => getClient().getExamsWorkspace(),
+  });
+
   const payload = res && res.role !== "TEACHER" ? res.payload : undefined;
   const isParent = res?.role === "PARENT";
   const selectedChild =
@@ -82,6 +97,64 @@ export default function CampusResultsScreen() {
     });
   };
 
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/(tabs)");
+    }
+  };
+
+  if (isTeacher) {
+    const refreshExams = async () => {
+      await queryClient.invalidateQueries({ queryKey: ["teacher-exams-workspace"] });
+      await teacherExamsQuery.refetch();
+    };
+
+    return (
+      <TeacherExamResultsView
+        mode={mode}
+        locale={locale}
+        school={school}
+        workspace={teacherExamsQuery.data ?? null}
+        canPublish={canPublish}
+        loading={teacherExamsQuery.isLoading && !teacherExamsQuery.data}
+        refreshing={teacherExamsQuery.isRefetching}
+        errorMessage={
+          teacherExamsQuery.isError && teacherExamsQuery.error instanceof Error
+            ? teacherExamsQuery.error.message
+            : teacherExamsQuery.isError
+              ? t("common.retry")
+              : null
+        }
+        onRefresh={() => void refreshExams()}
+        onBack={handleBack}
+        onSaveMarks={async (input) => {
+          await getClient().saveExamMarks(input);
+          await refreshExams();
+        }}
+        onDeleteMark={async (input) => {
+          await getClient().deleteExamMark(input);
+          await refreshExams();
+        }}
+        onImportMarks={async (input) => {
+          const resp = await getClient().importExamMarks(input);
+          await refreshExams();
+          return resp;
+        }}
+        onPublishExam={async (examId) => {
+          await getClient().publishExam(examId);
+          await refreshExams();
+        }}
+        onReopenExam={async (examId, reason) => {
+          await getClient().reopenExam(examId, reason);
+          await refreshExams();
+        }}
+        onDownloadPdf={handleDownloadPdf}
+      />
+    );
+  }
+
   return (
     <ResultsView
       mode={mode}
@@ -108,13 +181,7 @@ export default function CampusResultsScreen() {
       onRefresh={() => void portalQuery.refetch()}
       onSelectChild={isParent ? (id) => setSelectedChildId(id) : undefined}
       onDownloadPdf={handleDownloadPdf}
-      onBack={() => {
-        if (router.canGoBack()) {
-          router.back();
-        } else {
-          router.replace("/(tabs)");
-        }
-      }}
+      onBack={handleBack}
       isFocused={isFocused}
     />
   );

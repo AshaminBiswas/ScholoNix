@@ -1573,3 +1573,202 @@ export interface EvaluationWorkspaceResponse {
   pageSize: number;
   totalPages: number;
 }
+
+export interface MobileExamGradingBand {
+  id: string;
+  grade: string;
+  minPercentage: number;
+  maxPercentage: number;
+  gradePoint: number;
+  remark: string;
+  isPassing: boolean;
+}
+
+export interface MobileExamGradingScale {
+  roundingMode: "NONE" | "NEAREST" | "FLOOR" | "CEIL";
+  overallPassPercentage: number;
+  bands: MobileExamGradingBand[];
+  updatedAt: string;
+  updatedByName: string;
+}
+
+export interface MobileExamSettings {
+  allowTeacherMarksEntry: boolean;
+  requireApprovalBeforePublish: boolean;
+  lockMarksAfterPublish: boolean;
+  showRankOnReportCard: boolean;
+  showClassAverage: boolean;
+  notifyParentsOnPublish: boolean;
+}
+
+export interface MobileExamRecord {
+  id: string;
+  schoolId: string;
+  title: string;
+  examType?: "UNIT_TEST" | "TERM_EXAM" | "FINAL_EXAM" | "PRACTICAL";
+  academicYear: string;
+  term: string;
+  classScope: string;
+  startDate: string;
+  endDate: string;
+  description: string | null;
+  status: "DRAFT" | "SCHEDULED" | "PUBLISHED";
+  publishedAt: string | null;
+  publishedByName: string | null;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MobileExamPaperRecord {
+  id: string;
+  examId: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  examDate: string;
+  startTime: string;
+  endTime: string;
+  roomName: string | null;
+  invigilatorName?: string | null;
+  maxMarks: number;
+  passingMarks: number;
+  sortOrder: number;
+}
+
+export interface MobileExamMarkRecord {
+  id: string;
+  examId: string;
+  paperId: string;
+  studentId: string;
+  studentName: string;
+  admissionNumber: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  maxMarks: number;
+  passingMarks: number;
+  marksObtained: number | null;
+  isAbsent: boolean;
+  remarks: string | null;
+  updatedByName: string;
+  updatedAt: string;
+}
+
+export interface MobileExamAuditChange {
+  id: string;
+  examId: string;
+  paperId: string;
+  subjectName: string;
+  studentId: string;
+  studentName: string;
+  previousMarks: number | null;
+  nextMarks: number | null;
+  previousAbsent: boolean;
+  nextAbsent: boolean;
+  changedByName: string;
+  changedAt: string;
+  reason: string | null;
+}
+
+export interface MobileStudentSubjectResultLine {
+  paperId: string;
+  subjectName: string;
+  examDate: string;
+  maxMarks: number;
+  passingMarks: number;
+  marksObtained: number | null;
+  isAbsent: boolean;
+  percentage: number | null;
+  grade: string;
+  status: "PASS" | "FAIL" | "ABSENT" | "PENDING";
+  remarks: string | null;
+}
+
+export interface MobileCalculatedStudentResult {
+  examId: string;
+  studentId: string;
+  studentName: string;
+  admissionNumber: string;
+  className: string;
+  sectionName: string;
+  totalMaxMarks: number;
+  totalObtainedMarks: number;
+  percentage: number;
+  grade: string;
+  gradePoint: number;
+  overallStatus: "PASS" | "FAIL" | "INCOMPLETE";
+  subjectsCount: number;
+  evaluatedCount: number;
+  passedSubjects: number;
+  failedSubjects: number;
+  absentSubjects: number;
+  classRank: number | null;
+  subjects: MobileStudentSubjectResultLine[];
+}
+
+export interface MobileExamRosterStudent {
+  id: string;
+  studentName: string;
+  admissionNumber: string;
+  className: string;
+  sectionName: string;
+  academicYear: string;
+}
+
+export interface MobileExamClassOption {
+  className: string;
+  sections: string[];
+  subjects: string[];
+}
+
+export interface MobileExamsWorkspace {
+  schoolId: string;
+  schoolName: string;
+  schoolSlug: string;
+  currentAcademicYear: string;
+  terms: string[];
+  classes: MobileExamClassOption[];
+  students: MobileExamRosterStudent[];
+  exams: MobileExamRecord[];
+  papers: MobileExamPaperRecord[];
+  marks: MobileExamMarkRecord[];
+  gradingScale: MobileExamGradingScale;
+  examSettings?: MobileExamSettings;
+  recentChanges: MobileExamAuditChange[];
+  calculatedResultsByExam: Record<string, MobileCalculatedStudentResult[]>;
+}
+
+export interface MobileSaveExamMarksInput {
+  examId: string;
+  paperId: string;
+  reason?: string | null;
+  entries: Array<{
+    studentId: string;
+    marksObtained: number | null;
+    isAbsent: boolean;
+    remarks?: string | null;
+  }>;
+}
+
+export interface MobileDeleteExamMarkInput {
+  examId: string;
+  paperId: string;
+  studentId: string;
+  reason?: string | null;
+}
+
+export interface MobileImportExamMarksInput {
+  examId: string;
+  paperId: string;
+  csvText: string;
+  reason?: string | null;
+}
+
+export interface MobileImportExamMarksResponse {
+  success: true;
+  importedCount: number;
+  skippedRows: Array<{ index: number; identifier: string; reason: string }>;
+  examId?: string;
+  savedMarksCount?: number;
+}

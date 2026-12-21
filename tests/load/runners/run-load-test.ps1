@@ -13,8 +13,15 @@ param(
 $ErrorActionPreference = "Stop"
 
 $k6Cmd = Get-Command k6 -ErrorAction SilentlyContinue
-if (-not $k6Cmd) {
-  Write-Error "k6 is not installed. Run: winget install k6 --source winget"
+$k6Exe = if ($k6Cmd) {
+  $k6Cmd.Source
+} elseif (Test-Path "$env:ProgramFiles\k6\k6.exe") {
+  "$env:ProgramFiles\k6\k6.exe"
+} else {
+  $null
+}
+if (-not $k6Exe) {
+  Write-Error "k6 is not installed. Run: winget install --id GrafanaLabs.k6 --source winget"
 }
 
 $scriptMap = @{
@@ -45,5 +52,5 @@ if ($SaveSummary) {
 
 $k6Args += $targetScript
 Write-Host "Running k6 scenario '$Scenario' against $BaseUrl ..." -ForegroundColor Cyan
-& k6 @k6Args
+& $k6Exe @k6Args
 exit $LASTEXITCODE

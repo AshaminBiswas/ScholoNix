@@ -7,6 +7,7 @@ export * from "./notifications-view";
 export * from "./notices-view";
 export * from "./attendance-view";
 export * from "./results-view";
+export * from "./teacher-exam-results-view";
 export * from "./fees-view";
 export * from "./homework-view";
 export * from "./events-view";

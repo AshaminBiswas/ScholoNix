@@ -5,10 +5,15 @@ import type {
   MobileAuthResponse,
   MobileCommunicationsWorkspace,
   MobileContactVerificationState,
+  MobileDeleteExamMarkInput,
+  MobileExamsWorkspace,
   MobileFeeOrderMutationResponse,
   MobileFeePayResponse,
+  MobileImportExamMarksInput,
+  MobileImportExamMarksResponse,
   MobileLeaveRequestItem,
   MobileMeResponse,
+  MobileSaveExamMarksInput,
   MobileSchoolNoticeItem,
   MobileSettingsState,
   MobileSupportTicketItem,
@@ -999,5 +1004,63 @@ export class ScholoNixMobileClient {
       method: "POST",
       body,
     });
+  }
+
+  async getExamsWorkspace(studentId?: string): Promise<MobileExamsWorkspace> {
+    const qs = studentId ? `?studentId=${encodeURIComponent(studentId)}` : "";
+    const res = await this.request<{ success: true; workspace: MobileExamsWorkspace }>(
+      `/api/school/exams${qs}`,
+    );
+    return res.workspace;
+  }
+
+  saveExamMarks(
+    input: MobileSaveExamMarksInput,
+  ): Promise<{ success: true; examId?: string; savedMarksCount?: number }> {
+    return this.request("/api/school/exams/marks", {
+      method: "POST",
+      body: { action: "SAVE_SUBJECT_MARKS", ...input },
+    });
+  }
+
+  deleteExamMark(
+    input: MobileDeleteExamMarkInput,
+  ): Promise<{ success: true; examId?: string; deleted?: boolean }> {
+    return this.request("/api/school/exams/marks", {
+      method: "DELETE",
+      body: input,
+    });
+  }
+
+  importExamMarks(
+    input: MobileImportExamMarksInput,
+  ): Promise<MobileImportExamMarksResponse> {
+    return this.request("/api/school/exams/marks/import", {
+      method: "POST",
+      body: input,
+    });
+  }
+
+  publishExam(examId: string): Promise<{ success: true; examId?: string; publishedCount?: number }> {
+    return this.request(`/api/school/exams/${encodeURIComponent(examId)}/publish`, {
+      method: "POST",
+      body: { action: "PUBLISH_EXAM" },
+    });
+  }
+
+  reopenExam(
+    examId: string,
+    reason: string,
+  ): Promise<{ success: true; examId?: string }> {
+    return this.request(`/api/school/exams/${encodeURIComponent(examId)}/publish`, {
+      method: "POST",
+      body: { action: "REOPEN_EXAM", reason },
+    });
+  }
+
+  getReportCardPdfUrl(params: { studentId: string; examId?: string | null }): string {
+    const query = new URLSearchParams({ studentId: params.studentId });
+    if (params.examId) query.set("examId", params.examId);
+    return `${this.baseUrl}/api/school/exams/report-card/pdf?${query.toString()}`;
   }
 }

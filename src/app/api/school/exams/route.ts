@@ -29,9 +29,11 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const parsed = examActionSchema.parse(body);
 
-    // Teachers may save marks; exam creation, grading scale config, and result publishing require admin/principal
+    // Teachers may save or delete unpublished marks; exam creation, grading scale config, and publishing require admin/principal
     const allowedPortals =
-      parsed.action === "SAVE_SUBJECT_MARKS" ? (["admin", "teacher"] as const) : (["admin"] as const);
+      parsed.action === "SAVE_SUBJECT_MARKS" || parsed.action === "DELETE_SUBJECT_MARK"
+        ? (["admin", "teacher"] as const)
+        : (["admin"] as const);
 
     const resolved = await resolveApiTenantActor(req, {
       requiredModule: "examsResults",

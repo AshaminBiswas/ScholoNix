@@ -288,10 +288,13 @@ export const examsService = {
   async applyAction(
     actor: ExamsActorContext,
     input: ExamActionInput,
-  ): Promise<{ examId?: string; publishedCount?: number; savedMarksCount?: number }> {
+  ): Promise<{ examId?: string; publishedCount?: number; savedMarksCount?: number; deleted?: boolean }> {
     authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "exams:write");
 
-    if (input.action !== "SAVE_SUBJECT_MARKS" && !isLeadershipRole(actor.role)) {
+    const isTeacherWritableAction =
+      input.action === "SAVE_SUBJECT_MARKS" || input.action === "DELETE_SUBJECT_MARK";
+
+    if (!isTeacherWritableAction && !isLeadershipRole(actor.role)) {
       throw new AuthorizationError(
         "Only School Administrators or Principals can manage exams, grading scales, or publish results.",
       );
@@ -620,6 +623,15 @@ export const examsService = {
 
       let savedMarksCount = 0;
       await examsRepository.saveState(actor.schoolId, (state) => {
+        if (
+          !isLeadershipRole(actor.role) &&
+          state.examSettings &&
+          state.examSettings.allowTeacherMarksEntry === false
+        ) {
+          throw new AuthorizationError(
+            "Teacher marks entry is currently disabled by School Administration.",
+          );
+        }
         const exam = state.exams.find((e) => e.id === input.examId);
         if (!exam) throw new NotFoundError("Exam not found.");
         if (exam.status === "PUBLISHED") {
@@ -734,6 +746,98 @@ export const examsService = {
         userAgent: actor.userAgent,
       });
       return { examId: input.examId, savedMarksCount };
+    }
+
+    if (input.action === "DELETE_SUBJECT_MARK") {
+      let deletedStudentName = "";
+      let deletedSubjectName = "";
+      let previousMarks: number | null = null;
+      let previousAbsent = false;
+
+      await examsRepository.saveState(actor.schoolId, (state) => {
+        if (
+          !isLeadershipRole(actor.role) &&
+          state.examSettings &&
+          state.examSettings.allowTeacherMarksEntry === false
+        ) {
+          throw new AuthorizationError(
+            "Teacher marks entry is currently disabled by School Administration.",
+          );
+        }
+        const exam = state.exams.find((e) => e.id === input.examId);
+        if (!exam) throw new NotFoundError("Exam not found.");
+        if (exam.status === "PUBLISHED") {
+          throw new ConflictError(
+            "Exam results are already published and locked. Ask a School Admin to reopen the exam first.",
+          );
+        }
+
+        const idx = state.marks.findIndex(
+          (m) =>
+            m.examId === input.examId &&
+            m.paperId === input.paperId &&
+            m.studentId === input.studentId,
+        );
+        if (idx < 0) {
+          throw new NotFoundError("Student mark entry not found for this exam paper.");
+        }
+
+        const existing = state.marks[idx]!;
+        deletedStudentName = existing.studentName;
+        deletedSubjectName = existing.subjectName;
+        previousMarks = existing.marksObtained;
+        previousAbsent = existing.isAbsent;
+
+        const nextMarks = state.marks.filter((_, i) => i !== idx);
+        const auditChange: ExamAuditChangeRecord = {
+          id: randomUUID(),
+          examId: input.examId,
+          paperId: input.paperId,
+          subjectName: existing.subjectName,
+          studentId: existing.studentId,
+          studentName: existing.studentName,
+          previousMarks,
+          nextMarks: null,
+          previousAbsent,
+          nextAbsent: false,
+          changedByName: actor.userName,
+          changedAt: nowIso,
+          reason: input.reason?.trim() || "Mark entry deleted",
+        };
+
+        const nextExams = state.exams.map((ex) =>
+          ex.id === exam.id ? { ...ex, updatedAt: nowIso } : ex,
+        );
+
+        return {
+          ...state,
+          exams: nextExams,
+          marks: nextMarks,
+          recentChanges: [auditChange, ...state.recentChanges].slice(0, 120),
+        };
+      });
+
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "school.exams.mark_deleted",
+        entityType: "exam_paper",
+        entityId: input.paperId,
+        details: {
+          actorRole: actor.role,
+          examId: input.examId,
+          studentId: input.studentId,
+          studentName: deletedStudentName,
+          subjectName: deletedSubjectName,
+          previousMarks,
+          previousAbsent,
+          reason: input.reason ?? null,
+        },
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+
+      return { examId: input.examId, deleted: true };
     }
 
     if (input.action === "PUBLISH_EXAM") {

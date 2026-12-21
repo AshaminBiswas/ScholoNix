@@ -1,5 +1,3 @@
-import { NextResponse } from "next/server";
-
 export const dynamic = "force-dynamic";
 
 /**
@@ -7,13 +5,18 @@ export const dynamic = "force-dynamic";
  * Readiness checks (PostgreSQL, Redis) will be exposed separately once database
  * and cache clients are implemented.
  */
+const HEALTH_HEADERS = {
+  "Content-Type": "application/json; charset=utf-8",
+  "Cache-Control": "no-store",
+} as const;
+
 export function GET() {
-  return NextResponse.json(
-    {
+  return new Response(
+    JSON.stringify({
       status: "ok",
       service: "school-management-saas",
       timestamp: new Date().toISOString(),
-    },
-    { status: 200 },
+    }),
+    { status: 200, headers: HEALTH_HEADERS },
   );
 }

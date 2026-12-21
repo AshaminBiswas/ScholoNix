@@ -74,6 +74,8 @@ function isCorsEnabledApiPath(pathname: string): boolean {
     pathname.startsWith("/api/school/transport/") ||
     pathname === "/api/school/communications" ||
     pathname.startsWith("/api/school/communications/") ||
+    pathname === "/api/school/exams" ||
+    pathname.startsWith("/api/school/exams/") ||
     pathname === "/api/school/exam-submissions" ||
     pathname.startsWith("/api/school/exam-submissions/") ||
     pathname === "/api/school/exam-evaluation" ||
@@ -175,6 +177,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|webmanifest)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/health|api/metrics|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|webmanifest)$).*)",
   ],
 };
