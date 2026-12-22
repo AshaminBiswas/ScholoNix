@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS "public"."result_export_artifacts" (
 DO $$ BEGIN
   ALTER TABLE "public"."result_export_artifacts"
     ADD CONSTRAINT "result_export_artifacts_school_id_fkey"
-    FOREIGN KEY ("school_id") REFERENCES "public"."School"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    FOREIGN KEY ("school_id") REFERENCES "public"."schools"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 CREATE INDEX IF NOT EXISTS "result_export_artifacts_school_exam_created_idx"

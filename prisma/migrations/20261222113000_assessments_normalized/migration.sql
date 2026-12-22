@@ -57,13 +57,13 @@ CREATE TABLE IF NOT EXISTS "public"."assessment_submissions" (
 DO $$ BEGIN
   ALTER TABLE "public"."assessments"
     ADD CONSTRAINT "assessments_school_id_fkey"
-    FOREIGN KEY ("school_id") REFERENCES "public"."School"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    FOREIGN KEY ("school_id") REFERENCES "public"."schools"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 DO $$ BEGIN
   ALTER TABLE "public"."assessment_submissions"
     ADD CONSTRAINT "assessment_submissions_school_id_fkey"
-    FOREIGN KEY ("school_id") REFERENCES "public"."School"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    FOREIGN KEY ("school_id") REFERENCES "public"."schools"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 DO $$ BEGIN
