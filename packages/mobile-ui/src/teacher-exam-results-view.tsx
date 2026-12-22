@@ -2424,11 +2424,12 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: 30,
+    paddingBottom: 20,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
     overflow: "hidden",
     position: "relative",
+    zIndex: 1,
   },
   headerOrbTop: {
     position: "absolute",
@@ -2481,7 +2482,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   headerStatusText: { fontSize: 11, fontWeight: "700" },
-  main: { paddingHorizontal: 16, marginTop: -14, gap: 12 },
+  main: { paddingHorizontal: 16, paddingTop: 14, gap: 12, position: "relative", zIndex: 2 },
   banner: {
     flexDirection: "row",
     alignItems: "center",

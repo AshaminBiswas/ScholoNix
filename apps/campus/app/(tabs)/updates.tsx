@@ -1,8 +1,10 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useIsFocused, useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { ParentPortalPayload } from "@scholonix/mobile-shared";
+import { FileText } from "lucide-react-native";
+import { getTeacherAppThemeTokens, type ParentPortalPayload } from "@scholonix/mobile-shared";
 import { NoticesView, ParentMenuDrawer, type ParentDrawerActionKey } from "@scholonix/mobile-ui";
 import { invalidateCampusPortalQueries, useCampusPortalQuery } from "../../src/lib/use-campus-portal";
 import { useAppTheme } from "../../src/providers/app-providers";
@@ -28,8 +30,20 @@ export default function CampusUpdatesScreen() {
   const getClient = useCampusSessionStore((s) => s.getClient);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const tokens = useMemo(() => getTeacherAppThemeTokens(mode), [mode]);
 
   const portalQuery = useCampusPortalQuery();
+
+  const commHubQuery = useQuery({
+    queryKey: ["campus-comm-hub-circulars", selectedChildId ?? "all"],
+    queryFn: () =>
+      getClient().getCommunicationHub({
+        studentId: selectedChildId ?? undefined,
+      }),
+    staleTime: 30_000,
+  });
+
+  const officialCirculars = commHubQuery.data?.circulars ?? [];
 
   const noticesQuery = useQuery({
     queryKey: ["campus-notices-workspace", selectedChildId ?? "all"],
@@ -132,7 +146,7 @@ export default function CampusUpdatesScreen() {
   };
 
   return (
-    <>
+    <View style={{ flex: 1, backgroundColor: tokens.canvasBg }}>
       <NoticesView
         mode={mode}
         locale={locale}
@@ -170,6 +184,7 @@ export default function CampusUpdatesScreen() {
         onRefresh={() => {
           void noticesQuery.refetch();
           void portalQuery.refetch();
+          void commHubQuery.refetch();
         }}
         onBack={() => router.push("/(tabs)")}
         onOpenMenu={() => setDrawerOpen(true)}
@@ -189,6 +204,50 @@ export default function CampusUpdatesScreen() {
         }
         isFocused={isFocused}
       />
+
+      {officialCirculars.length > 0 ? (
+        <View
+          style={[
+            circStyles.strip,
+            { backgroundColor: tokens.surfaceCard, borderTopColor: tokens.surfaceBorder },
+          ]}
+        >
+          <Text style={[circStyles.heading, { color: tokens.textPrimary }]}>
+            {t("commHub.officialCircularsHeading", "Official Circulars")} ({officialCirculars.length})
+          </Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            {officialCirculars.map((c) => (
+              <Pressable
+                key={c.id}
+                onPress={() => {
+                  const target = c.downloadUrl || c.fileUrl;
+                  if (target) {
+                    void Linking.openURL(getClient().resolveCommHubAssetUrl(target)).catch(
+                      () => undefined,
+                    );
+                  }
+                }}
+                style={[
+                  circStyles.card,
+                  { backgroundColor: tokens.canvasBg, borderColor: tokens.surfaceBorder },
+                ]}
+              >
+                <View style={[circStyles.iconWrap, { backgroundColor: tokens.pinkTintBg }]}>
+                  <FileText size={16} color={tokens.pinkTintText} />
+                </View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text numberOfLines={1} style={[circStyles.ref, { color: tokens.primary }]}>
+                    {c.circularNumber}
+                  </Text>
+                  <Text numberOfLines={1} style={[circStyles.title, { color: tokens.textPrimary }]}>
+                    {c.title}
+                  </Text>
+                </View>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
 
       {user ? (
         <ParentMenuDrawer
@@ -211,6 +270,35 @@ export default function CampusUpdatesScreen() {
           onSignOut={() => void signOut()}
         />
       ) : null}
-    </>
+    </View>
   );
 }
+
+const circStyles = StyleSheet.create({
+  strip: {
+    borderTopWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    gap: 8,
+  },
+  heading: { fontSize: 12, fontWeight: "700" },
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    width: 220,
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  iconWrap: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ref: { fontSize: 10, fontWeight: "700" },
+  title: { fontSize: 12, fontWeight: "600" },
+});

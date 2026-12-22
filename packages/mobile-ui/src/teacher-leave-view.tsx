@@ -1705,11 +1705,12 @@ const styles = StyleSheet.create({
   hero: {
     paddingHorizontal: 16,
     paddingTop: 14,
-    paddingBottom: 38,
+    paddingBottom: 22,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
     overflow: "hidden",
     position: "relative",
+    zIndex: 1,
   },
   heroBlob1: {
     position: "absolute",
@@ -1741,7 +1742,7 @@ const styles = StyleSheet.create({
   heroTitle: { color: "#FFFFFF", fontSize: 20, fontWeight: "800" },
   heroSub: { color: "rgba(255,255,255,0.88)", fontSize: 12, fontWeight: "600", marginLeft: 44 },
   headerPillWhite: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: "#FFFFFF" },
-  main: { paddingHorizontal: 16, marginTop: -22, gap: 12 },
+  main: { paddingHorizontal: 16, paddingTop: 14, gap: 12, position: "relative", zIndex: 2 },
   summaryCard: { borderRadius: 22, borderWidth: 1, padding: 14, gap: 12 },
   cardTitle: { fontSize: 15, fontWeight: "800" },
   statGrid: { flexDirection: "row", gap: 6 },

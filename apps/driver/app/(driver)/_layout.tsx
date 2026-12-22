@@ -331,6 +331,20 @@ export default function DriverTabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="teacher-notice-board"
+        options={{
+          title: t("teacher.toolNotice"),
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-circulars"
+        options={{
+          title: t("teacher.toolCirculars"),
+          href: null,
+        }}
+      />
+      <Tabs.Screen
         name="settings"
         options={{
           title: isTeacher ? t("tabs.teacherProfile") : t("tabs.settings"),

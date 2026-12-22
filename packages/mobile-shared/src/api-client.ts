@@ -1703,4 +1703,240 @@ export class ScholoNixMobileClient {
     }
     return `${this.baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
   }
+
+  // ---- Separate Unified Communication Hub API (ImageKit / R2 Ready) ----
+
+  getCommunicationHub(params?: {
+    studentId?: string;
+  }): Promise<import("./types").CommHubWorkspaceResponse> {
+    const qs = params?.studentId
+      ? `?studentId=${encodeURIComponent(params.studentId)}`
+      : "";
+    return this.request<import("./types").CommHubWorkspaceResponse>(
+      `/api/school/communication-hub${qs}`,
+    );
+  }
+
+  getCommunicationRoomDetail(
+    roomId: string,
+  ): Promise<import("./types").CommHubRoomDetailResponse> {
+    return this.request<import("./types").CommHubRoomDetailResponse>(
+      `/api/school/communication-hub/rooms/${encodeURIComponent(roomId)}`,
+    );
+  }
+
+  mutateCommunicationHub(
+    body: { action: string } & Record<string, unknown>,
+  ): Promise<{ success: true } & Record<string, unknown>> {
+    return this.request("/api/school/communication-hub", {
+      method: "POST",
+      body,
+    });
+  }
+
+  async uploadCommunicationAttachment(formData: FormData): Promise<{
+    success: true;
+    attachment: import("./types").CommHubAttachmentDTO;
+  }> {
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      ...(await this.getAuthHeaders()),
+    };
+    const response = await this.fetchImpl(`${this.baseUrl}/api/school/communication-hub/upload`, {
+      method: "POST",
+      headers,
+      body: formData,
+    });
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+    if (response.status === 401) {
+      await this.onUnauthorized?.();
+    }
+    if (!response.ok) {
+      throw parseApiErrorPayload(response.status, payload);
+    }
+    this.onOnlineConfirmed?.();
+    return payload as Awaited<ReturnType<ScholoNixMobileClient["uploadCommunicationAttachment"]>>;
+  }
+
+  resolveCommHubAssetUrl(url: string): string {
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      return url;
+    }
+    return `${this.baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+  }
+
+  // ---- Separate Notice Board API (Reuses Notices + ImageKit / R2 Ready) ----
+
+  getNoticeBoard(params?: {
+    tab?: "all" | "important" | "myclass" | "archived";
+    academicYear?: string;
+    className?: string;
+    sectionName?: string;
+    category?: string;
+    status?: string;
+    priority?: string;
+    search?: string;
+    studentId?: string;
+  }): Promise<import("./types").NoticeBoardWorkspaceResponse> {
+    const query = new URLSearchParams();
+    if (params?.tab) query.set("tab", params.tab);
+    if (params?.academicYear) query.set("academicYear", params.academicYear);
+    if (params?.className) query.set("className", params.className);
+    if (params?.sectionName) query.set("sectionName", params.sectionName);
+    if (params?.category) query.set("category", params.category);
+    if (params?.status) query.set("status", params.status);
+    if (params?.priority) query.set("priority", params.priority);
+    if (params?.search) query.set("search", params.search);
+    if (params?.studentId) query.set("studentId", params.studentId);
+    const qs = query.toString();
+    return this.request<import("./types").NoticeBoardWorkspaceResponse>(
+      `/api/school/notice-board${qs ? `?${qs}` : ""}`,
+    );
+  }
+
+  mutateNoticeBoard(
+    body: { action: string } & Record<string, unknown>,
+  ): Promise<{ success: true } & Record<string, unknown>> {
+    return this.request("/api/school/notice-board", {
+      method: "POST",
+      body,
+    });
+  }
+
+  async uploadNoticeBoardAsset(formData: FormData): Promise<{
+    success: true;
+    asset: {
+      storageKey: string;
+      storageProvider: "imagekit" | "r2" | "local" | "memory";
+      fileId: string | null;
+      fileUrl: string;
+      previewUrl: string;
+      downloadUrl: string;
+      fileName: string;
+      mimeType: string;
+      fileSizeBytes: number;
+      sizeKb: number;
+    };
+  }> {
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      ...(await this.getAuthHeaders()),
+    };
+    const response = await this.fetchImpl(`${this.baseUrl}/api/school/notice-board/upload`, {
+      method: "POST",
+      headers,
+      body: formData,
+    });
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+    if (response.status === 401) {
+      await this.onUnauthorized?.();
+    }
+    if (!response.ok) {
+      throw parseApiErrorPayload(response.status, payload);
+    }
+    this.onOnlineConfirmed?.();
+    return payload as Awaited<ReturnType<ScholoNixMobileClient["uploadNoticeBoardAsset"]>>;
+  }
+
+  resolveNoticeBoardAssetUrl(url: string): string {
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      return url;
+    }
+    return `${this.baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+  }
+
+  // ---- Separate Paginated Circulars API (ImageKit / R2 Ready) ----
+
+  getCirculars(params?: {
+    tab?: "all" | "active" | "expiring" | "archived";
+    academicYear?: string;
+    department?: string;
+    status?: string;
+    priority?: string;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+    studentId?: string;
+  }): Promise<import("./types").CircularsWorkspaceResponse> {
+    const query = new URLSearchParams();
+    if (params?.tab) query.set("tab", params.tab);
+    if (params?.academicYear) query.set("academicYear", params.academicYear);
+    if (params?.department) query.set("department", params.department);
+    if (params?.status) query.set("status", params.status);
+    if (params?.priority) query.set("priority", params.priority);
+    if (params?.search) query.set("search", params.search);
+    if (params?.page) query.set("page", String(params.page));
+    if (params?.pageSize) query.set("pageSize", String(params.pageSize));
+    if (params?.studentId) query.set("studentId", params.studentId);
+    const qs = query.toString();
+    return this.request<import("./types").CircularsWorkspaceResponse>(
+      `/api/school/circulars${qs ? `?${qs}` : ""}`,
+    );
+  }
+
+  mutateCirculars(
+    body: { action: string } & Record<string, unknown>,
+  ): Promise<{ success: true } & Record<string, unknown>> {
+    return this.request("/api/school/circulars", {
+      method: "POST",
+      body,
+    });
+  }
+
+  async uploadCircularAsset(formData: FormData): Promise<{
+    success: true;
+    asset: {
+      storageKey: string;
+      storageProvider: "imagekit" | "r2" | "local" | "memory";
+      fileId: string | null;
+      fileUrl: string;
+      previewUrl: string;
+      downloadUrl: string;
+      fileName: string;
+      mimeType: string;
+      fileSizeBytes: number;
+      sizeKb: number;
+    };
+  }> {
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      ...(await this.getAuthHeaders()),
+    };
+    const response = await this.fetchImpl(`${this.baseUrl}/api/school/circulars/upload`, {
+      method: "POST",
+      headers,
+      body: formData,
+    });
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+    if (response.status === 401) {
+      await this.onUnauthorized?.();
+    }
+    if (!response.ok) {
+      throw parseApiErrorPayload(response.status, payload);
+    }
+    this.onOnlineConfirmed?.();
+    return payload as Awaited<ReturnType<ScholoNixMobileClient["uploadCircularAsset"]>>;
+  }
+
+  resolveCircularAssetUrl(url: string): string {
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      return url;
+    }
+    return `${this.baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+  }
 }

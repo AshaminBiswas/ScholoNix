@@ -2637,11 +2637,12 @@ const styles = StyleSheet.create({
   hero: {
     paddingHorizontal: 16,
     paddingTop: 14,
-    paddingBottom: 34,
+    paddingBottom: 22,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
     overflow: "hidden",
     position: "relative",
+    zIndex: 1,
   },
   heroBlob1: {
     position: "absolute",
@@ -2691,7 +2692,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  main: { paddingHorizontal: 16, marginTop: -18, gap: 12 },
+  main: { paddingHorizontal: 16, paddingTop: 14, gap: 12, position: "relative", zIndex: 2 },
   tabShell: {
     flexDirection: "row",
     borderRadius: 999,

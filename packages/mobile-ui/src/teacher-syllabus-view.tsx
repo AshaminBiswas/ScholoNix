@@ -1024,8 +1024,7 @@ export function TeacherSyllabusView({
             </LinearGradient>
 
             <ScrollView
-              contentContainerStyle={{ padding: SPACING.md, gap: 12, paddingBottom: 36 }}
-              style={{ marginTop: -22 }}
+              contentContainerStyle={{ padding: SPACING.md, gap: 12, paddingBottom: 110 }}
             >
               {(() => {
                 const subTopics = detailUnits.flatMap((u) => u.topics);
@@ -1173,8 +1172,7 @@ export function TeacherSyllabusView({
           </LinearGradient>
 
           <ScrollView
-            contentContainerStyle={{ padding: SPACING.md, gap: 12, paddingBottom: 36 }}
-            style={{ marginTop: -22 }}
+            contentContainerStyle={{ padding: SPACING.md, gap: 12, paddingBottom: 110 }}
           >
             <View
               style={[
@@ -1542,7 +1540,7 @@ const styles = StyleSheet.create({
   actionGradText: { fontSize: 13, fontWeight: "700", color: "#FFFFFF" },
   detailHeader: {
     paddingTop: Platform.OS === "ios" ? 56 : 36,
-    paddingBottom: 38,
+    paddingBottom: 22,
     paddingHorizontal: 16,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,

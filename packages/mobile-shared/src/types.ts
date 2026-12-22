@@ -2923,3 +2923,312 @@ export interface StudentNotesWorkspaceResponse {
   archivedNotes: StudentNoteDTO[];
   studentFeed: StudentNoteDTO[];
 }
+
+// ---- Unified Communication Hub Module (Separate API, ImageKit / R2 Ready) ----
+
+export type CommHubTabKey = "messages" | "notices" | "circulars" | "events";
+export type CommHubRecipientCategory = "GROUPS" | "STUDENTS" | "PARENTS" | "TEACHERS" | "STAFF";
+
+export interface CommHubAttachmentDTO {
+  id: string;
+  scope: "MESSAGE" | "NOTICE" | "CIRCULAR";
+  storageProvider: "imagekit" | "r2" | "local" | "memory";
+  storageKey: string;
+  fileId: string | null;
+  fileUrl: string | null;
+  downloadUrl: string;
+  fileName: string;
+  mimeType: string;
+  fileSizeBytes: number;
+  createdAt: string;
+}
+
+export interface CommHubRoomDTO {
+  id: string;
+  type: "CLASS" | "GROUP" | "DM";
+  title: string;
+  participantCount: number;
+  roleTags: CommHubRecipientCategory[];
+  lastMessagePreview: string;
+  lastMessageAt: string | null;
+  unreadCount: number;
+  isMuted: boolean;
+}
+
+export interface CommHubRecipientDTO {
+  id: string;
+  category: CommHubRecipientCategory;
+  targetType: "ROOM" | "USER";
+  roomId: string | null;
+  userId: string | null;
+  label: string;
+  subtitle: string;
+  badgeLabel: string;
+  recipientCount: number;
+}
+
+export interface CommHubNoticeDTO {
+  id: string;
+  circularNumber: string;
+  category: string;
+  title: string;
+  body: string;
+  publishedBy: string;
+  publishDate: string;
+  validUntil: string | null;
+  targetAudience: string;
+  requiresAcknowledgement: boolean;
+  isReadByMe: boolean;
+  isAcknowledgedByMe: boolean;
+  attachments: Array<{
+    id: string;
+    name: string;
+    fileUrl: string | null;
+    mimeType: string | null;
+    sizeKb: number | null;
+  }>;
+}
+
+export interface CommHubCircularDTO {
+  id: string;
+  circularNumber: string;
+  title: string;
+  body: string;
+  department: string;
+  applicableTo: string;
+  publishDate: string;
+  validUntil: string | null;
+  pageCount: number;
+  downloadCount: number;
+  storageProvider: "imagekit" | "r2" | "local" | "memory" | null;
+  storageKey: string | null;
+  fileUrl: string | null;
+  downloadUrl: string | null;
+  fileName: string | null;
+  mimeType: string | null;
+  fileSizeBytes: number;
+  audienceRoles: string[];
+  createdByName: string;
+  createdByUserId: string;
+  createdAt: string;
+}
+
+export interface CommHubEventDTO {
+  id: string;
+  title: string;
+  categoryName: string;
+  status: string;
+  startDate: string;
+  endDate: string;
+  startTime: string | null;
+  endTime: string | null;
+  venueName: string | null;
+  organizerName: string | null;
+  description: string | null;
+  isRsvpedByMe: boolean;
+  rsvpCount: number;
+}
+
+export interface CommHubMessageDTO {
+  id: string;
+  roomId: string;
+  senderId: string;
+  senderName: string;
+  senderRole: string;
+  isMine: boolean;
+  body: string;
+  subject: string | null;
+  replyToMessageId: string | null;
+  replyToSnippet: string | null;
+  attachment: CommHubAttachmentDTO | null;
+  createdAt: string;
+}
+
+export interface CommHubRoomDetailResponse {
+  success: true;
+  room: CommHubRoomDTO;
+  participants: Array<{
+    userId: string;
+    userName: string;
+    role: string;
+  }>;
+  messages: CommHubMessageDTO[];
+}
+
+export interface CommHubWorkspaceResponse {
+  success: true;
+  canManageCirculars: boolean;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+    maxFileSizeBytes: number;
+  };
+  stats: {
+    messagesCount: number;
+    unreadMessagesCount: number;
+    noticesCount: number;
+    eventsCount: number;
+    circularsCount: number;
+  };
+  rooms: CommHubRoomDTO[];
+  recipients: CommHubRecipientDTO[];
+  notices: CommHubNoticeDTO[];
+  circulars: CommHubCircularDTO[];
+  events: CommHubEventDTO[];
+}
+
+// ---- Dedicated Notice Board Module (Reuses Authoritative Notices + ImageKit / R2) ----
+
+export type NoticeBoardTabKey = "all" | "important" | "myclass" | "archived";
+export type NoticeBoardStatusLabel = "Important" | "Active" | "Expiring Soon" | "Archived";
+
+export interface NoticeBoardAttachmentDTO {
+  id: string;
+  name: string;
+  fileUrl: string | null;
+  previewUrl: string | null;
+  downloadUrl: string | null;
+  mimeType: string | null;
+  sizeKb: number | null;
+  extension: string;
+}
+
+export interface NoticeBoardItemDTO {
+  id: string;
+  circularNumber: string;
+  title: string;
+  body: string;
+  category: string;
+  priority: "NORMAL" | "IMPORTANT" | "URGENT";
+  statusLabel: NoticeBoardStatusLabel;
+  isPinned: boolean;
+  isExpiringSoon: boolean;
+  isExpired: boolean;
+  isReadByMe: boolean;
+  isImportantByMe: boolean;
+  isArchivedByMe: boolean;
+  isAcknowledgedByMe: boolean;
+  requiresAcknowledgement: boolean;
+  targetScope: "WHOLE_SCHOOL" | "CLASSES";
+  targetClasses: string[];
+  targetSections: string[];
+  targetClassesLabel: string;
+  audienceRoles: string[];
+  publishedBy: string;
+  publishDate: string;
+  expiryDate: string | null;
+  updatedAt: string;
+  attachments: NoticeBoardAttachmentDTO[];
+}
+
+export interface NoticeBoardWorkspaceResponse {
+  success: true;
+  canPublish: boolean;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+    maxFileSizeBytes: number;
+  };
+  filters: {
+    tab: NoticeBoardTabKey;
+    academicYear: string;
+    className: string;
+    sectionName: string;
+    category: string;
+    status: string;
+    priority: string;
+    search: string;
+  };
+  filterOptions: {
+    academicYears: string[];
+    classes: string[];
+    sections: string[];
+    categories: string[];
+  };
+  stats: {
+    total: number;
+    active: number;
+    expiringSoon: number;
+    archived: number;
+    unreadCount: number;
+  };
+  notices: NoticeBoardItemDTO[];
+}
+
+// ---- Dedicated Official Circulars Module (Paginated, ImageKit / R2 Ready) ----
+
+export type CircularsTabKey = "all" | "active" | "expiring" | "archived";
+export type CircularStatusLabel = "Important" | "Active" | "Expiring Soon" | "Archived";
+
+export interface CircularAttachmentDTO {
+  id: string;
+  name: string;
+  fileUrl: string | null;
+  previewUrl: string | null;
+  downloadUrl: string | null;
+  mimeType: string | null;
+  sizeKb: number | null;
+  extension: string;
+}
+
+export interface CircularItemDTO {
+  id: string;
+  source: "school_circular" | "notice_circular";
+  circularNumber: string;
+  title: string;
+  body: string;
+  department: string;
+  applicableTo: string;
+  priority: "NORMAL" | "IMPORTANT" | "URGENT";
+  statusLabel: CircularStatusLabel;
+  isExpiringSoon: boolean;
+  isArchived: boolean;
+  isReadByMe: boolean;
+  isAcknowledgedByMe: boolean;
+  publishDate: string;
+  validUntil: string | null;
+  pageCount: number;
+  downloadCount: number;
+  publishedBy: string;
+  audienceRoles: string[];
+  attachments: CircularAttachmentDTO[];
+  createdAt: string;
+}
+
+export interface CircularsWorkspaceResponse {
+  success: true;
+  canPublish: boolean;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+    maxFileSizeBytes: number;
+  };
+  filters: {
+    tab: CircularsTabKey;
+    academicYear: string;
+    department: string;
+    status: string;
+    priority: string;
+    search: string;
+  };
+  filterOptions: {
+    academicYears: string[];
+    departments: string[];
+  };
+  stats: {
+    total: number;
+    active: number;
+    expiringSoon: number;
+    archived: number;
+  };
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+  circulars: CircularItemDTO[];
+}

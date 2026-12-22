@@ -165,6 +165,60 @@ export function resolveStudentNotesStorageProviderName(): StorageProviderName {
 }
 
 /**
+ * Resolves the active storage provider for Communication Hub attachments (PDF/DOC/JPG/PNG/TXT).
+ * Honors `COMMUNICATION_STORAGE_PROVIDER` (`imagekit | r2 | local | auto`) so files use
+ * ImageKit today and flip seamlessly to Cloudflare R2 later.
+ */
+export function resolveCommunicationStorageProviderName(): StorageProviderName {
+  if (process.env.NODE_ENV === "test") {
+    return "memory";
+  }
+
+  const explicit = (process.env.COMMUNICATION_STORAGE_PROVIDER || "auto").trim().toLowerCase();
+  if (explicit === "imagekit") return "imagekit";
+  if (explicit === "r2") return "r2";
+  if (explicit === "local") return "local";
+
+  return resolveStorageProviderName();
+}
+
+/**
+ * Resolves the active storage provider for Notice Board attachments (PDF/DOC/JPG/PNG/TXT).
+ * Honors `NOTICE_BOARD_STORAGE_PROVIDER` (`imagekit | r2 | local | auto`) so files use
+ * ImageKit today and flip seamlessly to Cloudflare R2 later.
+ */
+export function resolveNoticeBoardStorageProviderName(): StorageProviderName {
+  if (process.env.NODE_ENV === "test") {
+    return "memory";
+  }
+
+  const explicit = (process.env.NOTICE_BOARD_STORAGE_PROVIDER || "auto").trim().toLowerCase();
+  if (explicit === "imagekit") return "imagekit";
+  if (explicit === "r2") return "r2";
+  if (explicit === "local") return "local";
+
+  return resolveStorageProviderName();
+}
+
+/**
+ * Resolves the active storage provider for Official Circulars attachments (PDF/DOC/JPG/PNG/TXT).
+ * Honors `CIRCULARS_STORAGE_PROVIDER` (`imagekit | r2 | local | auto`) so files use
+ * ImageKit today and flip seamlessly to Cloudflare R2 later.
+ */
+export function resolveCircularsStorageProviderName(): StorageProviderName {
+  if (process.env.NODE_ENV === "test") {
+    return "memory";
+  }
+
+  const explicit = (process.env.CIRCULARS_STORAGE_PROVIDER || "auto").trim().toLowerCase();
+  if (explicit === "imagekit") return "imagekit";
+  if (explicit === "r2") return "r2";
+  if (explicit === "local") return "local";
+
+  return resolveStorageProviderName();
+}
+
+/**
  * Returns an `ObjectStorageAdapter` for a specific provider (useful when reading
  * or deleting legacy records stored on ImageKit after migrating new uploads to R2).
  */
@@ -223,6 +277,21 @@ export function getReportsHubStorageAdapter(): ObjectStorageAdapter {
 /** Returns the active `ObjectStorageAdapter` for Student Notes files. */
 export function getStudentNotesStorageAdapter(): ObjectStorageAdapter {
   return getStorageAdapterByProvider(resolveStudentNotesStorageProviderName());
+}
+
+/** Returns the active `ObjectStorageAdapter` for Communication Hub attachments. */
+export function getCommunicationStorageAdapter(): ObjectStorageAdapter {
+  return getStorageAdapterByProvider(resolveCommunicationStorageProviderName());
+}
+
+/** Returns the active `ObjectStorageAdapter` for Notice Board attachments. */
+export function getNoticeBoardStorageAdapter(): ObjectStorageAdapter {
+  return getStorageAdapterByProvider(resolveNoticeBoardStorageProviderName());
+}
+
+/** Returns the active `ObjectStorageAdapter` for Official Circulars attachments. */
+export function getCircularsStorageAdapter(): ObjectStorageAdapter {
+  return getStorageAdapterByProvider(resolveCircularsStorageProviderName());
 }
 
 export { createImageKitStorageAdapter, getImageKitConfig } from "./imagekit-adapter";

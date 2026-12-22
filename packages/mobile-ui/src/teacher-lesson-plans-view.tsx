@@ -1390,8 +1390,7 @@ export function TeacherLessonPlansView({
             </LinearGradient>
 
             <ScrollView
-              contentContainerStyle={{ padding: SPACING.md, gap: 12, paddingBottom: 36 }}
-              style={{ marginTop: -22 }}
+              contentContainerStyle={{ padding: SPACING.md, gap: 12, paddingBottom: 110 }}
             >
               {(() => {
                 const st = statusMeta(selectedPlan.status);
@@ -1956,7 +1955,7 @@ const styles = StyleSheet.create({
   },
   detailHeader: {
     paddingTop: Platform.OS === "ios" ? 56 : 36,
-    paddingBottom: 38,
+    paddingBottom: 22,
     paddingHorizontal: 16,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,

@@ -193,13 +193,13 @@ export default function TeacherMoreScreen() {
           key: "notice",
           label: t("teacher.toolNotice"),
           icon: <FileText size={24} color={tokens.teal} />,
-          onPress: () => router.push("/(driver)/teacher-messages?tab=notices" as Href),
+          onPress: () => router.push("/(driver)/teacher-notice-board" as Href),
         },
         {
           key: "circulars",
           label: t("teacher.toolCirculars"),
           icon: <ClipboardCheck size={24} color={tokens.warning} />,
-          onPress: () => router.push("/(driver)/teacher-messages?tab=notifications" as Href),
+          onPress: () => router.push("/(driver)/teacher-circulars" as Href),
         },
         {
           key: "event",

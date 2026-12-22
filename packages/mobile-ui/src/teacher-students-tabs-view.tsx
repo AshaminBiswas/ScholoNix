@@ -1226,8 +1226,7 @@ export function StudentProfileDetailModal({
         </LinearGradient>
 
         <ScrollView
-          contentContainerStyle={{ padding: SPACING.md, gap: 12, paddingBottom: 36 }}
-          style={{ marginTop: -20 }}
+          contentContainerStyle={{ padding: SPACING.md, gap: 12, paddingBottom: 110 }}
         >
           {/* Identity Card */}
           <View
@@ -1845,7 +1844,7 @@ const styles = StyleSheet.create({
   },
   profileHeader: {
     paddingTop: Platform.OS === "ios" ? 56 : 36,
-    paddingBottom: 38,
+    paddingBottom: 22,
     paddingHorizontal: 16,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
