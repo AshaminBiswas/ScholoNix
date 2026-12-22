@@ -320,6 +320,8 @@ export const EXTENSION_CANONICAL_MIME: Record<string, readonly string[]> = {
   ],
   doc: ["application/msword"],
   ppt: ["application/vnd.ms-powerpoint"],
+  mp4: ["video/mp4", "application/mp4"],
+  zip: ["application/zip", "application/x-zip-compressed", "multipart/x-zip"],
 };
 
 export function normalizeUploadedMime(rawMime: string | undefined | null): string {
@@ -447,6 +449,21 @@ export function matchesExtensionMagicHeader(bytes: Uint8Array, ext: string): boo
     const ole = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
     if (bytes.length < ole.length) return false;
     return ole.every((b, idx) => bytes[idx] === b);
+  }
+
+  if (ext === "mp4") {
+    // ISO Base Media File Format: bytes 4..7 are ASCII "ftyp"
+    return bytes.length >= 12 && startsWithAscii(bytes, "ftyp", 4);
+  }
+
+  if (ext === "zip") {
+    return (
+      bytes.length >= 4 &&
+      bytes[0] === 0x50 &&
+      bytes[1] === 0x4b &&
+      (bytes[2] === 0x03 || bytes[2] === 0x05) &&
+      (bytes[3] === 0x04 || bytes[3] === 0x06)
+    );
   }
 
   if (ext === "txt" || ext === "md" || ext === "csv") {

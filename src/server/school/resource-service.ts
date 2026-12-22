@@ -130,6 +130,7 @@ export const resourceService = {
   async getResourcesForPortalViewer(params: {
     schoolId: string;
     assignedClasses: Array<{ className: string; sectionName?: string | null }>;
+    studentIds?: string[];
   }): Promise<StudyResourceRecord[]> {
     const state = await resourceStore.getState(params.schoolId);
     return state.resources
@@ -137,9 +138,10 @@ export const resourceService = {
         isResourceVisibleToStudentOrParent({
           resource: res,
           assignedClasses: params.assignedClasses,
+          studentIds: params.studentIds,
         }),
       )
-      .slice(0, 20);
+      .slice(0, 30);
   },
 
   async getWorkspace(actor: ResourceActorContext): Promise<StudyResourcesWorkspaceSnapshot> {
@@ -165,6 +167,8 @@ export const resourceService = {
       if (upperRole === "TEACHER") {
         if (res.status !== "ACTIVE") return false;
         if (res.uploadedByUserId === actor.userId) return true;
+        if ((res.visibility ?? "PUBLISHED") === "DRAFT") return false;
+        if (res.sharedWithTeacherIds?.includes(actor.userId)) return true;
         if (assignedClasses.length === 0) return true;
         return assignedClasses.some(
           (c) => c.className.trim().toLowerCase() === res.className.trim().toLowerCase(),
@@ -220,6 +224,7 @@ export const resourceService = {
     );
 
     const active = visibleResources.filter((r) => r.status === "ACTIVE");
+    const storageInfo = resourceStorage.getStorageInfo();
 
     return {
       schoolId: actor.schoolId,
@@ -230,12 +235,18 @@ export const resourceService = {
       viewerUserId: actor.userId,
       availableClasses,
       availableSubjects,
+      storageInfo,
       summary: {
         totalResources: active.length,
         pdfCount: active.filter((r) => r.resourceType === "PDF").length,
         notesCount: active.filter((r) => r.resourceType === "NOTES").length,
         worksheetCount: active.filter((r) => r.resourceType === "WORKSHEET").length,
         presentationCount: active.filter((r) => r.resourceType === "PRESENTATION").length,
+        videoCount: active.filter((r) => r.resourceType === "VIDEO").length,
+        archiveCount: active.filter((r) => r.resourceType === "ARCHIVE").length,
+        draftCount: active.filter((r) => (r.visibility ?? "PUBLISHED") === "DRAFT").length,
+        scheduledCount: active.filter((r) => r.visibility === "SCHEDULED").length,
+        sharedWithMeCount: active.filter((r) => r.uploadedByUserId !== actor.userId).length,
         folderCount: folders.length,
         totalDownloads: active.reduce((sum, r) => sum + r.downloadCount, 0),
       },
@@ -264,36 +275,84 @@ export const resourceService = {
         targetClassName: input.className,
       });
 
+      const attachments = (input.attachments ?? []).map((att) => ({
+        ...att,
+        storageKey: att.storageKey ?? null,
+        storageProvider: att.storageProvider ?? null,
+        fileId: att.fileId ?? null,
+        fileExtension: att.fileExtension ?? null,
+        mimeType: att.mimeType ?? null,
+        externalUrl: att.externalUrl ?? null,
+      }));
+      for (const att of attachments) {
+        if (att.storageKey) {
+          assertTenantScopedResourceKey(actor.schoolId, att.storageKey);
+        }
+      }
+
       if (input.storageKey) {
         assertTenantScopedResourceKey(actor.schoolId, input.storageKey);
-      } else if (!input.noteContent?.trim() && !input.externalUrl?.trim()) {
+      } else if (
+        attachments.length === 0 &&
+        !input.noteContent?.trim() &&
+        !input.externalUrl?.trim()
+      ) {
         throw new ValidationError(
           "Upload a file, enter study notes content, or provide a valid document link.",
         );
       }
 
+      const primaryAtt = attachments[0];
       const folderName =
         input.folderName?.trim() || `${input.className.trim()} · ${input.subjectName.trim()}`;
+      const effectiveVisibility = input.visibility ?? "PUBLISHED";
+      const storageKey = input.storageKey?.trim() || primaryAtt?.storageKey?.trim() || null;
+      const storageProvider =
+        input.storageProvider ??
+        primaryAtt?.storageProvider ??
+        (storageKey ? resourceStorage.getStorageInfo().activeProvider : null);
 
       const record: StudyResourceRecord = {
         id: randomUUID(),
         schoolId: actor.schoolId,
         title: input.title,
+        topic: input.topic?.trim() || null,
         description: input.description?.trim() || null,
         resourceType: input.resourceType,
+        academicYear: input.academicYear?.trim() || null,
         className: input.className,
         sectionName: input.sectionName || "ALL",
         subjectName: input.subjectName,
         folderName,
-        storageKey: input.storageKey?.trim() || null,
-        fileName: input.fileName?.trim() || null,
-        fileExtension: input.fileExtension?.trim() || (input.noteContent ? "txt" : null),
-        mimeType: input.mimeType?.trim() || (input.noteContent ? "text/plain" : null),
+        storageKey,
+        storageProvider,
+        fileId: input.fileId?.trim() || primaryAtt?.fileId?.trim() || null,
+        fileName: input.fileName?.trim() || primaryAtt?.fileName?.trim() || null,
+        fileExtension:
+          input.fileExtension?.trim() ||
+          primaryAtt?.fileExtension?.trim() ||
+          (input.noteContent ? "txt" : null),
+        mimeType:
+          input.mimeType?.trim() ||
+          primaryAtt?.mimeType?.trim() ||
+          (input.noteContent ? "text/plain" : null),
         fileSizeBytes:
           input.fileSizeBytes ??
+          primaryAtt?.fileSizeBytes ??
           (input.noteContent ? Buffer.byteLength(input.noteContent, "utf8") : null),
+        pageCount: input.pageCount ?? null,
+        attachments: attachments.length > 0 ? attachments : undefined,
         noteContent: input.noteContent?.trim() || null,
-        externalUrl: input.externalUrl?.trim() || null,
+        externalUrl: input.externalUrl?.trim() || primaryAtt?.externalUrl?.trim() || null,
+        visibility: effectiveVisibility,
+        shareMode: input.shareMode ?? "SPECIFIC_CLASS",
+        targetClasses: input.targetClasses,
+        targetStudentIds: input.targetStudentIds,
+        sharedWithTeacherIds: input.sharedWithTeacherIds,
+        availableFrom: input.availableFrom?.trim() || nowIso.slice(0, 10),
+        expiresAt: input.expiresAt?.trim() || null,
+        allowDownload: input.allowDownload ?? true,
+        allowView: input.allowView ?? true,
         uploadedByUserId: actor.userId,
         uploadedByName: actor.userName,
         uploadedByRole: actor.role,
@@ -321,6 +380,8 @@ export const resourceService = {
           resourceType: record.resourceType,
           className: record.className,
           subjectName: record.subjectName,
+          visibility: record.visibility,
+          storageProvider: record.storageProvider,
         },
       });
 
@@ -334,6 +395,17 @@ export const resourceService = {
         targetClassName: input.className,
       });
 
+      if (input.storageKey) {
+        assertTenantScopedResourceKey(actor.schoolId, input.storageKey);
+      }
+      if (input.attachments) {
+        for (const att of input.attachments) {
+          if (att.storageKey) {
+            assertTenantScopedResourceKey(actor.schoolId, att.storageKey);
+          }
+        }
+      }
+
       let updated!: StudyResourceRecord;
       await resourceStore.saveState(actor.schoolId, (state) => {
         const idx = state.resources.findIndex((r) => r.id === input.resourceId);
@@ -342,21 +414,92 @@ export const resourceService = {
         if (!isLeadership && prev.uploadedByUserId !== actor.userId) {
           throw new AuthorizationError("Forbidden: Teachers can only edit their own uploaded resources.");
         }
+        const nextAttachments = input.attachments
+          ? input.attachments.map((att) => ({
+              ...att,
+              storageKey: att.storageKey ?? null,
+              storageProvider: att.storageProvider ?? null,
+              fileId: att.fileId ?? null,
+              fileExtension: att.fileExtension ?? null,
+              mimeType: att.mimeType ?? null,
+              externalUrl: att.externalUrl ?? null,
+            }))
+          : prev.attachments;
+        const primaryAtt = nextAttachments?.[0];
         updated = {
           ...prev,
           title: input.title,
-          description: input.description?.trim() || null,
+          topic: input.topic !== undefined ? input.topic?.trim() || null : prev.topic,
+          description:
+            input.description !== undefined ? input.description?.trim() || null : prev.description,
           resourceType: input.resourceType,
+          academicYear:
+            input.academicYear !== undefined ? input.academicYear?.trim() || null : prev.academicYear,
           className: input.className,
           sectionName: input.sectionName || "ALL",
           subjectName: input.subjectName,
           folderName:
             input.folderName?.trim() || `${input.className.trim()} · ${input.subjectName.trim()}`,
+          noteContent:
+            input.noteContent !== undefined ? input.noteContent?.trim() || null : prev.noteContent,
+          externalUrl:
+            input.externalUrl !== undefined ? input.externalUrl?.trim() || null : prev.externalUrl,
+          storageKey:
+            input.storageKey !== undefined
+              ? input.storageKey?.trim() || null
+              : primaryAtt?.storageKey ?? prev.storageKey,
+          storageProvider:
+            input.storageProvider !== undefined
+              ? input.storageProvider
+              : primaryAtt?.storageProvider ?? prev.storageProvider,
+          fileId: input.fileId !== undefined ? input.fileId : primaryAtt?.fileId ?? prev.fileId,
+          fileName:
+            input.fileName !== undefined
+              ? input.fileName?.trim() || null
+              : primaryAtt?.fileName ?? prev.fileName,
+          fileExtension:
+            input.fileExtension !== undefined
+              ? input.fileExtension?.trim() || null
+              : primaryAtt?.fileExtension ?? prev.fileExtension,
+          mimeType:
+            input.mimeType !== undefined
+              ? input.mimeType?.trim() || null
+              : primaryAtt?.mimeType ?? prev.mimeType,
+          fileSizeBytes:
+            input.fileSizeBytes !== undefined
+              ? input.fileSizeBytes
+              : primaryAtt?.fileSizeBytes ?? prev.fileSizeBytes,
+          pageCount: input.pageCount !== undefined ? input.pageCount : prev.pageCount,
+          attachments: nextAttachments,
+          visibility: input.visibility ?? prev.visibility ?? "PUBLISHED",
+          shareMode: input.shareMode ?? prev.shareMode ?? "SPECIFIC_CLASS",
+          targetClasses: input.targetClasses ?? prev.targetClasses,
+          targetStudentIds: input.targetStudentIds ?? prev.targetStudentIds,
+          sharedWithTeacherIds: input.sharedWithTeacherIds ?? prev.sharedWithTeacherIds,
+          availableFrom:
+            input.availableFrom !== undefined
+              ? input.availableFrom?.trim() || null
+              : prev.availableFrom,
+          expiresAt:
+            input.expiresAt !== undefined ? input.expiresAt?.trim() || null : prev.expiresAt,
+          allowDownload: input.allowDownload ?? prev.allowDownload ?? true,
+          allowView: input.allowView ?? prev.allowView ?? true,
           updatedAt: nowIso,
         };
         const nextList = [...state.resources];
         nextList[idx] = updated;
         return { ...state, resources: nextList };
+      });
+
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "STUDY_RESOURCE_UPDATED",
+        entityType: "study_resources",
+        entityId: updated.id,
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+        details: { title: updated.title, visibility: updated.visibility },
       });
 
       return { resource: updated };
@@ -380,7 +523,7 @@ export const resourceService = {
     }
 
     // DELETE_RESOURCE
-    let storageKeyToDelete: string | null = null;
+    const objectsToDelete: Array<{ storageKey: string; storageProvider?: string | null }> = [];
     await resourceStore.saveState(actor.schoolId, (state) => {
       const idx = state.resources.findIndex((r) => r.id === input.resourceId);
       if (idx < 0) throw new NotFoundError("Study resource not found.");
@@ -388,17 +531,31 @@ export const resourceService = {
       if (!isLeadership && prev.uploadedByUserId !== actor.userId) {
         throw new AuthorizationError("Forbidden: Teachers can only delete their own uploaded resources.");
       }
-      storageKeyToDelete = prev.storageKey;
+      if (prev.storageKey) {
+        objectsToDelete.push({
+          storageKey: prev.storageKey,
+          storageProvider: prev.storageProvider ?? null,
+        });
+      }
+      for (const att of prev.attachments ?? []) {
+        if (att.storageKey && !objectsToDelete.some((x) => x.storageKey === att.storageKey)) {
+          objectsToDelete.push({
+            storageKey: att.storageKey,
+            storageProvider: att.storageProvider ?? prev.storageProvider ?? null,
+          });
+        }
+      }
       return {
         ...state,
         resources: state.resources.filter((r) => r.id !== input.resourceId),
       };
     });
 
-    if (storageKeyToDelete) {
+    for (const obj of objectsToDelete) {
       await resourceStorage.deleteStudyFile({
         schoolId: actor.schoolId,
-        storageKey: storageKeyToDelete,
+        storageKey: obj.storageKey,
+        storageProvider: obj.storageProvider,
       });
     }
 
@@ -410,6 +567,7 @@ export const resourceService = {
       entityId: input.resourceId,
       ipAddress: actor.ipAddress,
       userAgent: actor.userAgent,
+      details: { deletedObjectsCount: objectsToDelete.length },
     });
 
     return { deletedId: input.resourceId };
@@ -418,16 +576,26 @@ export const resourceService = {
   async resolveDownload(
     actor: ResourceActorContext,
     resourceId: string,
+    options?: {
+      attachmentId?: string;
+      disposition?: "inline" | "attachment";
+      preferSignedUrl?: boolean;
+    },
   ): Promise<
     | {
         kind: "buffer";
         buffer: Buffer;
         fileName: string;
         mimeType: string;
+        disposition: "inline" | "attachment";
       }
     | {
         kind: "redirect";
         externalUrl: string;
+        provider?: string;
+        expiresInSeconds?: number;
+        fileName?: string;
+        mimeType?: string;
       }
   > {
     authorize(
@@ -444,6 +612,7 @@ export const resourceService = {
     const isLeadership = isResourceLeadership(actor.role);
     const upperRole = actor.role.toUpperCase();
     const assignedClasses = await resolveAssignedClassesForActor(actor);
+    const disposition = options?.disposition ?? "attachment";
 
     if (!isLeadership) {
       if (resource.status !== "ACTIVE") {
@@ -461,8 +630,25 @@ export const resourceService = {
             }.`,
           );
         }
+        if (disposition === "attachment" && resource.allowDownload === false) {
+          throw new AuthorizationError(
+            "Forbidden: Downloading is disabled for this study material (view only).",
+          );
+        }
+        if (disposition === "inline" && resource.allowView === false) {
+          throw new AuthorizationError("Forbidden: Viewing is disabled for this study material.");
+        }
       }
     }
+
+    const selectedAtt = options?.attachmentId
+      ? resource.attachments?.find((a) => a.id === options.attachmentId)
+      : undefined;
+    const effectiveStorageKey = selectedAtt?.storageKey ?? resource.storageKey;
+    const effectiveProvider = selectedAtt?.storageProvider ?? resource.storageProvider ?? null;
+    const effectiveFileName = selectedAtt?.fileName ?? resource.fileName;
+    const effectiveMimeType = selectedAtt?.mimeType ?? resource.mimeType;
+    const effectiveExternalUrl = selectedAtt?.externalUrl ?? resource.externalUrl;
 
     await resourceStore.saveState(actor.schoolId, (cur) => ({
       ...cur,
@@ -479,19 +665,47 @@ export const resourceService = {
       entityId: resourceId,
       ipAddress: actor.ipAddress,
       userAgent: actor.userAgent,
-      details: { title: resource.title, role: actor.role },
+      details: {
+        title: resource.title,
+        role: actor.role,
+        disposition,
+        storageProvider: effectiveProvider,
+      },
     });
 
-    if (resource.storageKey) {
+    if (effectiveStorageKey) {
+      if (options?.preferSignedUrl) {
+        const signed = await resourceStorage.getSignedDownloadUrl({
+          schoolId: actor.schoolId,
+          storageKey: effectiveStorageKey,
+          storageProvider: effectiveProvider,
+          disposition,
+          downloadFilename: effectiveFileName || undefined,
+          expiresInSeconds: 300,
+        });
+        if (signed) {
+          return {
+            kind: "redirect",
+            externalUrl: signed.url,
+            provider: signed.provider,
+            expiresInSeconds: signed.expiresInSeconds,
+            fileName: effectiveFileName || undefined,
+            mimeType: effectiveMimeType || undefined,
+          };
+        }
+      }
+
       const obj = await resourceStorage.readStudyFile({
         schoolId: actor.schoolId,
-        storageKey: resource.storageKey,
+        storageKey: effectiveStorageKey,
+        storageProvider: effectiveProvider,
       });
       return {
         kind: "buffer",
         buffer: obj.buffer,
-        fileName: resource.fileName || obj.fileName,
-        mimeType: resource.mimeType || obj.mimeType,
+        fileName: effectiveFileName || obj.fileName,
+        mimeType: effectiveMimeType || obj.mimeType,
+        disposition,
       };
     }
 
@@ -505,11 +719,12 @@ export const resourceService = {
         ),
         fileName: `${safeTitle}.txt`,
         mimeType: "text/plain; charset=utf-8",
+        disposition,
       };
     }
 
-    if (resource.externalUrl) {
-      return { kind: "redirect", externalUrl: resource.externalUrl };
+    if (effectiveExternalUrl) {
+      return { kind: "redirect", externalUrl: effectiveExternalUrl };
     }
 
     throw new NotFoundError("No downloadable file or note content attached to this resource.");

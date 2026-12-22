@@ -118,6 +118,8 @@ const TYPE_BADGE: Record<StudyResourceType, string> = {
   NOTES: "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
   WORKSHEET: "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300",
   PRESENTATION: "bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300",
+  VIDEO: "bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300",
+  ARCHIVE: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
 };
 
 export function StudyResourcesWorkspace({
@@ -590,6 +592,15 @@ export function StudyResourcesWorkspace({
               <span className="rounded-full bg-[#F6F2FF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#4666E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
                 {planTier}
               </span>
+              {workspace.storageInfo && (
+                <span className="rounded-full bg-[#E6F9F2] px-2.5 py-0.5 text-[10px] font-extrabold text-[#065F46] dark:bg-[#0A3A2B] dark:text-[#6EE7B7]">
+                  {workspace.storageInfo.activeProvider === "r2"
+                    ? "Storage: Cloudflare R2"
+                    : workspace.storageInfo.activeProvider === "imagekit"
+                      ? "Storage: ImageKit · R2 Ready"
+                      : `Storage: ${workspace.storageInfo.activeProvider.toUpperCase()} · R2 Ready`}
+                </span>
+              )}
             </div>
             <p className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
               Manage study materials, notes, worksheets, presentations and YouTube learning links for students.
@@ -1501,6 +1512,8 @@ export function StudyResourcesWorkspace({
                   <option value="NOTES">Notes</option>
                   <option value="WORKSHEET">Worksheet</option>
                   <option value="PRESENTATION">Presentation</option>
+                  <option value="VIDEO">Video (MP4)</option>
+                  <option value="ARCHIVE">Archive (ZIP)</option>
                 </select>
                 {(filterSubject !== "ALL" || filterType !== "ALL" || filterClass !== "ALL" || selectedFolderKey !== "ALL") && (
                   <button
@@ -2941,6 +2954,8 @@ export function StudyResourcesWorkspace({
                 <option value="NOTES">Study Notes</option>
                 <option value="WORKSHEET">Worksheet</option>
                 <option value="PRESENTATION">Presentation (PPT/PPTX)</option>
+                <option value="VIDEO">Video Lesson (MP4)</option>
+                <option value="ARCHIVE">Archive Pack (ZIP)</option>
               </select>
             </div>
 

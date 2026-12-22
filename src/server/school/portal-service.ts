@@ -1,6 +1,7 @@
 import "server-only";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { authRepository } from "@/server/auth/auth-repository";
+import { platformRepository } from "@/server/platform/platform-repository";
 import { contactVerificationService } from "@/server/auth/contact-verification-service";
 import { studentRepository } from "@/server/school/student-repository";
 import { studentDossierRepository } from "@/server/school/student-dossier-repository";
@@ -11,7 +12,11 @@ import { attendanceService } from "@/server/school/attendance-service";
 import { examsService } from "@/server/school/exams-service";
 import { examsRepository } from "@/server/school/exams-repository";
 import { feesService } from "@/server/school/fees-service";
-import { portalCoreStore, type TeacherExamScheduleMetaRecord } from "@/server/school/portal-core-store";
+import {
+  DEFAULT_LESSON_PLAN_TEMPLATES,
+  portalCoreStore,
+  type TeacherExamScheduleMetaRecord,
+} from "@/server/school/portal-core-store";
 import { communicationService } from "@/server/school/communication-service";
 import { resourceService } from "@/server/school/resource-service";
 import { leaderboardService } from "@/server/school/leaderboard-service";
@@ -25,6 +30,7 @@ import {
   computeFeeItemAnnualPaise,
 } from "@/modules/school/admissions/types";
 import { buildPortalFeeBreakdownAndInvoices } from "@/modules/fees/calculator";
+import { calculateExamResultsForExam } from "@/modules/exams/calculator";
 import { AuthorizationError, NotFoundError, ValidationError } from "@/lib/errors";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { logger } from "@/lib/logger";
@@ -75,6 +81,10 @@ import type {
   TeacherHomeworkSettingsState,
   TeacherHomeworkSubmissionType,
   TeacherHomeworkTargetMode,
+  TeacherLeaveAttachment,
+  TeacherLeaveDurationMode,
+  TeacherLeaveHalfDaySession,
+  TeacherLeavePolicyConfig,
   TeacherLeaveStatus,
   TeacherLeaveType,
   TeacherMockExamItem,
@@ -762,6 +772,7 @@ async function buildPortalEnrichment(params: {
             assignedClasses: [
               { className: params.className, sectionName: params.sectionName ?? "A" },
             ],
+            studentIds: params.studentId ? [params.studentId] : undefined,
           })
           .catch(() => [])
       : Promise.resolve([]),
@@ -1405,12 +1416,17 @@ async function buildTeacherOperationalEnrichment(params: {
   homeworkDrafts: TeacherHomeworkDraftItem[];
   homeworkSettings: TeacherHomeworkSettingsState;
   dailyClassLogs: TeacherDailyClassLogItem[];
+  lessonPlans: NonNullable<TeacherPortalPayload["lessonPlans"]>;
+  lessonPlanTemplates: NonNullable<TeacherPortalPayload["lessonPlanTemplates"]>;
+  syllabusUnits: NonNullable<TeacherPortalPayload["syllabusUnits"]>;
   mockExams: TeacherMockExamItem[];
   questionPapers: TeacherQuestionPaperItem[];
   questionBankItems: TeacherQuestionBankItem[];
   notices: TeacherNoticeItem[];
   notifications: NonNullable<TeacherPortalPayload["notifications"]>;
   leaveRequests: NonNullable<TeacherPortalPayload["leaveRequests"]>;
+  leavePolicy: TeacherPortalPayload["leavePolicy"];
+  leaveBalance: TeacherPortalPayload["leaveBalance"];
   studentLeaveRequests: NonNullable<TeacherPortalPayload["studentLeaveRequests"]>;
   contactVerification: TeacherPortalPayload["contactVerification"];
 }> {
@@ -1460,6 +1476,11 @@ async function buildTeacherOperationalEnrichment(params: {
     homeworkSettings,
     commsNotices,
     examScheduleMeta,
+    leavePolicy,
+    leaveBalance,
+    monthAttendanceSessions,
+    lessonPlans,
+    syllabusUnits,
   ] =
     await Promise.all([
       resolveSchoolInfo(params.actor.schoolId, params.actor.schoolName),
@@ -1551,6 +1572,41 @@ async function buildTeacherOperationalEnrichment(params: {
       portalCoreStore
         .listExamScheduleMeta({ schoolId: params.actor.schoolId })
         .catch(() => ({} as Record<string, TeacherExamScheduleMetaRecord>)),
+      portalCoreStore.getTeacherLeavePolicy(params.actor.schoolId),
+      portalCoreStore.getTeacherLeaveBalance({
+        schoolId: params.actor.schoolId,
+        teacherId: params.teacherId,
+      }),
+      (() => {
+        const now = new Date(`${attendanceDate}T00:00:00Z`);
+        const startIso = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
+          .toISOString()
+          .slice(0, 10);
+        const endIso = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0))
+          .toISOString()
+          .slice(0, 10);
+        return attendanceRepository
+          .listSessionsWithEntriesInRange({
+            schoolId: params.actor.schoolId,
+            startDateIso: startIso,
+            endDateIso: endIso,
+            asPlatformAdmin: params.isPreviewMode,
+          })
+          .catch(() => []);
+      })(),
+      portalCoreStore.listLessonPlans({
+        schoolId: params.actor.schoolId,
+        teacherId: params.teacherId,
+        isLeadership: params.isPreviewMode,
+      }),
+      portalCoreStore.listSyllabusUnits({
+        schoolId: params.actor.schoolId,
+        isLeadership: params.isPreviewMode,
+        classPairs: params.classAssignments.map((ca) => ({
+          className: ca.className,
+          sectionName: ca.sectionName || "A",
+        })),
+      }),
     ]);
 
   const rosterByStudentId = new Map<string, TeacherRosterStudentItem>();
@@ -1585,6 +1641,29 @@ async function buildTeacherOperationalEnrichment(params: {
           a.sectionName.trim().toLowerCase() === (st.currentSection || "A").trim().toLowerCase()),
     );
     const existing = rosterByStudentId.get(st.id);
+    const matchingSubjects = Array.from(
+      new Set(
+        params.classAssignments
+          .filter(
+            (a) =>
+              a.className.trim().toLowerCase() === st.currentGrade.trim().toLowerCase() &&
+              (!a.sectionName ||
+                a.sectionName.trim().toLowerCase() === (st.currentSection || "A").trim().toLowerCase()) &&
+              a.subjectName,
+          )
+          .map((a) => a.subjectName),
+      ),
+    );
+    const effectiveStatus: TeacherRosterStudentItem["status"] =
+      st.inactiveReason === "ON_LEAVE"
+        ? "ON_LEAVE"
+        : st.status === "INACTIVE"
+          ? "INACTIVE"
+          : st.status === "TRANSFERRED"
+            ? "TRANSFERRED"
+            : "ACTIVE";
+    const isClassTeacher =
+      existing?.isClassTeacher ?? Boolean(matchingAssignment?.isClassTeacher);
     rosterByStudentId.set(st.id, {
       id: existing?.id ?? st.id,
       studentId: st.id,
@@ -1595,9 +1674,76 @@ async function buildTeacherOperationalEnrichment(params: {
       rollNumber: st.currentRollNumber ?? null,
       guardianName: st.guardianName ?? null,
       guardianPhone: st.guardianPhone ?? null,
+      guardianEmail: st.guardianEmail ?? null,
       subjectName: existing?.subjectName ?? matchingAssignment?.subjectName ?? null,
-      isClassTeacher: existing?.isClassTeacher ?? Boolean(matchingAssignment?.isClassTeacher),
+      isClassTeacher,
+      dateOfBirth: st.dateOfBirth ?? null,
+      gender: st.gender ?? null,
+      status: effectiveStatus,
+      photoKey: st.photoKey ?? null,
+      academicYear: st.currentAcademicYear ?? null,
+      classTeacherName: isClassTeacher ? params.actor.userName : null,
+      assignedSubjects: matchingSubjects,
+      monthlyAttendancePct: null,
+      examAveragePct: null,
+      examGrade: null,
+      homeworkSubmittedCount: 0,
+      homeworkTotalCount: 0,
     });
+  }
+
+  // Enrich monthly attendance % from canonical attendance sessions
+  if (monthAttendanceSessions.length > 0 && rosterByStudentId.size > 0) {
+    const attCounts = new Map<string, { present: number; total: number }>();
+    for (const sess of monthAttendanceSessions) {
+      for (const entry of sess.entries ?? []) {
+        if (!rosterByStudentId.has(entry.studentId)) continue;
+        const u = String(entry.status || "").toUpperCase();
+        if (u !== "PRESENT" && u !== "ABSENT" && u !== "LATE" && u !== "LEAVE" && u !== "ON_LEAVE" && u !== "EXCUSED") {
+          continue;
+        }
+        const curr = attCounts.get(entry.studentId) ?? { present: 0, total: 0 };
+        curr.total += 1;
+        if (u === "PRESENT" || u === "LATE") curr.present += 1;
+        attCounts.set(entry.studentId, curr);
+      }
+    }
+    for (const [sid, counts] of attCounts.entries()) {
+      const target = rosterByStudentId.get(sid);
+      if (target && counts.total > 0) {
+        target.monthlyAttendancePct = Math.round((counts.present / counts.total) * 1000) / 10;
+      }
+    }
+  }
+
+  // Enrich latest exam average % & grade from canonical exams calculator
+  if (examsWs && examsWs.exams.length > 0 && rosterByStudentId.size > 0) {
+    const latestExam = examsWs.exams[0];
+    if (latestExam) {
+      const rosterInputs = Array.from(rosterByStudentId.values()).map((r) => ({
+        id: r.studentId,
+        studentName: r.studentName,
+        admissionNumber: r.admissionNumber,
+        className: r.className,
+        sectionName: r.sectionName,
+        academicYear: r.academicYear ?? "",
+      }));
+      const calculated = calculateExamResultsForExam({
+        examId: latestExam.id,
+        papers: examsWs.papers,
+        marks: examsWs.marks,
+        students: rosterInputs,
+        gradingScale: examsWs.gradingScale,
+      });
+      for (const res of calculated) {
+        if (res.evaluatedCount === 0) continue;
+        const target = rosterByStudentId.get(res.studentId);
+        if (target) {
+          target.examAveragePct = Math.round(res.percentage * 10) / 10;
+          target.examGrade = res.grade;
+        }
+      }
+    }
   }
 
   const rosterStudents = Array.from(rosterByStudentId.values()).sort((a, b) => {
@@ -1782,6 +1928,10 @@ async function buildTeacherOperationalEnrichment(params: {
       }
       const normStatus =
         String(row.status).toUpperCase() === "SUBMITTED" ? "SUBMITTED" : "PENDING";
+      stu.homeworkTotalCount = (stu.homeworkTotalCount ?? 0) + 1;
+      if (normStatus === "SUBMITTED") {
+        stu.homeworkSubmittedCount = (stu.homeworkSubmittedCount ?? 0) + 1;
+      }
       group.totalStudents += 1;
       if (normStatus === "SUBMITTED") {
         group.submittedCount += 1;
@@ -1822,12 +1972,17 @@ async function buildTeacherOperationalEnrichment(params: {
     homeworkDrafts,
     homeworkSettings,
     dailyClassLogs,
+    lessonPlans,
+    lessonPlanTemplates: DEFAULT_LESSON_PLAN_TEMPLATES,
+    syllabusUnits,
     mockExams,
     questionPapers,
     questionBankItems,
     notices,
     notifications,
     leaveRequests,
+    leavePolicy,
+    leaveBalance,
     studentLeaveRequests,
     contactVerification,
   };
@@ -2795,6 +2950,7 @@ export const portalService = {
           linkedGuardians: [],
           upcomingEvents,
           timetableSlots: [],
+          classTimetableSlots: [],
           attendanceDate: enrichment.attendanceDate,
           todayAttendanceSessions: [],
           assignedExamPapers: [],
@@ -2802,6 +2958,8 @@ export const portalService = {
           notices: enrichment.notices,
           notifications: enrichment.notifications,
           leaveRequests: enrichment.leaveRequests,
+          leavePolicy: enrichment.leavePolicy,
+          leaveBalance: enrichment.leaveBalance,
           studentLeaveRequests: enrichment.studentLeaveRequests,
           contactVerification: enrichment.contactVerification,
         };
@@ -2819,6 +2977,11 @@ export const portalService = {
         }),
       );
 
+      const memScope = buildTeacherAssignmentScope(
+        classAssignments,
+        teacher.assignedClasses,
+        teacher.subjects,
+      );
       const timetableSlots: NonNullable<TeacherPortalPayload["timetableSlots"]> =
         structure.timetable.status === "PUBLISHED"
           ? structure.timetable.slots
@@ -2836,6 +2999,32 @@ export const portalService = {
                 startTime: slot.startTime,
                 endTime: slot.endTime,
                 subjectName: slot.subjectName,
+                subjectCode: slot.subjectCode || null,
+                teacherName: slot.teacherName || null,
+                academicYear: slot.academicYear || null,
+                roomNumber: slot.roomNumber,
+              }))
+          : [];
+      const classTimetableSlots: NonNullable<TeacherPortalPayload["classTimetableSlots"]> =
+        structure.timetable.status === "PUBLISHED"
+          ? structure.timetable.slots
+              .filter((slot) =>
+                isPreviewMode
+                  ? true
+                  : matchesTeacherClassSection(memScope, slot.className, slot.sectionName || "A"),
+              )
+              .map((slot) => ({
+                id: slot.id,
+                className: slot.className,
+                sectionName: slot.sectionName,
+                dayOfWeek: slot.dayOfWeek,
+                periodNumber: slot.periodNumber,
+                startTime: slot.startTime,
+                endTime: slot.endTime,
+                subjectName: slot.subjectName,
+                subjectCode: slot.subjectCode || null,
+                teacherName: slot.teacherName || null,
+                academicYear: slot.academicYear || null,
                 roomNumber: slot.roomNumber,
               }))
           : [];
@@ -2883,6 +3072,7 @@ export const portalService = {
         linkedGuardians: [],
         upcomingEvents,
         timetableSlots,
+        classTimetableSlots,
         attendanceDate: enrichment.attendanceDate,
         todayAttendanceSessions: enrichment.todayAttendanceSessions,
         assignedExamPapers: enrichment.assignedExamPapers,
@@ -2891,12 +3081,17 @@ export const portalService = {
         homeworkDrafts: enrichment.homeworkDrafts,
         homeworkSettings: enrichment.homeworkSettings,
         dailyClassLogs: enrichment.dailyClassLogs,
+        lessonPlans: enrichment.lessonPlans,
+        lessonPlanTemplates: enrichment.lessonPlanTemplates,
+        syllabusUnits: enrichment.syllabusUnits,
         mockExams: enrichment.mockExams,
         questionPapers: enrichment.questionPapers,
         questionBankItems: enrichment.questionBankItems,
         notices: enrichment.notices,
         notifications: enrichment.notifications,
         leaveRequests: enrichment.leaveRequests,
+        leavePolicy: enrichment.leavePolicy,
+        leaveBalance: enrichment.leaveBalance,
         studentLeaveRequests: enrichment.studentLeaveRequests,
         contactVerification: enrichment.contactVerification,
       };
@@ -2996,6 +3191,7 @@ export const portalService = {
             linkedGuardians: [],
             events,
             timetableSlots: [],
+            classTimetableSlots: [],
             subjects: [] as string[],
             assignedClasses: [] as string[],
           };
@@ -3090,8 +3286,49 @@ export const portalService = {
                     startTime: slot.startTime,
                     endTime: slot.endTime,
                     subjectName: slot.subjectName,
+                    subjectCode: slot.subjectCode || null,
+                    teacherName: slot.teacherName || null,
+                    academicYear: slot.academicYear || null,
                     roomNumber: slot.roomNumber,
                   }))
+              : [],
+          classTimetableSlots:
+            structure.timetable.status === "PUBLISHED"
+              ? (() => {
+                  const dbScope = buildTeacherAssignmentScope(
+                    assignments.map((a) => ({
+                      className: a.academicClass.name,
+                      sectionName: "",
+                      subjectName: a.subject.name,
+                    })),
+                    assignedClasses,
+                    subjects,
+                  );
+                  return structure.timetable.slots
+                    .filter((slot) =>
+                      isPreviewMode
+                        ? true
+                        : matchesTeacherClassSection(
+                            dbScope,
+                            slot.className,
+                            slot.sectionName || "A",
+                          ),
+                    )
+                    .map((slot) => ({
+                      id: slot.id,
+                      className: slot.className,
+                      sectionName: slot.sectionName,
+                      dayOfWeek: slot.dayOfWeek,
+                      periodNumber: slot.periodNumber,
+                      startTime: slot.startTime,
+                      endTime: slot.endTime,
+                      subjectName: slot.subjectName,
+                      subjectCode: slot.subjectCode || null,
+                      teacherName: slot.teacherName || null,
+                      academicYear: slot.academicYear || null,
+                      roomNumber: slot.roomNumber,
+                    }));
+                })()
               : [],
           subjects,
           assignedClasses,
@@ -3133,6 +3370,7 @@ export const portalService = {
         linkedGuardians: dbResult.linkedGuardians,
         upcomingEvents: dbResult.events,
         timetableSlots: dbResult.timetableSlots,
+        classTimetableSlots: dbResult.classTimetableSlots,
         attendanceDate: enrichment.attendanceDate,
         todayAttendanceSessions: enrichment.todayAttendanceSessions,
         assignedExamPapers: enrichment.assignedExamPapers,
@@ -3141,12 +3379,17 @@ export const portalService = {
         homeworkDrafts: enrichment.homeworkDrafts,
         homeworkSettings: enrichment.homeworkSettings,
         dailyClassLogs: enrichment.dailyClassLogs,
+        lessonPlans: enrichment.lessonPlans,
+        lessonPlanTemplates: enrichment.lessonPlanTemplates,
+        syllabusUnits: enrichment.syllabusUnits,
         mockExams: enrichment.mockExams,
         questionPapers: enrichment.questionPapers,
         questionBankItems: enrichment.questionBankItems,
         notices: enrichment.notices,
         notifications: enrichment.notifications,
         leaveRequests: enrichment.leaveRequests,
+        leavePolicy: enrichment.leavePolicy,
+        leaveBalance: enrichment.leaveBalance,
         studentLeaveRequests: enrichment.studentLeaveRequests,
         contactVerification: enrichment.contactVerification,
       };
@@ -3448,10 +3691,17 @@ export const portalService = {
     actor: PortalActorContext,
     input: {
       teacherId?: string | null;
+      academicYear?: string | null;
       leaveType: TeacherLeaveType;
+      durationMode?: TeacherLeaveDurationMode;
+      halfDaySession?: TeacherLeaveHalfDaySession | null;
       fromDate: string;
       toDate: string;
       reason: string;
+      contactNumber?: string | null;
+      alternateContact?: string | null;
+      saveAsDraft?: boolean;
+      attachments?: TeacherLeaveAttachment[];
     },
   ) {
     const isLeadership = isSchoolLeadership(actor.role);
@@ -3474,32 +3724,53 @@ export const portalService = {
       );
     }
 
-    const [daysCount, approverUserIds] = await Promise.all([
-      Promise.resolve(computeInclusiveDays(input.fromDate, input.toDate)),
-      resolveLeadershipUserIds(actor.schoolId),
-    ]);
+    const durationMode: TeacherLeaveDurationMode = input.durationMode ?? "FULL";
+    const effectiveToDate = durationMode === "HALF" ? input.fromDate : input.toDate;
+    if (effectiveToDate < input.fromDate) {
+      throw new ValidationError("End date must be on or after start date.");
+    }
+
+    const daysCount =
+      durationMode === "HALF"
+        ? 0.5
+        : computeInclusiveDays(input.fromDate, effectiveToDate);
+
+    const approverUserIds = input.saveAsDraft
+      ? []
+      : await resolveLeadershipUserIds(actor.schoolId);
+
     const record = await portalCoreStore.createTeacherLeaveRequest({
       schoolId: actor.schoolId,
       teacherId: resolvedTeacher.teacher.id,
       teacherName: resolvedTeacher.teacher.fullName,
       requesterUserId: actor.userId,
+      academicYear: input.academicYear || undefined,
       leaveType: input.leaveType,
+      durationMode,
+      halfDaySession: durationMode === "HALF" ? input.halfDaySession ?? "FIRST_HALF" : null,
       fromDate: input.fromDate,
-      toDate: input.toDate,
+      toDate: effectiveToDate,
       daysCount,
       reason: input.reason,
+      contactNumber: input.contactNumber,
+      alternateContact: input.alternateContact,
+      attachments: input.attachments,
+      status: input.saveAsDraft ? "DRAFT" : "PENDING",
       approverUserIds,
     });
 
     await logAuditEvent({
       schoolId: actor.schoolId,
       actorId: actor.userId,
-      action: "PORTAL_TEACHER_LEAVE_SUBMITTED",
+      action: input.saveAsDraft
+        ? "PORTAL_TEACHER_LEAVE_DRAFT_SAVED"
+        : "PORTAL_TEACHER_LEAVE_SUBMITTED",
       entityType: "teacher_leave_requests",
       entityId: record.id,
       details: {
         teacherId: record.teacherId,
         leaveType: record.leaveType,
+        durationMode,
         fromDate: record.fromDate,
         toDate: record.toDate,
         daysCount: record.daysCount,
@@ -3509,12 +3780,153 @@ export const portalService = {
     return record;
   },
 
+  async updateTeacherLeaveRequest(
+    actor: PortalActorContext,
+    input: {
+      requestId: string;
+      leaveType?: TeacherLeaveType;
+      durationMode?: TeacherLeaveDurationMode;
+      halfDaySession?: TeacherLeaveHalfDaySession | null;
+      fromDate?: string;
+      toDate?: string;
+      reason?: string;
+      contactNumber?: string | null;
+      alternateContact?: string | null;
+      saveAsDraft?: boolean;
+      attachments?: TeacherLeaveAttachment[];
+    },
+  ) {
+    const isLeadership = isSchoolLeadership(actor.role);
+    const nextFrom = input.fromDate;
+    const nextMode = input.durationMode;
+    const nextTo = nextMode === "HALF" && nextFrom ? nextFrom : input.toDate;
+    if (nextFrom && nextTo && nextTo < nextFrom) {
+      throw new ValidationError("End date must be on or after start date.");
+    }
+    const daysCount =
+      nextMode === "HALF"
+        ? 0.5
+        : nextFrom && nextTo
+          ? computeInclusiveDays(nextFrom, nextTo)
+          : undefined;
+
+    try {
+      return await portalCoreStore.updateTeacherLeaveRequest({
+        schoolId: actor.schoolId,
+        requestId: input.requestId,
+        actorUserId: actor.userId,
+        isLeadership,
+        patch: {
+          leaveType: input.leaveType,
+          durationMode: nextMode,
+          halfDaySession: input.halfDaySession,
+          fromDate: nextFrom,
+          toDate: nextTo,
+          daysCount,
+          reason: input.reason,
+          contactNumber: input.contactNumber,
+          alternateContact: input.alternateContact,
+          attachments: input.attachments,
+          ...(input.saveAsDraft !== undefined
+            ? { status: input.saveAsDraft ? "DRAFT" : "PENDING" }
+            : {}),
+        },
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message === "FORBIDDEN_OWNER") {
+        throw new AuthorizationError("Forbidden: You can only edit your own leave requests.");
+      }
+      if (err instanceof Error && err.message === "INVALID_STATUS_FOR_EDIT") {
+        throw new ValidationError("Only Draft or Pending leave requests can be edited.");
+      }
+      throw err;
+    }
+  },
+
+  async withdrawTeacherLeaveRequest(
+    actor: PortalActorContext,
+    input: { requestId: string },
+  ) {
+    try {
+      const updated = await portalCoreStore.withdrawTeacherLeaveRequest({
+        schoolId: actor.schoolId,
+        requestId: input.requestId,
+        actorUserId: actor.userId,
+        isLeadership: isSchoolLeadership(actor.role),
+      });
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "PORTAL_TEACHER_LEAVE_WITHDRAWN",
+        entityType: "teacher_leave_requests",
+        entityId: updated.id,
+        details: { teacherId: updated.teacherId },
+      });
+      return updated;
+    } catch (err) {
+      if (err instanceof Error && err.message === "FORBIDDEN_OWNER") {
+        throw new AuthorizationError("Forbidden: You can only withdraw your own leave requests.");
+      }
+      if (err instanceof Error && err.message === "INVALID_STATUS_FOR_WITHDRAW") {
+        throw new ValidationError("Only Draft or Pending leave requests can be withdrawn.");
+      }
+      throw err;
+    }
+  },
+
+  async requestTeacherLeaveCancellation(
+    actor: PortalActorContext,
+    input: { requestId: string; reason: string },
+  ) {
+    const approverUserIds = await resolveLeadershipUserIds(actor.schoolId);
+    try {
+      return await portalCoreStore.requestTeacherLeaveCancellation({
+        schoolId: actor.schoolId,
+        requestId: input.requestId,
+        actorUserId: actor.userId,
+        isLeadership: isSchoolLeadership(actor.role),
+        reason: input.reason,
+        approverUserIds,
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message === "FORBIDDEN_OWNER") {
+        throw new AuthorizationError("Forbidden: You can only request cancellation of your own leave.");
+      }
+      if (err instanceof Error && err.message === "INVALID_STATUS_FOR_CANCEL") {
+        throw new ValidationError("Cancellation requests are only allowed for Approved leaves.");
+      }
+      throw err;
+    }
+  },
+
+  async updateTeacherLeavePolicy(
+    actor: PortalActorContext,
+    patch: Partial<Omit<TeacherLeavePolicyConfig, "updatedAt">>,
+  ) {
+    if (!isSchoolLeadership(actor.role)) {
+      throw new AuthorizationError(
+        "Forbidden: Only School Administrators or Principals can update leave policy.",
+      );
+    }
+    const updated = await portalCoreStore.updateTeacherLeavePolicy(actor.schoolId, patch);
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "TEACHER_LEAVE_POLICY_UPDATED",
+      entityType: "teacher_leave_policy",
+      entityId: actor.schoolId,
+      details: { minNoticeHours: updated.minNoticeHours, maxConsecutiveDays: updated.maxConsecutiveDays },
+    });
+    return updated;
+  },
+
   async reviewTeacherLeaveRequest(
     actor: PortalActorContext,
     input: {
       requestId: string;
-      status: Exclude<TeacherLeaveStatus, "PENDING">;
+      status: Extract<TeacherLeaveStatus, "APPROVED" | "REJECTED" | "CANCELLED">;
       reviewerNote?: string | null;
+      substituteTeacherName?: string | null;
     },
   ) {
     if (!isSchoolLeadership(actor.role)) {
@@ -3523,11 +3935,59 @@ export const portalService = {
       );
     }
 
+    // Link approved substitute teacher updates to students/parents in affected classes.
+    let notifyUserIds: string[] = [];
+    if (input.status === "APPROVED" && input.substituteTeacherName?.trim()) {
+      const [allReqs, teacherSnap, studentSnap, parentSnap, schoolUsers] = await Promise.all([
+        portalCoreStore.listTeacherLeaveRequests({
+          schoolId: actor.schoolId,
+          isLeadership: true,
+        }),
+        teacherRepository.getSnapshot(actor.schoolId).catch(() => null),
+        studentRepository.getSnapshot(actor.schoolId).catch(() => null),
+        parentRepository.getSnapshot(actor.schoolId).catch(() => null),
+        platformRepository.listSchoolUsers(actor.schoolId).catch(() => []),
+      ]);
+      const targetReq = allReqs.find((r) => r.id === input.requestId);
+      const teacher = teacherSnap?.teachers.find((t) => t.id === targetReq?.teacherId);
+      const classes = new Set(
+        (teacher?.allocations ?? []).map(
+          (a) => `${a.className.trim().toLowerCase()}::${(a.sectionName || "A").trim().toLowerCase()}`,
+        ),
+      );
+      if (classes.size > 0) {
+        const affectedEmails = new Set<string>();
+        const affectedStudentIds = new Set<string>();
+        for (const s of studentSnap?.students ?? []) {
+          const key = `${s.currentGrade.trim().toLowerCase()}::${(s.currentSection || "A").trim().toLowerCase()}`;
+          if (classes.has(key)) {
+            affectedStudentIds.add(s.id);
+            if (s.email) affectedEmails.add(s.email.trim().toLowerCase());
+            if (s.guardianEmail) affectedEmails.add(s.guardianEmail.trim().toLowerCase());
+          }
+        }
+        for (const g of parentSnap?.guardians ?? []) {
+          if (g.userId && g.wards.some((w) => affectedStudentIds.has(w.studentId))) {
+            notifyUserIds.push(g.userId);
+          }
+        }
+        for (const u of schoolUsers) {
+          if (u.email && affectedEmails.has(u.email.trim().toLowerCase())) {
+            notifyUserIds.push(u.id);
+          }
+        }
+        notifyUserIds = Array.from(new Set(notifyUserIds));
+      }
+    }
+
     const updated = await portalCoreStore.reviewTeacherLeaveRequest({
       schoolId: actor.schoolId,
       requestId: input.requestId,
       status: input.status,
+      reviewerName: actor.userName,
       reviewerNote: input.reviewerNote,
+      substituteTeacherName: input.substituteTeacherName,
+      notifyUserIds,
     });
 
     await logAuditEvent({
@@ -3536,7 +3996,12 @@ export const portalService = {
       action: "PORTAL_TEACHER_LEAVE_REVIEWED",
       entityType: "teacher_leave_requests",
       entityId: updated.id,
-      details: { status: updated.status, teacherId: updated.teacherId },
+      details: {
+        status: updated.status,
+        teacherId: updated.teacherId,
+        substituteTeacherName: updated.substituteTeacherName,
+        notifiedAudienceCount: notifyUserIds.length,
+      },
     });
 
     return updated;
@@ -4683,6 +5148,378 @@ export const portalService = {
     });
 
     return result;
+  },
+
+  async updateTeacherStudentPermittedFields(
+    actor: PortalActorContext,
+    input: {
+      studentId: string;
+      rollNumber?: string | null;
+      status?: "ACTIVE" | "ON_LEAVE" | "INACTIVE";
+    },
+  ): Promise<{
+    studentId: string;
+    rollNumber: string | null;
+    status: "ACTIVE" | "ON_LEAVE" | "INACTIVE";
+  }> {
+    const upperRole = actor.role.toUpperCase();
+    const isLeadership = isSchoolLeadership(upperRole);
+    if (!isLeadership && upperRole !== "TEACHER") {
+      throw new AuthorizationError(
+        "Forbidden: Only Teachers or School Administrators can update permitted student fields.",
+      );
+    }
+
+    const studentSnap = await studentRepository.getSnapshot(actor.schoolId, {
+      asPlatformAdmin: isLeadership,
+    });
+    const student = studentSnap.students.find((s) => s.id === input.studentId);
+    if (!student) {
+      throw new NotFoundError("Student");
+    }
+
+    if (!isLeadership) {
+      const resolvedTeacher = await resolveTeacherProfileForActor(actor);
+      if (!resolvedTeacher.teacher) {
+        throw new AuthorizationError("Forbidden: Your account is not linked to a teacher profile.");
+      }
+      const scope = buildTeacherAssignmentScope(
+        resolvedTeacher.teacher.allocations.map((a) => ({
+          className: a.className,
+          sectionName: a.sectionName,
+          subjectName: a.subjectName,
+        })),
+        resolvedTeacher.teacher.assignedClasses,
+        resolvedTeacher.teacher.subjects,
+      );
+      if (
+        scope.classNames.size > 0 &&
+        !matchesTeacherClassSection(scope, student.currentGrade, student.currentSection || "A")
+      ) {
+        throw new AuthorizationError("Forbidden: Student is not in your assigned classes.");
+      }
+    }
+
+    const patch: {
+      rollNumber?: string | null;
+      status?: "ACTIVE" | "INACTIVE";
+      inactiveReason?: string | null;
+    } = {};
+
+    if (input.rollNumber !== undefined) {
+      const trimmed = (input.rollNumber ?? "").trim();
+      patch.rollNumber = trimmed.length > 0 ? trimmed.slice(0, 30) : null;
+    }
+    if (input.status !== undefined) {
+      if (input.status === "ON_LEAVE") {
+        patch.status = "ACTIVE";
+        patch.inactiveReason = "ON_LEAVE";
+      } else if (input.status === "INACTIVE") {
+        patch.status = "INACTIVE";
+        patch.inactiveReason = "MARKED_INACTIVE_BY_TEACHER";
+      } else {
+        patch.status = "ACTIVE";
+        patch.inactiveReason = null;
+      }
+    }
+
+    const updated = await studentRepository.updateStudent(
+      actor.schoolId,
+      student.id,
+      { userId: actor.userId, userName: actor.userName },
+      patch,
+      { asPlatformAdmin: isLeadership },
+    );
+
+    const effectiveStatus: "ACTIVE" | "ON_LEAVE" | "INACTIVE" =
+      updated.inactiveReason === "ON_LEAVE"
+        ? "ON_LEAVE"
+        : updated.status === "INACTIVE"
+          ? "INACTIVE"
+          : "ACTIVE";
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "TEACHER_STUDENT_PERMITTED_UPDATE",
+      entityType: "Student",
+      entityId: student.id,
+      details: {
+        updatedFields: Object.keys(input).filter((k) => k !== "studentId"),
+        rollNumber: updated.currentRollNumber,
+        status: effectiveStatus,
+      },
+    });
+
+    return {
+      studentId: updated.id,
+      rollNumber: updated.currentRollNumber ?? null,
+      status: effectiveStatus,
+    };
+  },
+
+  async saveTeacherLessonPlan(
+    actor: PortalActorContext,
+    input: {
+      id?: string | null;
+      academicYear: string;
+      className: string;
+      sectionName: string;
+      subjectName: string;
+      chapter: string;
+      topicTitle: string;
+      plannedDate: string;
+      periodsCount: number;
+      teachingMethod: string;
+      objectives: string[];
+      resources?: string | null;
+      timeline: Array<{ label: string; durationMins: number }>;
+      status: "DRAFT" | "PENDING" | "IN_PROGRESS" | "COMPLETED";
+      templateKey?: string | null;
+    },
+  ) {
+    const upperRole = actor.role.toUpperCase();
+    const isLeadership = isSchoolLeadership(upperRole);
+    if (!isLeadership && upperRole !== "TEACHER") {
+      throw new AuthorizationError("Forbidden: Only Teachers or School Admin can manage lesson plans.");
+    }
+    const resolvedTeacher = await resolveTeacherProfileForActor(actor);
+    const teacherId = resolvedTeacher.teacher?.id ?? actor.userId;
+    const teacherName = resolvedTeacher.teacher?.fullName ?? actor.userName;
+    if (!isLeadership && resolvedTeacher.teacher) {
+      const scope = buildTeacherAssignmentScope(
+        resolvedTeacher.teacher.allocations.map((a) => ({
+          className: a.className,
+          sectionName: a.sectionName,
+          subjectName: a.subjectName,
+        })),
+        resolvedTeacher.teacher.assignedClasses,
+        resolvedTeacher.teacher.subjects,
+      );
+      if (
+        scope.classNames.size > 0 &&
+        !matchesTeacherClassSection(scope, input.className, input.sectionName || "A")
+      ) {
+        throw new AuthorizationError("Forbidden: You are not assigned to this class/section.");
+      }
+    }
+    const saved = await portalCoreStore.saveLessonPlan({
+      schoolId: actor.schoolId,
+      teacherId,
+      teacherName,
+      isLeadership,
+      ...input,
+    });
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "TEACHER_LESSON_PLAN_SAVED",
+      entityType: "teacher_lesson_plans",
+      entityId: saved.id,
+      details: {
+        className: saved.className,
+        sectionName: saved.sectionName,
+        subjectName: saved.subjectName,
+        status: saved.status,
+      },
+    });
+    return saved;
+  },
+
+  async updateTeacherLessonPlanStatus(
+    actor: PortalActorContext,
+    input: {
+      planId: string;
+      status: "DRAFT" | "PENDING" | "IN_PROGRESS" | "COMPLETED";
+    },
+  ) {
+    const upperRole = actor.role.toUpperCase();
+    const isLeadership = isSchoolLeadership(upperRole);
+    if (!isLeadership && upperRole !== "TEACHER") {
+      throw new AuthorizationError("Forbidden: Only Teachers or School Admin can update lesson plans.");
+    }
+    const resolvedTeacher = await resolveTeacherProfileForActor(actor);
+    const teacherId = resolvedTeacher.teacher?.id ?? actor.userId;
+    const updated = await portalCoreStore.updateLessonPlanStatus({
+      schoolId: actor.schoolId,
+      teacherId,
+      isLeadership,
+      planId: input.planId,
+      status: input.status,
+    });
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "TEACHER_LESSON_PLAN_STATUS_UPDATED",
+      entityType: "teacher_lesson_plans",
+      entityId: updated.id,
+      details: { status: updated.status },
+    });
+    return updated;
+  },
+
+  async deleteTeacherLessonPlan(
+    actor: PortalActorContext,
+    input: { planId: string },
+  ) {
+    const upperRole = actor.role.toUpperCase();
+    const isLeadership = isSchoolLeadership(upperRole);
+    if (!isLeadership && upperRole !== "TEACHER") {
+      throw new AuthorizationError("Forbidden: Only Teachers or School Admin can delete lesson plans.");
+    }
+    const resolvedTeacher = await resolveTeacherProfileForActor(actor);
+    const teacherId = resolvedTeacher.teacher?.id ?? actor.userId;
+    const res = await portalCoreStore.deleteLessonPlan({
+      schoolId: actor.schoolId,
+      teacherId,
+      isLeadership,
+      planId: input.planId,
+    });
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "TEACHER_LESSON_PLAN_DELETED",
+      entityType: "teacher_lesson_plans",
+      entityId: input.planId,
+    });
+    return res;
+  },
+
+  async saveTeacherSyllabusUnit(
+    actor: PortalActorContext,
+    input: {
+      id?: string | null;
+      academicYear: string;
+      className: string;
+      sectionName: string;
+      subjectName: string;
+      subjectCode?: string | null;
+      unitTitle: string;
+      targetDate?: string | null;
+      topics: Array<{ id?: string; title: string; periods: number; status?: "PENDING" | "IN_PROGRESS" | "COMPLETED" }>;
+    },
+  ) {
+    const upperRole = actor.role.toUpperCase();
+    const isLeadership = isSchoolLeadership(upperRole);
+    if (!isLeadership && upperRole !== "TEACHER") {
+      throw new AuthorizationError("Forbidden: Only Teachers or School Admin can manage syllabus units.");
+    }
+    const resolvedTeacher = await resolveTeacherProfileForActor(actor);
+    if (!isLeadership && resolvedTeacher.teacher) {
+      const scope = buildTeacherAssignmentScope(
+        resolvedTeacher.teacher.allocations.map((a) => ({
+          className: a.className,
+          sectionName: a.sectionName,
+          subjectName: a.subjectName,
+        })),
+        resolvedTeacher.teacher.assignedClasses,
+        resolvedTeacher.teacher.subjects,
+      );
+      if (
+        scope.classNames.size > 0 &&
+        !matchesTeacherClassSection(scope, input.className, input.sectionName || "A")
+      ) {
+        throw new AuthorizationError("Forbidden: You are not assigned to this class/section.");
+      }
+    }
+    const saved = await portalCoreStore.saveSyllabusUnit({
+      schoolId: actor.schoolId,
+      teacherId: resolvedTeacher.teacher?.id ?? actor.userId,
+      teacherName: resolvedTeacher.teacher?.fullName ?? actor.userName,
+      isLeadership,
+      ...input,
+    });
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "TEACHER_SYLLABUS_UNIT_SAVED",
+      entityType: "syllabus_units",
+      entityId: saved.id,
+      details: {
+        className: saved.className,
+        sectionName: saved.sectionName,
+        subjectName: saved.subjectName,
+        topicsCount: saved.topics.length,
+      },
+    });
+    return saved;
+  },
+
+  async updateTeacherSyllabusTopicStatus(
+    actor: PortalActorContext,
+    input: {
+      unitId: string;
+      topicId: string;
+      status: "PENDING" | "IN_PROGRESS" | "COMPLETED";
+    },
+  ) {
+    const upperRole = actor.role.toUpperCase();
+    const isLeadership = isSchoolLeadership(upperRole);
+    if (!isLeadership && upperRole !== "TEACHER") {
+      throw new AuthorizationError("Forbidden: Only Teachers or School Admin can update syllabus progress.");
+    }
+    const updated = await portalCoreStore.updateSyllabusTopicStatus({
+      schoolId: actor.schoolId,
+      unitId: input.unitId,
+      topicId: input.topicId,
+      status: input.status,
+    });
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "TEACHER_SYLLABUS_TOPIC_UPDATED",
+      entityType: "syllabus_units",
+      entityId: updated.id,
+      details: { topicId: input.topicId, status: input.status },
+    });
+    return updated;
+  },
+
+  async updateTeacherSyllabusUnitDates(
+    actor: PortalActorContext,
+    input: {
+      updates: Array<{ unitId: string; targetDate: string | null }>;
+    },
+  ) {
+    const upperRole = actor.role.toUpperCase();
+    if (!isSchoolLeadership(upperRole) && upperRole !== "TEACHER") {
+      throw new AuthorizationError("Forbidden: Only Teachers or School Admin can update syllabus schedule.");
+    }
+    const res = await portalCoreStore.updateSyllabusUnitDates({
+      schoolId: actor.schoolId,
+      updates: input.updates,
+    });
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "TEACHER_SYLLABUS_SCHEDULE_UPDATED",
+      entityType: "syllabus_units",
+      entityId: actor.schoolId,
+      details: { updatedCount: res.updatedCount },
+    });
+    return res;
+  },
+
+  async deleteTeacherSyllabusUnit(
+    actor: PortalActorContext,
+    input: { unitId: string },
+  ) {
+    const upperRole = actor.role.toUpperCase();
+    if (!isSchoolLeadership(upperRole) && upperRole !== "TEACHER") {
+      throw new AuthorizationError("Forbidden: Only Teachers or School Admin can delete syllabus units.");
+    }
+    const res = await portalCoreStore.deleteSyllabusUnit({
+      schoolId: actor.schoolId,
+      unitId: input.unitId,
+    });
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "TEACHER_SYLLABUS_UNIT_DELETED",
+      entityType: "syllabus_units",
+      entityId: input.unitId,
+    });
+    return res;
   },
 
   async logTeacherDailyClass(

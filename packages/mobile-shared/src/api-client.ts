@@ -25,8 +25,11 @@ import type {
   ParentPortalPayload,
   StudentLeaveApplicationItem,
   StudentPortalPayload,
+  StudyResourceAttachmentItem,
+  StudyResourcesWorkspaceResponse,
   TeacherHomeworkAttachmentItem,
   TeacherPortalPayload,
+  TeacherStudentsReportSummary,
   TransportWorkspaceSnapshot,
 } from "./types";
 
@@ -813,32 +816,7 @@ export class ScholoNixMobileClient {
     return this.request(`/api/mobile/events${qs}`);
   }
 
-  getStudyResourcesWorkspace(): Promise<{
-    success: true;
-    workspace: {
-      availableSubjects?: string[];
-      resources: Array<{
-        id: string;
-        title: string;
-        description?: string | null;
-        resourceType: string;
-        className: string;
-        sectionName: string;
-        subjectName: string;
-        folderName?: string | null;
-        fileName?: string | null;
-        fileExtension?: string | null;
-        mimeType?: string | null;
-        fileSizeBytes?: number | null;
-        noteContent?: string | null;
-        externalUrl?: string | null;
-        uploadedByName: string;
-        uploadedAt: string;
-        status?: string;
-        downloadCount?: number;
-      }>;
-    };
-  }> {
+  getStudyResourcesWorkspace(): Promise<StudyResourcesWorkspaceResponse> {
     return this.request("/api/school/resources");
   }
 
@@ -847,14 +825,67 @@ export class ScholoNixMobileClient {
       | {
           action: "CREATE_RESOURCE";
           title: string;
+          topic?: string | null;
           description?: string | null;
-          resourceType: "PDF" | "NOTES" | "WORKSHEET" | "PRESENTATION";
+          resourceType: "PDF" | "NOTES" | "WORKSHEET" | "PRESENTATION" | "VIDEO" | "ARCHIVE";
+          academicYear?: string | null;
           className: string;
           sectionName: string;
           subjectName: string;
           folderName?: string | null;
           noteContent?: string | null;
           externalUrl?: string | null;
+          storageKey?: string | null;
+          storageProvider?: "imagekit" | "r2" | "local" | "memory" | null;
+          fileId?: string | null;
+          fileName?: string | null;
+          fileExtension?: string | null;
+          mimeType?: string | null;
+          fileSizeBytes?: number | null;
+          pageCount?: number | null;
+          attachments?: StudyResourceAttachmentItem[];
+          visibility?: "PUBLISHED" | "DRAFT" | "SCHEDULED";
+          shareMode?: "SPECIFIC_CLASS" | "MULTIPLE_CLASSES" | "SELECTED_STUDENTS" | "SHARED_WITH_ME";
+          targetClasses?: Array<{ className: string; sectionName: string }>;
+          targetStudentIds?: string[];
+          sharedWithTeacherIds?: string[];
+          availableFrom?: string | null;
+          expiresAt?: string | null;
+          allowDownload?: boolean;
+          allowView?: boolean;
+        }
+      | {
+          action: "UPDATE_RESOURCE";
+          resourceId: string;
+          title: string;
+          topic?: string | null;
+          description?: string | null;
+          resourceType: "PDF" | "NOTES" | "WORKSHEET" | "PRESENTATION" | "VIDEO" | "ARCHIVE";
+          academicYear?: string | null;
+          className: string;
+          sectionName: string;
+          subjectName: string;
+          folderName?: string | null;
+          noteContent?: string | null;
+          externalUrl?: string | null;
+          storageKey?: string | null;
+          storageProvider?: "imagekit" | "r2" | "local" | "memory" | null;
+          fileId?: string | null;
+          fileName?: string | null;
+          fileExtension?: string | null;
+          mimeType?: string | null;
+          fileSizeBytes?: number | null;
+          pageCount?: number | null;
+          attachments?: StudyResourceAttachmentItem[];
+          visibility?: "PUBLISHED" | "DRAFT" | "SCHEDULED";
+          shareMode?: "SPECIFIC_CLASS" | "MULTIPLE_CLASSES" | "SELECTED_STUDENTS" | "SHARED_WITH_ME";
+          targetClasses?: Array<{ className: string; sectionName: string }>;
+          targetStudentIds?: string[];
+          sharedWithTeacherIds?: string[];
+          availableFrom?: string | null;
+          expiresAt?: string | null;
+          allowDownload?: boolean;
+          allowView?: boolean;
         }
       | { action: "ARCHIVE_RESOURCE"; resourceId: string }
       | { action: "DELETE_RESOURCE"; resourceId: string },
@@ -863,6 +894,100 @@ export class ScholoNixMobileClient {
       method: "POST",
       body,
     });
+  }
+
+  async uploadStudyMaterialFiles(
+    formData: FormData,
+  ): Promise<{
+    success: true;
+    uploaded: {
+      storageKey: string;
+      fileId?: string | null;
+      storageUrl?: string | null;
+      fileName: string;
+      fileExtension: string;
+      mimeType: string;
+      fileSizeBytes: number;
+      storageProvider: "imagekit" | "r2" | "local" | "memory";
+    };
+    uploadedFiles: Array<{
+      storageKey: string;
+      fileId?: string | null;
+      storageUrl?: string | null;
+      fileName: string;
+      fileExtension: string;
+      mimeType: string;
+      fileSizeBytes: number;
+      storageProvider: "imagekit" | "r2" | "local" | "memory";
+    }>;
+    storageProvider: "imagekit" | "r2" | "local" | "memory";
+  }> {
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      ...(await this.getAuthHeaders()),
+    };
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Math.max(this.timeoutMs, 120_000));
+    let response: Response;
+    try {
+      response = await this.fetchImpl(`${this.baseUrl}/api/school/resources/upload`, {
+        method: "POST",
+        headers,
+        body: formData,
+        signal: controller.signal,
+      });
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") {
+        throw new MobileApiError({
+          status: 408,
+          code: "TIMEOUT",
+          message: "Upload timed out. Check your connection and try again.",
+        });
+      }
+      throw new MobileApiError({
+        status: 0,
+        code: "NETWORK_ERROR",
+        message: "Unable to upload study material while offline.",
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+
+    if (response.status === 401) {
+      await this.onUnauthorized?.();
+    }
+    if (!response.ok) {
+      throw parseApiErrorPayload(response.status, payload);
+    }
+    this.onOnlineConfirmed?.();
+    return payload as Awaited<ReturnType<ScholoNixMobileClient["uploadStudyMaterialFiles"]>>;
+  }
+
+  getResourceSignedUrl(
+    resourceId: string,
+    opts?: { attachmentId?: string; disposition?: "inline" | "attachment" },
+  ): Promise<{
+    success: true;
+    url: string;
+    provider: string;
+    expiresInSeconds: number | null;
+    fileName: string | null;
+    mimeType: string | null;
+    signed: boolean;
+  }> {
+    const params = new URLSearchParams({ mode: "signed" });
+    if (opts?.disposition) params.set("disposition", opts.disposition);
+    if (opts?.attachmentId) params.set("attachmentId", opts.attachmentId);
+    return this.request(
+      `/api/school/resources/${encodeURIComponent(resourceId)}/download?${params.toString()}`,
+    );
   }
 
   resolveResourceDownloadUrl(downloadUrlOrId: string): string {
@@ -1095,5 +1220,487 @@ export class ScholoNixMobileClient {
       method: "PATCH",
       body: { action: "UPDATE_GRADING_SCALE", ...input },
     });
+  }
+
+  async getTeacherStudentsReportSummary(params?: {
+    className?: string;
+    sectionName?: string;
+    date?: string;
+    examId?: string;
+    academicYear?: string;
+  }): Promise<TeacherStudentsReportSummary> {
+    const query = new URLSearchParams();
+    if (params?.className) query.set("className", params.className);
+    if (params?.sectionName) query.set("sectionName", params.sectionName);
+    if (params?.date) query.set("date", params.date);
+    if (params?.examId) query.set("examId", params.examId);
+    if (params?.academicYear) query.set("academicYear", params.academicYear);
+    const qs = query.toString();
+    return this.request<TeacherStudentsReportSummary>(
+      `/api/school/students/reports${qs ? `?${qs}` : ""}`,
+    );
+  }
+
+  getTeacherStudentsReportUrl(params: {
+    type: "list" | "attendance" | "performance" | "subjects";
+    format: "csv" | "xls" | "pdf";
+    className?: string;
+    sectionName?: string;
+    date?: string;
+    examId?: string;
+    academicYear?: string;
+  }): string {
+    const query = new URLSearchParams();
+    query.set("type", params.type);
+    query.set("format", params.format);
+    if (params.className) query.set("className", params.className);
+    if (params.sectionName) query.set("sectionName", params.sectionName);
+    if (params.date) query.set("date", params.date);
+    if (params.examId) query.set("examId", params.examId);
+    if (params.academicYear) query.set("academicYear", params.academicYear);
+    return `${this.baseUrl}/api/school/students/reports?${query.toString()}`;
+  }
+
+  async downloadTeacherStudentsReport(params: {
+    type: "list" | "attendance" | "performance" | "subjects";
+    format: "csv" | "xls" | "pdf";
+    className?: string;
+    sectionName?: string;
+    date?: string;
+    examId?: string;
+    academicYear?: string;
+  }): Promise<{ blob: Blob; filename: string; contentType: string }> {
+    const url = this.getTeacherStudentsReportUrl(params);
+    const headers: Record<string, string> = {
+      ...(await this.getAuthHeaders()),
+    };
+    const response = await this.fetchImpl(url, { method: "GET", headers });
+    if (!response.ok) {
+      let msg = `Report export failed (HTTP ${response.status})`;
+      try {
+        const err = (await response.json()) as { error?: string; message?: string };
+        msg = err.error || err.message || msg;
+      } catch {
+        // non-JSON response
+      }
+      throw new MobileApiError({
+        status: response.status,
+        code: "REPORT_EXPORT_FAILED",
+        message: msg,
+      });
+    }
+    const disposition = response.headers.get("content-disposition") || "";
+    const match = /filename="?([^";]+)"?/i.exec(disposition);
+    const ext = params.format === "pdf" ? "pdf" : "csv";
+    const filename = match?.[1] || `student-${params.type}-report.${ext}`;
+    const contentType = response.headers.get("content-type") || (params.format === "pdf" ? "application/pdf" : "text/csv; charset=utf-8");
+    const blob = await response.blob();
+    return { blob, filename, contentType };
+  }
+
+  // ---- Separate Scalable Question Bank API (ImageKit / R2 Ready) ----
+
+  getQuestionBank(params?: {
+    view?: "overview" | "questions" | "sets" | "shared" | "categories" | "practice";
+    academicYear?: string;
+    className?: string;
+    sectionName?: string;
+    subjectName?: string;
+    topic?: string;
+    categoryId?: string;
+    questionType?: string;
+    difficulty?: string;
+    sourceScope?: "ALL" | "DEPARTMENT" | "SCHOOL_BANK";
+    favoritesOnly?: boolean;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+    studentId?: string;
+  }): Promise<import("./types").QuestionBankWorkspaceResponse> {
+    const query = new URLSearchParams();
+    if (params?.view) query.set("view", params.view);
+    if (params?.academicYear) query.set("academicYear", params.academicYear);
+    if (params?.className) query.set("className", params.className);
+    if (params?.sectionName) query.set("sectionName", params.sectionName);
+    if (params?.subjectName) query.set("subjectName", params.subjectName);
+    if (params?.topic) query.set("topic", params.topic);
+    if (params?.categoryId) query.set("categoryId", params.categoryId);
+    if (params?.questionType) query.set("questionType", params.questionType);
+    if (params?.difficulty) query.set("difficulty", params.difficulty);
+    if (params?.sourceScope) query.set("sourceScope", params.sourceScope);
+    if (params?.favoritesOnly) query.set("favoritesOnly", "true");
+    if (params?.search) query.set("search", params.search);
+    if (params?.page) query.set("page", String(params.page));
+    if (params?.pageSize) query.set("pageSize", String(params.pageSize));
+    if (params?.studentId) query.set("studentId", params.studentId);
+    const qs = query.toString();
+    return this.request<import("./types").QuestionBankWorkspaceResponse>(
+      `/api/school/question-bank${qs ? `?${qs}` : ""}`,
+    );
+  }
+
+  mutateQuestionBank(
+    body: { action: string } & Record<string, unknown>,
+  ): Promise<{ success: true } & Record<string, unknown>> {
+    return this.request("/api/school/question-bank", {
+      method: "POST",
+      body,
+    });
+  }
+
+  async uploadQuestionBankAsset(formData: FormData): Promise<{
+    success: true;
+    asset: {
+      storageKey: string;
+      storageProvider: "imagekit" | "r2" | "local" | "memory";
+      fileId: string | null;
+      assetUrl: string;
+      directUrl: string | null;
+      fileName: string;
+      mimeType: string;
+      fileSizeBytes: number;
+    };
+  }> {
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      ...(await this.getAuthHeaders()),
+    };
+    const response = await this.fetchImpl(`${this.baseUrl}/api/school/question-bank/upload`, {
+      method: "POST",
+      headers,
+      body: formData,
+    });
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+    if (response.status === 401) {
+      await this.onUnauthorized?.();
+    }
+    if (!response.ok) {
+      throw parseApiErrorPayload(response.status, payload);
+    }
+    this.onOnlineConfirmed?.();
+    return payload as Awaited<ReturnType<ScholoNixMobileClient["uploadQuestionBankAsset"]>>;
+  }
+
+  // ---- Separate Grade & Result API (ImageKit / R2 Report Snapshots) ----
+
+  getGradeResults(params?: {
+    academicYear?: string;
+    className?: string;
+    sectionName?: string;
+    examId?: string;
+    subjectName?: string;
+    paperId?: string;
+    search?: string;
+    studentId?: string;
+  }): Promise<import("./types").GradeResultsWorkspaceResponse> {
+    const query = new URLSearchParams();
+    if (params?.academicYear) query.set("academicYear", params.academicYear);
+    if (params?.className) query.set("className", params.className);
+    if (params?.sectionName) query.set("sectionName", params.sectionName);
+    if (params?.examId) query.set("examId", params.examId);
+    if (params?.subjectName) query.set("subjectName", params.subjectName);
+    if (params?.paperId) query.set("paperId", params.paperId);
+    if (params?.search) query.set("search", params.search);
+    if (params?.studentId) query.set("studentId", params.studentId);
+    const qs = query.toString();
+    return this.request<import("./types").GradeResultsWorkspaceResponse>(
+      `/api/school/grade-results${qs ? `?${qs}` : ""}`,
+    );
+  }
+
+  mutateGradeResults(
+    body: { action: string } & Record<string, unknown>,
+  ): Promise<{ success: true } & Record<string, unknown>> {
+    return this.request("/api/school/grade-results", {
+      method: "POST",
+      body,
+    });
+  }
+
+  resolveGradeResultsExportUrl(downloadUrl: string): string {
+    if (downloadUrl.startsWith("http://") || downloadUrl.startsWith("https://")) {
+      return downloadUrl;
+    }
+    return `${this.baseUrl}${downloadUrl.startsWith("/") ? "" : "/"}${downloadUrl}`;
+  }
+
+  // ---- Separate Assessments API (ImageKit / R2 Attachments) ----
+
+  getAssessments(params?: {
+    academicYear?: string;
+    className?: string;
+    sectionName?: string;
+    subjectName?: string;
+    type?: "ALL" | "UNIT_TEST" | "ASSIGNMENT" | "QUIZ" | "WORKSHEET";
+    submissionStatus?: "ALL" | "SUBMITTED" | "LATE" | "PENDING";
+    assessmentId?: string;
+    search?: string;
+    studentId?: string;
+  }): Promise<import("./types").AssessmentsWorkspaceResponse> {
+    const query = new URLSearchParams();
+    if (params?.academicYear) query.set("academicYear", params.academicYear);
+    if (params?.className) query.set("className", params.className);
+    if (params?.sectionName) query.set("sectionName", params.sectionName);
+    if (params?.subjectName) query.set("subjectName", params.subjectName);
+    if (params?.type) query.set("type", params.type);
+    if (params?.submissionStatus) query.set("submissionStatus", params.submissionStatus);
+    if (params?.assessmentId) query.set("assessmentId", params.assessmentId);
+    if (params?.search) query.set("search", params.search);
+    if (params?.studentId) query.set("studentId", params.studentId);
+    const qs = query.toString();
+    return this.request<import("./types").AssessmentsWorkspaceResponse>(
+      `/api/school/assessments${qs ? `?${qs}` : ""}`,
+    );
+  }
+
+  mutateAssessments(
+    body: { action: string } & Record<string, unknown>,
+  ): Promise<{ success: true } & Record<string, unknown>> {
+    return this.request("/api/school/assessments", {
+      method: "POST",
+      body,
+    });
+  }
+
+  async uploadAssessmentAsset(formData: FormData): Promise<{
+    success: true;
+    asset: {
+      storageKey: string;
+      storageProvider: "imagekit" | "r2" | "local" | "memory";
+      fileId: string | null;
+      assetUrl: string;
+      fileName: string;
+      mimeType: string;
+      fileSizeBytes: number;
+    };
+  }> {
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      ...(await this.getAuthHeaders()),
+    };
+    const response = await this.fetchImpl(`${this.baseUrl}/api/school/assessments/upload`, {
+      method: "POST",
+      headers,
+      body: formData,
+    });
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+    if (response.status === 401) {
+      await this.onUnauthorized?.();
+    }
+    if (!response.ok) {
+      throw parseApiErrorPayload(response.status, payload);
+    }
+    this.onOnlineConfirmed?.();
+    return payload as Awaited<ReturnType<ScholoNixMobileClient["uploadAssessmentAsset"]>>;
+  }
+
+  resolveAssessmentAssetUrl(url: string): string {
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      return url;
+    }
+    return `${this.baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+  }
+
+  // ---- Separate Performance Analytics API (ImageKit / R2 Report Exports) ----
+
+  getPerformance(params?: {
+    academicYear?: string;
+    className?: string;
+    sectionName?: string;
+    subjectName?: string;
+    band?: "all" | "above75" | "mid" | "below60";
+    sort?: "rank" | "lowest";
+    search?: string;
+    trendRange?: "5" | "4" | "term";
+    studentId?: string;
+  }): Promise<import("./types").PerformanceWorkspaceResponse> {
+    const query = new URLSearchParams();
+    if (params?.academicYear) query.set("academicYear", params.academicYear);
+    if (params?.className) query.set("className", params.className);
+    if (params?.sectionName) query.set("sectionName", params.sectionName);
+    if (params?.subjectName) query.set("subjectName", params.subjectName);
+    if (params?.band) query.set("band", params.band);
+    if (params?.sort) query.set("sort", params.sort);
+    if (params?.search) query.set("search", params.search);
+    if (params?.trendRange) query.set("trendRange", params.trendRange);
+    if (params?.studentId) query.set("studentId", params.studentId);
+    const qs = query.toString();
+    return this.request<import("./types").PerformanceWorkspaceResponse>(
+      `/api/school/performance${qs ? `?${qs}` : ""}`,
+    );
+  }
+
+  exportPerformanceReport(body: {
+    reportType: "CLASS_SUMMARY" | "STUDENT_PROGRESS" | "AT_RISK";
+    format: "PDF" | "CSV";
+    academicYear?: string;
+    className?: string;
+    sectionName?: string;
+    subjectName?: string;
+  }): Promise<{
+    success: true;
+    artifact: import("./types").PerformanceReportArtifactDTO;
+    storageProvider: string;
+  }> {
+    return this.request("/api/school/performance", {
+      method: "POST",
+      body: { action: "EXPORT_REPORT", ...body },
+    });
+  }
+
+  resolvePerformanceExportUrl(downloadUrl: string): string {
+    if (downloadUrl.startsWith("http://") || downloadUrl.startsWith("https://")) {
+      return downloadUrl;
+    }
+    return `${this.baseUrl}${downloadUrl.startsWith("/") ? "" : "/"}${downloadUrl}`;
+  }
+
+  // ---- Separate Unified Reports Hub API (ImageKit / R2 Ready) ----
+
+  getReportsHub(params?: {
+    academicYear?: string;
+    className?: string;
+    sectionName?: string;
+    subjectName?: string;
+    period?: string;
+    search?: string;
+    studentId?: string;
+  }): Promise<import("./types").ReportsHubWorkspaceResponse> {
+    const query = new URLSearchParams();
+    if (params?.academicYear) query.set("academicYear", params.academicYear);
+    if (params?.className) query.set("className", params.className);
+    if (params?.sectionName) query.set("sectionName", params.sectionName);
+    if (params?.subjectName) query.set("subjectName", params.subjectName);
+    if (params?.period) query.set("period", params.period);
+    if (params?.search) query.set("search", params.search);
+    if (params?.studentId) query.set("studentId", params.studentId);
+    const qs = query.toString();
+    return this.request<import("./types").ReportsHubWorkspaceResponse>(
+      `/api/school/reports-hub${qs ? `?${qs}` : ""}`,
+    );
+  }
+
+  generateReportsHubReport(body: {
+    category: import("./types").ReportsHubCategory;
+    title?: string;
+    format: "PDF" | "CSV";
+    academicYear?: string;
+    className?: string;
+    sectionName?: string;
+    subjectName?: string;
+    dateRangeLabel?: string;
+  }): Promise<{
+    success: true;
+    artifact: import("./types").ReportHubArtifactDTO;
+    storageProvider: string;
+  }> {
+    return this.request("/api/school/reports-hub", {
+      method: "POST",
+      body: { action: "GENERATE_REPORT", ...body },
+    });
+  }
+
+  deleteReportsHubReport(artifactId: string): Promise<{ success: true; deleted: boolean }> {
+    return this.request(`/api/school/reports-hub?artifactId=${encodeURIComponent(artifactId)}`, {
+      method: "DELETE",
+    });
+  }
+
+  resolveReportsHubExportUrl(downloadUrl: string): string {
+    if (downloadUrl.startsWith("http://") || downloadUrl.startsWith("https://")) {
+      return downloadUrl;
+    }
+    return `${this.baseUrl}${downloadUrl.startsWith("/") ? "" : "/"}${downloadUrl}`;
+  }
+
+  // ---- Separate Student Notes API (ImageKit / R2 Ready) ----
+
+  getStudentNotes(params?: {
+    academicYear?: string;
+    className?: string;
+    sectionName?: string;
+    subjectName?: string;
+    format?: "ALL" | "PDF" | "DOC" | "PPT" | "TXT";
+    status?: "ALL" | "DRAFT" | "PUBLISHED" | "ASSIGNED";
+    search?: string;
+    studentId?: string;
+  }): Promise<import("./types").StudentNotesWorkspaceResponse> {
+    const query = new URLSearchParams();
+    if (params?.academicYear) query.set("academicYear", params.academicYear);
+    if (params?.className) query.set("className", params.className);
+    if (params?.sectionName) query.set("sectionName", params.sectionName);
+    if (params?.subjectName) query.set("subjectName", params.subjectName);
+    if (params?.format) query.set("format", params.format);
+    if (params?.status) query.set("status", params.status);
+    if (params?.search) query.set("search", params.search);
+    if (params?.studentId) query.set("studentId", params.studentId);
+    const qs = query.toString();
+    return this.request<import("./types").StudentNotesWorkspaceResponse>(
+      `/api/school/student-notes${qs ? `?${qs}` : ""}`,
+    );
+  }
+
+  mutateStudentNotes(
+    body: { action: string } & Record<string, unknown>,
+  ): Promise<{ success: true } & Record<string, unknown>> {
+    return this.request("/api/school/student-notes", {
+      method: "POST",
+      body,
+    });
+  }
+
+  async uploadStudentNoteFile(formData: FormData): Promise<{
+    success: true;
+    asset: {
+      storageKey: string;
+      storageProvider: "imagekit" | "r2" | "local" | "memory";
+      fileId: string | null;
+      fileUrl: string;
+      fileName: string;
+      mimeType: string;
+      fileSizeBytes: number;
+      extension: string;
+    };
+  }> {
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      ...(await this.getAuthHeaders()),
+    };
+    const response = await this.fetchImpl(`${this.baseUrl}/api/school/student-notes/upload`, {
+      method: "POST",
+      headers,
+      body: formData,
+    });
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+    if (response.status === 401) {
+      await this.onUnauthorized?.();
+    }
+    if (!response.ok) {
+      throw parseApiErrorPayload(response.status, payload);
+    }
+    this.onOnlineConfirmed?.();
+    return payload as Awaited<ReturnType<ScholoNixMobileClient["uploadStudentNoteFile"]>>;
+  }
+
+  resolveStudentNoteAssetUrl(url: string): string {
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      return url;
+    }
+    return `${this.baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
   }
 }

@@ -21,9 +21,20 @@ import type {
   TeacherHomeworkSettingsState,
   TeacherHomeworkSubmissionType,
   TeacherHomeworkTargetMode,
+  TeacherLeaveAttachment,
+  TeacherLeaveBalanceSummary,
+  TeacherLeaveDurationMode,
+  TeacherLeaveHalfDaySession,
+  TeacherLeavePolicyConfig,
   TeacherLeaveRequestItem,
-  TeacherLeaveStatus,
   TeacherLeaveType,
+  TeacherLessonPlanItem,
+  TeacherLessonPlanStatus,
+  TeacherLessonPlanTemplateItem,
+  TeacherLessonPlanTimelineStep,
+  TeacherSyllabusTopicItem,
+  TeacherSyllabusTopicStatus,
+  TeacherSyllabusUnitItem,
   TeacherMockExamItem,
   TeacherMockExamStatus,
   TeacherMockMarkEntry,
@@ -71,8 +82,11 @@ interface TenantPortalCoreState {
   helpdeskRequests: PortalHelpdeskRequestItem[];
   notifications: StoredPortalNotification[];
   teacherLeaveRequests: TeacherLeaveRequestItem[];
+  teacherLeavePolicy?: TeacherLeavePolicyConfig;
   studentLeaveRequests: StudentLeaveApplicationItem[];
   dailyClassLogs: TeacherDailyClassLogItem[];
+  lessonPlans: TeacherLessonPlanItem[];
+  syllabusUnits: TeacherSyllabusUnitItem[];
   mockExams: TeacherMockExamItem[];
   questionPapers: TeacherQuestionPaperItem[];
   questionBankItems: TeacherQuestionBankItem[];
@@ -100,13 +114,221 @@ const globalForPortalCore = globalThis as unknown as {
   __scholonixPortalCoreStore?: Record<string, TenantPortalCoreState>;
 };
 
+const DEFAULT_TEACHER_LEAVE_POLICY: TeacherLeavePolicyConfig = {
+  academicYear: "2026 – 2027",
+  minNoticeHours: 48,
+  maxConsecutiveDays: 7,
+  retrospectiveMedicalDays: 3,
+  reportingAuthority: "Academic Coordinator",
+  finalApprover: "School Principal",
+  expectedTurnaround: "Within 24 Hours",
+  emergencyNote:
+    "Emergency same-day leave must be notified to the Academic Coordinator by phone before 07:30 AM for substitute class arrangement.",
+  categories: [
+    {
+      leaveType: "CASUAL",
+      label: "Casual Leave",
+      annualQuota: 4,
+      allowHalfDay: true,
+      requiresDocumentAfterDays: null,
+      carryForwardMax: 0,
+      description:
+        "For personal errands or urgent domestic work. Unused days do not carry forward.",
+    },
+    {
+      leaveType: "SICK",
+      label: "Sick & Medical Leave",
+      annualQuota: 5,
+      allowHalfDay: true,
+      requiresDocumentAfterDays: 2,
+      carryForwardMax: 0,
+      description:
+        "Medical certificate required if absence exceeds 2 consecutive working days.",
+    },
+    {
+      leaveType: "EARNED",
+      label: "Earned Leave",
+      annualQuota: 3,
+      allowHalfDay: false,
+      requiresDocumentAfterDays: null,
+      carryForwardMax: 2,
+      description:
+        "Up to 2 unused days carry forward to the next academic year for confirmed faculty.",
+    },
+  ],
+  updatedAt: "2026-04-01T00:00:00.000Z",
+};
+
+function computeLeaveBalanceFromRequests(params: {
+  policy: TeacherLeavePolicyConfig;
+  requests: TeacherLeaveRequestItem[];
+  academicYear?: string;
+}): TeacherLeaveBalanceSummary {
+  const year = params.academicYear || params.policy.academicYear || "2026 – 2027";
+  const scoped = params.requests.filter((r) => !r.academicYear || r.academicYear === year);
+
+  const normalizeBucket = (lt: TeacherLeaveType): TeacherLeaveType => {
+    if (lt === "MEDICAL") return "SICK";
+    if (lt === "PERSONAL") return "CASUAL";
+    return lt;
+  };
+
+  let totalEntitled = 0;
+  let totalUsed = 0;
+  let totalPending = 0;
+  let totalCarryForward = 0;
+
+  const breakdown = params.policy.categories.map((cat) => {
+    const used = scoped
+      .filter(
+        (r) =>
+          normalizeBucket(r.leaveType) === cat.leaveType &&
+          (r.status === "APPROVED" || r.status === "CANCEL_REQUESTED"),
+      )
+      .reduce((acc, r) => acc + (r.daysCount || 0), 0);
+    const pending = scoped
+      .filter(
+        (r) => normalizeBucket(r.leaveType) === cat.leaveType && r.status === "PENDING",
+      )
+      .reduce((acc, r) => acc + (r.daysCount || 0), 0);
+    const remaining = Math.max(0, cat.annualQuota - used - pending);
+
+    totalEntitled += cat.annualQuota;
+    totalUsed += used;
+    totalPending += pending;
+    totalCarryForward += cat.carryForwardMax;
+
+    return {
+      leaveType: cat.leaveType,
+      label: cat.label,
+      entitled: cat.annualQuota,
+      used,
+      pending,
+      remaining,
+      carryForward: cat.carryForwardMax,
+    };
+  });
+
+  const unpaidTaken = scoped
+    .filter(
+      (r) =>
+        r.leaveType === "UNPAID" &&
+        (r.status === "APPROVED" || r.status === "CANCEL_REQUESTED"),
+    )
+    .reduce((acc, r) => acc + (r.daysCount || 0), 0);
+
+  const monthMap = new Map<
+    string,
+    { monthKey: string; label: string; approvedDays: number; pendingDays: number }
+  >();
+  for (const r of scoped) {
+    if (r.status !== "APPROVED" && r.status !== "PENDING" && r.status !== "CANCEL_REQUESTED") {
+      continue;
+    }
+    const mk = (r.fromDate || r.createdAt || "").slice(0, 7);
+    if (!mk || mk.length !== 7) continue;
+    const d = new Date(`${mk}-01T00:00:00Z`);
+    const label = Number.isNaN(d.getTime())
+      ? mk
+      : d.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+    const entry = monthMap.get(mk) ?? { monthKey: mk, label, approvedDays: 0, pendingDays: 0 };
+    if (r.status === "PENDING") entry.pendingDays += r.daysCount || 0;
+    else entry.approvedDays += r.daysCount || 0;
+    monthMap.set(mk, entry);
+  }
+
+  return {
+    academicYear: year,
+    totalEntitled,
+    used: totalUsed,
+    pending: totalPending,
+    remaining: Math.max(0, totalEntitled - totalUsed - totalPending),
+    carryForward: totalCarryForward,
+    unpaidTaken,
+    categories: params.policy.categories,
+    breakdown,
+    monthlyHistory: Array.from(monthMap.values()).sort((a, b) =>
+      b.monthKey.localeCompare(a.monthKey),
+    ),
+  };
+}
+
+export const DEFAULT_LESSON_PLAN_TEMPLATES: TeacherLessonPlanTemplateItem[] = [
+  {
+    key: "5e-inquiry",
+    title: "5E Inquiry Model",
+    subtitle: "Engage · Explore · Explain · Elaborate · Evaluate",
+    description:
+      "Ideal for introducing new Science and Mathematics concepts through guided discovery and formative checks.",
+    defaultPeriods: 2,
+    teachingMethod: "5E Inquiry",
+    objectivesStarter: [
+      "Activate prior knowledge through a real-world prompt.",
+      "Explore core relationships through guided activities.",
+      "Summarize formal definitions and verify with an exit ticket.",
+    ],
+    timeline: [
+      { label: "Warm-up & Hook", durationMins: 15 },
+      { label: "Concept Exploration", durationMins: 35 },
+      { label: "Guided Problem Solving", durationMins: 25 },
+      { label: "Exit Ticket & Homework", durationMins: 15 },
+    ],
+    tone: "purple",
+  },
+  {
+    key: "concept-practice",
+    title: "Concept & Practice",
+    subtitle: "Warm-up · Worked Examples · Independent Drill",
+    description:
+      "Structured 45-minute flow balancing teacher demonstration with timed student problem-solving.",
+    defaultPeriods: 1,
+    teachingMethod: "Interactive Lecture & Guided Practice",
+    objectivesStarter: [
+      "Recall prerequisite formulas and vocabulary.",
+      "Solve worked examples step by step.",
+      "Complete independent drill items accurately.",
+    ],
+    timeline: [
+      { label: "Recap & Warm-up", durationMins: 10 },
+      { label: "Worked Examples", durationMins: 15 },
+      { label: "Independent Practice", durationMins: 15 },
+      { label: "Review & Wrap-up", durationMins: 5 },
+    ],
+    tone: "green",
+  },
+  {
+    key: "lab-observation",
+    title: "Lab & Observation",
+    subtitle: "Hypothesis · Apparatus · Experiment · Conclusion",
+    description:
+      "Includes safety checklist, group apparatus allocation, and post-lab observation rubric.",
+    defaultPeriods: 2,
+    teachingMethod: "Lab / Hands-on Activity",
+    objectivesStarter: [
+      "State the hypothesis and safety guidelines.",
+      "Conduct the experiment and record accurate observations.",
+      "Synthesize findings into a concise lab conclusion.",
+    ],
+    timeline: [
+      { label: "Briefing & Safety Check", durationMins: 15 },
+      { label: "Apparatus Setup & Experiment", durationMins: 40 },
+      { label: "Observation Logging", durationMins: 20 },
+      { label: "Conclusion & Cleanup", durationMins: 15 },
+    ],
+    tone: "amber",
+  },
+];
+
 function defaultState(): TenantPortalCoreState {
   return {
     helpdeskRequests: [],
     notifications: [],
     teacherLeaveRequests: [],
+    teacherLeavePolicy: DEFAULT_TEACHER_LEAVE_POLICY,
     studentLeaveRequests: [],
     dailyClassLogs: [],
+    lessonPlans: [],
+    syllabusUnits: [],
     mockExams: [],
     questionPapers: [],
     questionBankItems: [],
@@ -124,8 +346,22 @@ function normalizeState(raw: Partial<TenantPortalCoreState> | null | undefined):
     helpdeskRequests: Array.isArray(raw.helpdeskRequests) ? raw.helpdeskRequests : [],
     notifications: Array.isArray(raw.notifications) ? raw.notifications : [],
     teacherLeaveRequests: Array.isArray(raw.teacherLeaveRequests) ? raw.teacherLeaveRequests : [],
+    teacherLeavePolicy:
+      raw.teacherLeavePolicy && typeof raw.teacherLeavePolicy === "object"
+        ? {
+            ...DEFAULT_TEACHER_LEAVE_POLICY,
+            ...raw.teacherLeavePolicy,
+            categories:
+              Array.isArray(raw.teacherLeavePolicy.categories) &&
+              raw.teacherLeavePolicy.categories.length > 0
+                ? raw.teacherLeavePolicy.categories
+                : DEFAULT_TEACHER_LEAVE_POLICY.categories,
+          }
+        : DEFAULT_TEACHER_LEAVE_POLICY,
     studentLeaveRequests: Array.isArray(raw.studentLeaveRequests) ? raw.studentLeaveRequests : [],
     dailyClassLogs: Array.isArray(raw.dailyClassLogs) ? raw.dailyClassLogs : [],
+    lessonPlans: Array.isArray(raw.lessonPlans) ? raw.lessonPlans : [],
+    syllabusUnits: Array.isArray(raw.syllabusUnits) ? raw.syllabusUnits : [],
     mockExams: Array.isArray(raw.mockExams) ? raw.mockExams : [],
     questionPapers: Array.isArray(raw.questionPapers) ? raw.questionPapers : [],
     questionBankItems: Array.isArray(raw.questionBankItems) ? raw.questionBankItems : [],
@@ -360,6 +596,47 @@ export const portalCoreStore = {
     }));
   },
 
+  async getTeacherLeavePolicy(schoolId: string): Promise<TeacherLeavePolicyConfig> {
+    const state = await getState(schoolId);
+    return state.teacherLeavePolicy ?? DEFAULT_TEACHER_LEAVE_POLICY;
+  },
+
+  async updateTeacherLeavePolicy(
+    schoolId: string,
+    patch: Partial<Omit<TeacherLeavePolicyConfig, "updatedAt">>,
+  ): Promise<TeacherLeavePolicyConfig> {
+    const nowIso = new Date().toISOString();
+    let updated!: TeacherLeavePolicyConfig;
+    await saveState(schoolId, (state) => {
+      const prev = state.teacherLeavePolicy ?? DEFAULT_TEACHER_LEAVE_POLICY;
+      updated = {
+        ...prev,
+        ...patch,
+        categories: patch.categories?.length ? patch.categories : prev.categories,
+        updatedAt: nowIso,
+      };
+      return { ...state, teacherLeavePolicy: updated };
+    });
+    return updated;
+  },
+
+  async getTeacherLeaveBalance(params: {
+    schoolId: string;
+    teacherId?: string | null;
+    academicYear?: string;
+  }): Promise<TeacherLeaveBalanceSummary> {
+    const state = await getState(params.schoolId);
+    const policy = state.teacherLeavePolicy ?? DEFAULT_TEACHER_LEAVE_POLICY;
+    const reqs = params.teacherId
+      ? state.teacherLeaveRequests.filter((r) => r.teacherId === params.teacherId)
+      : state.teacherLeaveRequests;
+    return computeLeaveBalanceFromRequests({
+      policy,
+      requests: reqs,
+      academicYear: params.academicYear,
+    });
+  },
+
   async listTeacherLeaveRequests(params: {
     schoolId: string;
     teacherId?: string | null;
@@ -371,7 +648,7 @@ export const portalCoreStore = {
       : params.isLeadership
         ? state.teacherLeaveRequests
         : [];
-    return items.slice(0, 40);
+    return items.slice(0, 100);
   },
 
   async createTeacherLeaveRequest(params: {
@@ -379,69 +656,222 @@ export const portalCoreStore = {
     teacherId: string;
     teacherName: string;
     requesterUserId: string;
+    academicYear?: string;
     leaveType: TeacherLeaveType;
+    durationMode?: TeacherLeaveDurationMode;
+    halfDaySession?: TeacherLeaveHalfDaySession | null;
     fromDate: string;
     toDate: string;
     daysCount: number;
     reason: string;
+    contactNumber?: string | null;
+    alternateContact?: string | null;
+    attachments?: TeacherLeaveAttachment[];
+    status?: "DRAFT" | "PENDING";
     approverUserIds?: string[];
   }): Promise<TeacherLeaveRequestItem> {
     const nowIso = new Date().toISOString();
+    const initialStatus = params.status ?? "PENDING";
     const record: TeacherLeaveRequestItem = {
       id: randomUUID(),
       schoolId: params.schoolId,
       teacherId: params.teacherId,
       teacherName: params.teacherName,
       requesterUserId: params.requesterUserId,
+      academicYear: params.academicYear || "2026 – 2027",
       leaveType: params.leaveType,
+      durationMode: params.durationMode ?? "FULL",
+      halfDaySession: params.durationMode === "HALF" ? params.halfDaySession ?? "FIRST_HALF" : null,
       fromDate: params.fromDate,
       toDate: params.toDate,
       daysCount: params.daysCount,
       reason: params.reason.trim(),
-      status: "PENDING",
+      contactNumber: params.contactNumber?.trim() || null,
+      alternateContact: params.alternateContact?.trim() || null,
+      attachments: params.attachments ?? [],
+      status: initialStatus,
+      reviewerName: null,
       reviewerNote: null,
+      substituteTeacherName: null,
+      cancellationReason: null,
+      reviewedAt: null,
       createdAt: nowIso,
       updatedAt: nowIso,
     };
 
-    const approverNotifs = Array.from(new Set(params.approverUserIds ?? []))
-      .filter((uid) => uid && uid !== params.requesterUserId)
-      .map((uid) => ({
-        id: randomUUID(),
-        targetUserId: uid,
-        title: `Teacher Leave Approval Needed: ${record.teacherName}`,
-        message: `${record.teacherName} requested ${record.leaveType} leave (${record.fromDate}${record.toDate !== record.fromDate ? ` to ${record.toDate}` : ""}, ${record.daysCount}d).`,
-        category: "LEAVE" as const,
-        createdAt: nowIso,
-        readByUserIds: [],
-      }));
+    const approverNotifs =
+      initialStatus === "PENDING"
+        ? Array.from(new Set(params.approverUserIds ?? []))
+            .filter((uid) => uid && uid !== params.requesterUserId)
+            .map((uid) => ({
+              id: randomUUID(),
+              targetUserId: uid,
+              title: `Teacher Leave Approval Needed: ${record.teacherName}`,
+              message: `${record.teacherName} requested ${record.leaveType} leave (${record.fromDate}${record.toDate !== record.fromDate ? ` to ${record.toDate}` : ""}, ${record.daysCount}d).`,
+              category: "LEAVE" as const,
+              createdAt: nowIso,
+              readByUserIds: [],
+            }))
+        : [];
 
     await saveState(params.schoolId, (state) => ({
       ...state,
       teacherLeaveRequests: [record, ...state.teacherLeaveRequests].slice(0, 200),
-      notifications: [
-        {
-          id: randomUUID(),
-          targetUserId: params.requesterUserId,
-          title: `Leave Request Submitted (${record.leaveType})`,
-          message: `Leave from ${record.fromDate} to ${record.toDate} (${record.daysCount} day${record.daysCount === 1 ? "" : "s"}) sent to Principal / Headmaster for approval.`,
-          category: "LEAVE",
-          createdAt: nowIso,
-          readByUserIds: [],
-        },
-        ...approverNotifs,
-        ...state.notifications,
-      ].slice(0, 120),
+      notifications:
+        initialStatus === "PENDING"
+          ? [
+              {
+                id: randomUUID(),
+                targetUserId: params.requesterUserId,
+                title: `Leave Request Submitted (${record.leaveType})`,
+                message: `Leave from ${record.fromDate} to ${record.toDate} (${record.daysCount} day${record.daysCount === 1 ? "" : "s"}) sent to Principal / Headmaster for approval.`,
+                category: "LEAVE",
+                createdAt: nowIso,
+                readByUserIds: [],
+              },
+              ...approverNotifs,
+              ...state.notifications,
+            ].slice(0, 120)
+          : state.notifications,
     }));
 
     return record;
   },
 
+  async updateTeacherLeaveRequest(params: {
+    schoolId: string;
+    requestId: string;
+    actorUserId: string;
+    isLeadership: boolean;
+    patch: {
+      leaveType?: TeacherLeaveType;
+      durationMode?: TeacherLeaveDurationMode;
+      halfDaySession?: TeacherLeaveHalfDaySession | null;
+      fromDate?: string;
+      toDate?: string;
+      daysCount?: number;
+      reason?: string;
+      contactNumber?: string | null;
+      alternateContact?: string | null;
+      attachments?: TeacherLeaveAttachment[];
+      status?: "DRAFT" | "PENDING";
+    };
+  }): Promise<TeacherLeaveRequestItem> {
+    const nowIso = new Date().toISOString();
+    let updated!: TeacherLeaveRequestItem;
+    await saveState(params.schoolId, (state) => {
+      const idx = state.teacherLeaveRequests.findIndex((r) => r.id === params.requestId);
+      if (idx < 0) throw new NotFoundError("Teacher leave request not found.");
+      const prev = state.teacherLeaveRequests[idx]!;
+      if (!params.isLeadership && prev.requesterUserId !== params.actorUserId) {
+        throw new Error("FORBIDDEN_OWNER");
+      }
+      if (prev.status !== "DRAFT" && prev.status !== "PENDING") {
+        throw new Error("INVALID_STATUS_FOR_EDIT");
+      }
+      const cleanPatch: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(params.patch)) {
+        if (v !== undefined) cleanPatch[k] = v;
+      }
+      updated = {
+        ...prev,
+        ...(cleanPatch as Partial<TeacherLeaveRequestItem>),
+        reason: params.patch.reason !== undefined ? params.patch.reason.trim() : prev.reason,
+        halfDaySession:
+          (params.patch.durationMode ?? prev.durationMode) === "HALF"
+            ? (params.patch.halfDaySession ?? prev.halfDaySession ?? "FIRST_HALF")
+            : null,
+        updatedAt: nowIso,
+      };
+      const nextList = [...state.teacherLeaveRequests];
+      nextList[idx] = updated;
+      return { ...state, teacherLeaveRequests: nextList };
+    });
+    return updated;
+  },
+
+  async withdrawTeacherLeaveRequest(params: {
+    schoolId: string;
+    requestId: string;
+    actorUserId: string;
+    isLeadership: boolean;
+  }): Promise<TeacherLeaveRequestItem> {
+    const nowIso = new Date().toISOString();
+    let updated!: TeacherLeaveRequestItem;
+    await saveState(params.schoolId, (state) => {
+      const idx = state.teacherLeaveRequests.findIndex((r) => r.id === params.requestId);
+      if (idx < 0) throw new NotFoundError("Teacher leave request not found.");
+      const prev = state.teacherLeaveRequests[idx]!;
+      if (!params.isLeadership && prev.requesterUserId !== params.actorUserId) {
+        throw new Error("FORBIDDEN_OWNER");
+      }
+      if (prev.status !== "DRAFT" && prev.status !== "PENDING") {
+        throw new Error("INVALID_STATUS_FOR_WITHDRAW");
+      }
+      updated = { ...prev, status: "WITHDRAWN", updatedAt: nowIso };
+      const nextList = [...state.teacherLeaveRequests];
+      nextList[idx] = updated;
+      return { ...state, teacherLeaveRequests: nextList };
+    });
+    return updated;
+  },
+
+  async requestTeacherLeaveCancellation(params: {
+    schoolId: string;
+    requestId: string;
+    actorUserId: string;
+    isLeadership: boolean;
+    reason: string;
+    approverUserIds?: string[];
+  }): Promise<TeacherLeaveRequestItem> {
+    const nowIso = new Date().toISOString();
+    let updated!: TeacherLeaveRequestItem;
+    await saveState(params.schoolId, (state) => {
+      const idx = state.teacherLeaveRequests.findIndex((r) => r.id === params.requestId);
+      if (idx < 0) throw new NotFoundError("Teacher leave request not found.");
+      const prev = state.teacherLeaveRequests[idx]!;
+      if (!params.isLeadership && prev.requesterUserId !== params.actorUserId) {
+        throw new Error("FORBIDDEN_OWNER");
+      }
+      if (prev.status !== "APPROVED") {
+        throw new Error("INVALID_STATUS_FOR_CANCEL");
+      }
+      updated = {
+        ...prev,
+        status: "CANCEL_REQUESTED",
+        cancellationReason: params.reason.trim(),
+        updatedAt: nowIso,
+      };
+      const nextList = [...state.teacherLeaveRequests];
+      nextList[idx] = updated;
+      const approverNotifs = Array.from(new Set(params.approverUserIds ?? []))
+        .filter((uid) => uid && uid !== params.actorUserId)
+        .map((uid) => ({
+          id: randomUUID(),
+          targetUserId: uid,
+          title: `Leave Cancellation Requested: ${prev.teacherName}`,
+          message: `${prev.teacherName} requested cancellation for ${prev.fromDate}–${prev.toDate}. Reason: ${params.reason.trim()}`,
+          category: "LEAVE" as const,
+          createdAt: nowIso,
+          readByUserIds: [],
+        }));
+      return {
+        ...state,
+        teacherLeaveRequests: nextList,
+        notifications: [...approverNotifs, ...state.notifications].slice(0, 120),
+      };
+    });
+    return updated;
+  },
+
   async reviewTeacherLeaveRequest(params: {
     schoolId: string;
     requestId: string;
-    status: Exclude<TeacherLeaveStatus, "PENDING">;
+    status: "APPROVED" | "REJECTED" | "CANCELLED";
+    reviewerName?: string | null;
     reviewerNote?: string | null;
+    substituteTeacherName?: string | null;
+    notifyUserIds?: string[];
   }): Promise<TeacherLeaveRequestItem> {
     const nowIso = new Date().toISOString();
     let updated!: TeacherLeaveRequestItem;
@@ -453,11 +883,36 @@ export const portalCoreStore = {
       updated = {
         ...prev,
         status: params.status,
+        reviewerName: params.reviewerName?.trim() || prev.reviewerName || null,
         reviewerNote: params.reviewerNote?.trim() || prev.reviewerNote,
+        substituteTeacherName:
+          params.substituteTeacherName !== undefined
+            ? params.substituteTeacherName?.trim() || null
+            : prev.substituteTeacherName,
+        reviewedAt: nowIso,
         updatedAt: nowIso,
       };
       const nextList = [...state.teacherLeaveRequests];
       nextList[idx] = updated;
+
+      const subMsg =
+        params.status === "APPROVED" && updated.substituteTeacherName
+          ? ` Substitute assigned: ${updated.substituteTeacherName}.`
+          : "";
+
+      const extraAudienceNotifs =
+        params.status === "APPROVED" && updated.substituteTeacherName
+          ? Array.from(new Set(params.notifyUserIds ?? [])).map((uid) => ({
+              id: randomUUID(),
+              targetUserId: uid,
+              title: `Class Coverage Update: ${prev.teacherName}`,
+              message: `${updated.substituteTeacherName} will cover ${prev.teacherName}'s classes from ${prev.fromDate}${prev.toDate !== prev.fromDate ? ` to ${prev.toDate}` : ""}.`,
+              category: "NOTICE" as const,
+              createdAt: nowIso,
+              readByUserIds: [],
+            }))
+          : [];
+
       return {
         ...state,
         teacherLeaveRequests: nextList,
@@ -466,11 +921,14 @@ export const portalCoreStore = {
             id: randomUUID(),
             targetUserId: prev.requesterUserId,
             title: `Leave Request ${params.status}: ${prev.fromDate} to ${prev.toDate}`,
-            message: updated.reviewerNote || `Your leave request was ${params.status.toLowerCase()}.`,
+            message:
+              (updated.reviewerNote || `Your leave request was ${params.status.toLowerCase()}.`) +
+              subMsg,
             category: "LEAVE",
             createdAt: nowIso,
             readByUserIds: [],
           },
+          ...extraAudienceNotifs,
           ...state.notifications,
         ].slice(0, 120),
       };
@@ -1509,5 +1967,314 @@ export const portalCoreStore = {
       delete next[params.paperId];
       return { ...state, examScheduleMetaByPaperId: next };
     });
+  },
+
+  async listLessonPlans(params: {
+    schoolId: string;
+    teacherId?: string | null;
+    isLeadership?: boolean;
+  }): Promise<TeacherLessonPlanItem[]> {
+    const state = await getState(params.schoolId);
+    const items = params.isLeadership
+      ? state.lessonPlans
+      : params.teacherId
+        ? state.lessonPlans.filter((p) => p.teacherId === params.teacherId)
+        : [];
+    return [...items].sort((a, b) => b.plannedDate.localeCompare(a.plannedDate) || b.updatedAt.localeCompare(a.updatedAt));
+  },
+
+  async saveLessonPlan(params: {
+    schoolId: string;
+    teacherId: string;
+    teacherName: string;
+    isLeadership?: boolean;
+    id?: string | null;
+    academicYear: string;
+    className: string;
+    sectionName: string;
+    subjectName: string;
+    chapter: string;
+    topicTitle: string;
+    plannedDate: string;
+    periodsCount: number;
+    teachingMethod: string;
+    objectives: string[];
+    resources?: string | null;
+    timeline: TeacherLessonPlanTimelineStep[];
+    status: TeacherLessonPlanStatus;
+    templateKey?: string | null;
+  }): Promise<TeacherLessonPlanItem> {
+    const nowIso = new Date().toISOString();
+    let saved!: TeacherLessonPlanItem;
+
+    await saveState(params.schoolId, (state) => {
+      const existingIdx = params.id
+        ? state.lessonPlans.findIndex((p) => p.id === params.id)
+        : -1;
+      if (existingIdx >= 0) {
+        const existing = state.lessonPlans[existingIdx]!;
+        if (!params.isLeadership && existing.teacherId !== params.teacherId) {
+          throw new NotFoundError("Lesson Plan");
+        }
+        saved = {
+          ...existing,
+          academicYear: params.academicYear.trim(),
+          className: params.className.trim(),
+          sectionName: params.sectionName.trim() || "A",
+          subjectName: params.subjectName.trim(),
+          chapter: params.chapter.trim(),
+          topicTitle: params.topicTitle.trim(),
+          plannedDate: params.plannedDate.trim(),
+          periodsCount: Math.max(1, Math.min(10, Math.round(params.periodsCount))),
+          teachingMethod: params.teachingMethod.trim(),
+          objectives: params.objectives.map((o) => o.trim()).filter(Boolean),
+          resources: params.resources?.trim() || null,
+          timeline: params.timeline
+            .map((t) => ({
+              label: t.label.trim(),
+              durationMins: Math.max(5, Math.min(180, Math.round(t.durationMins))),
+            }))
+            .filter((t) => t.label.length > 0),
+          status: params.status,
+          templateKey: params.templateKey ?? existing.templateKey ?? null,
+          updatedAt: nowIso,
+        };
+        const nextList = [...state.lessonPlans];
+        nextList[existingIdx] = saved;
+        return { ...state, lessonPlans: nextList };
+      }
+
+      saved = {
+        id: randomUUID(),
+        teacherId: params.teacherId,
+        teacherName: params.teacherName,
+        academicYear: params.academicYear.trim(),
+        className: params.className.trim(),
+        sectionName: params.sectionName.trim() || "A",
+        subjectName: params.subjectName.trim(),
+        chapter: params.chapter.trim(),
+        topicTitle: params.topicTitle.trim(),
+        plannedDate: params.plannedDate.trim(),
+        periodsCount: Math.max(1, Math.min(10, Math.round(params.periodsCount))),
+        teachingMethod: params.teachingMethod.trim(),
+        objectives: params.objectives.map((o) => o.trim()).filter(Boolean),
+        resources: params.resources?.trim() || null,
+        timeline: params.timeline
+          .map((t) => ({
+            label: t.label.trim(),
+            durationMins: Math.max(5, Math.min(180, Math.round(t.durationMins))),
+          }))
+          .filter((t) => t.label.length > 0),
+        status: params.status,
+        templateKey: params.templateKey ?? null,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      return { ...state, lessonPlans: [saved, ...state.lessonPlans].slice(0, 300) };
+    });
+
+    return saved;
+  },
+
+  async updateLessonPlanStatus(params: {
+    schoolId: string;
+    teacherId: string;
+    isLeadership?: boolean;
+    planId: string;
+    status: TeacherLessonPlanStatus;
+  }): Promise<TeacherLessonPlanItem> {
+    const nowIso = new Date().toISOString();
+    let updated: TeacherLessonPlanItem | null = null;
+    await saveState(params.schoolId, (state) => {
+      const idx = state.lessonPlans.findIndex((p) => p.id === params.planId);
+      if (idx < 0) return state;
+      const prev = state.lessonPlans[idx]!;
+      if (!params.isLeadership && prev.teacherId !== params.teacherId) return state;
+      updated = { ...prev, status: params.status, updatedAt: nowIso };
+      const nextList = [...state.lessonPlans];
+      nextList[idx] = updated;
+      return { ...state, lessonPlans: nextList };
+    });
+    if (!updated) throw new NotFoundError("Lesson Plan");
+    return updated;
+  },
+
+  async deleteLessonPlan(params: {
+    schoolId: string;
+    teacherId: string;
+    isLeadership?: boolean;
+    planId: string;
+  }): Promise<{ deleted: boolean }> {
+    let deleted = false;
+    await saveState(params.schoolId, (state) => {
+      const idx = state.lessonPlans.findIndex((p) => p.id === params.planId);
+      if (idx < 0) return state;
+      const prev = state.lessonPlans[idx]!;
+      if (!params.isLeadership && prev.teacherId !== params.teacherId) return state;
+      deleted = true;
+      return {
+        ...state,
+        lessonPlans: state.lessonPlans.filter((p) => p.id !== params.planId),
+      };
+    });
+    if (!deleted) throw new NotFoundError("Lesson Plan");
+    return { deleted: true };
+  },
+
+  async listSyllabusUnits(params: {
+    schoolId: string;
+    classPairs?: Array<{ className: string; sectionName: string }>;
+    isLeadership?: boolean;
+  }): Promise<TeacherSyllabusUnitItem[]> {
+    const state = await getState(params.schoolId);
+    let items = state.syllabusUnits;
+    if (!params.isLeadership && params.classPairs) {
+      if (params.classPairs.length === 0) return [];
+      const allowed = new Set(
+        params.classPairs.flatMap((p) => {
+          const cls = p.className.trim().toLowerCase();
+          const sec = (p.sectionName || "A").trim().toLowerCase();
+          return [`${cls}::${sec}`, `${cls}::*`];
+        }),
+      );
+      items = items.filter((u) => {
+        const cls = u.className.trim().toLowerCase();
+        const sec = (u.sectionName || "A").trim().toLowerCase();
+        return allowed.has(`${cls}::${sec}`) || allowed.has(`${cls}::*`);
+      });
+    }
+    return [...items].sort(
+      (a, b) =>
+        (a.targetDate ?? "9999-12-31").localeCompare(b.targetDate ?? "9999-12-31") ||
+        a.unitTitle.localeCompare(b.unitTitle),
+    );
+  },
+
+  async saveSyllabusUnit(params: {
+    schoolId: string;
+    teacherId: string;
+    teacherName: string;
+    isLeadership?: boolean;
+    id?: string | null;
+    academicYear: string;
+    className: string;
+    sectionName: string;
+    subjectName: string;
+    subjectCode?: string | null;
+    unitTitle: string;
+    targetDate?: string | null;
+    topics: Array<{ id?: string; title: string; periods: number; status?: TeacherSyllabusTopicStatus }>;
+  }): Promise<TeacherSyllabusUnitItem> {
+    const nowIso = new Date().toISOString();
+    let saved!: TeacherSyllabusUnitItem;
+    await saveState(params.schoolId, (state) => {
+      const normalizedTopics: TeacherSyllabusTopicItem[] = params.topics
+        .map((t) => ({
+          id: t.id?.trim() || randomUUID(),
+          title: t.title.trim(),
+          periods: Math.max(1, Math.min(40, Math.round(t.periods || 1))),
+          status: t.status ?? "PENDING",
+        }))
+        .filter((t) => t.title.length > 0);
+
+      const idx = params.id ? state.syllabusUnits.findIndex((u) => u.id === params.id) : -1;
+      if (idx >= 0) {
+        const existing = state.syllabusUnits[idx]!;
+        saved = {
+          ...existing,
+          academicYear: params.academicYear.trim(),
+          className: params.className.trim(),
+          sectionName: params.sectionName.trim() || "A",
+          subjectName: params.subjectName.trim(),
+          subjectCode: params.subjectCode?.trim() || existing.subjectCode || null,
+          unitTitle: params.unitTitle.trim(),
+          targetDate: params.targetDate?.trim() || null,
+          topics: normalizedTopics,
+          updatedAt: nowIso,
+        };
+        const nextList = [...state.syllabusUnits];
+        nextList[idx] = saved;
+        return { ...state, syllabusUnits: nextList };
+      }
+
+      saved = {
+        id: randomUUID(),
+        teacherId: params.teacherId,
+        teacherName: params.teacherName,
+        academicYear: params.academicYear.trim(),
+        className: params.className.trim(),
+        sectionName: params.sectionName.trim() || "A",
+        subjectName: params.subjectName.trim(),
+        subjectCode: params.subjectCode?.trim() || null,
+        unitTitle: params.unitTitle.trim(),
+        targetDate: params.targetDate?.trim() || null,
+        topics: normalizedTopics,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      return { ...state, syllabusUnits: [saved, ...state.syllabusUnits].slice(0, 300) };
+    });
+    return saved;
+  },
+
+  async updateSyllabusTopicStatus(params: {
+    schoolId: string;
+    unitId: string;
+    topicId: string;
+    status: TeacherSyllabusTopicStatus;
+  }): Promise<TeacherSyllabusUnitItem> {
+    const nowIso = new Date().toISOString();
+    let updated: TeacherSyllabusUnitItem | null = null;
+    await saveState(params.schoolId, (state) => {
+      const uIdx = state.syllabusUnits.findIndex((u) => u.id === params.unitId);
+      if (uIdx < 0) return state;
+      const unit = state.syllabusUnits[uIdx]!;
+      const tIdx = unit.topics.findIndex((t) => t.id === params.topicId);
+      if (tIdx < 0) return state;
+      const nextTopics = [...unit.topics];
+      nextTopics[tIdx] = { ...nextTopics[tIdx]!, status: params.status };
+      updated = { ...unit, topics: nextTopics, updatedAt: nowIso };
+      const nextUnits = [...state.syllabusUnits];
+      nextUnits[uIdx] = updated;
+      return { ...state, syllabusUnits: nextUnits };
+    });
+    if (!updated) throw new NotFoundError("Syllabus topic");
+    return updated;
+  },
+
+  async updateSyllabusUnitDates(params: {
+    schoolId: string;
+    updates: Array<{ unitId: string; targetDate: string | null }>;
+  }): Promise<{ updatedCount: number }> {
+    const nowIso = new Date().toISOString();
+    const map = new Map(params.updates.map((u) => [u.unitId, u.targetDate?.trim() || null]));
+    let updatedCount = 0;
+    await saveState(params.schoolId, (state) => {
+      const nextUnits = state.syllabusUnits.map((unit) => {
+        if (!map.has(unit.id)) return unit;
+        updatedCount += 1;
+        return { ...unit, targetDate: map.get(unit.id) ?? null, updatedAt: nowIso };
+      });
+      return { ...state, syllabusUnits: nextUnits };
+    });
+    return { updatedCount };
+  },
+
+  async deleteSyllabusUnit(params: {
+    schoolId: string;
+    unitId: string;
+  }): Promise<{ deleted: boolean }> {
+    let deleted = false;
+    await saveState(params.schoolId, (state) => {
+      const exists = state.syllabusUnits.some((u) => u.id === params.unitId);
+      if (!exists) return state;
+      deleted = true;
+      return {
+        ...state,
+        syllabusUnits: state.syllabusUnits.filter((u) => u.id !== params.unitId),
+      };
+    });
+    if (!deleted) throw new NotFoundError("Syllabus unit");
+    return { deleted: true };
   },
 };

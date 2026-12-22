@@ -20,7 +20,9 @@ export type SupportedUploadExtension =
   | "docx"
   | "pptx"
   | "doc"
-  | "ppt";
+  | "ppt"
+  | "mp4"
+  | "zip";
 
 const ZIP_LOCAL_HEADER_SIG = [0x50, 0x4b, 0x03, 0x04];
 const ZIP_CENTRAL_DIR_SIG = [0x50, 0x4b, 0x01, 0x02];
@@ -168,19 +170,25 @@ function assertCleanPayloadForType(buf: Buffer, ext: string): void {
     return;
   }
 
-  if (ext === "docx" || ext === "pptx") {
+  if (ext === "docx" || ext === "pptx" || ext === "zip") {
     const { entries, hasDangerousEntry } = inspectZipContainerEntries(buf);
     if (hasDangerousEntry) {
-      throw new ValidationError(`Office document rejected: ${hasDangerousEntry} is not permitted.`);
-    }
-    const lowerEntries = entries.map((e) => e.toLowerCase());
-    const hasContentTypes = lowerEntries.includes("[content_types].xml");
-    const expectedFolder = ext === "docx" ? "word/" : "ppt/";
-    const hasOfficeTree = lowerEntries.some((e) => e.startsWith(expectedFolder));
-    if (!hasContentTypes || !hasOfficeTree) {
       throw new ValidationError(
-        `File rejected: archive contents do not form a valid ${ext.toUpperCase()} document (disguised ZIP/JAR/APK files are blocked).`,
+        ext === "zip"
+          ? `Archive rejected: ${hasDangerousEntry} is not permitted.`
+          : `Office document rejected: ${hasDangerousEntry} is not permitted.`,
       );
+    }
+    if (ext === "docx" || ext === "pptx") {
+      const lowerEntries = entries.map((e) => e.toLowerCase());
+      const hasContentTypes = lowerEntries.includes("[content_types].xml");
+      const expectedFolder = ext === "docx" ? "word/" : "ppt/";
+      const hasOfficeTree = lowerEntries.some((e) => e.startsWith(expectedFolder));
+      if (!hasContentTypes || !hasOfficeTree) {
+        throw new ValidationError(
+          `File rejected: archive contents do not form a valid ${ext.toUpperCase()} document (disguised ZIP/JAR/APK files are blocked).`,
+        );
+      }
     }
   }
 }

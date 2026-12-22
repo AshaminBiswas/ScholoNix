@@ -108,6 +108,15 @@ export const FloatingTabBar = React.memo(function FloatingTabBar({
       currentRouteName === "teacher-exam-results" ||
       currentRouteName === "teacher-exam-settings" ||
       currentRouteName === "teacher-resources" ||
+      currentRouteName === "teacher-leave" ||
+      currentRouteName === "teacher-lesson-plans" ||
+      currentRouteName === "teacher-syllabus" ||
+      currentRouteName === "teacher-grade-result" ||
+      currentRouteName === "teacher-assessments" ||
+      currentRouteName === "teacher-performance" ||
+      currentRouteName === "teacher-reports" ||
+      currentRouteName === "teacher-student-notes" ||
+      currentRouteName === "teacher-question-bank" ||
       currentRouteName === "teacher-subjects" ||
       currentRouteName === "settings")
   ) {

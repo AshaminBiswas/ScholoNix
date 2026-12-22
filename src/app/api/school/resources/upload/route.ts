@@ -16,20 +16,44 @@ export async function POST(req: NextRequest) {
     if ("response" in resolved) return resolved.response;
 
     const formData = await req.formData();
-    const fileEntry = formData.get("file");
-    if (!fileEntry || typeof fileEntry === "string") {
-      throw new ValidationError("Select a PDF, note, worksheet, or presentation file to upload.");
+    const multiEntries = formData
+      .getAll("files")
+      .filter((entry): entry is File => typeof entry !== "string");
+    const singleEntry = formData.get("file");
+    const fileEntries: File[] =
+      multiEntries.length > 0
+        ? multiEntries
+        : singleEntry && typeof singleEntry !== "string"
+          ? [singleEntry]
+          : [];
+
+    if (fileEntries.length === 0) {
+      throw new ValidationError(
+        "Select a PDF, PPT, DOC, MP4, ZIP, image, or notes file to upload.",
+      );
     }
 
-    const arrayBuf = await fileEntry.arrayBuffer();
-    const stored = await resourceStorage.uploadStudyFile({
-      schoolId: resolved.ctx.schoolId,
-      fileName: fileEntry.name || "",
-      mimeType: fileEntry.type || "",
-      buffer: Buffer.from(arrayBuf),
-    });
+    const uploadedFiles = [];
+    for (const fileEntry of fileEntries.slice(0, 10)) {
+      const arrayBuf = await fileEntry.arrayBuffer();
+      const stored = await resourceStorage.uploadStudyFile({
+        schoolId: resolved.ctx.schoolId,
+        fileName: fileEntry.name || "",
+        mimeType: fileEntry.type || "",
+        buffer: Buffer.from(arrayBuf),
+      });
+      uploadedFiles.push(stored);
+    }
 
-    return NextResponse.json({ success: true, uploaded: stored }, { status: 201 });
+    return NextResponse.json(
+      {
+        success: true,
+        uploaded: uploadedFiles[0],
+        uploadedFiles,
+        storageProvider: uploadedFiles[0]?.storageProvider,
+      },
+      { status: 201 },
+    );
   } catch (error) {
     return toErrorResponse(error);
   }

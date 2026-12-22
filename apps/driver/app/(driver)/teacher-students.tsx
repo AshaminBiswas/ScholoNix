@@ -15,6 +15,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import {
+  BarChart3,
   CalendarCheck,
   CheckCircle2,
   ChevronLeft,
@@ -34,7 +35,18 @@ import {
   SPACING,
   type TeacherRosterStudentItem,
 } from "@scholonix/mobile-shared";
-import { configureSmoothLayout } from "@scholonix/mobile-ui";
+import {
+  configureSmoothLayout,
+  StudentAttendanceTabView,
+  StudentModuleTabBar,
+  StudentPerformanceTabView,
+  StudentProfileDetailModal,
+  StudentReportsTabView,
+  StudentRightActionPill,
+  type TeacherStudentReportFormat,
+  type TeacherStudentReportKind,
+  type TeacherStudentsTab,
+} from "@scholonix/mobile-ui";
 import {
   AnimatedScaleTile,
   ErrorBanner,
@@ -97,9 +109,21 @@ export default function TeacherStudentsScreen() {
   const staffMode = resolveActiveStaffAppMode(user, preferredStaffMode);
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState<TeacherStudentsTab>("list");
   const [activeClassChip, setActiveClassChip] = useState<string>("ALL");
   const [currentPage, setCurrentPage] = useState(1);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  // Attendance / Performance / Reports filter state
+  const [attDate, setAttDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [attClass, setAttClass] = useState("ALL");
+  const [attSection, setAttSection] = useState("ALL");
+  const [perfExamId, setPerfExamId] = useState("");
+  const [perfClassSection, setPerfClassSection] = useState("ALL");
+  const [repClassSection, setRepClassSection] = useState("ALL");
+  const [repAcademicYear, setRepAcademicYear] = useState("ALL");
+  const [exportingKey, setExportingKey] = useState<string | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   // Filter Bottom Sheet State
   const [filterOpen, setFilterOpen] = useState(false);
@@ -124,6 +148,43 @@ export default function TeacherStudentsScreen() {
     enabled: Boolean(token && staffMode === "TEACHER"),
     queryFn: () => getClient().getTeacherPortal(),
     staleTime: 30_000,
+  });
+
+  const activeClsSec =
+    activeTab === "performance"
+      ? perfClassSection
+      : activeTab === "reports"
+        ? repClassSection
+        : "ALL";
+  const [splitClass, splitSection] =
+    activeClsSec !== "ALL" && activeClsSec.includes("::")
+      ? activeClsSec.split("::")
+      : [undefined, undefined];
+
+  const reportQuery = useQuery({
+    queryKey: [
+      "teacher-students-report",
+      token,
+      activeTab,
+      attDate,
+      attClass,
+      attSection,
+      perfExamId,
+      perfClassSection,
+      repClassSection,
+      repAcademicYear,
+    ],
+    enabled: Boolean(token && staffMode === "TEACHER" && activeTab !== "list"),
+    queryFn: () =>
+      getClient().getTeacherStudentsReportSummary({
+        className: activeTab === "attendance" ? (attClass !== "ALL" ? attClass : undefined) : splitClass,
+        sectionName: activeTab === "attendance" ? (attSection !== "ALL" ? attSection : undefined) : splitSection,
+        date: attDate,
+        examId: activeTab === "performance" && perfExamId ? perfExamId : undefined,
+        academicYear:
+          activeTab === "reports" && repAcademicYear !== "ALL" ? repAcademicYear : undefined,
+      }),
+    staleTime: 20_000,
   });
 
   useEffect(() => {
@@ -263,6 +324,94 @@ export default function TeacherStudentsScreen() {
     }
   };
 
+  const handleSavePermittedFields = async (patch: {
+    studentId: string;
+    rollNumber: string;
+    status: "ACTIVE" | "ON_LEAVE" | "INACTIVE";
+  }) => {
+    setSavingEdit(true);
+    try {
+      await sendTeacherAction(
+        {
+          action: "UPDATE_STUDENT_PERMITTED_FIELDS",
+          studentId: patch.studentId,
+          rollNumber: patch.rollNumber || null,
+          status: patch.status,
+        },
+        false,
+      );
+      setSelectedStudent((prev) =>
+        prev && prev.studentId === patch.studentId
+          ? { ...prev, rollNumber: patch.rollNumber || null, status: patch.status }
+          : prev,
+      );
+      setToastMsg("Student record updated & synced across school portals.");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["teacher-portal"] }),
+        queryClient.invalidateQueries({ queryKey: ["teacher-students-report"] }),
+      ]);
+    } catch (err) {
+      setToastMsg(err instanceof Error ? err.message : t("common.retry"));
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const handleExportReport = async (
+    reportType: TeacherStudentReportKind,
+    format: TeacherStudentReportFormat,
+  ) => {
+    const key = `${reportType}-${format}`;
+    setExportingKey(key);
+    try {
+      const [cls, sec] =
+        repClassSection !== "ALL" && repClassSection.includes("::")
+          ? repClassSection.split("::")
+          : [undefined, undefined];
+      if (Platform.OS === "web" && typeof document !== "undefined") {
+        const { blob, filename } = await getClient().downloadTeacherStudentsReport({
+          type: reportType,
+          format,
+          className: cls,
+          sectionName: sec,
+          date: attDate,
+          examId: perfExamId || undefined,
+          academicYear: repAcademicYear !== "ALL" ? repAcademicYear : undefined,
+        });
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+        setToastMsg(`Downloaded ${filename}`);
+      } else {
+        const url = getClient().getTeacherStudentsReportUrl({
+          type: reportType,
+          format,
+          className: cls,
+          sectionName: sec,
+          date: attDate,
+          examId: perfExamId || undefined,
+          academicYear: repAcademicYear !== "ALL" ? repAcademicYear : undefined,
+        });
+        await Linking.openURL(url);
+        setToastMsg(`Opening ${format.toUpperCase()} report...`);
+      }
+    } catch (err) {
+      setToastMsg(err instanceof Error ? err.message : "Export failed");
+    } finally {
+      setExportingKey(null);
+    }
+  };
+
+  const openStudentById = (studentId: string) => {
+    const found = roster.find((s) => s.studentId === studentId);
+    if (found) setSelectedStudent(found);
+  };
+
   if (staffMode !== "TEACHER") return null;
 
   const accents = [
@@ -272,11 +421,29 @@ export default function TeacherStudentsScreen() {
     { bar: tokens.pink, bg: tokens.pinkTintBg, fg: tokens.pink },
   ] as const;
 
+  const heroRightAction =
+    activeTab === "attendance" ? (
+      <StudentRightActionPill
+        mode={mode}
+        label="Mark"
+        icon={<CalendarCheck size={14} color={tokens.deepPurple} />}
+        onPress={() => router.push("/(driver)/teacher-attendance" as Href)}
+      />
+    ) : activeTab === "performance" ? (
+      <StudentRightActionPill
+        mode={mode}
+        label="Results"
+        icon={<BarChart3 size={14} color={tokens.deepPurple} />}
+        onPress={() => router.push("/(driver)/teacher-exam-results" as Href)}
+      />
+    ) : undefined;
+
   const hero = (
     <TeacherPageHeroHeader
       title={t("teacher.studentsTitle")}
       icon={<Users size={22} color="#FFFFFF" />}
       onBack={() => router.back()}
+      rightAction={heroRightAction}
     />
   );
 
@@ -284,8 +451,11 @@ export default function TeacherStudentsScreen() {
     <ScreenScaffold
       hero={hero}
       overlapOffset={0}
-      refreshing={portalQuery.isRefetching}
-      onRefresh={() => void portalQuery.refetch()}
+      refreshing={portalQuery.isRefetching || reportQuery.isRefetching}
+      onRefresh={() => {
+        void portalQuery.refetch();
+        if (activeTab !== "list") void reportQuery.refetch();
+      }}
     >
       <OfflineBanner />
       {portalQuery.isError ? (
@@ -295,6 +465,81 @@ export default function TeacherStudentsScreen() {
         />
       ) : null}
 
+      {/* 4-Tab Navigation Bar */}
+      <StudentModuleTabBar
+        mode={mode}
+        activeTab={activeTab}
+        onSelectTab={(tab) => {
+          configureSmoothLayout();
+          setActiveTab(tab);
+        }}
+        labels={{
+          list: t("teacherStudents.tabList"),
+          attendance: t("teacherStudents.tabAttendance"),
+          performance: t("teacherStudents.tabPerformance"),
+          reports: t("teacherStudents.tabReports"),
+        }}
+      />
+
+      {toastMsg ? (
+        <View style={[styles.toastBanner, { backgroundColor: tokens.successTintBg }]}>
+          <CheckCircle2 size={15} color={tokens.successTintText} />
+          <Text style={{ fontSize: 12, fontWeight: "700", color: tokens.successTintText, flex: 1 }}>
+            {toastMsg}
+          </Text>
+        </View>
+      ) : null}
+
+      {activeTab === "attendance" ? (
+        <StudentAttendanceTabView
+          mode={mode}
+          summary={reportQuery.data}
+          loading={reportQuery.isLoading || reportQuery.isFetching}
+          error={reportQuery.isError ? (reportQuery.error instanceof Error ? reportQuery.error.message : "Failed to load attendance") : null}
+          onRetry={() => void reportQuery.refetch()}
+          selectedDate={attDate}
+          selectedClass={attClass}
+          selectedSection={attSection}
+          classOptions={gradeOptions}
+          sectionOptions={sectionOptions}
+          onChangeDate={setAttDate}
+          onChangeClass={setAttClass}
+          onChangeSection={setAttSection}
+          onOpenStudent={openStudentById}
+          onOpenFullReport={() => router.push("/(driver)/teacher-attendance-reports" as Href)}
+        />
+      ) : null}
+
+      {activeTab === "performance" ? (
+        <StudentPerformanceTabView
+          mode={mode}
+          summary={reportQuery.data}
+          loading={reportQuery.isLoading || reportQuery.isFetching}
+          error={reportQuery.isError ? (reportQuery.error instanceof Error ? reportQuery.error.message : "Failed to load performance") : null}
+          onRetry={() => void reportQuery.refetch()}
+          selectedExamId={perfExamId}
+          selectedClassSection={perfClassSection}
+          onChangeExamId={setPerfExamId}
+          onChangeClassSection={setPerfClassSection}
+          onOpenStudent={openStudentById}
+        />
+      ) : null}
+
+      {activeTab === "reports" ? (
+        <StudentReportsTabView
+          mode={mode}
+          summary={reportQuery.data}
+          selectedClassSection={repClassSection}
+          selectedAcademicYear={repAcademicYear}
+          onChangeClassSection={setRepClassSection}
+          onChangeAcademicYear={setRepAcademicYear}
+          onExport={(type, format) => void handleExportReport(type, format)}
+          exportingKey={exportingKey}
+        />
+      ) : null}
+
+      {activeTab === "list" ? (
+        <>
       {/* Search & Filter Row */}
       <StaggeredSection index={0}>
         <View style={styles.searchRow}>
@@ -459,15 +704,6 @@ export default function TeacherStudentsScreen() {
               </Text>
             </View>
           ) : null}
-        </View>
-      ) : null}
-
-      {toastMsg ? (
-        <View style={[styles.toastBanner, { backgroundColor: tokens.successTintBg }]}>
-          <CheckCircle2 size={15} color={tokens.successTintText} />
-          <Text style={{ fontSize: 12, fontWeight: "700", color: tokens.successTintText, flex: 1 }}>
-            {toastMsg}
-          </Text>
         </View>
       ) : null}
 
@@ -676,6 +912,8 @@ export default function TeacherStudentsScreen() {
           </View>
         </View>
       ) : null}
+        </>
+      ) : null}
 
       {/* Filter Bottom Sheet */}
       <Modal
@@ -878,95 +1116,20 @@ export default function TeacherStudentsScreen() {
         </View>
       </Modal>
 
-      {/* Student Profile & Guardian Actions Modal */}
-      <Modal
+      {/* Full Student Profile & Permitted Edit Modal */}
+      <StudentProfileDetailModal
+        mode={mode}
+        student={selectedStudent}
         visible={Boolean(selectedStudent)}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setSelectedStudent(null)}
-      >
-        <View style={styles.modalOverlay}>
-          <View
-            style={[
-              styles.modalSheet,
-              { backgroundColor: tokens.surfaceElevated, borderColor: tokens.surfaceBorder },
-            ]}
-          >
-            <View style={styles.modalHeader}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
-                <View style={[styles.avatarCircle, { backgroundColor: tokens.lavenderBg }]}>
-                  <Text style={{ fontSize: 14, fontWeight: "800", color: tokens.primary }}>
-                    {initialsOf(selectedStudent?.studentName ?? "")}
-                  </Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.modalTitle, { color: tokens.textPrimary }]} numberOfLines={1}>
-                    {selectedStudent?.studentName}
-                  </Text>
-                  <Text style={{ fontSize: 12, color: tokens.textMuted }} numberOfLines={1}>
-                    Class {selectedStudent?.className} – {selectedStudent?.sectionName} · Roll{" "}
-                    {selectedStudent?.rollNumber || "—"} · Adm {selectedStudent?.admissionNumber}
-                  </Text>
-                </View>
-              </View>
-              <Pressable onPress={() => setSelectedStudent(null)} style={webNoOutline}>
-                <X size={20} color={tokens.textMuted} />
-              </Pressable>
-            </View>
-
-            <View
-              style={[
-                styles.detailBox,
-                { backgroundColor: tokens.surfaceCard, borderColor: tokens.surfaceBorder },
-              ]}
-            >
-              <Text style={{ fontSize: 12.5, fontWeight: "700", color: tokens.textPrimary }}>
-                Guardian: {selectedStudent?.guardianName || "—"}
-              </Text>
-              <Text style={{ fontSize: 12, color: tokens.textMuted }}>
-                Phone: {selectedStudent?.guardianPhone || "—"}
-              </Text>
-              {selectedStudent?.subjectName ? (
-                <Text style={{ fontSize: 12, color: tokens.primary, fontWeight: "700" }}>
-                  Subject: {selectedStudent.subjectName}
-                </Text>
-              ) : null}
-            </View>
-
-            <View style={{ gap: 8 }}>
-              <PrimaryButton
-                label={t("teacher.addRemarkBtn")}
-                onPress={() => {
-                  const target = selectedStudent;
-                  setSelectedStudent(null);
-                  setRemarkTarget(target);
-                }}
-              />
-              {selectedStudent?.guardianPhone ? (
-                <PrimaryButton
-                  label={t("teacher.callParentBtn")}
-                  variant="secondary"
-                  onPress={() => {
-                    if (selectedStudent) handleCallGuardian(selectedStudent);
-                  }}
-                />
-              ) : null}
-              <Pressable
-                onPress={() => {
-                  setSelectedStudent(null);
-                  router.push("/(driver)/teacher-attendance" as Href);
-                }}
-                style={[styles.quickAttendBtn, webNoOutline, { backgroundColor: tokens.lavenderBg }]}
-              >
-                <CalendarCheck size={16} color={tokens.primary} />
-                <Text style={{ fontSize: 13, fontWeight: "700", color: tokens.primary }}>
-                  {t("teacher.markAttendance")}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        </View>
-      </Modal>
+        onClose={() => setSelectedStudent(null)}
+        onCallGuardian={handleCallGuardian}
+        onAddRemark={(stu) => setRemarkTarget(stu)}
+        onOpenAttendance={() => setActiveTab("attendance")}
+        onOpenPerformance={() => setActiveTab("performance")}
+        onOpenHomework={() => router.push("/(driver)/teacher-homework" as Href)}
+        onSavePermittedFields={handleSavePermittedFields}
+        savingEdit={savingEdit}
+      />
 
       {/* Student Remark Modal */}
       <Modal

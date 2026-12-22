@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from "react";
-import { Linking, Platform, Share } from "react-native";
+import { Linking, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import type { PortalStudyResourceItem } from "@scholonix/mobile-shared";
+import { Layers, X } from "lucide-react-native";
+import type { PortalStudyResourceItem, QuestionBankSetDTO } from "@scholonix/mobile-shared";
 import { ResourcesView } from "@scholonix/mobile-ui";
 import {
   readCacheJsonSync,
@@ -37,8 +38,44 @@ export default function CampusResourcesScreen() {
   const getClient = useCampusSessionStore((s) => s.getClient);
 
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [selectedPracticeSet, setSelectedPracticeSet] = useState<QuestionBankSetDTO | null>(null);
 
   const portalQuery = useCampusPortalQuery();
+
+  const practiceSetsQuery = useQuery({
+    queryKey: ["campus", "practiceSets", activeRole, selectedChildId, user?.id],
+    enabled: Boolean(user && token),
+    queryFn: async () => {
+      try {
+        const resQb = await getClient().getQuestionBank({
+          view: "practice",
+          studentId: selectedChildId || undefined,
+        });
+        return resQb.practiceSets ?? [];
+      } catch {
+        return [] as QuestionBankSetDTO[];
+      }
+    },
+    staleTime: 60_000,
+    retry: 1,
+  });
+
+  const teacherNotesQuery = useQuery({
+    queryKey: ["campus", "teacherNotes", activeRole, selectedChildId, user?.id],
+    enabled: Boolean(user && token && (activeRole === "STUDENT" || activeRole === "PARENT")),
+    queryFn: async () => {
+      try {
+        const resNotes = await getClient().getStudentNotes({
+          studentId: selectedChildId || undefined,
+        });
+        return resNotes.studentFeed ?? [];
+      } catch {
+        return [];
+      }
+    },
+    staleTime: 60_000,
+    retry: 1,
+  });
 
   const resourcesWorkspaceQuery = useQuery({
     queryKey: ["campus", "resourcesWorkspace", activeRole, user?.id],
@@ -128,21 +165,27 @@ export default function CampusResourcesScreen() {
     const wsList = resourcesWorkspaceQuery.data?.workspace?.resources ?? [];
     for (const item of wsList) {
       if (item.status && item.status !== "ACTIVE") continue;
+      if (item.visibility === "DRAFT" || item.allowView === false) continue;
       const existing = map.get(item.id);
       map.set(item.id, {
         ...existing,
         id: item.id,
         title: item.title,
+        topic: item.topic ?? existing?.topic ?? null,
         description: item.description ?? existing?.description ?? null,
         resourceType: item.resourceType,
         className: item.className,
         sectionName: item.sectionName,
         subjectName: item.subjectName,
-        folderName: item.folderName ?? existing?.folderName ?? null,
+        folderName: item.topic ?? item.folderName ?? existing?.folderName ?? null,
+        storageProvider: item.storageProvider ?? existing?.storageProvider ?? null,
         fileName: item.fileName ?? existing?.fileName ?? null,
         fileExtension: item.fileExtension ?? existing?.fileExtension ?? null,
         mimeType: item.mimeType ?? existing?.mimeType ?? null,
         fileSizeBytes: item.fileSizeBytes ?? existing?.fileSizeBytes ?? null,
+        attachments: item.attachments ?? existing?.attachments,
+        allowDownload: item.allowDownload ?? existing?.allowDownload ?? true,
+        allowView: item.allowView ?? existing?.allowView ?? true,
         noteContent: item.noteContent ?? existing?.noteContent ?? null,
         externalUrl: item.externalUrl ?? existing?.externalUrl ?? null,
         uploadedByName: item.uploadedByName,
@@ -163,6 +206,23 @@ export default function CampusResourcesScreen() {
     setDownloadingId(resource.id);
     try {
       const client = getClient();
+      if (resource.allowDownload === false) {
+        return;
+      }
+      // Prefer short-lived signed URL (ImageKit today, Cloudflare R2 when migrated)
+      if (!resource.externalUrl || resource.storageKey || resource.fileName) {
+        try {
+          const signed = await client.getResourceSignedUrl(resource.id, {
+            disposition: "attachment",
+          });
+          if (signed.signed && signed.url) {
+            await Linking.openURL(signed.url);
+            return;
+          }
+        } catch {
+          // Fallback to authenticated proxy download stream below
+        }
+      }
       const targetPath =
         resource.downloadUrl ||
         resource.url ||
@@ -281,57 +341,219 @@ export default function CampusResourcesScreen() {
     }
   };
 
+  const practiceSets = practiceSetsQuery.data ?? [];
+  const isDark = mode === "dark";
+  const cardBg = isDark ? "#1E1B4B" : "#FFFFFF";
+  const subBg = isDark ? "#0F172A" : "#F7F8FF";
+  const borderCol = isDark ? "#2E2A69" : "#E5E7F5";
+  const textMain = isDark ? "#F8FAFC" : "#17172E";
+  const textMuted = isDark ? "#CBD5E1" : "#686B85";
+
   return (
-    <ResourcesView
-      mode={mode}
-      locale={locale}
-      guardianName={guardianName}
-      roleLabel={roleLabel}
-      unreadCount={unreadCount}
-      selectedChild={selectedChild}
-      childrenList={childrenList}
-      selectedChildId={selectedChildId}
-      resources={mergedResources}
-      savedIds={savedIds}
-      loading={
-        portalQuery.isLoading &&
-        !portalQuery.data &&
-        resourcesWorkspaceQuery.isLoading &&
-        !resourcesWorkspaceQuery.data
-      }
-      refreshing={
-        portalQuery.isRefetching || resourcesWorkspaceQuery.isRefetching
-      }
-      downloadingId={downloadingId}
-      initialSubject={typeof subjectParam === "string" ? subjectParam : null}
-      errorMessage={
-        portalQuery.isError && !portalQuery.data
-          ? portalQuery.error instanceof Error
-            ? portalQuery.error.message
-            : t("common.retry")
-          : null
-      }
-      onRefresh={() => {
-        void queryClient.invalidateQueries({
-          queryKey: ["campus", "resourcesWorkspace"],
-        });
-        void portalQuery.refetch();
-        void resourcesWorkspaceQuery.refetch();
-      }}
-      onSelectChild={res?.role === "PARENT" ? (id) => setSelectedChildId(id) : undefined}
-      onToggleBookmark={handleToggleBookmark}
-      onDownloadResource={handleDownloadResource}
-      onOpenExternalVideo={handleOpenExternalVideo}
-      onOpenNotifications={() => router.push("/notifications")}
-      onOpenMenu={() => router.push("/(tabs)")}
-      onBack={() => {
-        if (router.canGoBack()) {
-          router.back();
-        } else {
-          router.replace("/(tabs)");
+    <View style={{ flex: 1 }}>
+      <ResourcesView
+        mode={mode}
+        locale={locale}
+        guardianName={guardianName}
+        roleLabel={roleLabel}
+        unreadCount={unreadCount}
+        selectedChild={selectedChild}
+        childrenList={childrenList}
+        selectedChildId={selectedChildId}
+        resources={mergedResources}
+        savedIds={savedIds}
+        loading={
+          portalQuery.isLoading &&
+          !portalQuery.data &&
+          resourcesWorkspaceQuery.isLoading &&
+          !resourcesWorkspaceQuery.data
         }
-      }}
-      isFocused={isFocused}
-    />
+        refreshing={
+          portalQuery.isRefetching || resourcesWorkspaceQuery.isRefetching || practiceSetsQuery.isRefetching
+        }
+        downloadingId={downloadingId}
+        initialSubject={typeof subjectParam === "string" ? subjectParam : null}
+        errorMessage={
+          portalQuery.isError && !portalQuery.data
+            ? portalQuery.error instanceof Error
+              ? portalQuery.error.message
+              : t("common.retry")
+            : null
+        }
+        onRefresh={() => {
+          void queryClient.invalidateQueries({
+            queryKey: ["campus", "resourcesWorkspace"],
+          });
+          void queryClient.invalidateQueries({
+            queryKey: ["campus", "practiceSets"],
+          });
+          void portalQuery.refetch();
+          void resourcesWorkspaceQuery.refetch();
+          void practiceSetsQuery.refetch();
+        }}
+        onSelectChild={res?.role === "PARENT" ? (id) => setSelectedChildId(id) : undefined}
+        onToggleBookmark={handleToggleBookmark}
+        onDownloadResource={handleDownloadResource}
+        onOpenExternalVideo={handleOpenExternalVideo}
+        onOpenNotifications={() => router.push("/notifications")}
+        onOpenMenu={() => router.push("/(tabs)")}
+        onBack={() => {
+          if (router.canGoBack()) {
+            router.back();
+          } else {
+            router.replace("/(tabs)");
+          }
+        }}
+        isFocused={isFocused}
+      />
+
+      {practiceSets.length > 0 || (teacherNotesQuery.data ?? []).length > 0 ? (
+        <View style={[qbStyles.strip, { backgroundColor: cardBg, borderTopColor: borderCol }]}>
+          {practiceSets.length > 0 ? (
+            <>
+              <View style={qbStyles.stripHeader}>
+                <Layers size={15} color="#7028E4" />
+                <Text style={[qbStyles.stripTitle, { color: textMain }]}>
+                  {t("questionBank.practiceSetsHeading", { defaultValue: "Published Practice Sets" })} ({practiceSets.length})
+                </Text>
+              </View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                {practiceSets.map((ps) => (
+                  <Pressable
+                    key={ps.id}
+                    onPress={() => setSelectedPracticeSet(ps)}
+                    style={[qbStyles.setPill, { backgroundColor: subBg, borderColor: borderCol }]}
+                  >
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: textMain }} numberOfLines={1}>
+                      {ps.title}
+                    </Text>
+                    <Text style={{ fontSize: 10.5, color: textMuted }}>
+                      {ps.subjectName} • {ps.questionsCount} Qs • {ps.totalMarks} Marks
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </>
+          ) : null}
+
+          {(teacherNotesQuery.data ?? []).length > 0 ? (
+            <>
+              <View style={[qbStyles.stripHeader, { marginTop: practiceSets.length > 0 ? 4 : 0 }]}>
+                <Text style={[qbStyles.stripTitle, { color: textMain }]}>
+                  {t("studentNotes.teacherNotesHeading", { defaultValue: "Teacher Notes" })} ({(teacherNotesQuery.data ?? []).length})
+                </Text>
+              </View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                {(teacherNotesQuery.data ?? []).map((note) => (
+                  <Pressable
+                    key={note.id}
+                    onPress={async () => {
+                      if (!note.isReadByMe) {
+                        await getClient()
+                          .mutateStudentNotes({ action: "MARK_NOTE_READ", noteId: note.id })
+                          .catch(() => undefined);
+                        void teacherNotesQuery.refetch();
+                      }
+                      if (note.downloadUrl) {
+                        const abs = getClient().resolveStudentNoteAssetUrl(note.downloadUrl);
+                        void Linking.openURL(abs);
+                      }
+                    }}
+                    style={[qbStyles.setPill, { backgroundColor: subBg, borderColor: borderCol }]}
+                  >
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: textMain }} numberOfLines={1}>
+                      {note.title}
+                    </Text>
+                    <Text style={{ fontSize: 10.5, color: textMuted }}>
+                      {note.format} • {note.sizeLabel} {note.isReadByMe ? "• Read" : "• Tap to read"}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </>
+          ) : null}
+        </View>
+      ) : null}
+
+      <Modal
+        visible={Boolean(selectedPracticeSet)}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setSelectedPracticeSet(null)}
+      >
+        <View style={qbStyles.modalOverlay}>
+          <View style={[qbStyles.modalCard, { backgroundColor: cardBg, borderColor: borderCol }]}>
+            <View style={qbStyles.modalHead}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={{ fontSize: 15, fontWeight: "800", color: textMain }} numberOfLines={1}>
+                  {selectedPracticeSet?.title}
+                </Text>
+                <Text style={{ fontSize: 11.5, color: textMuted }}>
+                  {selectedPracticeSet?.subjectName} • {selectedPracticeSet?.setType} • {selectedPracticeSet?.totalMarks} Marks
+                </Text>
+              </View>
+              <Pressable onPress={() => setSelectedPracticeSet(null)}>
+                <X size={18} color={textMuted} />
+              </Pressable>
+            </View>
+            <ScrollView style={{ maxHeight: 380 }} contentContainerStyle={{ gap: 8 }}>
+              {(selectedPracticeSet?.items ?? []).map((q, idx) => (
+                <View key={q.id} style={[qbStyles.qItem, { backgroundColor: subBg, borderColor: borderCol }]}>
+                  <Text style={{ fontSize: 12.5, fontWeight: "700", color: textMain }}>
+                    Q{idx + 1}. {q.prompt}
+                  </Text>
+                  <Text style={{ fontSize: 11, color: textMuted }}>
+                    {q.questionType} • {q.difficulty} • {q.marks} Marks
+                  </Text>
+                  {q.options && q.options.length > 0 ? (
+                    <View style={{ gap: 3, marginTop: 4 }}>
+                      {q.options.map((opt, oi) => (
+                        <Text key={`${q.id}-${oi}`} style={{ fontSize: 11.5, color: textMuted }}>
+                          {String.fromCharCode(65 + oi)}. {opt}
+                        </Text>
+                      ))}
+                    </View>
+                  ) : null}
+                </View>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+    </View>
   );
 }
+
+const qbStyles = StyleSheet.create({
+  strip: {
+    borderTopWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    gap: 8,
+  },
+  stripHeader: { flexDirection: "row", alignItems: "center", gap: 6 },
+  stripTitle: { fontSize: 12.5, fontWeight: "800" },
+  setPill: {
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    minWidth: 170,
+    maxWidth: 230,
+    gap: 2,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(15,23,42,0.52)",
+    justifyContent: "flex-end",
+    padding: 14,
+  },
+  modalCard: {
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 16,
+    gap: 10,
+  },
+  modalHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  qItem: { borderRadius: 12, borderWidth: 1, padding: 10, gap: 3 },
+});

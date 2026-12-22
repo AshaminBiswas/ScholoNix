@@ -24,6 +24,14 @@ export async function GET(
     if ("response" in resolved) return resolved.response;
 
     const { resourceId } = await context.params;
+    const url = new URL(req.url);
+    const mode = url.searchParams.get("mode")?.trim().toLowerCase();
+    const dispositionParam = url.searchParams.get("disposition")?.trim().toLowerCase();
+    const attachmentId = url.searchParams.get("attachmentId")?.trim() || undefined;
+    const disposition: "inline" | "attachment" =
+      dispositionParam === "inline" ? "inline" : "attachment";
+    const preferSignedUrl = mode === "signed";
+
     const session = await sessionService.getSessionFromRequest(req);
     const result = await resourceService.resolveDownload(
       {
@@ -32,7 +40,38 @@ export async function GET(
         userPhone: session?.user?.phone ?? null,
       },
       resourceId,
+      { attachmentId, disposition, preferSignedUrl },
     );
+
+    if (preferSignedUrl) {
+      if (result.kind === "redirect") {
+        if (!isSafeHttpOrRelativeUrl(result.externalUrl)) {
+          throw new ValidationError("Blocked unsafe resource redirect URL.");
+        }
+        return NextResponse.json({
+          success: true,
+          url: result.externalUrl,
+          provider: result.provider ?? "external",
+          expiresInSeconds: result.expiresInSeconds ?? null,
+          fileName: result.fileName ?? null,
+          mimeType: result.mimeType ?? null,
+          signed: Boolean(result.expiresInSeconds),
+        });
+      }
+      // Proxy fallback when storage backend is local/memory or gzipped payload.
+      const proxyPath = `/api/school/resources/${encodeURIComponent(resourceId)}/download?disposition=${disposition}${
+        attachmentId ? `&attachmentId=${encodeURIComponent(attachmentId)}` : ""
+      }`;
+      return NextResponse.json({
+        success: true,
+        url: proxyPath,
+        provider: "proxy",
+        expiresInSeconds: null,
+        fileName: result.fileName,
+        mimeType: result.mimeType,
+        signed: false,
+      });
+    }
 
     if (result.kind === "redirect") {
       if (!isSafeHttpOrRelativeUrl(result.externalUrl)) {
@@ -46,7 +85,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": result.mimeType,
-        "Content-Disposition": `attachment; filename="${safeName}"`,
+        "Content-Disposition": `${result.disposition}; filename="${safeName}"`,
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "private, no-store",
       },

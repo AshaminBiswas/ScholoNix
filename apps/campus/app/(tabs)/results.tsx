@@ -1,11 +1,16 @@
-import React from "react";
-import { Platform, Share } from "react-native";
+import React, { useMemo } from "react";
+import { Platform, Share, StyleSheet, Text, View } from "react-native";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { buildExamResultPdf, type BuildExamResultPdfInput } from "@scholonix/mobile-shared";
+import { TrendingUp } from "lucide-react-native";
+import {
+  buildExamResultPdf,
+  getTeacherAppThemeTokens,
+  type BuildExamResultPdfInput,
+} from "@scholonix/mobile-shared";
 import { ResultsView, TeacherExamResultsView } from "@scholonix/mobile-ui";
 import { useCampusPortalQuery } from "../../src/lib/use-campus-portal";
 import { useAppTheme } from "../../src/providers/app-providers";
@@ -24,7 +29,9 @@ export default function CampusResultsScreen() {
   const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { mode } = useAppTheme();
+  const tokens = useMemo(() => getTeacherAppThemeTokens(mode), [mode]);
 
+  const token = useCampusSessionStore((s) => s.token);
   const locale = useCampusSessionStore((s) => s.locale);
   const school = useCampusSessionStore((s) => s.school);
   const user = useCampusSessionStore((s) => s.user);
@@ -44,6 +51,26 @@ export default function CampusResultsScreen() {
     queryKey: ["teacher-exams-workspace", user?.id, school?.id],
     enabled: Boolean(isTeacher),
     queryFn: () => getClient().getExamsWorkspace(),
+  });
+
+  const studentPerfQuery = useQuery({
+    queryKey: ["campus-performance", token, selectedChildId],
+    enabled: Boolean(token && !isTeacher),
+    queryFn: () =>
+      getClient().getPerformance({
+        studentId: selectedChildId || undefined,
+      }),
+    staleTime: 30_000,
+  });
+
+  const reportsHubQuery = useQuery({
+    queryKey: ["campus-reports-hub", token, selectedChildId],
+    enabled: Boolean(token && !isTeacher),
+    queryFn: () =>
+      getClient().getReportsHub({
+        studentId: selectedChildId || undefined,
+      }),
+    staleTime: 30_000,
   });
 
   const payload = res && res.role !== "TEACHER" ? res.payload : undefined;
@@ -157,34 +184,107 @@ export default function CampusResultsScreen() {
     );
   }
 
+  const myPerf = studentPerfQuery.data?.myPerformance ?? null;
+  const sharedReports = reportsHubQuery.data?.studentReports ?? [];
+
   return (
-    <ResultsView
-      mode={mode}
-      locale={locale}
-      school={school}
-      selectedChild={selectedChild}
-      childrenList={childrenList}
-      selectedChildId={selectedChildId}
-      examResults={payload?.examResults ?? []}
-      publishedExamSchedules={
-        payload && "publishedExamSchedules" in payload
-          ? payload.publishedExamSchedules ?? []
-          : []
-      }
-      loading={portalQuery.isLoading && !portalQuery.data}
-      refreshing={portalQuery.isRefetching}
-      errorMessage={
-        portalQuery.isError && portalQuery.error instanceof Error
-          ? portalQuery.error.message
-          : portalQuery.isError
-            ? t("common.retry")
-            : null
-      }
-      onRefresh={() => void portalQuery.refetch()}
-      onSelectChild={isParent ? (id) => setSelectedChildId(id) : undefined}
-      onDownloadPdf={handleDownloadPdf}
-      onBack={handleBack}
-      isFocused={isFocused}
-    />
+    <View style={{ flex: 1, backgroundColor: tokens.canvasBg }}>
+      <ResultsView
+        mode={mode}
+        locale={locale}
+        school={school}
+        selectedChild={selectedChild}
+        childrenList={childrenList}
+        selectedChildId={selectedChildId}
+        examResults={payload?.examResults ?? []}
+        publishedExamSchedules={
+          payload && "publishedExamSchedules" in payload
+            ? payload.publishedExamSchedules ?? []
+            : []
+        }
+        loading={portalQuery.isLoading && !portalQuery.data}
+        refreshing={portalQuery.isRefetching}
+        errorMessage={
+          portalQuery.isError && portalQuery.error instanceof Error
+            ? portalQuery.error.message
+            : portalQuery.isError
+              ? t("common.retry")
+              : null
+        }
+        onRefresh={() => {
+          void portalQuery.refetch();
+          void studentPerfQuery.refetch();
+          void reportsHubQuery.refetch();
+        }}
+        onSelectChild={isParent ? (id) => setSelectedChildId(id) : undefined}
+        onDownloadPdf={handleDownloadPdf}
+        onBack={handleBack}
+        isFocused={isFocused}
+      />
+
+      {myPerf || sharedReports.length > 0 ? (
+        <View
+          style={[
+            perfStyles.card,
+            {
+              backgroundColor: tokens.surfaceElevated,
+              borderTopColor: tokens.surfaceBorder,
+            },
+          ]}
+        >
+          {myPerf ? (
+            <>
+              <View style={perfStyles.header}>
+                <TrendingUp size={15} color={tokens.primary} />
+                <Text style={[perfStyles.title, { color: tokens.textPrimary }]}>
+                  {t("performance.myPerformance", { defaultValue: "My Performance" })}
+                </Text>
+              </View>
+              <View style={perfStyles.row}>
+                <View style={[perfStyles.pill, { backgroundColor: tokens.lavenderBg }]}>
+                  <Text style={{ fontSize: 12, fontWeight: "800", color: tokens.primary }}>
+                    {myPerf.averagePct}% Avg
+                  </Text>
+                </View>
+                <View style={[perfStyles.pill, { backgroundColor: tokens.successTintBg }]}>
+                  <Text style={{ fontSize: 12, fontWeight: "800", color: tokens.successTintText }}>
+                    Grade {myPerf.grade}
+                  </Text>
+                </View>
+                <View style={[perfStyles.pill, { backgroundColor: tokens.blueTintBg }]}>
+                  <Text style={{ fontSize: 12, fontWeight: "700", color: tokens.blueTintText }}>
+                    {myPerf.trendLabel} Trend
+                  </Text>
+                </View>
+              </View>
+            </>
+          ) : null}
+          {sharedReports.length > 0 ? (
+            <View style={{ gap: 4, marginTop: myPerf ? 4 : 0 }}>
+              <Text style={[perfStyles.title, { color: tokens.textPrimary }]}>
+                {t("reportsHub.sharedHeading", { defaultValue: "Academic Reports" })}
+              </Text>
+              <Text style={{ fontSize: 11.5, color: tokens.textSecondary }}>
+                {sharedReports.length} school report(s) published for this term.
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
   );
 }
+
+const perfStyles = StyleSheet.create({
+  card: {
+    borderTopWidth: 1,
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    paddingBottom: 14,
+    gap: 8,
+  },
+  header: { flexDirection: "row", alignItems: "center", gap: 6 },
+  title: { fontSize: 13, fontWeight: "800" },
+  row: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
+  pill: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
+});

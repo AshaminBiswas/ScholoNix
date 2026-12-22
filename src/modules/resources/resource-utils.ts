@@ -22,6 +22,8 @@ export function groupResourcesIntoFolders(
       notesCount: 0,
       worksheetCount: 0,
       presentationCount: 0,
+      videoCount: 0,
+      archiveCount: 0,
       latestUploadAt: res.uploadedAt,
     };
 
@@ -30,6 +32,8 @@ export function groupResourcesIntoFolders(
     else if (res.resourceType === "NOTES") existing.notesCount += 1;
     else if (res.resourceType === "WORKSHEET") existing.worksheetCount += 1;
     else if (res.resourceType === "PRESENTATION") existing.presentationCount += 1;
+    else if (res.resourceType === "VIDEO") existing.videoCount = (existing.videoCount ?? 0) + 1;
+    else if (res.resourceType === "ARCHIVE") existing.archiveCount = (existing.archiveCount ?? 0) + 1;
 
     if (res.uploadedAt > existing.latestUploadAt) {
       existing.latestUploadAt = res.uploadedAt;
@@ -45,21 +49,71 @@ export function groupResourcesIntoFolders(
   });
 }
 
-export function isResourceVisibleToStudentOrParent(params: {
-  resource: Pick<StudyResourceRecord, "className" | "sectionName" | "status">;
-  assignedClasses: Array<{ className: string; sectionName?: string | null }>;
-}): boolean {
-  if (params.resource.status !== "ACTIVE") return false;
-  if (params.assignedClasses.length === 0) return false;
-
-  const targetClass = params.resource.className.trim().toLowerCase();
-  const targetSection = (params.resource.sectionName || "ALL").trim().toLowerCase();
-
-  return params.assignedClasses.some((item) => {
-    if (item.className.trim().toLowerCase() !== targetClass) return false;
-    if (targetSection === "all") return true;
-    return (item.sectionName ?? "A").trim().toLowerCase() === targetSection;
+function classListMatches(
+  targetClass: string,
+  targetSection: string,
+  assignedClasses: Array<{ className: string; sectionName?: string | null }>,
+): boolean {
+  const clsLower = targetClass.trim().toLowerCase();
+  const secLower = (targetSection || "ALL").trim().toLowerCase();
+  return assignedClasses.some((item) => {
+    if (item.className.trim().toLowerCase() !== clsLower) return false;
+    if (secLower === "all") return true;
+    return (item.sectionName ?? "A").trim().toLowerCase() === secLower;
   });
+}
+
+export function isResourceVisibleToStudentOrParent(params: {
+  resource: Pick<
+    StudyResourceRecord,
+    | "className"
+    | "sectionName"
+    | "status"
+    | "visibility"
+    | "shareMode"
+    | "targetClasses"
+    | "targetStudentIds"
+    | "availableFrom"
+    | "expiresAt"
+    | "allowView"
+  >;
+  assignedClasses: Array<{ className: string; sectionName?: string | null }>;
+  studentIds?: string[];
+  now?: Date;
+}): boolean {
+  const { resource, assignedClasses } = params;
+  if (resource.status !== "ACTIVE") return false;
+  if (resource.allowView === false) return false;
+
+  const visibility = resource.visibility ?? "PUBLISHED";
+  if (visibility === "DRAFT") return false;
+
+  const nowDate = (params.now ?? new Date()).toISOString().slice(0, 10);
+  if (visibility === "SCHEDULED" && resource.availableFrom) {
+    const availDay = resource.availableFrom.slice(0, 10);
+    if (availDay > nowDate) return false;
+  }
+  if (resource.expiresAt) {
+    const expDay = resource.expiresAt.slice(0, 10);
+    if (expDay < nowDate) return false;
+  }
+
+  if (resource.shareMode === "SELECTED_STUDENTS" && resource.targetStudentIds?.length) {
+    if (params.studentIds && params.studentIds.length > 0) {
+      return params.studentIds.some((id) => resource.targetStudentIds!.includes(id));
+    }
+    return false;
+  }
+
+  if (assignedClasses.length === 0) return false;
+
+  if (resource.shareMode === "MULTIPLE_CLASSES" && resource.targetClasses?.length) {
+    return resource.targetClasses.some((tc) =>
+      classListMatches(tc.className, tc.sectionName, assignedClasses),
+    );
+  }
+
+  return classListMatches(resource.className, resource.sectionName, assignedClasses);
 }
 
 export function formatFileSizeLabel(bytes: number | null | undefined): string {

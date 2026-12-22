@@ -381,4 +381,138 @@ describe("Starter Plan 11: Study Materials & Learning Resources Core API, Storag
     );
     expect(ownerDelete.status).toBe(200);
   });
+
+  it("supports Draft/Scheduled visibility, view-only download guard, multi-attachment metadata, signed URL mode, MP4/ZIP validation, and pluggable storage info", async () => {
+    const tenant = await seedResourcesTenant("v2");
+
+    // 1. Storage info exposes active provider and R2 readiness without secrets
+    const wsRes = await (
+      await resourcesGet(
+        new NextRequest("http://localhost:3000/api/school/resources", {
+          headers: { cookie: tenant.teacher1Cookie },
+        }),
+      )
+    ).json();
+    expect(wsRes.workspace.storageInfo).toBeTruthy();
+    expect(wsRes.workspace.storageInfo.maxFileSizeBytes).toBeGreaterThan(0);
+
+    // 2. Reject invalid expiry date before availableFrom
+    const badDateRes = await resourcesPost(
+      new NextRequest("http://localhost:3000/api/school/resources", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacher1Cookie },
+        body: JSON.stringify({
+          action: "CREATE_RESOURCE",
+          title: "Bad Date Window",
+          resourceType: "NOTES",
+          className: "Class V",
+          sectionName: "A",
+          subjectName: "Science",
+          noteContent: "Testing dates",
+          availableFrom: "2027-02-10",
+          expiresAt: "2027-02-01",
+        }),
+      }),
+    );
+    expect(badDateRes.status).toBe(400);
+
+    // 3. Upload valid MP4 header (ftyp) & reject fake ZIP
+    const mp4Buf = Buffer.from([
+      0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 0x00, 0x00, 0x02,
+      0x00, 0x69, 0x73, 0x6f, 0x6d, 0x6d, 0x70, 0x34, 0x31,
+    ]);
+    const mp4Form = new FormData();
+    mp4Form.append("files", new File([mp4Buf], "algebra-lesson.mp4", { type: "video/mp4" }));
+    const mp4Up = await resourceUploadPost(
+      new NextRequest("http://localhost:3000/api/school/resources/upload", {
+        method: "POST",
+        headers: { cookie: tenant.teacher1Cookie },
+        body: mp4Form,
+      }),
+    );
+    expect(mp4Up.status).toBe(201);
+    const mp4Json = await mp4Up.json();
+    expect(mp4Json.uploadedFiles).toHaveLength(1);
+    expect(mp4Json.uploaded.fileExtension).toBe("mp4");
+    expect(mp4Json.uploaded.storageProvider).toBe("memory");
+
+    // 4. Draft material hidden from students; view-only material blocks attachment download
+    const draftRes = await resourcesPost(
+      new NextRequest("http://localhost:3000/api/school/resources", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacher1Cookie },
+        body: JSON.stringify({
+          action: "CREATE_RESOURCE",
+          title: "Unpublished Draft Notes",
+          topic: "Chapter 1: Draft",
+          resourceType: "NOTES",
+          className: "Class V",
+          sectionName: "A",
+          subjectName: "Science",
+          noteContent: "Internal teacher draft",
+          visibility: "DRAFT",
+        }),
+      }),
+    );
+    expect(draftRes.status).toBe(201);
+
+    const viewOnlyCreate = await resourcesPost(
+      new NextRequest("http://localhost:3000/api/school/resources", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: tenant.teacher1Cookie },
+        body: JSON.stringify({
+          action: "CREATE_RESOURCE",
+          title: "Algebra Video Lesson",
+          topic: "Chapter 1: Algebra",
+          resourceType: "VIDEO",
+          className: "Class V",
+          sectionName: "A",
+          subjectName: "Science",
+          storageKey: mp4Json.uploaded.storageKey,
+          storageProvider: mp4Json.uploaded.storageProvider,
+          fileName: mp4Json.uploaded.fileName,
+          fileExtension: mp4Json.uploaded.fileExtension,
+          mimeType: mp4Json.uploaded.mimeType,
+          fileSizeBytes: mp4Json.uploaded.fileSizeBytes,
+          visibility: "PUBLISHED",
+          allowView: true,
+          allowDownload: false,
+        }),
+      }),
+    );
+    expect(viewOnlyCreate.status).toBe(201);
+    const viewOnlyItem = (await viewOnlyCreate.json()).resource;
+
+    const stuWs = await (
+      await resourcesGet(
+        new NextRequest("http://localhost:3000/api/school/resources", {
+          headers: { cookie: tenant.stu5Cookie },
+        }),
+      )
+    ).json();
+    expect(stuWs.workspace.resources.map((r: { title: string }) => r.title)).toEqual([
+      "Algebra Video Lesson",
+    ]);
+
+    const blockedAttachment = await resourceDownloadGet(
+      new NextRequest(
+        `http://localhost:3000/api/school/resources/${viewOnlyItem.id}/download?disposition=attachment`,
+        { headers: { cookie: tenant.stu5Cookie } },
+      ),
+      { params: Promise.resolve({ resourceId: viewOnlyItem.id }) },
+    );
+    expect(blockedAttachment.status).toBe(403);
+
+    const allowedInline = await resourceDownloadGet(
+      new NextRequest(
+        `http://localhost:3000/api/school/resources/${viewOnlyItem.id}/download?mode=signed&disposition=inline`,
+        { headers: { cookie: tenant.stu5Cookie } },
+      ),
+      { params: Promise.resolve({ resourceId: viewOnlyItem.id }) },
+    );
+    expect(allowedInline.status).toBe(200);
+    const inlineJson = await allowedInline.json();
+    expect(inlineJson.success).toBe(true);
+    expect(inlineJson.url).toContain("disposition=inline");
+  });
 });

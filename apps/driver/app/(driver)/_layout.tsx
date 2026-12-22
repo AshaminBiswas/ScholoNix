@@ -226,6 +226,62 @@ export default function DriverTabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="teacher-leave"
+        options={{
+          title: "Leave Application",
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-lesson-plans"
+        options={{
+          title: "Lesson Plan",
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-syllabus"
+        options={{
+          title: "Syllabus",
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-grade-result"
+        options={{
+          title: "Grade & Result",
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-assessments"
+        options={{
+          title: "Assessments",
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-performance"
+        options={{
+          title: "Performance",
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-reports"
+        options={{
+          title: "Reports",
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-student-notes"
+        options={{
+          title: "Student Notes",
+          href: null,
+        }}
+      />
+      <Tabs.Screen
         name="teacher-tasks"
         options={{
           title: t("teacher.pendingTasksTitle"),

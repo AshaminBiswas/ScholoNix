@@ -565,8 +565,35 @@ export interface StudentLeaveApplicationItem {
   updatedAt: string;
 }
 
-export type TeacherLeaveType = "CASUAL" | "SICK" | "EARNED" | "DUTY" | "UNPAID";
-export type TeacherLeaveStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type TeacherLeaveType =
+  | "CASUAL"
+  | "SICK"
+  | "MEDICAL"
+  | "EARNED"
+  | "PERSONAL"
+  | "DUTY"
+  | "UNPAID";
+
+export type TeacherLeaveStatus =
+  | "DRAFT"
+  | "PENDING"
+  | "APPROVED"
+  | "REJECTED"
+  | "WITHDRAWN"
+  | "CANCEL_REQUESTED"
+  | "CANCELLED";
+
+export type TeacherLeaveDurationMode = "FULL" | "HALF";
+export type TeacherLeaveHalfDaySession = "FIRST_HALF" | "SECOND_HALF";
+
+export interface TeacherLeaveAttachment {
+  id: string;
+  fileName: string;
+  fileSizeBytes: number;
+  mimeType?: string | null;
+  storageKey?: string | null;
+  storageProvider?: string | null;
+}
 
 export interface TeacherLeaveRequestItem {
   id: string;
@@ -574,15 +601,76 @@ export interface TeacherLeaveRequestItem {
   teacherId: string;
   teacherName: string;
   requesterUserId: string;
+  academicYear?: string;
   leaveType: TeacherLeaveType;
+  durationMode?: TeacherLeaveDurationMode;
+  halfDaySession?: TeacherLeaveHalfDaySession | null;
   fromDate: string;
   toDate: string;
   daysCount: number;
   reason: string;
+  contactNumber?: string | null;
+  alternateContact?: string | null;
+  attachments?: TeacherLeaveAttachment[];
   status: TeacherLeaveStatus;
+  reviewerName?: string | null;
   reviewerNote: string | null;
+  substituteTeacherName?: string | null;
+  cancellationReason?: string | null;
+  reviewedAt?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface TeacherLeaveCategoryRule {
+  leaveType: TeacherLeaveType;
+  label: string;
+  annualQuota: number;
+  allowHalfDay: boolean;
+  requiresDocumentAfterDays: number | null;
+  carryForwardMax: number;
+  description: string;
+}
+
+export interface TeacherLeavePolicyConfig {
+  academicYear: string;
+  minNoticeHours: number;
+  maxConsecutiveDays: number;
+  retrospectiveMedicalDays: number;
+  reportingAuthority: string;
+  finalApprover: string;
+  expectedTurnaround: string;
+  emergencyNote: string;
+  categories: TeacherLeaveCategoryRule[];
+  updatedAt: string;
+}
+
+export interface TeacherLeaveBalanceCategoryRow {
+  leaveType: TeacherLeaveType;
+  label: string;
+  entitled: number;
+  used: number;
+  pending: number;
+  remaining: number;
+  carryForward: number;
+}
+
+export interface TeacherLeaveBalanceSummary {
+  academicYear: string;
+  totalEntitled: number;
+  used: number;
+  pending: number;
+  remaining: number;
+  carryForward: number;
+  unpaidTaken: number;
+  categories: TeacherLeaveCategoryRule[];
+  breakdown: TeacherLeaveBalanceCategoryRow[];
+  monthlyHistory: Array<{
+    monthKey: string;
+    label: string;
+    approvedDays: number;
+    pendingDays: number;
+  }>;
 }
 
 export interface TeacherRosterStudentItem {
@@ -597,6 +685,19 @@ export interface TeacherRosterStudentItem {
   guardianPhone: string | null;
   subjectName: string | null;
   isClassTeacher: boolean;
+  dateOfBirth?: string | null;
+  gender?: string | null;
+  status?: "ACTIVE" | "ON_LEAVE" | "INACTIVE" | "TRANSFERRED" | null;
+  photoKey?: string | null;
+  guardianEmail?: string | null;
+  academicYear?: string | null;
+  classTeacherName?: string | null;
+  assignedSubjects?: string[];
+  monthlyAttendancePct?: number | null;
+  examAveragePct?: number | null;
+  examGrade?: string | null;
+  homeworkSubmittedCount?: number;
+  homeworkTotalCount?: number;
 }
 
 export type TeacherExamSchedulePaperStatus = "DRAFT" | "PUBLISHED" | "COMPLETED";
@@ -880,6 +981,72 @@ export interface TeacherQuestionPaperItem {
   updatedAt: string;
 }
 
+export type TeacherSyllabusTopicStatus = "PENDING" | "IN_PROGRESS" | "COMPLETED";
+
+export interface TeacherSyllabusTopicItem {
+  id: string;
+  title: string;
+  periods: number;
+  status: TeacherSyllabusTopicStatus;
+}
+
+export interface TeacherSyllabusUnitItem {
+  id: string;
+  teacherId: string;
+  teacherName: string;
+  academicYear: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  subjectCode?: string | null;
+  unitTitle: string;
+  targetDate: string | null;
+  topics: TeacherSyllabusTopicItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type TeacherLessonPlanStatus = "DRAFT" | "PENDING" | "IN_PROGRESS" | "COMPLETED";
+
+export interface TeacherLessonPlanTimelineStep {
+  label: string;
+  durationMins: number;
+}
+
+export interface TeacherLessonPlanItem {
+  id: string;
+  teacherId: string;
+  teacherName: string;
+  academicYear: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  chapter: string;
+  topicTitle: string;
+  plannedDate: string;
+  periodsCount: number;
+  teachingMethod: string;
+  objectives: string[];
+  resources: string | null;
+  timeline: TeacherLessonPlanTimelineStep[];
+  status: TeacherLessonPlanStatus;
+  templateKey?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TeacherLessonPlanTemplateItem {
+  key: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  defaultPeriods: number;
+  teachingMethod: string;
+  objectivesStarter: string[];
+  timeline: TeacherLessonPlanTimelineStep[];
+  tone: "purple" | "green" | "amber";
+}
+
 export interface TeacherPortalPayload {
   linked: boolean;
   isPreviewMode: boolean;
@@ -947,6 +1114,23 @@ export interface TeacherPortalPayload {
     startTime: string;
     endTime: string;
     subjectName: string;
+    subjectCode?: string | null;
+    teacherName?: string | null;
+    academicYear?: string | null;
+    roomNumber: string | null;
+  }>;
+  classTimetableSlots?: Array<{
+    id: string;
+    className: string;
+    sectionName: string;
+    dayOfWeek: string;
+    periodNumber: number;
+    startTime: string;
+    endTime: string;
+    subjectName: string;
+    subjectCode?: string | null;
+    teacherName?: string | null;
+    academicYear?: string | null;
     roomNumber: string | null;
   }>;
   attendanceDate?: string;
@@ -958,11 +1142,16 @@ export interface TeacherPortalPayload {
   homeworkDrafts?: TeacherHomeworkDraftItem[];
   homeworkSettings?: TeacherHomeworkSettingsState;
   dailyClassLogs?: TeacherDailyClassLogItem[];
+  lessonPlans?: TeacherLessonPlanItem[];
+  lessonPlanTemplates?: TeacherLessonPlanTemplateItem[];
+  syllabusUnits?: TeacherSyllabusUnitItem[];
   mockExams?: TeacherMockExamItem[];
   questionPapers?: TeacherQuestionPaperItem[];
   questionBankItems?: TeacherQuestionBankItem[];
   notifications?: PortalNotificationItem[];
   leaveRequests?: TeacherLeaveRequestItem[];
+  leavePolicy?: TeacherLeavePolicyConfig;
+  leaveBalance?: TeacherLeaveBalanceSummary;
   studentLeaveRequests?: StudentLeaveApplicationItem[];
   contactVerification?: {
     email: string | null;

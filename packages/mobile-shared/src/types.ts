@@ -354,7 +354,9 @@ export interface PortalTimetableSlotItem {
   startTime: string;
   endTime: string;
   subjectName: string;
+  subjectCode?: string | null;
   teacherName?: string | null;
+  academicYear?: string | null;
   className?: string;
   sectionName?: string;
   roomNumber?: string | null;
@@ -401,9 +403,39 @@ export interface PortalNotificationItem {
   category?: string;
 }
 
+export type StudyResourceStorageProvider = "imagekit" | "r2" | "local" | "memory";
+
+export type StudyResourceVisibility = "PUBLISHED" | "DRAFT" | "SCHEDULED";
+
+export type StudyResourceShareMode =
+  | "SPECIFIC_CLASS"
+  | "MULTIPLE_CLASSES"
+  | "SELECTED_STUDENTS"
+  | "SHARED_WITH_ME";
+
+export interface StudyResourceAttachmentItem {
+  id: string;
+  storageKey: string | null;
+  storageProvider?: StudyResourceStorageProvider | null;
+  fileId?: string | null;
+  fileName: string;
+  fileExtension: string | null;
+  mimeType: string | null;
+  fileSizeBytes: number;
+  externalUrl?: string | null;
+}
+
+export interface StudyResourceStorageInfo {
+  activeProvider: StudyResourceStorageProvider;
+  imagekitConfigured: boolean;
+  r2Configured: boolean;
+  maxFileSizeBytes: number;
+}
+
 export interface PortalStudyResourceItem {
   id: string;
   title: string;
+  topic?: string | null;
   resourceType?: string;
   subjectName?: string;
   className?: string;
@@ -412,12 +444,30 @@ export interface PortalStudyResourceItem {
   description?: string | null;
   noteContent?: string | null;
   externalUrl?: string | null;
+  storageKey?: string | null;
+  storageProvider?: StudyResourceStorageProvider | null;
+  fileId?: string | null;
   mimeType?: string | null;
   fileName?: string | null;
   fileExtension?: string | null;
   fileSizeBytes?: number | null;
+  pageCount?: number | null;
+  attachments?: StudyResourceAttachmentItem[];
+  visibility?: StudyResourceVisibility;
+  shareMode?: StudyResourceShareMode;
+  targetClasses?: Array<{ className: string; sectionName: string }>;
+  targetStudentIds?: string[];
+  sharedWithTeacherIds?: string[];
+  availableFrom?: string | null;
+  expiresAt?: string | null;
+  allowDownload?: boolean;
+  allowView?: boolean;
+  uploadedByUserId?: string;
   uploadedByName?: string;
+  uploadedByRole?: string;
   uploadedAt?: string;
+  updatedAt?: string;
+  status?: string;
   downloadCount?: number;
   downloadUrl?: string;
   durationSeconds?: number | null;
@@ -426,6 +476,36 @@ export interface PortalStudyResourceItem {
   subject?: string;
   type?: string;
   url?: string;
+}
+
+export interface StudyResourcesWorkspaceResponse {
+  success: true;
+  workspace: {
+    schoolId: string;
+    schoolName: string;
+    schoolSlug?: string;
+    canUpload: boolean;
+    canManageAll: boolean;
+    viewerUserId?: string;
+    availableClasses: Array<{ name: string; sections: string[] }>;
+    availableSubjects: string[];
+    storageInfo?: StudyResourceStorageInfo;
+    summary?: {
+      totalResources: number;
+      pdfCount: number;
+      notesCount: number;
+      worksheetCount: number;
+      presentationCount: number;
+      videoCount?: number;
+      archiveCount?: number;
+      draftCount?: number;
+      scheduledCount?: number;
+      sharedWithMeCount?: number;
+      folderCount: number;
+      totalDownloads: number;
+    };
+    resources: PortalStudyResourceItem[];
+  };
 }
 
 export interface PortalStudentSummary {
@@ -549,6 +629,108 @@ export interface TeacherRosterStudentItem {
   guardianPhone: string | null;
   subjectName?: string | null;
   isClassTeacher?: boolean;
+  dateOfBirth?: string | null;
+  gender?: string | null;
+  status?: "ACTIVE" | "ON_LEAVE" | "INACTIVE" | "TRANSFERRED" | null;
+  photoKey?: string | null;
+  guardianEmail?: string | null;
+  academicYear?: string | null;
+  classTeacherName?: string | null;
+  assignedSubjects?: string[];
+  monthlyAttendancePct?: number | null;
+  examAveragePct?: number | null;
+  examGrade?: string | null;
+  homeworkSubmittedCount?: number;
+  homeworkTotalCount?: number;
+}
+
+export interface TeacherStudentsAttendanceReportRow {
+  studentId: string;
+  studentName: string;
+  rollNumber: string | null;
+  admissionNumber: string;
+  className: string;
+  sectionName: string;
+  photoKey: string | null;
+  dateStatus: "PRESENT" | "ABSENT" | "LATE" | "ON_LEAVE" | "UNMARKED";
+  monthlyPresentDays: number;
+  monthlyAbsentDays: number;
+  monthlyLeaveDays: number;
+  monthlyTotalDays: number;
+  monthlyAttendancePct: number | null;
+}
+
+export interface TeacherStudentsPerformanceSubjectRow {
+  subjectName: string;
+  averagePct: number;
+  highestMarks: number;
+  maxMarks: number;
+  topScorerName: string | null;
+  gradedCount: number;
+}
+
+export interface TeacherStudentsPerformanceStudentRow {
+  studentId: string;
+  studentName: string;
+  rollNumber: string | null;
+  admissionNumber: string;
+  className: string;
+  sectionName: string;
+  photoKey: string | null;
+  obtainedMarks: number;
+  maxMarks: number;
+  percentage: number;
+  resultStatus: "PASS" | "FAIL" | "ABSENT";
+  grade: string;
+}
+
+export interface TeacherStudentsReportSummary {
+  filters: {
+    className: string;
+    sectionName: string;
+    date: string;
+    month: string;
+    examId: string | null;
+    academicYear: string | null;
+  };
+  availableExams: Array<{
+    examId: string;
+    title: string;
+    academicYear: string;
+    term: string;
+    status: string;
+  }>;
+  availableAcademicYears: string[];
+  availableClassSections: Array<{
+    className: string;
+    sectionName: string;
+    studentCount: number;
+  }>;
+  totalStudents: number;
+  attendance: {
+    monthLabel: string;
+    workingDays: number;
+    total: number;
+    present: number;
+    absent: number;
+    onLeave: number;
+    late: number;
+    ratePct: number | null;
+    classAvgPct: number | null;
+    rows: TeacherStudentsAttendanceReportRow[];
+  };
+  performance: {
+    examId: string | null;
+    examTitle: string | null;
+    overallPct: number | null;
+    averageMarks: number | null;
+    averageMaxMarks: number | null;
+    highestMarks: number | null;
+    lowestMarks: number | null;
+    passRatePct: number | null;
+    subjectAverages: TeacherStudentsPerformanceSubjectRow[];
+    rows: TeacherStudentsPerformanceStudentRow[];
+  };
 }
 
 export interface TeacherAttendanceSessionSummary {
@@ -597,19 +779,89 @@ export interface TeacherExamMarkItem {
   remarks: string | null;
 }
 
+export interface TeacherLeaveAttachmentItem {
+  id: string;
+  fileName: string;
+  fileSizeBytes: number;
+  mimeType?: string | null;
+  storageKey?: string | null;
+  storageProvider?: string | null;
+}
+
 export interface TeacherLeaveRequestItem {
   id: string;
   leaveType: string;
+  academicYear?: string;
+  durationMode?: "FULL" | "HALF";
+  halfDaySession?: "FIRST_HALF" | "SECOND_HALF" | null;
   fromDate?: string;
   toDate?: string;
   startDate?: string;
   endDate?: string;
   daysCount?: number;
   reason: string;
+  contactNumber?: string | null;
+  alternateContact?: string | null;
+  attachments?: TeacherLeaveAttachmentItem[];
   status: string;
   reviewerName?: string | null;
   reviewerNote?: string | null;
+  substituteTeacherName?: string | null;
+  cancellationReason?: string | null;
+  reviewedAt?: string | null;
   createdAt: string;
+  updatedAt?: string;
+}
+
+export interface TeacherLeaveCategoryRule {
+  leaveType: string;
+  label: string;
+  annualQuota: number;
+  allowHalfDay: boolean;
+  requiresDocumentAfterDays: number | null;
+  carryForwardMax: number;
+  description: string;
+}
+
+export interface TeacherLeavePolicyConfig {
+  academicYear: string;
+  minNoticeHours: number;
+  maxConsecutiveDays: number;
+  retrospectiveMedicalDays: number;
+  reportingAuthority: string;
+  finalApprover: string;
+  expectedTurnaround: string;
+  emergencyNote: string;
+  categories: TeacherLeaveCategoryRule[];
+  updatedAt?: string;
+}
+
+export interface TeacherLeaveBalanceCategoryRow {
+  leaveType: string;
+  label: string;
+  entitled: number;
+  used: number;
+  pending: number;
+  remaining: number;
+  carryForward: number;
+}
+
+export interface TeacherLeaveBalanceSummary {
+  academicYear: string;
+  totalEntitled: number;
+  used: number;
+  pending: number;
+  remaining: number;
+  carryForward: number;
+  unpaidTaken: number;
+  categories: TeacherLeaveCategoryRule[];
+  breakdown: TeacherLeaveBalanceCategoryRow[];
+  monthlyHistory: Array<{
+    monthKey: string;
+    label: string;
+    approvedDays: number;
+    pendingDays: number;
+  }>;
 }
 
 export interface TeacherNoticeItem {
@@ -700,6 +952,72 @@ export type TeacherQuestionType =
   | "NUMERICAL"
   | "TRUE_FALSE"
   | "FILL_BLANK";
+
+export type TeacherSyllabusTopicStatus = "PENDING" | "IN_PROGRESS" | "COMPLETED";
+
+export interface TeacherSyllabusTopicItem {
+  id: string;
+  title: string;
+  periods: number;
+  status: TeacherSyllabusTopicStatus;
+}
+
+export interface TeacherSyllabusUnitItem {
+  id: string;
+  teacherId: string;
+  teacherName: string;
+  academicYear: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  subjectCode?: string | null;
+  unitTitle: string;
+  targetDate: string | null;
+  topics: TeacherSyllabusTopicItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type TeacherLessonPlanStatus = "DRAFT" | "PENDING" | "IN_PROGRESS" | "COMPLETED";
+
+export interface TeacherLessonPlanTimelineStep {
+  label: string;
+  durationMins: number;
+}
+
+export interface TeacherLessonPlanItem {
+  id: string;
+  teacherId: string;
+  teacherName: string;
+  academicYear: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  chapter: string;
+  topicTitle: string;
+  plannedDate: string;
+  periodsCount: number;
+  teachingMethod: string;
+  objectives: string[];
+  resources: string | null;
+  timeline: TeacherLessonPlanTimelineStep[];
+  status: TeacherLessonPlanStatus;
+  templateKey?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TeacherLessonPlanTemplateItem {
+  key: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  defaultPeriods: number;
+  teachingMethod: string;
+  objectivesStarter: string[];
+  timeline: TeacherLessonPlanTimelineStep[];
+  tone: "purple" | "green" | "amber";
+}
 
 export interface TeacherDailyClassLogItem {
   id: string;
@@ -907,13 +1225,19 @@ export interface TeacherPortalPayload {
   homeworkSettings?: TeacherHomeworkSettingsState;
   notices?: TeacherNoticeItem[];
   leaveRequests?: TeacherLeaveRequestItem[];
+  leavePolicy?: TeacherLeavePolicyConfig;
+  leaveBalance?: TeacherLeaveBalanceSummary;
   studentLeaveRequests?: StudentLeaveApplicationItem[];
   timetableSlots?: PortalTimetableSlotItem[];
+  classTimetableSlots?: PortalTimetableSlotItem[];
   timetable?: PortalTimetableSlotItem[];
   upcomingEvents?: PortalEventItem[];
   events?: PortalEventItem[];
   notifications?: PortalNotificationItem[];
   dailyClassLogs?: TeacherDailyClassLogItem[];
+  lessonPlans?: TeacherLessonPlanItem[];
+  lessonPlanTemplates?: TeacherLessonPlanTemplateItem[];
+  syllabusUnits?: TeacherSyllabusUnitItem[];
   mockExams?: TeacherMockExamItem[];
   questionPapers?: TeacherQuestionPaperItem[];
   questionBankItems?: TeacherQuestionBankItem[];
@@ -1881,4 +2205,721 @@ export interface MobileUpdateGradingScaleInput {
   overallPassPercentage: number;
   bands: MobileExamGradingBand[];
   settings?: MobileExamGradingScale["settings"];
+}
+
+// =============================================================================
+// Question Bank API v2 (Normalized, Scalable, ImageKit / R2 Ready)
+// =============================================================================
+
+export type QuestionBankColorTone = "purple" | "blue" | "green" | "amber" | "pink" | "teal";
+export type QuestionBankSetSourceScope = "MINE" | "DEPARTMENT" | "SCHOOL_BANK";
+export type QuestionBankSetStatusV2 = "DRAFT" | "READY" | "PUBLISHED";
+
+export interface QuestionBankCategoryDTO {
+  id: string;
+  schoolId: string;
+  academicYear: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  name: string;
+  description: string | null;
+  colorTone: QuestionBankColorTone;
+  questionCount: number;
+  coveragePercent: number;
+  createdByUserId: string;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface QuestionBankItemDTO {
+  id: string;
+  schoolId: string;
+  categoryId: string | null;
+  teacherId: string;
+  teacherName: string;
+  academicYear: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  topic: string;
+  prompt: string;
+  questionType: TeacherQuestionType;
+  difficulty: TeacherQuestionDifficulty;
+  marks: number;
+  options: string[];
+  singleCorrect: boolean;
+  correctOptionIndices: number[];
+  answerKey: string | null;
+  explanation: string | null;
+  tags: string[];
+  categoryScope: TeacherQuestionBankCategory;
+  isFavorite: boolean;
+  usedInExamsCount: number;
+  imageProvider: "imagekit" | "r2" | "local" | "memory" | null;
+  imageStorageKey: string | null;
+  imageUrl: string | null;
+  imageFileId: string | null;
+  explanationImageProvider: "imagekit" | "r2" | "local" | "memory" | null;
+  explanationImageStorageKey: string | null;
+  explanationImageUrl: string | null;
+  explanationImageFileId: string | null;
+  sourceKind?: "bank" | "legacy_bank" | "paper";
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface QuestionBankSetQuestionDTO {
+  id: string;
+  questionId: string | null;
+  sortOrder: number;
+  prompt: string;
+  questionType: TeacherQuestionType;
+  difficulty: TeacherQuestionDifficulty;
+  marks: number;
+  options: string[];
+  answerKey?: string | null;
+  explanation?: string | null;
+  imageUrl: string | null;
+}
+
+export interface QuestionBankSetDTO {
+  id: string;
+  schoolId: string;
+  teacherId: string;
+  teacherName: string;
+  academicYear: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  title: string;
+  setType: TeacherQuestionSetType;
+  sourceScope: QuestionBankSetSourceScope;
+  departmentLabel: string | null;
+  status: QuestionBankSetStatusV2;
+  durationMinutes: number;
+  totalMarks: number;
+  questionsCount: number;
+  instructions: string | null;
+  isPublishedToStudents: boolean;
+  clonedFromSetId: string | null;
+  isClonedByActor: boolean;
+  linkedPaperId: string | null;
+  items: QuestionBankSetQuestionDTO[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface QuestionBankWorkspaceResponse {
+  success: true;
+  view: "overview" | "questions" | "sets" | "shared" | "categories" | "practice";
+  stats: {
+    totalQuestions: number;
+    usedInExams: number;
+    questionSets: number;
+    categories: number;
+  };
+  filterOptions: {
+    academicYears: string[];
+    classes: Array<{ className: string; sectionName: string; label: string }>;
+    subjects: string[];
+  };
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+    maxFileSizeBytes: number;
+  };
+  questions: {
+    items: QuestionBankItemDTO[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+  sets: QuestionBankSetDTO[];
+  sharedSets: QuestionBankSetDTO[];
+  categories: QuestionBankCategoryDTO[];
+  practiceSets: QuestionBankSetDTO[];
+}
+
+// =============================================================================
+// Grade & Result API (Reuses Authoritative Exams + ImageKit/R2 Export Artifacts)
+// =============================================================================
+
+export type GradeResultRoundingMode = "NONE" | "NEAREST" | "FLOOR" | "CEIL";
+export type GradeResultExportFormat = "PDF" | "CSV";
+
+export interface GradeResultBandDTO {
+  id: string;
+  grade: string;
+  minPercentage: number;
+  maxPercentage: number;
+  gradePoint: number;
+  remark: string;
+  isPassing: boolean;
+}
+
+export interface GradeResultScaleDTO {
+  roundingMode: GradeResultRoundingMode;
+  overallPassPercentage: number;
+  bands: GradeResultBandDTO[];
+  updatedAt: string;
+  updatedByName: string;
+}
+
+export interface GradeResultDistributionRow {
+  grade: string;
+  rangeLabel: string;
+  count: number;
+  isPassing: boolean;
+}
+
+export interface GradeResultSubjectSummary {
+  paperId: string;
+  subjectName: string;
+  maxMarks: number;
+  passingMarks: number;
+  averagePct: number;
+  highestMarks: number;
+  lowestMarks: number;
+  evaluatedCount: number;
+  grade: string;
+}
+
+export interface GradeResultMarksEntryRow {
+  studentId: string;
+  studentName: string;
+  admissionNumber: string;
+  rollNumber: string;
+  paperId: string;
+  subjectName: string;
+  maxMarks: number;
+  passingMarks: number;
+  marksObtained: number | null;
+  isAbsent: boolean;
+  grade: string;
+  passed: boolean;
+  remarks: string | null;
+}
+
+export interface GradeResultStudentRow {
+  studentId: string;
+  studentName: string;
+  admissionNumber: string;
+  rollNumber: string;
+  className: string;
+  sectionName: string;
+  totalObtained: number;
+  totalMax: number;
+  percentage: number;
+  grade: string;
+  gradePoint: number;
+  overallStatus: "PASS" | "FAIL" | "INCOMPLETE";
+  classRank: number | null;
+  subjects: Array<{
+    paperId: string;
+    subjectName: string;
+    maxMarks: number;
+    passingMarks: number;
+    marksObtained: number | null;
+    isAbsent: boolean;
+    percentage: number | null;
+    grade: string;
+    status: "PASS" | "FAIL" | "ABSENT" | "PENDING";
+  }>;
+}
+
+export interface GradeResultExportArtifactDTO {
+  id: string;
+  schoolId: string;
+  examId: string;
+  examTitle: string;
+  academicYear: string;
+  className: string;
+  sectionName: string;
+  format: GradeResultExportFormat;
+  fileName: string;
+  mimeType: string;
+  fileSizeBytes: number;
+  rowCount: number;
+  passRatePct: number;
+  classAvgPct: number;
+  storageProvider: "imagekit" | "r2" | "local" | "memory";
+  storageKey: string;
+  fileId: string | null;
+  storageUrl: string | null;
+  downloadUrl: string;
+  createdByUserId: string;
+  createdByName: string;
+  createdAt: string;
+}
+
+export interface GradeResultsWorkspaceResponse {
+  success: true;
+  canManageGrading: boolean;
+  canPublishResults: boolean;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+  };
+  filters: {
+    academicYear: string;
+    className: string;
+    sectionName: string;
+    examId: string;
+    subjectName: string;
+    search: string;
+  };
+  filterOptions: {
+    academicYears: string[];
+    classes: Array<{ className: string; sectionName: string; label: string }>;
+    exams: Array<{ id: string; title: string; academicYear: string; status: string }>;
+    subjects: Array<{ paperId: string; subjectName: string; maxMarks: number; passingMarks: number }>;
+  };
+  selectedExam: {
+    id: string;
+    title: string;
+    academicYear: string;
+    term: string;
+    status: "DRAFT" | "SCHEDULED" | "PUBLISHED";
+    publishedAt: string | null;
+  } | null;
+  stats: {
+    students: number;
+    passed: number;
+    failed: number;
+    classAverage: number;
+    passRate: number;
+  };
+  gradeDistribution: GradeResultDistributionRow[];
+  subjects: GradeResultSubjectSummary[];
+  gradingScale: GradeResultScaleDTO;
+  marksMatrix: GradeResultMarksEntryRow[];
+  results: GradeResultStudentRow[];
+  exports: GradeResultExportArtifactDTO[];
+  studentResults: Array<{
+    examId: string;
+    examTitle: string;
+    academicYear: string;
+    term: string;
+    publishedAt: string | null;
+    result: GradeResultStudentRow;
+  }>;
+}
+
+// ---- Assessments Module (Separate API, ImageKit / R2 Ready) ----
+
+export type AssessmentType = "UNIT_TEST" | "ASSIGNMENT" | "QUIZ" | "WORKSHEET";
+export type AssessmentStatus = "NOT_ASSIGNED" | "IN_PROGRESS" | "EVALUATED";
+export type AssessmentSubmissionStatus = "SUBMITTED" | "LATE" | "PENDING";
+
+export interface AssessmentDTO {
+  id: string;
+  schoolId: string;
+  academicYear: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  title: string;
+  type: AssessmentType;
+  totalMarks: number;
+  passingMarks: number;
+  dueDate: string;
+  instructions: string | null;
+  status: AssessmentStatus;
+  assignedAt: string | null;
+  submittedCount: number;
+  totalStudents: number;
+  averagePct: number | null;
+  attachmentProvider: "imagekit" | "r2" | "local" | "memory" | null;
+  attachmentStorageKey: string | null;
+  attachmentUrl: string | null;
+  attachmentFileId: string | null;
+  attachmentFileName: string | null;
+  createdByUserId: string;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AssessmentSubmissionDTO {
+  id: string;
+  schoolId: string;
+  assessmentId: string;
+  studentId: string;
+  studentName: string;
+  admissionNumber: string;
+  rollNumber: string;
+  status: AssessmentSubmissionStatus;
+  submittedAt: string | null;
+  marksObtained: number | null;
+  remarks: string | null;
+  attachmentProvider: "imagekit" | "r2" | "local" | "memory" | null;
+  attachmentStorageKey: string | null;
+  attachmentUrl: string | null;
+  attachmentFileId: string | null;
+  attachmentFileName: string | null;
+  evaluatedByUserId: string | null;
+  evaluatedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AssessmentAnalyticsDTO {
+  byType: Array<{
+    type: AssessmentType;
+    label: string;
+    averagePct: number;
+    count: number;
+  }>;
+  topPerformers: Array<{
+    studentId: string;
+    studentName: string;
+    admissionNumber: string;
+    averagePct: number;
+    assessmentsCount: number;
+  }>;
+}
+
+export interface StudentAssessmentItemDTO {
+  assessment: AssessmentDTO;
+  mySubmission: AssessmentSubmissionDTO | null;
+}
+
+export interface AssessmentsWorkspaceResponse {
+  success: true;
+  canManage: boolean;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+    maxFileSizeBytes: number;
+  };
+  filters: {
+    academicYear: string;
+    className: string;
+    sectionName: string;
+    subjectName: string;
+    type: "ALL" | AssessmentType;
+    submissionStatus: "ALL" | AssessmentSubmissionStatus;
+    assessmentId: string;
+    search: string;
+  };
+  filterOptions: {
+    academicYears: string[];
+    classes: Array<{ className: string; sectionName: string; label: string }>;
+    subjects: string[];
+  };
+  stats: {
+    total: number;
+    assigned: number;
+    evaluated: number;
+    pending: number;
+    inProgress: number;
+    notAssigned: number;
+    completionPct: number;
+  };
+  assessments: AssessmentDTO[];
+  submissions: AssessmentSubmissionDTO[];
+  analytics: AssessmentAnalyticsDTO;
+  studentAssessments: StudentAssessmentItemDTO[];
+}
+
+// ---- Performance Module (Separate API, ImageKit / R2 Reports) ----
+
+export type PerformanceReportType = "CLASS_SUMMARY" | "STUDENT_PROGRESS" | "AT_RISK";
+export type PerformanceExportFormat = "PDF" | "CSV";
+export type PerformanceBandFilter = "all" | "above75" | "mid" | "below60";
+
+export interface PerformanceGradeBandDTO {
+  grade: string;
+  label: string;
+  count: number;
+  pct: number;
+  tone: "success" | "blue" | "primary" | "warning" | "pink";
+}
+
+export interface PerformanceTrendPointDTO {
+  id: string;
+  label: string;
+  fullTitle: string;
+  date: string;
+  averagePct: number;
+  deltaLabel: string;
+  deltaValue: number;
+}
+
+export interface PerformanceStudentRowDTO {
+  rank: number;
+  studentId: string;
+  studentName: string;
+  admissionNumber: string;
+  rollNumber: string;
+  className: string;
+  sectionName: string;
+  averagePct: number;
+  grade: string;
+  trendDelta: number;
+  trendLabel: string;
+  attendancePct: number | null;
+  assessments: Array<{
+    assessmentId: string;
+    title: string;
+    subjectName: string;
+    percentage: number;
+    marksObtained: number;
+    totalMarks: number;
+    dueDate: string;
+  }>;
+}
+
+export interface PerformanceSubjectComparisonDTO {
+  subjectName: string;
+  averagePct: number;
+  deltaLabel: string;
+  assessmentsCount: number;
+}
+
+export interface PerformanceReportArtifactDTO {
+  id: string;
+  schoolId: string;
+  reportType: PerformanceReportType;
+  reportTitle: string;
+  academicYear: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  format: PerformanceExportFormat;
+  fileName: string;
+  mimeType: string;
+  fileSizeBytes: number;
+  rowCount: number;
+  storageProvider: "imagekit" | "r2" | "local" | "memory";
+  storageKey: string;
+  fileId: string | null;
+  storageUrl: string | null;
+  downloadUrl: string;
+  createdByUserId: string;
+  createdByName: string;
+  createdAt: string;
+}
+
+export interface PerformanceWorkspaceResponse {
+  success: true;
+  canManage: boolean;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+  };
+  filters: {
+    academicYear: string;
+    className: string;
+    sectionName: string;
+    subjectName: string;
+    band: PerformanceBandFilter;
+    sort: "rank" | "lowest";
+    search: string;
+    trendRange: "5" | "4" | "term";
+  };
+  filterOptions: {
+    academicYears: string[];
+    classes: Array<{ className: string; sectionName: string; label: string }>;
+    subjects: string[];
+  };
+  stats: {
+    totalStudents: number;
+    classAverage: number;
+    above75: number;
+    mid60to74: number;
+    below60: number;
+    termGain: number;
+    peakAvg: number;
+    passRate: number;
+  };
+  gradeDistribution: PerformanceGradeBandDTO[];
+  trend: PerformanceTrendPointDTO[];
+  subjectComparison: PerformanceSubjectComparisonDTO[];
+  topPerformers: PerformanceStudentRowDTO[];
+  students: PerformanceStudentRowDTO[];
+  exports: PerformanceReportArtifactDTO[];
+  myPerformance: PerformanceStudentRowDTO | null;
+}
+
+// ---- Unified Reports Hub Module (Separate API, ImageKit / R2 Ready) ----
+
+export type ReportsHubSection = "ACADEMIC" | "ATTENDANCE" | "OTHER";
+export type ReportsHubFormat = "PDF" | "CSV";
+export type ReportsHubStatus = "READY" | "PENDING" | "SCHEDULED";
+export type ReportsHubCategory =
+  | "STUDENT_PROGRESS"
+  | "SUBJECT_WISE"
+  | "EXAM_RESULT"
+  | "ATTENDANCE_REGISTER"
+  | "ATTENDANCE_LOW"
+  | "ATTENDANCE_TERM"
+  | "ASSESSMENT"
+  | "GRADE"
+  | "HOMEWORK"
+  | "SYLLABUS"
+  | "CONSOLIDATED"
+  | "CUSTOM";
+
+export interface ReportHubArtifactDTO {
+  id: string;
+  schoolId: string;
+  category: ReportsHubCategory;
+  categoryLabel: string;
+  section: ReportsHubSection;
+  title: string;
+  academicYear: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  dateRangeLabel: string;
+  format: ReportsHubFormat;
+  status: ReportsHubStatus;
+  fileName: string;
+  mimeType: string;
+  fileSizeBytes: number;
+  rowCount: number;
+  downloadCount: number;
+  storageProvider: "imagekit" | "r2" | "local" | "memory";
+  storageKey: string;
+  fileId: string | null;
+  storageUrl: string | null;
+  downloadUrl: string;
+  createdByUserId: string;
+  createdByName: string;
+  createdAt: string;
+}
+
+export interface ReportsHubWorkspaceResponse {
+  success: true;
+  canManage: boolean;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+  };
+  filters: {
+    academicYear: string;
+    className: string;
+    sectionName: string;
+    subjectName: string;
+    period: string;
+    search: string;
+  };
+  filterOptions: {
+    academicYears: string[];
+    classes: Array<{ className: string; sectionName: string; label: string }>;
+    subjects: string[];
+    periods: string[];
+  };
+  stats: {
+    totalStudents: number;
+    generatedCount: number;
+    pendingCount: number;
+    notAvailableCount: number;
+    downloadsCount: number;
+    completionPct: number;
+  };
+  attendanceMetrics: {
+    avgAttendancePct: number;
+    workingDays: number;
+    below75Count: number;
+  };
+  recentReports: ReportHubArtifactDTO[];
+  academicReports: ReportHubArtifactDTO[];
+  attendanceReports: ReportHubArtifactDTO[];
+  otherReports: ReportHubArtifactDTO[];
+  studentReports: Array<{
+    id: string;
+    title: string;
+    categoryLabel: string;
+    dateLabel: string;
+    status: ReportsHubStatus;
+  }>;
+}
+
+// ---- Student Notes Module (Separate API, ImageKit / R2 Ready) ----
+
+export type StudentNoteFormat = "PDF" | "DOC" | "PPT" | "TXT";
+export type StudentNoteStatus = "DRAFT" | "PUBLISHED" | "ASSIGNED" | "ARCHIVED";
+export type StudentNoteShareScope = "PRIVATE" | "PUBLIC" | "CLASSES" | "SELECTED";
+
+export interface StudentNoteDTO {
+  id: string;
+  schoolId: string;
+  academicYear: string;
+  className: string;
+  sectionName: string;
+  subjectName: string;
+  title: string;
+  chapter: string;
+  format: StudentNoteFormat;
+  status: StudentNoteStatus;
+  pageCount: number;
+  sizeLabel: string;
+  dueDate: string | null;
+  shareScope: StudentNoteShareScope;
+  shareLabel: string;
+  parentsEnabled: boolean;
+  downloadCount: number;
+  viewCount: number;
+  readCount: number;
+  totalStudents: number;
+  isReadByMe: boolean;
+  storageProvider: "imagekit" | "r2" | "local" | "memory" | null;
+  storageKey: string | null;
+  fileId: string | null;
+  fileUrl: string | null;
+  downloadUrl: string | null;
+  fileName: string | null;
+  mimeType: string | null;
+  fileSizeBytes: number;
+  archivedAt: string | null;
+  createdByUserId: string;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StudentNotesWorkspaceResponse {
+  success: true;
+  canManage: boolean;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+    maxFileSizeBytes: number;
+  };
+  filters: {
+    academicYear: string;
+    className: string;
+    sectionName: string;
+    subjectName: string;
+    format: "ALL" | StudentNoteFormat;
+    status: "ALL" | Exclude<StudentNoteStatus, "ARCHIVED">;
+    search: string;
+  };
+  filterOptions: {
+    academicYears: string[];
+    classes: Array<{ className: string; sectionName: string; label: string }>;
+    subjects: string[];
+  };
+  stats: {
+    totalNotes: number;
+    publishedCount: number;
+    assignedCount: number;
+    totalDownloads: number;
+  };
+  myNotes: StudentNoteDTO[];
+  sharedNotes: StudentNoteDTO[];
+  assignedNotes: StudentNoteDTO[];
+  archivedNotes: StudentNoteDTO[];
+  studentFeed: StudentNoteDTO[];
 }

@@ -67,16 +67,97 @@ const portalActionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("SUBMIT_LEAVE_REQUEST"),
     teacherId: z.string().trim().optional().nullable(),
-    leaveType: z.enum(["CASUAL", "SICK", "EARNED", "DUTY", "UNPAID"]),
+    academicYear: z.string().trim().max(32).optional().nullable(),
+    leaveType: z.enum(["CASUAL", "SICK", "MEDICAL", "EARNED", "PERSONAL", "DUTY", "UNPAID"]),
+    durationMode: z.enum(["FULL", "HALF"]).optional().default("FULL"),
+    halfDaySession: z.enum(["FIRST_HALF", "SECOND_HALF"]).optional().nullable(),
     fromDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
     toDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
-    reason: z.string().trim().min(5, "Please explain the leave reason (min 5 chars).").max(500),
+    reason: z.string().trim().min(5, "Please explain the leave reason (min 5 chars).").max(800),
+    contactNumber: z.string().trim().max(32).optional().nullable(),
+    alternateContact: z.string().trim().max(32).optional().nullable(),
+    saveAsDraft: z.boolean().optional().default(false),
+    attachments: z
+      .array(
+        z.object({
+          id: z.string().trim().min(1).max(120),
+          fileName: z.string().trim().min(1).max(180),
+          fileSizeBytes: z.number().int().min(0).max(20_000_000).default(0),
+          mimeType: z.string().trim().max(120).optional().nullable(),
+          storageKey: z.string().trim().max(400).optional().nullable(),
+          storageProvider: z.string().trim().max(32).optional().nullable(),
+        }),
+      )
+      .max(5)
+      .optional()
+      .default([]),
+  }),
+  z.object({
+    action: z.literal("UPDATE_LEAVE_REQUEST"),
+    requestId: z.string().trim().min(1),
+    leaveType: z.enum(["CASUAL", "SICK", "MEDICAL", "EARNED", "PERSONAL", "DUTY", "UNPAID"]).optional(),
+    durationMode: z.enum(["FULL", "HALF"]).optional(),
+    halfDaySession: z.enum(["FIRST_HALF", "SECOND_HALF"]).optional().nullable(),
+    fromDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD").optional(),
+    toDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD").optional(),
+    reason: z.string().trim().min(5).max(800).optional(),
+    contactNumber: z.string().trim().max(32).optional().nullable(),
+    alternateContact: z.string().trim().max(32).optional().nullable(),
+    saveAsDraft: z.boolean().optional(),
+    attachments: z
+      .array(
+        z.object({
+          id: z.string().trim().min(1).max(120),
+          fileName: z.string().trim().min(1).max(180),
+          fileSizeBytes: z.number().int().min(0).max(20_000_000).default(0),
+          mimeType: z.string().trim().max(120).optional().nullable(),
+          storageKey: z.string().trim().max(400).optional().nullable(),
+          storageProvider: z.string().trim().max(32).optional().nullable(),
+        }),
+      )
+      .max(5)
+      .optional(),
+  }),
+  z.object({
+    action: z.literal("WITHDRAW_LEAVE_REQUEST"),
+    requestId: z.string().trim().min(1),
+  }),
+  z.object({
+    action: z.literal("REQUEST_LEAVE_CANCELLATION"),
+    requestId: z.string().trim().min(1),
+    reason: z.string().trim().min(3, "Provide a cancellation reason.").max(500),
   }),
   z.object({
     action: z.literal("REVIEW_LEAVE_REQUEST"),
     requestId: z.string().trim().min(1),
-    status: z.enum(["APPROVED", "REJECTED"]),
+    status: z.enum(["APPROVED", "REJECTED", "CANCELLED"]),
     reviewerNote: z.string().trim().max(400).optional().nullable(),
+    substituteTeacherName: z.string().trim().max(120).optional().nullable(),
+  }),
+  z.object({
+    action: z.literal("UPDATE_LEAVE_POLICY"),
+    academicYear: z.string().trim().max(32).optional(),
+    minNoticeHours: z.number().int().min(0).max(720).optional(),
+    maxConsecutiveDays: z.number().int().min(1).max(90).optional(),
+    retrospectiveMedicalDays: z.number().int().min(0).max(30).optional(),
+    reportingAuthority: z.string().trim().max(120).optional(),
+    finalApprover: z.string().trim().max(120).optional(),
+    expectedTurnaround: z.string().trim().max(80).optional(),
+    emergencyNote: z.string().trim().max(500).optional(),
+    categories: z
+      .array(
+        z.object({
+          leaveType: z.enum(["CASUAL", "SICK", "MEDICAL", "EARNED", "PERSONAL", "DUTY", "UNPAID"]),
+          label: z.string().trim().min(2).max(80),
+          annualQuota: z.number().int().min(0).max(120),
+          allowHalfDay: z.boolean(),
+          requiresDocumentAfterDays: z.number().int().min(0).max(30).nullable(),
+          carryForwardMax: z.number().int().min(0).max(60),
+          description: z.string().trim().max(300),
+        }),
+      )
+      .max(10)
+      .optional(),
   }),
   z.object({
     action: z.literal("SUBMIT_STUDENT_LEAVE_REQUEST"),
@@ -204,6 +285,12 @@ const portalActionSchema = z.discriminatedUnion("action", [
     kind: z.enum(["REMARK", "TASK", "ACHIEVEMENT"]).default("REMARK"),
     title: z.string().trim().max(120).optional().nullable(),
     body: z.string().trim().min(3).max(800),
+  }),
+  z.object({
+    action: z.literal("UPDATE_STUDENT_PERMITTED_FIELDS"),
+    studentId: z.string().uuid(),
+    rollNumber: z.string().trim().max(30).optional().nullable(),
+    status: z.enum(["ACTIVE", "ON_LEAVE", "INACTIVE"]).optional(),
   }),
   z.object({
     action: z.literal("LOG_DAILY_CLASS"),
@@ -394,6 +481,85 @@ const portalActionSchema = z.discriminatedUnion("action", [
     examId: z.string().trim().min(1),
     paperId: z.string().trim().min(1),
   }),
+  z.object({
+    action: z.literal("SAVE_LESSON_PLAN"),
+    id: z.string().trim().optional().nullable(),
+    academicYear: z.string().trim().min(4).max(32).default("2026-2027"),
+    className: z.string().trim().min(1).max(60),
+    sectionName: z.string().trim().min(1).max(20).default("A"),
+    subjectName: z.string().trim().min(1).max(100),
+    chapter: z.string().trim().min(1).max(160),
+    topicTitle: z.string().trim().min(2).max(220),
+    plannedDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD"),
+    periodsCount: z.number().int().min(1).max(10).default(1),
+    teachingMethod: z.string().trim().min(2).max(120).default("Interactive Lecture & Guided Practice"),
+    objectives: z.array(z.string().trim().max(300)).max(20).default([]),
+    resources: z.string().trim().max(500).optional().nullable(),
+    timeline: z
+      .array(
+        z.object({
+          label: z.string().trim().min(1).max(120),
+          durationMins: z.number().int().min(5).max(180),
+        }),
+      )
+      .max(12)
+      .default([]),
+    status: z.enum(["DRAFT", "PENDING", "IN_PROGRESS", "COMPLETED"]).default("PENDING"),
+    templateKey: z.string().trim().max(60).optional().nullable(),
+  }),
+  z.object({
+    action: z.literal("UPDATE_LESSON_PLAN_STATUS"),
+    planId: z.string().trim().min(1),
+    status: z.enum(["DRAFT", "PENDING", "IN_PROGRESS", "COMPLETED"]),
+  }),
+  z.object({
+    action: z.literal("DELETE_LESSON_PLAN"),
+    planId: z.string().trim().min(1),
+  }),
+  z.object({
+    action: z.literal("SAVE_SYLLABUS_UNIT"),
+    id: z.string().trim().optional().nullable(),
+    academicYear: z.string().trim().min(4).max(32).default("2026-2027"),
+    className: z.string().trim().min(1).max(60),
+    sectionName: z.string().trim().min(1).max(20).default("A"),
+    subjectName: z.string().trim().min(1).max(100),
+    subjectCode: z.string().trim().max(40).optional().nullable(),
+    unitTitle: z.string().trim().min(2).max(180),
+    targetDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD").optional().nullable(),
+    topics: z
+      .array(
+        z.object({
+          id: z.string().trim().optional(),
+          title: z.string().trim().min(1).max(180),
+          periods: z.number().int().min(1).max(40).default(2),
+          status: z.enum(["PENDING", "IN_PROGRESS", "COMPLETED"]).optional(),
+        }),
+      )
+      .min(1)
+      .max(40),
+  }),
+  z.object({
+    action: z.literal("UPDATE_SYLLABUS_TOPIC_STATUS"),
+    unitId: z.string().trim().min(1),
+    topicId: z.string().trim().min(1),
+    status: z.enum(["PENDING", "IN_PROGRESS", "COMPLETED"]),
+  }),
+  z.object({
+    action: z.literal("UPDATE_SYLLABUS_UNIT_DATES"),
+    updates: z
+      .array(
+        z.object({
+          unitId: z.string().trim().min(1),
+          targetDate: z.string().trim().regex(dateRegex, "Use YYYY-MM-DD").nullable(),
+        }),
+      )
+      .min(1)
+      .max(50),
+  }),
+  z.object({
+    action: z.literal("DELETE_SYLLABUS_UNIT"),
+    unitId: z.string().trim().min(1),
+  }),
 ]);
 
 export const dynamic = "force-dynamic";
@@ -520,7 +686,9 @@ export async function POST(
           : "portalTeacher";
 
     const isAdminOnlyAction =
-      parsed.action === "UPDATE_HELPDESK_STATUS" || parsed.action === "REVIEW_LEAVE_REQUEST";
+      parsed.action === "UPDATE_HELPDESK_STATUS" ||
+      parsed.action === "REVIEW_LEAVE_REQUEST" ||
+      parsed.action === "UPDATE_LEAVE_POLICY";
     const isReviewerAction = parsed.action === "REVIEW_STUDENT_LEAVE_REQUEST";
 
     const resolved = await resolveApiTenantActor(req, {
@@ -586,12 +754,51 @@ export async function POST(
     if (parsed.action === "SUBMIT_LEAVE_REQUEST") {
       const leaveRequest = await portalService.submitTeacherLeaveRequest(actor, {
         teacherId: parsed.teacherId,
+        academicYear: parsed.academicYear,
         leaveType: parsed.leaveType,
+        durationMode: parsed.durationMode,
+        halfDaySession: parsed.halfDaySession,
         fromDate: parsed.fromDate,
         toDate: parsed.toDate,
         reason: parsed.reason,
+        contactNumber: parsed.contactNumber,
+        alternateContact: parsed.alternateContact,
+        saveAsDraft: parsed.saveAsDraft,
+        attachments: parsed.attachments,
       });
       return NextResponse.json({ success: true, leaveRequest }, { status: 201 });
+    }
+
+    if (parsed.action === "UPDATE_LEAVE_REQUEST") {
+      const leaveRequest = await portalService.updateTeacherLeaveRequest(actor, {
+        requestId: parsed.requestId,
+        leaveType: parsed.leaveType,
+        durationMode: parsed.durationMode,
+        halfDaySession: parsed.halfDaySession,
+        fromDate: parsed.fromDate,
+        toDate: parsed.toDate,
+        reason: parsed.reason,
+        contactNumber: parsed.contactNumber,
+        alternateContact: parsed.alternateContact,
+        saveAsDraft: parsed.saveAsDraft,
+        attachments: parsed.attachments,
+      });
+      return NextResponse.json({ success: true, leaveRequest });
+    }
+
+    if (parsed.action === "WITHDRAW_LEAVE_REQUEST") {
+      const leaveRequest = await portalService.withdrawTeacherLeaveRequest(actor, {
+        requestId: parsed.requestId,
+      });
+      return NextResponse.json({ success: true, leaveRequest });
+    }
+
+    if (parsed.action === "REQUEST_LEAVE_CANCELLATION") {
+      const leaveRequest = await portalService.requestTeacherLeaveCancellation(actor, {
+        requestId: parsed.requestId,
+        reason: parsed.reason,
+      });
+      return NextResponse.json({ success: true, leaveRequest });
     }
 
     if (parsed.action === "REVIEW_LEAVE_REQUEST") {
@@ -599,8 +806,24 @@ export async function POST(
         requestId: parsed.requestId,
         status: parsed.status,
         reviewerNote: parsed.reviewerNote,
+        substituteTeacherName: parsed.substituteTeacherName,
       });
       return NextResponse.json({ success: true, leaveRequest });
+    }
+
+    if (parsed.action === "UPDATE_LEAVE_POLICY") {
+      const leavePolicy = await portalService.updateTeacherLeavePolicy(actor, {
+        academicYear: parsed.academicYear,
+        minNoticeHours: parsed.minNoticeHours,
+        maxConsecutiveDays: parsed.maxConsecutiveDays,
+        retrospectiveMedicalDays: parsed.retrospectiveMedicalDays,
+        reportingAuthority: parsed.reportingAuthority,
+        finalApprover: parsed.finalApprover,
+        expectedTurnaround: parsed.expectedTurnaround,
+        emergencyNote: parsed.emergencyNote,
+        categories: parsed.categories,
+      });
+      return NextResponse.json({ success: true, leavePolicy });
     }
 
     if (parsed.action === "SUBMIT_STUDENT_LEAVE_REQUEST") {
@@ -734,6 +957,15 @@ export async function POST(
         body: parsed.body,
       });
       return NextResponse.json({ success: true, remark }, { status: 201 });
+    }
+
+    if (parsed.action === "UPDATE_STUDENT_PERMITTED_FIELDS") {
+      const student = await portalService.updateTeacherStudentPermittedFields(actor, {
+        studentId: parsed.studentId,
+        rollNumber: parsed.rollNumber,
+        status: parsed.status,
+      });
+      return NextResponse.json({ success: true, student });
     }
 
     if (parsed.action === "LOG_DAILY_CLASS") {
@@ -898,6 +1130,83 @@ export async function POST(
       const result = await portalService.deleteTeacherExamSchedule(actor, {
         examId: parsed.examId,
         paperId: parsed.paperId,
+      });
+      return NextResponse.json({ success: true, ...result });
+    }
+
+    if (parsed.action === "SAVE_LESSON_PLAN") {
+      const lessonPlan = await portalService.saveTeacherLessonPlan(actor, {
+        id: parsed.id,
+        academicYear: parsed.academicYear,
+        className: parsed.className,
+        sectionName: parsed.sectionName,
+        subjectName: parsed.subjectName,
+        chapter: parsed.chapter,
+        topicTitle: parsed.topicTitle,
+        plannedDate: parsed.plannedDate,
+        periodsCount: parsed.periodsCount,
+        teachingMethod: parsed.teachingMethod,
+        objectives: parsed.objectives,
+        resources: parsed.resources,
+        timeline: parsed.timeline,
+        status: parsed.status,
+        templateKey: parsed.templateKey,
+      });
+      return NextResponse.json(
+        { success: true, lessonPlan },
+        { status: parsed.id ? 200 : 201 },
+      );
+    }
+
+    if (parsed.action === "UPDATE_LESSON_PLAN_STATUS") {
+      const lessonPlan = await portalService.updateTeacherLessonPlanStatus(actor, {
+        planId: parsed.planId,
+        status: parsed.status,
+      });
+      return NextResponse.json({ success: true, lessonPlan });
+    }
+
+    if (parsed.action === "DELETE_LESSON_PLAN") {
+      const result = await portalService.deleteTeacherLessonPlan(actor, {
+        planId: parsed.planId,
+      });
+      return NextResponse.json({ success: true, ...result });
+    }
+
+    if (parsed.action === "SAVE_SYLLABUS_UNIT") {
+      const unit = await portalService.saveTeacherSyllabusUnit(actor, {
+        id: parsed.id,
+        academicYear: parsed.academicYear,
+        className: parsed.className,
+        sectionName: parsed.sectionName,
+        subjectName: parsed.subjectName,
+        subjectCode: parsed.subjectCode,
+        unitTitle: parsed.unitTitle,
+        targetDate: parsed.targetDate,
+        topics: parsed.topics,
+      });
+      return NextResponse.json({ success: true, unit }, { status: parsed.id ? 200 : 201 });
+    }
+
+    if (parsed.action === "UPDATE_SYLLABUS_TOPIC_STATUS") {
+      const unit = await portalService.updateTeacherSyllabusTopicStatus(actor, {
+        unitId: parsed.unitId,
+        topicId: parsed.topicId,
+        status: parsed.status,
+      });
+      return NextResponse.json({ success: true, unit });
+    }
+
+    if (parsed.action === "UPDATE_SYLLABUS_UNIT_DATES") {
+      const result = await portalService.updateTeacherSyllabusUnitDates(actor, {
+        updates: parsed.updates,
+      });
+      return NextResponse.json({ success: true, ...result });
+    }
+
+    if (parsed.action === "DELETE_SYLLABUS_UNIT") {
+      const result = await portalService.deleteTeacherSyllabusUnit(actor, {
+        unitId: parsed.unitId,
       });
       return NextResponse.json({ success: true, ...result });
     }

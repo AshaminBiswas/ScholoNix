@@ -201,6 +201,17 @@ model School {
   examSetting                   ExamSetting?
   examTypeDefinitions           ExamTypeDefinition[]
   examAuditLogs                 ExamAuditLog[]
+  questionBankCategories        QuestionBankCategory[]
+  questionBankItems             QuestionBankItem[]
+  questionBankSets              QuestionBankSet[]
+  questionBankSetItems          QuestionBankSetItem[]
+  resultExportArtifacts         ResultExportArtifact[]
+  assessments                   Assessment[]
+  assessmentSubmissions         AssessmentSubmission[]
+  performanceReportArtifacts    PerformanceReportArtifact[]
+  reportHubArtifacts            ReportHubArtifact[]
+  studentNotes                  StudentNote[]
+  studentNoteReadReceipts       StudentNoteReadReceipt[]
   subjectGroupClasses           SubjectGroupClass[]
   schoolRooms                   SchoolRoom[]
   timetables                    Timetable[]
@@ -3851,4 +3862,367 @@ model VideoSignal {
 
   @@index([schoolId, sessionId, toUserId, consumedAt])
   @@map("video_signals")
+}
+
+// =============================================================================
+// QUESTION BANK (TENANT-ISOLATED, SCALABLE, IMAGEKIT / R2 ASSET-READY)
+// =============================================================================
+
+model QuestionBankCategory {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  academicYear    String   @default("2026-2027") @map("academic_year") @db.VarChar(32)
+  className       String   @map("class_name") @db.VarChar(60)
+  sectionName     String   @default("A") @map("section_name") @db.VarChar(20)
+  subjectName     String   @map("subject_name") @db.VarChar(100)
+  name            String   @db.VarChar(120)
+  description     String?  @db.VarChar(400)
+  colorTone       String   @default("purple") @map("color_tone") @db.VarChar(24)
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  createdByName   String   @map("created_by_name") @db.VarChar(160)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  items  QuestionBankItem[]
+
+  @@unique([schoolId, academicYear, className, sectionName, subjectName, name])
+  @@index([schoolId, academicYear, className, subjectName])
+  @@map("question_bank_categories")
+}
+
+model QuestionBankItem {
+  id                         String   @id @default(uuid()) @db.Uuid
+  schoolId                   String   @map("school_id") @db.Uuid
+  categoryId                 String?  @map("category_id") @db.Uuid
+  teacherId                  String   @map("teacher_id") @db.VarChar(120)
+  teacherName                String   @map("teacher_name") @db.VarChar(160)
+  academicYear               String   @default("2026-2027") @map("academic_year") @db.VarChar(32)
+  className                  String   @map("class_name") @db.VarChar(60)
+  sectionName                String   @default("A") @map("section_name") @db.VarChar(20)
+  subjectName                String   @map("subject_name") @db.VarChar(100)
+  topic                      String   @default("General") @db.VarChar(140)
+  prompt                     String   @db.Text
+  questionType               String   @default("MCQ") @map("question_type") @db.VarChar(24)
+  difficulty                 String   @default("Medium") @db.VarChar(16)
+  marks                      Int      @default(1)
+  options                    Json     @default("[]") @db.JsonB
+  singleCorrect              Boolean  @default(true) @map("single_correct")
+  correctOptionIndices       Json     @default("[]") @map("correct_option_indices") @db.JsonB
+  answerKey                  String?  @map("answer_key") @db.Text
+  explanation                String?  @db.Text
+  tags                       Json     @default("[]") @db.JsonB
+  categoryScope              String   @default("mine") @map("category_scope") @db.VarChar(20)
+  isFavorite                 Boolean  @default(false) @map("is_favorite")
+  usedInExamsCount           Int      @default(0) @map("used_in_exams_count")
+  imageProvider              String?  @map("image_provider") @db.VarChar(20)
+  imageStorageKey            String?  @map("image_storage_key") @db.VarChar(400)
+  imageUrl                   String?  @map("image_url") @db.Text
+  imageFileId                String?  @map("image_file_id") @db.VarChar(160)
+  explanationImageProvider   String?  @map("explanation_image_provider") @db.VarChar(20)
+  explanationImageStorageKey String?  @map("explanation_image_storage_key") @db.VarChar(400)
+  explanationImageUrl        String?  @map("explanation_image_url") @db.Text
+  explanationImageFileId     String?  @map("explanation_image_file_id") @db.VarChar(160)
+  createdAt                  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school   School                @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  category QuestionBankCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  setItems QuestionBankSetItem[]
+
+  @@index([schoolId, academicYear, className, sectionName, subjectName, categoryScope])
+  @@index([schoolId, categoryId])
+  @@index([schoolId, teacherId, isFavorite])
+  @@index([schoolId, questionType, difficulty])
+  @@map("question_bank_items")
+}
+
+model QuestionBankSet {
+  id                    String   @id @default(uuid()) @db.Uuid
+  schoolId              String   @map("school_id") @db.Uuid
+  teacherId             String   @map("teacher_id") @db.VarChar(120)
+  teacherName           String   @map("teacher_name") @db.VarChar(160)
+  academicYear          String   @default("2026-2027") @map("academic_year") @db.VarChar(32)
+  className             String   @map("class_name") @db.VarChar(60)
+  sectionName           String   @default("A") @map("section_name") @db.VarChar(20)
+  subjectName           String   @map("subject_name") @db.VarChar(100)
+  title                 String   @db.VarChar(180)
+  setType               String   @default("Practice Set") @map("set_type") @db.VarChar(40)
+  sourceScope           String   @default("MINE") @map("source_scope") @db.VarChar(24)
+  departmentLabel       String?  @map("department_label") @db.VarChar(100)
+  status                String   @default("DRAFT") @db.VarChar(20)
+  durationMinutes       Int      @default(45) @map("duration_minutes")
+  totalMarks            Int      @default(0) @map("total_marks")
+  instructions          String?  @db.Text
+  isPublishedToStudents Boolean  @default(false) @map("is_published_to_students")
+  clonedFromSetId       String?  @map("cloned_from_set_id") @db.Uuid
+  linkedPaperId         String?  @map("linked_paper_id") @db.VarChar(120)
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School                @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  items  QuestionBankSetItem[]
+
+  @@index([schoolId, academicYear, className, sectionName, subjectName])
+  @@index([schoolId, sourceScope, status])
+  @@index([schoolId, isPublishedToStudents, className])
+  @@index([schoolId, teacherId])
+  @@map("question_bank_sets")
+}
+
+model QuestionBankSetItem {
+  id                  String   @id @default(uuid()) @db.Uuid
+  schoolId            String   @map("school_id") @db.Uuid
+  setId               String   @map("set_id") @db.Uuid
+  questionId          String?  @map("question_id") @db.Uuid
+  sortOrder           Int      @default(0) @map("sort_order")
+  promptSnapshot      String   @map("prompt_snapshot") @db.Text
+  questionType        String   @default("MCQ") @map("question_type") @db.VarChar(24)
+  difficulty          String   @default("Medium") @db.VarChar(16)
+  marks               Int      @default(1)
+  optionsSnapshot     Json     @default("[]") @db.JsonB
+  answerKeySnapshot   String?  @map("answer_key_snapshot") @db.Text
+  explanationSnapshot String?  @map("explanation_snapshot") @db.Text
+  imageUrlSnapshot    String?  @map("image_url_snapshot") @db.Text
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school   School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  set      QuestionBankSet   @relation(fields: [setId], references: [id], onDelete: Cascade)
+  question QuestionBankItem? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, setId, sortOrder])
+  @@index([schoolId, questionId])
+  @@map("question_bank_set_items")
+}
+
+// =============================================================================
+// GRADE & RESULT EXPORT ARTIFACTS (IMAGEKIT TODAY / CLOUDFLARE R2 READY)
+// =============================================================================
+
+model ResultExportArtifact {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  examId          String   @map("exam_id") @db.VarChar(120)
+  examTitle       String   @map("exam_title") @db.VarChar(180)
+  academicYear    String   @default("2026-2027") @map("academic_year") @db.VarChar(32)
+  className       String   @default("ALL") @map("class_name") @db.VarChar(60)
+  sectionName     String   @default("ALL") @map("section_name") @db.VarChar(20)
+  format          String   @db.VarChar(16) // PDF | CSV
+  fileName        String   @map("file_name") @db.VarChar(240)
+  mimeType        String   @map("mime_type") @db.VarChar(120)
+  fileSizeBytes   Int      @default(0) @map("file_size_bytes")
+  rowCount        Int      @default(0) @map("row_count")
+  passRatePct     Int      @default(0) @map("pass_rate_pct")
+  classAvgPct     Int      @default(0) @map("class_avg_pct")
+  storageProvider String   @map("storage_provider") @db.VarChar(20)
+  storageKey      String   @map("storage_key") @db.VarChar(400)
+  fileId          String?  @map("file_id") @db.VarChar(160)
+  storageUrl      String?  @map("storage_url") @db.Text
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  createdByName   String   @map("created_by_name") @db.VarChar(160)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, examId, createdAt])
+  @@index([schoolId, academicYear, className])
+  @@map("result_export_artifacts")
+}
+
+// =============================================================================
+// ASSESSMENTS & SUBMISSIONS (TENANT-ISOLATED, IMAGEKIT / R2 ASSET-READY)
+// =============================================================================
+
+model Assessment {
+  id                   String    @id @default(uuid()) @db.Uuid
+  schoolId             String    @map("school_id") @db.Uuid
+  academicYear         String    @default("2026-2027") @map("academic_year") @db.VarChar(32)
+  className            String    @map("class_name") @db.VarChar(60)
+  sectionName          String    @default("A") @map("section_name") @db.VarChar(20)
+  subjectName          String    @map("subject_name") @db.VarChar(100)
+  title                String    @db.VarChar(180)
+  type                 String    @default("UNIT_TEST") @db.VarChar(24) // UNIT_TEST | ASSIGNMENT | QUIZ | WORKSHEET
+  totalMarks           Int       @default(20) @map("total_marks")
+  passingMarks         Int       @default(8) @map("passing_marks")
+  dueDate              String    @map("due_date") @db.VarChar(20)
+  instructions         String?   @db.Text
+  status               String    @default("NOT_ASSIGNED") @db.VarChar(24) // NOT_ASSIGNED | IN_PROGRESS | EVALUATED
+  assignedAt           DateTime? @map("assigned_at") @db.Timestamptz(6)
+  attachmentProvider   String?   @map("attachment_provider") @db.VarChar(20)
+  attachmentStorageKey String?   @map("attachment_storage_key") @db.VarChar(400)
+  attachmentUrl        String?   @map("attachment_url") @db.Text
+  attachmentFileId     String?   @map("attachment_file_id") @db.VarChar(160)
+  attachmentFileName   String?   @map("attachment_file_name") @db.VarChar(240)
+  createdByUserId      String    @map("created_by_user_id") @db.Uuid
+  createdByName        String    @map("created_by_name") @db.VarChar(160)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school      School                 @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  submissions AssessmentSubmission[]
+
+  @@index([schoolId, academicYear, className, sectionName, subjectName])
+  @@index([schoolId, status, type])
+  @@index([schoolId, createdByUserId])
+  @@map("assessments")
+}
+
+model AssessmentSubmission {
+  id                   String    @id @default(uuid()) @db.Uuid
+  schoolId             String    @map("school_id") @db.Uuid
+  assessmentId         String    @map("assessment_id") @db.Uuid
+  studentId            String    @map("student_id") @db.VarChar(120)
+  studentName          String    @map("student_name") @db.VarChar(160)
+  admissionNumber      String    @default("") @map("admission_number") @db.VarChar(60)
+  rollNumber           String    @default("") @map("roll_number") @db.VarChar(30)
+  status               String    @default("PENDING") @db.VarChar(20) // SUBMITTED | LATE | PENDING
+  submittedAt          DateTime? @map("submitted_at") @db.Timestamptz(6)
+  marksObtained        Float?    @map("marks_obtained")
+  remarks              String?   @db.VarChar(400)
+  attachmentProvider   String?   @map("attachment_provider") @db.VarChar(20)
+  attachmentStorageKey String?   @map("attachment_storage_key") @db.VarChar(400)
+  attachmentUrl        String?   @map("attachment_url") @db.Text
+  attachmentFileId     String?   @map("attachment_file_id") @db.VarChar(160)
+  attachmentFileName   String?   @map("attachment_file_name") @db.VarChar(240)
+  evaluatedByUserId    String?   @map("evaluated_by_user_id") @db.Uuid
+  evaluatedAt          DateTime? @map("evaluated_at") @db.Timestamptz(6)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school     School     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, assessmentId, studentId])
+  @@index([schoolId, assessmentId, status])
+  @@index([schoolId, studentId])
+  @@map("assessment_submissions")
+}
+
+// =============================================================================
+// PERFORMANCE REPORT ARTIFACTS (IMAGEKIT TODAY / CLOUDFLARE R2 READY)
+// =============================================================================
+
+model PerformanceReportArtifact {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  reportType      String   @map("report_type") @db.VarChar(40) // CLASS_SUMMARY | STUDENT_PROGRESS | AT_RISK
+  reportTitle     String   @map("report_title") @db.VarChar(160)
+  academicYear    String   @default("2026-2027") @map("academic_year") @db.VarChar(32)
+  className       String   @default("ALL") @map("class_name") @db.VarChar(60)
+  sectionName     String   @default("ALL") @map("section_name") @db.VarChar(20)
+  subjectName     String   @default("ALL") @map("subject_name") @db.VarChar(100)
+  format          String   @db.VarChar(10) // PDF | CSV
+  fileName        String   @map("file_name") @db.VarChar(240)
+  mimeType        String   @map("mime_type") @db.VarChar(120)
+  fileSizeBytes   Int      @default(0) @map("file_size_bytes")
+  rowCount        Int      @default(0) @map("row_count")
+  storageProvider String   @map("storage_provider") @db.VarChar(20)
+  storageKey      String   @map("storage_key") @db.VarChar(400)
+  fileId          String?  @map("file_id") @db.VarChar(160)
+  storageUrl      String?  @map("storage_url") @db.Text
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  createdByName   String   @map("created_by_name") @db.VarChar(160)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, academicYear, className, createdAt])
+  @@index([schoolId, reportType])
+  @@map("performance_report_artifacts")
+}
+
+// =============================================================================
+// UNIFIED REPORTS HUB ARTIFACTS (IMAGEKIT TODAY / CLOUDFLARE R2 READY)
+// =============================================================================
+
+model ReportHubArtifact {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  category        String   @db.VarChar(48) // STUDENT_PROGRESS | SUBJECT_WISE | EXAM_RESULT | ATTENDANCE_REGISTER | ATTENDANCE_LOW | ATTENDANCE_TERM | ASSESSMENT | GRADE | HOMEWORK | SYLLABUS | CONSOLIDATED | CUSTOM
+  section         String   @default("ACADEMIC") @db.VarChar(24) // ACADEMIC | ATTENDANCE | OTHER
+  title           String   @db.VarChar(180)
+  academicYear    String   @default("2026-2027") @map("academic_year") @db.VarChar(32)
+  className       String   @default("ALL") @map("class_name") @db.VarChar(60)
+  sectionName     String   @default("ALL") @map("section_name") @db.VarChar(20)
+  subjectName     String   @default("ALL") @map("subject_name") @db.VarChar(100)
+  dateRangeLabel  String   @default("This Term") @map("date_range_label") @db.VarChar(40)
+  format          String   @db.VarChar(10) // PDF | CSV
+  status          String   @default("READY") @db.VarChar(20) // READY | PENDING | SCHEDULED
+  fileName        String   @map("file_name") @db.VarChar(240)
+  mimeType        String   @map("mime_type") @db.VarChar(120)
+  fileSizeBytes   Int      @default(0) @map("file_size_bytes")
+  rowCount        Int      @default(0) @map("row_count")
+  downloadCount   Int      @default(0) @map("download_count")
+  storageProvider String   @map("storage_provider") @db.VarChar(20)
+  storageKey      String   @map("storage_key") @db.VarChar(400)
+  fileId          String?  @map("file_id") @db.VarChar(160)
+  storageUrl      String?  @map("storage_url") @db.Text
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  createdByName   String   @map("created_by_name") @db.VarChar(160)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, section, createdAt])
+  @@index([schoolId, academicYear, className])
+  @@map("report_hub_artifacts")
+}
+
+// =============================================================================
+// STUDENT NOTES & READ RECEIPTS (TENANT-ISOLATED, IMAGEKIT / R2 READY)
+// =============================================================================
+
+model StudentNote {
+  id              String    @id @default(uuid()) @db.Uuid
+  schoolId        String    @map("school_id") @db.Uuid
+  academicYear    String    @default("2026-2027") @map("academic_year") @db.VarChar(32)
+  className       String    @map("class_name") @db.VarChar(60)
+  sectionName     String    @default("A") @map("section_name") @db.VarChar(20)
+  subjectName     String    @map("subject_name") @db.VarChar(100)
+  title           String    @db.VarChar(180)
+  chapter         String    @default("General") @db.VarChar(120)
+  format          String    @default("PDF") @db.VarChar(10) // PDF | DOC | PPT | TXT
+  status          String    @default("PUBLISHED") @db.VarChar(20) // DRAFT | PUBLISHED | ASSIGNED | ARCHIVED
+  pageCount       Int       @default(1) @map("page_count")
+  dueDate         String?   @map("due_date") @db.VarChar(20)
+  shareScope      String    @default("PUBLIC") @map("share_scope") @db.VarChar(20) // PRIVATE | PUBLIC | CLASSES | SELECTED
+  shareLabel      String?   @map("share_label") @db.VarChar(80)
+  parentsEnabled  Boolean   @default(true) @map("parents_enabled")
+  downloadCount   Int       @default(0) @map("download_count")
+  viewCount       Int       @default(0) @map("view_count")
+  storageProvider String?   @map("storage_provider") @db.VarChar(20)
+  storageKey      String?   @map("storage_key") @db.VarChar(400)
+  fileId          String?   @map("file_id") @db.VarChar(160)
+  fileUrl         String?   @map("file_url") @db.Text
+  fileName        String?   @map("file_name") @db.VarChar(240)
+  mimeType        String?   @map("mime_type") @db.VarChar(120)
+  fileSizeBytes   Int       @default(0) @map("file_size_bytes")
+  archivedAt      DateTime? @map("archived_at") @db.Timestamptz(6)
+  createdByUserId String    @map("created_by_user_id") @db.Uuid
+  createdByName   String    @map("created_by_name") @db.VarChar(160)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school       School                   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  readReceipts StudentNoteReadReceipt[]
+
+  @@index([schoolId, academicYear, className, sectionName, subjectName])
+  @@index([schoolId, status, format])
+  @@map("student_notes")
+}
+
+model StudentNoteReadReceipt {
+  id        String   @id @default(uuid()) @db.Uuid
+  schoolId  String   @map("school_id") @db.Uuid
+  noteId    String   @map("note_id") @db.Uuid
+  studentId String   @map("student_id") @db.VarChar(120)
+  readAt    DateTime @default(now()) @map("read_at") @db.Timestamptz(6)
+
+  school School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  note   StudentNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, noteId, studentId])
+  @@index([schoolId, noteId])
+  @@map("student_note_read_receipts")
 }

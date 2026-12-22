@@ -70,6 +70,20 @@ function isCorsEnabledApiPath(pathname: string): boolean {
     MOBILE_AUTH_PUBLIC_PATHS.has(pathname) ||
     pathname === "/api/school/resources" ||
     pathname.startsWith("/api/school/resources/") ||
+    pathname === "/api/school/question-bank" ||
+    pathname.startsWith("/api/school/question-bank/") ||
+    pathname === "/api/school/grade-results" ||
+    pathname.startsWith("/api/school/grade-results/") ||
+    pathname === "/api/school/assessments" ||
+    pathname.startsWith("/api/school/assessments/") ||
+    pathname === "/api/school/performance" ||
+    pathname.startsWith("/api/school/performance/") ||
+    pathname === "/api/school/reports-hub" ||
+    pathname.startsWith("/api/school/reports-hub/") ||
+    pathname === "/api/school/student-notes" ||
+    pathname.startsWith("/api/school/student-notes/") ||
+    pathname === "/api/school/students/reports" ||
+    pathname.startsWith("/api/school/students/reports/") ||
     pathname === "/api/school/transport" ||
     pathname.startsWith("/api/school/transport/") ||
     pathname === "/api/school/communications" ||

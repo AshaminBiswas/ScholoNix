@@ -57,3 +57,63 @@ export async function POST(req: NextRequest) {
     return toErrorResponse(error);
   }
 }
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const resolved = await resolveApiTenantActor(req, {
+      rateLimitBucket: "write",
+      requiredModule: "resources",
+      requiredPermission: "resources:write",
+      allowedPortals: ["admin", "teacher"],
+    });
+    if ("response" in resolved) return resolved.response;
+
+    const body = (await req.json()) as Record<string, unknown>;
+    const parsed = resourceActionSchema.parse({ ...body, action: "UPDATE_RESOURCE" });
+
+    const session = await sessionService.getSessionFromRequest(req);
+    const result = await resourceService.applyAction(
+      {
+        ...resolved.ctx,
+        userEmail: session?.user?.email ?? null,
+        userPhone: session?.user?.phone ?? null,
+      },
+      parsed,
+    );
+    return NextResponse.json({ success: true, ...result }, { status: 200 });
+  } catch (error) {
+    return toErrorResponse(error);
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const resolved = await resolveApiTenantActor(req, {
+      rateLimitBucket: "write",
+      requiredModule: "resources",
+      requiredPermission: "resources:write",
+      allowedPortals: ["admin", "teacher"],
+    });
+    if ("response" in resolved) return resolved.response;
+
+    const url = new URL(req.url);
+    const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+    const parsed = resourceActionSchema.parse({
+      action: "DELETE_RESOURCE",
+      resourceId: String(body.resourceId ?? url.searchParams.get("resourceId") ?? ""),
+    });
+
+    const session = await sessionService.getSessionFromRequest(req);
+    const result = await resourceService.applyAction(
+      {
+        ...resolved.ctx,
+        userEmail: session?.user?.email ?? null,
+        userPhone: session?.user?.phone ?? null,
+      },
+      parsed,
+    );
+    return NextResponse.json({ success: true, ...result }, { status: 200 });
+  } catch (error) {
+    return toErrorResponse(error);
+  }
+}
