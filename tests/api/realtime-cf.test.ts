@@ -1,0 +1,105 @@
+import { randomBytes, randomUUID } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import {
+  isCloudflareWsHint,
+  resolveCommsWsUrl,
+} from "@scholonix/comms-contracts";
+import { mintSocketTicket } from "@/server/school/comms-ticket";
+import {
+  signCommsInternalPayload,
+  verifyCommsInternalSignature,
+} from "@/server/school/comms-internal-auth";
+import {
+  signInternalPayload,
+  verifyInternalSignature,
+  verifySocketTicketWebCrypto,
+} from "../../apps/realtime-cf/src/auth";
+import { buildIceServersCf } from "../../apps/realtime-cf/src/turn";
+
+describe("Cloudflare Workers + Durable Objects Realtime Layer", () => {
+  it("verifies HS256 socket tickets with Web Crypto and rejects tampering", async () => {
+    const prevSecret = process.env.SOCKET_TOKEN_SECRET;
+    const secret = randomBytes(32).toString("hex");
+    process.env.SOCKET_TOKEN_SECRET = secret;
+    const schoolId = randomUUID();
+    const userId = randomUUID();
+
+    try {
+      const issued = await mintSocketTicket({
+        userId,
+        sessionId: randomUUID(),
+        surface: "school",
+        schoolId,
+        schoolSlug: "demo-school",
+        role: "STUDENT",
+        portal: "student",
+        displayName: "Student A",
+      });
+
+      const verified = await verifySocketTicketWebCrypto(issued.token, secret);
+      expect(verified.sub).toBe(userId);
+      expect(verified.schoolId).toBe(schoolId);
+      expect(verified.normalizedRole).toBe("STUDENT");
+
+      await expect(
+        verifySocketTicketWebCrypto(`${issued.token}x`, secret),
+      ).rejects.toThrow(/signature/i);
+      await expect(
+        verifySocketTicketWebCrypto(issued.token, randomBytes(32).toString("hex")),
+      ).rejects.toThrow(/signature/i);
+    } finally {
+      if (prevSecret !== undefined) process.env.SOCKET_TOKEN_SECRET = prevSecret;
+      else delete process.env.SOCKET_TOKEN_SECRET;
+    }
+  });
+
+  it("matches HMAC-SHA256 internal signatures across Node backend and Worker Web Crypto", async () => {
+    const prevSecret = process.env.SOCKET_TOKEN_SECRET;
+    const secret = randomBytes(32).toString("hex");
+    process.env.SOCKET_TOKEN_SECRET = secret;
+    const raw = JSON.stringify({ kind: "MESSAGE_SEND", roomId: randomUUID() });
+
+    try {
+      const cfSigned = await signInternalPayload(raw, secret);
+      expect(verifyCommsInternalSignature(raw, cfSigned.ts, cfSigned.sig)).toBe(true);
+      expect(verifyCommsInternalSignature(`${raw}!`, cfSigned.ts, cfSigned.sig)).toBe(false);
+
+      const nodeSigned = signCommsInternalPayload(raw);
+      expect(await verifyInternalSignature(raw, nodeSigned.ts, nodeSigned.sig, secret)).toBe(true);
+      expect(await verifyInternalSignature(raw, String(Math.floor(Date.now() / 1000) - 300), nodeSigned.sig, secret)).toBe(false);
+    } finally {
+      if (prevSecret !== undefined) process.env.SOCKET_TOKEN_SECRET = prevSecret;
+      else delete process.env.SOCKET_TOKEN_SECRET;
+    }
+  });
+
+  it("detects Cloudflare WebSocket transport URLs accurately", () => {
+    expect(isCloudflareWsHint("https://scholonix-realtime-cf.abc.workers.dev")).toBe(true);
+    expect(isCloudflareWsHint("http://localhost:4100")).toBe(false);
+    expect(isCloudflareWsHint("https://realtime.example.com", "cloudflare-ws")).toBe(true);
+    expect(isCloudflareWsHint("https://x.workers.dev", "socketio")).toBe(false);
+    expect(resolveCommsWsUrl("https://scholonix-realtime-cf.abc.workers.dev", "tok123")).toBe(
+      "wss://scholonix-realtime-cf.abc.workers.dev/ws?token=tok123",
+    );
+    expect(resolveCommsWsUrl("http://127.0.0.1:8787", "tok123")).toBe(
+      "ws://127.0.0.1:8787/ws?token=tok123",
+    );
+  });
+
+  it("builds default Google STUN and optional HMAC-SHA1 TURN credentials in Workers Web Crypto", async () => {
+    const def = await buildIceServersCf({ userId: "u1" });
+    expect(def).toEqual([
+      { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
+    ]);
+
+    const secret = randomBytes(24).toString("hex");
+    const withTurn = await buildIceServersCf({
+      userId: "u1",
+      turnUrls: "turn:turn.example.test:3478?transport=udp",
+      turnStaticSecret: secret,
+    });
+    expect(withTurn).toHaveLength(2);
+    expect(withTurn[1]?.username).toMatch(/^\d+:u1$/);
+    expect(withTurn[1]?.credential).toBeTruthy();
+  });
+});

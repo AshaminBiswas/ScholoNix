@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { toErrorResponse } from "@/lib/errors";
 import { requirePlatformSuperAdmin } from "@/server/platform/require-platform-admin";
 import { mintSocketTicket } from "@/server/school/comms-ticket";
+import { resolveCommsRealtimeEndpoint } from "@/server/school/comms-internal-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -20,16 +21,15 @@ export async function POST(req: NextRequest) {
       portal: "platform",
       displayName: auth.session.user.name || "Company Admin",
     });
+    const endpoint = resolveCommsRealtimeEndpoint();
 
     return NextResponse.json({
       success: true,
       ticket: ticket.token,
       expiresAt: ticket.expiresAt,
       ttlSeconds: ticket.ttlSeconds,
-      realtimeUrl:
-        process.env.NEXT_PUBLIC_REALTIME_URL ||
-        process.env.REALTIME_SERVER_URL ||
-        "http://localhost:4100",
+      realtimeUrl: endpoint.realtimeUrl,
+      transport: endpoint.transport,
     });
   } catch (error) {
     return toErrorResponse(error);

@@ -13,7 +13,7 @@ import {
   View,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { io, type Socket } from "socket.io-client";
+import { io } from "socket.io-client";
 import {
   AlertCircle,
   ArrowLeft,
@@ -44,12 +44,14 @@ import {
   VolumeX,
   X,
 } from "lucide-react-native";
-import type {
-  ClientToServerEvents,
-  CommsCallIncomingPayload,
-  CommsConversationDTO,
-  CommsMessageDTO,
-  ServerToClientEvents,
+import {
+  createCommsWsClient,
+  isCloudflareWsHint,
+  type CommsCallIncomingPayload,
+  type CommsConversationDTO,
+  type CommsMessageDTO,
+  type CommsRealtimeClient,
+  type CommsRealtimeTransport,
 } from "@scholonix/comms-contracts";
 import {
   resolveMobileRtcAdapter,
@@ -326,7 +328,7 @@ export function MobileCommsView({
   const [remoteStream, setRemoteStream] = useState<RtcMediaStreamLike | null>(null);
   const [callElapsedSec, setCallElapsedSec] = useState(0);
 
-  const socketRef = useRef<Socket<ServerToClientEvents, ClientToServerEvents> | null>(null);
+  const socketRef = useRef<CommsRealtimeClient | null>(null);
   const selectedRoomIdRef = useRef<string | null>(null);
   selectedRoomIdRef.current = selectedRoomId;
   const activeCallRef = useRef<ActiveMobileCallState | null>(null);
@@ -657,7 +659,7 @@ export function MobileCommsView({
       return;
     }
     let active = true;
-    let sock: Socket<ServerToClientEvents, ClientToServerEvents> | null = null;
+    let sock: CommsRealtimeClient | null = null;
     setSocketState("connecting");
 
     const connect = async () => {
@@ -670,17 +672,24 @@ export function MobileCommsView({
           setSocketState("rest");
           return;
         }
-        const json = (await res.json()) as { ticket: string; realtimeUrl: string };
+        const json = (await res.json()) as {
+          ticket: string;
+          realtimeUrl: string;
+          transport?: CommsRealtimeTransport;
+        };
         if (!active) return;
 
         const targetUrl = resolveRealtimeUrlForDevice(json.realtimeUrl, cleanBaseUrl);
-        sock = io(targetUrl, {
-          auth: { token: json.ticket },
-          transports: ["websocket"],
-          reconnection: true,
-          reconnectionDelay: 500,
-          reconnectionDelayMax: 5000,
-        });
+        const useCfWs = isCloudflareWsHint(targetUrl, json.transport);
+        sock = useCfWs
+          ? createCommsWsClient(targetUrl, json.ticket)
+          : (io(targetUrl, {
+              auth: { token: json.ticket },
+              transports: ["websocket"],
+              reconnection: true,
+              reconnectionDelay: 500,
+              reconnectionDelayMax: 5000,
+            }) as unknown as CommsRealtimeClient);
         socketRef.current = sock;
 
         sock.on("connect", () => {

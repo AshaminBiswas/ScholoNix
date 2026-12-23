@@ -1,16 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { io, type Socket } from "socket.io-client";
-import type {
-  ClientToServerEvents,
-  CommsCallIncomingPayload,
-  CommsCallMediaStatePayload,
-  CommsMessageDTO,
-  CommsPresencePayload,
-  CommsReceiptPayload,
-  CommsTypingPayload,
-  ServerToClientEvents,
+import { io } from "socket.io-client";
+import {
+  createCommsWsClient,
+  isCloudflareWsHint,
+  type CommsCallIncomingPayload,
+  type CommsCallMediaStatePayload,
+  type CommsMessageDTO,
+  type CommsPresencePayload,
+  type CommsRealtimeClient,
+  type CommsRealtimeTransport,
+  type CommsReceiptPayload,
+  type CommsTypingPayload,
 } from "@scholonix/comms-contracts";
 
 export type CommsSocketStatus = "disconnected" | "connecting" | "connected" | "error";
@@ -43,7 +45,7 @@ export interface UseCommsSocketOptions {
 
 export function useCommsSocket(options: UseCommsSocketOptions) {
   const { surface, enabled = true } = options;
-  const socketRef = useRef<Socket<ServerToClientEvents, ClientToServerEvents> | null>(null);
+  const socketRef = useRef<CommsRealtimeClient | null>(null);
   const cbRef = useRef(options);
   cbRef.current = options;
 
@@ -53,7 +55,7 @@ export function useCommsSocket(options: UseCommsSocketOptions) {
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
-    let activeSocket: Socket<ServerToClientEvents, ClientToServerEvents> | null = null;
+    let activeSocket: CommsRealtimeClient | null = null;
 
     const connect = async () => {
       setStatus("connecting");
@@ -70,17 +72,21 @@ export function useCommsSocket(options: UseCommsSocketOptions) {
         const json = (await res.json()) as {
           ticket: string;
           realtimeUrl: string;
+          transport?: CommsRealtimeTransport;
         };
         if (cancelled) return;
 
-        activeSocket = io(json.realtimeUrl, {
-          auth: { token: json.ticket },
-          transports: ["websocket", "polling"],
-          reconnection: true,
-          reconnectionDelay: 1000,
-          reconnectionDelayMax: 10000,
-          timeout: 8000,
-        });
+        const useCfWs = isCloudflareWsHint(json.realtimeUrl, json.transport);
+        activeSocket = useCfWs
+          ? createCommsWsClient(json.realtimeUrl, json.ticket)
+          : (io(json.realtimeUrl, {
+              auth: { token: json.ticket },
+              transports: ["websocket", "polling"],
+              reconnection: true,
+              reconnectionDelay: 1000,
+              reconnectionDelayMax: 10000,
+              timeout: 8000,
+            }) as unknown as CommsRealtimeClient);
         socketRef.current = activeSocket;
 
         activeSocket.on("connect", () => {
