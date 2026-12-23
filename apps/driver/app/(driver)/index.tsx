@@ -3,7 +3,7 @@ import { Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "r
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Redirect, type Href } from "expo-router";
-import { AlertTriangle, Bus, CheckCircle2, Navigation, Pause, Radio } from "lucide-react-native";
+import { AlertTriangle, Bus, CheckCircle2, MessageSquare, Navigation, Pause, Radio } from "lucide-react-native";
 import {
   isModuleEnabled,
   RADII,
@@ -12,7 +12,7 @@ import {
   TYPOGRAPHY,
   type LiveBusTripMode,
 } from "@scholonix/mobile-shared";
-import { AppPermissionsModal, type AppPermissionItem } from "@scholonix/mobile-ui";
+import { AppPermissionsModal, MobileCommsView, type AppPermissionItem } from "@scholonix/mobile-ui";
 import {
   AppCard,
   ErrorBanner,
@@ -53,6 +53,7 @@ function DriverTripContent() {
   const queryClient = useQueryClient();
 
   const school = useDriverStore((s) => s.school);
+  const baseUrl = useDriverStore((s) => s.baseUrl);
   const token = useDriverStore((s) => s.token);
   const user = useDriverStore((s) => s.user);
   const preferredStaffMode = useDriverStore((s) => s.preferredStaffMode);
@@ -78,6 +79,7 @@ function DriverTripContent() {
   const [sosModalOpen, setSosModalOpen] = useState(false);
   const [sosReason, setSosReason] = useState("");
   const [pauseModalOpen, setPauseModalOpen] = useState(false);
+  const [driverCommsOpen, setDriverCommsOpen] = useState(false);
   const [pauseReason, setPauseReason] = useState("Traffic congestion / route hold");
   const [confirmStartOpen, setConfirmStartOpen] = useState(false);
   const [permState, setPermState] = useState<DriverPermissionSnapshot | null>(null);
@@ -733,6 +735,39 @@ function DriverTripContent() {
           setPostLoginPermOpen(false);
         }}
       />
+
+      <AppCard style={{ marginTop: SPACING.sm, backgroundColor: colors.brandSoftBg, borderColor: colors.brandSoftBorder }}>
+        <View style={styles.rowBetween}>
+          <View style={styles.iconRow}>
+            <MessageSquare size={18} color={colors.brandAccent} />
+            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+              Quick Comms &amp; Audio Call
+            </Text>
+          </View>
+          <StatusBadge label={activeTrip ? "Trip Active" : "Admin Desk"} tone={activeTrip ? "success" : "info"} />
+        </View>
+        <Text style={[styles.caption, { color: colors.textSecondary }]}>
+          Audio-first chat with school transport admin and assigned route parents during active trips.
+        </Text>
+        <PrimaryButton
+          label={activeTrip ? "Open Trip Chat & Call" : "Message / Call Admin Desk"}
+          onPress={() => setDriverCommsOpen(true)}
+          variant="secondary"
+        />
+      </AppCard>
+
+      <Modal visible={driverCommsOpen} animationType="slide">
+        <MobileCommsView
+          mode={mode}
+          baseUrl={baseUrl}
+          authToken={token ?? ""}
+          currentUserId={user?.id ?? ""}
+          currentUserName={user?.name ?? "Driver"}
+          currentUserRole="DRIVER"
+          activeTripId={activeTrip?.id ?? null}
+          onClose={() => setDriverCommsOpen(false)}
+        />
+      </Modal>
     </ScreenScaffold>
   );
 }

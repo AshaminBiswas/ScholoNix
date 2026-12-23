@@ -208,6 +208,12 @@ export default function CampusTabsLayout() {
           href: null,
         }}
       />
+      <Tabs.Screen
+        name="messages"
+        options={{
+          href: null,
+        }}
+      />
       </Tabs>
       <AppPermissionsModal
         visible={permModalOpen}

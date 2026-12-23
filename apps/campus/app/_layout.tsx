@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { Stack, useRouter, useSegments } from "expo-router";
-import { AppLaunchSkeleton } from "@scholonix/mobile-ui";
+import { AppLaunchSkeleton, registerCommsPushToken } from "@scholonix/mobile-ui";
 import { AppProviders, useAppTheme } from "../src/providers/app-providers";
 import { useCampusSessionStore } from "../src/stores/session-store";
 
@@ -8,6 +8,7 @@ function RootNavigator() {
   const { mode } = useAppTheme();
   const hydrated = useCampusSessionStore((s) => s.hydrated);
   const token = useCampusSessionStore((s) => s.token);
+  const baseUrl = useCampusSessionStore((s) => s.baseUrl);
   const user = useCampusSessionStore((s) => s.user);
   const onboardingCompleted = useCampusSessionStore((s) => s.onboardingCompleted);
   const segments = useSegments();
@@ -16,6 +17,15 @@ function RootNavigator() {
   const inAuthGroup = segments[0] === "(auth)";
   const currentLeaf = segments[1] ?? null;
   const isAuthenticated = Boolean(token && user && !user.mustChangePassword);
+
+  useEffect(() => {
+    if (!isAuthenticated || !token || !baseUrl) return;
+    void registerCommsPushToken({
+      baseUrl,
+      authToken: token,
+      projectId: "54827580-70e1-4e30-9bf0-df9331c6317a",
+    });
+  }, [baseUrl, isAuthenticated, token]);
 
   useEffect(() => {
     if (!hydrated) return;

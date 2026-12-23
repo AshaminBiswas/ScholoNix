@@ -79,6 +79,7 @@ import {
 } from "./platform-plans-management-tab";
 import { PlatformEmployeesTab, type EmployeesSubView } from "./platform-employees-tab";
 import { PlatformFleetTab } from "./platform-fleet-tab";
+import { PlatformCommsPanel } from "./platform-comms-panel";
 import { formatDateShort } from "./platform-shared";
 
 interface CompanyAdminPanelProps {
@@ -768,6 +769,19 @@ export function CompanyAdminPanel({
 
           <button
             type="button"
+            title="Comms & Live Calls"
+            aria-current={activeTab === "comms" ? "page" : undefined}
+            onClick={() => navigateTab("comms")}
+            className={navBtnCls(activeTab === "comms")}
+          >
+            <span className="flex items-center gap-2.5 min-w-0">
+              <Megaphone className="h-4 w-4 shrink-0" />
+              {!collapsed && <span className="truncate">Comms &amp; Live Calls</span>}
+            </span>
+          </button>
+
+          <button
+            type="button"
             title="Support & Feedback"
             aria-current={activeTab === "support" ? "page" : undefined}
             onClick={() => navigateTab("support")}
@@ -1296,6 +1310,8 @@ export function CompanyAdminPanel({
           )}
 
           {activeTab === "support" && <PlatformSupportTab onToast={showToast} />}
+
+          {activeTab === "comms" && <PlatformCommsPanel schools={schools} />}
 
           {activeTab === "audit" && <PlatformAuditHealthTab />}
 

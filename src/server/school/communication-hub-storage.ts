@@ -15,7 +15,14 @@ import {
 } from "@/server/storage/storage-registry";
 
 const COMM_FOLDER = "communication";
-const MAX_COMM_BYTES = 10 * 1024 * 1024; // 10 MB per design spec
+const DEFAULT_MAX_COMM_BYTES = 10 * 1024 * 1024;
+function resolveMaxCommBytes(): number {
+  const envMb = Number(process.env.MAX_CHAT_ATTACHMENT_MB || "");
+  if (Number.isFinite(envMb) && envMb >= 1 && envMb <= 50) {
+    return Math.floor(envMb * 1024 * 1024);
+  }
+  return DEFAULT_MAX_COMM_BYTES;
+}
 const ALLOWED_EXTENSIONS: readonly SupportedUploadExtension[] = [
   "pdf",
   "doc",
@@ -23,7 +30,14 @@ const ALLOWED_EXTENSIONS: readonly SupportedUploadExtension[] = [
   "jpg",
   "jpeg",
   "png",
+  "webp",
   "txt",
+  "webm",
+  "ogg",
+  "m4a",
+  "mp3",
+  "wav",
+  "aac",
 ];
 
 function isValidProviderName(value: string | null | undefined): value is StorageProviderName {
@@ -59,7 +73,7 @@ export const communicationHubStorage = {
       activeProvider: resolveCommunicationStorageProviderName(),
       imagekitConfigured: Boolean(getImageKitConfig()),
       r2Configured: Boolean(getR2StorageConfig()),
-      maxFileSizeBytes: MAX_COMM_BYTES,
+      maxFileSizeBytes: resolveMaxCommBytes(),
     };
   },
 
@@ -69,13 +83,14 @@ export const communicationHubStorage = {
     fileName: string;
     mimeType: string;
     buffer: Buffer;
+    maxBytesOverride?: number;
   }) {
     const validated = validateUploadedFilePayload({
       fileName: params.fileName,
       mimeType: params.mimeType,
       buffer: params.buffer,
       allowedExtensions: ALLOWED_EXTENSIONS,
-      maxBytes: MAX_COMM_BYTES,
+      maxBytes: params.maxBytesOverride ?? resolveMaxCommBytes(),
       fallbackName: "communication-file",
     });
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Linking, Platform, Share } from "react-native";
+import { Linking, Platform, Pressable, Share, Text, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useIsFocused } from "expo-router";
+import { useIsFocused, useRouter, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 import EventSource from "react-native-sse";
 import {
@@ -19,6 +19,7 @@ type NotifPermState = "granted" | "denied" | "undetermined" | "unavailable";
 
 export default function CampusTransportScreen() {
   const isFocused = useIsFocused();
+  const router = useRouter();
   const { t } = useTranslation();
   const { mode } = useAppTheme();
   const queryClient = useQueryClient();
@@ -438,30 +439,56 @@ export default function CampusTransportScreen() {
         : null;
 
   return (
-    <TransportView
-      mode={mode}
-      locale={locale}
-      guardianName={guardianName}
-      roleLabel={roleLabel}
-      selectedChild={selectedChild}
-      childrenList={childrenList}
-      onSelectChild={isParent ? (id) => setSelectedChildId(id) : undefined}
-      transport={transport}
-      livePosition={livePosition}
-      liveEvents={liveEvents}
-      streamStatus={isOnline ? streamStatus : "offline"}
-      isLoading={transportQuery.isLoading && !transportQuery.data}
-      isRefreshing={portalQuery.isRefetching || transportQuery.isRefetching}
-      errorMessage={errorMessage}
-      isOffline={!isOnline}
-      schoolPhone={null}
-      notificationPermissionStatus={notifPerm}
-      onRequestNotificationPermission={handleRequestNotificationPermission}
-      isFocused={isFocused}
-      onRefresh={handleRefresh}
-      onCallPhone={(phone) => void Linking.openURL(`tel:${phone}`)}
-      onCopyText={handleCopyText}
-      onSubmitSupportIssue={handleSubmitIssue}
-    />
+    <View style={{ flex: 1 }}>
+      <TransportView
+        mode={mode}
+        locale={locale}
+        guardianName={guardianName}
+        roleLabel={roleLabel}
+        selectedChild={selectedChild}
+        childrenList={childrenList}
+        onSelectChild={isParent ? (id) => setSelectedChildId(id) : undefined}
+        transport={transport}
+        livePosition={livePosition}
+        liveEvents={liveEvents}
+        streamStatus={isOnline ? streamStatus : "offline"}
+        isLoading={transportQuery.isLoading && !transportQuery.data}
+        isRefreshing={portalQuery.isRefetching || transportQuery.isRefetching}
+        errorMessage={errorMessage}
+        isOffline={!isOnline}
+        schoolPhone={null}
+        notificationPermissionStatus={notifPerm}
+        onRequestNotificationPermission={handleRequestNotificationPermission}
+        isFocused={isFocused}
+        onRefresh={handleRefresh}
+        onCallPhone={(phone) => void Linking.openURL(`tel:${phone}`)}
+        onCopyText={handleCopyText}
+        onSubmitSupportIssue={handleSubmitIssue}
+      />
+      {isParent && activeTripId ? (
+        <Pressable
+          onPress={() =>
+            router.push({
+              pathname: "/(tabs)/messages",
+              params: { tripId: activeTripId },
+            } as unknown as Href)
+          }
+          style={{
+            position: "absolute",
+            right: 16,
+            bottom: 92,
+            borderRadius: 999,
+            backgroundColor: "#6815F5",
+            paddingHorizontal: 14,
+            paddingVertical: 10,
+            elevation: 6,
+          }}
+        >
+          <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "800" }}>
+            Chat / Call Bus Driver
+          </Text>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }

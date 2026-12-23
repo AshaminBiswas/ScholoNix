@@ -106,6 +106,8 @@ export async function renderSchoolCommunicationsWorkspacePage({
           initialWorkspace={snapshot}
           planTier={entitlements.planName}
           initialTab={initialTab}
+          currentUserId={access.session.user.id}
+          currentUserRole={access.session.user.role}
         />
       </SchoolWorkspaceShell>
     );

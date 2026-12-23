@@ -34,6 +34,7 @@ import {
   X,
 } from "lucide-react";
 import { ChatVideoWorkspace } from "@/modules/communication/components/chat-video-workspace";
+import { CommsRealtimeWorkspace } from "@/modules/communication/components/realtime/comms-realtime-workspace";
 import type {
   CommunicationsWorkspaceSnapshot,
   NoticeAttachmentRecord,
@@ -59,7 +60,8 @@ type WorkspaceTab =
   | "acknowledgements"
   | "history"
   | "chat"
-  | "video";
+  | "video"
+  | "realtime";
 type BoardStatusFilter = "ALL" | "PUBLISHED" | "SCHEDULED" | "DRAFT" | "ARCHIVED";
 
 function normalizeWorkspaceTab(tab?: string | null): WorkspaceTab {
@@ -70,6 +72,7 @@ function normalizeWorkspaceTab(tab?: string | null): WorkspaceTab {
   if (tab === "history") return "history";
   if (tab === "chat") return "chat";
   if (tab === "video") return "video";
+  if (tab === "realtime") return "realtime";
   return "board";
 }
 
@@ -210,10 +213,14 @@ export function CommunicationsWorkspace({
   initialWorkspace,
   planTier,
   initialTab,
+  currentUserId = "",
+  currentUserRole = "SCHOOL_ADMIN",
 }: {
   initialWorkspace: CommunicationsWorkspaceSnapshot;
   planTier: string;
   initialTab?: string;
+  currentUserId?: string;
+  currentUserRole?: string;
 }) {
   const [workspace, setWorkspace] = useState<CommunicationsWorkspaceSnapshot>(initialWorkspace);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(() => normalizeWorkspaceTab(initialTab));
@@ -1188,6 +1195,21 @@ export function CommunicationsWorkspace({
         >
           <Video className="h-3.5 w-3.5" aria-hidden="true" />
           Video Classes
+        </button>
+
+        <button
+          role="tab"
+          type="button"
+          aria-selected={activeTab === "realtime"}
+          onClick={() => setActiveTab("realtime")}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+            activeTab === "realtime"
+              ? "bg-gradient-to-r from-[#1535D9] to-[#6815F5] text-white shadow-xs"
+              : "text-[#475569] hover:bg-[#F1F5F9] dark:text-[#94A3B8] dark:hover:bg-[#1E293B]"
+          }`}
+        >
+          <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+          Realtime Hub &amp; Calls
         </button>
       </div>
 
@@ -2598,6 +2620,12 @@ export function CommunicationsWorkspace({
       )}
       {(activeTab === "chat" || activeTab === "video") && (
         <ChatVideoWorkspace initialMode={activeTab === "video" ? "video" : "chat"} />
+      )}
+      {activeTab === "realtime" && (
+        <CommsRealtimeWorkspace
+          currentUserId={currentUserId}
+          currentUserRole={currentUserRole}
+        />
       )}
 
       {/* NOTIFICATION TEMPLATES MODAL */}

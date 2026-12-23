@@ -67,6 +67,8 @@ Thumbs.db
 *.swp
 *.swo
 /dist/
+apps/*/dist/
+packages/*/dist/
 .turbo/
 .vinext/
 .cloudflare/

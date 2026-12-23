@@ -16,6 +16,9 @@
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "ScholoNix Driver broadcasts active school bus route coordinates during started trips.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Allows live school bus tracking to continue reliably when the driver turns off the screen or uses navigation.",
+        "NSPhotoLibraryUsageDescription": "Allow ScholoNix Teacher & Driver to share photos and school documents in chat.",
+        "NSCameraUsageDescription": "Allow ScholoNix Teacher to use the camera during class or parent video calls.",
+        "NSMicrophoneUsageDescription": "Allow ScholoNix Teacher & Driver to record voice notes and place school calls.",
         "UIBackgroundModes": [
           "location"
         ]
@@ -39,7 +42,10 @@
         "android.permission.RECEIVE_BOOT_COMPLETED",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_LOCATION",
-        "android.permission.POST_NOTIFICATIONS"
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
       ]
     },
     "plugins": [
@@ -70,6 +76,28 @@
         }
       ],
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow ScholoNix Teacher to share images in class and parent chats.",
+          "cameraPermission": "Allow ScholoNix Teacher to capture photos for school chat.",
+          "microphonePermission": "Allow ScholoNix Teacher & Driver to record voice notes and place school calls."
+        }
+      ],
+      "expo-document-picker",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow ScholoNix Teacher & Driver to record voice notes in school chat."
+        }
+      ],
+      [
+        "@config-plugins/react-native-webrtc",
+        {
+          "cameraPermission": "Allow ScholoNix Teacher to use your camera during school video calls.",
+          "microphonePermission": "Allow ScholoNix Teacher & Driver to use your microphone during audio and video calls."
+        }
+      ],
+      [
         "../../packages/mobile-shared/gradle-wrapper-plugin.js",
         {
           "version": "9.4.1"
@@ -86,7 +114,7 @@
         }
       },
       "eas": {
-        "projectId": ""
+        "projectId": "8821c26b-a1dc-48a3-a72a-96c6e4dde599"
       }
     }
   }

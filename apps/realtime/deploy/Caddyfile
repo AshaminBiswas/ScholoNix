@@ -1,0 +1,14 @@
+# Replace realtime.scholonix.com with your subdomain pointed (DNS-only A record) to the Oracle VM IP.
+realtime.scholonix.com {
+    encode gzip zstd
+
+    header {
+        Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    reverse_proxy realtime:4100
+}

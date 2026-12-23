@@ -22,6 +22,12 @@ export type SupportedUploadExtension =
   | "doc"
   | "ppt"
   | "mp4"
+  | "webm"
+  | "ogg"
+  | "m4a"
+  | "mp3"
+  | "wav"
+  | "aac"
   | "zip";
 
 const ZIP_LOCAL_HEADER_SIG = [0x50, 0x4b, 0x03, 0x04];

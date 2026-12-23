@@ -1,0 +1,21 @@
+# Self-hosted Coturn configuration for ScholoNix WebRTC (100% free, zero vendor fees).
+# Copy to `turnserver.conf`, replace <ORACLE_PUBLIC_IP>, <TURN_DOMAIN>, and <TURN_STATIC_SECRET>.
+
+listening-port=3478
+fingerprint
+use-auth-secret
+static-auth-secret=<TURN_STATIC_SECRET>
+realm=<TURN_DOMAIN>
+external-ip=<ORACLE_PUBLIC_IP>
+
+min-port=49152
+max-port=49352
+
+no-cli
+no-tlsv1
+no-tlsv1_1
+no-multicast-peers
+denied-peer-ip=10.0.0.0-10.255.255.255
+denied-peer-ip=172.16.0.0-172.31.255.255
+denied-peer-ip=192.168.0.0-192.168.255.255
+log-file=stdout

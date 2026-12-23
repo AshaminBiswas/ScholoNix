@@ -36,5 +36,21 @@ module.exports = {
       merge_logs: true,
       time: true,
     },
+    {
+      name: "scholonix-realtime",
+      script: "pnpm",
+      args: "realtime:start",
+      exec_mode: "fork",
+      instances: 1,
+      max_memory_restart: "512M",
+      env: {
+        NODE_ENV: "production",
+        REALTIME_PORT: process.env.REALTIME_PORT || "4100",
+        REALTIME_HOST: process.env.REALTIME_HOST || "0.0.0.0",
+      },
+      kill_timeout: 10000,
+      merge_logs: true,
+      time: true,
+    },
   ],
 };

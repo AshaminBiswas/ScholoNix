@@ -253,6 +253,11 @@ model School {
   chatRoomMembers               ChatRoomMember[]
   chatMessages                  ChatMessage[]
   chatReports                   ChatReport[]
+  chatMessageReactions          ChatMessageReaction[]
+  chatMessageReceipts           ChatMessageReceipt[]
+  callLogs                      CallLog[]
+  tenantCommsSettings           TenantCommsSettings?
+  pushDeviceTokens              PushDeviceToken[]
   videoSessions                 VideoSession[]
   videoSessionParticipants      VideoSessionParticipant[]
   videoSignals                  VideoSignal[]
@@ -3712,42 +3717,59 @@ model FeePaymentOrder {
 // =============================================================================
 
 model ChatRoom {
-  id              String   @id @default(uuid()) @db.Uuid
-  schoolId        String   @map("school_id") @db.Uuid
-  classId         String?  @map("class_id") @db.Uuid
-  sectionId       String?  @map("section_id") @db.Uuid
-  type            String   @db.VarChar(20) // CLASS | GROUP | DM
-  title           String   @db.VarChar(160)
-  dmPairKey       String?  @map("dm_pair_key") @db.VarChar(120)
-  studentDmPolicy Boolean  @default(false) @map("student_dm_policy")
-  isLocked        Boolean  @default(false) @map("is_locked")
-  createdByUserId String?  @map("created_by_user_id") @db.Uuid
-  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                 String    @id @default(uuid()) @db.Uuid
+  schoolId           String    @map("school_id") @db.Uuid
+  classId            String?   @map("class_id") @db.Uuid
+  sectionId          String?   @map("section_id") @db.Uuid
+  branchId           String?   @map("branch_id") @db.Uuid
+  tripId             String?   @map("trip_id") @db.Uuid
+  routeId            String?   @map("route_id") @db.VarChar(80)
+  type               String    @db.VarChar(20) // CLASS | GROUP | DM
+  roomSubtype        String?   @map("room_subtype") @db.VarChar(30) // CLASS_GROUP | STAFF_GROUP | TRIP_CHAT | ADMIN_DESK | SUPPORT_LINK | ANNOUNCEMENT
+  title              String    @db.VarChar(160)
+  description        String?   @db.VarChar(400)
+  avatarUrl          String?   @map("avatar_url") @db.Text
+  dmPairKey          String?   @map("dm_pair_key") @db.VarChar(120)
+  studentDmPolicy    Boolean   @default(false) @map("student_dm_policy")
+  broadcastOnly      Boolean   @default(false) @map("broadcast_only")
+  isLocked           Boolean   @default(false) @map("is_locked")
+  lastMessageAt      DateTime? @map("last_message_at") @db.Timestamptz(6)
+  lastMessagePreview String?   @map("last_message_preview") @db.VarChar(240)
+  archivedAt         DateTime? @map("archived_at") @db.Timestamptz(6)
+  createdByUserId    String?   @map("created_by_user_id") @db.Uuid
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   school        School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   members       ChatRoomMember[]
   messages      ChatMessage[]
   reports       ChatReport[]
   videoSessions VideoSession[]
+  callLogs      CallLog[]
 
   @@unique([schoolId, dmPairKey])
   @@index([schoolId, type])
   @@index([schoolId, classId])
+  @@index([schoolId, tripId])
+  @@index([schoolId, lastMessageAt])
   @@map("chat_rooms")
 }
 
 model ChatRoomMember {
-  id         String    @id @default(uuid()) @db.Uuid
-  schoolId   String    @map("school_id") @db.Uuid
-  roomId     String    @map("room_id") @db.Uuid
-  userId     String    @map("user_id") @db.Uuid
-  userName   String    @map("user_name") @db.VarChar(160)
-  role       String    @db.VarChar(30) // ADMIN | TEACHER | STUDENT | PARENT
-  mutedUntil DateTime? @map("muted_until") @db.Timestamptz(6)
-  lastReadAt DateTime? @map("last_read_at") @db.Timestamptz(6)
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                 String    @id @default(uuid()) @db.Uuid
+  schoolId           String    @map("school_id") @db.Uuid
+  roomId             String    @map("room_id") @db.Uuid
+  userId             String    @map("user_id") @db.Uuid
+  userName           String    @map("user_name") @db.VarChar(160)
+  role               String    @db.VarChar(30) // ADMIN | PRINCIPAL | STAFF | TEACHER | DRIVER | STUDENT | PARENT
+  memberRoleInRoom   String    @default("MEMBER") @map("member_role_in_room") @db.VarChar(20) // OWNER | MODERATOR | MEMBER | OBSERVER
+  mutedUntil         DateTime? @map("muted_until") @db.Timestamptz(6)
+  notificationsMuted Boolean   @default(false) @map("notifications_muted")
+  lastDeliveredAt    DateTime? @map("last_delivered_at") @db.Timestamptz(6)
+  lastReadAt         DateTime? @map("last_read_at") @db.Timestamptz(6)
+  unreadCount        Int       @default(0) @map("unread_count")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   school School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   room   ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
@@ -3759,22 +3781,31 @@ model ChatRoomMember {
 }
 
 model ChatMessage {
-  id              String    @id @default(uuid()) @db.Uuid
-  schoolId        String    @map("school_id") @db.Uuid
-  roomId          String    @map("room_id") @db.Uuid
-  senderId        String    @map("sender_id") @db.Uuid
-  senderName      String    @map("sender_name") @db.VarChar(160)
-  senderRole      String    @map("sender_role") @db.VarChar(30)
-  body            String    @db.VarChar(2000)
-  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
-  deletedByUserId String?   @map("deleted_by_user_id") @db.Uuid
-  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id               String    @id @default(uuid()) @db.Uuid
+  schoolId         String    @map("school_id") @db.Uuid
+  roomId           String    @map("room_id") @db.Uuid
+  senderId         String    @map("sender_id") @db.Uuid
+  senderName       String    @map("sender_name") @db.VarChar(160)
+  senderRole       String    @map("sender_role") @db.VarChar(30)
+  messageType      String    @default("TEXT") @map("message_type") @db.VarChar(24) // TEXT | IMAGE | PDF | AUDIO | DOC | VIDEO | SYSTEM | CALL_EVENT
+  body             String    @db.Text
+  clientTempId     String?   @map("client_temp_id") @db.VarChar(80)
+  replyToMessageId String?   @map("reply_to_message_id") @db.Uuid
+  attachmentId     String?   @map("attachment_id") @db.Uuid
+  metadataJson     Json?     @map("metadata_json") @db.JsonB
+  editedAt         DateTime? @map("edited_at") @db.Timestamptz(6)
+  deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedByUserId  String?   @map("deleted_by_user_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  school  School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  room    ChatRoom     @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  reports ChatReport[]
+  school    School                @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  room      ChatRoom              @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  reports   ChatReport[]
+  reactions ChatMessageReaction[]
+  receipts  ChatMessageReceipt[]
 
+  @@unique([schoolId, senderId, clientTempId])
   @@index([schoolId, roomId, createdAt])
   @@map("chat_messages")
 }
@@ -3803,20 +3834,24 @@ model ChatReport {
 }
 
 model VideoSession {
-  id              String    @id @default(uuid()) @db.Uuid
-  schoolId        String    @map("school_id") @db.Uuid
-  roomId          String    @map("room_id") @db.Uuid
-  title           String    @db.VarChar(160)
-  startedByUserId String    @map("started_by_user_id") @db.Uuid
-  startedByName   String    @map("started_by_name") @db.VarChar(160)
-  mode            String    @default("LECTURE") @db.VarChar(20) // LECTURE | INTERACTIVE
-  isLocked        Boolean   @default(false) @map("is_locked")
-  maxPublishers   Int       @default(6) @map("max_publishers")
-  status          String    @default("ACTIVE") @db.VarChar(20) // ACTIVE | ENDED
-  startedAt       DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
-  endedAt         DateTime? @map("ended_at") @db.Timestamptz(6)
-  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                String    @id @default(uuid()) @db.Uuid
+  schoolId          String    @map("school_id") @db.Uuid
+  roomId            String    @map("room_id") @db.Uuid
+  title             String    @db.VarChar(160)
+  callKind          String    @default("GROUP_VIDEO") @map("call_kind") @db.VarChar(20) // AUDIO_1TO1 | VIDEO_1TO1 | GROUP_AUDIO | GROUP_VIDEO | BROADCAST
+  provider          String    @default("WEBRTC") @db.VarChar(20) // WEBRTC | LIVEKIT | AGORA
+  externalRoomRef   String?   @map("external_room_ref") @db.VarChar(160)
+  screenShareUserId String?   @map("screen_share_user_id") @db.Uuid
+  startedByUserId   String    @map("started_by_user_id") @db.Uuid
+  startedByName     String    @map("started_by_name") @db.VarChar(160)
+  mode              String    @default("LECTURE") @db.VarChar(20) // LECTURE | INTERACTIVE
+  isLocked          Boolean   @default(false) @map("is_locked")
+  maxPublishers     Int       @default(6) @map("max_publishers")
+  status            String    @default("ACTIVE") @db.VarChar(20) // ACTIVE | ENDED
+  startedAt         DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt           DateTime? @map("ended_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   school       School                    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   room         ChatRoom                  @relation(fields: [roomId], references: [id], onDelete: Cascade)
@@ -3867,6 +3902,213 @@ model VideoSignal {
 
   @@index([schoolId, sessionId, toUserId, consumedAt])
   @@map("video_signals")
+}
+
+model ChatMessageReaction {
+  id        String   @id @default(uuid()) @db.Uuid
+  schoolId  String   @map("school_id") @db.Uuid
+  roomId    String   @map("room_id") @db.Uuid
+  messageId String   @map("message_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  emoji     String   @db.VarChar(16)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  school  School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, messageId, userId, emoji])
+  @@index([schoolId, roomId, messageId])
+  @@map("chat_message_reactions")
+}
+
+model ChatMessageReceipt {
+  id          String    @id @default(uuid()) @db.Uuid
+  schoolId    String    @map("school_id") @db.Uuid
+  roomId      String    @map("room_id") @db.Uuid
+  messageId   String    @map("message_id") @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  status      String    @db.VarChar(16) // DELIVERED | READ
+  deliveredAt DateTime? @map("delivered_at") @db.Timestamptz(6)
+  readAt      DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school  School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, messageId, userId])
+  @@index([schoolId, roomId, userId])
+  @@map("chat_message_receipts")
+}
+
+model CallLog {
+  id              String    @id @default(uuid()) @db.Uuid
+  schoolId        String    @map("school_id") @db.Uuid
+  roomId          String    @map("room_id") @db.Uuid
+  videoSessionId  String?   @map("video_session_id") @db.Uuid
+  callerUserId    String    @map("caller_user_id") @db.Uuid
+  callerName      String    @map("caller_name") @db.VarChar(160)
+  callerRole      String    @map("caller_role") @db.VarChar(30)
+  calleeUserIds   Json      @default("[]") @map("callee_user_ids") @db.JsonB
+  callType        String    @map("call_type") @db.VarChar(16) // AUDIO | VIDEO
+  scope           String    @default("DM") @db.VarChar(20) // DM | GROUP | CLASS | TRIP
+  tripId          String?   @map("trip_id") @db.Uuid
+  status          String    @default("INITIATED") @db.VarChar(20) // INITIATED | RINGING | ACCEPTED | DECLINED | MISSED | ENDED | FAILED | BUSY
+  startedAt       DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  answeredAt      DateTime? @map("answered_at") @db.Timestamptz(6)
+  endedAt         DateTime? @map("ended_at") @db.Timestamptz(6)
+  durationSeconds Int       @default(0) @map("duration_seconds")
+  endReason       String?   @map("end_reason") @db.VarChar(120)
+  qualityMetrics  Json?     @map("quality_metrics") @db.JsonB
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  room   ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, startedAt])
+  @@index([schoolId, status])
+  @@index([schoolId, roomId])
+  @@map("call_logs")
+}
+
+model TenantCommsSettings {
+  id                     String   @id @default(uuid()) @db.Uuid
+  schoolId               String   @unique @map("school_id") @db.Uuid
+  chatEnabled            Boolean  @default(true) @map("chat_enabled")
+  audioCallsEnabled      Boolean  @default(true) @map("audio_calls_enabled")
+  videoCallsEnabled      Boolean  @default(true) @map("video_calls_enabled")
+  screenShareEnabled     Boolean  @default(true) @map("screen_share_enabled")
+  voiceNotesEnabled      Boolean  @default(true) @map("voice_notes_enabled")
+  groupCallsEnabled      Boolean  @default(true) @map("group_calls_enabled")
+  studentDmEnabled       Boolean  @default(false) @map("student_dm_enabled")
+  studentCallingPolicy   String   @default("DISABLED") @map("student_calling_policy") @db.VarChar(24) // DISABLED | TEACHER_ONLY | CLASS_GROUP
+  parentDriverChatMode   String   @default("ACTIVE_TRIP_ONLY") @map("parent_driver_chat_mode") @db.VarChar(24) // DISABLED | ACTIVE_TRIP_ONLY | ASSIGNED_ROUTE
+  maxParticipantsPerCall Int      @default(6) @map("max_participants_per_call")
+  maxDailyCallMinutes    Int      @default(600) @map("max_daily_call_minutes")
+  maxAttachmentMb        Int      @default(10) @map("max_attachment_mb")
+  messageRetentionDays   Int      @default(365) @map("message_retention_days")
+  quietHoursStart        String?  @map("quiet_hours_start") @db.VarChar(8)
+  quietHoursEnd          String?  @map("quiet_hours_end") @db.VarChar(8)
+  quietHoursTz           String   @default("Asia/Kolkata") @map("quiet_hours_tz") @db.VarChar(64)
+  profanityFilterEnabled Boolean  @default(false) @map("profanity_filter_enabled")
+  rtcProvider            String   @default("WEBRTC") @map("rtc_provider") @db.VarChar(20) // WEBRTC | LIVEKIT | AGORA
+  hidePushMessagePreview Boolean  @default(true) @map("hide_push_message_preview")
+  updatedByUserId        String?  @map("updated_by_user_id") @db.Uuid
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@map("tenant_comms_settings")
+}
+
+model PushDeviceToken {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  platform        String   @db.VarChar(24) // EXPO_IOS | EXPO_ANDROID | FCM_WEB | WEB_PUSH
+  tokenHash       String   @map("token_hash") @db.VarChar(128)
+  tokenCiphertext String   @map("token_ciphertext") @db.Text
+  endpoint        String?  @db.Text
+  p256dh          String?  @db.VarChar(512)
+  authSecret      String?  @map("auth_secret") @db.VarChar(512)
+  deviceLabel     String?  @map("device_label") @db.VarChar(120)
+  isActive        Boolean  @default(true) @map("is_active")
+  lastSeenAt      DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, tokenHash])
+  @@index([schoolId, userId, isActive])
+  @@map("push_device_tokens")
+}
+
+// =============================================================================
+// ISOLATED PLATFORM & COMPANY ADMIN COMMUNICATION TABLES
+// =============================================================================
+
+model PlatformCommsRoom {
+  id               String    @id @default(uuid()) @db.Uuid
+  roomType         String    @map("room_type") @db.VarChar(24) // SUPPORT | BRANCH_INTERNAL | OPS_GROUP
+  schoolId         String?   @map("school_id") @db.Uuid
+  supportTicketId  String?   @map("support_ticket_id") @db.Uuid
+  branchCode       String?   @map("branch_code") @db.VarChar(60)
+  title            String    @db.VarChar(160)
+  isLocked         Boolean   @default(false) @map("is_locked")
+  lastMessageAt    DateTime? @map("last_message_at") @db.Timestamptz(6)
+  createdByAdminId String?   @map("created_by_admin_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  members  PlatformCommsMember[]
+  messages PlatformCommsMessage[]
+  callLogs PlatformCallLog[]
+
+  @@index([roomType, lastMessageAt])
+  @@index([schoolId])
+  @@index([supportTicketId])
+  @@map("platform_comms_rooms")
+}
+
+model PlatformCommsMember {
+  id              String    @id @default(uuid()) @db.Uuid
+  roomId          String    @map("room_id") @db.Uuid
+  participantType String    @map("participant_type") @db.VarChar(20) // PLATFORM_ADMIN | SCHOOL_USER
+  adminId         String?   @map("admin_id") @db.Uuid
+  schoolId        String?   @map("school_id") @db.Uuid
+  userId          String?   @map("user_id") @db.Uuid
+  displayName     String    @map("display_name") @db.VarChar(160)
+  roleLabel       String    @map("role_label") @db.VarChar(60)
+  lastReadAt      DateTime? @map("last_read_at") @db.Timestamptz(6)
+  unreadCount     Int       @default(0) @map("unread_count")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  room PlatformCommsRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@index([roomId])
+  @@index([adminId])
+  @@index([schoolId, userId])
+  @@map("platform_comms_members")
+}
+
+model PlatformCommsMessage {
+  id            String    @id @default(uuid()) @db.Uuid
+  roomId        String    @map("room_id") @db.Uuid
+  senderType    String    @map("sender_type") @db.VarChar(20) // PLATFORM_ADMIN | SCHOOL_USER | SYSTEM
+  senderId      String    @map("sender_id") @db.Uuid
+  senderName    String    @map("sender_name") @db.VarChar(160)
+  messageType   String    @default("TEXT") @map("message_type") @db.VarChar(24)
+  body          String    @db.Text
+  attachmentKey String?   @map("attachment_key") @db.VarChar(400)
+  replyToId     String?   @map("reply_to_id") @db.Uuid
+  editedAt      DateTime? @map("edited_at") @db.Timestamptz(6)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  room PlatformCommsRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, createdAt])
+  @@map("platform_comms_messages")
+}
+
+model PlatformCallLog {
+  id              String    @id @default(uuid()) @db.Uuid
+  roomId          String    @map("room_id") @db.Uuid
+  callerId        String    @map("caller_id") @db.Uuid
+  callerType      String    @map("caller_type") @db.VarChar(20) // PLATFORM_ADMIN | SCHOOL_USER
+  callType        String    @map("call_type") @db.VarChar(16) // AUDIO | VIDEO
+  status          String    @default("INITIATED") @db.VarChar(20)
+  startedAt       DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt         DateTime? @map("ended_at") @db.Timestamptz(6)
+  durationSeconds Int       @default(0) @map("duration_seconds")
+
+  room PlatformCommsRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, startedAt])
+  @@map("platform_call_logs")
 }
 
 // =============================================================================

@@ -1,0 +1,35 @@
+import React from "react";
+import { View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { MobileCommsView } from "@scholonix/mobile-ui";
+import { useAppTheme } from "../../src/providers/app-providers";
+import { useCampusSessionStore } from "../../src/stores/session-store";
+
+export default function CampusRealtimeMessagesScreen() {
+  const router = useRouter();
+  const params = useLocalSearchParams<{ tripId?: string }>();
+  const { mode } = useAppTheme();
+
+  const user = useCampusSessionStore((s) => s.user);
+  const baseUrl = useCampusSessionStore((s) => s.baseUrl);
+  const token = useCampusSessionStore((s) => s.token);
+  const activeRole = useCampusSessionStore((s) => s.activeCampusRole());
+
+  const commsRole: "PARENT" | "STUDENT" =
+    activeRole === "STUDENT" ? "STUDENT" : "PARENT";
+
+  return (
+    <View style={{ flex: 1 }}>
+      <MobileCommsView
+        mode={mode}
+        baseUrl={baseUrl}
+        authToken={token ?? ""}
+        currentUserId={user?.id ?? ""}
+        currentUserName={user?.name ?? "You"}
+        currentUserRole={commsRole}
+        activeTripId={params.tripId ?? null}
+        onClose={() => router.back()}
+      />
+    </View>
+  );
+}

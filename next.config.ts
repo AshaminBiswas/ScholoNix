@@ -12,6 +12,7 @@ const isVercelBuild = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
 
 const nextConfig: NextConfig = {
   ...(isCloudflareVinextBuild || isVercelBuild ? {} : { output: "standalone" }),
+  transpilePackages: ["@scholonix/comms-contracts"],
   serverExternalPackages: ["bullmq", "ioredis", "nodemailer", "pg", "@prisma/client"],
   poweredByHeader: false,
   reactStrictMode: true,
@@ -80,7 +81,7 @@ const nextConfig: NextConfig = {
             : []),
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
+            value: "camera=(self), microphone=(self), display-capture=(self), geolocation=()",
           },
         ],
       },

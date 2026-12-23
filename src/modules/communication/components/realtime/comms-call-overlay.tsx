@@ -1,0 +1,321 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Mic,
+  MicOff,
+  MonitorUp,
+  Phone,
+  PhoneIncoming,
+  PhoneOff,
+  RefreshCw,
+  Video,
+  VideoOff,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import type { CommsCallIncomingPayload } from "@scholonix/comms-contracts";
+
+export interface ActiveCallUiState {
+  callId: string;
+  roomId: string;
+  roomTitle: string;
+  peerName: string;
+  peerRole: string;
+  callType: "AUDIO" | "VIDEO";
+  direction: "OUTGOING" | "INCOMING";
+  phase: "RINGING" | "CONNECTING" | "CONNECTED";
+  startedAtMs: number;
+}
+
+function formatDuration(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+/**
+ * Generates a gentle synthetic ringtone using Web Audio API (no external audio assets required).
+ */
+function useRingtone(active: boolean) {
+  useEffect(() => {
+    if (!active || typeof window === "undefined") return;
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    let stopped = false;
+    let ctx: AudioContext | null = null;
+    try {
+      ctx = new AudioCtx();
+    } catch {
+      return;
+    }
+
+    const playPulse = () => {
+      if (stopped || !ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+      } catch {
+        // Ignore autoplay restrictions
+      }
+    };
+
+    playPulse();
+    const timer = window.setInterval(playPulse, 2000);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      void ctx?.close().catch(() => {});
+    };
+  }, [active]);
+}
+
+export function IncomingCallBanner({
+  incoming,
+  onAccept,
+  onDecline,
+}: {
+  incoming: CommsCallIncomingPayload;
+  onAccept: () => void;
+  onDecline: () => void;
+}) {
+  useRingtone(true);
+
+  return (
+    <div
+      role="dialog"
+      aria-live="assertive"
+      aria-label="Incoming call"
+      className="fixed bottom-5 right-5 z-50 w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-3xl border border-cyan-300/60 bg-gradient-to-br from-[#080B63] via-[#1535D9] to-[#6815F5] p-5 text-white shadow-2xl dark:border-cyan-400/50"
+    >
+      <div className="flex items-center gap-3.5">
+        <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/15 ring-2 ring-cyan-300/60">
+          <PhoneIncoming className="h-6 w-6 animate-pulse text-cyan-200" aria-hidden="true" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-200">
+            Incoming {incoming.callType === "VIDEO" ? "Video" : "Audio"} Call
+          </p>
+          <p className="truncate text-base font-extrabold">{incoming.caller.name}</p>
+          <p className="truncate text-xs text-white/80">
+            {incoming.caller.role} • {incoming.roomTitle}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-5 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onDecline}
+          className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-rose-500 px-4 py-2.5 text-xs font-bold text-white shadow-lg transition hover:bg-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-300"
+        >
+          <PhoneOff className="h-4 w-4" aria-hidden="true" />
+          Decline
+        </button>
+        <button
+          type="button"
+          onClick={onAccept}
+          className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-white shadow-lg transition hover:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-300"
+        >
+          {incoming.callType === "VIDEO" ? (
+            <Video className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <Phone className="h-4 w-4" aria-hidden="true" />
+          )}
+          Accept
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function ActiveCallOverlay({
+  call,
+  localStream,
+  remoteStream,
+  audioMuted,
+  videoEnabled,
+  screenSharing,
+  speakerMuted,
+  onToggleAudio,
+  onToggleVideo,
+  onToggleScreenShare,
+  onToggleSpeaker,
+  onSwitchCamera,
+  onEndCall,
+}: {
+  call: ActiveCallUiState;
+  localStream: MediaStream | null;
+  remoteStream: MediaStream | null;
+  audioMuted: boolean;
+  videoEnabled: boolean;
+  screenSharing: boolean;
+  speakerMuted: boolean;
+  onToggleAudio: () => void;
+  onToggleVideo: () => void;
+  onToggleScreenShare: () => void;
+  onToggleSpeaker: () => void;
+  onSwitchCamera: () => void;
+  onEndCall: () => void;
+}) {
+  const localVideoRef = useRef<HTMLVideoElement | null>(null);
+  const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (localVideoRef.current && localStream) {
+      localVideoRef.current.srcObject = localStream;
+    }
+  }, [localStream]);
+
+  useEffect(() => {
+    if (remoteVideoRef.current && remoteStream) {
+      remoteVideoRef.current.srcObject = remoteStream;
+      remoteVideoRef.current.muted = speakerMuted;
+    }
+  }, [remoteStream, speakerMuted]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setElapsed(Math.max(0, Math.floor((Date.now() - call.startedAtMs) / 1000)));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [call.startedAtMs]);
+
+  return (
+    <div
+      role="dialog"
+      aria-label="Active call"
+      className="fixed inset-0 z-50 flex flex-col justify-between bg-gradient-to-br from-[#070922] via-[#11153A] to-[#23104C] p-6 text-white"
+    >
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+            {call.callType === "VIDEO" ? "Video Call" : "Audio Call"} • {call.phase}
+          </p>
+          <h2 className="truncate text-xl font-extrabold">{call.peerName}</h2>
+          <p className="text-xs text-white/75">
+            {call.peerRole} • {formatDuration(elapsed)}
+          </p>
+        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-3 py-1 text-[11px] font-bold text-emerald-200">
+          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+          Encrypted WebRTC
+        </span>
+      </div>
+
+      <div className="relative my-6 flex flex-1 items-center justify-center overflow-hidden rounded-3xl border border-white/15 bg-black/40">
+        {call.callType === "VIDEO" && remoteStream ? (
+          <video
+            ref={remoteVideoRef}
+            autoPlay
+            playsInline
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div className="flex flex-col items-center gap-4">
+            <div className="flex h-28 w-28 items-center justify-center rounded-full bg-gradient-to-br from-[#1535D9] to-[#6815F5] text-3xl font-extrabold shadow-2xl ring-4 ring-cyan-300/30">
+              {call.peerName.slice(0, 2).toUpperCase()}
+            </div>
+            <p className="text-sm font-semibold text-white/80">
+              {call.phase === "CONNECTED" ? "Connected" : "Calling..."}
+            </p>
+            {remoteStream && (
+              <video ref={remoteVideoRef} autoPlay playsInline className="hidden" />
+            )}
+          </div>
+        )}
+
+        {call.callType === "VIDEO" && localStream && (
+          <div className="absolute bottom-4 right-4 h-36 w-28 overflow-hidden rounded-2xl border border-white/25 bg-slate-900 shadow-xl sm:h-40 sm:w-52">
+            <video
+              ref={localVideoRef}
+              autoPlay
+              playsInline
+              muted
+              className="h-full w-full object-cover"
+            />
+          </div>
+        )}
+      </div>
+
+      <div className="mx-auto flex flex-wrap items-center justify-center gap-3 rounded-full border border-white/15 bg-white/10 px-5 py-3 backdrop-blur-xl">
+        <button
+          type="button"
+          onClick={onToggleAudio}
+          aria-label={audioMuted ? "Unmute microphone" : "Mute microphone"}
+          className={`flex h-12 w-12 items-center justify-center rounded-full transition ${
+            audioMuted ? "bg-rose-500 text-white" : "bg-white/15 text-white hover:bg-white/25"
+          }`}
+        >
+          {audioMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+        </button>
+
+        {call.callType === "VIDEO" && (
+          <>
+            <button
+              type="button"
+              onClick={onToggleVideo}
+              aria-label={videoEnabled ? "Turn off camera" : "Turn on camera"}
+              className={`flex h-12 w-12 items-center justify-center rounded-full transition ${
+                !videoEnabled ? "bg-rose-500 text-white" : "bg-white/15 text-white hover:bg-white/25"
+              }`}
+            >
+              {videoEnabled ? <Video className="h-5 w-5" /> : <VideoOff className="h-5 w-5" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleScreenShare}
+              aria-label={screenSharing ? "Stop screen share" : "Share screen"}
+              className={`flex h-12 w-12 items-center justify-center rounded-full transition ${
+                screenSharing ? "bg-cyan-500 text-slate-950" : "bg-white/15 text-white hover:bg-white/25"
+              }`}
+            >
+              <MonitorUp className="h-5 w-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onSwitchCamera}
+              aria-label="Switch camera"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+            >
+              <RefreshCw className="h-5 w-5" />
+            </button>
+          </>
+        )}
+
+        <button
+          type="button"
+          onClick={onToggleSpeaker}
+          aria-label={speakerMuted ? "Unmute speaker" : "Mute speaker"}
+          className={`flex h-12 w-12 items-center justify-center rounded-full transition ${
+            speakerMuted ? "bg-amber-500 text-slate-950" : "bg-white/15 text-white hover:bg-white/25"
+          }`}
+        >
+          {speakerMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+        </button>
+
+        <button
+          type="button"
+          onClick={onEndCall}
+          aria-label="End call"
+          className="flex h-12 items-center gap-2 rounded-full bg-rose-600 px-5 text-xs font-bold text-white shadow-lg transition hover:bg-rose-700"
+        >
+          <PhoneOff className="h-5 w-5" />
+          End
+        </button>
+      </div>
+    </div>
+  );
+}

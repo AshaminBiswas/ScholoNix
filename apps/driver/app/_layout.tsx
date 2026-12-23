@@ -8,7 +8,7 @@ if (Platform.OS !== "web") {
   require("../src/services/location-task");
 }
 import { resolveActiveStaffAppMode } from "@scholonix/mobile-shared";
-import { AppLaunchSkeleton } from "@scholonix/mobile-ui";
+import { AppLaunchSkeleton, registerCommsPushToken } from "@scholonix/mobile-ui";
 import { DriverProviders, useAppTheme } from "../src/providers/app-providers";
 import { useDriverStore } from "../src/stores/driver-store";
 
@@ -17,6 +17,7 @@ function DriverAuthGate() {
   const hydrated = useDriverStore((s) => s.hydrated);
   const sessionValidating = useDriverStore((s) => s.sessionValidating);
   const token = useDriverStore((s) => s.token);
+  const baseUrl = useDriverStore((s) => s.baseUrl);
   const user = useDriverStore((s) => s.user);
   const preferredStaffMode = useDriverStore((s) => s.preferredStaffMode);
   const onboardingCompleted = useDriverStore((s) => s.onboardingCompleted);
@@ -24,6 +25,16 @@ function DriverAuthGate() {
   const router = useRouter();
 
   const awaitingSessionCheck = Boolean(token && !user && sessionValidating);
+  const authedReady = Boolean(token && user && !user.mustChangePassword);
+
+  useEffect(() => {
+    if (!authedReady || !token || !baseUrl) return;
+    void registerCommsPushToken({
+      baseUrl,
+      authToken: token,
+      projectId: "8821c26b-a1dc-48a3-a72a-96c6e4dde599",
+    });
+  }, [authedReady, baseUrl, token]);
 
   useEffect(() => {
     if (!hydrated || awaitingSessionCheck) return;

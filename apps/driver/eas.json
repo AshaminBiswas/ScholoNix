@@ -14,7 +14,8 @@
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://www.scholonix.com"
+        "EXPO_PUBLIC_API_URL": "https://www.scholonix.com",
+        "EXPO_PUBLIC_REALTIME_URL": "https://realtime.scholonix.com"
       },
       "android": {
         "buildType": "apk"
@@ -23,7 +24,8 @@
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://www.scholonix.com"
+        "EXPO_PUBLIC_API_URL": "https://www.scholonix.com",
+        "EXPO_PUBLIC_REALTIME_URL": "https://realtime.scholonix.com"
       },
       "android": {
         "buildType": "app-bundle"

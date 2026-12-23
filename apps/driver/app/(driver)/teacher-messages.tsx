@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { Linking, Platform, View } from "react-native";
+import { Linking, Modal, Platform, Pressable, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
@@ -7,7 +7,7 @@ import type {
   CommHubMessageDTO,
   CommHubTabKey,
 } from "@scholonix/mobile-shared";
-import { TeacherCommunicationHubView } from "@scholonix/mobile-ui";
+import { MobileCommsView, TeacherCommunicationHubView } from "@scholonix/mobile-ui";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useDriverStore } from "../../src/stores/driver-store";
 
@@ -46,9 +46,12 @@ export default function TeacherMessagesScreen() {
   const queryClient = useQueryClient();
 
   const token = useDriverStore((s) => s.token);
+  const baseUrl = useDriverStore((s) => s.baseUrl);
+  const user = useDriverStore((s) => s.user);
   const getClient = useDriverStore((s) => s.getClient);
 
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
+  const [liveCommsOpen, setLiveCommsOpen] = useState(false);
 
   const initialTab: CommHubTabKey =
     params.tab === "notices" ||
@@ -185,6 +188,36 @@ export default function TeacherMessagesScreen() {
         onOpenAssetUrl={handleOpenAssetUrl}
         onExportChatSummary={handleExportChatSummary}
       />
+
+      <Pressable
+        onPress={() => setLiveCommsOpen(true)}
+        style={{
+          position: "absolute",
+          right: 16,
+          bottom: 92,
+          borderRadius: 999,
+          backgroundColor: "#6815F5",
+          paddingHorizontal: 14,
+          paddingVertical: 10,
+          elevation: 6,
+        }}
+      >
+        <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "800" }}>
+          Live Chat &amp; Calls
+        </Text>
+      </Pressable>
+
+      <Modal visible={liveCommsOpen} animationType="slide">
+        <MobileCommsView
+          mode={mode}
+          baseUrl={baseUrl}
+          authToken={token ?? ""}
+          currentUserId={user?.id ?? ""}
+          currentUserName={user?.name ?? "Teacher"}
+          currentUserRole="TEACHER"
+          onClose={() => setLiveCommsOpen(false)}
+        />
+      </Modal>
     </View>
   );
 }

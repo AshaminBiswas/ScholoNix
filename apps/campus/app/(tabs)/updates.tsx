@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { FileText } from "lucide-react-native";
 import { getTeacherAppThemeTokens, type ParentPortalPayload } from "@scholonix/mobile-shared";
-import { NoticesView, ParentMenuDrawer, type ParentDrawerActionKey } from "@scholonix/mobile-ui";
+import { MobileCommsView, NoticesView, ParentMenuDrawer, type ParentDrawerActionKey } from "@scholonix/mobile-ui";
 import { invalidateCampusPortalQueries, useCampusPortalQuery } from "../../src/lib/use-campus-portal";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useCampusSessionStore } from "../../src/stores/session-store";
@@ -20,6 +20,7 @@ export default function CampusUpdatesScreen() {
   const user = useCampusSessionStore((s) => s.user);
   const school = useCampusSessionStore((s) => s.school);
   const baseUrl = useCampusSessionStore((s) => s.baseUrl);
+  const token = useCampusSessionStore((s) => s.token);
   const locale = useCampusSessionStore((s) => s.locale);
   const selectedChildId = useCampusSessionStore((s) => s.selectedChildId);
   const setSelectedChildId = useCampusSessionStore((s) => s.setSelectedChildId);
@@ -30,6 +31,7 @@ export default function CampusUpdatesScreen() {
   const getClient = useCampusSessionStore((s) => s.getClient);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [section, setSection] = useState<"chats" | "notices">("chats");
   const tokens = useMemo(() => getTeacherAppThemeTokens(mode), [mode]);
 
   const portalQuery = useCampusPortalQuery();
@@ -145,8 +147,72 @@ export default function CampusUpdatesScreen() {
     else router.push("/(tabs)/more");
   };
 
+  const sectionSwitcher = (
+    <View
+      style={{
+        flexDirection: "row",
+        borderRadius: 999,
+        backgroundColor: "rgba(255,255,255,0.16)",
+        padding: 3,
+      }}
+    >
+      {(["chats", "notices"] as const).map((tab) => {
+        const active = section === tab;
+        return (
+          <Pressable
+            key={tab}
+            onPress={() => setSection(tab)}
+            style={{
+              flex: 1,
+              borderRadius: 999,
+              paddingVertical: 6,
+              alignItems: "center",
+              backgroundColor: active ? "#FFFFFF" : "transparent",
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 12,
+                fontWeight: "800",
+                color: active ? "#1535D9" : "#FFFFFF",
+              }}
+            >
+              {tab === "chats" ? "Chats" : "Notices & Circulars"}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
+  if (section === "chats") {
+    return (
+      <View style={{ flex: 1, backgroundColor: tokens.canvasBg }}>
+        <MobileCommsView
+          mode={mode}
+          baseUrl={baseUrl}
+          authToken={token ?? ""}
+          currentUserId={user?.id ?? ""}
+          currentUserName={user?.name ?? "You"}
+          currentUserRole={activeRole === "STUDENT" ? "STUDENT" : "PARENT"}
+          topSwitcher={sectionSwitcher}
+        />
+      </View>
+    );
+  }
+
   return (
     <View style={{ flex: 1, backgroundColor: tokens.canvasBg }}>
+      <View
+        style={{
+          backgroundColor: "#1535D9",
+          paddingTop: 42,
+          paddingBottom: 10,
+          paddingHorizontal: 14,
+        }}
+      >
+        {sectionSwitcher}
+      </View>
       <NoticesView
         mode={mode}
         locale={locale}

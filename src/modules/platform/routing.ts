@@ -35,6 +35,7 @@ const VALID_DIRECT_TABS = new Set<PlatformTab>([
   "reports",
   "billing",
   "support",
+  "comms",
   "audit",
   "fleet",
   "announcements",

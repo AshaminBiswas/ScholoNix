@@ -21,9 +21,16 @@ function applyMobileCorsHeaders(headers: Headers, origin: string | null) {
     .map((value) => value.trim().toLowerCase())
     .filter(Boolean);
   const normalizedOrigin = origin?.trim().toLowerCase() || "";
+  const isDevLanOrigin =
+    process.env.NODE_ENV !== "production" &&
+    Boolean(origin) &&
+    /^https?:\/\/(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/i.test(
+      origin!,
+    );
   const isAllowedOrigin =
     Boolean(origin) &&
     (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin!) ||
+      isDevLanOrigin ||
       /^https:\/\/([a-z0-9-]+\.)?scholonix\.com$/i.test(origin!) ||
       configuredOrigins.includes(normalizedOrigin));
 
@@ -88,6 +95,8 @@ function isCorsEnabledApiPath(pathname: string): boolean {
     pathname.startsWith("/api/school/transport/") ||
     pathname === "/api/school/communications" ||
     pathname.startsWith("/api/school/communications/") ||
+    pathname === "/api/school/comms" ||
+    pathname.startsWith("/api/school/comms/") ||
     pathname === "/api/school/communication-hub" ||
     pathname.startsWith("/api/school/communication-hub/") ||
     pathname === "/api/school/notice-board" ||

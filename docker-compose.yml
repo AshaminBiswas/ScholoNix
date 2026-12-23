@@ -61,6 +61,31 @@ services:
       timeout: 5s
       retries: 5
 
+  realtime:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: apps/realtime/Dockerfile
+    container_name: school-saas-realtime
+    restart: unless-stopped
+    ports:
+      - "${REALTIME_PORT:-4100}:4100"
+    env_file:
+      - .env.local
+    environment:
+      REALTIME_PORT: 4100
+      REALTIME_HOST: 0.0.0.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:4100/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
   app:
     profiles: ["full"]
     build:

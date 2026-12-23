@@ -366,6 +366,9 @@ export const liveBusService = {
           ipAddress: actor.ipAddress,
           details: { reason: input.reason },
         });
+        void import("./comms-service")
+          .then(({ commsService }) => commsService.onBusTripClosed(actor.schoolId, trip.id, "TRIP_CANCELLED"))
+          .catch(() => {});
         return { trip };
       }
 
@@ -545,6 +548,9 @@ export const liveBusService = {
           entityId: trip.id,
           ipAddress: actor.ipAddress,
         });
+        void import("./comms-service")
+          .then(({ commsService }) => commsService.onBusTripClosed(actor.schoolId, trip.id, "TRIP_COMPLETED"))
+          .catch(() => {});
         return { trip };
       }
 

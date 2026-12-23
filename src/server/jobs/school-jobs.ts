@@ -18,6 +18,7 @@ export type SchoolJobType =
   | "STAFF_PAYROLL_RUN"
   | "ANALYTICS_CACHE_WARMUP"
   | "NOTIFICATION_DISPATCH"
+  | "COMMS_PUSH_DISPATCH"
   | "ARCHIVE_EXPIRED_TELEMETRY"
   | "STUDENT_ID_CARD_GENERATE";
 
@@ -60,6 +61,7 @@ const REQUIRED_PERMISSION_BY_JOB: Record<SchoolJobType, Permission> = {
   STAFF_PAYROLL_RUN: "staff:payroll:write",
   ANALYTICS_CACHE_WARMUP: "reports:view",
   NOTIFICATION_DISPATCH: "parents:communicate",
+  COMMS_PUSH_DISPATCH: "notices:read",
   ARCHIVE_EXPIRED_TELEMETRY: "audit:view",
   STUDENT_ID_CARD_GENERATE: "students:read",
 };
@@ -268,6 +270,38 @@ export async function processSchoolJobPayload(
           recipientCount,
           dispatched: true,
         };
+        break;
+      }
+
+      case "COMMS_PUSH_DISPATCH": {
+        const { dispatchCommsPushNotifications } = await import(
+          "@/server/school/comms-push-service"
+        );
+        const dispatchRes = await dispatchCommsPushNotifications({
+          schoolId,
+          dedupKey: String(data.dedupKey || idempotencyKey),
+          kind: (String(data.kind || "NEW_MESSAGE") as
+            | "NEW_MESSAGE"
+            | "INCOMING_CALL"
+            | "MISSED_CALL"
+            | "BROADCAST"),
+          targetUserIds: Array.isArray(data.targetUserIds)
+            ? data.targetUserIds.map(String)
+            : [],
+          title: String(data.title || "ScholoNix"),
+          body: String(data.body || "New update"),
+          roomId: String(data.roomId || ""),
+          callId: typeof data.callId === "string" ? data.callId : null,
+          hidePreview: data.hidePreview !== false,
+          bypassQuietHours: Boolean(data.bypassQuietHours),
+          quietHoursStart:
+            typeof data.quietHoursStart === "string" ? data.quietHoursStart : null,
+          quietHoursEnd:
+            typeof data.quietHoursEnd === "string" ? data.quietHoursEnd : null,
+          quietHoursTz:
+            typeof data.quietHoursTz === "string" ? data.quietHoursTz : null,
+        });
+        resultSummary = dispatchRes as unknown as Record<string, unknown>;
         break;
       }
 

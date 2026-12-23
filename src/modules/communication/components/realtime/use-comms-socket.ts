@@ -1,0 +1,178 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { io, type Socket } from "socket.io-client";
+import type {
+  ClientToServerEvents,
+  CommsCallIncomingPayload,
+  CommsCallMediaStatePayload,
+  CommsMessageDTO,
+  CommsPresencePayload,
+  CommsReceiptPayload,
+  CommsTypingPayload,
+  ServerToClientEvents,
+} from "@scholonix/comms-contracts";
+
+export type CommsSocketStatus = "disconnected" | "connecting" | "connected" | "error";
+
+export interface UseCommsSocketOptions {
+  surface: "school" | "platform";
+  enabled?: boolean;
+  onMessageNew?: (payload: { roomId: string; message: CommsMessageDTO }) => void;
+  onMessageUpdated?: (payload: { roomId: string; message: CommsMessageDTO }) => void;
+  onMessageDeleted?: (payload: { roomId: string; messageId: string; deletedByUserId: string }) => void;
+  onReaction?: (payload: { roomId: string; messageId: string; userId: string; emoji: string; added: boolean }) => void;
+  onReceipt?: (payload: CommsReceiptPayload) => void;
+  onTyping?: (payload: CommsTypingPayload) => void;
+  onPresence?: (payload: CommsPresencePayload) => void;
+  onRoomLocked?: (payload: { roomId: string; isLocked: boolean; reason?: string }) => void;
+  onIncomingCall?: (payload: CommsCallIncomingPayload) => void;
+  onCallAccepted?: (payload: { callId: string; roomId: string; peerUserId: string }) => void;
+  onCallDeclined?: (payload: { callId: string; roomId: string; peerUserId: string; reason?: string }) => void;
+  onCallOffer?: (payload: { callId: string; roomId: string; fromUserId: string; sdp: RTCSessionDescriptionInit }) => void;
+  onCallAnswer?: (payload: { callId: string; roomId: string; fromUserId: string; sdp: RTCSessionDescriptionInit }) => void;
+  onCallIce?: (payload: { callId: string; roomId: string; fromUserId: string; candidate: Record<string, unknown> }) => void;
+  onCallMediaState?: (payload: CommsCallMediaStatePayload) => void;
+  onCallEnded?: (payload: { callId: string; roomId: string; endedByUserId: string | null; reason: string; durationSeconds: number }) => void;
+  onMonitorStats?: (payload: {
+    activeCallsCount: number;
+    onlineUsersCount: number;
+    bySchool: Record<string, { activeCalls: number; onlineUsers: number }>;
+  }) => void;
+}
+
+export function useCommsSocket(options: UseCommsSocketOptions) {
+  const { surface, enabled = true } = options;
+  const socketRef = useRef<Socket<ServerToClientEvents, ClientToServerEvents> | null>(null);
+  const cbRef = useRef(options);
+  cbRef.current = options;
+
+  const [status, setStatus] = useState<CommsSocketStatus>("disconnected");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    let activeSocket: Socket<ServerToClientEvents, ClientToServerEvents> | null = null;
+
+    const connect = async () => {
+      setStatus("connecting");
+      setError(null);
+      try {
+        const endpoint =
+          surface === "platform"
+            ? "/api/platform/comms/socket-token"
+            : "/api/school/comms/socket-token";
+        const res = await fetch(endpoint, { method: "POST", credentials: "include" });
+        if (!res.ok) {
+          throw new Error(`Socket token HTTP ${res.status}`);
+        }
+        const json = (await res.json()) as {
+          ticket: string;
+          realtimeUrl: string;
+        };
+        if (cancelled) return;
+
+        activeSocket = io(json.realtimeUrl, {
+          auth: { token: json.ticket },
+          transports: ["websocket", "polling"],
+          reconnection: true,
+          reconnectionDelay: 1000,
+          reconnectionDelayMax: 10000,
+          timeout: 8000,
+        });
+        socketRef.current = activeSocket;
+
+        activeSocket.on("connect", () => {
+          if (!cancelled) {
+            setStatus("connected");
+            setError(null);
+          }
+        });
+        activeSocket.on("disconnect", () => {
+          if (!cancelled) setStatus("disconnected");
+        });
+        activeSocket.on("connect_error", (err) => {
+          if (!cancelled) {
+            setStatus("error");
+            setError(err.message);
+          }
+        });
+
+        activeSocket.on("message:new", (p) => cbRef.current.onMessageNew?.(p));
+        activeSocket.on("message:updated", (p) => cbRef.current.onMessageUpdated?.(p));
+        activeSocket.on("message:deleted", (p) => cbRef.current.onMessageDeleted?.(p));
+        activeSocket.on("message:reaction", (p) => cbRef.current.onReaction?.(p));
+        activeSocket.on("receipt:update", (p) => cbRef.current.onReceipt?.(p));
+        activeSocket.on("typing:update", (p) => cbRef.current.onTyping?.(p));
+        activeSocket.on("presence:update", (p) => cbRef.current.onPresence?.(p));
+        activeSocket.on("conversation:locked", (p) => cbRef.current.onRoomLocked?.(p));
+        activeSocket.on("call:incoming", (p) => cbRef.current.onIncomingCall?.(p));
+        activeSocket.on("call:accepted", (p) => cbRef.current.onCallAccepted?.(p));
+        activeSocket.on("call:declined", (p) => cbRef.current.onCallDeclined?.(p));
+        activeSocket.on("call:offer", (p) =>
+          cbRef.current.onCallOffer?.({ ...p, sdp: p.sdp as RTCSessionDescriptionInit }),
+        );
+        activeSocket.on("call:answer", (p) =>
+          cbRef.current.onCallAnswer?.({ ...p, sdp: p.sdp as RTCSessionDescriptionInit }),
+        );
+        activeSocket.on("call:ice", (p) => cbRef.current.onCallIce?.(p));
+        activeSocket.on("call:media-state", (p) => cbRef.current.onCallMediaState?.(p));
+        activeSocket.on("call:ended", (p) => cbRef.current.onCallEnded?.(p));
+        activeSocket.on("monitor:call_stats", (p) => cbRef.current.onMonitorStats?.(p));
+      } catch (err) {
+        if (!cancelled) {
+          setStatus("error");
+          setError(err instanceof Error ? err.message : "Realtime server unavailable");
+        }
+      }
+    };
+
+    void connect();
+    return () => {
+      cancelled = true;
+      if (activeSocket) {
+        activeSocket.disconnect();
+        activeSocket = null;
+      }
+      socketRef.current = null;
+    };
+  }, [surface, enabled]);
+
+  const joinRoom = useCallback((roomId: string) => {
+    socketRef.current?.emit("conversation:join", { roomId });
+  }, []);
+
+  const leaveRoom = useCallback((roomId: string) => {
+    socketRef.current?.emit("conversation:leave", { roomId });
+  }, []);
+
+  const emitTyping = useCallback((roomId: string, isTyping: boolean) => {
+    if (isTyping) {
+      socketRef.current?.emit("typing:start", { roomId });
+    } else {
+      socketRef.current?.emit("typing:stop", { roomId });
+    }
+  }, []);
+
+  const emitReceipt = useCallback(
+    (roomId: string, messageIds: string[], kind: "DELIVERED" | "READ") => {
+      if (messageIds.length === 0) return;
+      socketRef.current?.emit(
+        kind === "READ" ? "receipt:read" : "receipt:delivered",
+        { roomId, messageIds },
+      );
+    },
+    [],
+  );
+
+  return {
+    socketRef,
+    status,
+    error,
+    joinRoom,
+    leaveRoom,
+    emitTyping,
+    emitReceipt,
+  };
+}

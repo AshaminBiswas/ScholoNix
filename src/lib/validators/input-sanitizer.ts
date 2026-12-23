@@ -321,6 +321,12 @@ export const EXTENSION_CANONICAL_MIME: Record<string, readonly string[]> = {
   doc: ["application/msword"],
   ppt: ["application/vnd.ms-powerpoint"],
   mp4: ["video/mp4", "application/mp4"],
+  webm: ["audio/webm", "video/webm"],
+  ogg: ["audio/ogg", "application/ogg"],
+  m4a: ["audio/mp4", "audio/x-m4a", "audio/aac"],
+  mp3: ["audio/mpeg", "audio/mp3"],
+  wav: ["audio/wav", "audio/x-wav", "audio/wave"],
+  aac: ["audio/aac", "audio/x-aac"],
   zip: ["application/zip", "application/x-zip-compressed", "multipart/x-zip"],
 };
 
@@ -451,8 +457,42 @@ export function matchesExtensionMagicHeader(bytes: Uint8Array, ext: string): boo
     return ole.every((b, idx) => bytes[idx] === b);
   }
 
-  if (ext === "mp4") {
+  if (ext === "mp4" || ext === "m4a") {
     // ISO Base Media File Format: bytes 4..7 are ASCII "ftyp"
+    return bytes.length >= 12 && startsWithAscii(bytes, "ftyp", 4);
+  }
+
+  if (ext === "webm") {
+    // EBML header: 1A 45 DF A3
+    return (
+      bytes.length >= 4 &&
+      bytes[0] === 0x1a &&
+      bytes[1] === 0x45 &&
+      bytes[2] === 0xdf &&
+      bytes[3] === 0xa3
+    );
+  }
+
+  if (ext === "ogg") {
+    // Ogg capture pattern: "OggS"
+    return startsWithAscii(bytes, "OggS", 0);
+  }
+
+  if (ext === "wav") {
+    return bytes.length >= 12 && startsWithAscii(bytes, "RIFF", 0) && startsWithAscii(bytes, "WAVE", 8);
+  }
+
+  if (ext === "mp3") {
+    // ID3v2 header or MPEG Audio frame sync (0xFF 0xE0..0xFF)
+    if (startsWithAscii(bytes, "ID3", 0)) return true;
+    return bytes.length >= 2 && bytes[0] === 0xff && ((bytes[1] ?? 0) & 0xe0) === 0xe0;
+  }
+
+  if (ext === "aac") {
+    // ADTS frame sync (0xFF 0xF0/0xF1/0xF8/0xF9) or ISO BMFF ftyp container
+    if (bytes.length >= 2 && bytes[0] === 0xff && ((bytes[1] ?? 0) & 0xf0) === 0xf0) {
+      return true;
+    }
     return bytes.length >= 12 && startsWithAscii(bytes, "ftyp", 4);
   }
 
