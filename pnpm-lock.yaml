@@ -494,9 +494,6 @@ importers:
         specifier: workspace:*
         version: link:../../packages/comms-contracts
     devDependencies:
-      '@cloudflare/workers-types':
-        specifier: ^5.20261217.1
-        version: 5.20261217.1
       typescript:
         specifier: npm:@typescript/typescript6@^6.0.2
         version: '@typescript/typescript6@6.0.2'
