@@ -216,6 +216,7 @@ model School {
   schoolEventRsvps              SchoolEventRsvp[]
   communicationAttachments      CommunicationAttachment[]
   communicationMessageMetas     CommunicationMessageMeta[]
+  teacherDutyAssignments        TeacherDutyAssignment[]
   subjectGroupClasses           SubjectGroupClass[]
   schoolRooms                   SchoolRoom[]
   timetables                    Timetable[]
@@ -4322,4 +4323,39 @@ model CommunicationMessageMeta {
   @@unique([schoolId, messageId])
   @@index([schoolId, roomId])
   @@map("communication_message_meta")
+}
+
+model TeacherDutyAssignment {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @map("school_id") @db.Uuid
+  referenceCode   String   @map("reference_code") @db.VarChar(40)
+  title           String   @db.VarChar(160)
+  category        String   @default("Campus Supervision") @db.VarChar(80)
+  teacherUserId   String?  @map("teacher_user_id") @db.Uuid
+  teacherName     String   @map("teacher_name") @db.VarChar(160)
+  assignedByName  String   @default("Principal Office") @map("assigned_by_name") @db.VarChar(160)
+  dutyDate        DateTime @map("duty_date") @db.Date
+  startTime       String   @map("start_time") @db.VarChar(12)
+  endTime         String   @map("end_time") @db.VarChar(12)
+  location        String   @db.VarChar(160)
+  locationDetail  String?  @map("location_detail") @db.VarChar(240)
+  status          String   @default("Scheduled") @db.VarChar(24)
+  instructions    String?  @db.Text
+  remarks         String?  @db.Text
+  storageProvider String?  @map("storage_provider") @db.VarChar(20)
+  storageKey      String?  @map("storage_key") @db.VarChar(400)
+  fileName        String?  @map("file_name") @db.VarChar(240)
+  mimeType        String?  @map("mime_type") @db.VarChar(120)
+  fileSizeBytes   Int      @default(0) @map("file_size_bytes")
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, referenceCode])
+  @@index([schoolId, dutyDate])
+  @@index([schoolId, teacherUserId, dutyDate])
+  @@index([schoolId, status, category])
+  @@map("teacher_duty_assignments")
 }

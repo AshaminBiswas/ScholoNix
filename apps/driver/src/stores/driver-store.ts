@@ -39,8 +39,35 @@ interface CachedDriverSnapshot {
 async function persistDriverSnapshot(snapshot: CachedDriverSnapshot): Promise<void> {
   try {
     const serialized = JSON.stringify(snapshot);
-    if (serialized.length <= 1800) {
+    if (Platform.OS === "web" || serialized.length <= 1800) {
       await writeSecureValue(KEY_DRIVER_SNAPSHOT, serialized);
+      return;
+    }
+
+    // Native SecureStore enforces ~2KB per item: strip huge data-URI logos first.
+    const compactSchool = snapshot.school
+      ? {
+          ...snapshot.school,
+          logoUrl:
+            snapshot.school.logoUrl && snapshot.school.logoUrl.startsWith("data:")
+              ? null
+              : snapshot.school.logoUrl,
+        }
+      : null;
+    const withoutDataLogo = JSON.stringify({ ...snapshot, school: compactSchool });
+    if (withoutDataLogo.length <= 1800) {
+      await writeSecureValue(KEY_DRIVER_SNAPSHOT, withoutDataLogo);
+      return;
+    }
+
+    // Final compact fallback so user stays authenticated across reloads while .me() refreshes details.
+    const minimalSnapshot = JSON.stringify({
+      user: snapshot.user,
+      school: compactSchool,
+      entitlements: null,
+    });
+    if (minimalSnapshot.length <= 1800) {
+      await writeSecureValue(KEY_DRIVER_SNAPSHOT, minimalSnapshot);
     }
   } catch {
     // Non-critical performance cache
@@ -78,6 +105,7 @@ export const driverOfflineQueue = new OfflineActionQueue<DriverOfflineQueuePaylo
 
 interface DriverSessionState {
   hydrated: boolean;
+  sessionValidating: boolean;
   isLoading: boolean;
   isOnline: boolean;
   pendingSyncCount: number;
@@ -188,6 +216,7 @@ function buildInitialDriverState() {
 
   return {
     hydrated: true,
+    sessionValidating: Boolean(storedToken && !cachedSnapshot?.user),
     baseUrl: nextUrl,
     token: storedToken,
     user: cachedSnapshot?.user ?? null,
@@ -205,6 +234,8 @@ const initialDriverState = buildInitialDriverState();
 
 export const useDriverStore = create<DriverSessionState>((set, get) => ({
   hydrated: initialDriverState.hydrated,
+  sessionValidating:
+    Platform.OS === "web" ? Boolean(initialDriverState.token && !initialDriverState.user) : false,
   isLoading: false,
   isOnline: true,
   pendingSyncCount: 0,
@@ -316,6 +347,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
         user: cachedSnapshot?.user ?? null,
         school: cachedSnapshot?.school ?? null,
         entitlements: cachedSnapshot?.entitlements ?? null,
+        sessionValidating: Boolean(storedToken && !cachedSnapshot?.user),
         hydrated: true,
       });
 
@@ -329,7 +361,13 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
                 deleteSecureValue(DRIVER_BEARER_KEY),
                 deleteSecureValue(KEY_DRIVER_SNAPSHOT),
               ]);
-              set({ token: null, user: null, school: null, entitlements: null });
+              set({
+                token: null,
+                user: null,
+                school: null,
+                entitlements: null,
+                sessionValidating: false,
+              });
             } else {
               await persistDriverSnapshot({
                 user: me.user,
@@ -340,6 +378,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
                 user: me.user,
                 school: me.school,
                 entitlements: me.entitlements,
+                sessionValidating: false,
                 error: null,
               });
             }
@@ -353,7 +392,15 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
                 deleteSecureValue(DRIVER_BEARER_KEY),
                 deleteSecureValue(KEY_DRIVER_SNAPSHOT),
               ]);
-              set({ token: null, user: null, school: null, entitlements: null });
+              set({
+                token: null,
+                user: null,
+                school: null,
+                entitlements: null,
+                sessionValidating: false,
+              });
+            } else {
+              set({ sessionValidating: false });
             }
           });
       }
@@ -569,6 +616,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
         user: res.user,
         school: res.school,
         entitlements: res.entitlements,
+        sessionValidating: false,
         needsPermissionPrompt: !res.user.mustChangePassword,
         contactVerificationDismissed: false,
         error: null,
@@ -594,12 +642,18 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
     });
     const current = get().user;
     if (current) {
+      const nextUser = {
+        ...current,
+        mustChangePassword: res.mustChangePassword,
+        passwordStatus: res.passwordStatus,
+      };
+      await persistDriverSnapshot({
+        user: nextUser,
+        school: get().school,
+        entitlements: get().entitlements,
+      });
       set({
-        user: {
-          ...current,
-          mustChangePassword: res.mustChangePassword,
-          passwordStatus: res.passwordStatus,
-        },
+        user: nextUser,
         needsPermissionPrompt: !res.mustChangePassword,
       });
     }
@@ -625,6 +679,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
       user: null,
       school: null,
       entitlements: null,
+      sessionValidating: false,
       preferredStaffMode: null,
       activeTripId: null,
       gpsTrackingActive: false,

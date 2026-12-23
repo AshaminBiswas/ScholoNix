@@ -94,6 +94,28 @@ function isCorsEnabledApiPath(pathname: string): boolean {
     pathname.startsWith("/api/school/notice-board/") ||
     pathname === "/api/school/circulars" ||
     pathname.startsWith("/api/school/circulars/") ||
+    pathname === "/api/school/teacher-leave" ||
+    pathname.startsWith("/api/school/teacher-leave/") ||
+    pathname === "/api/school/calendar-events" ||
+    pathname.startsWith("/api/school/calendar-events/") ||
+    pathname === "/api/school/duty-roster" ||
+    pathname.startsWith("/api/school/duty-roster/") ||
+    pathname === "/api/school/staff-directory" ||
+    pathname.startsWith("/api/school/staff-directory/") ||
+    pathname === "/api/school/library" ||
+    pathname.startsWith("/api/school/library/") ||
+    pathname === "/api/school/library-portal" ||
+    pathname.startsWith("/api/school/library-portal/") ||
+    pathname === "/api/school/documents" ||
+    pathname.startsWith("/api/school/documents/") ||
+    pathname === "/api/school/documents-portal" ||
+    pathname.startsWith("/api/school/documents-portal/") ||
+    pathname === "/api/school/help-support" ||
+    pathname.startsWith("/api/school/help-support/") ||
+    pathname === "/api/school/app-settings" ||
+    pathname.startsWith("/api/school/app-settings/") ||
+    pathname === "/api/school/teacher-profile" ||
+    pathname.startsWith("/api/school/teacher-profile/") ||
     pathname === "/api/school/exams" ||
     pathname.startsWith("/api/school/exams/") ||
     pathname === "/api/school/exam-submissions" ||

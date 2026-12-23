@@ -53,7 +53,7 @@ import { useDriverStore } from "../../src/stores/driver-store";
 
 const SESSION_OPTIONS = ["2026 – 2027", "2025 – 2026", "2024 – 2025"] as const;
 const EXAM_SETTINGS_KEY = "scholonix_teacher_exam_settings_v1";
-const ACTIVE_GRADIENT: readonly [string, string] = ["#7028E4", "#4920B8"];
+const ACTIVE_GRADIENT: readonly [string, string, string] = ["#A52BFF", "#6815F5", "#1535D9"];
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const webNoOutline =
@@ -1227,8 +1227,8 @@ export default function TeacherExamsDashboardScreen() {
                               styles.presetChip,
                               webNoOutline,
                               {
-                                backgroundColor: active ? "#7028E4" : tokens.lavenderBg,
-                                borderColor: active ? "#7028E4" : subtleBorder,
+                                backgroundColor: active ? "#6815F5" : tokens.lavenderBg,
+                                borderColor: active ? "#6815F5" : subtleBorder,
                               },
                             ]}
                           >
@@ -1261,8 +1261,8 @@ export default function TeacherExamsDashboardScreen() {
                               styles.presetChip,
                               webNoOutline,
                               {
-                                backgroundColor: active ? "#7028E4" : tokens.lavenderBg,
-                                borderColor: active ? "#7028E4" : subtleBorder,
+                                backgroundColor: active ? "#6815F5" : tokens.lavenderBg,
+                                borderColor: active ? "#6815F5" : subtleBorder,
                               },
                             ]}
                           >
@@ -1324,7 +1324,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 14,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.12,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },
@@ -1381,7 +1381,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.06,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 3 },
@@ -1402,7 +1402,7 @@ const styles = StyleSheet.create({
   mainCard: {
     borderRadius: 22,
     borderWidth: 1,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 5 },

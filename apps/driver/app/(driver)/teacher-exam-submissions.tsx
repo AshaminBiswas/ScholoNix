@@ -17,7 +17,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle } from "react-native-svg";
 import {
-  ArrowLeft,
   BarChart3,
   BookOpen,
   Check,
@@ -70,7 +69,7 @@ import { useDriverStore } from "../../src/stores/driver-store";
 type SubmissionTab = "submissions" | "reports";
 type ExportMenuSource = "overview" | "reportsTop" | "reportsTable" | null;
 
-const ACTIVE_GRADIENT: readonly [string, string] = ["#7028E4", "#2878F0"];
+const ACTIVE_GRADIENT: readonly [string, string] = ["#6815F5", "#1535D9"];
 const webNoOutline =
   Platform.OS === "web" ? ({ outlineStyle: "none", outlineWidth: 0 } as never) : undefined;
 
@@ -1767,23 +1766,6 @@ export default function TeacherExamSubmissionsScreen() {
           <StaggeredSection index={2}>
             <View style={styles.bottomActionsGrid}>
               <AnimatedScaleTile
-                onPress={() => router.push("/(driver)/teacher-exams" as Href)}
-                containerStyle={{ flex: 1 }}
-                style={[
-                  styles.bottomBackBtn,
-                  {
-                    backgroundColor: surfaceCardBg,
-                    borderColor: tokens.primary,
-                  },
-                ]}
-              >
-                <ArrowLeft size={16} color={tokens.primary} />
-                <Text style={[styles.bottomBackText, { color: tokens.primary }]} numberOfLines={1}>
-                  Back to Exam
-                </Text>
-              </AnimatedScaleTile>
-
-              <AnimatedScaleTile
                 onPress={goToEvaluate}
                 containerStyle={{ flex: 1 }}
                 style={{ width: "100%" }}
@@ -2161,7 +2143,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     padding: 14,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },

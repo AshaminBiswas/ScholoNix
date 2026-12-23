@@ -27,9 +27,24 @@ export interface LibraryBookRecord {
   categoryId: string;
   categoryName: string;
   shelfLocation: string | null;
+  rackLocation?: string | null;
   totalCopies: number;
   availableCopies: number;
   issuedCopies: number;
+  reservedCopies?: number;
+  borrowCount?: number;
+  year?: number | null;
+  edition?: string | null;
+  language?: string | null;
+  bookType?: string | null;
+  description?: string | null;
+  coverUrl?: string | null;
+  coverStorageKey?: string | null;
+  coverStorageProvider?: string | null;
+  attachmentUrl?: string | null;
+  attachmentName?: string | null;
+  attachmentStorageKey?: string | null;
+  attachmentStorageProvider?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -74,6 +89,83 @@ export interface CirculationRecord {
   issuedByName: string;
   returnedByUserId: string | null;
   returnedByName: string | null;
+  renewalCount?: number;
+  maxRenewals?: number;
+  renewalStatus?: string | null;
+  fineAmountPaise?: number;
+  finePaid?: boolean;
+  fineCategory?: "Late Return" | "Damaged Book" | "Lost Book" | null;
+  finePaidAmountPaise?: number;
+  finePaymentDate?: string | null;
+  finePaymentMethod?: string | null;
+  finePaymentRef?: string | null;
+  fineAssessedDate?: string | null;
+  fineRemarks?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LibraryFinePolicyConfig {
+  lateFeePerDayPaise: number;
+  gracePeriodDays: number;
+  maxLateCapPaise: number;
+  paymentDueDays: number;
+  disputeWindowDays: number;
+  maxActiveLoans: number;
+  loanPeriodDays: number;
+  maxRenewals: number;
+  updatedAt?: string | null;
+}
+
+export interface LibraryFineDisputeRecord {
+  id: string;
+  schoolId: string;
+  fineCode: string;
+  loanId: string;
+  category: string;
+  description: string;
+  status: "Pending Review" | "Resolved" | "Rejected";
+  raisedByUserId: string;
+  raisedByName: string;
+  resolutionRemarks: string | null;
+  reviewedByName: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type LibraryBookRequestStatus = "pending" | "approved" | "rejected" | "cancelled";
+
+export interface LibraryTimelineEntry {
+  step: string;
+  date: string;
+  done: boolean;
+}
+
+export interface LibraryBookRequestRecord {
+  id: string;
+  schoolId: string;
+  requestCode: string;
+  bookId: string | null;
+  bookTitle: string;
+  author: string;
+  isbn: string | null;
+  category: string;
+  reason: string;
+  priority: "Normal" | "High" | "Urgent";
+  additionalRemarks: string | null;
+  status: LibraryBookRequestStatus;
+  requestedByUserId: string;
+  requestedByName: string;
+  requestedByRole: string;
+  linkedProfileId: string | null;
+  requestedAt: string;
+  reviewedByName: string | null;
+  reviewedAt: string | null;
+  reviewRemarks: string | null;
+  expectedAvailabilityDate: string | null;
+  coverUrl: string | null;
+  timeline: LibraryTimelineEntry[];
   createdAt: string;
   updatedAt: string;
 }

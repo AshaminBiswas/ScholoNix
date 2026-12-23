@@ -374,11 +374,11 @@ export function StaffManagementWorkspace({
     setPortalLeaveBusyId(requestId);
     try {
       const subName = substituteNamesByLeaveId[requestId]?.trim() || null;
-      const res = await fetch("/api/school/portals/teacher", {
-        method: "POST",
+      const res = await fetch("/api/school/teacher-leave", {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "REVIEW_LEAVE_REQUEST",
+          action: "REVIEW",
           requestId,
           status,
           ...(status === "APPROVED" && subName ? { substituteTeacherName: subName } : {}),
@@ -1249,6 +1249,23 @@ export function StaffManagementWorkspace({
                         <p className="mt-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-300">
                           Note: {req.reviewerNote}
                         </p>
+                      )}
+                      {req.attachments && req.attachments.length > 0 && (
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {req.attachments.map((att) =>
+                            att.storageKey ? (
+                              <a
+                                key={att.id}
+                                href={`/api/school/teacher-leave/asset?key=${encodeURIComponent(att.storageKey)}&provider=${encodeURIComponent(att.storageProvider || "local")}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300"
+                              >
+                                {att.fileName}
+                              </a>
+                            ) : null,
+                          )}
+                        </div>
                       )}
                     </div>
 

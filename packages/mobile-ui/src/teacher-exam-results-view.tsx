@@ -17,7 +17,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path } from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import {
-  ArrowLeft,
   ArrowUpDown,
   BarChart3,
   Calendar,
@@ -162,15 +161,15 @@ function getPalette(mode: ResolvedThemeMode): Palette {
     };
   }
   return {
-    bg: "#F4F1FF",
+    bg: "#ECEBFF",
     card: "#FFFFFF",
     subtleCard: "#F7F8FF",
     border: "#E5E7F5",
     text: "#17172E",
     muted: "#686B85",
-    primary: "#7028E4",
-    electric: "#2878F0",
-    deepPurple: "#4920B8",
+    primary: "#6815F5",
+    electric: "#1535D9",
+    deepPurple: "#080B63",
     lavender: "#F1ECFF",
     successBg: "#E6F9F2",
     successFg: "#065F46",
@@ -844,14 +843,6 @@ export function TeacherExamResultsView({
 
           <View style={[styles.headerRow, rtl && styles.rowReverse]}>
             <View style={[styles.headerLeft, rtl && styles.rowReverse]}>
-              <Pressable
-                onPress={onBack}
-                accessibilityRole="button"
-                accessibilityLabel={t("common.back")}
-                style={styles.backBtn}
-              >
-                <ArrowLeft size={20} color="#FFFFFF" />
-              </Pressable>
               <Text style={styles.headerTitle} numberOfLines={1}>
                 {t("teacherExams.title")}
               </Text>

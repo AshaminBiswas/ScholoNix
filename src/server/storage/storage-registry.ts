@@ -219,6 +219,168 @@ export function resolveCircularsStorageProviderName(): StorageProviderName {
 }
 
 /**
+ * Resolves the active storage provider for Teacher Leave supporting documents (PDF/JPG/PNG).
+ * Honors `TEACHER_LEAVE_STORAGE_PROVIDER` (`imagekit | r2 | local | auto`) so files use
+ * ImageKit today and flip seamlessly to Cloudflare R2 later via a single env var.
+ */
+export function resolveTeacherLeaveStorageProviderName(): StorageProviderName {
+  if (process.env.NODE_ENV === "test") {
+    return "memory";
+  }
+
+  const explicit = (process.env.TEACHER_LEAVE_STORAGE_PROVIDER || "auto").trim().toLowerCase();
+  if (explicit === "imagekit") return "imagekit";
+  if (explicit === "r2") return "r2";
+  if (explicit === "local") return "local";
+
+  return resolveStorageProviderName();
+}
+
+/**
+ * Resolves the active storage provider for Calendar & Events attachments (PDF/DOC/JPG/PNG).
+ * Honors `CALENDAR_EVENTS_STORAGE_PROVIDER` (`imagekit | r2 | local | auto`) so files use
+ * ImageKit today and flip seamlessly to Cloudflare R2 later via a single env var.
+ */
+export function resolveCalendarEventsStorageProviderName(): StorageProviderName {
+  if (process.env.NODE_ENV === "test") {
+    return "memory";
+  }
+
+  const explicit = (process.env.CALENDAR_EVENTS_STORAGE_PROVIDER || "auto").trim().toLowerCase();
+  if (explicit === "imagekit") return "imagekit";
+  if (explicit === "r2") return "r2";
+  if (explicit === "local") return "local";
+
+  return resolveStorageProviderName();
+}
+
+/**
+ * Resolves the active storage provider for Duty Roster attachments (PDF/DOC/JPG/PNG).
+ * Honors `DUTY_ROSTER_STORAGE_PROVIDER` (`imagekit | r2 | local | auto`) so files use
+ * ImageKit today and flip seamlessly to Cloudflare R2 later via a single env var.
+ */
+export function resolveDutyRosterStorageProviderName(): StorageProviderName {
+  if (process.env.NODE_ENV === "test") {
+    return "memory";
+  }
+
+  const explicit = (process.env.DUTY_ROSTER_STORAGE_PROVIDER || "auto").trim().toLowerCase();
+  if (explicit === "imagekit") return "imagekit";
+  if (explicit === "r2") return "r2";
+  if (explicit === "local") return "local";
+
+  return resolveStorageProviderName();
+}
+
+/**
+ * Resolves the active storage provider for Staff Directory avatars & authorized docs.
+ * Honors `STAFF_DIRECTORY_STORAGE_PROVIDER` (`imagekit | r2 | local | auto`) so files
+ * use ImageKit today and flip seamlessly to Cloudflare R2 later via a single env var.
+ */
+export function resolveStaffDirectoryStorageProviderName(): StorageProviderName {
+  if (process.env.NODE_ENV === "test") {
+    return "memory";
+  }
+
+  const explicit = (process.env.STAFF_DIRECTORY_STORAGE_PROVIDER || "auto").trim().toLowerCase();
+  if (explicit === "imagekit") return "imagekit";
+  if (explicit === "r2") return "r2";
+  if (explicit === "local") return "local";
+
+  return resolveStorageProviderName();
+}
+
+/**
+ * Resolves the active storage provider for Library book covers & digital attachments.
+ * Honors `LIBRARY_STORAGE_PROVIDER` (`imagekit | r2 | local | auto`) so files use
+ * ImageKit today and flip seamlessly to Cloudflare R2 later via a single env var.
+ */
+export function resolveLibraryStorageProviderName(): StorageProviderName {
+  if (process.env.NODE_ENV === "test") {
+    return "memory";
+  }
+
+  const explicit = (process.env.LIBRARY_STORAGE_PROVIDER || "auto").trim().toLowerCase();
+  if (explicit === "imagekit") return "imagekit";
+  if (explicit === "r2") return "r2";
+  if (explicit === "local") return "local";
+
+  return resolveStorageProviderName();
+}
+
+/**
+ * Resolves the active storage provider for School Documents Vault files.
+ * Honors `DOCUMENTS_PORTAL_STORAGE_PROVIDER` (`imagekit | r2 | local | auto`) so files
+ * use ImageKit today and flip seamlessly to Cloudflare R2 later via a single env var.
+ */
+export function resolveDocumentsPortalStorageProviderName(): StorageProviderName {
+  if (process.env.NODE_ENV === "test") {
+    return "memory";
+  }
+
+  const explicit = (process.env.DOCUMENTS_PORTAL_STORAGE_PROVIDER || "auto").trim().toLowerCase();
+  if (explicit === "imagekit") return "imagekit";
+  if (explicit === "r2") return "r2";
+  if (explicit === "local") return "local";
+
+  return resolveStorageProviderName();
+}
+
+/**
+ * Resolves the active storage provider for Help & Support ticket attachments & videos.
+ * Honors `HELP_SUPPORT_STORAGE_PROVIDER` (`imagekit | r2 | local | auto`) so files use
+ * ImageKit today and flip seamlessly to Cloudflare R2 later via a single env var.
+ */
+export function resolveHelpSupportStorageProviderName(): StorageProviderName {
+  if (process.env.NODE_ENV === "test") {
+    return "memory";
+  }
+
+  const explicit = (process.env.HELP_SUPPORT_STORAGE_PROVIDER || "auto").trim().toLowerCase();
+  if (explicit === "imagekit") return "imagekit";
+  if (explicit === "r2") return "r2";
+  if (explicit === "local") return "local";
+
+  return resolveStorageProviderName();
+}
+
+/**
+ * Resolves the active storage provider for App Settings avatars & data exports.
+ * Honors `APP_SETTINGS_STORAGE_PROVIDER` (`imagekit | r2 | local | auto`) so files use
+ * ImageKit today and flip seamlessly to Cloudflare R2 later via a single env var.
+ */
+export function resolveAppSettingsStorageProviderName(): StorageProviderName {
+  if (process.env.NODE_ENV === "test") {
+    return "memory";
+  }
+
+  const explicit = (process.env.APP_SETTINGS_STORAGE_PROVIDER || "auto").trim().toLowerCase();
+  if (explicit === "imagekit") return "imagekit";
+  if (explicit === "r2") return "r2";
+  if (explicit === "local") return "local";
+
+  return resolveStorageProviderName();
+}
+
+/**
+ * Resolves the active storage provider for Teacher Profile photos.
+ * Honors `TEACHER_PROFILE_STORAGE_PROVIDER` (`imagekit | r2 | local | auto`) so photos use
+ * ImageKit today and flip seamlessly to Cloudflare R2 later via a single env var.
+ */
+export function resolveTeacherProfileStorageProviderName(): StorageProviderName {
+  if (process.env.NODE_ENV === "test") {
+    return "memory";
+  }
+
+  const explicit = (process.env.TEACHER_PROFILE_STORAGE_PROVIDER || "auto").trim().toLowerCase();
+  if (explicit === "imagekit") return "imagekit";
+  if (explicit === "r2") return "r2";
+  if (explicit === "local") return "local";
+
+  return resolveStorageProviderName();
+}
+
+/**
  * Returns an `ObjectStorageAdapter` for a specific provider (useful when reading
  * or deleting legacy records stored on ImageKit after migrating new uploads to R2).
  */
@@ -292,6 +454,51 @@ export function getNoticeBoardStorageAdapter(): ObjectStorageAdapter {
 /** Returns the active `ObjectStorageAdapter` for Official Circulars attachments. */
 export function getCircularsStorageAdapter(): ObjectStorageAdapter {
   return getStorageAdapterByProvider(resolveCircularsStorageProviderName());
+}
+
+/** Returns the active `ObjectStorageAdapter` for Teacher Leave attachments. */
+export function getTeacherLeaveStorageAdapter(): ObjectStorageAdapter {
+  return getStorageAdapterByProvider(resolveTeacherLeaveStorageProviderName());
+}
+
+/** Returns the active `ObjectStorageAdapter` for Calendar & Events attachments. */
+export function getCalendarEventsStorageAdapter(): ObjectStorageAdapter {
+  return getStorageAdapterByProvider(resolveCalendarEventsStorageProviderName());
+}
+
+/** Returns the active `ObjectStorageAdapter` for Duty Roster attachments. */
+export function getDutyRosterStorageAdapter(): ObjectStorageAdapter {
+  return getStorageAdapterByProvider(resolveDutyRosterStorageProviderName());
+}
+
+/** Returns the active `ObjectStorageAdapter` for Staff Directory avatars & authorized docs. */
+export function getStaffDirectoryStorageAdapter(): ObjectStorageAdapter {
+  return getStorageAdapterByProvider(resolveStaffDirectoryStorageProviderName());
+}
+
+/** Returns the active `ObjectStorageAdapter` for Library book covers & digital attachments. */
+export function getLibraryStorageAdapter(): ObjectStorageAdapter {
+  return getStorageAdapterByProvider(resolveLibraryStorageProviderName());
+}
+
+/** Returns the active `ObjectStorageAdapter` for School Documents Vault files. */
+export function getDocumentsPortalStorageAdapter(): ObjectStorageAdapter {
+  return getStorageAdapterByProvider(resolveDocumentsPortalStorageProviderName());
+}
+
+/** Returns the active `ObjectStorageAdapter` for Help & Support attachments & videos. */
+export function getHelpSupportStorageAdapter(): ObjectStorageAdapter {
+  return getStorageAdapterByProvider(resolveHelpSupportStorageProviderName());
+}
+
+/** Returns the active `ObjectStorageAdapter` for App Settings avatars & exports. */
+export function getAppSettingsStorageAdapter(): ObjectStorageAdapter {
+  return getStorageAdapterByProvider(resolveAppSettingsStorageProviderName());
+}
+
+/** Returns the active `ObjectStorageAdapter` for Teacher Profile photos. */
+export function getTeacherProfileStorageAdapter(): ObjectStorageAdapter {
+  return getStorageAdapterByProvider(resolveTeacherProfileStorageProviderName());
 }
 
 export { createImageKitStorageAdapter, getImageKitConfig } from "./imagekit-adapter";

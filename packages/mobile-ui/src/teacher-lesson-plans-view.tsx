@@ -13,7 +13,6 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path, Rect } from "react-native-svg";
 import {
-  ArrowLeft,
   BookOpen,
   Brain,
   Calculator,
@@ -1359,32 +1358,33 @@ export function TeacherLessonPlansView({
         {selectedPlan ? (
           <View style={{ flex: 1, backgroundColor: tokens.canvasBg }}>
             <LinearGradient
-              colors={[tokens.deepPurple, tokens.primary, tokens.electricBlue]}
+              colors={[tokens.deepPurple, tokens.electricBlue, tokens.primary]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.detailHeader}
             >
               <View style={styles.sectionHeaderRow}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
-                  <Pressable
-                    onPress={() => setSelectedPlan(null)}
-                    style={[styles.headerBackBtn, webNoOutline]}
-                  >
-                    <ArrowLeft size={18} color="#FFFFFF" />
-                  </Pressable>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.detailHeaderTitle}>Lesson Plan Details</Text>
-                    <Text style={styles.detailHeaderSub} numberOfLines={1}>
-                      {selectedPlan.className} – {selectedPlan.sectionName} ·{" "}
-                      {selectedPlan.subjectName}
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.detailHeaderTitle}>Lesson Plan Details</Text>
+                  <Text style={styles.detailHeaderSub} numberOfLines={1}>
+                    {selectedPlan.className} – {selectedPlan.sectionName} ·{" "}
+                    {selectedPlan.subjectName}
+                  </Text>
+                </View>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <View style={styles.headerBadgePill}>
+                    <Text style={{ fontSize: 12, fontWeight: "800", color: tokens.primary }}>
+                      {dateBadgeParts(selectedPlan.plannedDate).day}{" "}
+                      {dateBadgeParts(selectedPlan.plannedDate).month}
                     </Text>
                   </View>
-                </View>
-                <View style={styles.headerBadgePill}>
-                  <Text style={{ fontSize: 12, fontWeight: "800", color: tokens.primary }}>
-                    {dateBadgeParts(selectedPlan.plannedDate).day}{" "}
-                    {dateBadgeParts(selectedPlan.plannedDate).month}
-                  </Text>
+                  <Pressable
+                    onPress={() => setSelectedPlan(null)}
+                    accessibilityLabel="Close"
+                    style={[styles.headerBackBtn, webNoOutline]}
+                  >
+                    <X size={18} color="#FFFFFF" />
+                  </Pressable>
                 </View>
               </View>
             </LinearGradient>
@@ -1783,7 +1783,7 @@ const styles = StyleSheet.create({
     borderRadius: RADII.pill,
     borderWidth: 1,
     padding: 4,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowOffset: { width: 0, height: 4 },
     shadowRadius: 12,
@@ -1849,7 +1849,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     padding: 10,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.06,
     shadowOffset: { width: 0, height: 5 },
     shadowRadius: 12,
@@ -1899,7 +1899,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 14,
     gap: 10,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.06,
     shadowOffset: { width: 0, height: 6 },
     shadowRadius: 16,

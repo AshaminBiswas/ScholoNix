@@ -109,8 +109,8 @@ interface SubjectRowDraft {
   passingMarksText: string;
 }
 
-const ACTIVE_GRADIENT: readonly [string, string] = ["#7028E4", "#2878F0"];
-const TAB_GRADIENT: readonly [string, string] = ["#4920B8", "#7028E4"];
+const ACTIVE_GRADIENT: readonly [string, string] = ["#6815F5", "#1535D9"];
+const TAB_GRADIENT: readonly [string, string] = ["#080B63", "#6815F5"];
 const EXAM_TYPES: ExamTypeLabel[] = ["Written", "Unit Test", "Practical", "Oral / Viva"];
 const ACADEMIC_YEARS = ["2026 – 2027", "2025 – 2026"] as const;
 const DEFAULT_VENUES = ["Exam Hall – A", "Exam Hall – B", "Science Lab – 1", "Room 101"] as const;
@@ -2888,7 +2888,7 @@ const styles = StyleSheet.create({
     borderRadius: RADII.card,
     borderWidth: 1,
     padding: 6,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 5 },
@@ -3028,7 +3028,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 14,
     gap: 10,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 5 },

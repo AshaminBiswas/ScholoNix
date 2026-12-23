@@ -407,7 +407,7 @@ export default function TeacherAttendanceReportsScreen() {
     if (kind === "pdf") {
       const reportText = buildTextSummary();
       if (Platform.OS === "web" && typeof window !== "undefined") {
-        const htmlDoc = `<!DOCTYPE html><html><head><title>Attendance Report</title><style>body{font-family:sans-serif;padding:28px;color:#17172E}h1{color:#4920B8}table{width:100%;border-collapse:collapse;margin-top:16px}td,th{border:1px solid #E5E7F5;padding:10px;text-align:left}</style></head><body><h1>${schoolName} — Attendance Report</h1><p><strong>${activeScopeLabel}</strong> · ${activeSubjectLabel} · ${customAppliedLabel || rangePreset}</p><table><tr><th>Total</th><th>Present</th><th>Absent</th><th>Leave</th><th>Rate</th></tr><tr><td>${summary.total}</td><td>${summary.present} (${summary.presentPct.toFixed(1)}%)</td><td>${summary.absent} (${summary.absentPct.toFixed(1)}%)</td><td>${summary.leave} (${summary.leavePct.toFixed(1)}%)</td><td>${summary.presentPct.toFixed(1)}%</td></tr></table></body></html>`;
+        const htmlDoc = `<!DOCTYPE html><html><head><title>Attendance Report</title><style>body{font-family:sans-serif;padding:28px;color:#17172E}h1{color:#080B63}table{width:100%;border-collapse:collapse;margin-top:16px}td,th{border:1px solid #E5E7F5;padding:10px;text-align:left}</style></head><body><h1>${schoolName} — Attendance Report</h1><p><strong>${activeScopeLabel}</strong> · ${activeSubjectLabel} · ${customAppliedLabel || rangePreset}</p><table><tr><th>Total</th><th>Present</th><th>Absent</th><th>Leave</th><th>Rate</th></tr><tr><td>${summary.total}</td><td>${summary.present} (${summary.presentPct.toFixed(1)}%)</td><td>${summary.absent} (${summary.absentPct.toFixed(1)}%)</td><td>${summary.leave} (${summary.leavePct.toFixed(1)}%)</td><td>${summary.presentPct.toFixed(1)}%</td></tr></table></body></html>`;
         const blob = new Blob([htmlDoc], { type: "text/html;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const win = window.open(url, "_blank");
@@ -1255,7 +1255,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     padding: 4,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowOffset: { width: 0, height: 6 },
     shadowRadius: 16,
@@ -1320,7 +1320,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 3,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.06,
     shadowOffset: { width: 0, height: 6 },
     shadowRadius: 14,
@@ -1333,7 +1333,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 16,
     gap: 14,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowOffset: { width: 0, height: 8 },
     shadowRadius: 20,

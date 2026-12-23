@@ -89,7 +89,7 @@ interface BankCandidate {
   sourceLabel: string;
 }
 
-const ACTIVE_GRADIENT: readonly [string, string] = ["#7028E4", "#4920B8"];
+const ACTIVE_GRADIENT: readonly [string, string, string] = ["#A52BFF", "#6815F5", "#1535D9"];
 const SET_TYPES: TeacherQuestionSetType[] = [
   "Practice Set",
   "Mock Test",
@@ -1925,7 +1925,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 14,
     gap: 12,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },

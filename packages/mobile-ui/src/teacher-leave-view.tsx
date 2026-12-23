@@ -16,7 +16,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import {
   AlertCircle,
-  ArrowLeft,
   Award,
   Calculator,
   Calendar,
@@ -177,7 +176,7 @@ function CalendarClockIllustration() {
       <Path d="M30 40L32.2 42.2L36 38" stroke="#10B981" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       <Circle cx={77} cy={64} r={15} fill="#7C3AED" stroke="#EDE9FE" strokeWidth={2.5} />
       <Circle cx={77} cy={64} r={11.5} fill="#F5F3FF" />
-      <Path d="M77 57V64L81.5 67" stroke="#4920B8" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M77 57V64L81.5 67" stroke="#080B63" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
@@ -234,7 +233,6 @@ export function TeacherLeaveView({
   loading = false,
   refreshing = false,
   errorMessage = null,
-  onBack,
   onRefresh,
   onUploadAttachment,
   onSubmitLeave,
@@ -254,9 +252,9 @@ export function TeacherLeaveView({
       border: isDark ? "#2E335C" : "#E5E7F5",
       text: isDark ? "#F5F7FF" : "#17172E",
       muted: isDark ? "#A1A7C8" : "#686B85",
-      primary: "#7028E4",
-      deepPurple: isDark ? "#C4B5FD" : "#4920B8",
-      electricBlue: "#2878F0",
+      primary: "#6815F5",
+      deepPurple: isDark ? "#C4B5FD" : "#080B63",
+      electricBlue: "#1535D9",
       successBg: isDark ? "#0A3A2B" : "#E6F9F2",
       successFg: isDark ? "#6EE7B7" : "#065F46",
       blueBg: isDark ? "#13294B" : "#EBF3FF",
@@ -548,7 +546,7 @@ export function TeacherLeaveView({
       >
         {/* Gradient Header */}
         <LinearGradient
-          colors={["#4920B8", "#7028E4", "#2878F0"]}
+          colors={["#080B63", "#1535D9", "#6815F5"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.hero}
@@ -558,9 +556,6 @@ export function TeacherLeaveView({
           <View style={styles.between}>
             <View style={{ flex: 1, gap: 4 }}>
               <View style={styles.heroTitleRow}>
-                <Pressable onPress={onBack} style={styles.backBtn} accessibilityLabel="Back">
-                  <ArrowLeft size={18} color="#FFFFFF" />
-                </Pressable>
                 <Text style={styles.heroTitle}>Leave Application</Text>
               </View>
               <Text style={styles.heroSub} numberOfLines={1}>
@@ -613,7 +608,7 @@ export function TeacherLeaveView({
 
             <Pressable onPress={() => openApplyForm()} accessibilityRole="button">
               <LinearGradient
-                colors={["#7028E4", "#2878F0"]}
+                colors={["#6815F5", "#1535D9"]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.ctaBtn}
@@ -649,7 +644,7 @@ export function TeacherLeaveView({
                 >
                   {active ? (
                     <LinearGradient
-                      colors={["#7028E4", "#4920B8"]}
+                      colors={["#A52BFF", "#6815F5", "#1535D9"]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 0 }}
                       style={styles.tabActive}
@@ -857,7 +852,7 @@ export function TeacherLeaveView({
                     </View>
                     <View style={[styles.progressTrack, { backgroundColor: palette.lavender }]}>
                       <LinearGradient
-                        colors={isLow ? ["#EC4899", "#F472B6"] : ["#7028E4", "#2878F0"]}
+                        colors={isLow ? ["#EC4899", "#F472B6"] : ["#6815F5", "#1535D9"]}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 0 }}
                         style={[styles.progressFill, { width: `${pct}%` }]}
@@ -1107,7 +1102,7 @@ export function TeacherLeaveView({
                 <Text style={{ fontSize: 13, fontWeight: "700", color: palette.text }}>Reset</Text>
               </Pressable>
               <Pressable onPress={() => setFilterOpen(false)} style={{ flex: 1 }}>
-                <LinearGradient colors={["#7028E4", "#2878F0"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.ctaBtn}>
+                <LinearGradient colors={["#6815F5", "#1535D9"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.ctaBtn}>
                   <Text style={styles.ctaText}>Apply Filters</Text>
                 </LinearGradient>
               </Pressable>
@@ -1122,24 +1117,26 @@ export function TeacherLeaveView({
           <SafeAreaView edges={["top"]} style={[styles.root, { backgroundColor: palette.bg }]}>
             <ScrollView contentContainerStyle={{ paddingBottom: 48 }}>
               <LinearGradient
-                colors={["#4920B8", "#7028E4", "#2878F0"]}
+                colors={["#080B63", "#1535D9", "#6815F5"]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.hero}
               >
                 <View style={styles.between}>
                   <View style={styles.heroTitleRow}>
-                    <Pressable onPress={() => setFormOpen(false)} style={styles.backBtn}>
-                      <ArrowLeft size={18} color="#FFFFFF" />
-                    </Pressable>
                     <Text style={styles.heroTitle}>
                       {editingId ? "Edit Leave Request" : "Apply for Leave"}
                     </Text>
                   </View>
-                  <View style={styles.headerPillWhite}>
-                    <Text style={{ fontSize: 11, fontWeight: "800", color: "#4920B8" }}>
-                      {balance.remaining} Left
-                    </Text>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <View style={styles.headerPillWhite}>
+                      <Text style={{ fontSize: 11, fontWeight: "800", color: "#080B63" }}>
+                        {balance.remaining} Left
+                      </Text>
+                    </View>
+                    <Pressable onPress={() => setFormOpen(false)} style={styles.backBtn} accessibilityLabel="Close">
+                      <X size={18} color="#FFFFFF" />
+                    </Pressable>
                   </View>
                 </View>
               </LinearGradient>
@@ -1202,7 +1199,7 @@ export function TeacherLeaveView({
                             style={{ flex: 1 }}
                           >
                             {active ? (
-                              <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.tabActive}>
+                              <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.tabActive}>
                                 <Text style={styles.tabTextActive}>
                                   {dm === "FULL" ? "Full Day" : "Half Day"}
                                 </Text>
@@ -1382,7 +1379,7 @@ export function TeacherLeaveView({
                     <Text style={{ fontSize: 13, fontWeight: "700", color: palette.text }}>Save as Draft</Text>
                   </Pressable>
                   <Pressable disabled={busyAction} onPress={() => validateAndConfirm(false)} style={{ flex: 1 }}>
-                    <LinearGradient colors={["#7028E4", "#2878F0"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.ctaBtn}>
+                    <LinearGradient colors={["#6815F5", "#1535D9"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.ctaBtn}>
                       <Send size={16} color="#FFFFFF" />
                       <Text style={styles.ctaText}>Submit Leave</Text>
                     </LinearGradient>
@@ -1428,7 +1425,7 @@ export function TeacherLeaveView({
                 <Text style={{ fontSize: 13, fontWeight: "700", color: palette.text }}>Edit</Text>
               </Pressable>
               <Pressable onPress={() => void executeSubmit(false)} style={{ flex: 1 }}>
-                <LinearGradient colors={["#7028E4", "#2878F0"]} style={styles.ctaBtn}>
+                <LinearGradient colors={["#6815F5", "#1535D9"]} style={styles.ctaBtn}>
                   <Text style={styles.ctaText}>Confirm & Send</Text>
                 </LinearGradient>
               </Pressable>
@@ -1446,20 +1443,22 @@ export function TeacherLeaveView({
               <SafeAreaView edges={["top"]} style={[styles.root, { backgroundColor: palette.bg }]}>
                 <ScrollView contentContainerStyle={{ paddingBottom: 48 }}>
                   <LinearGradient
-                    colors={["#4920B8", "#7028E4", "#2878F0"]}
+                    colors={["#080B63", "#1535D9", "#6815F5"]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={styles.hero}
                   >
                     <View style={styles.between}>
                       <View style={styles.heroTitleRow}>
-                        <Pressable onPress={() => setSelectedDetail(null)} style={styles.backBtn}>
-                          <ArrowLeft size={18} color="#FFFFFF" />
-                        </Pressable>
                         <Text style={styles.heroTitle}>Application Details</Text>
                       </View>
-                      <View style={[styles.statusPill, { backgroundColor: st.bg }]}>
-                        <Text style={[styles.statusText, { color: st.fg }]}>{st.label}</Text>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                        <View style={[styles.statusPill, { backgroundColor: st.bg }]}>
+                          <Text style={[styles.statusText, { color: st.fg }]}>{st.label}</Text>
+                        </View>
+                        <Pressable onPress={() => setSelectedDetail(null)} style={styles.backBtn} accessibilityLabel="Close">
+                          <X size={18} color="#FFFFFF" />
+                        </Pressable>
                       </View>
                     </View>
                   </LinearGradient>
@@ -1611,7 +1610,7 @@ export function TeacherLeaveView({
                     selectedDetail.status === "WITHDRAWN" ||
                     selectedDetail.status === "CANCELLED" ? (
                       <Pressable onPress={() => openApplyForm(selectedDetail, false)}>
-                        <LinearGradient colors={["#7028E4", "#2878F0"]} style={styles.ctaBtn}>
+                        <LinearGradient colors={["#6815F5", "#1535D9"]} style={styles.ctaBtn}>
                           <RefreshCw size={16} color="#FFFFFF" />
                           <Text style={styles.ctaText}>Apply Again</Text>
                         </LinearGradient>
@@ -1680,7 +1679,7 @@ export function TeacherLeaveView({
                 onPress={() => void handleCancelRequest()}
                 style={{ flex: 1 }}
               >
-                <LinearGradient colors={["#7028E4", "#2878F0"]} style={styles.ctaBtn}>
+                <LinearGradient colors={["#6815F5", "#1535D9"]} style={styles.ctaBtn}>
                   <Text style={styles.ctaText}>Send Request</Text>
                 </LinearGradient>
               </Pressable>
@@ -1798,7 +1797,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     position: "relative",
   },
-  filterDot: { position: "absolute", top: 7, right: 7, width: 7, height: 7, borderRadius: 4, backgroundColor: "#7028E4" },
+  filterDot: { position: "absolute", top: 7, right: 7, width: 7, height: 7, borderRadius: 4, backgroundColor: "#6815F5" },
   activeFilterBar: {
     flexDirection: "row",
     justifyContent: "space-between",

@@ -27,7 +27,49 @@ import type {
   StudentPortalPayload,
   StudyResourceAttachmentItem,
   StudyResourcesWorkspaceResponse,
+  CalendarEventCategoryFilter,
+  CalendarEventItemDTO,
+  CalendarEventStatusFilter,
+  CalendarEventViewTab,
+  CalendarEventsWorkspaceDTO,
+  DutyRangeMode,
+  DutyRosterWorkspaceDTO,
+  StaffDirectoryCategoryFilter,
+  StaffDirectorySort,
+  StaffDirectoryWorkspaceDTO,
+  AppSettingsLocaleCode,
+  AppSettingsNotificationsDTO,
+  AppSettingsTextSize,
+  AppSettingsThemeMode,
+  AppSettingsTwoFactorMethod,
+  AppSettingsWorkspaceDTO,
+  TeacherProfileDTO,
+  UpdateTeacherProfilePayload,
+  DocumentsPortalAccessFilter,
+  DocumentsPortalTab,
+  DocumentsPortalTypeFilter,
+  DocumentsPortalWorkspaceDTO,
+  HelpSupportChatMessageDTO,
+  HelpSupportFaqDTO,
+  HelpSupportTicketDTO,
+  HelpSupportWorkspaceDTO,
+  HelpTicketPriority,
+  HelpTicketStatus,
+  LibraryPortalFineCategoryFilter,
+  LibraryPortalFineSort,
+  LibraryPortalFineTab,
+  LibraryPortalLoanSort,
+  LibraryPortalLoanTab,
+  LibraryPortalRequestFilter,
+  LibraryPortalSort,
+  LibraryPortalViewMode,
+  LibraryPortalWorkspaceDTO,
   TeacherHomeworkAttachmentItem,
+  TeacherLeaveAttachmentItem,
+  TeacherLeaveDurationOption,
+  TeacherLeaveHistoryRecordDTO,
+  TeacherLeaveSessionFilter,
+  TeacherLeaveWorkspaceDTO,
   TeacherPortalPayload,
   TeacherStudentsReportSummary,
   TransportWorkspaceSnapshot,
@@ -1934,6 +1976,525 @@ export class ScholoNixMobileClient {
   }
 
   resolveCircularAssetUrl(url: string): string {
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      return url;
+    }
+    return `${this.baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+  }
+
+  // Dedicated Teacher Leave API (strictly Teacher & Principal/Admin)
+  async getTeacherLeaveWorkspace(params?: {
+    leaveType?: string;
+    status?: string;
+    session?: TeacherLeaveSessionFilter;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+    scope?: "mine" | "approvals";
+  }): Promise<TeacherLeaveWorkspaceDTO> {
+    const qs = new URLSearchParams();
+    if (params?.leaveType) qs.set("leaveType", params.leaveType);
+    if (params?.status) qs.set("status", params.status);
+    if (params?.session) qs.set("session", params.session);
+    if (params?.search) qs.set("search", params.search);
+    if (params?.page) qs.set("page", String(params.page));
+    if (params?.pageSize) qs.set("pageSize", String(params.pageSize));
+    if (params?.scope) qs.set("scope", params.scope);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return this.request<TeacherLeaveWorkspaceDTO>(`/api/school/teacher-leave${suffix}`);
+  }
+
+  async submitTeacherLeaveRequest(payload: {
+    requestId?: string | null;
+    leaveType: string;
+    durationOption?: TeacherLeaveDurationOption;
+    durationMode?: "FULL" | "HALF";
+    halfDaySession?: "FIRST_HALF" | "SECOND_HALF" | null;
+    fromDate: string;
+    toDate: string;
+    reason: string;
+    academicYear?: string | null;
+    contactNumber?: string | null;
+    alternateContact?: string | null;
+    saveAsDraft?: boolean;
+    attachments?: TeacherLeaveAttachmentItem[];
+  }): Promise<{ success: true; leaveRequest: TeacherLeaveHistoryRecordDTO }> {
+    return this.request<{ success: true; leaveRequest: TeacherLeaveHistoryRecordDTO }>(
+      "/api/school/teacher-leave",
+      {
+        method: "POST",
+        body: payload,
+      },
+    );
+  }
+
+  async mutateTeacherLeaveRequest(
+    payload:
+      | { action: "WITHDRAW"; requestId: string }
+      | { action: "REQUEST_CANCELLATION"; requestId: string; reason: string }
+      | {
+          action: "REVIEW";
+          requestId: string;
+          status: "APPROVED" | "REJECTED" | "CANCELLED";
+          reviewerNote?: string | null;
+          substituteTeacherName?: string | null;
+        },
+  ): Promise<{ success: true; leaveRequest: TeacherLeaveHistoryRecordDTO }> {
+    return this.request<{ success: true; leaveRequest: TeacherLeaveHistoryRecordDTO }>(
+      "/api/school/teacher-leave",
+      {
+        method: "PATCH",
+        body: payload,
+      },
+    );
+  }
+
+  async uploadTeacherLeaveAttachment(formData: FormData): Promise<{
+    success: true;
+    asset: {
+      id: string;
+      storageKey: string;
+      storageProvider: "imagekit" | "r2" | "local" | "memory";
+      fileId: string | null;
+      fileUrl: string;
+      previewUrl: string;
+      downloadUrl: string;
+      fileName: string;
+      mimeType: string;
+      fileSizeBytes: number;
+      extension: string;
+    };
+  }> {
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      ...(await this.getAuthHeaders()),
+    };
+    const response = await this.fetchImpl(`${this.baseUrl}/api/school/teacher-leave/upload`, {
+      method: "POST",
+      headers,
+      body: formData,
+    });
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+    if (response.status === 401) {
+      await this.onUnauthorized?.();
+    }
+    if (!response.ok) {
+      throw parseApiErrorPayload(response.status, payload);
+    }
+    this.onOnlineConfirmed?.();
+    return payload as Awaited<ReturnType<ScholoNixMobileClient["uploadTeacherLeaveAttachment"]>>;
+  }
+
+  resolveTeacherLeaveAssetUrl(url: string): string {
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      return url;
+    }
+    return `${this.baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+  }
+
+  // Dedicated Calendar & Events API (Teacher/Admin RW, Student/Parent/Driver Read-Only)
+  async getCalendarEventsWorkspace(params?: {
+    academicYear?: string;
+    search?: string;
+    status?: CalendarEventStatusFilter;
+    category?: CalendarEventCategoryFilter;
+    tab?: CalendarEventViewTab;
+    page?: number;
+    pageSize?: number;
+  }): Promise<CalendarEventsWorkspaceDTO> {
+    const qs = new URLSearchParams();
+    if (params?.academicYear) qs.set("academicYear", params.academicYear);
+    if (params?.search) qs.set("search", params.search);
+    if (params?.status) qs.set("status", params.status);
+    if (params?.category) qs.set("category", params.category);
+    if (params?.tab) qs.set("tab", params.tab);
+    if (params?.page) qs.set("page", String(params.page));
+    if (params?.pageSize) qs.set("pageSize", String(params.pageSize));
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return this.request<CalendarEventsWorkspaceDTO>(`/api/school/calendar-events${suffix}`);
+  }
+
+  async upsertCalendarEvent(payload: {
+    id?: string | null;
+    academicYear?: string;
+    title: string;
+    description?: string;
+    categoryName: string;
+    eventType?: "SCHOOL_EVENT" | "ACTIVITY" | "COMPETITION" | "WORKSHOP" | "CELEBRATION";
+    status?: "PLANNED" | "UPCOMING" | "ONGOING" | "COMPLETED" | "CANCELLED";
+    startDate: string;
+    endDate: string;
+    startTime?: string | null;
+    endTime?: string | null;
+    isAllDay?: boolean;
+    venueName?: string;
+    organizerName?: string;
+    classScope?: string;
+    attachments?: Array<{
+      id: string;
+      fileName: string;
+      mimeType: string;
+      fileSizeBytes: number;
+      storageKey: string;
+      storageProvider: "imagekit" | "r2" | "local" | "memory";
+    }>;
+  }): Promise<{ success: true; event: CalendarEventItemDTO }> {
+    return this.request<{ success: true; event: CalendarEventItemDTO }>(
+      "/api/school/calendar-events",
+      {
+        method: payload.id ? "PATCH" : "POST",
+        body: payload,
+      },
+    );
+  }
+
+  async uploadCalendarEventAttachment(formData: FormData): Promise<{
+    success: true;
+    asset: {
+      id: string;
+      storageKey: string;
+      storageProvider: "imagekit" | "r2" | "local" | "memory";
+      fileId: string | null;
+      fileUrl: string;
+      previewUrl: string;
+      downloadUrl: string;
+      fileName: string;
+      mimeType: string;
+      fileSizeBytes: number;
+      sizeKb: number;
+      extension: string;
+    };
+  }> {
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      ...(await this.getAuthHeaders()),
+    };
+    const response = await this.fetchImpl(`${this.baseUrl}/api/school/calendar-events/upload`, {
+      method: "POST",
+      headers,
+      body: formData,
+    });
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+    if (response.status === 401) {
+      await this.onUnauthorized?.();
+    }
+    if (!response.ok) {
+      throw parseApiErrorPayload(response.status, payload);
+    }
+    this.onOnlineConfirmed?.();
+    return payload as Awaited<ReturnType<ScholoNixMobileClient["uploadCalendarEventAttachment"]>>;
+  }
+
+  resolveCalendarEventAssetUrl(url: string): string {
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      return url;
+    }
+    return `${this.baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+  }
+
+  // Dedicated Duty Roster API (Teacher Read-Only, Admin/Principal RW)
+  async getDutyRosterWorkspace(params?: {
+    category?: string;
+    teacher?: string;
+    status?: string;
+    range?: DutyRangeMode;
+    weekDate?: string;
+    startDate?: string;
+    endDate?: string;
+    page?: number;
+    pageSize?: number;
+  }): Promise<DutyRosterWorkspaceDTO> {
+    const qs = new URLSearchParams();
+    if (params?.category) qs.set("category", params.category);
+    if (params?.teacher) qs.set("teacher", params.teacher);
+    if (params?.status) qs.set("status", params.status);
+    if (params?.range) qs.set("range", params.range);
+    if (params?.weekDate) qs.set("weekDate", params.weekDate);
+    if (params?.startDate) qs.set("startDate", params.startDate);
+    if (params?.endDate) qs.set("endDate", params.endDate);
+    if (params?.page) qs.set("page", String(params.page));
+    if (params?.pageSize) qs.set("pageSize", String(params.pageSize));
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return this.request<DutyRosterWorkspaceDTO>(`/api/school/duty-roster${suffix}`);
+  }
+
+  resolveDutyRosterAssetUrl(url: string): string {
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      return url;
+    }
+    return `${this.baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+  }
+
+  // Dedicated Staff Directory API (Teacher Read-Only, Admin/Principal Manage)
+  async getStaffDirectoryWorkspace(params?: {
+    search?: string;
+    category?: StaffDirectoryCategoryFilter;
+    department?: string;
+    designation?: string;
+    empStatus?: "all" | "Active" | "On Leave" | "Inactive";
+    empType?: "all" | "Full Time" | "Part Time" | "Contract" | "Temporary";
+    gender?: "all" | "Male" | "Female" | "Other";
+    sort?: StaffDirectorySort;
+    page?: number;
+    pageSize?: number;
+  }): Promise<StaffDirectoryWorkspaceDTO> {
+    const qs = new URLSearchParams();
+    if (params?.search) qs.set("search", params.search);
+    if (params?.category) qs.set("category", params.category);
+    if (params?.department) qs.set("department", params.department);
+    if (params?.designation) qs.set("designation", params.designation);
+    if (params?.empStatus) qs.set("empStatus", params.empStatus);
+    if (params?.empType) qs.set("empType", params.empType);
+    if (params?.gender) qs.set("gender", params.gender);
+    if (params?.sort) qs.set("sort", params.sort);
+    if (params?.page) qs.set("page", String(params.page));
+    if (params?.pageSize) qs.set("pageSize", String(params.pageSize));
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return this.request<StaffDirectoryWorkspaceDTO>(`/api/school/staff-directory${suffix}`);
+  }
+
+  resolveStaffDirectoryAssetUrl(url: string): string {
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      return url;
+    }
+    return `${this.baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+  }
+
+  // Dedicated Library Portal API (Teacher/Student/Parent Read-Only, Admin/Librarian Manage)
+  async getLibraryPortalWorkspace(params?: {
+    view?: LibraryPortalViewMode;
+    search?: string;
+    category?: string;
+    availability?: "all" | "available" | "issued";
+    language?: string;
+    bookType?: string;
+    year?: string;
+    sort?: LibraryPortalSort;
+    loanTab?: LibraryPortalLoanTab;
+    loanSearch?: string;
+    loanSort?: LibraryPortalLoanSort;
+    requestStatus?: LibraryPortalRequestFilter;
+    fineTab?: LibraryPortalFineTab;
+    fineCategory?: LibraryPortalFineCategoryFilter;
+    fineSort?: LibraryPortalFineSort;
+    fineSearch?: string;
+    page?: number;
+    pageSize?: number;
+    studentId?: string;
+  }): Promise<LibraryPortalWorkspaceDTO> {
+    const qs = new URLSearchParams();
+    if (params?.view) qs.set("view", params.view);
+    if (params?.search) qs.set("search", params.search);
+    if (params?.category) qs.set("category", params.category);
+    if (params?.availability) qs.set("availability", params.availability);
+    if (params?.language) qs.set("language", params.language);
+    if (params?.bookType) qs.set("bookType", params.bookType);
+    if (params?.year) qs.set("year", params.year);
+    if (params?.sort) qs.set("sort", params.sort);
+    if (params?.loanTab) qs.set("loanTab", params.loanTab);
+    if (params?.loanSearch) qs.set("loanSearch", params.loanSearch);
+    if (params?.loanSort) qs.set("loanSort", params.loanSort);
+    if (params?.requestStatus) qs.set("requestStatus", params.requestStatus);
+    if (params?.fineTab) qs.set("fineTab", params.fineTab);
+    if (params?.fineCategory) qs.set("fineCategory", params.fineCategory);
+    if (params?.fineSort) qs.set("fineSort", params.fineSort);
+    if (params?.fineSearch) qs.set("fineSearch", params.fineSearch);
+    if (params?.page) qs.set("page", String(params.page));
+    if (params?.pageSize) qs.set("pageSize", String(params.pageSize));
+    if (params?.studentId) qs.set("studentId", params.studentId);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return this.request<LibraryPortalWorkspaceDTO>(`/api/school/library-portal${suffix}`);
+  }
+
+  resolveLibraryAssetUrl(url: string): string {
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      return url;
+    }
+    return `${this.baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+  }
+
+  // Dedicated Documents Portal API (Teacher/Student/Parent Read-Only, Admin/Principal Manage)
+  async getDocumentsPortalWorkspace(params?: {
+    tab?: DocumentsPortalTab;
+    search?: string;
+    folderId?: string;
+    fileType?: DocumentsPortalTypeFilter;
+    access?: DocumentsPortalAccessFilter;
+    page?: number;
+    pageSize?: number;
+  }): Promise<DocumentsPortalWorkspaceDTO> {
+    const qs = new URLSearchParams();
+    if (params?.tab) qs.set("tab", params.tab);
+    if (params?.search) qs.set("search", params.search);
+    if (params?.folderId) qs.set("folderId", params.folderId);
+    if (params?.fileType) qs.set("fileType", params.fileType);
+    if (params?.access) qs.set("access", params.access);
+    if (params?.page) qs.set("page", String(params.page));
+    if (params?.pageSize) qs.set("pageSize", String(params.pageSize));
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return this.request<DocumentsPortalWorkspaceDTO>(`/api/school/documents-portal${suffix}`);
+  }
+
+  resolveDocumentsPortalAssetUrl(url: string): string {
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      return url;
+    }
+    return `${this.baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+  }
+
+  // Dedicated Help & Support Hub API (Teacher/Student/Parent/Admin)
+  async getHelpSupportWorkspace(params?: {
+    search?: string;
+    status?: "All" | HelpTicketStatus;
+    sort?: "newest" | "oldest" | "priority";
+  }): Promise<HelpSupportWorkspaceDTO> {
+    const qs = new URLSearchParams();
+    if (params?.search) qs.set("search", params.search);
+    if (params?.status) qs.set("status", params.status);
+    if (params?.sort) qs.set("sort", params.sort);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return this.request<HelpSupportWorkspaceDTO>(`/api/school/help-support${suffix}`);
+  }
+
+  mutateHelpSupport(
+    body:
+      | {
+          action: "CREATE_TICKET";
+          category: string;
+          priority: HelpTicketPriority;
+          module: string;
+          subject: string;
+          description: string;
+        }
+      | { action: "REPLY_TICKET"; ticketId: string; message: string }
+      | { action: "UPDATE_TICKET_STATUS"; ticketId: string; status: HelpTicketStatus }
+      | { action: "VOTE_FAQ"; faqId: string; direction: "up" | "down" }
+      | { action: "TOGGLE_BOOKMARK"; guideId: string }
+      | { action: "SEND_CHAT_MESSAGE"; text: string },
+  ): Promise<{
+    success: true;
+    ticket?: HelpSupportTicketDTO;
+    faq?: HelpSupportFaqDTO;
+    guideId?: string;
+    bookmarked?: boolean;
+    chatMessages?: HelpSupportChatMessageDTO[];
+  }> {
+    return this.request("/api/school/help-support", {
+      method: "POST",
+      body,
+    });
+  }
+
+  resolveHelpSupportAssetUrl(url: string): string {
+    if (url.startsWith("http://") || url.startsWith("https://")) {
+      return url;
+    }
+    return `${this.baseUrl}${url.startsWith("/") ? "" : "/"}${url}`;
+  }
+
+  // Dedicated App Settings API (Self-Scoped across all portals)
+  async getAppSettingsWorkspace(): Promise<AppSettingsWorkspaceDTO> {
+    return this.request<AppSettingsWorkspaceDTO>("/api/school/app-settings");
+  }
+
+  mutateAppSettings(
+    body:
+      | {
+          action: "UPDATE_PREFERENCES";
+          theme?: AppSettingsThemeMode;
+          language?: AppSettingsLocaleCode;
+          textSize?: AppSettingsTextSize;
+          autoDownload?: boolean;
+        }
+      | ({ action: "UPDATE_NOTIFICATIONS" } & Partial<AppSettingsNotificationsDTO>)
+      | { action: "UPDATE_2FA"; enabled: boolean; method?: AppSettingsTwoFactorMethod }
+      | { action: "REVOKE_DEVICE"; deviceId: string }
+      | { action: "CHANGE_PASSWORD"; currentPassword: string; newPassword: string }
+      | { action: "CLEAR_CACHE" }
+      | { action: "SUBMIT_RATING"; rating: number; feedback?: string },
+  ): Promise<{ success: true; message?: string } & Partial<AppSettingsWorkspaceDTO>> {
+    return this.request("/api/school/app-settings", {
+      method: "POST",
+      body,
+    });
+  }
+
+  // Dedicated Edit Teacher Profile API (Personal/contact editable; employment read-only)
+  async getTeacherProfileWorkspace(): Promise<TeacherProfileDTO> {
+    return this.request<TeacherProfileDTO>("/api/school/teacher-profile");
+  }
+
+  async updateTeacherProfile(
+    payload: UpdateTeacherProfilePayload,
+  ): Promise<TeacherProfileDTO> {
+    return this.request<TeacherProfileDTO>("/api/school/teacher-profile", {
+      method: "PATCH",
+      body: payload,
+    });
+  }
+
+  async uploadTeacherProfilePhoto(formData: FormData): Promise<{
+    success: true;
+    asset: {
+      storageKey: string;
+      storageProvider: "imagekit" | "r2" | "local" | "memory";
+      fileName: string;
+      mimeType: string;
+      fileSizeBytes: number;
+      previewUrl: string;
+    };
+  }> {
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      ...(await this.getAuthHeaders()),
+    };
+    const response = await this.fetchImpl(`${this.baseUrl}/api/school/teacher-profile/upload`, {
+      method: "POST",
+      headers,
+      body: formData,
+    });
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+    if (!response.ok) {
+      const errObj =
+        payload && typeof payload === "object" && "error" in payload
+          ? (payload as { error?: { code?: string; message?: string } }).error
+          : undefined;
+      throw new MobileApiError({
+        status: response.status,
+        code: errObj?.code ?? "UPLOAD_FAILED",
+        message: errObj?.message ?? `Photo upload failed (${response.status}).`,
+        details: payload,
+      });
+    }
+    return payload as {
+      success: true;
+      asset: {
+        storageKey: string;
+        storageProvider: "imagekit" | "r2" | "local" | "memory";
+        fileName: string;
+        mimeType: string;
+        fileSizeBytes: number;
+        previewUrl: string;
+      };
+    };
+  }
+
+  resolveTeacherProfileAssetUrl(url: string): string {
     if (url.startsWith("http://") || url.startsWith("https://")) {
       return url;
     }

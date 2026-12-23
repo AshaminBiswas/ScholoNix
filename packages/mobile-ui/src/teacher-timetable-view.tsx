@@ -13,7 +13,6 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import {
-  ArrowLeft,
   BadgeCheck,
   BookOpen,
   Calculator,
@@ -254,7 +253,7 @@ export function TimetableHeroIllustration() {
       <Circle cx={67} cy={60} r={10.5} fill="#F5F3FF" />
       <Path
         d="M67 54V60L71 63"
-        stroke="#4920B8"
+        stroke="#080B63"
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -1017,31 +1016,32 @@ export function TeacherTimetableView({
         {selectedPeriod ? (
           <View style={{ flex: 1, backgroundColor: tokens.canvasBg }}>
             <LinearGradient
-              colors={[tokens.deepPurple, tokens.primary, tokens.electricBlue]}
+              colors={[tokens.deepPurple, tokens.electricBlue, tokens.primary]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.detailHeader}
             >
               <View style={styles.detailHeaderRow}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
-                  <Pressable
-                    onPress={() => setSelectedPeriod(null)}
-                    style={[styles.headerBackBtn, webNoOutline]}
-                  >
-                    <ArrowLeft size={18} color="#FFFFFF" />
-                  </Pressable>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.detailHeaderTitle}>Period Details</Text>
-                    <Text style={styles.detailHeaderSub} numberOfLines={1}>
-                      {selectedPeriod.className} · Sec {selectedPeriod.sectionName || "A"} ·{" "}
-                      {selectedPeriod.subjectName}
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.detailHeaderTitle}>Period Details</Text>
+                  <Text style={styles.detailHeaderSub} numberOfLines={1}>
+                    {selectedPeriod.className} · Sec {selectedPeriod.sectionName || "A"} ·{" "}
+                    {selectedPeriod.subjectName}
+                  </Text>
+                </View>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <View style={styles.headerBadgePill}>
+                    <Text style={{ fontSize: 12, fontWeight: "800", color: tokens.primary }}>
+                      P{selectedPeriod.periodNumber}
                     </Text>
                   </View>
-                </View>
-                <View style={styles.headerBadgePill}>
-                  <Text style={{ fontSize: 12, fontWeight: "800", color: tokens.primary }}>
-                    P{selectedPeriod.periodNumber}
-                  </Text>
+                  <Pressable
+                    onPress={() => setSelectedPeriod(null)}
+                    accessibilityLabel="Close"
+                    style={[styles.headerBackBtn, webNoOutline]}
+                  >
+                    <X size={18} color="#FFFFFF" />
+                  </Pressable>
                 </View>
               </View>
             </LinearGradient>
@@ -1395,30 +1395,31 @@ export function TeacherTimetableView({
         {selectedExamPaper ? (
           <View style={{ flex: 1, backgroundColor: tokens.canvasBg }}>
             <LinearGradient
-              colors={[tokens.deepPurple, tokens.primary, tokens.electricBlue]}
+              colors={[tokens.deepPurple, tokens.electricBlue, tokens.primary]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.detailHeader}
             >
               <View style={styles.detailHeaderRow}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
-                  <Pressable
-                    onPress={() => setSelectedExamPaper(null)}
-                    style={[styles.headerBackBtn, webNoOutline]}
-                  >
-                    <ArrowLeft size={18} color="#FFFFFF" />
-                  </Pressable>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.detailHeaderTitle}>Exam Details</Text>
-                    <Text style={styles.detailHeaderSub} numberOfLines={1}>
-                      {selectedExamPaper.examTitle} · {selectedExamPaper.className}
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.detailHeaderTitle}>Exam Details</Text>
+                  <Text style={styles.detailHeaderSub} numberOfLines={1}>
+                    {selectedExamPaper.examTitle} · {selectedExamPaper.className}
+                  </Text>
+                </View>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <View style={styles.headerBadgePill}>
+                    <Text style={{ fontSize: 12, fontWeight: "800", color: tokens.primary }}>
+                      {selectedExamPaper.roomName || "Hall TBD"}
                     </Text>
                   </View>
-                </View>
-                <View style={styles.headerBadgePill}>
-                  <Text style={{ fontSize: 12, fontWeight: "800", color: tokens.primary }}>
-                    {selectedExamPaper.roomName || "Hall TBD"}
-                  </Text>
+                  <Pressable
+                    onPress={() => setSelectedExamPaper(null)}
+                    accessibilityLabel="Close"
+                    style={[styles.headerBackBtn, webNoOutline]}
+                  >
+                    <X size={18} color="#FFFFFF" />
+                  </Pressable>
                 </View>
               </View>
             </LinearGradient>
@@ -1755,7 +1756,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 4,
     gap: 4,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowOffset: { width: 0, height: 4 },
     shadowRadius: 12,
@@ -1820,7 +1821,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 14,
     gap: 10,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowOffset: { width: 0, height: 8 },
     shadowRadius: 20,
@@ -1887,7 +1888,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 14,
     gap: 10,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.06,
     shadowOffset: { width: 0, height: 6 },
     shadowRadius: 16,
@@ -1935,7 +1936,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 14,
     gap: 6,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowOffset: { width: 0, height: 6 },
     shadowRadius: 16,

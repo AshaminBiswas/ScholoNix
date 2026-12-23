@@ -91,7 +91,7 @@ export default function CampusHomeworkScreen() {
         : t("dashboard.parentRole");
 
   const notifications = payload?.notifications ?? [];
-  const unreadCount = notifications.filter((n) => !(n.read ?? n.isRead)).length;
+  const unreadCount = notifications.filter((n) => !(n.read || n.isRead)).length;
 
   const submitMutation = useMutation({
     mutationFn: (homeworkId: string) => getClient().submitHomework({ homeworkId }),

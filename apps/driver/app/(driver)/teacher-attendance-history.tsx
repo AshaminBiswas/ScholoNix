@@ -436,7 +436,7 @@ export default function TeacherAttendanceHistoryScreen() {
             `<tr><td>${r.isoDate}</td><td>${r.classLabel}</td><td>${r.subjectLabel}</td><td>${r.present}</td><td>${r.absent}</td><td>${r.leave}</td></tr>`,
         )
         .join("");
-      const docHtml = `<!DOCTYPE html><html><head><title>Attendance History</title><style>body{font-family:sans-serif;padding:24px;color:#17172E}h1{color:#4920B8}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border:1px solid #E5E7F5;padding:8px;text-align:left}</style></head><body><h1>${schoolName} — Attendance History</h1><p><strong>${activeScopeLabel}</strong> · ${activeSubjectLabel} · ${customAppliedLabel || rangePreset}</p><table><tr><th>Date</th><th>Class</th><th>Subject</th><th>Present</th><th>Absent</th><th>Leave</th></tr>${htmlRows || '<tr><td colspan="6">No records in selected range</td></tr>'}</table></body></html>`;
+      const docHtml = `<!DOCTYPE html><html><head><title>Attendance History</title><style>body{font-family:sans-serif;padding:24px;color:#17172E}h1{color:#080B63}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border:1px solid #E5E7F5;padding:8px;text-align:left}</style></head><body><h1>${schoolName} — Attendance History</h1><p><strong>${activeScopeLabel}</strong> · ${activeSubjectLabel} · ${customAppliedLabel || rangePreset}</p><table><tr><th>Date</th><th>Class</th><th>Subject</th><th>Present</th><th>Absent</th><th>Leave</th></tr>${htmlRows || '<tr><td colspan="6">No records in selected range</td></tr>'}</table></body></html>`;
       const blob = new Blob([docHtml], { type: "text/html;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const win = window.open(url, "_blank");
@@ -1302,7 +1302,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     padding: 4,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowOffset: { width: 0, height: 6 },
     shadowRadius: 16,
@@ -1367,7 +1367,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 3,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.06,
     shadowOffset: { width: 0, height: 6 },
     shadowRadius: 14,
@@ -1380,7 +1380,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 14,
     gap: 10,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowOffset: { width: 0, height: 8 },
     shadowRadius: 20,

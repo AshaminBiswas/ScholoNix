@@ -571,8 +571,10 @@ export type TeacherLeaveType =
   | "MEDICAL"
   | "EARNED"
   | "PERSONAL"
+  | "EMERGENCY"
   | "DUTY"
-  | "UNPAID";
+  | "UNPAID"
+  | "OTHER";
 
 export type TeacherLeaveStatus =
   | "DRAFT"

@@ -98,13 +98,14 @@ export const FloatingTabBar = React.memo(function FloatingTabBar({
     activeSlotIndex < 0 &&
     (currentRouteName === "attendance" ||
       currentRouteName === "more" ||
-      currentRouteName === "updates")
+      currentRouteName === "transport")
   ) {
     activeSlotIndex = visibleRoutes.findIndex((r) => r.name === "index");
   }
   if (
     activeSlotIndex < 0 &&
-    (currentRouteName === "teacher-marks" ||
+    (currentRouteName === "teacher-more" ||
+      currentRouteName === "teacher-marks" ||
       currentRouteName === "teacher-exam-results" ||
       currentRouteName === "teacher-exam-settings" ||
       currentRouteName === "teacher-resources" ||
@@ -118,11 +119,18 @@ export const FloatingTabBar = React.memo(function FloatingTabBar({
       currentRouteName === "teacher-student-notes" ||
       currentRouteName === "teacher-notice-board" ||
       currentRouteName === "teacher-circulars" ||
+      currentRouteName === "teacher-calendar-events" ||
+      currentRouteName === "teacher-duty-roster" ||
+      currentRouteName === "teacher-staff-directory" ||
+      currentRouteName === "teacher-library" ||
+      currentRouteName === "teacher-documents" ||
+      currentRouteName === "teacher-help-support" ||
+      currentRouteName === "teacher-app-settings" ||
+      currentRouteName === "teacher-edit-profile" ||
       currentRouteName === "teacher-question-bank" ||
-      currentRouteName === "teacher-subjects" ||
-      currentRouteName === "settings")
+      currentRouteName === "teacher-subjects")
   ) {
-    activeSlotIndex = visibleRoutes.findIndex((r) => r.name === "teacher-more");
+    activeSlotIndex = visibleRoutes.findIndex((r) => r.name === "teacher-home");
   }
   if (activeSlotIndex < 0 && currentRouteName === "teacher-tasks") {
     activeSlotIndex = visibleRoutes.findIndex((r) => r.name === "teacher-home");

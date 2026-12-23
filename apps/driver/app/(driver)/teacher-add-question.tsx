@@ -75,7 +75,7 @@ interface McqOptionDraft {
   correct: boolean;
 }
 
-const ACTIVE_GRADIENT: readonly [string, string] = ["#7028E4", "#4920B8"];
+const ACTIVE_GRADIENT: readonly [string, string, string] = ["#A52BFF", "#6815F5", "#1535D9"];
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 const QUESTION_TYPE_OPTIONS: Array<{ value: TeacherQuestionType; label: string }> = [
@@ -1814,7 +1814,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: SPACING.md,
     gap: SPACING.sm + 2,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },
@@ -2144,7 +2144,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     paddingHorizontal: SPACING.md,
     paddingVertical: 10,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.1,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: -4 },
@@ -2171,7 +2171,7 @@ const styles = StyleSheet.create({
     gap: 6,
     borderRadius: RADII.hero,
     paddingVertical: 13,
-    shadowColor: "#7028E4",
+    shadowColor: "#6815F5",
     shadowOpacity: 0.35,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },

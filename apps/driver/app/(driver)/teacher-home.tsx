@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter, type Href } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -294,49 +295,57 @@ export default function TeacherHomeScreen() {
     {
       key: "attendance",
       label: t("campus.attendance"),
-      icon: <CalendarCheck size={24} color={tokens.primary} />,
+      gradient: tokens.tileGradients.attendance,
+      icon: <CalendarCheck size={22} color={tokens.tileIcons.attendance} />,
       route: "/(driver)/teacher-attendance",
     },
     {
       key: "homework",
       label: t("teacher.homeworkTab"),
-      icon: <NotebookPen size={24} color={tokens.warning} />,
+      gradient: tokens.tileGradients.homework,
+      icon: <NotebookPen size={22} color={tokens.tileIcons.homework} />,
       route: "/(driver)/teacher-homework",
     },
     {
       key: "exams",
       label: t("teacher.quickExams"),
-      icon: <Award size={24} color={tokens.electricBlue} />,
+      gradient: tokens.tileGradients.results,
+      icon: <Award size={22} color={tokens.tileIcons.results} />,
       route: "/(driver)/teacher-exams",
     },
     {
       key: "study",
       label: t("teacher.toolLibrary"),
-      icon: <Layers size={24} color={tokens.deepPurple} />,
+      gradient: tokens.tileGradients.study,
+      icon: <Layers size={22} color={tokens.tileIcons.study} />,
       route: "/(driver)/teacher-resources",
     },
     {
       key: "leave",
       label: t("campus.leave"),
-      icon: <CalendarOff size={24} color={tokens.pink} />,
+      gradient: tokens.tileGradients.fees,
+      icon: <CalendarOff size={22} color={tokens.tileIcons.fees} />,
       route: "/(driver)/teacher-academics?tab=studentLeaves",
     },
     {
       key: "students",
       label: t("teacher.rosterTab"),
-      icon: <Users size={24} color={tokens.blueTintText} />,
+      gradient: tokens.tileGradients.events,
+      icon: <Users size={22} color={tokens.tileIcons.events} />,
       route: "/(driver)/teacher-students",
     },
     {
       key: "timetable",
       label: t("campus.timetable"),
-      icon: <CalendarClock size={24} color={tokens.teal} />,
+      gradient: tokens.tileGradients.transport,
+      icon: <CalendarClock size={22} color={tokens.tileIcons.transport} />,
       route: "/(driver)/teacher-schedule",
     },
     {
       key: "more",
       label: t("teacher.moreTitle"),
-      icon: <LayoutGrid size={24} color={tokens.primary} />,
+      gradient: tokens.tileGradients.notices,
+      icon: <LayoutGrid size={22} color={tokens.tileIcons.notices} />,
       route: "/(driver)/teacher-more",
     },
   ] as const;
@@ -380,8 +389,8 @@ export default function TeacherHomeScreen() {
           style={[
             styles.statsCard,
             {
-              backgroundColor: tokens.surfaceCard,
-              borderColor: tokens.surfaceBorder,
+              backgroundColor: tokens.glassCardBg,
+              borderColor: tokens.glassCardBorder,
             },
           ]}
         >
@@ -457,7 +466,7 @@ export default function TeacherHomeScreen() {
         </StaggeredSection>
       ) : null}
 
-      {/* Quick Access Modules (2x4 Grid) */}
+      {/* Quick Access Modules (4x2 Grid — Parent App Pastel Gradients) */}
       <StaggeredSection index={2}>
         <View style={styles.quickGrid}>
           {quickModules.map((item) => (
@@ -465,23 +474,23 @@ export default function TeacherHomeScreen() {
               <AnimatedScaleTile
                 onPress={() => router.push(item.route as Href)}
                 accessibilityLabel={item.label}
-                style={[
-                  styles.quickTile,
-                  {
-                    backgroundColor: tokens.tileBg,
-                    borderColor: tokens.tileBorder,
-                  },
-                ]}
               >
-                {item.icon}
-                <Text
-                  style={[styles.quickTileLabel, { color: tokens.textPrimary }]}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.72}
+                <LinearGradient
+                  colors={item.gradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 0.9, y: 1 }}
+                  style={[styles.quickTile, { borderColor: tokens.tileBorder }]}
                 >
-                  {item.label}
-                </Text>
+                  {item.icon}
+                  <Text
+                    style={[styles.quickTileLabel, { color: tokens.textPrimary }]}
+                    numberOfLines={2}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.78}
+                  >
+                    {item.label}
+                  </Text>
+                </LinearGradient>
               </AnimatedScaleTile>
             </View>
           ))}
@@ -782,11 +791,11 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1,
     paddingVertical: 14,
-    shadowColor: "#4920B8",
-    shadowOpacity: 0.14,
+    shadowColor: "#080B63",
+    shadowOpacity: 0.12,
     shadowOffset: { width: 0, height: 10 },
-    shadowRadius: 22,
-    elevation: 10,
+    shadowRadius: 20,
+    elevation: 4,
   },
   statCol: { flex: 1 },
   statInner: { alignItems: "center", justifyContent: "center", gap: 4, paddingHorizontal: 4 },
@@ -815,22 +824,17 @@ const styles = StyleSheet.create({
     padding: 5,
   },
   quickTile: {
-    minHeight: 84,
-    borderRadius: 18,
+    minHeight: 74,
+    borderRadius: 16,
     borderWidth: 1,
-    paddingHorizontal: 2,
+    paddingHorizontal: 4,
     paddingVertical: 12,
     alignItems: "center",
     justifyContent: "center",
-    gap: 7,
-    shadowColor: "#4920B8",
-    shadowOpacity: 0.06,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 10,
-    elevation: 2,
+    gap: 6,
   },
   quickTileLabel: {
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: "700",
     textAlign: "center",
     lineHeight: 14,
@@ -840,7 +844,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 16,
     gap: 14,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowOffset: { width: 0, height: 8 },
     shadowRadius: 20,

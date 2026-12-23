@@ -18,7 +18,6 @@ import { useTranslation } from "react-i18next";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import {
   AlertCircle,
-  ArrowLeft,
   ArrowRight,
   ArrowUp,
   Award,
@@ -131,7 +130,7 @@ interface WizardDraftStorage {
 }
 
 const DRAFT_STORAGE_KEY = "scholonix_conduct_exam_wizard_v2";
-const ACTIVE_GRADIENT: readonly [string, string] = ["#7028E4", "#4920B8"];
+const ACTIVE_GRADIENT: readonly [string, string, string] = ["#A52BFF", "#6815F5", "#1535D9"];
 
 const SESSION_OPTIONS = ["2026 – 2027", "2025 – 2026", "2027 – 2028"] as const;
 const EXAM_TYPE_OPTIONS = [
@@ -2446,7 +2445,7 @@ export default function TeacherCreateExamScreen() {
                       <Text
                         style={[
                           styles.addActionLabel,
-                          { color: isDark ? tokens.textPrimary : "#4920B8", fontSize: isCompact ? 11 : 12 },
+                          { color: isDark ? tokens.textPrimary : "#080B63", fontSize: isCompact ? 11 : 12 },
                         ]}
                         numberOfLines={1}
                       >
@@ -3577,9 +3576,8 @@ export default function TeacherCreateExamScreen() {
                     { backgroundColor: surfaceCardBg, borderColor: tokens.primary },
                   ]}
                 >
-                  <ArrowLeft size={17} color={tokens.primary} />
                   <Text style={[styles.draftBtnText, { color: tokens.primary }]} numberOfLines={1}>
-                    Back
+                    Previous
                   </Text>
                 </AnimatedScaleTile>
               ) : (
@@ -5040,7 +5038,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     gap: 4,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
@@ -5128,7 +5126,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: SPACING.md,
     gap: SPACING.sm,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 5 },

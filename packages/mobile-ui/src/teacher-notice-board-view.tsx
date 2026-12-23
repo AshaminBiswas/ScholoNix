@@ -15,7 +15,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import {
   Archive,
-  ArrowLeft,
   Bell,
   BellRing,
   Calendar,
@@ -138,16 +137,26 @@ export function TeacherNoticeBoardView(props: TeacherNoticeBoardViewProps) {
     rightSlot?: React.ReactNode,
   ) => (
     <LinearGradient
-      colors={["#4920B8", "#7028E4", "#2878F0"]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
+      colors={["#080B63", "#1535D9", "#6815F5"]}
+      start={{ x: 0.1, y: 0 }}
+      end={{ x: 0.9, y: 1 }}
       style={styles.hero}
     >
       <View style={styles.heroRow}>
+        <View style={styles.heroIconBox}>{icon}</View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text numberOfLines={1} style={styles.heroTitle}>
+            {title}
+          </Text>
+          <Text numberOfLines={1} style={styles.heroSub}>
+            {subtitle}
+          </Text>
+        </View>
+        {rightSlot}
         {showBack ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel="Close"
             onPress={() => {
               setMoreMenuOpen(false);
               if (view.kind === "preview") {
@@ -158,20 +167,9 @@ export function TeacherNoticeBoardView(props: TeacherNoticeBoardViewProps) {
             }}
             style={styles.heroBtn}
           >
-            <ArrowLeft size={20} color="#FFFFFF" />
+            <X size={20} color="#FFFFFF" />
           </Pressable>
-        ) : (
-          <View style={styles.heroIconBox}>{icon}</View>
-        )}
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={styles.heroTitle}>
-            {title}
-          </Text>
-          <Text numberOfLines={1} style={styles.heroSub}>
-            {subtitle}
-          </Text>
-        </View>
-        {rightSlot}
+        ) : null}
       </View>
     </LinearGradient>
   );
@@ -335,7 +333,7 @@ export function TeacherNoticeBoardView(props: TeacherNoticeBoardViewProps) {
                 }
               }}
             >
-              <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.primaryBtn}>
+              <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.primaryBtn}>
                 <Download size={16} color="#FFFFFF" />
                 <Text style={styles.primaryBtnText}>
                   {t("noticeBoard.downloadPdf", "Download PDF")}
@@ -515,7 +513,7 @@ export function TeacherNoticeBoardView(props: TeacherNoticeBoardViewProps) {
                     .then(() => flash(true, "Notice acknowledged."))
                 }
               >
-                <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.primaryBtn}>
+                <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.primaryBtn}>
                   <CheckCheck size={18} color="#FFFFFF" />
                   <Text style={styles.primaryBtnText}>Acknowledge Notice</Text>
                 </LinearGradient>
@@ -575,7 +573,7 @@ export function TeacherNoticeBoardView(props: TeacherNoticeBoardViewProps) {
                   </Pressable>
                   {att.downloadUrl ? (
                     <Pressable onPress={() => props.onOpenAssetUrl(att.downloadUrl!)}>
-                      <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.dlCircleBtn}>
+                      <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.dlCircleBtn}>
                         <Download size={15} color="#FFFFFF" />
                       </LinearGradient>
                     </Pressable>
@@ -758,7 +756,7 @@ export function TeacherNoticeBoardView(props: TeacherNoticeBoardViewProps) {
                 onPress={() => props.onChangeFilters({ tab: tab.key })}
               >
                 {active ? (
-                  <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.tabActive}>
+                  <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.tabActive}>
                     <Text style={styles.tabTextActive}>{tab.label}</Text>
                   </LinearGradient>
                 ) : (
@@ -839,7 +837,7 @@ export function TeacherNoticeBoardView(props: TeacherNoticeBoardViewProps) {
               setFilterSheetOpen(true);
             }}
           >
-            <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.filterBtn}>
+            <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.filterBtn}>
               <Filter size={18} color="#FFFFFF" />
             </LinearGradient>
           </Pressable>
@@ -868,7 +866,7 @@ export function TeacherNoticeBoardView(props: TeacherNoticeBoardViewProps) {
             </Text>
             <Text style={[styles.emptySub, { color: tokens.textSecondary }]}>{errorText}</Text>
             <Pressable onPress={props.onRefresh}>
-              <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.smallBtn}>
+              <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.smallBtn}>
                 <Text style={styles.smallBtnText}>Retry</Text>
               </LinearGradient>
             </Pressable>
@@ -985,7 +983,7 @@ export function TeacherNoticeBoardView(props: TeacherNoticeBoardViewProps) {
                 })
               }
             >
-              <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.smallBtn}>
+              <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.smallBtn}>
                 <Text style={styles.smallBtnText}>Reset Filters</Text>
               </LinearGradient>
             </Pressable>
@@ -1107,7 +1105,7 @@ export function TeacherNoticeBoardView(props: TeacherNoticeBoardViewProps) {
                   });
                 }}
               >
-                <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.primaryBtn}>
+                <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.primaryBtn}>
                   <Text style={styles.primaryBtnText}>
                     {t("noticeBoard.applyFilters", "Apply Filters")}
                   </Text>

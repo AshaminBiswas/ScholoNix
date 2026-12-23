@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter, type Href } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -48,6 +49,7 @@ import { useDriverStore } from "../../src/stores/driver-store";
 interface ToolTileDef {
   key: string;
   label: string;
+  gradient: readonly [string, string];
   icon: React.ReactNode;
   onPress: () => void;
 }
@@ -124,25 +126,29 @@ export default function TeacherMoreScreen() {
         {
           key: "lessonPlan",
           label: t("teacher.toolLessonPlan"),
-          icon: <FileSpreadsheet size={24} color={tokens.primary} />,
+          gradient: tokens.tileGradients.attendance,
+          icon: <FileSpreadsheet size={22} color={tokens.tileIcons.attendance} />,
           onPress: () => router.push("/(driver)/teacher-lesson-plans" as Href),
         },
         {
           key: "syllabus",
           label: t("teacher.toolSyllabus"),
-          icon: <BookOpen size={24} color={tokens.electricBlue} />,
+          gradient: tokens.tileGradients.results,
+          icon: <BookOpen size={22} color={tokens.tileIcons.results} />,
           onPress: () => router.push("/(driver)/teacher-syllabus" as Href),
         },
         {
           key: "questionBank",
           label: t("teacher.toolQuestionBank"),
-          icon: <Layers size={24} color={tokens.warning} />,
+          gradient: tokens.tileGradients.fees,
+          icon: <Layers size={22} color={tokens.tileIcons.fees} />,
           onPress: () => router.push("/(driver)/teacher-question-bank" as Href),
         },
         {
           key: "gradeResult",
           label: t("teacher.toolGradeResult"),
-          icon: <Award size={24} color={tokens.success} />,
+          gradient: tokens.tileGradients.transport,
+          icon: <Award size={22} color={tokens.tileIcons.transport} />,
           onPress: () => router.push("/(driver)/teacher-grade-result" as Href),
         },
       ],
@@ -155,25 +161,29 @@ export default function TeacherMoreScreen() {
         {
           key: "assessment",
           label: t("teacher.toolAssessment"),
-          icon: <ClipboardCheck size={24} color={tokens.pink} />,
+          gradient: tokens.tileGradients.notices,
+          icon: <ClipboardCheck size={22} color={tokens.tileIcons.notices} />,
           onPress: () => router.push("/(driver)/teacher-assessments" as Href),
         },
         {
           key: "performance",
           label: t("teacher.toolPerformance"),
-          icon: <BarChart3 size={24} color={tokens.electricBlue} />,
+          gradient: tokens.tileGradients.events,
+          icon: <BarChart3 size={22} color={tokens.tileIcons.events} />,
           onPress: () => router.push("/(driver)/teacher-performance" as Href),
         },
         {
           key: "reports",
           label: t("teacher.toolReports"),
-          icon: <FileText size={24} color={tokens.primary} />,
+          gradient: tokens.tileGradients.homework,
+          icon: <FileText size={22} color={tokens.tileIcons.homework} />,
           onPress: () => router.push("/(driver)/teacher-reports" as Href),
         },
         {
           key: "notes",
           label: t("teacher.toolNotes"),
-          icon: <BookMarked size={24} color={tokens.blueTintText} />,
+          gradient: tokens.tileGradients.study,
+          icon: <BookMarked size={22} color={tokens.tileIcons.study} />,
           onPress: () => router.push("/(driver)/teacher-student-notes" as Href),
         },
       ],
@@ -186,26 +196,30 @@ export default function TeacherMoreScreen() {
         {
           key: "announcement",
           label: t("teacher.toolAnnouncement"),
-          icon: <Megaphone size={24} color={tokens.primary} />,
+          gradient: tokens.tileGradients.attendance,
+          icon: <Megaphone size={22} color={tokens.tileIcons.attendance} />,
           onPress: () => router.push("/(driver)/teacher-messages?tab=notices" as Href),
         },
         {
           key: "notice",
           label: t("teacher.toolNotice"),
-          icon: <FileText size={24} color={tokens.teal} />,
+          gradient: tokens.tileGradients.transport,
+          icon: <FileText size={22} color={tokens.tileIcons.transport} />,
           onPress: () => router.push("/(driver)/teacher-notice-board" as Href),
         },
         {
           key: "circulars",
           label: t("teacher.toolCirculars"),
-          icon: <ClipboardCheck size={24} color={tokens.warning} />,
+          gradient: tokens.tileGradients.fees,
+          icon: <ClipboardCheck size={22} color={tokens.tileIcons.fees} />,
           onPress: () => router.push("/(driver)/teacher-circulars" as Href),
         },
         {
           key: "event",
           label: t("teacher.toolEvent"),
-          icon: <Calendar size={24} color={tokens.pink} />,
-          onPress: () => router.push("/(driver)/teacher-messages?tab=events" as Href),
+          gradient: tokens.tileGradients.notices,
+          icon: <Calendar size={22} color={tokens.tileIcons.notices} />,
+          onPress: () => router.push("/(driver)/teacher-calendar-events" as Href),
         },
       ],
     },
@@ -217,26 +231,30 @@ export default function TeacherMoreScreen() {
         {
           key: "leaveApplication",
           label: t("teacher.toolLeaveApplication"),
-          icon: <CalendarCheck size={24} color={tokens.electricBlue} />,
+          gradient: tokens.tileGradients.results,
+          icon: <CalendarCheck size={22} color={tokens.tileIcons.results} />,
           onPress: () => router.push("/(driver)/teacher-academics?tab=studentLeaves" as Href),
         },
         {
           key: "myLeave",
           label: t("teacher.toolMyLeave"),
-          icon: <Clock size={24} color={tokens.primary} />,
+          gradient: tokens.tileGradients.homework,
+          icon: <Clock size={22} color={tokens.tileIcons.homework} />,
           onPress: () => router.push("/(driver)/teacher-leave" as Href),
         },
         {
           key: "dutyRoster",
           label: t("teacher.toolDutyRoster"),
-          icon: <BadgeCheck size={24} color={tokens.success} />,
-          onPress: () => router.push("/(driver)/teacher-schedule?tab=weekly" as Href),
+          gradient: tokens.tileGradients.transport,
+          icon: <BadgeCheck size={22} color={tokens.tileIcons.transport} />,
+          onPress: () => router.push("/(driver)/teacher-duty-roster" as Href),
         },
         {
           key: "staffDirectory",
           label: t("teacher.toolStaffDirectory"),
-          icon: <Users size={24} color={tokens.blueTintText} />,
-          onPress: () => router.push("/(driver)/settings" as Href),
+          gradient: tokens.tileGradients.events,
+          icon: <Users size={22} color={tokens.tileIcons.events} />,
+          onPress: () => router.push("/(driver)/teacher-staff-directory" as Href),
         },
       ],
     },
@@ -248,26 +266,30 @@ export default function TeacherMoreScreen() {
         {
           key: "library",
           label: t("teacher.toolLibrary"),
-          icon: <Library size={24} color={tokens.primary} />,
-          onPress: () => router.push("/(driver)/teacher-resources" as Href),
+          gradient: tokens.tileGradients.study,
+          icon: <Library size={22} color={tokens.tileIcons.study} />,
+          onPress: () => router.push("/(driver)/teacher-library" as Href),
         },
         {
           key: "documents",
           label: t("teacher.toolDocuments"),
-          icon: <FolderOpen size={24} color={tokens.warning} />,
-          onPress: () => router.push("/(driver)/teacher-marks?tab=papers" as Href),
+          gradient: tokens.tileGradients.fees,
+          icon: <FolderOpen size={22} color={tokens.tileIcons.fees} />,
+          onPress: () => router.push("/(driver)/teacher-documents" as Href),
         },
         {
           key: "helps",
           label: t("teacher.toolHelps"),
-          icon: <Headphones size={24} color={tokens.electricBlue} />,
-          onPress: () => setSupportOpen(true),
+          gradient: tokens.tileGradients.events,
+          icon: <Headphones size={22} color={tokens.tileIcons.events} />,
+          onPress: () => router.push("/(driver)/teacher-help-support" as Href),
         },
         {
           key: "settings",
           label: t("teacher.toolSettings"),
-          icon: <Settings size={24} color={tokens.primary} />,
-          onPress: () => router.push("/(driver)/settings" as Href),
+          gradient: tokens.tileGradients.attendance,
+          icon: <Settings size={22} color={tokens.tileIcons.attendance} />,
+          onPress: () => router.push("/(driver)/teacher-app-settings" as Href),
         },
       ],
     },
@@ -306,21 +328,24 @@ export default function TeacherMoreScreen() {
                   <AnimatedScaleTile
                     onPress={tool.onPress}
                     accessibilityLabel={tool.label}
-                    style={[
-                      styles.toolTile,
-                      {
-                        backgroundColor: tokens.tileBg,
-                        borderColor: tokens.tileBorder,
-                      },
-                    ]}
                   >
-                    {tool.icon}
-                    <Text
-                      style={[styles.toolLabel, { color: tokens.textPrimary }]}
-                      numberOfLines={2}
+                    <LinearGradient
+                      colors={tool.gradient}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 0.9, y: 1 }}
+                      style={[
+                        styles.toolTile,
+                        { borderColor: tokens.tileBorder },
+                      ]}
                     >
-                      {tool.label}
-                    </Text>
+                      {tool.icon}
+                      <Text
+                        style={[styles.toolLabel, { color: tokens.textPrimary }]}
+                        numberOfLines={2}
+                      >
+                        {tool.label}
+                      </Text>
+                    </LinearGradient>
                   </AnimatedScaleTile>
                 </View>
               ))}
@@ -437,10 +462,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 14,
     gap: 12,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowOffset: { width: 0, height: 8 },
-    shadowRadius: 22,
+    shadowRadius: 20,
     elevation: 4,
   },
   catHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -448,17 +473,17 @@ const styles = StyleSheet.create({
   toolsGrid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4 },
   toolCell: { width: "25%", padding: 4 },
   toolTile: {
-    minHeight: 82,
-    borderRadius: 18,
+    minHeight: 74,
+    borderRadius: 16,
     borderWidth: 1,
     paddingHorizontal: 4,
-    paddingVertical: 10,
+    paddingVertical: 11,
     alignItems: "center",
-    justifyContent: "flex-start",
+    justifyContent: "center",
     gap: 6,
   },
   toolLabel: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: "700",
     textAlign: "center",
     lineHeight: 14,

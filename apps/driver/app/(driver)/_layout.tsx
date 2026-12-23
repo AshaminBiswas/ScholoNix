@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import {
   CalendarDays,
   Home,
-  LayoutGrid,
   MessageSquare,
   Navigation,
   ClipboardCheck,
@@ -35,7 +34,12 @@ export default function DriverTabsLayout() {
     const leaf = segmentList[1];
     if (isTeacher && (!leaf || leaf === "index" || leaf === "manifest")) {
       router.replace("/(driver)/teacher-home" as Href);
-    } else if (!isTeacher && leaf && leaf.startsWith("teacher-")) {
+    } else if (
+      !isTeacher &&
+      leaf &&
+      leaf.startsWith("teacher-") &&
+      leaf !== "teacher-calendar-events"
+    ) {
       router.replace("/(driver)");
     }
   }, [isTeacher, router, segments, token, user]);
@@ -120,11 +124,19 @@ export default function DriverTabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="settings"
+        options={{
+          title: isTeacher ? t("tabs.teacherProfile") : t("tabs.settings"),
+          href: undefined,
+          tabBarIcon: ({ color, size }) =>
+            isTeacher ? <User size={size} color={color} /> : <Settings size={size} color={color} />,
+        }}
+      />
+      <Tabs.Screen
         name="teacher-more"
         options={{
           title: t("tabs.teacherMore"),
-          href: isTeacher ? undefined : null,
-          tabBarIcon: ({ color, size }) => <LayoutGrid size={size} color={color} />,
+          href: null,
         }}
       />
       <Tabs.Screen
@@ -345,12 +357,59 @@ export default function DriverTabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="settings"
+        name="teacher-calendar-events"
         options={{
-          title: isTeacher ? t("tabs.teacherProfile") : t("tabs.settings"),
-          href: isTeacher ? null : undefined,
-          tabBarIcon: ({ color, size }) =>
-            isTeacher ? <User size={size} color={color} /> : <Settings size={size} color={color} />,
+          title: t("calendarEvents.title"),
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-duty-roster"
+        options={{
+          title: t("dutyRoster.title"),
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-staff-directory"
+        options={{
+          title: t("staffDirectory.title"),
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-library"
+        options={{
+          title: t("libraryPortal.title"),
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-documents"
+        options={{
+          title: t("documentsPortal.title"),
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-help-support"
+        options={{
+          title: t("helpSupport.title"),
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-app-settings"
+        options={{
+          title: t("appSettings.title"),
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="teacher-edit-profile"
+        options={{
+          title: t("editProfile.title"),
+          href: null,
         }}
       />
     </Tabs>

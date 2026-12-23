@@ -397,6 +397,19 @@ export default function DriverSettingsScreen() {
               </AnimatedScaleTile>
             ) : null}
 
+            <AnimatedScaleTile
+              onPress={() => router.push("/(driver)/teacher-edit-profile" as Href)}
+              style={[
+                styles.actionRowBtn,
+                { backgroundColor: tokens.lavenderBg, borderWidth: 1, borderColor: tokens.tileBorder },
+              ]}
+            >
+              <Text style={[styles.actionRowBtnText, { color: tokens.primary }]}>
+                {t("editProfile.editButton")}
+              </Text>
+              <ChevronRight size={16} color={tokens.primary} />
+            </AnimatedScaleTile>
+
             {/* Subjects & Classes Allocations */}
             {subjectsList.length > 0 ? (
               <View style={{ gap: 7 }}>
@@ -878,7 +891,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 16,
     gap: 14,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.1,
     shadowOffset: { width: 0, height: 10 },
     shadowRadius: 22,
@@ -968,7 +981,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 16,
     gap: 12,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.06,
     shadowOffset: { width: 0, height: 6 },
     shadowRadius: 16,

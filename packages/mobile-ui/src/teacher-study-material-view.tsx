@@ -17,7 +17,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path, Rect } from "react-native-svg";
 import {
-  ArrowLeft,
   BookOpen,
   ChevronDown,
   ChevronLeft,
@@ -182,7 +181,7 @@ function getBadgePalette(badge: StudyMaterialFileBadge, isDark: boolean) {
     case "MP4":
       return {
         bg: isDark ? "#2D1E52" : "#F1ECFF",
-        fg: isDark ? "#C4B5FD" : "#7028E4",
+        fg: isDark ? "#C4B5FD" : "#6815F5",
       };
     case "ZIP":
       return {
@@ -223,13 +222,13 @@ function CloudBooksIllustration() {
       />
       <Path
         d="M50 37V22M50 22L44 28M50 22L56 28"
-        stroke="#7028E4"
+        stroke="#6815F5"
         strokeWidth={3.2}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <Rect x={14} y={54} width={38} height={9} rx={4} fill="#EC4899" fillOpacity={0.9} />
-      <Rect x={12} y={45} width={40} height={9} rx={4} fill="#2878F0" />
+      <Rect x={12} y={45} width={40} height={9} rx={4} fill="#1535D9" />
       <Rect x={57} y={37} width={24} height={30} rx={5} fill="#FFFFFF" />
       <Rect x={61} y={44} width={16} height={3} rx={1.5} fill="#A78BFA" />
       <Rect x={61} y={50} width={12} height={3} rx={1.5} fill="#CBD5E1" />
@@ -261,7 +260,6 @@ export function TeacherStudyMaterialView({
   loading = false,
   refreshing = false,
   errorMessage = null,
-  onBack,
   onRefresh,
   onUploadFiles,
   onSaveMaterial,
@@ -281,8 +279,8 @@ export function TeacherStudyMaterialView({
       border: isDark ? "#2E335C" : "#E5E7F5",
       text: isDark ? "#F5F7FF" : "#17172E",
       muted: isDark ? "#A1A7C8" : "#686B85",
-      primary: "#7028E4",
-      electricBlue: "#2878F0",
+      primary: "#6815F5",
+      electricBlue: "#1535D9",
       pinkBg: isDark ? "#4A1230" : "#FCE7F3",
       pinkFg: isDark ? "#F9A8D4" : "#EC4899",
       blueBg: isDark ? "#13294B" : "#EBF3FF",
@@ -743,7 +741,7 @@ export function TeacherStudyMaterialView({
       >
         {/* Gradient Header */}
         <LinearGradient
-          colors={["#4920B8", "#7028E4", "#2878F0"]}
+          colors={["#080B63", "#1535D9", "#6815F5"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.hero}
@@ -753,14 +751,6 @@ export function TeacherStudyMaterialView({
           <View style={styles.heroRow}>
             <View style={{ flex: 1, gap: 6 }}>
               <View style={styles.heroTitleRow}>
-                <Pressable
-                  onPress={onBack}
-                  accessibilityRole="button"
-                  accessibilityLabel="Back to Teacher Tools"
-                  style={styles.backBtn}
-                >
-                  <ArrowLeft size={18} color="#FFFFFF" />
-                </Pressable>
                 <Text style={styles.heroTitle} numberOfLines={1}>
                   {headerTitle}
                 </Text>
@@ -817,7 +807,7 @@ export function TeacherStudyMaterialView({
                 >
                   {active ? (
                     <LinearGradient
-                      colors={["#7028E4", "#4920B8"]}
+                      colors={["#A52BFF", "#6815F5", "#1535D9"]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 0 }}
                       style={styles.tabActive}
@@ -1207,7 +1197,7 @@ export function TeacherStudyMaterialView({
                 >
                   <Pressable onPress={openCreateForm} accessibilityRole="button">
                     <LinearGradient
-                      colors={["#7028E4", "#2878F0"]}
+                      colors={["#6815F5", "#1535D9"]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 0 }}
                       style={styles.uploadCta}
@@ -1682,7 +1672,7 @@ export function TeacherStudyMaterialView({
               }}
             >
               <LinearGradient
-                colors={["#7028E4", "#2878F0"]}
+                colors={["#6815F5", "#1535D9"]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.uploadCta}
@@ -1704,21 +1694,21 @@ export function TeacherStudyMaterialView({
           <SafeAreaView edges={["top"]} style={[styles.root, { backgroundColor: palette.bg }]}>
             <ScrollView contentContainerStyle={{ paddingBottom: 48 }}>
               <LinearGradient
-                colors={["#4920B8", "#7028E4", "#2878F0"]}
+                colors={["#080B63", "#1535D9", "#6815F5"]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.hero}
               >
                 <View style={styles.between}>
                   <View style={styles.heroTitleRow}>
-                    <Pressable onPress={() => setFormOpen(false)} style={styles.backBtn}>
-                      <ArrowLeft size={18} color="#FFFFFF" />
-                    </Pressable>
+                    <CloudUpload size={22} color="#FFFFFF" />
                     <Text style={styles.heroTitle}>
                       {editingId ? "Edit Study Material" : "Upload Study Material"}
                     </Text>
                   </View>
-                  <CloudUpload size={26} color="#FFFFFF" />
+                  <Pressable onPress={() => setFormOpen(false)} style={styles.backBtn} accessibilityLabel="Close">
+                    <X size={18} color="#FFFFFF" />
+                  </Pressable>
                 </View>
               </LinearGradient>
 
@@ -2029,7 +2019,7 @@ export function TeacherStudyMaterialView({
                       </View>
                       <View style={[styles.progressTrack, { backgroundColor: palette.border }]}>
                         <LinearGradient
-                          colors={["#7028E4", "#2878F0"]}
+                          colors={["#6815F5", "#1535D9"]}
                           start={{ x: 0, y: 0 }}
                           end={{ x: 1, y: 0 }}
                           style={[styles.progressFill, { width: `${uploadProgress}%` }]}
@@ -2235,7 +2225,7 @@ export function TeacherStudyMaterialView({
                     style={{ flex: 1 }}
                   >
                     <LinearGradient
-                      colors={["#7028E4", "#2878F0"]}
+                      colors={["#6815F5", "#1535D9"]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 0 }}
                       style={styles.uploadCta}
@@ -2275,25 +2265,28 @@ export function TeacherStudyMaterialView({
               <SafeAreaView edges={["top"]} style={[styles.root, { backgroundColor: palette.bg }]}>
                 <ScrollView contentContainerStyle={{ paddingBottom: 48 }}>
                   <LinearGradient
-                    colors={["#4920B8", "#7028E4", "#2878F0"]}
+                    colors={["#080B63", "#1535D9", "#6815F5"]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={styles.hero}
                   >
                     <View style={styles.between}>
                       <View style={[styles.heroTitleRow, { flex: 1 }]}>
-                        <Pressable
-                          onPress={() => setSelectedDetail(null)}
-                          style={styles.backBtn}
-                        >
-                          <ArrowLeft size={18} color="#FFFFFF" />
-                        </Pressable>
                         <Text style={styles.heroTitle} numberOfLines={1}>
                           Material Details
                         </Text>
                       </View>
-                      <View style={[styles.statusChip, { backgroundColor: sp.bg }]}>
-                        <Text style={[styles.statusText, { color: sp.fg }]}>{sp.label}</Text>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                        <View style={[styles.statusChip, { backgroundColor: sp.bg }]}>
+                          <Text style={[styles.statusText, { color: sp.fg }]}>{sp.label}</Text>
+                        </View>
+                        <Pressable
+                          onPress={() => setSelectedDetail(null)}
+                          style={styles.backBtn}
+                          accessibilityLabel="Close"
+                        >
+                          <X size={18} color="#FFFFFF" />
+                        </Pressable>
                       </View>
                     </View>
                   </LinearGradient>
@@ -2400,7 +2393,7 @@ export function TeacherStudyMaterialView({
                           }}
                         >
                           <LinearGradient
-                            colors={["#7028E4", "#2878F0"]}
+                            colors={["#6815F5", "#1535D9"]}
                             start={{ x: 0, y: 0 }}
                             end={{ x: 1, y: 0 }}
                             style={styles.uploadCta}
@@ -2558,7 +2551,7 @@ export function TeacherStudyMaterialView({
                 }
               >
                 <LinearGradient
-                  colors={["#7028E4", "#2878F0"]}
+                  colors={["#6815F5", "#1535D9"]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={styles.uploadCta}

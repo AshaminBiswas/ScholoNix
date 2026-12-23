@@ -124,7 +124,7 @@ function canUseDb(): boolean {
   return process.env.NODE_ENV !== "test" && hasConfiguredDatabaseUrl();
 }
 
-function isSchoolLeadership(role: string): boolean {
+export function isSchoolLeadership(role: string): boolean {
   const upper = role.toUpperCase();
   return (
     upper === "SCHOOL_ADMIN" ||
@@ -3512,7 +3512,15 @@ export const portalService = {
     actor: PortalActorContext,
     notificationId?: string | null,
   ) {
+    // Notifications come from both portalCoreStore (helpdesk/leave/homework) and
+    // communicationStore.inAppNotifications (fees/receipts/reminders/notices/circulars).
+    // Run sequentially because both stores share the tenant's extendedConfig JSON column.
     await portalCoreStore.markNotificationsRead({
+      schoolId: actor.schoolId,
+      userId: actor.userId,
+      notificationId,
+    });
+    await communicationService.markInAppNotificationsRead({
       schoolId: actor.schoolId,
       userId: actor.userId,
       notificationId,

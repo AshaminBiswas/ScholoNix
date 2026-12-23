@@ -12,7 +12,6 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import {
-  ArrowLeft,
   Award,
   BookOpen,
   CalendarCheck,
@@ -1197,31 +1196,31 @@ export function StudentProfileDetailModal({
       <View style={{ flex: 1, backgroundColor: tokens.canvasBg }}>
         {/* Gradient Header */}
         <LinearGradient
-          colors={[tokens.deepPurple, tokens.primary, tokens.electricBlue]}
+          colors={[tokens.deepPurple, tokens.electricBlue, tokens.primary]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.profileHeader}
         >
           <View style={styles.profileHeaderRow}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
+            <Text style={[styles.profileHeaderTitle, { flex: 1 }]} numberOfLines={1}>
+              Student Profile
+            </Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Pressable
+                onPress={openEditModal}
+                style={[styles.headerEditPill, webNoOutline]}
+              >
+                <Edit3 size={14} color={tokens.deepPurple} />
+                <Text style={{ fontSize: 12, fontWeight: "700", color: tokens.deepPurple }}>Edit</Text>
+              </Pressable>
               <Pressable
                 onPress={onClose}
-                accessibilityLabel="Back to Students"
+                accessibilityLabel="Close"
                 style={[styles.headerIconCircle, webNoOutline]}
               >
-                <ArrowLeft size={18} color="#FFFFFF" />
+                <X size={18} color="#FFFFFF" />
               </Pressable>
-              <Text style={styles.profileHeaderTitle} numberOfLines={1}>
-                Student Profile
-              </Text>
             </View>
-            <Pressable
-              onPress={openEditModal}
-              style={[styles.headerEditPill, webNoOutline]}
-            >
-              <Edit3 size={14} color={tokens.deepPurple} />
-              <Text style={{ fontSize: 12, fontWeight: "700", color: tokens.deepPurple }}>Edit</Text>
-            </Pressable>
           </View>
         </LinearGradient>
 
@@ -1635,7 +1634,7 @@ const styles = StyleSheet.create({
     borderRadius: RADII.pill,
     borderWidth: 1,
     padding: 4,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowOffset: { width: 0, height: 4 },
     shadowRadius: 12,
@@ -1740,7 +1739,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 11,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.06,
     shadowOffset: { width: 0, height: 6 },
     shadowRadius: 14,
@@ -1756,7 +1755,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 14,
     gap: 4,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.06,
     shadowOffset: { width: 0, height: 6 },
     shadowRadius: 14,
@@ -1775,7 +1774,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     padding: 12,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.06,
     shadowOffset: { width: 0, height: 6 },
     shadowRadius: 14,
@@ -1877,7 +1876,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     padding: 14,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowOffset: { width: 0, height: 6 },
     shadowRadius: 18,

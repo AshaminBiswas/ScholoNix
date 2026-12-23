@@ -2353,6 +2353,8 @@ export interface TeacherAppThemeTokens {
   surfaceCard: string;
   surfaceElevated: string;
   surfaceBorder: string;
+  glassCardBg: string;
+  glassCardBorder: string;
   textPrimary: string;
   textSecondary: string;
   textMuted: string;
@@ -2361,6 +2363,8 @@ export interface TeacherAppThemeTokens {
   electricBlue: string;
   tileBg: string;
   tileBorder: string;
+  tileGradients: ParentDashboardThemeTokens["tileGradients"];
+  tileIcons: ParentDashboardThemeTokens["tileIcons"];
   lavenderBg: string;
   lavenderText: string;
   success: string;
@@ -2379,34 +2383,40 @@ export interface TeacherAppThemeTokens {
   tealTintText: string;
   navBg: string;
   navBorder: string;
-  navActiveGradient: readonly [string, string];
+  navActiveGradient: readonly [string, string, string];
 }
 
 export function getTeacherAppThemeTokens(mode: ResolvedThemeMode): TeacherAppThemeTokens {
+  const parent = getParentDashboardTokens(mode);
+
   if (mode === "dark") {
     return {
       mode: "dark",
       canvasBg: "#080B24",
-      canvasGradient: ["#080B24", "#0D1138", "#0B0F2E"],
-      headerGradient: ["#1E1B4B", "#4920B8", "#1D4ED8"],
-      sessionPillBg: "rgba(30, 27, 75, 0.72)",
-      sessionPillBorder: "rgba(255, 255, 255, 0.24)",
-      surfaceCard: "#141731",
-      surfaceElevated: "#1B2044",
-      surfaceBorder: "#2A305C",
-      textPrimary: "#F8FAFC",
-      textSecondary: "#CBD5E1",
-      textMuted: "#94A3B8",
+      canvasGradient: parent.canvasGradient,
+      headerGradient: parent.headerGradient,
+      sessionPillBg: "rgba(165, 43, 255, 0.34)",
+      sessionPillBorder: "rgba(255, 255, 255, 0.28)",
+      surfaceCard: parent.cardBg,
+      surfaceElevated: "#181C42",
+      surfaceBorder: parent.cardBorder,
+      glassCardBg: parent.glassCardBg,
+      glassCardBorder: parent.glassCardBorder,
+      textPrimary: parent.textPrimary,
+      textSecondary: "#E2E8F0",
+      textMuted: parent.textMuted,
       primary: "#A78BFA",
-      deepPurple: "#7C3AED",
-      electricBlue: "#60A5FA",
-      tileBg: "#1B1F42",
-      tileBorder: "#2E356B",
+      deepPurple: "#6815F5",
+      electricBlue: "#8BA6FF",
+      tileBg: "#181C42",
+      tileBorder: parent.tileBorder,
+      tileGradients: parent.tileGradients,
+      tileIcons: parent.tileIcons,
       lavenderBg: "#251E4D",
       lavenderText: "#DDD6FE",
       success: "#34D399",
-      successTintBg: "#064E3B",
-      successTintText: "#A7F3D0",
+      successTintBg: parent.presentBg,
+      successTintText: parent.presentText,
       warning: "#FBBF24",
       warningTintBg: "#451A03",
       warningTintText: "#FDE68A",
@@ -2418,49 +2428,53 @@ export function getTeacherAppThemeTokens(mode: ResolvedThemeMode): TeacherAppThe
       teal: "#2DD4BF",
       tealTintBg: "#134E4A",
       tealTintText: "#99F6E4",
-      navBg: "rgba(20, 23, 49, 0.96)",
-      navBorder: "#2E356B",
-      navActiveGradient: ["#7028E4", "#4920B8"],
+      navBg: parent.navBg,
+      navBorder: parent.navBorder,
+      navActiveGradient: parent.navActiveColors,
     };
   }
 
   return {
     mode: "light",
-    canvasBg: "#F4F1FF",
-    canvasGradient: ["#F6F3FF", "#F7F8FF", "#EFF3FF"],
-    headerGradient: ["#4920B8", "#7028E4", "#2878F0"],
-    sessionPillBg: "rgba(73, 32, 184, 0.62)",
-    sessionPillBorder: "rgba(255, 255, 255, 0.28)",
-    surfaceCard: "#F7F8FF",
+    canvasBg: "#ECEBFF",
+    canvasGradient: parent.canvasGradient,
+    headerGradient: parent.headerGradient,
+    sessionPillBg: "rgba(165, 43, 255, 0.38)",
+    sessionPillBorder: "rgba(255, 255, 255, 0.30)",
+    surfaceCard: parent.cardBg,
     surfaceElevated: "#FFFFFF",
-    surfaceBorder: "#E5E7F5",
-    textPrimary: "#17172E",
-    textSecondary: "#3E4160",
-    textMuted: "#595D7A",
-    primary: "#7028E4",
-    deepPurple: "#4920B8",
-    electricBlue: "#2878F0",
-    tileBg: "#F3EFFF",
-    tileBorder: "#E5E7F5",
-    lavenderBg: "#F1ECFF",
-    lavenderText: "#4920B8",
-    success: "#0B825B",
-    successTintBg: "#E6F9F2",
-    successTintText: "#065F46",
-    warning: "#9F6607",
-    warningTintBg: "#FFF4E5",
+    surfaceBorder: parent.cardBorder,
+    glassCardBg: parent.glassCardBg,
+    glassCardBorder: parent.glassCardBorder,
+    textPrimary: parent.textPrimary,
+    textSecondary: "#242A6B",
+    textMuted: parent.textMuted,
+    primary: "#6815F5",
+    deepPurple: "#080B63",
+    electricBlue: "#1535D9",
+    tileBg: "#F3EDFF",
+    tileBorder: "#FFFFFF",
+    tileGradients: parent.tileGradients,
+    tileIcons: parent.tileIcons,
+    lavenderBg: "#EFEAFF",
+    lavenderText: "#6815F5",
+    success: "#15803D",
+    successTintBg: parent.presentBg,
+    successTintText: parent.presentText,
+    warning: "#B45309",
+    warningTintBg: "#FEF3C7",
     warningTintText: "#92400E",
-    pink: "#EC4899",
-    pinkTintBg: "#FCE7F3",
+    pink: "#DB2777",
+    pinkTintBg: "#FFEFF7",
     pinkTintText: "#9D174D",
-    blueTintBg: "#EBF3FF",
-    blueTintText: "#1E40AF",
+    blueTintBg: "#EBF5FF",
+    blueTintText: "#1535D9",
     teal: "#0D9488",
     tealTintBg: "#E6F7F5",
-    tealTintText: "#115E59",
-    navBg: "rgba(255, 255, 255, 0.96)",
-    navBorder: "#E5E7F5",
-    navActiveGradient: ["#7028E4", "#4920B8"],
+    tealTintText: "#0F766E",
+    navBg: parent.navBg,
+    navBorder: parent.navBorder,
+    navActiveGradient: parent.navActiveColors,
   };
 }
 

@@ -15,7 +15,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import {
   Archive,
-  ArrowLeft,
   Bus,
   Calendar,
   CheckCircle2,
@@ -118,31 +117,13 @@ export function TeacherCircularsView(props: TeacherCircularsViewProps) {
     rightSlot?: React.ReactNode,
   ) => (
     <LinearGradient
-      colors={["#4920B8", "#7028E4", "#2878F0"]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
+      colors={["#080B63", "#1535D9", "#6815F5"]}
+      start={{ x: 0.1, y: 0 }}
+      end={{ x: 0.9, y: 1 }}
       style={styles.hero}
     >
       <View style={styles.heroRow}>
-        {showBack ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Back"
-            onPress={() => {
-              setMenuOpen(false);
-              if (view.kind === "preview") {
-                setView({ kind: "details", circularId: view.circular.id });
-              } else {
-                setView({ kind: "list" });
-              }
-            }}
-            style={styles.heroBtn}
-          >
-            <ArrowLeft size={20} color="#FFFFFF" />
-          </Pressable>
-        ) : (
-          <View style={styles.heroIconBox}>{icon}</View>
-        )}
+        <View style={styles.heroIconBox}>{icon}</View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={styles.heroTitle}>
             {title}
@@ -154,6 +135,23 @@ export function TeacherCircularsView(props: TeacherCircularsViewProps) {
           ) : null}
         </View>
         {rightSlot}
+        {showBack ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            onPress={() => {
+              setMenuOpen(false);
+              if (view.kind === "preview") {
+                setView({ kind: "details", circularId: view.circular.id });
+              } else {
+                setView({ kind: "list" });
+              }
+            }}
+            style={styles.heroBtn}
+          >
+            <X size={20} color="#FFFFFF" />
+          </Pressable>
+        ) : null}
       </View>
     </LinearGradient>
   );
@@ -287,7 +285,7 @@ export function TeacherCircularsView(props: TeacherCircularsViewProps) {
                 }
               }}
             >
-              <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.primaryBtn}>
+              <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.primaryBtn}>
                 <Download size={16} color="#FFFFFF" />
                 <Text style={styles.primaryBtnText}>
                   {t("circulars.downloadPdf", "Download PDF")}
@@ -471,7 +469,7 @@ export function TeacherCircularsView(props: TeacherCircularsViewProps) {
                   </Pressable>
                   {att.downloadUrl ? (
                     <Pressable onPress={() => props.onOpenAssetUrl(att.downloadUrl!)}>
-                      <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.dlCircleBtn}>
+                      <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.dlCircleBtn}>
                         <Download size={15} color="#FFFFFF" />
                       </LinearGradient>
                     </Pressable>
@@ -656,7 +654,7 @@ export function TeacherCircularsView(props: TeacherCircularsViewProps) {
                 onPress={() => props.onChangeFilters({ tab: tab.key, page: 1 })}
               >
                 {active ? (
-                  <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.tabActive}>
+                  <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.tabActive}>
                     <Text style={styles.tabTextActive}>{tab.label}</Text>
                   </LinearGradient>
                 ) : (
@@ -741,7 +739,7 @@ export function TeacherCircularsView(props: TeacherCircularsViewProps) {
               setFilterOpen(true);
             }}
           >
-            <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.filterBtn}>
+            <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.filterBtn}>
               <Filter size={18} color="#FFFFFF" />
             </LinearGradient>
           </Pressable>
@@ -766,7 +764,7 @@ export function TeacherCircularsView(props: TeacherCircularsViewProps) {
             </Text>
             <Text style={[styles.emptySub, { color: tokens.textSecondary }]}>{errorText}</Text>
             <Pressable onPress={props.onRefresh}>
-              <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.smallBtn}>
+              <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.smallBtn}>
                 <Text style={styles.smallBtnText}>Retry</Text>
               </LinearGradient>
             </Pressable>
@@ -892,7 +890,7 @@ export function TeacherCircularsView(props: TeacherCircularsViewProps) {
                 })
               }
             >
-              <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.smallBtn}>
+              <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.smallBtn}>
                 <Text style={styles.smallBtnText}>Reset Filters</Text>
               </LinearGradient>
             </Pressable>
@@ -926,7 +924,7 @@ export function TeacherCircularsView(props: TeacherCircularsViewProps) {
                   return (
                     <Pressable key={p} onPress={() => props.onChangeFilters({ page: p })}>
                       {active ? (
-                        <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.pageBtnActive}>
+                        <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.pageBtnActive}>
                           <Text style={{ color: "#FFFFFF", fontSize: 11, fontWeight: "700" }}>
                             {p}
                           </Text>
@@ -1055,7 +1053,7 @@ export function TeacherCircularsView(props: TeacherCircularsViewProps) {
                   props.onChangeFilters({ status: draftStatus, priority: draftPriority, page: 1 });
                 }}
               >
-                <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.primaryBtn}>
+                <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.primaryBtn}>
                   <Text style={styles.primaryBtnText}>
                     {t("circulars.applyFilters", "Apply Filters")}
                   </Text>

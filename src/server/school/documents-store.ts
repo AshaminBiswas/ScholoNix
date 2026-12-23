@@ -10,13 +10,18 @@ import type {
   CertificateTemplateRecord,
   IssuedCertificateRecord,
   RepositoryDocumentRecord,
+  VaultDocumentRecord,
+  VaultFolderRecord,
 } from "@/modules/documents/types";
 
 export interface TenantDocumentsState {
   nextCertificateSequence: number;
+  nextVaultDocSeq: number;
   documents: RepositoryDocumentRecord[];
   templates: CertificateTemplateRecord[];
   certificates: IssuedCertificateRecord[];
+  vaultFolders: VaultFolderRecord[];
+  vaultDocs: VaultDocumentRecord[];
 }
 
 const globalForDocs = globalThis as unknown as {
@@ -26,9 +31,12 @@ const globalForDocs = globalThis as unknown as {
 function defaultState(): TenantDocumentsState {
   return {
     nextCertificateSequence: 1,
+    nextVaultDocSeq: 1,
     documents: [],
     templates: [],
     certificates: [],
+    vaultFolders: [],
+    vaultDocs: [],
   };
 }
 
@@ -40,9 +48,15 @@ function normalizeState(raw: Partial<TenantDocumentsState> | null | undefined): 
       typeof raw.nextCertificateSequence === "number" && raw.nextCertificateSequence >= 1
         ? raw.nextCertificateSequence
         : 1,
+    nextVaultDocSeq:
+      typeof raw.nextVaultDocSeq === "number" && raw.nextVaultDocSeq >= 1
+        ? raw.nextVaultDocSeq
+        : 1,
     documents: Array.isArray(raw.documents) ? raw.documents : [],
     templates: Array.isArray(raw.templates) ? raw.templates : [],
     certificates: Array.isArray(raw.certificates) ? raw.certificates : [],
+    vaultFolders: Array.isArray(raw.vaultFolders) ? raw.vaultFolders : [],
+    vaultDocs: Array.isArray(raw.vaultDocs) ? raw.vaultDocs : [],
   };
 }
 

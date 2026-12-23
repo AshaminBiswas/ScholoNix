@@ -209,7 +209,7 @@ function formatFileSizeLabel(bytes: number): string {
   return kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
 }
 
-const ACTIVE_GRADIENT: readonly [string, string] = ["#7028E4", "#4920B8"];
+const ACTIVE_GRADIENT: readonly [string, string, string] = ["#A52BFF", "#6815F5", "#1535D9"];
 
 const MONTH_NAMES = [
   "January",
@@ -2554,8 +2554,8 @@ export default function TeacherHomeworkScreen() {
                                     webNoOutline,
                                     isActive
                                       ? {
-                                          backgroundColor: "#7028E4",
-                                          borderColor: "#7028E4",
+                                          backgroundColor: "#6815F5",
+                                          borderColor: "#6815F5",
                                         }
                                       : {
                                           borderColor: subtleBorder,
@@ -2661,7 +2661,7 @@ export default function TeacherHomeworkScreen() {
                                 webNoOutline,
                                 hasItems && {
                                   backgroundColor: isSelected
-                                    ? "#7028E4"
+                                    ? "#6815F5"
                                     : tokens.lavenderBg,
                                 },
                               ]}
@@ -2792,7 +2792,7 @@ export default function TeacherHomeworkScreen() {
                                     : isDark
                                       ? tokens.surfaceElevated
                                       : "#F7F8FF",
-                                  borderColor: isLoaded ? "#7028E4" : subtleBorder,
+                                  borderColor: isLoaded ? "#6815F5" : subtleBorder,
                                 },
                               ]}
                             >
@@ -3191,8 +3191,8 @@ export default function TeacherHomeworkScreen() {
                               styles.presetChip,
                               webNoOutline,
                               {
-                                backgroundColor: active ? "#7028E4" : tokens.lavenderBg,
-                                borderColor: active ? "#7028E4" : subtleBorder,
+                                backgroundColor: active ? "#6815F5" : tokens.lavenderBg,
+                                borderColor: active ? "#6815F5" : subtleBorder,
                               },
                             ]}
                           >
@@ -3255,7 +3255,7 @@ export default function TeacherHomeworkScreen() {
                               webNoOutline,
                               {
                                 borderWidth: selected ? 2 : 1,
-                                borderColor: selected ? "#7028E4" : subtleBorder,
+                                borderColor: selected ? "#6815F5" : subtleBorder,
                                 backgroundColor: selected
                                   ? isDark
                                     ? "rgba(112, 40, 228, 0.22)"
@@ -3271,7 +3271,7 @@ export default function TeacherHomeworkScreen() {
                                 style={[
                                   styles.subTypeIconBox,
                                   {
-                                    backgroundColor: selected ? "#7028E4" : tokens.lavenderBg,
+                                    backgroundColor: selected ? "#6815F5" : tokens.lavenderBg,
                                   },
                                 ]}
                               >
@@ -3297,7 +3297,7 @@ export default function TeacherHomeworkScreen() {
                             <View
                               style={[
                                 styles.radioOuter,
-                                { borderColor: selected ? "#7028E4" : subtleBorder },
+                                { borderColor: selected ? "#6815F5" : subtleBorder },
                               ]}
                             >
                               {selected ? <View style={styles.radioInner} /> : null}
@@ -3486,7 +3486,7 @@ export default function TeacherHomeworkScreen() {
                               webNoOutline,
                               {
                                 borderWidth: active ? 2 : 1,
-                                borderColor: active ? "#7028E4" : subtleBorder,
+                                borderColor: active ? "#6815F5" : subtleBorder,
                                 backgroundColor: active
                                   ? isDark
                                     ? "rgba(112, 40, 228, 0.24)"
@@ -3501,7 +3501,7 @@ export default function TeacherHomeworkScreen() {
                               style={[
                                 styles.assignTargetDot,
                                 active
-                                  ? { backgroundColor: "#7028E4", borderWidth: 0 }
+                                  ? { backgroundColor: "#6815F5", borderWidth: 0 }
                                   : { borderColor: tokens.textMuted, borderWidth: 1.5 },
                               ]}
                             />
@@ -3858,7 +3858,7 @@ export default function TeacherHomeworkScreen() {
                                 style={[
                                   styles.subViewBtn,
                                   webNoOutline,
-                                  active && { backgroundColor: "#7028E4" },
+                                  active && { backgroundColor: "#6815F5" },
                                 ]}
                               >
                                 <ModeIcon
@@ -4341,11 +4341,11 @@ export default function TeacherHomeworkScreen() {
                                           webNoOutline,
                                           {
                                             backgroundColor: active
-                                              ? "#7028E4"
+                                              ? "#6815F5"
                                               : isDark
                                                 ? tokens.surfaceElevated
                                                 : "#F7F8FF",
-                                            borderColor: active ? "#7028E4" : subtleBorder,
+                                            borderColor: active ? "#6815F5" : subtleBorder,
                                           },
                                         ]}
                                       >
@@ -4480,7 +4480,7 @@ export default function TeacherHomeworkScreen() {
                                   ]}
                                 >
                                   <LinearGradient
-                                    colors={["#7028E4", "#2878F0"]}
+                                    colors={["#6815F5", "#1535D9"]}
                                     start={{ x: 0, y: 0 }}
                                     end={{ x: 1, y: 0 }}
                                     style={[styles.progressFill, { width: `${pct}%` }]}
@@ -5359,11 +5359,11 @@ export default function TeacherHomeworkScreen() {
                         webNoOutline,
                         {
                           backgroundColor: active
-                            ? "#7028E4"
+                            ? "#6815F5"
                             : isDark
                               ? tokens.surfaceElevated
                               : "#F7F8FF",
-                          borderColor: active ? "#7028E4" : subtleBorder,
+                          borderColor: active ? "#6815F5" : subtleBorder,
                         },
                       ]}
                     >
@@ -5404,11 +5404,11 @@ export default function TeacherHomeworkScreen() {
                         webNoOutline,
                         {
                           backgroundColor: active
-                            ? "#7028E4"
+                            ? "#6815F5"
                             : isDark
                               ? tokens.surfaceElevated
                               : "#F7F8FF",
-                          borderColor: active ? "#7028E4" : subtleBorder,
+                          borderColor: active ? "#6815F5" : subtleBorder,
                         },
                       ]}
                     >
@@ -5452,7 +5452,7 @@ export default function TeacherHomeworkScreen() {
                             : isDark
                               ? tokens.surfaceElevated
                               : "#F7F8FF",
-                          borderColor: active ? "#7028E4" : subtleBorder,
+                          borderColor: active ? "#6815F5" : subtleBorder,
                         },
                       ]}
                     >
@@ -5613,7 +5613,7 @@ export default function TeacherHomeworkScreen() {
             >
               <View style={styles.subTypeLeft}>
                 <View
-                  style={[styles.subTypeIconBox, { backgroundColor: "#7028E4" }]}
+                  style={[styles.subTypeIconBox, { backgroundColor: "#6815F5" }]}
                 >
                   <FileText size={17} color="#FFFFFF" />
                 </View>
@@ -5925,8 +5925,8 @@ export default function TeacherHomeworkScreen() {
                         style={[
                           styles.checkboxSquare,
                           {
-                            backgroundColor: checked ? "#7028E4" : "transparent",
-                            borderColor: checked ? "#7028E4" : subtleBorder,
+                            backgroundColor: checked ? "#6815F5" : "transparent",
+                            borderColor: checked ? "#6815F5" : subtleBorder,
                           },
                         ]}
                       >
@@ -6230,7 +6230,7 @@ export default function TeacherHomeworkScreen() {
                               : isDark
                                 ? tokens.surfaceElevated
                                 : "#F7F8FF",
-                            borderColor: active ? "#7028E4" : subtleBorder,
+                            borderColor: active ? "#6815F5" : subtleBorder,
                           },
                         ]}
                       >
@@ -6246,8 +6246,8 @@ export default function TeacherHomeworkScreen() {
                           style={[
                             cfg.multi ? styles.checkboxSquare : styles.radioOuter,
                             {
-                              backgroundColor: cfg.multi && active ? "#7028E4" : "transparent",
-                              borderColor: active ? "#7028E4" : subtleBorder,
+                              backgroundColor: cfg.multi && active ? "#6815F5" : "transparent",
+                              borderColor: active ? "#6815F5" : subtleBorder,
                             },
                           ]}
                         >
@@ -6322,8 +6322,8 @@ export default function TeacherHomeworkScreen() {
                       styles.presetChip,
                       webNoOutline,
                       {
-                        backgroundColor: active ? "#7028E4" : tokens.lavenderBg,
-                        borderColor: active ? "#7028E4" : subtleBorder,
+                        backgroundColor: active ? "#6815F5" : tokens.lavenderBg,
+                        borderColor: active ? "#6815F5" : subtleBorder,
                       },
                     ]}
                   >
@@ -6491,7 +6491,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 4,
     gap: 2,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
@@ -6542,7 +6542,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     minHeight: 38,
     minWidth: 0,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.05,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
@@ -6567,7 +6567,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 3,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.07,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
@@ -6589,7 +6589,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
     overflow: "hidden",
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.09,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 6 },
@@ -6836,7 +6836,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 11,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.06,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 3 },
@@ -7280,7 +7280,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: "#7028E4",
+    backgroundColor: "#6815F5",
   },
   subSettingsBox: {
     borderWidth: 1,
@@ -7376,7 +7376,7 @@ const styles = StyleSheet.create({
     width: "100%",
     borderRadius: 16,
     overflow: "hidden",
-    shadowColor: "#7028E4",
+    shadowColor: "#6815F5",
     shadowOpacity: 0.3,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
@@ -7629,7 +7629,7 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   detailDlBtn: {
-    backgroundColor: "#7028E4",
+    backgroundColor: "#6815F5",
     borderRadius: 10,
     paddingHorizontal: 11,
     paddingVertical: 7,

@@ -15,6 +15,7 @@ import { useDriverStore } from "../src/stores/driver-store";
 function DriverAuthGate() {
   const { mode } = useAppTheme();
   const hydrated = useDriverStore((s) => s.hydrated);
+  const sessionValidating = useDriverStore((s) => s.sessionValidating);
   const token = useDriverStore((s) => s.token);
   const user = useDriverStore((s) => s.user);
   const preferredStaffMode = useDriverStore((s) => s.preferredStaffMode);
@@ -22,8 +23,10 @@ function DriverAuthGate() {
   const segments = useSegments();
   const router = useRouter();
 
+  const awaitingSessionCheck = Boolean(token && !user && sessionValidating);
+
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || awaitingSessionCheck) return;
     const segmentList: readonly string[] = segments;
     const inAuth = segmentList[0] === "(auth)";
     const currentLeaf = segmentList[1];
@@ -39,9 +42,18 @@ function DriverAuthGate() {
         router.replace("/(auth)/login");
       }
     }
-  }, [hydrated, onboardingCompleted, preferredStaffMode, router, segments, token, user]);
+  }, [
+    awaitingSessionCheck,
+    hydrated,
+    onboardingCompleted,
+    preferredStaffMode,
+    router,
+    segments,
+    token,
+    user,
+  ]);
 
-  if (!hydrated) {
+  if (!hydrated || awaitingSessionCheck) {
     return <AppLaunchSkeleton mode={mode} />;
   }
 

@@ -243,7 +243,7 @@ export const ParentDashboardView = React.memo(function ParentDashboardView({
   const guardianName = data.guardian?.fullName || user.name;
 
   const notifications = data.notifications ?? [];
-  const unreadCount = notifications.filter((n) => !(n.read ?? n.isRead)).length;
+  const unreadCount = notifications.filter((n) => !(n.read || n.isRead)).length;
 
   const feeTotalPaise =
     data.feeSummary.totalFeePaise ??

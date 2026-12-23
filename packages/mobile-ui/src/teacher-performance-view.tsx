@@ -39,7 +39,7 @@ import {
 
 export type PerformanceTab = "overview" | "students" | "trends" | "reports";
 
-const ACTIVE_GRADIENT: readonly [string, string] = ["#7028E4", "#4920B8"];
+const ACTIVE_GRADIENT: readonly [string, string, string] = ["#A52BFF", "#6815F5", "#1535D9"];
 const webNoOutline =
   Platform.OS === "web" ? ({ outlineStyle: "none", outlineWidth: 0 } as never) : undefined;
 
@@ -431,8 +431,8 @@ export function TeacherPerformanceView({
                 <Svg width="100%" height={160} viewBox="0 0 340 155">
                   <Defs>
                     <SvgGrad id="perfAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <Stop offset="0%" stopColor="#7028E4" stopOpacity="0.26" />
-                      <Stop offset="100%" stopColor="#7028E4" stopOpacity="0.02" />
+                      <Stop offset="0%" stopColor="#6815F5" stopOpacity="0.26" />
+                      <Stop offset="100%" stopColor="#6815F5" stopOpacity="0.02" />
                     </SvgGrad>
                   </Defs>
                   {[
@@ -793,7 +793,7 @@ export function TeacherPerformanceView({
                       ]}
                     >
                       <LinearGradient
-                        colors={["#7028E4", "#2878F0"]}
+                        colors={["#6815F5", "#1535D9"]}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 0 }}
                         style={{

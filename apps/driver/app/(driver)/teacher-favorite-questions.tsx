@@ -61,8 +61,8 @@ if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental
 
 type SortOrder = "newest" | "oldest" | "az" | "za";
 
-const ACTIVE_GRADIENT: readonly [string, string] = ["#7028E4", "#4920B8"];
-const PINK_GRADIENT: readonly [string, string] = ["#EC4899", "#7028E4"];
+const ACTIVE_GRADIENT: readonly [string, string, string] = ["#A52BFF", "#6815F5", "#1535D9"];
+const PINK_GRADIENT: readonly [string, string] = ["#EC4899", "#6815F5"];
 const PER_PAGE = 4;
 
 const QUESTION_TYPES: Array<{ value: TeacherQuestionType; label: string }> = [
@@ -1124,7 +1124,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.1,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 6 },
@@ -1193,7 +1193,7 @@ const styles = StyleSheet.create({
     borderRadius: RADII.card,
     borderWidth: 1,
     padding: 14,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },

@@ -27,7 +27,6 @@ import Svg, {
 } from "react-native-svg";
 import {
   ArrowDown,
-  ArrowLeft,
   Award,
   BarChart3,
   BookOpen,
@@ -82,7 +81,7 @@ import { useDriverStore } from "../../src/stores/driver-store";
 
 type EvalTab = "evaluate" | "summary" | "report";
 
-const ACTIVE_GRADIENT: readonly [string, string] = ["#7028E4", "#2878F0"];
+const ACTIVE_GRADIENT: readonly [string, string] = ["#6815F5", "#1535D9"];
 const webNoOutline =
   Platform.OS === "web" ? ({ outlineStyle: "none", outlineWidth: 0 } as never) : undefined;
 
@@ -2119,20 +2118,6 @@ export default function TeacherExamEvaluationScreen() {
           <StaggeredSection index={2}>
             <View style={styles.bottomActionsGrid}>
               <AnimatedScaleTile
-                onPress={() => router.push("/(driver)/teacher-exams" as Href)}
-                containerStyle={{ flex: 1 }}
-                style={[
-                  styles.bottomBackBtn,
-                  { backgroundColor: surfaceCardBg, borderColor: tokens.primary },
-                ]}
-              >
-                <ArrowLeft size={16} color={tokens.primary} />
-                <Text style={[styles.bottomBackText, { color: tokens.primary }]} numberOfLines={1}>
-                  Back to Exam
-                </Text>
-              </AnimatedScaleTile>
-
-              <AnimatedScaleTile
                 onPress={() => {
                   if (!selectedExam) {
                     setToast({ ok: false, text: "No exam available to publish." });
@@ -2266,7 +2251,7 @@ export default function TeacherExamEvaluationScreen() {
             {evalRow ? (
               <>
                 <LinearGradient
-                  colors={["#4920B8", "#7028E4"]}
+                  colors={["#080B63", "#6815F5"]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={styles.wsModalHeader}
@@ -2590,7 +2575,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     padding: 14,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.08,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },

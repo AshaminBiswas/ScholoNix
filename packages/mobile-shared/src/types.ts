@@ -3232,3 +3232,904 @@ export interface CircularsWorkspaceResponse {
   };
   circulars: CircularItemDTO[];
 }
+
+export type TeacherLeaveDurationOption =
+  | "FULL_DAY"
+  | "HALF_DAY_FIRST"
+  | "HALF_DAY_SECOND"
+  | "MULTIPLE_DAYS";
+
+export type TeacherLeaveSessionFilter = "current" | "previous" | "all";
+
+export interface TeacherLeaveBalanceKPIs {
+  totalLeave: number;
+  availed: number;
+  pending: number;
+  remaining: number;
+  utilizedPct: number;
+  sessionLabel: string;
+}
+
+export interface TeacherLeaveHistoryRecordDTO extends TeacherLeaveRequestItem {
+  referenceCode: string;
+  leaveTypeLabel: string;
+  durationLabel: string;
+  actionDateLabel: string;
+  sessionBucket: "current" | "previous";
+  resolvedAttachments: Array<
+    TeacherLeaveAttachmentItem & {
+      previewUrl?: string | null;
+      downloadUrl?: string | null;
+    }
+  >;
+}
+
+export interface TeacherLeaveWorkspaceDTO {
+  success: true;
+  scope: "TEACHER" | "LEADERSHIP";
+  currentSession: string;
+  previousSession: string;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+    maxFileSizeBytes: number;
+  };
+  kpis: TeacherLeaveBalanceKPIs;
+  balance: TeacherLeaveBalanceSummary;
+  policy: TeacherLeavePolicyConfig;
+  recentRequests: TeacherLeaveHistoryRecordDTO[];
+  items: TeacherLeaveHistoryRecordDTO[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+  pendingApprovalsCount: number;
+  approvalTargets: string;
+  canApprove: boolean;
+}
+
+export type CalendarEventCategoryFilter =
+  | "all"
+  | "academic"
+  | "examination"
+  | "event"
+  | "holiday"
+  | "meeting";
+
+export type CalendarEventStatusFilter = "all" | "upcoming" | "ongoing" | "completed";
+export type CalendarEventViewTab = "calendar" | "events" | "academic" | "holiday";
+
+export interface CalendarEventAttachmentDTO {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  fileSizeBytes: number;
+  sizeKb: number;
+  extension: string;
+  storageKey: string;
+  storageProvider: "imagekit" | "r2" | "local" | "memory";
+  previewUrl: string;
+  downloadUrl: string;
+}
+
+export interface CalendarEventItemDTO {
+  id: string;
+  title: string;
+  description: string;
+  categoryKey: Exclude<CalendarEventCategoryFilter, "all">;
+  categoryLabel: string;
+  statusKey: Exclude<CalendarEventStatusFilter, "all">;
+  statusLabel: string;
+  startDate: string;
+  endDate: string;
+  startTime: string | null;
+  endTime: string | null;
+  isAllDay: boolean;
+  timeLabel: string;
+  dateLabel: string;
+  venueName: string;
+  organizerName: string;
+  classScope: string;
+  sectionsLabel: string;
+  academicYear: string;
+  attachments: CalendarEventAttachmentDTO[];
+}
+
+export interface CalendarEventsWorkspaceDTO {
+  success: true;
+  canWrite: boolean;
+  role: string;
+  academicYear: string;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+    maxFileSizeBytes: number;
+  };
+  stats: {
+    total: number;
+    upcoming: number;
+    ongoing: number;
+    completed: number;
+  };
+  events: CalendarEventItemDTO[];
+  upcomingEvents: CalendarEventItemDTO[];
+  allFilteredEvents: CalendarEventItemDTO[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export type DutyRangeMode = "this-week" | "this-month" | "custom" | "all";
+
+export interface DutyAssignmentDTO {
+  id: string;
+  referenceCode: string;
+  title: string;
+  category: string;
+  teacherUserId: string | null;
+  teacherName: string;
+  assignedByName: string;
+  dutyDate: string;
+  dayShort: string;
+  dateShort: string;
+  fullDate: string;
+  startTime: string;
+  endTime: string;
+  timeLabel: string;
+  location: string;
+  locationDetail: string;
+  status: string;
+  instructions: string;
+  remarks: string;
+  attachment: {
+    fileName: string;
+    mimeType: string;
+    fileSizeBytes: number;
+    storageKey: string;
+    storageProvider: string;
+    previewUrl: string;
+    downloadUrl: string;
+  } | null;
+}
+
+export interface DutyRosterWorkspaceDTO {
+  success: true;
+  canManage: boolean;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+    maxFileSizeBytes: number;
+  };
+  week: {
+    startDate: string;
+    endDate: string;
+    label: string;
+  };
+  todayDate: string;
+  todayDuties: DutyAssignmentDTO[];
+  weeklyDuties: DutyAssignmentDTO[];
+  summary: {
+    total: number;
+    completed: number;
+    upcoming: number;
+    pending: number;
+  };
+  teacherOptions: string[];
+  allDuties: DutyAssignmentDTO[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+// =============================================================================
+// Staff Directory (Teacher Read-Only, Admin/Principal Manage)
+// =============================================================================
+
+export type StaffDirectoryCategory =
+  | "Teachers"
+  | "Academic"
+  | "Administrative"
+  | "Support Staff";
+
+export type StaffDirectoryCategoryFilter = "all" | StaffDirectoryCategory;
+
+export type StaffDirectorySort =
+  | "name-asc"
+  | "name-desc"
+  | "joined-desc"
+  | "joined-asc"
+  | "designation"
+  | "department";
+
+export type StaffAvailabilityStatus =
+  | "Online"
+  | "Offline"
+  | "Busy"
+  | "On Leave"
+  | "Do Not Disturb";
+
+export interface StaffDirectoryDocumentDTO {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  fileSizeBytes: number;
+  storageKey: string;
+  storageProvider: string;
+  previewUrl: string;
+  downloadUrl: string;
+}
+
+export interface StaffDirectoryMemberDTO {
+  id: string;
+  employeeCode: string;
+  userId: string | null;
+  teacherProfileId: string | null;
+  name: string;
+  initials: string;
+  avatarUrl: string | null;
+  designation: string;
+  designationKey: string;
+  category: StaffDirectoryCategory;
+  department: string;
+  email: string;
+  phone: string;
+  extension: string;
+  availability: StaffAvailabilityStatus;
+  empStatus: "Active" | "On Leave" | "Inactive";
+  empType: "Full Time" | "Part Time" | "Contract" | "Temporary";
+  gender: string;
+  joiningDate: string | null;
+  joiningLabel: string;
+  qualification: string;
+  experienceYears: number;
+  experienceLabel: string;
+  subjects: string[];
+  classes: string[];
+  responsibilities: string;
+  workLocation: string;
+  documents: StaffDirectoryDocumentDTO[];
+}
+
+export interface StaffDirectoryWorkspaceDTO {
+  success: true;
+  canManage: boolean;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+    maxAvatarBytes: number;
+    maxDocumentBytes: number;
+  };
+  categoryCounts: {
+    all: number;
+    Teachers: number;
+    Academic: number;
+    Administrative: number;
+    "Support Staff": number;
+  };
+  filterOptions: {
+    departments: string[];
+    designations: string[];
+  };
+  items: StaffDirectoryMemberDTO[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+// =============================================================================
+// Library Portal (Teacher, Student, Parent Read-Only; Admin/Librarian Manage)
+// =============================================================================
+
+export type LibraryPortalViewMode = "home" | "browse" | "loans" | "requests" | "fines" | "desk";
+
+export type LibraryPortalSort =
+  | "recent"
+  | "title_asc"
+  | "title_desc"
+  | "author_asc"
+  | "year_desc"
+  | "year_asc"
+  | "most_borrowed"
+  | "most_available";
+
+export type LibraryPortalLoanTab = "all" | "active" | "returned" | "overdue" | "renewed";
+export type LibraryPortalLoanSort =
+  | "due_asc"
+  | "due_desc"
+  | "recent"
+  | "oldest"
+  | "title_asc"
+  | "title_desc"
+  | "returned_recent";
+export type LibraryPortalRequestFilter = "all" | "pending" | "approved" | "rejected" | "cancelled";
+export type LibraryPortalFineTab = "all" | "pending" | "paid";
+export type LibraryPortalFineCategoryFilter = "all" | "Late Return" | "Damaged Book" | "Lost Book";
+export type LibraryPortalFineSort = "recent" | "oldest" | "highest" | "lowest";
+
+export interface LibraryPortalBookDTO {
+  id: string;
+  accessionCode: string;
+  isbn: string;
+  title: string;
+  author: string;
+  publisher: string;
+  categoryId: string;
+  category: string;
+  shelf: string;
+  rack: string;
+  year: number | null;
+  edition: string;
+  language: string;
+  bookType: string;
+  description: string;
+  coverUrl: string | null;
+  attachmentUrl: string | null;
+  attachmentName: string | null;
+  totalCopies: number;
+  availableCopies: number;
+  issuedCopies: number;
+  reservedCopies: number;
+  borrowCount: number;
+  availability: "available" | "issued";
+  createdAt: string;
+}
+
+export interface LibraryPortalTimelineDTO {
+  step: string;
+  date: string;
+  done: boolean;
+}
+
+export interface LibraryPortalLoanDTO {
+  id: string;
+  loanCode: string;
+  bookId: string;
+  title: string;
+  author: string;
+  category: string;
+  isbn: string;
+  coverUrl: string | null;
+  memberName: string;
+  issueDate: string;
+  dueDate: string;
+  returnDate: string | null;
+  status: "active" | "returned" | "overdue";
+  daysRemaining: number;
+  overdueDays: number;
+  renewalCount: number;
+  maxRenewals: number;
+  renewalStatus: string;
+  fineAmountPaise: number;
+  finePaid: boolean;
+  timeline: LibraryPortalTimelineDTO[];
+}
+
+export interface LibraryPortalRequestDTO {
+  id: string;
+  requestCode: string;
+  bookId: string | null;
+  bookTitle: string;
+  author: string;
+  isbn: string;
+  category: string;
+  reason: string;
+  priority: "Normal" | "High" | "Urgent";
+  additionalRemarks: string;
+  status: "pending" | "approved" | "rejected" | "cancelled";
+  requestedByName: string;
+  requestedAt: string;
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  reviewRemarks: string | null;
+  expectedAvailabilityDate: string;
+  coverUrl: string | null;
+  timeline: LibraryPortalTimelineDTO[];
+}
+
+export interface LibraryPortalFinePolicyDTO {
+  lateFeePerDayPaise: number;
+  gracePeriodDays: number;
+  maxLateCapPaise: number;
+  paymentDueDays: number;
+  disputeWindowDays: number;
+  maxActiveLoans: number;
+  loanPeriodDays: number;
+  maxRenewals: number;
+  updatedAt: string | null;
+}
+
+export interface LibraryPortalFineDisputeDTO {
+  id: string;
+  fineCode: string;
+  loanId: string;
+  category: string;
+  description: string;
+  status: "Pending Review" | "Resolved" | "Rejected";
+  raisedByName: string;
+  resolutionRemarks: string | null;
+  reviewedByName: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+}
+
+export interface LibraryPortalFineDTO {
+  id: string;
+  fineCode: string;
+  loanId: string;
+  loanCode: string;
+  bookTitle: string;
+  author: string;
+  isbn: string;
+  coverUrl: string | null;
+  category: "Late Return" | "Damaged Book" | "Lost Book";
+  reason: string;
+  calculationLabel: string;
+  overdueDays: number;
+  chargeableDays: number;
+  amountPaise: number;
+  paidAmountPaise: number;
+  outstandingAmountPaise: number;
+  paid: boolean;
+  issueDate: string;
+  dueDate: string;
+  returnDate: string | null;
+  assessedDate: string;
+  paymentDate: string | null;
+  paymentMethod: string | null;
+  paymentRef: string | null;
+  timeline: LibraryPortalTimelineDTO[];
+  disputes: LibraryPortalFineDisputeDTO[];
+}
+
+export interface LibraryPortalDeskSummaryDTO {
+  activeLoans: number;
+  dueToday: number;
+  overdueLoans: number;
+  returnedToday: number;
+  totalReturned: number;
+  recentReturns: LibraryPortalLoanDTO[];
+}
+
+export interface LibraryPortalWorkspaceDTO {
+  success: true;
+  canManageLibrary: boolean;
+  viewerRole: string;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+    maxCoverBytes: number;
+    maxFileBytes: number;
+  };
+  overview: {
+    totalTitles: number;
+    totalCopies: number;
+    availableCopies: number;
+    issuedCopies: number;
+    newArrivals: number;
+  };
+  mySummary: {
+    activeLoans: number;
+    nextDueInDays: number | null;
+    overdueLoans: number;
+    totalBorrowed: number;
+    pendingRequests: number;
+    totalFinesPaise: number;
+    unpaidFinesPaise: number;
+  };
+  categories: Array<{
+    id: string;
+    name: string;
+    count: number;
+  }>;
+  filterOptions: {
+    categories: string[];
+    languages: string[];
+    bookTypes: string[];
+    years: number[];
+  };
+  recentBooks: LibraryPortalBookDTO[];
+  books: LibraryPortalBookDTO[];
+  booksPagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+  loans: LibraryPortalLoanDTO[];
+  loanCounts: {
+    all: number;
+    active: number;
+    returned: number;
+    overdue: number;
+    renewed: number;
+  };
+  loansPagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+  requests: LibraryPortalRequestDTO[];
+  requestCounts: {
+    all: number;
+    pending: number;
+    approved: number;
+    rejected: number;
+    cancelled: number;
+  };
+  requestsPagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+  fines: LibraryPortalFineDTO[];
+  fineCounts: {
+    all: number;
+    pending: number;
+    paid: number;
+  };
+  fineSummary: {
+    totalOutstandingPaise: number;
+    paidAmountPaise: number;
+    pendingAmountPaise: number;
+    overdueBooks: number;
+  };
+  finesPagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+  finePolicy: LibraryPortalFinePolicyDTO;
+  deskSummary: LibraryPortalDeskSummaryDTO;
+}
+
+// =============================================================================
+// Documents Portal (Teacher, Student, Parent Read-Only; Admin/Principal Manage)
+// =============================================================================
+
+export type DocumentsPortalTab = "all" | "my" | "shared" | "starred" | "recent";
+export type DocumentsPortalTypeFilter = "all" | "PDF" | "DOCX" | "XLSX" | "PPTX" | "IMAGE";
+export type DocumentsPortalAccessFilter = "all" | "Private" | "Shared";
+
+export interface DocumentsPortalFolderDTO {
+  id: string;
+  name: string;
+  iconKey: "school" | "groups" | "assignment" | "campaign" | "verified_user" | "folder";
+  tone: "warning" | "blue" | "lavender" | "success" | "pink";
+  itemCount: number;
+  createdAt: string;
+}
+
+export interface DocumentsPortalFileDTO {
+  id: string;
+  docCode: string;
+  source: "vault" | "repository";
+  name: string;
+  type: "PDF" | "DOCX" | "XLSX" | "PPTX" | "IMAGE" | "TXT" | "OTHER";
+  extLabel: string;
+  sizeBytes: number;
+  sizeLabel: string;
+  uploadedAt: string;
+  uploadedAtLabel: string;
+  folderId: string;
+  folderName: string;
+  ownerName: string;
+  isMyUpload: boolean;
+  shared: boolean;
+  permission: "Private" | "View Only" | "Download" | "Edit";
+  starred: boolean;
+  downloads: number;
+  version: string;
+  description: string;
+  previewUrl: string | null;
+  downloadUrl: string | null;
+  activity: string[];
+}
+
+export interface DocumentsPortalWorkspaceDTO {
+  success: true;
+  canManageDocuments: boolean;
+  viewerRole: string;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+    maxFileBytes: number;
+  };
+  stats: {
+    total: number;
+    files: number;
+    folders: number;
+    starred: number;
+  };
+  folders: DocumentsPortalFolderDTO[];
+  documents: DocumentsPortalFileDTO[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+// =============================================================================
+// Help & Support Hub (Teacher, Student, Parent, Admin; Drivers Denied)
+// =============================================================================
+
+export type HelpTicketStatus =
+  | "Open"
+  | "In Progress"
+  | "Waiting for Response"
+  | "Resolved"
+  | "Closed";
+
+export type HelpTicketPriority = "Low" | "Medium" | "High" | "Urgent";
+
+export interface HelpSupportAttachmentDTO {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  fileSizeBytes: number;
+  storageKey: string;
+  storageProvider: string;
+  previewUrl: string;
+  downloadUrl: string;
+}
+
+export interface HelpSupportTicketMessageDTO {
+  id: string;
+  sender: "user" | "agent";
+  authorName: string;
+  timeLabel: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface HelpSupportTicketDTO {
+  id: string;
+  ticketCode: string;
+  subject: string;
+  category: string;
+  priority: HelpTicketPriority;
+  module: string;
+  status: HelpTicketStatus;
+  description: string;
+  createdByUserId: string;
+  createdByName: string;
+  createdByRole: string;
+  assignedAgentName: string;
+  assignedAgentRole: string;
+  attachments: HelpSupportAttachmentDTO[];
+  timeline: string[];
+  messages: HelpSupportTicketMessageDTO[];
+  createdAt: string;
+  updatedAt: string;
+  createdAtLabel: string;
+}
+
+export interface HelpSupportFaqDTO {
+  id: string;
+  category: string;
+  question: string;
+  answer: string;
+  helpful: number;
+  notHelpful: number;
+  userVote: "up" | "down" | null;
+}
+
+export interface HelpSupportGuideDTO {
+  id: string;
+  title: string;
+  category: string;
+  readTime: string;
+  steps: string[];
+  bookmarked: boolean;
+}
+
+export interface HelpSupportVideoDTO {
+  id: string;
+  title: string;
+  category: string;
+  duration: string;
+  viewsLabel: string;
+  summary: string;
+  videoUrl: string | null;
+}
+
+export interface HelpSupportChatMessageDTO {
+  id: string;
+  sender: "user" | "agent";
+  authorName: string;
+  text: string;
+  timeLabel: string;
+  createdAt: string;
+}
+
+export interface HelpSupportContactDTO {
+  phone: string;
+  email: string;
+  whatsapp: string;
+  hoursLabel: string;
+}
+
+export interface HelpSupportWorkspaceDTO {
+  success: true;
+  canManageSupport: boolean;
+  viewerRole: string;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+    maxFileBytes: number;
+  };
+  contact: HelpSupportContactDTO;
+  ticketCounts: {
+    all: number;
+    open: number;
+    inProgress: number;
+    resolved: number;
+  };
+  tickets: HelpSupportTicketDTO[];
+  faqs: HelpSupportFaqDTO[];
+  guides: HelpSupportGuideDTO[];
+  videos: HelpSupportVideoDTO[];
+  chatMessages: HelpSupportChatMessageDTO[];
+}
+
+// =============================================================================
+// App Settings (Self-Scoped for Teacher, Student, Parent, Admin, Driver)
+// =============================================================================
+
+export type AppSettingsThemeMode = "light" | "dark" | "system";
+export type AppSettingsLocaleCode = "en" | "hi" | "ar";
+export type AppSettingsTextSize = "small" | "medium" | "large";
+export type AppSettingsTwoFactorMethod = "SMS OTP" | "Email OTP" | "Authenticator App";
+
+export interface AppSettingsNotificationsDTO {
+  push: boolean;
+  attendance: boolean;
+  schedule: boolean;
+  assignments: boolean;
+  exams: boolean;
+  students: boolean;
+  announcements: boolean;
+  messages: boolean;
+  leave: boolean;
+}
+
+export interface AppSettingsDeviceDTO {
+  id: string;
+  name: string;
+  platform: string;
+  lastActiveLabel: string;
+  location: string;
+  current: boolean;
+}
+
+export interface AppSettingsRatingDTO {
+  rating: number;
+  feedback: string;
+  submittedAt: string;
+}
+
+export interface AppSettingsWorkspaceDTO {
+  success: true;
+  userId: string;
+  role: string;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+    maxAvatarBytes: number;
+  };
+  avatarUrl: string | null;
+  preferences: {
+    theme: AppSettingsThemeMode;
+    language: AppSettingsLocaleCode;
+    textSize: AppSettingsTextSize;
+    autoDownload: boolean;
+    cacheSizeMb: number;
+  };
+  notifications: AppSettingsNotificationsDTO;
+  security: {
+    twoFactorEnabled: boolean;
+    twoFactorMethod: AppSettingsTwoFactorMethod;
+    emailVerified: boolean;
+    phoneVerified: boolean;
+    devices: AppSettingsDeviceDTO[];
+  };
+  about: {
+    appVersion: string;
+    buildNumber: string;
+    lastRating: AppSettingsRatingDTO | null;
+  };
+}
+
+export type TeacherProfileGender = "Female" | "Male" | "Other";
+export type TeacherProfileBloodGroup =
+  | "O+"
+  | "O-"
+  | "A+"
+  | "A-"
+  | "B+"
+  | "B-"
+  | "AB+"
+  | "AB-";
+export type TeacherProfileMaritalStatus = "Married" | "Single" | "Prefer not to say";
+
+export interface TeacherProfileActivityDTO {
+  id: string;
+  title: string;
+  description: string;
+  dateLabel: string;
+  createdAt: string;
+}
+
+export interface TeacherProfileDTO {
+  success: true;
+  userId: string;
+  role: string;
+  storage: {
+    activeProvider: "imagekit" | "r2" | "local" | "memory";
+    imagekitConfigured: boolean;
+    r2Configured: boolean;
+    maxPhotoBytes: number;
+  };
+  avatarUrl: string | null;
+  personal: {
+    fullName: string;
+    dob: string;
+    gender: TeacherProfileGender;
+    bloodGroup: TeacherProfileBloodGroup;
+    maritalStatus: TeacherProfileMaritalStatus;
+    currentAddress: string;
+  };
+  contact: {
+    phone: string;
+    email: string;
+    emergencyContact: string;
+    permanentAddress: string;
+  };
+  employment: {
+    employeeId: string;
+    designation: string;
+    department: string;
+    joiningDate: string;
+    subjects: string[];
+    assignedClasses: string[];
+  };
+  activity: TeacherProfileActivityDTO[];
+  updatedAt: string | null;
+}
+
+export interface UpdateTeacherProfilePayload {
+  fullName: string;
+  dob: string;
+  gender: TeacherProfileGender;
+  bloodGroup: TeacherProfileBloodGroup;
+  maritalStatus: TeacherProfileMaritalStatus;
+  currentAddress: string;
+  phone: string;
+  email: string;
+  emergencyContact: string;
+  permanentAddress?: string;
+  otpCode?: string;
+}

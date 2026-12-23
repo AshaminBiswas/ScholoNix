@@ -163,7 +163,7 @@ export default function CampusEventsScreen() {
         : t("dashboard.parentRole");
 
   const notifications = payload?.notifications ?? [];
-  const unreadCount = notifications.filter((n) => !(n.read ?? n.isRead)).length;
+  const unreadCount = notifications.filter((n) => !(n.read || n.isRead)).length;
 
   const { events, liveUpdates, participationCount } = useMemo(() => {
     const snapshot = (eventsQuery.data?.snapshot ?? {}) as {

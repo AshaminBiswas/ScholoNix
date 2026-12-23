@@ -227,7 +227,7 @@ export function NotificationsView({
     return sorted.map((item) => {
       const { category, iconKind } = classifyNotification(item);
       const group = resolveDateGroup(item.createdAt);
-      const isRead = Boolean(item.read ?? item.isRead ?? optimisticReadIds[item.id]);
+      const isRead = Boolean(item.read || item.isRead || optimisticReadIds[item.id]);
       const timeLabel = formatNotifTime(
         item.createdAt,
         group,
@@ -299,8 +299,15 @@ export function NotificationsView({
   const handleOpenCard = (entry: (typeof filtered)[number]) => {
     if (!entry.isRead) {
       animateLayout();
-      setOptimisticReadIds((prev) => ({ ...prev, [entry.item.id]: true }));
-      void onMarkRead(entry.item.id);
+      const targetId = entry.item.id;
+      setOptimisticReadIds((prev) => ({ ...prev, [targetId]: true }));
+      void Promise.resolve(onMarkRead(targetId)).catch(() => {
+        setOptimisticReadIds((prev) => {
+          const next = { ...prev };
+          delete next[targetId];
+          return next;
+        });
+      });
     }
     setSelectedItem({
       item: entry.item,

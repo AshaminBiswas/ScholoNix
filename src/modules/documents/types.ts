@@ -40,6 +40,49 @@ export interface RepositoryDocumentRecord {
   downloadCount: number;
 }
 
+export type VaultDocumentType = "PDF" | "DOCX" | "XLSX" | "PPTX" | "IMAGE" | "TXT" | "OTHER";
+export type VaultDocumentPermission = "Private" | "View Only" | "Download" | "Edit";
+export type VaultAudienceRole = "TEACHER" | "STUDENT" | "PARENT" | "STAFF" | "ALL";
+
+export interface VaultFolderRecord {
+  id: string;
+  schoolId: string;
+  name: string;
+  iconKey: "school" | "groups" | "assignment" | "campaign" | "verified_user" | "folder";
+  tone: "warning" | "blue" | "lavender" | "success" | "pink";
+  createdByUserId: string;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VaultDocumentRecord {
+  id: string;
+  schoolId: string;
+  docCode: string;
+  name: string;
+  type: VaultDocumentType;
+  extLabel: string;
+  folderId: string;
+  ownerUserId: string;
+  ownerName: string;
+  shared: boolean;
+  permission: VaultDocumentPermission;
+  audienceRoles: VaultAudienceRole[];
+  starred: boolean;
+  downloads: number;
+  version: string;
+  description: string;
+  fileName: string | null;
+  mimeType: string | null;
+  fileSizeBytes: number;
+  storageKey: string | null;
+  storageProvider: string | null;
+  activity: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type CertificateType = "BONAFIDE" | "CHARACTER" | "TRANSFER";
 
 export type CertificateStatus = "ISSUED" | "REVOKED";

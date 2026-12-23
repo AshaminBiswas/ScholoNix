@@ -127,7 +127,7 @@ export default function CampusResourcesScreen() {
     (payload?.notifications ??
       (res?.role === "TEACHER" ? res.payload.notifications : undefined)) ??
     [];
-  const unreadCount = notifications.filter((n) => !(n.read ?? n.isRead)).length;
+  const unreadCount = notifications.filter((n) => !(n.read || n.isRead)).length;
 
   const bookmarkCacheKey = useMemo(() => {
     const scope = selectedChild?.id ?? selectedChildId ?? user?.id ?? "default";

@@ -187,7 +187,7 @@ export const communicationStore = {
       targetClasses: n.targetClasses,
       audienceRoles: n.audienceRoles,
       createdAt: n.createdAt,
-      isRead: n.readByUserIds.includes(userId),
+      isRead: Array.isArray(n.readByUserIds) && n.readByUserIds.includes(userId),
     };
   },
 };

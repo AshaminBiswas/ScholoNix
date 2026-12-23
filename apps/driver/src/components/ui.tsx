@@ -16,17 +16,20 @@ import {
 import { useIsFocused } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import Svg, { Circle, Path } from "react-native-svg";
+import Svg, {
+  Circle,
+  Defs,
+  LinearGradient as SvgLinearGradient,
+  Path,
+  Stop,
+} from "react-native-svg";
 import { useTranslation } from "react-i18next";
 import {
-  ArrowLeft,
   Bell,
   Calendar,
   ChevronDown,
   MessageSquare,
-  Moon,
   RefreshCw,
-  Sun,
   WifiOff,
 } from "lucide-react-native";
 import {
@@ -37,6 +40,8 @@ import {
   TYPOGRAPHY,
 } from "@scholonix/mobile-shared";
 import {
+  HeaderSchoolBuildingSvg,
+  SchoolLogoBadge,
   SkeletonBlock,
   useSmoothFocusEntrance,
   useSmoothKeyTransition,
@@ -308,9 +313,8 @@ export function TeacherDashboardHeader({
   onPressAvatar?: () => void;
 }) {
   const { t } = useTranslation();
-  const { mode, toggleTheme } = useAppTheme();
+  const { mode } = useAppTheme();
   const tokens = useMemo(() => getTeacherAppThemeTokens(mode), [mode]);
-  const validLogo = resolveValidMediaUrl(schoolLogoUrl);
   const [sessionOpen, setSessionOpen] = useState(false);
   const menuMotion = useSmoothKeyTransition(sessionOpen, 4);
 
@@ -318,55 +322,53 @@ export function TeacherDashboardHeader({
     <View style={[styles.dashHeroOuter, sessionOpen && styles.dashHeroOuterMenuOpen]}>
       <LinearGradient
         colors={tokens.headerGradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
         style={styles.dashHeroGrad}
       >
-        <View pointerEvents="none" style={styles.decorBlobTopRight} />
-        <View pointerEvents="none" style={styles.decorBlobLeft} />
-        <Svg
-          pointerEvents="none"
-          viewBox="0 0 393 64"
-          preserveAspectRatio="none"
-          style={styles.waveSvg}
-        >
-          <Path d="M0 48C92 12 210 68 393 18V64H0V48Z" fill="rgba(255,255,255,0.14)" />
-        </Svg>
+        <View pointerEvents="none" style={styles.dashHeroClipLayer}>
+          <Svg
+            viewBox="0 0 390 220"
+            preserveAspectRatio="none"
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          >
+            <Defs>
+              <SvgLinearGradient id="teacherHdrWaveStroke" x1="0%" y1="100%" x2="100%" y2="0%">
+                <Stop offset="0%" stopColor="#00D9FF" stopOpacity={0.7} />
+                <Stop offset="50%" stopColor="#E83CFF" stopOpacity={0.85} />
+                <Stop offset="100%" stopColor="#FFFFFF" stopOpacity={0.85} />
+              </SvgLinearGradient>
+            </Defs>
+            <Path
+              d="M0 198 C 95 190, 170 155, 235 122 C 295 92, 345 90, 390 105 L 390 220 L 0 220 Z"
+              fill="#6815F5"
+              fillOpacity={0.22}
+            />
+            <Path
+              d="M0 198 C 95 190, 170 155, 235 122 C 295 92, 345 90, 390 105"
+              fill="none"
+              stroke="url(#teacherHdrWaveStroke)"
+              strokeWidth={1.8}
+            />
+          </Svg>
+        </View>
 
         <SafeAreaView edges={["top"]}>
-          {/* Top Branding & Utility Bar */}
+          {/* Top Branding & Utility Bar — Parent App Exact */}
           <View style={styles.dashTopRow}>
             <View style={styles.dashBrandGroup}>
-              <View style={styles.dashBrandBox}>
-                {validLogo ? (
-                  <Image source={{ uri: validLogo }} style={styles.dashBrandImg} resizeMode="contain" />
-                ) : (
-                  <Text style={styles.dashBrandMonogram}>{getInitials(schoolName)}</Text>
-                )}
-              </View>
+              <SchoolLogoBadge
+                schoolName={schoolName}
+                logoUrl={schoolLogoUrl}
+                size={40}
+              />
               <Text style={styles.dashSchoolLabel} numberOfLines={1}>
                 {schoolName}
               </Text>
             </View>
 
             <View style={styles.dashActionCircles}>
-              <Pressable
-                onPress={toggleTheme}
-                accessibilityRole="button"
-                accessibilityLabel={mode === "dark" ? t("common.lightMode") : t("common.darkMode")}
-                style={({ pressed }) => [
-                  styles.dashCircleBtn,
-                  webNoOutline,
-                  { opacity: pressed ? 0.78 : 1 },
-                ]}
-              >
-                {mode === "dark" ? (
-                  <Sun size={18} color="#FDE68A" />
-                ) : (
-                  <Moon size={18} color="#FFFFFF" />
-                )}
-              </Pressable>
-
               <Pressable
                 onPress={onPressNotifications}
                 accessibilityRole="button"
@@ -396,19 +398,16 @@ export function TeacherDashboardHeader({
             </View>
           </View>
 
-          {/* Teacher Profile & Academic Session Row */}
-          <View style={styles.dashProfileRow}>
-            <Pressable
-              onPress={onPressAvatar}
-              accessibilityRole={onPressAvatar ? "button" : undefined}
-              style={[styles.dashAvatarRow, webNoOutline]}
-            >
-              <View style={styles.dashAvatarRing}>
-                <Text style={styles.dashAvatarText}>{getInitials(teacherName)}</Text>
-              </View>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={styles.dashGreeting}>{getTimeGreeting()},</Text>
-                <Text style={styles.dashTeacherName} numberOfLines={1}>
+          {/* Teacher Welcome Row + Glowing School Building + Academic Session */}
+          <View style={styles.dashWelcomeRow}>
+            <View style={styles.dashWelcomeCopy}>
+              <Pressable
+                onPress={onPressAvatar}
+                accessibilityRole={onPressAvatar ? "button" : undefined}
+                style={webNoOutline}
+              >
+                <Text style={styles.dashGreeting}>{getTimeGreeting()}</Text>
+                <Text style={styles.dashTeacherName} numberOfLines={2}>
                   {teacherName}
                 </Text>
                 {roleBadge ? (
@@ -416,70 +415,71 @@ export function TeacherDashboardHeader({
                     {roleBadge}
                   </Text>
                 ) : null}
-              </View>
-            </Pressable>
-
-            <View style={styles.sessionAnchor}>
-              <Pressable
-                onPress={() => setSessionOpen((prev) => !prev)}
-                accessibilityRole="button"
-                accessibilityLabel={t("teacher.academicSession")}
-                style={[
-                  styles.sessionPill,
-                  webNoOutline,
-                  {
-                    backgroundColor: tokens.sessionPillBg,
-                    borderColor: tokens.sessionPillBorder,
-                  },
-                ]}
-              >
-                <Calendar size={14} color="#FFFFFF" />
-                <View>
-                  <Text style={styles.sessionLabel}>{t("teacher.academicSession")}</Text>
-                  <Text style={styles.sessionValue}>{sessionValue}</Text>
-                </View>
-                <ChevronDown size={14} color="#FFFFFF" />
               </Pressable>
 
-              {sessionOpen ? (
-                <Animated.View
+              <View style={styles.sessionAnchor}>
+                <Pressable
+                  onPress={() => setSessionOpen((prev) => !prev)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("teacher.academicSession")}
                   style={[
-                    styles.sessionMenu,
+                    styles.sessionPill,
+                    webNoOutline,
                     {
-                      backgroundColor: tokens.surfaceElevated,
-                      borderColor: tokens.surfaceBorder,
+                      backgroundColor: tokens.sessionPillBg,
+                      borderColor: tokens.sessionPillBorder,
                     },
-                    menuMotion,
                   ]}
                 >
-                  {sessionOptions.map((opt) => {
-                    const active = opt === sessionValue;
-                    return (
-                      <Pressable
-                        key={opt}
-                        onPress={() => {
-                          onSelectSession(opt);
-                          setSessionOpen(false);
-                        }}
-                        style={[
-                          styles.sessionOption,
-                          webNoOutline,
-                          active && { backgroundColor: tokens.lavenderBg },
-                        ]}
-                      >
-                        <Text
+                  <Calendar size={13} color="#FFFFFF" />
+                  <Text style={styles.sessionValue}>{sessionValue}</Text>
+                  <ChevronDown size={13} color="#FFFFFF" />
+                </Pressable>
+
+                {sessionOpen ? (
+                  <Animated.View
+                    style={[
+                      styles.sessionMenu,
+                      {
+                        backgroundColor: tokens.surfaceElevated,
+                        borderColor: tokens.surfaceBorder,
+                      },
+                      menuMotion,
+                    ]}
+                  >
+                    {sessionOptions.map((opt) => {
+                      const active = opt === sessionValue;
+                      return (
+                        <Pressable
+                          key={opt}
+                          onPress={() => {
+                            onSelectSession(opt);
+                            setSessionOpen(false);
+                          }}
                           style={[
-                            styles.sessionOptionText,
-                            { color: active ? tokens.primary : tokens.textPrimary },
+                            styles.sessionOption,
+                            webNoOutline,
+                            active && { backgroundColor: tokens.lavenderBg },
                           ]}
                         >
-                          {opt}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </Animated.View>
-              ) : null}
+                          <Text
+                            style={[
+                              styles.sessionOptionText,
+                              { color: active ? tokens.primary : tokens.textPrimary },
+                            ]}
+                          >
+                            {opt}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </Animated.View>
+                ) : null}
+              </View>
+            </View>
+
+            <View style={styles.dashBuildingWrap} pointerEvents="none">
+              <HeaderSchoolBuildingSvg />
             </View>
           </View>
         </SafeAreaView>
@@ -492,7 +492,6 @@ export function TeacherPageHeroHeader({
   title,
   subtitle,
   icon,
-  onBack,
   rightAction,
 }: {
   title: string;
@@ -501,44 +500,44 @@ export function TeacherPageHeroHeader({
   onBack?: () => void;
   rightAction?: React.ReactNode;
 }) {
-  const { mode, toggleTheme } = useAppTheme();
+  const { mode } = useAppTheme();
   const tokens = useMemo(() => getTeacherAppThemeTokens(mode), [mode]);
 
   return (
     <LinearGradient
       colors={tokens.headerGradient}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
+      start={{ x: 0.1, y: 0 }}
+      end={{ x: 0.9, y: 1 }}
       style={styles.pageHeroGrad}
     >
-      <View pointerEvents="none" style={styles.decorBlobTopRight} />
-      <View pointerEvents="none" style={styles.decorBlobLeft} />
       <Svg
-        pointerEvents="none"
-        viewBox="0 0 393 48"
+        viewBox="0 0 390 120"
         preserveAspectRatio="none"
-        style={[styles.waveSvg, { height: 48 }]}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
       >
-        <Path d="M0 36C96 8 220 50 393 14V48H0V36Z" fill="rgba(255,255,255,0.14)" />
+        <Defs>
+          <SvgLinearGradient id="teacherPageWaveStroke" x1="0%" y1="100%" x2="100%" y2="0%">
+            <Stop offset="0%" stopColor="#00D9FF" stopOpacity={0.65} />
+            <Stop offset="50%" stopColor="#E83CFF" stopOpacity={0.8} />
+            <Stop offset="100%" stopColor="#FFFFFF" stopOpacity={0.8} />
+          </SvgLinearGradient>
+        </Defs>
+        <Path
+          d="M0 102 C 110 96, 195 62, 265 44 C 315 32, 355 34, 390 48 L 390 120 L 0 120 Z"
+          fill="#6815F5"
+          fillOpacity={0.22}
+        />
+        <Path
+          d="M0 102 C 110 96, 195 62, 265 44 C 315 32, 355 34, 390 48"
+          fill="none"
+          stroke="url(#teacherPageWaveStroke)"
+          strokeWidth={1.6}
+        />
       </Svg>
 
       <SafeAreaView edges={["top"]}>
         <View style={styles.pageHeroRow}>
-          {onBack ? (
-            <Pressable
-              onPress={onBack}
-              accessibilityRole="button"
-              accessibilityLabel="Back"
-              style={({ pressed }) => [
-                styles.pageBackBtn,
-                webNoOutline,
-                { opacity: pressed ? 0.72 : 1 },
-              ]}
-            >
-              <ArrowLeft size={20} color="#FFFFFF" />
-            </Pressable>
-          ) : null}
-
           <View style={styles.pageHeroIconBox}>{icon}</View>
 
           <View style={{ flex: 1 }}>
@@ -553,22 +552,6 @@ export function TeacherPageHeroHeader({
           </View>
 
           {rightAction}
-          <Pressable
-            onPress={toggleTheme}
-            accessibilityRole="button"
-            accessibilityLabel="Toggle theme"
-            style={({ pressed }) => [
-              styles.dashCircleBtn,
-              webNoOutline,
-              { opacity: pressed ? 0.78 : 1 },
-            ]}
-          >
-            {mode === "dark" ? (
-              <Sun size={17} color="#FDE68A" />
-            ) : (
-              <Moon size={17} color="#FFFFFF" />
-            )}
-          </Pressable>
         </View>
       </SafeAreaView>
     </LinearGradient>
@@ -595,11 +578,9 @@ export function TeacherHeroHeader({
   rightAction?: React.ReactNode;
 }) {
   const { mode } = useAppTheme();
+  const tokens = useMemo(() => getTeacherAppThemeTokens(mode), [mode]);
   const validLogo = resolveValidMediaUrl(schoolLogoUrl);
-  const gradientColors =
-    mode === "dark"
-      ? (["#10153A", "#311874", "#5B21B6"] as const)
-      : (["#2B46F5", "#6815F5", "#9B2BFF"] as const);
+  const gradientColors = tokens.headerGradient;
 
   return (
     <LinearGradient
@@ -1110,30 +1091,40 @@ const styles = StyleSheet.create({
   dashHeroOuterMenuOpen: { zIndex: 60, elevation: 24 },
   dashHeroGrad: {
     paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.sm,
+    paddingTop: SPACING.xs,
     paddingBottom: 42,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
     overflow: "visible",
-    shadowColor: "#4920B8",
-    shadowOpacity: 0.35,
+    shadowColor: "#080B63",
+    shadowOpacity: 0.28,
     shadowOffset: { width: 0, height: 12 },
-    shadowRadius: 28,
+    shadowRadius: 26,
     elevation: 4,
+  },
+  dashHeroClipLayer: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+    overflow: "hidden",
   },
   pageHeroGrad: {
     position: "relative",
     zIndex: 10,
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.sm,
-    paddingBottom: 34,
+    paddingBottom: 32,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
     overflow: "hidden",
-    shadowColor: "#4920B8",
-    shadowOpacity: 0.32,
+    shadowColor: "#080B63",
+    shadowOpacity: 0.26,
     shadowOffset: { width: 0, height: 10 },
-    shadowRadius: 24,
+    shadowRadius: 22,
     elevation: 4,
   },
   decorBlobTopRight: {
@@ -1152,7 +1143,7 @@ const styles = StyleSheet.create({
     width: 140,
     height: 140,
     borderRadius: 70,
-    backgroundColor: "rgba(40, 120, 240, 0.24)",
+    backgroundColor: "rgba(21, 53, 217, 0.24)",
   },
   waveSvg: {
     position: "absolute",
@@ -1167,7 +1158,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: SPACING.md,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   dashBrandGroup: {
     flex: 1,
@@ -1190,9 +1181,10 @@ const styles = StyleSheet.create({
   dashBrandMonogram: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
   dashSchoolLabel: {
     flex: 1,
-    color: "rgba(255, 255, 255, 0.92)",
-    fontSize: 13,
-    fontWeight: "700",
+    color: "#FFFFFF",
+    fontSize: 17,
+    fontWeight: "800",
+    letterSpacing: -0.2,
   },
   dashActionCircles: {
     flexDirection: "row",
@@ -1200,73 +1192,64 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   dashCircleBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "rgba(255, 255, 255, 0.16)",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "rgba(165, 43, 255, 0.42)",
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.22)",
+    borderColor: "rgba(255, 255, 255, 0.30)",
     alignItems: "center",
     justifyContent: "center",
   },
   dashPinkDot: {
     position: "absolute",
-    top: 7,
-    right: 9,
+    top: 6,
+    right: 6,
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: "#EC4899",
+    backgroundColor: "#EF4444",
     borderWidth: 1.5,
-    borderColor: "#7028E4",
+    borderColor: "#080B63",
   },
-  dashProfileRow: {
+  dashWelcomeRow: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-end",
     justifyContent: "space-between",
-    gap: 10,
+    gap: SPACING.sm,
   },
-  dashAvatarRow: {
+  dashWelcomeCopy: {
     flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
+    paddingBottom: 4,
   },
-  dashAvatarRing: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: "rgba(255, 255, 255, 0.22)",
-    borderWidth: 2,
-    borderColor: "rgba(255, 255, 255, 0.45)",
-    alignItems: "center",
-    justifyContent: "center",
+  dashBuildingWrap: {
+    marginRight: -8,
+    marginBottom: -8,
   },
-  dashAvatarText: { color: "#FFFFFF", fontSize: 18, fontWeight: "800" },
-  dashGreeting: { color: "rgba(255, 255, 255, 0.92)", fontSize: 12, fontWeight: "600" },
-  dashTeacherName: { color: "#FFFFFF", fontSize: 16, fontWeight: "800", marginTop: 1 },
-  dashRoleSub: { color: "rgba(255, 255, 255, 0.85)", fontSize: 11, fontWeight: "600", marginTop: 2 },
-  sessionAnchor: { position: "relative", zIndex: 40 },
+  dashGreeting: { color: "rgba(255, 255, 255, 0.90)", fontSize: 14 },
+  dashTeacherName: { color: "#FFFFFF", fontSize: 22, fontWeight: "800", lineHeight: 28 },
+  dashRoleSub: { color: "rgba(255, 255, 255, 0.85)", fontSize: 13, marginTop: 2 },
+  sessionAnchor: { position: "relative", zIndex: 40, marginTop: 10, alignSelf: "flex-start" },
   sessionPill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    borderRadius: 14,
+    borderRadius: 999,
     borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
   },
   sessionLabel: { color: "rgba(255, 255, 255, 0.88)", fontSize: 10, fontWeight: "600" },
-  sessionValue: { color: "#FFFFFF", fontSize: 12, fontWeight: "800", marginTop: 1 },
+  sessionValue: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" },
   sessionMenu: {
     position: "absolute",
-    right: 0,
-    top: 48,
+    left: 0,
+    top: 34,
     width: 150,
     borderRadius: 14,
     borderWidth: 1,
     padding: 4,
-    shadowColor: "#17172E",
+    shadowColor: "#080B63",
     shadowOpacity: 0.22,
     shadowOffset: { width: 0, height: 10 },
     shadowRadius: 20,
@@ -1282,23 +1265,16 @@ const styles = StyleSheet.create({
   pageHeroRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 12,
     paddingTop: 4,
   },
-  pageBackBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   pageHeroIconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 16,
-    backgroundColor: "rgba(255, 255, 255, 0.16)",
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: "rgba(165, 43, 255, 0.42)",
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.26)",
+    borderColor: "rgba(255, 255, 255, 0.30)",
     alignItems: "center",
     justifyContent: "center",
   },

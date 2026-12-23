@@ -123,7 +123,7 @@ export default function CampusUpdatesScreen() {
     portalQuery.data?.role === "PARENT" ? (payload as ParentPortalPayload) : null;
 
   const notifications = payload?.notifications ?? [];
-  const unreadBellCount = notifications.filter((n) => !(n.read ?? n.isRead)).length;
+  const unreadBellCount = notifications.filter((n) => !(n.read || n.isRead)).length;
 
   const roleTag =
     activeRole === "TEACHER"

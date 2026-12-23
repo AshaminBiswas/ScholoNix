@@ -13,7 +13,6 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle } from "react-native-svg";
 import {
-  ArrowLeft,
   BookOpen,
   Calculator,
   CalendarCheck,
@@ -995,31 +994,32 @@ export function TeacherSyllabusView({
         {detailSubject ? (
           <View style={{ flex: 1, backgroundColor: tokens.canvasBg }}>
             <LinearGradient
-              colors={[tokens.deepPurple, tokens.primary, tokens.electricBlue]}
+              colors={[tokens.deepPurple, tokens.electricBlue, tokens.primary]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.detailHeader}
             >
               <View style={styles.rowBetween}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
+                <Text style={[styles.detailHeaderTitle, { flex: 1 }]} numberOfLines={1}>
+                  {detailSubject}
+                </Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <Pressable
+                    onPress={() => openAddModal(detailSubject)}
+                    style={[styles.headerPillBtn, webNoOutline]}
+                  >
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: tokens.primary }}>
+                      + Add Unit
+                    </Text>
+                  </Pressable>
                   <Pressable
                     onPress={() => setDetailSubject(null)}
+                    accessibilityLabel="Close"
                     style={[styles.headerBackBtn, webNoOutline]}
                   >
-                    <ArrowLeft size={18} color="#FFFFFF" />
+                    <X size={18} color="#FFFFFF" />
                   </Pressable>
-                  <Text style={styles.detailHeaderTitle} numberOfLines={1}>
-                    {detailSubject}
-                  </Text>
                 </View>
-                <Pressable
-                  onPress={() => openAddModal(detailSubject)}
-                  style={[styles.headerPillBtn, webNoOutline]}
-                >
-                  <Text style={{ fontSize: 12, fontWeight: "700", color: tokens.primary }}>
-                    + Add Unit
-                  </Text>
-                </Pressable>
               </View>
             </LinearGradient>
 
@@ -1155,19 +1155,20 @@ export function TeacherSyllabusView({
       >
         <View style={{ flex: 1, backgroundColor: tokens.canvasBg }}>
           <LinearGradient
-            colors={[tokens.deepPurple, tokens.primary, tokens.electricBlue]}
+            colors={[tokens.deepPurple, tokens.electricBlue, tokens.primary]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.detailHeader}
           >
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+              <Text style={styles.detailHeaderTitle}>Add Syllabus</Text>
               <Pressable
                 onPress={() => setAddModalOpen(false)}
+                accessibilityLabel="Close"
                 style={[styles.headerBackBtn, webNoOutline]}
               >
-                <ArrowLeft size={18} color="#FFFFFF" />
+                <X size={18} color="#FFFFFF" />
               </Pressable>
-              <Text style={styles.detailHeaderTitle}>Add Syllabus</Text>
             </View>
           </LinearGradient>
 
@@ -1410,7 +1411,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     padding: 8,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.06,
     shadowOffset: { width: 0, height: 4 },
     shadowRadius: 12,
@@ -1453,7 +1454,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 14,
     gap: 10,
-    shadowColor: "#4920B8",
+    shadowColor: "#080B63",
     shadowOpacity: 0.06,
     shadowOffset: { width: 0, height: 6 },
     shadowRadius: 14,

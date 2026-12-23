@@ -195,6 +195,31 @@ export const communicationService = {
     return { notices: visibleNotices.slice(0, 12), inAppNotifications };
   },
 
+  async markInAppNotificationsRead(params: {
+    schoolId: string;
+    userId: string;
+    notificationId?: string | null;
+  }): Promise<void> {
+    await communicationStore.saveState(params.schoolId, (state) => {
+      let changed = false;
+      const next = state.inAppNotifications.map((n) => {
+        if (
+          params.notificationId &&
+          params.notificationId !== "ALL" &&
+          n.id !== params.notificationId
+        ) {
+          return n;
+        }
+        const readList = Array.isArray(n.readByUserIds) ? n.readByUserIds : [];
+        if (readList.includes(params.userId)) return n;
+        changed = true;
+        return { ...n, readByUserIds: [...readList, params.userId] };
+      });
+      if (!changed) return state;
+      return { ...state, inAppNotifications: next };
+    });
+  },
+
   async getWorkspace(
     actor: CommunicationActorContext,
     options?: { includeArchived?: boolean; studentId?: string },
@@ -925,20 +950,11 @@ export const communicationService = {
     }
 
     // MARK_NOTIFICATION_READ
-    await communicationStore.saveState(actor.schoolId, (state) => ({
-      ...state,
-      inAppNotifications: state.inAppNotifications.map((n) => {
-        if (
-          input.notificationId &&
-          input.notificationId !== "ALL" &&
-          n.id !== input.notificationId
-        ) {
-          return n;
-        }
-        if (n.readByUserIds.includes(actor.userId)) return n;
-        return { ...n, readByUserIds: [...n.readByUserIds, actor.userId] };
-      }),
-    }));
+    await communicationService.markInAppNotificationsRead({
+      schoolId: actor.schoolId,
+      userId: actor.userId,
+      notificationId: input.notificationId,
+    });
 
     return {};
   },

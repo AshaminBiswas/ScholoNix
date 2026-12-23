@@ -40,7 +40,7 @@ import {
 
 export type GradeResultTab = "overview" | "setup" | "marks" | "results";
 
-const ACTIVE_GRADIENT: readonly [string, string] = ["#7028E4", "#4920B8"];
+const ACTIVE_GRADIENT: readonly [string, string, string] = ["#A52BFF", "#6815F5", "#1535D9"];
 const webNoOutline =
   Platform.OS === "web" ? ({ outlineStyle: "none", outlineWidth: 0 } as never) : undefined;
 

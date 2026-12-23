@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Easing, Platform } from "react-native";
 import { Tabs } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { BookOpen, Bus, Coins, GraduationCap, Home, User } from "lucide-react-native";
+import { BookOpen, Coins, GraduationCap, Home, MessageSquare, User } from "lucide-react-native";
 import { isModuleEnabled } from "@scholonix/mobile-shared";
 import {
   AppPermissionsModal,
@@ -95,10 +95,6 @@ export default function CampusTabsLayout() {
   const showFees =
     activeRole !== "TEACHER" &&
     (!entitlements || isModuleEnabled(entitlements, "feeLedgers"));
-  const showTransportTab =
-    !entitlements ||
-    isModuleEnabled(entitlements, "students") ||
-    isModuleEnabled(entitlements, "transportLiveGps");
 
   const renderTabBar = useCallback(
     (
@@ -154,11 +150,10 @@ export default function CampusTabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="transport"
+        name="updates"
         options={{
-          title: t("tabs.transport"),
-          href: showTransportTab ? undefined : null,
-          tabBarIcon: ({ color, size }) => <Bus size={size} color={color} />,
+          title: t("tabs.messages"),
+          tabBarIcon: ({ color, size }) => <MessageSquare size={size} color={color} />,
         }}
       />
       <Tabs.Screen
@@ -169,8 +164,9 @@ export default function CampusTabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="updates"
+        name="transport"
         options={{
+          title: t("tabs.transport"),
           href: null,
         }}
       />

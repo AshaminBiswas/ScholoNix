@@ -13,7 +13,6 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import {
-  ArrowLeft,
   Calendar,
   CalendarCheck,
   CheckCheck,
@@ -418,27 +417,13 @@ export function TeacherCommunicationHubView(props: TeacherCommunicationHubViewPr
     rightAction?: React.ReactNode,
   ) => (
     <LinearGradient
-      colors={["#4920B8", "#7028E4", "#2878F0"]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
+      colors={["#080B63", "#1535D9", "#6815F5"]}
+      start={{ x: 0.1, y: 0 }}
+      end={{ x: 0.9, y: 1 }}
       style={styles.hero}
     >
       <View style={styles.heroRow}>
-        {showBack ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Back"
-            onPress={() => {
-              setRoomMenuOpen(false);
-              setScreen({ kind: "hub" });
-            }}
-            style={styles.heroIconBtn}
-          >
-            <ArrowLeft size={20} color="#FFFFFF" />
-          </Pressable>
-        ) : (
-          <View style={styles.heroIconBox}>{icon}</View>
-        )}
+        <View style={styles.heroIconBox}>{icon}</View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={styles.heroTitle}>
             {title}
@@ -448,6 +433,19 @@ export function TeacherCommunicationHubView(props: TeacherCommunicationHubViewPr
           </Text>
         </View>
         {rightAction}
+        {showBack ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            onPress={() => {
+              setRoomMenuOpen(false);
+              setScreen({ kind: "hub" });
+            }}
+            style={styles.heroIconBtn}
+          >
+            <X size={20} color="#FFFFFF" />
+          </Pressable>
+        ) : null}
       </View>
     </LinearGradient>
   );
@@ -577,7 +575,7 @@ export function TeacherCommunicationHubView(props: TeacherCommunicationHubViewPr
               >
                 {m.isMine ? (
                   <LinearGradient
-                    colors={["#7028E4", "#4920B8"]}
+                    colors={["#A52BFF", "#6815F5", "#1535D9"]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={styles.bubbleMine}
@@ -719,7 +717,7 @@ export function TeacherCommunicationHubView(props: TeacherCommunicationHubViewPr
               onPress={() => void handleSendRoom()}
             >
               <LinearGradient
-                colors={["#7028E4", "#4920B8"]}
+                colors={["#A52BFF", "#6815F5", "#1535D9"]}
                 style={[styles.sendIconBtn, (busy || !roomDraft.trim()) && { opacity: 0.5 }]}
               >
                 <Send size={18} color="#FFFFFF" />
@@ -993,7 +991,7 @@ export function TeacherCommunicationHubView(props: TeacherCommunicationHubViewPr
 
             <Pressable disabled={busy} onPress={() => void handleComposeSubmit()}>
               <LinearGradient
-                colors={["#7028E4", "#4920B8"]}
+                colors={["#A52BFF", "#6815F5", "#1535D9"]}
                 style={[styles.primaryBtn, busy && { opacity: 0.6 }]}
               >
                 <Send size={18} color="#FFFFFF" />
@@ -1095,7 +1093,7 @@ export function TeacherCommunicationHubView(props: TeacherCommunicationHubViewPr
                     .catch((e) => flash(false, e instanceof Error ? e.message : "Failed."))
                 }
               >
-                <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.primaryBtn}>
+                <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.primaryBtn}>
                   <CheckCheck size={18} color="#FFFFFF" />
                   <Text style={styles.primaryBtnText}>Acknowledge Notice</Text>
                 </LinearGradient>
@@ -1124,7 +1122,7 @@ export function TeacherCommunicationHubView(props: TeacherCommunicationHubViewPr
               </View>
               {att.fileUrl ? (
                 <Pressable onPress={() => props.onOpenAssetUrl(att.fileUrl!)}>
-                  <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.smallPillBtn}>
+                  <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.smallPillBtn}>
                     <Download size={14} color="#FFFFFF" />
                     <Text style={styles.smallPillBtnText}>
                       {t("commHub.download", "Download")}
@@ -1262,7 +1260,7 @@ export function TeacherCommunicationHubView(props: TeacherCommunicationHubViewPr
                     }
                   }}
                 >
-                  <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.primaryBtnSm}>
+                  <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.primaryBtnSm}>
                     <Download size={16} color="#FFFFFF" />
                     <Text style={styles.primaryBtnText}>
                       {t("commHub.download", "Download")}
@@ -1384,7 +1382,7 @@ export function TeacherCommunicationHubView(props: TeacherCommunicationHubViewPr
               }}
             >
               <LinearGradient
-                colors={activeEvent.isRsvpedByMe ? ["#0B825B", "#065F46"] : ["#7028E4", "#4920B8"]}
+                colors={activeEvent.isRsvpedByMe ? ["#0B825B", "#065F46"] : ["#A52BFF", "#6815F5", "#1535D9"]}
                 style={styles.primaryBtn}
               >
                 <CalendarCheck size={18} color="#FFFFFF" />
@@ -1532,7 +1530,7 @@ export function TeacherCommunicationHubView(props: TeacherCommunicationHubViewPr
                 style={{ flex: 1 }}
               >
                 {active ? (
-                  <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.tabPillActive}>
+                  <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.tabPillActive}>
                     <Text numberOfLines={1} style={styles.tabTextActive}>
                       {tab.label}
                     </Text>
@@ -1575,7 +1573,7 @@ export function TeacherCommunicationHubView(props: TeacherCommunicationHubViewPr
             accessibilityLabel="Filter conversations"
             onPress={() => setFilterOpen((v) => !v)}
           >
-            <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.squareBtn}>
+            <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.squareBtn}>
               <Filter size={18} color="#FFFFFF" />
             </LinearGradient>
           </Pressable>
@@ -1739,7 +1737,7 @@ export function TeacherCommunicationHubView(props: TeacherCommunicationHubViewPr
                       {r.lastMessagePreview}
                     </Text>
                     {r.unreadCount > 0 ? (
-                      <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.unreadBadge}>
+                      <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.unreadBadge}>
                         <Text style={styles.unreadBadgeText}>{r.unreadCount}</Text>
                       </LinearGradient>
                     ) : null}
@@ -1907,7 +1905,7 @@ export function TeacherCommunicationHubView(props: TeacherCommunicationHubViewPr
                 setMsgFilter("All");
               }}
             >
-              <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.smallPillBtn}>
+              <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.smallPillBtn}>
                 <Text style={styles.smallPillBtnText}>
                   {t("commHub.clearFilters", "Clear Filters")}
                 </Text>
@@ -2014,7 +2012,7 @@ export function TeacherCommunicationHubView(props: TeacherCommunicationHubViewPr
                 </Pressable>
               </View>
               <Pressable disabled={busy} onPress={() => void handleCreateCircular()}>
-                <LinearGradient colors={["#7028E4", "#4920B8"]} style={styles.primaryBtn}>
+                <LinearGradient colors={["#A52BFF", "#6815F5", "#1535D9"]} style={styles.primaryBtn}>
                   <Text style={styles.primaryBtnText}>
                     {busy ? "Publishing..." : t("commHub.publishCircular", "Publish Circular")}
                   </Text>
