@@ -29,6 +29,7 @@ export interface CommsRealtimeClient {
     listener: CommsAllIncomingEvents[K],
   ) => void;
   disconnect: () => void;
+  reconnect?: () => void;
 }
 
 export function resolveCommsWsUrl(baseUrl: string, token: string): string {
@@ -74,15 +75,21 @@ export function createCommsWsClient(
     pingIntervalMs?: number;
     maxReconnectDelayMs?: number;
     ackTimeoutMs?: number;
+    /** Fetches a fresh short-lived socket ticket before every reconnect so expired 60s JWTs never stall. */
+    refreshTicket?: () => Promise<{ ticket: string; realtimeUrl?: string } | null>;
   },
 ): CommsRealtimeClient {
   const pingIntervalMs = options?.pingIntervalMs ?? 25_000;
   const maxReconnectDelayMs = options?.maxReconnectDelayMs ?? 6_000;
   const ackTimeoutMs = options?.ackTimeoutMs ?? 10_000;
 
+  let currentUrl = baseUrl;
+  let currentToken = token;
   let socket: WebSocket | null = null;
   let closedByUser = false;
   let isOpen = false;
+  let opening = false;
+  let hasConnectedOnce = false;
   let reconnectAttempts = 0;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   let pingTimer: ReturnType<typeof setInterval> | null = null;
@@ -125,90 +132,114 @@ export function createCommsWsClient(
     }
   };
 
+  const openSocket = async (needsRefresh = false) => {
+    if (closedByUser || opening) return;
+    if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) {
+      return;
+    }
+    opening = true;
+    try {
+      if ((needsRefresh || hasConnectedOnce) && options?.refreshTicket) {
+        const refreshed = await options.refreshTicket().catch(() => null);
+        if (closedByUser) return;
+        if (!refreshed?.ticket) {
+          dispatch("connect_error", new Error("Unable to refresh realtime ticket"));
+          scheduleReconnect();
+          return;
+        }
+        currentToken = refreshed.ticket;
+        if (refreshed.realtimeUrl) {
+          currentUrl = refreshed.realtimeUrl;
+        }
+      }
+      if (closedByUser) return;
+      const wsUrl = resolveCommsWsUrl(currentUrl, currentToken);
+      let ws: WebSocket;
+      try {
+        ws = new WebSocket(wsUrl);
+      } catch (err) {
+        dispatch("connect_error", err instanceof Error ? err : new Error("WebSocket init failed"));
+        scheduleReconnect();
+        return;
+      }
+      socket = ws;
+
+      ws.onopen = () => {
+        if (closedByUser) {
+          ws.close(1000, "client_closed");
+          return;
+        }
+        isOpen = true;
+        hasConnectedOnce = true;
+        reconnectAttempts = 0;
+        if (pingTimer) clearInterval(pingTimer);
+        // Plain "ping" triggers Cloudflare DO auto-response ("pong") with 0 GB-s wake cost
+        pingTimer = setInterval(() => {
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send("ping");
+          }
+        }, pingIntervalMs);
+        dispatch("connect");
+      };
+
+      ws.onmessage = (ev: MessageEvent) => {
+        if (typeof ev.data !== "string" || ev.data === "pong") return;
+        let msg: WireEnvelope;
+        try {
+          msg = JSON.parse(ev.data) as WireEnvelope;
+        } catch {
+          return;
+        }
+        if (msg.type === "ack" && msg.ackId) {
+          const entry = pendingAcks.get(msg.ackId);
+          if (entry) {
+            clearTimeout(entry.timer);
+            pendingAcks.delete(msg.ackId);
+            entry.cb(msg.res);
+          }
+          return;
+        }
+        if (msg.type === "event" && msg.event) {
+          dispatch(msg.event, msg.payload);
+        }
+      };
+
+      ws.onerror = () => {
+        dispatch("connect_error", new Error("WebSocket connection error"));
+      };
+
+      ws.onclose = (ev: { reason?: string }) => {
+        const wasOpen = isOpen;
+        isOpen = false;
+        if (socket === ws) socket = null;
+        if (pingTimer) {
+          clearInterval(pingTimer);
+          pingTimer = null;
+        }
+        flushPendingAcks("Connection closed");
+        if (wasOpen) {
+          dispatch("disconnect", ev.reason || "closed");
+        }
+        if (!closedByUser) {
+          scheduleReconnect();
+        }
+      };
+    } finally {
+      opening = false;
+    }
+  };
+
   const scheduleReconnect = () => {
     if (closedByUser || reconnectTimer) return;
     const delay = Math.min(maxReconnectDelayMs, 500 * Math.pow(2, reconnectAttempts));
     reconnectAttempts += 1;
     reconnectTimer = setTimeout(() => {
       reconnectTimer = null;
-      if (!closedByUser) openSocket();
+      if (!closedByUser) void openSocket(true);
     }, delay);
   };
 
-  const openSocket = () => {
-    if (closedByUser) return;
-    const wsUrl = resolveCommsWsUrl(baseUrl, token);
-    let ws: WebSocket;
-    try {
-      ws = new WebSocket(wsUrl);
-    } catch (err) {
-      dispatch("connect_error", err instanceof Error ? err : new Error("WebSocket init failed"));
-      scheduleReconnect();
-      return;
-    }
-    socket = ws;
-
-    ws.onopen = () => {
-      if (closedByUser) {
-        ws.close(1000, "client_closed");
-        return;
-      }
-      isOpen = true;
-      reconnectAttempts = 0;
-      if (pingTimer) clearInterval(pingTimer);
-      // Plain "ping" triggers Cloudflare DO auto-response ("pong") with 0 GB-s wake cost
-      pingTimer = setInterval(() => {
-        if (ws.readyState === WebSocket.OPEN) {
-          ws.send("ping");
-        }
-      }, pingIntervalMs);
-      dispatch("connect");
-    };
-
-    ws.onmessage = (ev: MessageEvent) => {
-      if (typeof ev.data !== "string" || ev.data === "pong") return;
-      let msg: WireEnvelope;
-      try {
-        msg = JSON.parse(ev.data) as WireEnvelope;
-      } catch {
-        return;
-      }
-      if (msg.type === "ack" && msg.ackId) {
-        const entry = pendingAcks.get(msg.ackId);
-        if (entry) {
-          clearTimeout(entry.timer);
-          pendingAcks.delete(msg.ackId);
-          entry.cb(msg.res);
-        }
-        return;
-      }
-      if (msg.type === "event" && msg.event) {
-        dispatch(msg.event, msg.payload);
-      }
-    };
-
-    ws.onerror = () => {
-      dispatch("connect_error", new Error("WebSocket connection error"));
-    };
-
-    ws.onclose = (ev: { reason?: string }) => {
-      const wasOpen = isOpen;
-      isOpen = false;
-      if (pingTimer) {
-        clearInterval(pingTimer);
-        pingTimer = null;
-      }
-      flushPendingAcks("Connection closed");
-      if (wasOpen) {
-        dispatch("disconnect", ev.reason || "closed");
-      }
-      if (!closedByUser) {
-        scheduleReconnect();
-      }
-    };
-  };
-
-  openSocket();
+  void openSocket(false);
 
   return {
     get connected() {
@@ -272,6 +303,15 @@ export function createCommsWsClient(
       }
       socket = null;
       listeners.clear();
+    },
+    reconnect() {
+      if (closedByUser || (isOpen && socket?.readyState === WebSocket.OPEN)) return;
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+      reconnectAttempts = 0;
+      void openSocket(true);
     },
   };
 }

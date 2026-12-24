@@ -30,6 +30,8 @@ type RuntimeEnv = Env & {
   SOCKET_TOKEN_SECRET?: string;
   TURN_URLS?: string;
   TURN_STATIC_SECRET?: string;
+  TURN_USERNAME?: string;
+  TURN_CREDENTIAL?: string;
 };
 
 interface SocketAttachment {
@@ -246,7 +248,17 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
         },
         body: rawBody,
       });
-      if (!res.ok) return null;
+      if (!res.ok) {
+        console.error(
+          JSON.stringify({
+            level: "error",
+            event: "backend_sync_http_error",
+            path,
+            status: res.status,
+          }),
+        );
+        return null;
+      }
       return (await res.json()) as T;
     } catch (err) {
       console.error(
@@ -1054,6 +1066,8 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           stunUrls: this.env.STUN_URLS,
           turnUrls: this.env.TURN_URLS,
           turnStaticSecret: this.env.TURN_STATIC_SECRET,
+          turnUsername: this.env.TURN_USERNAME,
+          turnCredential: this.env.TURN_CREDENTIAL,
         });
 
         for (const targetId of targetUserIds) {
@@ -1062,6 +1076,8 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
             stunUrls: this.env.STUN_URLS,
             turnUrls: this.env.TURN_URLS,
             turnStaticSecret: this.env.TURN_STATIC_SECRET,
+            turnUsername: this.env.TURN_USERNAME,
+            turnCredential: this.env.TURN_CREDENTIAL,
           });
           this.broadcastToUser(targetId, "call:incoming", {
             callId,
@@ -1159,6 +1175,8 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           stunUrls: this.env.STUN_URLS,
           turnUrls: this.env.TURN_URLS,
           turnStaticSecret: this.env.TURN_STATIC_SECRET,
+          turnUsername: this.env.TURN_USERNAME,
+          turnCredential: this.env.TURN_CREDENTIAL,
         });
         sendAck(ws, ackId, { ok: true, data: { callId: call.call_id, iceServers: ice } });
         return;

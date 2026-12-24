@@ -101,5 +101,21 @@ describe("Cloudflare Workers + Durable Objects Realtime Layer", () => {
     expect(withTurn).toHaveLength(2);
     expect(withTurn[1]?.username).toMatch(/^\d+:u1$/);
     expect(withTurn[1]?.credential).toBeTruthy();
+
+    const staticTurn = await buildIceServersCf({
+      userId: "u1",
+      turnUrls: "turn:global.relay.metered.ca:80,turns:global.relay.metered.ca:443?transport=tcp",
+      turnUsername: "demo-user",
+      turnCredential: "demo-cred",
+    });
+    expect(staticTurn).toHaveLength(2);
+    expect(staticTurn[1]).toEqual({
+      urls: [
+        "turn:global.relay.metered.ca:80",
+        "turns:global.relay.metered.ca:443?transport=tcp",
+      ],
+      username: "demo-user",
+      credential: "demo-cred",
+    });
   });
 });

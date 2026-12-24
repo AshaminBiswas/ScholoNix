@@ -57,88 +57,133 @@ export function useCommsSocket(options: UseCommsSocketOptions) {
     if (!enabled) return;
     let cancelled = false;
     let activeSocket: CommsRealtimeClient | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let retryAttempt = 0;
 
-    const connect = async () => {
-      setStatus("connecting");
-      setError(null);
+    const endpoint =
+      surface === "platform"
+        ? "/api/platform/comms/socket-token"
+        : "/api/school/comms/socket-token";
+
+    const fetchFreshTicket = async (): Promise<{
+      ticket: string;
+      realtimeUrl: string;
+      transport?: CommsRealtimeTransport;
+    } | null> => {
       try {
-        const endpoint =
-          surface === "platform"
-            ? "/api/platform/comms/socket-token"
-            : "/api/school/comms/socket-token";
         const res = await fetch(endpoint, { method: "POST", credentials: "include" });
-        if (!res.ok) {
-          throw new Error(`Socket token HTTP ${res.status}`);
-        }
-        const json = (await res.json()) as {
+        if (!res.ok) return null;
+        return (await res.json()) as {
           ticket: string;
           realtimeUrl: string;
           transport?: CommsRealtimeTransport;
         };
-        if (cancelled) return;
+      } catch {
+        return null;
+      }
+    };
 
-        const useCfWs = isCloudflareWsHint(json.realtimeUrl, json.transport);
-        activeSocket = useCfWs
-          ? createCommsWsClient(json.realtimeUrl, json.ticket)
-          : (io(json.realtimeUrl, {
-              auth: { token: json.ticket },
-              transports: ["websocket", "polling"],
-              reconnection: true,
-              reconnectionDelay: 1000,
-              reconnectionDelayMax: 10000,
-              timeout: 8000,
-            }) as unknown as CommsRealtimeClient);
-        socketRef.current = activeSocket;
+    const connect = async () => {
+      if (cancelled) return;
+      setStatus("connecting");
+      setError(null);
+      const json = await fetchFreshTicket();
+      if (cancelled) return;
+      if (!json?.ticket || !json?.realtimeUrl) {
+        setStatus("error");
+        setError("Realtime server unavailable");
+        const delay = Math.min(10_000, 1500 * Math.pow(2, retryAttempt));
+        retryAttempt += 1;
+        retryTimer = setTimeout(() => {
+          retryTimer = null;
+          void connect();
+        }, delay);
+        return;
+      }
+      retryAttempt = 0;
 
-        activeSocket.on("connect", () => {
-          if (!cancelled) {
-            setStatus("connected");
-            setError(null);
-          }
-        });
-        activeSocket.on("disconnect", () => {
-          if (!cancelled) setStatus("disconnected");
-        });
-        activeSocket.on("connect_error", (err) => {
-          if (!cancelled) {
-            setStatus("error");
-            setError(err.message);
-          }
-        });
+      const useCfWs = isCloudflareWsHint(json.realtimeUrl, json.transport);
+      activeSocket = useCfWs
+        ? createCommsWsClient(json.realtimeUrl, json.ticket, {
+            refreshTicket: async () => {
+              const next = await fetchFreshTicket();
+              return next ? { ticket: next.ticket, realtimeUrl: next.realtimeUrl } : null;
+            },
+          })
+        : (io(json.realtimeUrl, {
+            auth: (cb) => {
+              void fetchFreshTicket().then((next) =>
+                cb({ token: next?.ticket ?? json.ticket }),
+              );
+            },
+            transports: ["websocket", "polling"],
+            reconnection: true,
+            reconnectionDelay: 1000,
+            reconnectionDelayMax: 10000,
+            timeout: 8000,
+          }) as unknown as CommsRealtimeClient);
+      socketRef.current = activeSocket;
 
-        activeSocket.on("message:new", (p) => cbRef.current.onMessageNew?.(p));
-        activeSocket.on("message:updated", (p) => cbRef.current.onMessageUpdated?.(p));
-        activeSocket.on("message:deleted", (p) => cbRef.current.onMessageDeleted?.(p));
-        activeSocket.on("message:reaction", (p) => cbRef.current.onReaction?.(p));
-        activeSocket.on("receipt:update", (p) => cbRef.current.onReceipt?.(p));
-        activeSocket.on("typing:update", (p) => cbRef.current.onTyping?.(p));
-        activeSocket.on("presence:update", (p) => cbRef.current.onPresence?.(p));
-        activeSocket.on("conversation:locked", (p) => cbRef.current.onRoomLocked?.(p));
-        activeSocket.on("call:incoming", (p) => cbRef.current.onIncomingCall?.(p));
-        activeSocket.on("call:accepted", (p) => cbRef.current.onCallAccepted?.(p));
-        activeSocket.on("call:declined", (p) => cbRef.current.onCallDeclined?.(p));
-        activeSocket.on("call:offer", (p) =>
-          cbRef.current.onCallOffer?.({ ...p, sdp: p.sdp as RTCSessionDescriptionInit }),
-        );
-        activeSocket.on("call:answer", (p) =>
-          cbRef.current.onCallAnswer?.({ ...p, sdp: p.sdp as RTCSessionDescriptionInit }),
-        );
-        activeSocket.on("call:ice", (p) => cbRef.current.onCallIce?.(p));
-        activeSocket.on("call:media-state", (p) => cbRef.current.onCallMediaState?.(p));
-        activeSocket.on("call:ended", (p) => cbRef.current.onCallEnded?.(p));
-        activeSocket.on("call:missed", (p) => cbRef.current.onCallMissed?.(p));
-        activeSocket.on("monitor:call_stats", (p) => cbRef.current.onMonitorStats?.(p));
-      } catch (err) {
+      activeSocket.on("connect", () => {
+        if (!cancelled) {
+          setStatus("connected");
+          setError(null);
+        }
+      });
+      activeSocket.on("disconnect", () => {
+        if (!cancelled) setStatus("disconnected");
+      });
+      activeSocket.on("connect_error", (err) => {
         if (!cancelled) {
           setStatus("error");
-          setError(err instanceof Error ? err.message : "Realtime server unavailable");
+          setError(err.message);
+        }
+      });
+
+      activeSocket.on("message:new", (p) => cbRef.current.onMessageNew?.(p));
+      activeSocket.on("message:updated", (p) => cbRef.current.onMessageUpdated?.(p));
+      activeSocket.on("message:deleted", (p) => cbRef.current.onMessageDeleted?.(p));
+      activeSocket.on("message:reaction", (p) => cbRef.current.onReaction?.(p));
+      activeSocket.on("receipt:update", (p) => cbRef.current.onReceipt?.(p));
+      activeSocket.on("typing:update", (p) => cbRef.current.onTyping?.(p));
+      activeSocket.on("presence:update", (p) => cbRef.current.onPresence?.(p));
+      activeSocket.on("conversation:locked", (p) => cbRef.current.onRoomLocked?.(p));
+      activeSocket.on("call:incoming", (p) => cbRef.current.onIncomingCall?.(p));
+      activeSocket.on("call:accepted", (p) => cbRef.current.onCallAccepted?.(p));
+      activeSocket.on("call:declined", (p) => cbRef.current.onCallDeclined?.(p));
+      activeSocket.on("call:offer", (p) =>
+        cbRef.current.onCallOffer?.({ ...p, sdp: p.sdp as RTCSessionDescriptionInit }),
+      );
+      activeSocket.on("call:answer", (p) =>
+        cbRef.current.onCallAnswer?.({ ...p, sdp: p.sdp as RTCSessionDescriptionInit }),
+      );
+      activeSocket.on("call:ice", (p) => cbRef.current.onCallIce?.(p));
+      activeSocket.on("call:media-state", (p) => cbRef.current.onCallMediaState?.(p));
+      activeSocket.on("call:ended", (p) => cbRef.current.onCallEnded?.(p));
+      activeSocket.on("call:missed", (p) => cbRef.current.onCallMissed?.(p));
+      activeSocket.on("monitor:call_stats", (p) => cbRef.current.onMonitorStats?.(p));
+    };
+
+    const onVisibility = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        if (activeSocket && !activeSocket.connected) {
+          activeSocket.reconnect?.();
+        } else if (!activeSocket && !retryTimer) {
+          void connect();
         }
       }
     };
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", onVisibility);
+    }
 
     void connect();
     return () => {
       cancelled = true;
+      if (retryTimer) clearTimeout(retryTimer);
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", onVisibility);
+      }
       if (activeSocket) {
         activeSocket.disconnect();
         activeSocket = null;

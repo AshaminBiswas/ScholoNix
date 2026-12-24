@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  AppState,
   Linking,
   Modal,
   Platform,
@@ -103,18 +104,25 @@ interface NativeAudioRecorderLike {
 }
 
 function resolveRealtimeUrlForDevice(realtimeUrl: string, apiBaseUrl: string): string {
+  const envFallback =
+    typeof process !== "undefined" && process.env?.EXPO_PUBLIC_REALTIME_URL
+      ? process.env.EXPO_PUBLIC_REALTIME_URL.trim().replace(/\/+$/, "")
+      : "";
   try {
     const rt = new URL(realtimeUrl);
     const api = new URL(apiBaseUrl);
     const rtIsLocal = rt.hostname === "localhost" || rt.hostname === "127.0.0.1";
     const apiIsLocal = api.hostname === "localhost" || api.hostname === "127.0.0.1";
     if (rtIsLocal && !apiIsLocal) {
+      if (envFallback && !/localhost|127\.0\.0\.1/i.test(envFallback)) {
+        return envFallback;
+      }
       rt.hostname = api.hostname;
       return rt.toString().replace(/\/$/, "");
     }
     return realtimeUrl.replace(/\/$/, "");
   } catch {
-    return realtimeUrl;
+    return envFallback || realtimeUrl;
   }
 }
 
@@ -281,6 +289,9 @@ export function MessagingScreen({
   const nativeRecorderRef = useRef<NativeAudioRecorderLike | null>(null);
   const activeFetchAbortRef = useRef<AbortController | null>(null);
   const prefetchedRoomsRef = useRef<Set<string>>(new Set());
+  const ensureSocketConnectedRef = useRef<
+    ((timeoutMs?: number) => Promise<CommsRealtimeClient | null>) | null
+  >(null);
 
   const headers = useMemo(
     () => ({
@@ -794,31 +805,76 @@ export function MessagingScreen({
     [cleanupCall, rtcAdapter, sendOfferToPeer, showToast],
   );
 
-  // Persistent dual-transport real-time connection (Cloudflare DO WS or Socket.IO)
+  // Persistent dual-transport real-time connection with fresh ticket refresh & foreground wake
   useEffect(() => {
     if (!authToken || !cleanBaseUrl) return;
     let active = true;
     let sock: CommsRealtimeClient | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let retryAttempt = 0;
 
-    const connect = async () => {
+    const fetchFreshTicket = async (): Promise<{
+      ticket: string;
+      realtimeUrl: string;
+      transport?: CommsRealtimeTransport;
+    } | null> => {
       try {
         const res = await fetch(`${cleanBaseUrl}/api/school/comms/socket-token`, {
           method: "POST",
           headers,
         });
-        if (!res.ok || !active) return;
+        if (!res.ok) return null;
         const json = (await res.json()) as {
-          ticket: string;
-          realtimeUrl: string;
+          ticket?: string;
+          realtimeUrl?: string;
           transport?: CommsRealtimeTransport;
         };
-        if (!active) return;
+        if (!json.ticket || !json.realtimeUrl) return null;
+        return {
+          ticket: json.ticket,
+          realtimeUrl: resolveRealtimeUrlForDevice(json.realtimeUrl, cleanBaseUrl),
+          transport: json.transport,
+        };
+      } catch {
+        return null;
+      }
+    };
 
-        const targetUrl = resolveRealtimeUrlForDevice(json.realtimeUrl, cleanBaseUrl);
+    const scheduleInitialRetry = () => {
+      if (!active || retryTimer) return;
+      const delay = Math.min(10_000, 1500 * Math.pow(2, retryAttempt));
+      retryAttempt += 1;
+      retryTimer = setTimeout(() => {
+        retryTimer = null;
+        if (active && !sock) void connect();
+      }, delay);
+    };
+
+    const connect = async () => {
+      if (!active || sock) return;
+      try {
+        const json = await fetchFreshTicket();
+        if (!active) return;
+        if (!json) {
+          scheduleInitialRetry();
+          return;
+        }
+        retryAttempt = 0;
+
+        const targetUrl = json.realtimeUrl;
         sock = isCloudflareWsHint(targetUrl, json.transport)
-          ? createCommsWsClient(targetUrl, json.ticket)
+          ? createCommsWsClient(targetUrl, json.ticket, {
+              refreshTicket: async () => {
+                const next = await fetchFreshTicket();
+                return next ? { ticket: next.ticket, realtimeUrl: next.realtimeUrl } : null;
+              },
+            })
           : (io(targetUrl, {
-              auth: { token: json.ticket },
+              auth: (cb) => {
+                void fetchFreshTicket().then((next) =>
+                  cb({ token: next?.ticket ?? json.ticket }),
+                );
+              },
               transports: ["websocket"],
               reconnection: true,
               reconnectionDelay: 500,
@@ -1096,13 +1152,54 @@ export function MessagingScreen({
           if (activeCallRef.current?.callId === callId) cleanupCall();
         });
       } catch {
-        // REST fallback stays functional
+        scheduleInitialRetry();
       }
     };
+
+    ensureSocketConnectedRef.current = async (timeoutMs = 3500) => {
+      if (socketRef.current?.connected) return socketRef.current;
+      if (socketRef.current) {
+        socketRef.current.reconnect?.();
+      } else {
+        if (retryTimer) {
+          clearTimeout(retryTimer);
+          retryTimer = null;
+        }
+        await connect();
+      }
+      if (socketRef.current?.connected) return socketRef.current;
+      const start = Date.now();
+      while (active && Date.now() - start < timeoutMs) {
+        if (socketRef.current?.connected) return socketRef.current;
+        await new Promise((r) => setTimeout(r, 150));
+      }
+      return socketRef.current?.connected ? socketRef.current : null;
+    };
+
+    const appStateSub = AppState.addEventListener("change", (nextState) => {
+      if (nextState === "active" && active) {
+        if (sock && !sock.connected) {
+          sock.reconnect?.();
+        } else if (!sock) {
+          if (retryTimer) {
+            clearTimeout(retryTimer);
+            retryTimer = null;
+          }
+          retryAttempt = 0;
+          void connect();
+        }
+        if (selectedRoomIdRef.current) {
+          void syncRoomMessages(selectedRoomIdRef.current);
+        }
+      }
+    });
 
     void connect();
     return () => {
       active = false;
+      ensureSocketConnectedRef.current = null;
+      appStateSub.remove();
+      if (retryTimer) clearTimeout(retryTimer);
       activeFetchAbortRef.current?.abort();
       if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
       sock?.disconnect();
@@ -1689,7 +1786,7 @@ export function MessagingScreen({
     }
   };
 
-  const triggerCall = (callType: "AUDIO" | "VIDEO") => {
+  const triggerCall = async (callType: "AUDIO" | "VIDEO") => {
     if (!selectedRoom) return;
     if (isDriver && callType === "VIDEO") return;
 
@@ -1733,14 +1830,17 @@ export function MessagingScreen({
       showToast("Native calling requires an EAS APK/IPA build (not Expo Go).");
       return;
     }
-    if (!socketRef.current?.connected) {
-      showToast("Connecting... please try again.");
+    const liveSocket = socketRef.current?.connected
+      ? socketRef.current
+      : await ensureSocketConnectedRef.current?.(3500);
+    if (!liveSocket?.connected) {
+      showToast("Realtime server unreachable. Check internet and try again.");
       return;
     }
     const peerUserId = selectedRoom.otherParticipant.userId;
     const peerName = getConversationDisplayName(selectedRoom);
     const roomId = selectedRoom.id;
-    socketRef.current.emit(
+    liveSocket.emit(
       "call:initiate",
       {
         roomId,

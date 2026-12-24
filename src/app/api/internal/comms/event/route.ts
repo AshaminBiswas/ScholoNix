@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { verifyCommsInternalSignature } from "@/server/school/comms-internal-auth";
+import { invalidateInboxForUsers, invalidateRoomMessages } from "@/server/school/comms-redis-cache";
 import { decryptPushToken } from "@/server/school/comms-repository";
 import { dispatchCommsPushNotifications } from "@/server/school/comms-push-service";
 
@@ -271,6 +272,10 @@ export async function POST(req: NextRequest) {
                   ? "PDF document"
                   : evt.message.body.slice(0, 120);
           await withTenantTx(evt.schoolId, async (tx) => {
+            const members = await tx.chatRoomMember.findMany({
+              where: { schoolId: evt.schoolId, roomId: evt.roomId },
+              select: { userId: true },
+            });
             await Promise.all([
               tx.chatRoom.updateMany({
                 where: { id: evt.roomId, schoolId: evt.schoolId },
@@ -281,7 +286,12 @@ export async function POST(req: NextRequest) {
                 data: { unreadCount: { increment: 1 } },
               }),
             ]);
+            void invalidateInboxForUsers(
+              evt.schoolId,
+              members.map((m) => m.userId),
+            );
           });
+          void invalidateRoomMessages(evt.schoolId, evt.roomId);
           await sendOfflinePush({
             schoolId: evt.schoolId,
             roomId: evt.roomId,
@@ -303,6 +313,7 @@ export async function POST(req: NextRequest) {
             data: { body: evt.body, editedAt: new Date() },
           });
         });
+        void invalidateRoomMessages(evt.schoolId, evt.roomId);
         break;
 
       case "MESSAGE_DELETE":
@@ -316,6 +327,7 @@ export async function POST(req: NextRequest) {
             data: { deletedAt: new Date(), deletedByUserId: evt.actorId },
           });
         });
+        void invalidateRoomMessages(evt.schoolId, evt.roomId);
         break;
 
       case "MESSAGE_REACT":
@@ -342,6 +354,7 @@ export async function POST(req: NextRequest) {
             });
           }
         });
+        void invalidateRoomMessages(evt.schoolId, evt.roomId);
         break;
 
       case "RECEIPT": {
@@ -378,6 +391,8 @@ export async function POST(req: NextRequest) {
             });
           }
         });
+        void invalidateRoomMessages(evt.schoolId, evt.roomId);
+        void invalidateInboxForUsers(evt.schoolId, [evt.userId]);
         break;
       }
 
@@ -456,6 +471,8 @@ export async function POST(req: NextRequest) {
             data: { lastMessageAt: new Date(evt.endedAtIso), lastMessagePreview: evt.eventBody },
           });
         });
+        void invalidateRoomMessages(evt.schoolId, evt.roomId);
+        void invalidateInboxForUsers(evt.schoolId, [evt.callerUserId, ...evt.targetUserIds]);
         if (evt.status === "MISSED") {
           await sendOfflinePush({
             schoolId: evt.schoolId,

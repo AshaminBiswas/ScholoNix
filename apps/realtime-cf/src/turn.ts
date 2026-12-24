@@ -23,6 +23,8 @@ export async function buildIceServersCf(params: {
   stunUrls?: string;
   turnUrls?: string;
   turnStaticSecret?: string;
+  turnUsername?: string;
+  turnCredential?: string;
 }): Promise<CommsIceServerConfig[]> {
   const stun = splitList(params.stunUrls);
   const ice: CommsIceServerConfig[] = [
@@ -31,6 +33,9 @@ export async function buildIceServersCf(params: {
 
   const turnUrls = splitList(params.turnUrls);
   const staticSecret = params.turnStaticSecret?.trim();
+  const staticUser = params.turnUsername?.trim();
+  const staticCred = params.turnCredential?.trim();
+
   if (turnUrls.length > 0 && staticSecret) {
     const expiry = Math.floor(Date.now() / 1000) + 3600;
     const safeUser = (params.userId || "u").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40) || "u";
@@ -45,6 +50,8 @@ export async function buildIceServersCf(params: {
     const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(username));
     const bin = String.fromCharCode(...new Uint8Array(sig));
     ice.push({ urls: turnUrls, username, credential: btoa(bin) });
+  } else if (turnUrls.length > 0 && staticUser && staticCred) {
+    ice.push({ urls: turnUrls, username: staticUser, credential: staticCred });
   }
 
   return ice;
