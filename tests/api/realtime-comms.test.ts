@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { io as ioClient } from "socket.io-client";
 import { mintSocketTicket, verifySocketTicket } from "@/server/school/comms-ticket";
 import { buildIceServers } from "@/server/school/turn-credentials";
+import { mintLiveKitGroupCallToken } from "@/server/school/sfu-token";
 import {
   dispatchCommsPushNotifications,
   isWithinQuietHours,
@@ -110,6 +111,52 @@ describe("Real-Time Communication System", () => {
     expect(limiter.allow("msg:u1", 3, 5000)).toBe(false);
     expect(limiter.allow("msg:u2", 3, 5000)).toBe(true);
     limiter.clear();
+  });
+
+  it("mints tenant-scoped LiveKit SFU group call tokens when configured", async () => {
+    const prevUrl = process.env.LIVEKIT_URL;
+    const prevKey = process.env.LIVEKIT_API_KEY;
+    const prevSecret = process.env.LIVEKIT_API_SECRET;
+    delete process.env.LIVEKIT_URL;
+    delete process.env.LIVEKIT_API_KEY;
+    delete process.env.LIVEKIT_API_SECRET;
+    try {
+      const unconf = await mintLiveKitGroupCallToken({
+        schoolId: schoolA,
+        roomId: "class-5a",
+        userId: "u1",
+        userName: "Teacher A",
+        role: "TEACHER",
+        canPublishAudio: true,
+        canPublishVideo: true,
+      });
+      expect(unconf.configured).toBe(false);
+
+      process.env.LIVEKIT_URL = "wss://demo.livekit.cloud";
+      process.env.LIVEKIT_API_KEY = "APIkeydemo";
+      process.env.LIVEKIT_API_SECRET = randomBytes(24).toString("hex");
+      const ok = await mintLiveKitGroupCallToken({
+        schoolId: schoolA,
+        roomId: "class-5a",
+        userId: "u1",
+        userName: "Teacher A",
+        role: "TEACHER",
+        canPublishAudio: true,
+        canPublishVideo: true,
+      });
+      expect(ok.configured).toBe(true);
+      if (ok.configured) {
+        expect(ok.roomName).toBe(`scholonix-${schoolA}-class-5a`);
+        expect(ok.sfuToken.split(".")).toHaveLength(3);
+      }
+    } finally {
+      if (prevUrl !== undefined) process.env.LIVEKIT_URL = prevUrl;
+      else delete process.env.LIVEKIT_URL;
+      if (prevKey !== undefined) process.env.LIVEKIT_API_KEY = prevKey;
+      else delete process.env.LIVEKIT_API_KEY;
+      if (prevSecret !== undefined) process.env.LIVEKIT_API_SECRET = prevSecret;
+      else delete process.env.LIVEKIT_API_SECRET;
+    }
   });
 
   it("validates genuine voice note headers and blocks spoofed executables", () => {
@@ -234,6 +281,12 @@ describe("Real-Time Communication System", () => {
     const react = await commsService.toggleReaction(parentA, m1.message.id, "👍");
     expect(react.added).toBe(true);
     await commsService.markReceipts(parentA, group.roomId, [m1.message.id], "READ");
+
+    // Mark conversation back as unread (contextual menu action)
+    await commsService.patchConversation(parentA, group.roomId, { markUnread: true });
+    const parentList = await commsService.listConversations(parentA);
+    const foundRoom = parentList.conversations.find((c) => c.id === group.roomId);
+    expect(foundRoom?.unreadCount).toBeGreaterThanOrEqual(1);
 
     const history = await commsService.listMessages(teacherA, group.roomId);
     expect(history.messages[0]?.reactions[0]?.emoji).toBe("👍");

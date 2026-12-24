@@ -151,6 +151,7 @@ export const commsConversationPatchSchema = z.object({
   broadcastOnly: z.boolean().optional(),
   archived: z.boolean().optional(),
   notificationsMuted: z.boolean().optional(),
+  markUnread: z.boolean().optional(),
   mutedUntil: z.string().datetime({ offset: true }).nullable().optional(),
 });
 

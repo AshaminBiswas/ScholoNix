@@ -35,7 +35,7 @@ import {
   resolveActiveStaffAppMode,
   SPACING,
 } from "@scholonix/mobile-shared";
-import { configureSmoothLayout, useSmoothKeyTransition } from "@scholonix/mobile-ui";
+import { SkeletonBlock, configureSmoothLayout, useSmoothKeyTransition } from "@scholonix/mobile-ui";
 import {
   AnimatedScaleTile,
   ErrorBanner,
@@ -666,6 +666,13 @@ export default function TeacherTasksScreen() {
 
       {/* Tasks List */}
       <Animated.View style={[{ gap: 10 }, categoryMotion]}>
+        {portalQuery.isLoading && pagedTasks.length === 0 ? (
+          <View style={{ gap: 10 }}>
+            {[0, 1, 2, 3].map((idx) => (
+              <SkeletonBlock key={idx} mode={mode} height={84} borderRadius={18} />
+            ))}
+          </View>
+        ) : null}
         {pagedTasks.length === 0 && !portalQuery.isLoading ? (
           <View
             style={[

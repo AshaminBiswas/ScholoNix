@@ -20,7 +20,8 @@
         "NSCameraUsageDescription": "Allow ScholoNix Teacher to use the camera during class or parent video calls.",
         "NSMicrophoneUsageDescription": "Allow ScholoNix Teacher & Driver to record voice notes and place school calls.",
         "UIBackgroundModes": [
-          "location"
+          "location",
+          "audio"
         ]
       }
     },
@@ -45,7 +46,9 @@
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.RECORD_AUDIO",
         "android.permission.CAMERA",
-        "android.permission.MODIFY_AUDIO_SETTINGS"
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.WAKE_LOCK"
       ]
     },
     "plugins": [

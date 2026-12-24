@@ -27,7 +27,7 @@ import {
   resolveActiveStaffAppMode,
   SPACING,
 } from "@scholonix/mobile-shared";
-import { configureSmoothLayout } from "@scholonix/mobile-ui";
+import { SkeletonBlock, configureSmoothLayout } from "@scholonix/mobile-ui";
 import {
   AnimatedScaleTile,
   ErrorBanner,
@@ -346,6 +346,13 @@ export default function TeacherSubjectsScreen() {
       ) : null}
 
       {/* Assigned Subjects List */}
+      {portalQuery.isLoading && filteredSubjects.length === 0 ? (
+        <View style={{ gap: 10 }}>
+          {[0, 1, 2, 3].map((idx) => (
+            <SkeletonBlock key={idx} mode={mode} height={92} borderRadius={20} />
+          ))}
+        </View>
+      ) : null}
       {filteredSubjects.length === 0 && !portalQuery.isLoading ? (
         <View
           style={[

@@ -36,6 +36,7 @@ import {
   type TeacherRosterStudentItem,
 } from "@scholonix/mobile-shared";
 import {
+  SkeletonBlock,
   configureSmoothLayout,
   StudentAttendanceTabView,
   StudentModuleTabBar,
@@ -708,6 +709,13 @@ export default function TeacherStudentsScreen() {
       ) : null}
 
       {/* Students List */}
+      {portalQuery.isLoading && pagedStudents.length === 0 ? (
+        <View style={{ gap: 10 }}>
+          {[0, 1, 2, 3, 4].map((idx) => (
+            <SkeletonBlock key={idx} mode={mode} height={74} borderRadius={18} />
+          ))}
+        </View>
+      ) : null}
       {pagedStudents.length === 0 && !portalQuery.isLoading ? (
         <View
           style={[

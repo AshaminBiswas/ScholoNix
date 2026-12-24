@@ -47,7 +47,13 @@ export default function DriverTabsLayout() {
   return (
     <Tabs
       backBehavior="history"
-      tabBar={(tabProps) => <FloatingTabBar mode={mode} {...tabProps} />}
+      tabBar={(tabProps) => {
+        const activeRouteName = tabProps.state.routes[tabProps.state.index]?.name;
+        if (isTeacher && activeRouteName === "teacher-messages") {
+          return null;
+        }
+        return <FloatingTabBar mode={mode} {...tabProps} />;
+      }}
       screenOptions={{
         headerShown: false,
         animation: "shift",

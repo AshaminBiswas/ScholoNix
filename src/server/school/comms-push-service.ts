@@ -130,9 +130,12 @@ async function sendExpoPush(tokens: string[], payload: {
       title: payload.title,
       body: payload.body,
       data: payload.data,
-      sound: payload.highPriority ? "default" : undefined,
+      sound: "default",
       priority: payload.highPriority ? "high" : "default",
+      ttl: payload.highPriority ? 45 : 86400,
       channelId: payload.highPriority ? "comms-calls" : "comms-messages",
+      categoryId: payload.highPriority ? "incoming_call" : "comms_message",
+      _displayInForeground: true,
     }));
     const res = await fetch("https://exp.host/--/api/v2/push/send", {
       method: "POST",

@@ -16,6 +16,7 @@ import {
   type MobileSchoolSummary,
   type ThemePreference,
 } from "@scholonix/mobile-shared";
+import { clearCommsLocalCache } from "@scholonix/mobile-ui";
 import {
   CampusQueueStorage,
   deleteCacheJson,
@@ -478,6 +479,7 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
       deleteCacheJson(CAMPUS_SESSION_SNAPSHOT_KEY),
       campusOfflineQueue.clear(),
     ]);
+    clearCommsLocalCache();
     set({
       token: null,
       user: null,

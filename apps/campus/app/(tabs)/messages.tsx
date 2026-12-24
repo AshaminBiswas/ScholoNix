@@ -1,12 +1,12 @@
 import React from "react";
-import { View } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { MobileCommsView } from "@scholonix/mobile-ui";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
+import { MessagingScreen } from "@scholonix/mobile-ui";
 import { useAppTheme } from "../../src/providers/app-providers";
 import { useCampusSessionStore } from "../../src/stores/session-store";
 
 export default function CampusRealtimeMessagesScreen() {
   const router = useRouter();
+  const isFocused = useIsFocused();
   const params = useLocalSearchParams<{ tripId?: string }>();
   const { mode } = useAppTheme();
 
@@ -19,17 +19,22 @@ export default function CampusRealtimeMessagesScreen() {
     activeRole === "STUDENT" ? "STUDENT" : "PARENT";
 
   return (
-    <View style={{ flex: 1 }}>
-      <MobileCommsView
-        mode={mode}
-        baseUrl={baseUrl}
-        authToken={token ?? ""}
-        currentUserId={user?.id ?? ""}
-        currentUserName={user?.name ?? "You"}
-        currentUserRole={commsRole}
-        activeTripId={params.tripId ?? null}
-        onClose={() => router.back()}
-      />
-    </View>
+    <MessagingScreen
+      mode={mode}
+      baseUrl={baseUrl}
+      authToken={token ?? ""}
+      currentUserId={user?.id ?? ""}
+      currentUserName={user?.name ?? "You"}
+      currentUserRole={commsRole}
+      activeTripId={params.tripId ?? null}
+      isFocused={isFocused}
+      onExit={() => {
+        if (router.canGoBack()) {
+          router.back();
+        } else {
+          router.replace("/(tabs)");
+        }
+      }}
+    />
   );
 }

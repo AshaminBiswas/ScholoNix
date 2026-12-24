@@ -39,9 +39,11 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: 1,
-      staleTime: 2 * 60_000,
-      gcTime: 30 * 60_000,
+      staleTime: 5 * 60_000,
+      gcTime: 60 * 60_000,
       refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
+      placeholderData: (prev: unknown) => prev,
     },
   },
 });

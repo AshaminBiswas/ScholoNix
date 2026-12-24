@@ -866,8 +866,9 @@ export function LoadingSkeleton() {
   const { mode } = useAppTheme();
   return (
     <View style={{ gap: SPACING.md }}>
-      <SkeletonBlock mode={mode} height={110} borderRadius={RADII.card} />
-      <SkeletonBlock mode={mode} height={80} borderRadius={RADII.card} />
+      <SkeletonBlock mode={mode} height={116} borderRadius={RADII.card + 4} />
+      <SkeletonBlock mode={mode} height={84} borderRadius={RADII.card + 4} />
+      <SkeletonBlock mode={mode} height={84} borderRadius={RADII.card + 4} />
     </View>
   );
 }

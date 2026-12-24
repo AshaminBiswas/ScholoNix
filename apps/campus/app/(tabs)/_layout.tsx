@@ -101,7 +101,13 @@ export default function CampusTabsLayout() {
       props: Parameters<
         NonNullable<React.ComponentProps<typeof Tabs>["tabBar"]>
       >[0],
-    ) => <FloatingTabBar {...props} mode={mode} />,
+    ) => {
+      const activeRouteName = props.state.routes[props.state.index]?.name;
+      if (activeRouteName === "updates" || activeRouteName === "messages") {
+        return null;
+      }
+      return <FloatingTabBar {...props} mode={mode} />;
+    },
     [mode],
   );
 
@@ -210,6 +216,12 @@ export default function CampusTabsLayout() {
       />
       <Tabs.Screen
         name="messages"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="notices"
         options={{
           href: null,
         }}

@@ -15,7 +15,7 @@
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_API_URL": "https://www.scholonix.com",
-        "EXPO_PUBLIC_REALTIME_URL": "https://realtime.scholonix.com"
+        "EXPO_PUBLIC_REALTIME_URL": "https://scholonix-realtime-cf.ashaminbiswas1.workers.dev"
       },
       "android": {
         "buildType": "apk"
@@ -25,7 +25,7 @@
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_API_URL": "https://www.scholonix.com",
-        "EXPO_PUBLIC_REALTIME_URL": "https://realtime.scholonix.com"
+        "EXPO_PUBLIC_REALTIME_URL": "https://scholonix-realtime-cf.ashaminbiswas1.workers.dev"
       },
       "android": {
         "buildType": "app-bundle"

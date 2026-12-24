@@ -36,6 +36,7 @@ export interface UseCommsSocketOptions {
   onCallIce?: (payload: { callId: string; roomId: string; fromUserId: string; candidate: Record<string, unknown> }) => void;
   onCallMediaState?: (payload: CommsCallMediaStatePayload) => void;
   onCallEnded?: (payload: { callId: string; roomId: string; endedByUserId: string | null; reason: string; durationSeconds: number }) => void;
+  onCallMissed?: (payload: { callId: string; roomId: string; callerUserId: string }) => void;
   onMonitorStats?: (payload: {
     activeCallsCount: number;
     onlineUsersCount: number;
@@ -125,6 +126,7 @@ export function useCommsSocket(options: UseCommsSocketOptions) {
         activeSocket.on("call:ice", (p) => cbRef.current.onCallIce?.(p));
         activeSocket.on("call:media-state", (p) => cbRef.current.onCallMediaState?.(p));
         activeSocket.on("call:ended", (p) => cbRef.current.onCallEnded?.(p));
+        activeSocket.on("call:missed", (p) => cbRef.current.onCallMissed?.(p));
         activeSocket.on("monitor:call_stats", (p) => cbRef.current.onMonitorStats?.(p));
       } catch (err) {
         if (!cancelled) {

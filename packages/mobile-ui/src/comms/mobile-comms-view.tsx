@@ -30,6 +30,7 @@ import {
   Phone,
   PhoneCall,
   PhoneIncoming,
+  PhoneMissed,
   PhoneOff,
   Plus,
   RefreshCw,
@@ -53,6 +54,21 @@ import {
   type CommsRealtimeClient,
   type CommsRealtimeTransport,
 } from "@scholonix/comms-contracts";
+import {
+  playMessageChime,
+  showSystemMessageNotification,
+  startIncomingRingtone,
+  startOutgoingCallertune,
+} from "./call-ringtone";
+import {
+  resetCallAudioMode,
+  setCallSpeakerMode,
+} from "./call-audio";
+import {
+  MessageNotificationBanner,
+  type IncomingMessagePopup,
+} from "./messaging/MessageNotificationBanner";
+import { getMessagingPalette } from "./messaging/theme";
 import {
   resolveMobileRtcAdapter,
   type RtcIceServer,
@@ -150,9 +166,12 @@ function WebStreamVideo({
 }) {
   const ref = useRef<HTMLVideoElement | null>(null);
   useEffect(() => {
-    if (ref.current && stream) {
-      ref.current.srcObject = stream as unknown as MediaStream;
-      ref.current.muted = Boolean(muted);
+    const el = ref.current;
+    if (el && stream) {
+      el.srcObject = stream as unknown as MediaStream;
+      el.muted = Boolean(muted);
+      el.volume = 1.0;
+      void el.play().catch(() => {});
     }
   }, [stream, muted]);
   if (Platform.OS !== "web") return null;
@@ -162,6 +181,33 @@ function WebStreamVideo({
     playsInline: true,
     muted: Boolean(muted),
     style: { width: "100%", height: "100%", objectFit: "cover", ...style },
+  });
+}
+
+function WebRemoteAudio({
+  stream,
+  muted,
+}: {
+  stream: RtcMediaStreamLike | null;
+  muted?: boolean;
+}) {
+  const ref = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (el && stream) {
+      el.srcObject = stream as unknown as MediaStream;
+      el.volume = 1.0;
+      el.muted = Boolean(muted);
+      void el.play().catch(() => {});
+    }
+  }, [stream, muted]);
+  if (Platform.OS !== "web" || !stream) return null;
+  return React.createElement("audio", {
+    ref,
+    autoPlay: true,
+    playsInline: true,
+    muted: Boolean(muted),
+    style: { display: "none" },
   });
 }
 
@@ -320,6 +366,7 @@ export function MobileCommsView({
   const [socketState, setSocketState] = useState<"connecting" | "live" | "rest">("connecting");
   const [typingText, setTypingText] = useState("");
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
+  const [msgPopup, setMsgPopup] = useState<IncomingMessagePopup | null>(null);
   const [uploading, setUploading] = useState(false);
   const [recording, setRecording] = useState(false);
   const [incomingCall, setIncomingCall] = useState<CommsCallIncomingPayload | null>(null);
@@ -368,6 +415,7 @@ export function MobileCommsView({
     setRemoteStream(null);
     setActiveCall(null);
     setCallElapsedSec(0);
+    void resetCallAudioMode();
   }, []);
 
   useEffect(() => {
@@ -386,6 +434,22 @@ export function MobileCommsView({
       cleanupCall();
     };
   }, [cleanupCall]);
+
+  useEffect(() => {
+    if (!incomingCall || activeCall) return;
+    const stopRingtone = startIncomingRingtone();
+    return () => {
+      stopRingtone();
+    };
+  }, [incomingCall, activeCall]);
+
+  useEffect(() => {
+    if (!activeCall || activeCall.phase !== "RINGING") return;
+    const stopCallertune = startOutgoingCallertune();
+    return () => {
+      stopCallertune();
+    };
+  }, [activeCall]);
 
   const sendOfferToPeer = useCallback(
     async (callId: string, roomId: string, peerUserId: string) => {
@@ -414,8 +478,14 @@ export function MobileCommsView({
       peerUserId: string,
       callType: "AUDIO" | "VIDEO",
     ) => {
+      // Default video calls to loudspeaker on native Android/iOS
+      await setCallSpeakerMode(callType === "VIDEO");
       const stream = await rtcAdapter.getUserMedia({
-        audio: true,
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
         video: callType === "VIDEO" ? { facingMode: "user" } : false,
       });
       localStreamRef.current = stream;
@@ -432,19 +502,30 @@ export function MobileCommsView({
         pc.addTrack(track, stream);
       }
 
-      const webRemote =
-        Platform.OS === "web" && typeof MediaStream !== "undefined" ? new MediaStream() : null;
+      const collectedWebTracks = new Map<string, MediaStreamTrack>();
       pc.ontrack = (ev) => {
+        if (Platform.OS === "web" && typeof MediaStream !== "undefined") {
+          const incomingStream = ev.streams?.[0] as unknown as MediaStream | undefined;
+          if (incomingStream) {
+            for (const t of incomingStream.getTracks()) {
+              collectedWebTracks.set(t.id, t);
+            }
+          }
+          const directTrack = (ev as unknown as { track?: MediaStreamTrack }).track;
+          if (directTrack) {
+            collectedWebTracks.set(directTrack.id, directTrack);
+          }
+          const fresh = new MediaStream(
+            Array.from(collectedWebTracks.values()),
+          ) as unknown as RtcMediaStreamLike;
+          remoteStreamRef.current = fresh;
+          setRemoteStream(fresh);
+          return;
+        }
         const incoming = ev.streams?.[0];
         if (incoming) {
           remoteStreamRef.current = incoming;
           setRemoteStream(incoming);
-        } else if (webRemote && "track" in ev) {
-          const track = (ev as unknown as { track?: MediaStreamTrack }).track;
-          if (track) webRemote.addTrack(track);
-          const wrapped = webRemote as unknown as RtcMediaStreamLike;
-          remoteStreamRef.current = wrapped;
-          setRemoteStream(wrapped);
         }
       };
 
@@ -461,6 +542,7 @@ export function MobileCommsView({
 
       pc.onconnectionstatechange = () => {
         if (pc.connectionState === "connected") {
+          void setCallSpeakerMode(callType === "VIDEO");
           setActiveCall((prev) =>
             prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
           );
@@ -714,16 +796,35 @@ export function MobileCommsView({
           roomMessagesMemoryCache.set(cacheKey, nextCached);
 
           const isViewing = roomId === selectedRoomIdRef.current;
+          const previewText =
+            message.messageType === "AUDIO"
+              ? "Voice message"
+              : message.messageType === "IMAGE"
+                ? "Photo"
+                : message.body.slice(0, 120);
           if (isViewing) {
             setMessages(nextCached);
             if (message.senderId !== currentUserId) {
               sock?.emit("receipt:read", { roomId, messageIds: [message.id] });
             }
+          } else if (message.senderId !== currentUserId && message.messageType !== "CALL_EVENT") {
+            playMessageChime();
+            setMsgPopup({
+              id: message.id,
+              roomId,
+              senderName: message.senderName || "New message",
+              preview: previewText,
+            });
+            void showSystemMessageNotification({
+              title: message.senderName || "New message",
+              body: previewText,
+              roomId,
+            });
           }
           // Update list in memory in 0ms (no extra HTTP roundtrip!)
           bumpConversationInMemory(
             roomId,
-            message.body.slice(0, 120),
+            previewText,
             message.createdAt,
             !isViewing && message.senderId !== currentUserId,
           );
@@ -830,6 +931,32 @@ export function MobileCommsView({
             setStatusBanner("Call declined.");
             cleanupCall();
           }
+        });
+        sock.on("call:missed", ({ callId, roomId, callerUserId }) => {
+          const inc = incomingCallRef.current;
+          if (inc?.callId === callId) setIncomingCall(null);
+          if (activeCallRef.current?.callId === callId) cleanupCall();
+          if (callerUserId === currentUserId) return;
+          const callerName = inc?.caller.name || "Missed call";
+          const label = inc?.callType === "VIDEO" ? "Missed Video Call" : "Missed Audio Call";
+          playMessageChime();
+          setMsgPopup({
+            id: `missed:${callId}`,
+            roomId,
+            senderName: callerName,
+            preview: label,
+          });
+          void showSystemMessageNotification({
+            title: callerName,
+            body: label,
+            roomId,
+          });
+          bumpConversationInMemory(
+            roomId,
+            label,
+            new Date().toISOString(),
+            roomId !== selectedRoomIdRef.current,
+          );
         });
         sock.on("call:ended", ({ callId }) => {
           if (incomingCallRef.current?.callId === callId) setIncomingCall(null);
@@ -1333,9 +1460,17 @@ export function MobileCommsView({
   const borderCol = isDark ? "#272B4D" : "#D6DBF0";
   const textMain = isDark ? "#F3F5FF" : "#08093B";
   const textMuted = isDark ? "#9EA4C8" : "#4D5072";
+  const msgPalette = useMemo(() => getMessagingPalette(mode), [mode]);
 
   return (
     <View style={[styles.container, { backgroundColor: bg }]}>
+      <MessageNotificationBanner
+        popup={msgPopup}
+        topInset={36}
+        palette={msgPalette}
+        onPress={(roomId) => setSelectedRoomId(roomId)}
+        onDismiss={() => setMsgPopup(null)}
+      />
       {!selectedRoom ? (
         <>
           <LinearGradient
@@ -1641,6 +1776,7 @@ export function MobileCommsView({
             }
             renderItem={({ item }) => {
               if (item.messageType === "CALL_EVENT") {
+                const isMissed = /missed|declined/i.test(item.body);
                 return (
                   <View style={{ alignItems: "center", marginVertical: 4 }}>
                     <View
@@ -1650,14 +1786,28 @@ export function MobileCommsView({
                         gap: 6,
                         borderRadius: 999,
                         borderWidth: 1,
-                        borderColor: borderCol,
-                        backgroundColor: cardBg,
+                        borderColor: isMissed ? "rgba(239,68,68,0.35)" : borderCol,
+                        backgroundColor: isMissed
+                          ? isDark
+                            ? "rgba(239,68,68,0.16)"
+                            : "#FEF2F2"
+                          : cardBg,
                         paddingHorizontal: 12,
                         paddingVertical: 5,
                       }}
                     >
-                      <PhoneCall size={12} color={isDark ? "#22D3EE" : "#6815F5"} />
-                      <Text style={{ fontSize: 10.5, fontWeight: "700", color: textMuted }}>
+                      {isMissed ? (
+                        <PhoneMissed size={12} color={isDark ? "#FCA5A5" : "#DC2626"} />
+                      ) : (
+                        <PhoneCall size={12} color={isDark ? "#22D3EE" : "#6815F5"} />
+                      )}
+                      <Text
+                        style={{
+                          fontSize: 10.5,
+                          fontWeight: "700",
+                          color: isMissed ? (isDark ? "#FCA5A5" : "#DC2626") : textMuted,
+                        }}
+                      >
                         {item.body} • {formatShortTime(item.createdAt)}
                       </Text>
                     </View>
@@ -1992,9 +2142,10 @@ export function MobileCommsView({
             </View>
 
             <View style={styles.videoStage}>
+              <WebRemoteAudio stream={remoteStream} muted={activeCall?.speakerMuted} />
               {activeCall?.callType === "VIDEO" && remoteStream ? (
                 Platform.OS === "web" ? (
-                  <WebStreamVideo stream={remoteStream} muted={activeCall.speakerMuted} />
+                  <WebStreamVideo stream={remoteStream} muted />
                 ) : rtcAdapter.RTCViewComponent ? (
                   React.createElement(
                     rtcAdapter.RTCViewComponent as React.ComponentType<{
@@ -2019,11 +2170,6 @@ export function MobileCommsView({
                   <Text style={{ color: "rgba(255,255,255,0.78)", fontSize: 13, fontWeight: "600" }}>
                     {activeCall?.phase === "CONNECTED" ? "Connected" : "Connecting..."}
                   </Text>
-                  {Platform.OS === "web" && remoteStream ? (
-                    <View style={{ width: 1, height: 1, opacity: 0 }}>
-                      <WebStreamVideo stream={remoteStream} muted={activeCall?.speakerMuted} />
-                    </View>
-                  ) : null}
                 </View>
               )}
 
@@ -2132,14 +2278,19 @@ export function MobileCommsView({
 
               <Pressable
                 onPress={() =>
-                  setActiveCall((p) => (p ? { ...p, speakerMuted: !p.speakerMuted } : null))
+                  setActiveCall((p) => {
+                    if (!p) return null;
+                    const nextSpeakerMuted = !p.speakerMuted;
+                    void setCallSpeakerMode(!nextSpeakerMuted);
+                    return { ...p, speakerMuted: nextSpeakerMuted };
+                  })
                 }
                 style={[
                   styles.callCircle,
                   {
                     backgroundColor: activeCall?.speakerMuted
                       ? "#F59E0B"
-                      : "rgba(255,255,255,0.18)",
+                      : "#10B981",
                   },
                 ]}
               >

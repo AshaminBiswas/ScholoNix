@@ -1247,7 +1247,14 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
         if (!call) return;
         const targets = JSON.parse(call.target_user_ids) as string[];
         if (call.caller_user_id !== att.userId && !targets.includes(att.userId)) return;
-        this.finalizeCallRow(call, "ENDED", att.userId, parsed.data.reason || "USER_HANGUP");
+        const isUnansweredCallerCancel =
+          call.status === "RINGING" && call.caller_user_id === att.userId;
+        this.finalizeCallRow(
+          call,
+          isUnansweredCallerCancel ? "MISSED" : "ENDED",
+          att.userId,
+          parsed.data.reason || (isUnansweredCallerCancel ? "CALLER_CANCELLED" : "USER_HANGUP"),
+        );
         return;
       }
     }

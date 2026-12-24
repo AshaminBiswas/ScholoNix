@@ -824,7 +824,7 @@ export const commsRepository = {
     schoolId: string,
     roomId: string,
     userId: string,
-    patch: { notificationsMuted?: boolean; mutedUntil?: Date | null },
+    patch: { notificationsMuted?: boolean; mutedUntil?: Date | null; markUnread?: boolean },
   ): Promise<boolean> {
     if (shouldUseMemoryStore()) {
       const m = getMem(schoolId).members.find(
@@ -835,13 +835,26 @@ export const commsRepository = {
       if (patch.mutedUntil !== undefined) {
         m.mutedUntil = patch.mutedUntil ? patch.mutedUntil.toISOString() : null;
       }
+      if (patch.markUnread) {
+        m.unreadCount = Math.max(1, m.unreadCount);
+      }
       m.updatedAt = new Date().toISOString();
       return true;
     }
     return withTenantTx(schoolId, async (tx) => {
+      const data: Prisma.ChatRoomMemberUpdateManyMutationInput = {};
+      if (patch.notificationsMuted !== undefined) {
+        data.notificationsMuted = patch.notificationsMuted;
+      }
+      if (patch.mutedUntil !== undefined) {
+        data.mutedUntil = patch.mutedUntil;
+      }
+      if (patch.markUnread) {
+        data.unreadCount = 1;
+      }
       const res = await tx.chatRoomMember.updateMany({
         where: { schoolId, roomId, userId },
-        data: patch,
+        data,
       });
       return res.count > 0;
     });

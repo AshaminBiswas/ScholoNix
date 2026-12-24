@@ -32,7 +32,8 @@ import {
   SPACING,
   type PortalTimetableSlotItem,
 } from "@scholonix/mobile-shared";
-import { AppPermissionsModal, type AppPermissionItem } from "@scholonix/mobile-ui";
+import { AppPermissionsModal, TeacherDashboardSkeleton, type AppPermissionItem } from "@scholonix/mobile-ui";
+import { readCacheJsonSync, writeCacheJson } from "../../src/lib/storage";
 import {
   AnimatedScaleTile,
   AttendanceProgressRing,
@@ -113,10 +114,22 @@ export default function TeacherHomeScreen() {
     }
   }, [flushOfflineQueue, isOnline, pendingSyncCount]);
 
+  const portalCacheKey = `scholonix_driver_portal_${user?.id || "anon"}`;
+  const cachedPortal = useMemo(
+    () => (user?.id ? readCacheJsonSync<Awaited<ReturnType<ReturnType<typeof getClient>["getTeacherPortal"]>>>(portalCacheKey) : null),
+    [portalCacheKey, user?.id],
+  );
+
   const portalQuery = useQuery({
-    queryKey: ["teacher-portal", token],
+    queryKey: ["teacher-portal", user?.id || token],
     enabled: Boolean(token && staffMode === "TEACHER"),
-    queryFn: () => getClient().getTeacherPortal(),
+    initialData: cachedPortal ?? undefined,
+    initialDataUpdatedAt: cachedPortal ? 0 : undefined,
+    queryFn: async () => {
+      const data = await getClient().getTeacherPortal();
+      await writeCacheJson(portalCacheKey, data);
+      return data;
+    },
   });
 
   const contactVerif = portalQuery.data?.contactVerification;
@@ -364,6 +377,10 @@ export default function TeacherHomeScreen() {
           sectionName: a.sectionName,
           roomNumber: null,
         }));
+
+  if (portalQuery.isLoading && !portalQuery.data) {
+    return <TeacherDashboardSkeleton mode={mode} />;
+  }
 
   return (
     <ScreenScaffold

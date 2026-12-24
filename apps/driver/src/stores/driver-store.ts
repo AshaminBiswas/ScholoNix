@@ -18,8 +18,10 @@ import {
   type StaffAppMode,
   type ThemePreference,
 } from "@scholonix/mobile-shared";
+import { clearCommsLocalCache } from "@scholonix/mobile-ui";
 import {
   DriverQueueStorage,
+  deleteCacheJson,
   deleteSecureValue,
   readSecureValue,
   readSyncWebSecureValue,
@@ -667,13 +669,16 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
     } catch {
       // Always wipe local token
     }
+    const signingOutUserId = get().user?.id;
     await Promise.all([
       deleteSecureValue(DRIVER_BEARER_KEY),
       deleteSecureValue(KEY_DRIVER_SNAPSHOT),
       deleteSecureValue(KEY_DRIVER_ACTIVE_TRIP),
       deleteSecureValue(KEY_DRIVER_STAFF_MODE),
+      ...(signingOutUserId ? [deleteCacheJson(`scholonix_driver_portal_${signingOutUserId}`)] : []),
       driverOfflineQueue.clear(),
     ]);
+    clearCommsLocalCache();
     set({
       token: null,
       user: null,

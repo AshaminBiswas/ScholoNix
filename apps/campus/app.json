@@ -17,6 +17,9 @@
         "NSPhotoLibraryUsageDescription": "Select assignment documents, leave notes, or profile photos to upload.",
         "NSCameraUsageDescription": "Allow ScholoNix Campus to take photos and join school video calls.",
         "NSMicrophoneUsageDescription": "Allow ScholoNix Campus to record voice notes and join school audio or video calls.",
+        "UIBackgroundModes": [
+          "audio"
+        ],
         "LSApplicationQueriesSchemes": [
           "tel",
           "mailto",
@@ -36,6 +39,14 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"
       },
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.WAKE_LOCK"
+      ],
       "blockedPermissions": [
         "android.permission.ACCESS_BACKGROUND_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",

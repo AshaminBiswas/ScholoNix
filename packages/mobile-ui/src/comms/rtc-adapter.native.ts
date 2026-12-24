@@ -7,7 +7,7 @@ interface ReactNativeWebRtcExports {
   RTCIceCandidate: new (candidate: Record<string, unknown>) => unknown;
   mediaDevices: {
     getUserMedia: (constraints: {
-      audio: boolean;
+      audio: boolean | Record<string, unknown>;
       video: boolean | Record<string, unknown>;
     }) => Promise<RtcMediaStreamLike>;
   };

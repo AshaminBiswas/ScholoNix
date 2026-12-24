@@ -1508,7 +1508,14 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
       const call = activeCalls.get(parsed.data.callId);
       if (!call || call.schoolId !== actor.schoolId) return;
       if (call.callerUserId !== actor.sub && !call.targetUserIds.includes(actor.sub)) return;
-      finalizeCall(call, "ENDED", actor.sub, parsed.data.reason || "USER_HANGUP");
+      const isUnansweredCallerCancel =
+        call.status === "RINGING" && call.callerUserId === actor.sub;
+      finalizeCall(
+        call,
+        isUnansweredCallerCancel ? "MISSED" : "ENDED",
+        actor.sub,
+        parsed.data.reason || (isUnansweredCallerCancel ? "CALLER_CANCELLED" : "USER_HANGUP"),
+      );
     });
 
     socket.on("disconnect", () => {

@@ -8,7 +8,10 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:dev": "npx eas-cli build --profile development --platform android",
+    "build:preview": "npx eas-cli build --profile preview --platform android",
+    "build:prod": "npx eas-cli build --profile production --platform all"
   },
   "dependencies": {
     "@react-native-community/netinfo": "^12.0.1",

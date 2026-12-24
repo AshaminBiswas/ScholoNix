@@ -29,7 +29,10 @@ export interface RtcMediaAdapter {
   readonly isSupported: boolean;
   readonly engineName: "web-webrtc" | "react-native-webrtc" | "unavailable";
   createPeerConnection: (iceServers: RtcIceServer[]) => RtcPeerConnectionLike | null;
-  getUserMedia: (constraints: { audio: boolean; video: boolean | Record<string, unknown> }) => Promise<RtcMediaStreamLike>;
+  getUserMedia: (constraints: {
+    audio: boolean | Record<string, unknown>;
+    video: boolean | Record<string, unknown>;
+  }) => Promise<RtcMediaStreamLike>;
   createSessionDescription: (sdp: { type: string; sdp?: string }) => unknown;
   createIceCandidate: (candidate: Record<string, unknown>) => unknown;
   RTCViewComponent: unknown | null;

@@ -54,23 +54,99 @@ function useRingtone(active: boolean) {
     const playPulse = () => {
       if (stopped || !ctx) return;
       try {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
-        gain.gain.setValueAtTime(0.06, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.6);
+        if (ctx.state === "suspended") {
+          void ctx.resume().catch(() => {});
+        }
+        const note = (
+          freq: number,
+          offset: number,
+          dur: number,
+          type: OscillatorType = "triangle",
+          peak = 0.17,
+        ) => {
+          if (!ctx || stopped) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + offset);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(peak, ctx.currentTime + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset);
+          osc.stop(ctx.currentTime + offset + dur + 0.02);
+        };
+        // Upbeat major-pentatonic incoming ringtone hook
+        note(523.25, 0.0, 0.16, "triangle", 0.18);
+        note(659.25, 0.14, 0.16, "triangle", 0.18);
+        note(783.99, 0.28, 0.16, "triangle", 0.19);
+        note(1046.5, 0.42, 0.28, "sine", 0.2);
+        note(783.99, 0.72, 0.16, "triangle", 0.17);
+        note(1046.5, 0.88, 0.34, "sine", 0.21);
+        note(130.81, 0.0, 0.22, "sine", 0.12);
+        note(196.0, 0.42, 0.22, "sine", 0.12);
+        note(130.81, 0.72, 0.22, "sine", 0.12);
       } catch {
         // Ignore autoplay restrictions
       }
     };
 
     playPulse();
-    const timer = window.setInterval(playPulse, 2000);
+    const timer = window.setInterval(playPulse, 1750);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      void ctx?.close().catch(() => {});
+    };
+  }, [active]);
+}
+
+/**
+ * Classic outgoing ringing callertune (dual-tone 440 + 480 Hz ringback) heard while waiting
+ * for the callee to answer.
+ */
+function useCallertune(active: boolean) {
+  useEffect(() => {
+    if (!active || typeof window === "undefined") return;
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    let stopped = false;
+    let ctx: AudioContext | null = null;
+    try {
+      ctx = new AudioCtx();
+      if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+    } catch {
+      return;
+    }
+
+    const playRingback = () => {
+      if (stopped || !ctx) return;
+      try {
+        if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+        const start = ctx.currentTime;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.09, start + 0.04);
+        gain.gain.setValueAtTime(0.09, start + 1.15);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 1.25);
+        gain.connect(ctx.destination);
+        for (const freq of [440, 480]) {
+          const osc = ctx.createOscillator();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, start);
+          osc.connect(gain);
+          osc.start(start);
+          osc.stop(start + 1.28);
+        }
+      } catch {
+        // Ignore autoplay restrictions
+      }
+    };
+
+    playRingback();
+    const timer = window.setInterval(playRingback, 3200);
     return () => {
       stopped = true;
       window.clearInterval(timer);
@@ -169,18 +245,33 @@ export function ActiveCallOverlay({
 }) {
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
+  const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
   const [elapsed, setElapsed] = useState(0);
+  useCallertune(call.direction === "OUTGOING" && call.phase === "RINGING");
 
   useEffect(() => {
-    if (localVideoRef.current && localStream) {
-      localVideoRef.current.srcObject = localStream;
+    const el = localVideoRef.current;
+    if (el && localStream) {
+      el.srcObject = localStream;
+      el.muted = true;
+      void el.play().catch(() => {});
     }
   }, [localStream]);
 
   useEffect(() => {
-    if (remoteVideoRef.current && remoteStream) {
-      remoteVideoRef.current.srcObject = remoteStream;
-      remoteVideoRef.current.muted = speakerMuted;
+    const vid = remoteVideoRef.current;
+    if (vid && remoteStream) {
+      vid.srcObject = remoteStream;
+      // Mute the <video> element itself; dedicated <audio> plays voice cleanly without double-audio or autoplay stalls
+      vid.muted = true;
+      void vid.play().catch(() => {});
+    }
+    const aud = remoteAudioRef.current;
+    if (aud && remoteStream) {
+      aud.srcObject = remoteStream;
+      aud.volume = 1.0;
+      aud.muted = speakerMuted;
+      void aud.play().catch(() => {});
     }
   }, [remoteStream, speakerMuted]);
 
@@ -214,11 +305,16 @@ export function ActiveCallOverlay({
       </div>
 
       <div className="relative my-6 flex flex-1 items-center justify-center overflow-hidden rounded-3xl border border-white/15 bg-black/40">
+        {/* Dedicated remote audio element guarantees loud, clear voice in both audio & video calls */}
+        {remoteStream && (
+          <audio ref={remoteAudioRef} autoPlay playsInline className="hidden" />
+        )}
         {call.callType === "VIDEO" && remoteStream ? (
           <video
             ref={remoteVideoRef}
             autoPlay
             playsInline
+            muted
             className="h-full w-full object-cover"
           />
         ) : (
@@ -229,9 +325,6 @@ export function ActiveCallOverlay({
             <p className="text-sm font-semibold text-white/80">
               {call.phase === "CONNECTED" ? "Connected" : "Calling..."}
             </p>
-            {remoteStream && (
-              <video ref={remoteVideoRef} autoPlay playsInline className="hidden" />
-            )}
           </div>
         )}
 

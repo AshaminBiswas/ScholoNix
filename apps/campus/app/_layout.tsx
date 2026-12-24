@@ -1,6 +1,10 @@
 import React, { useEffect } from "react";
-import { Stack, useRouter, useSegments } from "expo-router";
-import { AppLaunchSkeleton, registerCommsPushToken } from "@scholonix/mobile-ui";
+import { Stack, useRouter, useSegments, type Href } from "expo-router";
+import {
+  AppLaunchSkeleton,
+  attachCommsNotificationListener,
+  registerCommsPushToken,
+} from "@scholonix/mobile-ui";
 import { AppProviders, useAppTheme } from "../src/providers/app-providers";
 import { useCampusSessionStore } from "../src/stores/session-store";
 
@@ -25,7 +29,15 @@ function RootNavigator() {
       authToken: token,
       projectId: "54827580-70e1-4e30-9bf0-df9331c6317a",
     });
-  }, [baseUrl, isAuthenticated, token]);
+    return attachCommsNotificationListener((target) => {
+      if (target.actionIdentifier === "decline") return;
+      const qs = new URLSearchParams();
+      if (target.roomId) qs.set("roomId", target.roomId);
+      if (target.callId) qs.set("callId", target.callId);
+      const suffix = qs.toString() ? `?${qs.toString()}` : "";
+      router.push(`/(tabs)/updates${suffix}` as Href);
+    });
+  }, [baseUrl, isAuthenticated, router, token]);
 
   useEffect(() => {
     if (!hydrated) return;

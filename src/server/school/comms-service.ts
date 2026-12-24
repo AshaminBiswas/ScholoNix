@@ -22,6 +22,17 @@ import { studentRepository } from "@/server/school/student-repository";
 import { transportStore } from "@/server/school/transport-store";
 import { liveBusRepository } from "@/server/school/live-bus-repository";
 import { publishCommsBridgeEvent } from "@/server/school/comms-bridge";
+import {
+  appendCachedRoomMessage,
+  getCachedInboxMeta,
+  getCachedRoomMessages48h,
+  invalidateInboxForUsers,
+  invalidateRoomMessages,
+  markCachedRoomMessageDeleted,
+  patchCachedRoomMessageBody,
+  setCachedInboxMeta,
+  setCachedRoomMessages48h,
+} from "@/server/school/comms-redis-cache";
 import { commsRepository } from "@/server/school/comms-repository";
 import type { CommsActorContext } from "@/server/school/resolve-comms-actor";
 
@@ -204,6 +215,17 @@ export const commsService = {
     actor: CommsActorContext,
     opts?: { includeArchived?: boolean; filter?: string; search?: string },
   ): Promise<{ conversations: CommsConversationDTO[]; settings: TenantCommsSettingsDTO }> {
+    const canUseInboxCache =
+      !opts?.search?.trim() && (!opts?.filter || opts.filter.toLowerCase() === "all");
+    const includeArchived = Boolean(opts?.includeArchived);
+    if (canUseInboxCache) {
+      const cached = await getCachedInboxMeta<{
+        conversations: CommsConversationDTO[];
+        settings: TenantCommsSettingsDTO;
+      }>(actor.schoolId, actor.userId, includeArchived);
+      if (cached) return cached;
+    }
+
     const [settings, data] = await Promise.all([
       commsRepository.getSettings(actor.schoolId),
       commsRepository.listConversationsForUser(actor.schoolId, actor.userId, {
@@ -288,7 +310,11 @@ export const commsService = {
       conversations = conversations.filter((c) => c.broadcastOnly || c.subtype === "ANNOUNCEMENT");
     }
 
-    return { conversations, settings };
+    const payload = { conversations, settings };
+    if (canUseInboxCache) {
+      void setCachedInboxMeta(actor.schoolId, actor.userId, includeArchived, payload);
+    }
+    return payload;
   },
 
   async createConversation(
@@ -539,6 +565,7 @@ export const commsService = {
       broadcastOnly?: boolean;
       archived?: boolean;
       notificationsMuted?: boolean;
+      markUnread?: boolean;
       mutedUntil?: string | null;
     },
   ) {
@@ -552,11 +579,13 @@ export const commsService = {
 
     if (
       patch.notificationsMuted !== undefined ||
-      patch.mutedUntil !== undefined
+      patch.mutedUntil !== undefined ||
+      patch.markUnread !== undefined
     ) {
       if (!myMem) throw new AuthorizationError("You are not a member of this conversation.");
       await commsRepository.patchMemberPrefs(actor.schoolId, roomId, actor.userId, {
         notificationsMuted: patch.notificationsMuted,
+        markUnread: patch.markUnread,
         mutedUntil: patch.mutedUntil ? new Date(patch.mutedUntil) : patch.mutedUntil === null ? null : undefined,
       });
     }
@@ -594,6 +623,10 @@ export const commsService = {
         entityId: roomId,
       });
     }
+    void invalidateInboxForUsers(
+      actor.schoolId,
+      found.members.map((m) => m.userId),
+    );
     return { updated: true };
   },
 
@@ -608,7 +641,43 @@ export const commsService = {
     if (!isMember && !isSchoolAdmin(actor.commsRole)) {
       throw new AuthorizationError("You do not have access to this conversation.");
     }
-    return commsRepository.listMessages(actor.schoolId, roomId, actor.userId, opts);
+    // Serve latest 48h window AND delta ?after= syncs inside 48h from dedicated Upstash Comms Redis when authorized
+    const isInitialLatestPage = !opts?.before && !opts?.after;
+    const afterMs = opts?.after ? Date.parse(opts.after) : NaN;
+    const isRecentDeltaSync =
+      !opts?.before &&
+      Boolean(opts?.after) &&
+      Number.isFinite(afterMs) &&
+      afterMs >= Date.now() - 48 * 60 * 60 * 1000;
+
+    if (isInitialLatestPage || isRecentDeltaSync) {
+      const cached = await getCachedRoomMessages48h(actor.schoolId, roomId, actor.userId);
+      if (cached) {
+        const limit = Math.min(100, Math.max(1, opts?.limit ?? 40));
+        if (isRecentDeltaSync && opts?.after) {
+          const newer = cached.messages
+            .filter((m) => m.createdAt > opts.after!)
+            .slice(0, limit);
+          return { messages: newer, nextCursor: null };
+        }
+        const sliced =
+          cached.messages.length > limit
+            ? cached.messages.slice(cached.messages.length - limit)
+            : cached.messages;
+        return {
+          messages: sliced,
+          nextCursor:
+            cached.messages.length > limit && sliced[0]
+              ? sliced[0].createdAt
+              : cached.nextCursor,
+        };
+      }
+    }
+    const result = await commsRepository.listMessages(actor.schoolId, roomId, actor.userId, opts);
+    if (isInitialLatestPage) {
+      void setCachedRoomMessages48h(actor.schoolId, roomId, result.messages, result.nextCursor);
+    }
+    return result;
   },
 
   async sendMessage(
@@ -677,6 +746,11 @@ export const commsService = {
     });
 
     if (!res.duplicate) {
+      void appendCachedRoomMessage(actor.schoolId, roomId, res.message);
+      void invalidateInboxForUsers(
+        actor.schoolId,
+        found.members.map((m) => m.userId),
+      );
       void publishCommsBridgeEvent({
         kind: "ROOM_MESSAGE",
         surface: "school",
@@ -698,6 +772,13 @@ export const commsService = {
     if (!clean) throw new ValidationError("Message cannot be empty.");
     const ok = await commsRepository.editMessage(actor.schoolId, messageId, clean);
     if (!ok) throw new NotFoundError("Message cannot be edited.");
+    void patchCachedRoomMessageBody(
+      actor.schoolId,
+      msg.roomId,
+      messageId,
+      clean,
+      new Date().toISOString(),
+    );
     return { updated: true, body: clean };
   },
 
@@ -708,6 +789,7 @@ export const commsService = {
       throw new AuthorizationError("You can only delete your own messages unless you are an admin.");
     }
     await commsRepository.softDeleteMessage(actor.schoolId, messageId, actor.userId);
+    void markCachedRoomMessageDeleted(actor.schoolId, msg.roomId, messageId);
     void publishCommsBridgeEvent({
       kind: "ROOM_MESSAGE_DELETED",
       surface: "school",
@@ -742,6 +824,7 @@ export const commsService = {
       actor.userId,
       emoji.slice(0, 16),
     );
+    void invalidateRoomMessages(actor.schoolId, msg.roomId);
     void publishCommsBridgeEvent({
       kind: "ROOM_REACTION",
       surface: "school",
@@ -766,6 +849,8 @@ export const commsService = {
       throw new AuthorizationError("You are not a member of this conversation.");
     }
     await commsRepository.upsertReceipts(actor.schoolId, roomId, actor.userId, messageIds, status);
+    void invalidateRoomMessages(actor.schoolId, roomId);
+    void invalidateInboxForUsers(actor.schoolId, [actor.userId]);
     void publishCommsBridgeEvent({
       kind: "ROOM_RECEIPT",
       surface: "school",
@@ -830,6 +915,7 @@ export const commsService = {
   async onBusTripClosed(schoolId: string, tripId: string, reason: string) {
     const lockedIds = await commsRepository.lockRoomsByTripId(schoolId, tripId);
     for (const roomId of lockedIds) {
+      void invalidateRoomMessages(schoolId, roomId);
       void publishCommsBridgeEvent({
         kind: "ROOM_LOCKED",
         surface: "school",

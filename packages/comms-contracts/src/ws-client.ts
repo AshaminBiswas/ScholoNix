@@ -191,7 +191,7 @@ export function createCommsWsClient(
       dispatch("connect_error", new Error("WebSocket connection error"));
     };
 
-    ws.onclose = (ev: CloseEvent) => {
+    ws.onclose = (ev: { reason?: string }) => {
       const wasOpen = isOpen;
       isOpen = false;
       if (pingTimer) {

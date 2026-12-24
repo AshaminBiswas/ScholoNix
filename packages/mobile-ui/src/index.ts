@@ -28,6 +28,7 @@ export * from "./comms/rtc-adapter";
 export * from "./comms/media-picker";
 export * from "./comms/push-registration";
 export * from "./comms/mobile-comms-view";
+export * from "./comms/messaging";
 export * from "./teacher-notice-board-view";
 export * from "./teacher-circulars-view";
 export * from "./teacher-calendar-events-view";

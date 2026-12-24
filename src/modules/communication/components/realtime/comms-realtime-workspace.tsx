@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
+  ArrowUp,
   Camera,
   Check,
   CheckCheck,
@@ -15,9 +16,11 @@ import {
   Megaphone,
   Mic,
   MoreVertical,
+  Palette,
   Paperclip,
   Phone,
   PhoneCall,
+  PhoneMissed,
   Plus,
   Search,
   Send,
@@ -42,6 +45,17 @@ import {
   IncomingCallBanner,
   type ActiveCallUiState,
 } from "./comms-call-overlay";
+import {
+  WEB_CHAT_CACHE_WINDOW_MS,
+  WEB_CHAT_THEMES,
+  buildChatArtCssBg,
+  getWebChatTheme,
+  readWebCachedRoom,
+  readWebRoomThemes,
+  writeWebCachedRoom,
+  writeWebRoomTheme,
+  type WebChatRoomThemeId,
+} from "./chat-cache";
 
 const QUICK_EMOJIS = ["😊", "🙏", "👍", "📚", "✅", "❤️"];
 
@@ -90,6 +104,11 @@ export function CommsRealtimeWorkspace({
   const [settings, setSettings] = useState<TenantCommsSettingsDTO | null>(null);
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [messages, setMessages] = useState<CommsMessageDTO[]>([]);
+  const [messagesLoading, setMessagesLoading] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [hasMoreOlder, setHasMoreOlder] = useState(false);
+  const [roomThemes, setRoomThemes] = useState<Record<string, WebChatRoomThemeId>>({});
+  const [themePickerOpen, setThemePickerOpen] = useState(false);
   const [callLogs, setCallLogs] = useState<CommsCallLogDTO[]>([]);
   const [draft, setDraft] = useState("");
   const [replyTo, setReplyTo] = useState<CommsMessageDTO | null>(null);
@@ -109,6 +128,12 @@ export function CommsRealtimeWorkspace({
   const [editingBody, setEditingBody] = useState("");
   const [reportingMsg, setReportingMsg] = useState<CommsMessageDTO | null>(null);
   const [reportReason, setReportReason] = useState("");
+  const [msgPopup, setMsgPopup] = useState<{
+    id: string;
+    roomId: string;
+    senderName: string;
+    preview: string;
+  } | null>(null);
 
   const [incomingCall, setIncomingCall] = useState<CommsCallIncomingPayload | null>(null);
   const [activeCall, setActiveCall] = useState<ActiveCallUiState | null>(null);
@@ -132,6 +157,22 @@ export function CommsRealtimeWorkspace({
   const recorderRef = useRef<MediaRecorder | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const activeFetchAbortRef = useRef<AbortController | null>(null);
+  const prefetchedRoomsRef = useRef<Set<string>>(new Set());
+
+  const activeTheme = useMemo(
+    () => getWebChatTheme(selectedRoomId ? roomThemes[selectedRoomId] : null),
+    [roomThemes, selectedRoomId],
+  );
+  const activeArtLight = useMemo(
+    () => buildChatArtCssBg(activeTheme.id),
+    [activeTheme],
+  );
+
+  useEffect(() => {
+    setRoomThemes(readWebRoomThemes(currentUserId));
+  }, [currentUserId]);
 
   const selectedRoom = useMemo(
     () => conversations.find((c) => c.id === selectedRoomId) ?? null,
@@ -161,6 +202,12 @@ export function CommsRealtimeWorkspace({
     };
   }, [cleanupCall]);
 
+  useEffect(() => {
+    if (!msgPopup) return;
+    const id = window.setTimeout(() => setMsgPopup(null), 4200);
+    return () => window.clearTimeout(id);
+  }, [msgPopup]);
+
   const loadConversations = useCallback(async () => {
     const params = new URLSearchParams({ filter });
     if (search.trim()) params.set("search", search.trim());
@@ -170,9 +217,51 @@ export function CommsRealtimeWorkspace({
       conversations: CommsConversationDTO[];
       settings: TenantCommsSettingsDTO;
     };
-    setConversations(data.conversations ?? []);
+    const list = data.conversations ?? [];
+    setConversations(list);
     if (data.settings) setSettings(data.settings);
-  }, [filter, search]);
+
+    // Quietly warm 48h cache for up to 6 recent active conversations for 0ms room switching
+    const cutoff = Date.now() - WEB_CHAT_CACHE_WINDOW_MS;
+    const targets = list
+      .filter((c) => {
+        if (prefetchedRoomsRef.current.has(c.id)) return false;
+        if (readWebCachedRoom(currentUserId, c.id)?.messages.length) return false;
+        const ts = c.lastMessageAt ? Date.parse(c.lastMessageAt) : 0;
+        return ts >= cutoff;
+      })
+      .slice(0, 6);
+    if (targets.length > 0) {
+      void (async () => {
+        for (let i = 0; i < targets.length; i += 2) {
+          await Promise.all(
+            targets.slice(i, i + 2).map(async (conv) => {
+              prefetchedRoomsRef.current.add(conv.id);
+              try {
+                const r = await fetch(
+                  `/api/school/comms/conversations/${conv.id}/messages?limit=60`,
+                );
+                if (!r.ok) return;
+                const d = (await r.json()) as {
+                  messages?: CommsMessageDTO[];
+                  nextCursor?: string | null;
+                };
+                const sorted = (d.messages ?? []).sort((a, b) =>
+                  a.createdAt.localeCompare(b.createdAt),
+                );
+                writeWebCachedRoom(currentUserId, conv.id, sorted, {
+                  hasMoreOlder: Boolean(d.nextCursor),
+                  oldestCursor: d.nextCursor ?? sorted[0]?.createdAt ?? null,
+                });
+              } catch {
+                // Silent prefetch failure
+              }
+            }),
+          );
+        }
+      })();
+    }
+  }, [currentUserId, filter, search]);
 
   const loadContacts = useCallback(async () => {
     const qs = contactSearch.trim() ? `?search=${encodeURIComponent(contactSearch.trim())}` : "";
@@ -244,15 +333,69 @@ export function CommsRealtimeWorkspace({
         byId.set(message.id, message);
         const merged = Array.from(byId.values()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
         messagesCacheRef.current.set(roomId, merged);
+        writeWebCachedRoom(currentUserId, roomId, merged);
 
+        const previewText =
+          message.messageType === "AUDIO"
+            ? "Voice message"
+            : message.messageType === "IMAGE"
+              ? "Photo"
+              : message.body.slice(0, 120);
         if (roomId === selectedRoomIdRef.current) {
           setMessages(merged);
           if (message.senderId !== currentUserId) {
             emitReceipt(roomId, [message.id], "READ");
           }
           setTimeout(() => endRef.current?.scrollIntoView({ behavior: "auto" }), 16);
+        } else if (message.senderId !== currentUserId && message.messageType !== "CALL_EVENT") {
+          // Soft chime + floating in-app notification popup + OS notification if tab is hidden
+          try {
+            const Ctx =
+              window.AudioContext ||
+              (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+            if (Ctx) {
+              const ctx = new Ctx();
+              if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+              const ping = (freq: number, offset: number, dur: number) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + offset);
+                gain.gain.setValueAtTime(0.001, ctx.currentTime + offset);
+                gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + offset + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + dur);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + offset);
+                osc.stop(ctx.currentTime + offset + dur + 0.02);
+              };
+              ping(587.33, 0, 0.16);
+              ping(880.0, 0.11, 0.22);
+              window.setTimeout(() => void ctx.close().catch(() => {}), 600);
+            }
+          } catch {
+            // Ignore autoplay restriction
+          }
+          setMsgPopup({
+            id: message.id,
+            roomId,
+            senderName: message.senderName || "New message",
+            preview: previewText,
+          });
+          if (
+            typeof document !== "undefined" &&
+            document.hidden &&
+            typeof Notification !== "undefined" &&
+            Notification.permission === "granted"
+          ) {
+            try {
+              new Notification(message.senderName || "New message", { body: previewText });
+            } catch {
+              // Ignore
+            }
+          }
         }
-        bumpConvInMemory(roomId, message.body.slice(0, 120), message.createdAt, roomId !== selectedRoomIdRef.current && message.senderId !== currentUserId);
+        bumpConvInMemory(roomId, previewText, message.createdAt, roomId !== selectedRoomIdRef.current && message.senderId !== currentUserId);
       },
       onMessageUpdated: ({ roomId, message }) => {
         const cached = messagesCacheRef.current.get(roomId);
@@ -406,6 +549,26 @@ export function CommsRealtimeWorkspace({
         }
         await pc.addIceCandidate(ice).catch(() => {});
       },
+      onCallMissed: ({ callId, roomId, callerUserId }) => {
+        const inc = incomingCallRef.current;
+        if (inc?.callId === callId) setIncomingCall(null);
+        if (activeCallRef.current?.callId === callId) cleanupCall();
+        if (callerUserId === currentUserId) return;
+        const callerName = inc?.caller.name || "Missed call";
+        const label = inc?.callType === "VIDEO" ? "Missed Video Call" : "Missed Audio Call";
+        setMsgPopup({
+          id: `missed:${callId}`,
+          roomId,
+          senderName: callerName,
+          preview: label,
+        });
+        bumpConvInMemory(
+          roomId,
+          label,
+          new Date().toISOString(),
+          roomId !== selectedRoomIdRef.current,
+        );
+      },
       onCallEnded: ({ callId }) => {
         if (incomingCallRef.current?.callId === callId) setIncomingCall(null);
         if (activeCallRef.current?.callId === callId) cleanupCall();
@@ -420,56 +583,151 @@ export function CommsRealtimeWorkspace({
 
   const loadMessages = useCallback(
     async (roomId: string) => {
-      // 0ms instant render from in-memory cache + delta ?after= sync
-      const cached = messagesCacheRef.current.get(roomId);
-      if (cached && cached.length > 0 && selectedRoomIdRef.current === roomId) {
-        setMessages(cached);
+      activeFetchAbortRef.current?.abort();
+      const controller = new AbortController();
+      activeFetchAbortRef.current = controller;
+
+      // 0ms instant render from memory or 48h localStorage cache + delta ?after= sync
+      let memCached = messagesCacheRef.current.get(roomId);
+      const diskCached = readWebCachedRoom(currentUserId, roomId);
+      if ((!memCached || memCached.length === 0) && diskCached?.messages.length) {
+        memCached = diskCached.messages;
+        messagesCacheRef.current.set(roomId, memCached);
       }
-      const last = cached && cached.length > 0 ? cached[cached.length - 1] : undefined;
-      const qs = last ? `limit=60&after=${encodeURIComponent(last.createdAt)}` : "limit=60";
-      const res = await fetch(`/api/school/comms/conversations/${roomId}/messages?${qs}`);
-      if (!res.ok) return;
-      const data = (await res.json()) as { messages: CommsMessageDTO[] };
-      const incoming = data.messages ?? [];
-      const byId = new Map<string, CommsMessageDTO>();
-      const byTemp = new Map<string, string>();
-      for (const m of cached ?? []) {
-        byId.set(m.id, m);
-        if (m.clientTempId) byTemp.set(m.clientTempId, m.id);
+
+      if (memCached && memCached.length > 0 && selectedRoomIdRef.current === roomId) {
+        setMessages(memCached);
+        setMessagesLoading(false);
+        setHasMoreOlder(diskCached?.hasMoreOlder ?? true);
+      } else if (selectedRoomIdRef.current === roomId) {
+        setMessages([]);
+        setMessagesLoading(true);
       }
-      for (const m of incoming) {
-        if (m.clientTempId && byTemp.has(m.clientTempId)) {
-          const old = byTemp.get(m.clientTempId)!;
-          if (old !== m.id) byId.delete(old);
-        }
-        byId.set(m.id, m);
-      }
-      const merged = Array.from(byId.values()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-      messagesCacheRef.current.set(roomId, merged);
-      if (selectedRoomIdRef.current === roomId) {
-        setMessages(merged);
-        setTimeout(() => endRef.current?.scrollIntoView({ behavior: "auto" }), 20);
-      }
-      // Mark unread incoming messages as READ immediately & broadcast to user's other devices (mobile!)
-      const unreadIncomingIds = merged
-        .filter((m) => m.senderId !== currentUserId && m.receiptStatus !== "READ")
-        .map((m) => m.id);
-      if (unreadIncomingIds.length > 0) {
-        if (socketRef.current?.connected) {
-          socketRef.current.emit("receipt:read", { roomId, messageIds: unreadIncomingIds });
-        } else {
-          void fetch(`/api/school/comms/conversations/${roomId}/receipts`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ status: "READ", messageIds: unreadIncomingIds }),
-          }).catch(() => {});
-        }
-        setConversations((prev) =>
-          prev.map((c) => (c.id === roomId ? { ...c, unreadCount: 0 } : c)),
+
+      const last = memCached && memCached.length > 0 ? memCached[memCached.length - 1] : undefined;
+      const qs = last ? `limit=100&after=${encodeURIComponent(last.createdAt)}` : "limit=60";
+      try {
+        const res = await fetch(
+          `/api/school/comms/conversations/${roomId}/messages?${qs}`,
+          { signal: controller.signal },
         );
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          messages: CommsMessageDTO[];
+          nextCursor?: string | null;
+        };
+        const incoming = data.messages ?? [];
+        const byId = new Map<string, CommsMessageDTO>();
+        const byTemp = new Map<string, string>();
+        for (const m of memCached ?? []) {
+          byId.set(m.id, m);
+          if (m.clientTempId) byTemp.set(m.clientTempId, m.id);
+        }
+        for (const m of incoming) {
+          if (m.clientTempId && byTemp.has(m.clientTempId)) {
+            const old = byTemp.get(m.clientTempId)!;
+            if (old !== m.id) byId.delete(old);
+          }
+          byId.set(m.id, m);
+        }
+        const merged = Array.from(byId.values()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+        messagesCacheRef.current.set(roomId, merged);
+        writeWebCachedRoom(currentUserId, roomId, merged, {
+          hasMoreOlder: last ? Boolean(diskCached?.hasMoreOlder ?? true) : Boolean(data.nextCursor),
+          oldestCursor: merged[0]?.createdAt ?? data.nextCursor ?? null,
+        });
+        if (selectedRoomIdRef.current === roomId) {
+          setMessages(merged);
+          if (!last) setHasMoreOlder(Boolean(data.nextCursor));
+          setTimeout(() => endRef.current?.scrollIntoView({ behavior: "auto" }), 20);
+        }
+        // Mark unread incoming messages as READ immediately & broadcast to user's other devices (mobile!)
+        const unreadIncomingIds = merged
+          .filter((m) => m.senderId !== currentUserId && m.receiptStatus !== "READ")
+          .map((m) => m.id);
+        if (unreadIncomingIds.length > 0) {
+          if (socketRef.current?.connected) {
+            socketRef.current.emit("receipt:read", { roomId, messageIds: unreadIncomingIds });
+          } else {
+            void fetch(`/api/school/comms/conversations/${roomId}/receipts`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status: "READ", messageIds: unreadIncomingIds }),
+            }).catch(() => {});
+          }
+          setConversations((prev) =>
+            prev.map((c) => (c.id === roomId ? { ...c, unreadCount: 0 } : c)),
+          );
+        }
+      } catch (err) {
+        if ((err as { name?: string })?.name === "AbortError") return;
+      } finally {
+        if (selectedRoomIdRef.current === roomId && activeFetchAbortRef.current === controller) {
+          setMessagesLoading(false);
+        }
       }
     },
     [currentUserId, socketRef],
+  );
+
+  const handleLoadOlderMessages = useCallback(async () => {
+    const roomId = selectedRoomIdRef.current;
+    if (!roomId || loadingOlder || messages.length === 0) return;
+    const oldest = messages[0]?.createdAt;
+    if (!oldest) {
+      setHasMoreOlder(false);
+      return;
+    }
+    setLoadingOlder(true);
+    const scroller = scrollContainerRef.current;
+    const prevScrollHeight = scroller?.scrollHeight ?? 0;
+    const prevScrollTop = scroller?.scrollTop ?? 0;
+    try {
+      const res = await fetch(
+        `/api/school/comms/conversations/${roomId}/messages?limit=40&before=${encodeURIComponent(oldest)}`,
+      );
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        messages?: CommsMessageDTO[];
+        nextCursor?: string | null;
+      };
+      const older = data.messages ?? [];
+      if (selectedRoomIdRef.current !== roomId) return;
+      if (older.length === 0) {
+        setHasMoreOlder(false);
+        return;
+      }
+      const byId = new Map<string, CommsMessageDTO>();
+      for (const m of [...older, ...messages]) byId.set(m.id, m);
+      const merged = Array.from(byId.values()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      messagesCacheRef.current.set(roomId, merged);
+      setMessages(merged);
+      setHasMoreOlder(Boolean(data.nextCursor));
+      requestAnimationFrame(() => {
+        if (scrollContainerRef.current) {
+          const delta = scrollContainerRef.current.scrollHeight - prevScrollHeight;
+          scrollContainerRef.current.scrollTop = prevScrollTop + delta;
+        }
+      });
+    } finally {
+      setLoadingOlder(false);
+    }
+  }, [loadingOlder, messages]);
+
+  const handleSelectRoom = useCallback(
+    (roomId: string) => {
+      setThemePickerOpen(false);
+      const cached = messagesCacheRef.current.get(roomId) ?? readWebCachedRoom(currentUserId, roomId)?.messages;
+      if (cached && cached.length > 0) {
+        setMessages(cached);
+        setMessagesLoading(false);
+      } else {
+        setMessages([]);
+        setMessagesLoading(true);
+      }
+      setSelectedRoomId(roomId);
+    },
+    [currentUserId],
   );
 
   useEffect(() => {
@@ -485,6 +743,7 @@ export function CommsRealtimeWorkspace({
     joinRoom(selectedRoomId);
     void loadMessages(selectedRoomId);
     return () => {
+      activeFetchAbortRef.current?.abort();
       leaveRoom(selectedRoomId);
       setTypingUsers({});
     };
@@ -499,21 +758,35 @@ export function CommsRealtimeWorkspace({
   ) => {
     facingModeRef.current = "user";
     const stream = await navigator.mediaDevices.getUserMedia({
-      audio: true,
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
       video: callType === "VIDEO" ? { facingMode: "user" } : false,
     });
     localStreamRef.current = stream;
     cameraTrackRef.current = stream.getVideoTracks()[0] ?? null;
     setLocalStream(stream);
     setVideoEnabled(callType === "VIDEO");
+    // Always default video calls to unmuted loudspeaker
+    setSpeakerMuted(false);
 
     const pc = new RTCPeerConnection({ iceServers });
     pcRef.current = pc;
     stream.getTracks().forEach((track) => pc.addTrack(track, stream));
-    const remote = new MediaStream();
-    setRemoteStream(remote);
+    const collectedTracks = new Map<string, MediaStreamTrack>();
     pc.ontrack = (ev) => {
-      ev.streams[0]?.getTracks().forEach((t) => remote.addTrack(t));
+      if (ev.streams?.[0]) {
+        for (const t of ev.streams[0].getTracks()) {
+          collectedTracks.set(t.id, t);
+        }
+      }
+      if (ev.track) {
+        collectedTracks.set(ev.track.id, ev.track);
+      }
+      // Always emit a NEW MediaStream instance so React re-renders & calls audio.play()
+      setRemoteStream(new MediaStream(Array.from(collectedTracks.values())));
     };
     pc.onicecandidate = (ev) => {
       if (ev.candidate) {
@@ -539,10 +812,40 @@ export function CommsRealtimeWorkspace({
   };
 
   const handleStartCall = async (callType: "AUDIO" | "VIDEO") => {
-    if (!selectedRoom || !socketRef.current) return;
+    if (!selectedRoom) return;
     const targetId = selectedRoom.otherParticipant?.userId;
-    if (!targetId) {
-      setNotice("Open a direct conversation to place a 1-on-1 call.");
+    // Group / Class calls (10–60 participants) route through LiveKit SFU
+    if (!targetId && (selectedRoom.type === "GROUP" || selectedRoom.type === "CLASS")) {
+      try {
+        const res = await fetch("/api/school/comms/calls/sfu-token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ roomId: selectedRoom.id, callType }),
+        });
+        const data = (await res.json()) as {
+          configured?: boolean;
+          sfuUrl?: string;
+          sfuToken?: string;
+          message?: string;
+          error?: { message?: string };
+        };
+        if (!res.ok || !data.configured || !data.sfuUrl || !data.sfuToken) {
+          setNotice(
+            data.message ||
+              data.error?.message ||
+              "Group/class calls require LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET.",
+          );
+          return;
+        }
+        const meetUrl = `https://meet.livekit.io/custom?liveKitUrl=${encodeURIComponent(data.sfuUrl)}&token=${encodeURIComponent(data.sfuToken)}`;
+        window.open(meetUrl, "_blank", "noopener,noreferrer");
+      } catch {
+        setNotice("Unable to reach group call server.");
+      }
+      return;
+    }
+    if (!targetId || !socketRef.current) {
+      setNotice("Open a direct or class/group conversation to place a call.");
       return;
     }
     try {
@@ -688,6 +991,7 @@ export function CommsRealtimeWorkspace({
               m.clientTempId === clientTempId ? serverMsg : m,
             );
             messagesCacheRef.current.set(selectedRoomId, list);
+            writeWebCachedRoom(currentUserId, selectedRoomId, list);
             if (selectedRoomIdRef.current === selectedRoomId) setMessages(list);
           }
         },
@@ -712,6 +1016,7 @@ export function CommsRealtimeWorkspace({
             m.clientTempId === clientTempId ? data.message! : m,
           );
           messagesCacheRef.current.set(selectedRoomId, list);
+          writeWebCachedRoom(currentUserId, selectedRoomId, list);
           if (selectedRoomIdRef.current === selectedRoomId) setMessages(list);
         }
       } else {
@@ -973,7 +1278,7 @@ export function CommsRealtimeWorkspace({
                   className="w-full rounded-full border border-white/20 bg-white/15 py-2 pl-9 pr-3 text-xs font-medium text-white placeholder:text-white/70 focus:border-cyan-300 focus:outline-none"
                 />
               </div>
-              <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1">
+              <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-1">
                 {FILTERS.map((f) => (
                   <button
                     key={f.key}
@@ -991,7 +1296,7 @@ export function CommsRealtimeWorkspace({
               </div>
             </div>
 
-            <div className="flex-1 divide-y divide-[#DFE3F5] overflow-y-auto dark:divide-[#232746]">
+            <div className="no-scrollbar flex-1 divide-y divide-[#DFE3F5] overflow-y-auto dark:divide-[#232746]">
               {conversations.length === 0 ? (
                 <div className="flex flex-col items-center justify-center p-10 text-center">
                   <p className="text-sm font-bold text-[#08093B] dark:text-[#F3F5FF]">
@@ -1008,7 +1313,7 @@ export function CommsRealtimeWorkspace({
                     <button
                       key={conv.id}
                       type="button"
-                      onClick={() => setSelectedRoomId(conv.id)}
+                      onClick={() => handleSelectRoom(conv.id)}
                       className={`flex w-full items-center gap-3 px-4 py-3 text-left transition ${
                         active
                           ? "bg-[#F0EBFE] dark:bg-[#1D183D]"
@@ -1049,31 +1354,31 @@ export function CommsRealtimeWorkspace({
             </div>
           </aside>
 
-          {/* Right: Stitch-inspired Chat Room */}
+          {/* Right: App-themed header & composer with sky-textured themed chat canvas only */}
           <section
-            className={`flex min-h-[540px] flex-col bg-[#F5F7FD] dark:bg-[#090A1A] ${
+            className={`relative flex min-h-[540px] flex-col bg-white dark:bg-[#141731] transition-colors ${
               selectedRoomId ? "flex" : "hidden lg:flex"
             }`}
           >
             {selectedRoom ? (
               <>
-                <header className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#080B63] via-[#1535D9] to-[#6815F5] px-4 py-3 text-white shadow-sm">
+                <header className="relative flex items-center justify-between gap-3 border-b border-[#DFE3F5] bg-white px-4 py-3 text-[#08093B] dark:border-[#232746] dark:bg-[#141731] dark:text-[#F3F5FF]">
                   <div className="flex min-w-0 items-center gap-3">
                     <button
                       type="button"
                       onClick={() => setSelectedRoomId(null)}
-                      className="rounded-full p-1.5 hover:bg-white/15 lg:hidden"
+                      className="rounded-full p-1.5 hover:bg-[#F1F5F9] dark:hover:bg-[#1E2340] lg:hidden"
                       aria-label="Back to conversations"
                     >
                       <ArrowLeft className="h-5 w-5" />
                     </button>
-                    <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20 text-xs font-extrabold">
+                    <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-xs font-extrabold text-[#5B21B6] dark:bg-[#252B4D] dark:text-[#E2E8F0]">
                       {selectedRoom.title.slice(0, 2).toUpperCase()}
-                      <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#1535D9] bg-emerald-400" />
+                      <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-[#141731]" />
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-extrabold">{selectedRoom.title}</p>
-                      <p className="truncate text-[11px] text-cyan-200">
+                      <p className="truncate text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                         {selectedRoom.broadcastOnly
                           ? "Broadcast Channel"
                           : selectedRoom.subtype === "TRIP_CHAT"
@@ -1083,12 +1388,20 @@ export function CommsRealtimeWorkspace({
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setThemePickerOpen((v) => !v)}
+                      aria-label="Change chat theme"
+                      className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F7FD] text-[#4D5072] hover:bg-[#EDE9FE] dark:bg-[#1A1F3B] dark:text-[#E2E8F0] dark:hover:bg-[#252B4D]"
+                    >
+                      <Palette className="h-4 w-4" />
+                    </button>
                     {selectedRoom.canAudioCall && (
                       <button
                         type="button"
                         onClick={() => void handleStartCall("AUDIO")}
                         aria-label="Start audio call"
-                        className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F7FD] text-[#4D5072] hover:bg-[#EDE9FE] dark:bg-[#1A1F3B] dark:text-[#E2E8F0] dark:hover:bg-[#252B4D]"
                       >
                         <Phone className="h-4 w-4" />
                       </button>
@@ -1098,7 +1411,7 @@ export function CommsRealtimeWorkspace({
                         type="button"
                         onClick={() => void handleStartCall("VIDEO")}
                         aria-label="Start video call"
-                        className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F7FD] text-[#4D5072] hover:bg-[#EDE9FE] dark:bg-[#1A1F3B] dark:text-[#E2E8F0] dark:hover:bg-[#252B4D]"
                       >
                         <Video className="h-4 w-4" />
                       </button>
@@ -1107,14 +1420,151 @@ export function CommsRealtimeWorkspace({
                       type="button"
                       onClick={() => void loadMessages(selectedRoom.id)}
                       aria-label="Refresh messages"
-                      className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
+                      className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F7FD] text-[#4D5072] hover:bg-[#EDE9FE] dark:bg-[#1A1F3B] dark:text-[#E2E8F0] dark:hover:bg-[#252B4D]"
                     >
                       <MoreVertical className="h-4 w-4" />
                     </button>
                   </div>
                 </header>
 
-                <div className="flex-1 space-y-3 overflow-y-auto p-4">
+                {themePickerOpen && (
+                  <div className="absolute right-4 top-16 z-30 w-64 rounded-2xl border border-[#D6DBF0] bg-white p-3 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
+                    <div className="mb-2 flex items-center justify-between">
+                      <p className="text-xs font-extrabold text-[#08093B] dark:text-[#F3F5FF]">
+                        Chat Theme
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setThemePickerOpen(false)}
+                        aria-label="Close theme picker"
+                        className="rounded-full p-0.5 text-[#64748B] hover:bg-[#F1F5F9] dark:text-[#94A3B8] dark:hover:bg-[#1E2340]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {WEB_CHAT_THEMES.map((t) => {
+                        const isSelected = t.id === activeTheme.id;
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => {
+                              setRoomThemes((prev) => ({ ...prev, [selectedRoom.id]: t.id }));
+                              writeWebRoomTheme(currentUserId, selectedRoom.id, t.id);
+                              setThemePickerOpen(false);
+                            }}
+                            className={`relative flex flex-col gap-1.5 overflow-hidden rounded-xl border px-2.5 py-2 text-left text-[11px] font-bold transition ${
+                              isSelected
+                                ? "border-[#6335E8] shadow-sm"
+                                : "border-[#E2E8F0] hover:opacity-95 dark:border-[#272B4D]"
+                            }`}
+                            style={{
+                              backgroundColor: t.canvasBg,
+                              color: t.isDark ? "#FFFFFF" : t.headerText,
+                            }}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0"
+                              style={{
+                                backgroundImage: buildChatArtCssBg(t.id),
+                                backgroundSize: "cover",
+                                backgroundPosition: "center",
+                              }}
+                            />
+                            <span className="relative z-10 flex w-full flex-col gap-1 py-0.5">
+                              <span
+                                className="h-2 w-3/5 rounded-full border border-black/5"
+                                style={{ backgroundColor: t.incomingBg }}
+                              />
+                              <span
+                                className="ml-auto h-2 w-3/5 rounded-full"
+                                style={{ backgroundColor: t.outgoingBg }}
+                              />
+                            </span>
+                            <span className="relative z-10 flex items-center gap-1.5">
+                              <span
+                                className="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full text-white"
+                                style={{
+                                  backgroundColor:
+                                    t.id === "classic-light" ? "#FFFFFF" : t.swatch,
+                                  border:
+                                    t.id === "classic-light" ? "2px solid #6335E8" : "none",
+                                  color: t.id === "classic-light" ? "#6335E8" : "#FFFFFF",
+                                }}
+                              >
+                                {isSelected && <Check className="h-2.5 w-2.5" />}
+                              </span>
+                              <span className="truncate">{t.label}</span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <div className="relative flex min-h-0 flex-1 overflow-hidden">
+                  {/* Ambient luxury corner halos */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-15 blur-2xl"
+                    style={{ backgroundColor: activeTheme.swatch }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-20 -left-16 h-60 w-60 rounded-full opacity-15 blur-2xl"
+                    style={{ backgroundColor: activeTheme.swatch }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      backgroundImage: activeArtLight,
+                      backgroundSize: "cover",
+                      backgroundPosition: "center",
+                    }}
+                  />
+                  <div
+                    ref={scrollContainerRef}
+                    className="no-scrollbar relative z-10 h-full w-full space-y-3 overflow-y-auto p-4"
+                  >
+                  {hasMoreOlder && (
+                    <div className="flex justify-center pb-1">
+                      <button
+                        type="button"
+                        onClick={() => void handleLoadOlderMessages()}
+                        disabled={loadingOlder}
+                        className={`inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0] bg-white px-3.5 py-1 text-[11px] font-bold shadow-xs transition hover:opacity-90 disabled:opacity-60 dark:border-[#272B4D] dark:bg-[#141731] ${activeTheme.accentTextLight} ${activeTheme.accentTextDark}`}
+                      >
+                        <ArrowUp className="h-3 w-3" aria-hidden="true" />
+                        {loadingOlder ? "Loading older..." : "Load older messages"}
+                      </button>
+                    </div>
+                  )}
+
+                  {messagesLoading && messages.length === 0 && (
+                    <div className="space-y-3 py-4" aria-busy="true" aria-label="Loading messages">
+                      {[
+                        { mine: false, w: "w-3/5 h-10" },
+                        { mine: true, w: "w-1/2 h-9" },
+                        { mine: false, w: "w-2/3 h-14" },
+                        { mine: true, w: "w-2/5 h-9" },
+                        { mine: true, w: "w-3/5 h-12" },
+                      ].map((row, idx) => (
+                        <div
+                          key={idx}
+                          className={`flex ${row.mine ? "justify-end" : "justify-start"}`}
+                        >
+                          <div
+                            className={`${row.w} animate-pulse rounded-2xl bg-[#DCE0FA]/80 dark:bg-[#232957]/80`}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
                   <div className="flex justify-center">
                     <span className="rounded-full border border-[#D6DBF0] bg-white px-3 py-0.5 text-[10px] font-bold text-[#4D5072] dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#9EA4C8]">
                       Today
@@ -1123,10 +1573,21 @@ export function CommsRealtimeWorkspace({
 
                   {messages.map((msg) => {
                     if (msg.messageType === "CALL_EVENT") {
+                      const isMissed = /missed|declined/i.test(msg.body);
                       return (
                         <div key={msg.id} className="flex justify-center py-0.5">
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D6DBF0] bg-white px-3 py-1 text-[10px] font-bold text-[#4D5072] shadow-xs dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#9EA4C8]">
-                            <PhoneCall className="h-3 w-3 text-[#6815F5] dark:text-cyan-300" aria-hidden="true" />
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold shadow-xs ${
+                              isMissed
+                                ? "border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+                                : "border-[#D6DBF0] bg-white text-[#4D5072] dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#9EA4C8]"
+                            }`}
+                          >
+                            {isMissed ? (
+                              <PhoneMissed className="h-3 w-3" aria-hidden="true" />
+                            ) : (
+                              <PhoneCall className="h-3 w-3 text-[#6815F5] dark:text-cyan-300" aria-hidden="true" />
+                            )}
                             <span>{msg.body}</span>
                             <span className="opacity-70">• {formatMsgTime(msg.createdAt)}</span>
                           </span>
@@ -1141,14 +1602,16 @@ export function CommsRealtimeWorkspace({
                         className={`group flex flex-col ${isMine ? "items-end" : "items-start"}`}
                       >
                         <div
-                          className={`relative max-w-[78%] rounded-2xl px-4 py-2.5 text-xs shadow-xs ${
+                          className={`relative max-w-[78%] rounded-2xl px-4 py-2.5 text-xs shadow-sm ${
                             isMine
-                              ? "rounded-br-sm bg-gradient-to-br from-[#1535D9] to-[#6815F5] text-white"
-                              : "rounded-bl-sm border border-[#D6DBF0] bg-white text-[#1B1D45] dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#DCE1F9]"
+                              ? `rounded-br-sm border border-white/20 bg-gradient-to-br ${activeTheme.sentBubbleStyle} text-white`
+                              : "rounded-bl-sm border border-[#D6DBF0]/90 bg-white/95 text-[#1B1D45] backdrop-blur-xs dark:border-[#272B4D] dark:bg-[#141731]/95 dark:text-[#DCE1F9]"
                           }`}
                         >
                           {!isMine && (
-                            <p className="mb-0.5 text-[10px] font-extrabold text-[#6815F5] dark:text-cyan-300">
+                            <p
+                              className={`mb-0.5 text-[10px] font-extrabold ${activeTheme.accentTextLight} ${activeTheme.accentTextDark}`}
+                            >
                               {msg.senderName} • {msg.senderRole}
                             </p>
                           )}
@@ -1157,7 +1620,7 @@ export function CommsRealtimeWorkspace({
                               className={`mb-1.5 rounded-lg border-l-2 px-2 py-1 text-[10px] ${
                                 isMine
                                   ? "border-cyan-300 bg-white/15 text-white/90"
-                                  : "border-[#6815F5] bg-[#F0EBFE] text-[#4D5072] dark:bg-[#1D183D] dark:text-[#CBD5E1]"
+                                  : `${activeTheme.replyBorder} bg-[#F0EBFE] text-[#4D5072] dark:bg-[#1D183D] dark:text-[#CBD5E1]`
                               }`}
                             >
                               {msg.replyToSnippet}
@@ -1330,14 +1793,15 @@ export function CommsRealtimeWorkspace({
                   {typingText && (
                     <div className="inline-flex items-center gap-2.5 rounded-2xl rounded-bl-sm border border-[#D6DBF0] bg-white px-3.5 py-2 text-[11px] font-semibold text-[#4D5072] shadow-xs dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#9EA4C8]">
                       <span className="inline-flex items-center gap-1" aria-hidden="true">
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#6815F5] [animation-delay:0ms] dark:bg-cyan-300" />
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#6815F5] [animation-delay:150ms] dark:bg-cyan-300" />
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#6815F5] [animation-delay:300ms] dark:bg-cyan-300" />
+                        <span className={`h-1.5 w-1.5 animate-bounce rounded-full ${activeTheme.typingDot} [animation-delay:0ms]`} />
+                        <span className={`h-1.5 w-1.5 animate-bounce rounded-full ${activeTheme.typingDot} [animation-delay:150ms]`} />
+                        <span className={`h-1.5 w-1.5 animate-bounce rounded-full ${activeTheme.typingDot} [animation-delay:300ms]`} />
                       </span>
                       <span>{typingText} is typing...</span>
                     </div>
                   )}
                   <div ref={endRef} />
+                </div>
                 </div>
 
                 {/* Bottom Glass Composer */}
@@ -1462,7 +1926,7 @@ export function CommsRealtimeWorkspace({
                             type="button"
                             onClick={() => void handleSendMessage()}
                             aria-label="Send message"
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1535D9] to-[#6815F5] text-white shadow-md hover:opacity-95"
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#6335E8] to-[#5B21B6] text-white shadow-md hover:opacity-95"
                           >
                             <Send className="h-4 w-4" />
                           </button>
@@ -1474,7 +1938,7 @@ export function CommsRealtimeWorkspace({
                             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white shadow-md ${
                               recording
                                 ? "bg-rose-500 animate-pulse"
-                                : "bg-gradient-to-br from-[#1535D9] to-[#6815F5]"
+                                : "bg-gradient-to-br from-[#6335E8] to-[#5B21B6]"
                             }`}
                           >
                             {recording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -1600,7 +2064,7 @@ export function CommsRealtimeWorkspace({
               placeholder="Search teachers, parents, students, staff..."
               className="w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs text-[#1B1D45] dark:border-[#313761] dark:bg-[#090A1A] dark:text-[#F3F5FF]"
             />
-            <div className="max-h-72 divide-y divide-[#DFE3F5] overflow-y-auto dark:divide-[#232746]">
+            <div className="no-scrollbar max-h-72 divide-y divide-[#DFE3F5] overflow-y-auto dark:divide-[#232746]">
               {contacts.length === 0 ? (
                 <p className="py-6 text-center text-xs text-[#4D5072] dark:text-[#9EA4C8]">
                   No eligible contacts found.
@@ -1706,6 +2170,45 @@ export function CommsRealtimeWorkspace({
               Submit Report
             </button>
           </form>
+        </div>
+      )}
+
+      {msgPopup && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed right-5 top-5 z-50 flex w-[320px] max-w-[calc(100vw-2rem)] items-center gap-3 rounded-2xl border border-[#D6DBF0] bg-white p-3.5 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              const targetRoom = msgPopup.roomId;
+              setMsgPopup(null);
+              setPanelView("inbox");
+              handleSelectRoom(targetRoom);
+            }}
+            className="flex min-w-0 flex-1 items-center gap-3 text-left"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#6D28D9] text-xs font-bold text-white">
+              {msgPopup.senderName.slice(0, 2).toUpperCase()}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                {msgPopup.senderName}
+              </span>
+              <span className="block truncate text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                {msgPopup.preview}
+              </span>
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMsgPopup(null)}
+            aria-label="Dismiss notification"
+            className="rounded-full p-1 text-[#64748B] hover:bg-[#F1F5F9] dark:text-[#94A3B8] dark:hover:bg-[#1E2340]"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
       )}
 

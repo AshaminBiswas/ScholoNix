@@ -70,6 +70,9 @@ async function sendExpoPushBatch(
     sound?: "default";
     priority: "default" | "high";
     channelId: string;
+    categoryId?: string;
+    ttl?: number;
+    _displayInForeground?: boolean;
   }>,
 ): Promise<void> {
   if (messages.length === 0 || process.env.NODE_ENV === "test") return;
@@ -184,9 +187,12 @@ export async function notifyOfflineMembersViaPush(params: {
         callId: params.callId ?? null,
         schoolId: params.schoolId,
       },
-      sound: params.kind === "INCOMING_CALL" ? ("default" as const) : undefined,
+      sound: "default" as const,
       priority: params.kind === "INCOMING_CALL" ? ("high" as const) : ("default" as const),
       channelId: params.kind === "INCOMING_CALL" ? "comms-calls" : "comms-messages",
+      categoryId: params.kind === "INCOMING_CALL" ? "incoming_call" : "comms_message",
+      ttl: params.kind === "INCOMING_CALL" ? 45 : 86400,
+      _displayInForeground: true,
     }));
 
   await sendExpoPushBatch(expoMessages);

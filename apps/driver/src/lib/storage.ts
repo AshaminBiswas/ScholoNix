@@ -3,6 +3,54 @@ import * as SecureStore from "expo-secure-store";
 import type { QueueStorageAdapter } from "@scholonix/mobile-shared";
 
 const memoryFallback = new Map<string, string>();
+const parsedJsonCache = new Map<string, unknown>();
+
+export function readCacheJsonSync<T>(key: string): T | null {
+  if (parsedJsonCache.has(key)) {
+    return parsedJsonCache.get(key) as T;
+  }
+  try {
+    if (Platform.OS === "web" && typeof window !== "undefined") {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as T;
+      parsedJsonCache.set(key, parsed);
+      return parsed;
+    }
+    const raw = memoryFallback.get(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as T;
+    parsedJsonCache.set(key, parsed);
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export async function writeCacheJson(key: string, value: unknown): Promise<void> {
+  parsedJsonCache.set(key, value);
+  try {
+    const serialized = JSON.stringify(value);
+    memoryFallback.set(key, serialized);
+    if (Platform.OS === "web" && typeof window !== "undefined") {
+      window.localStorage.setItem(key, serialized);
+    }
+  } catch {
+    // Non-fatal performance cache
+  }
+}
+
+export async function deleteCacheJson(key: string): Promise<void> {
+  parsedJsonCache.delete(key);
+  memoryFallback.delete(key);
+  try {
+    if (Platform.OS === "web" && typeof window !== "undefined") {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Non-fatal cleanup
+  }
+}
 
 export function readSyncWebSecureValue(key: string): string | null {
   if (Platform.OS !== "web" || typeof window === "undefined") {

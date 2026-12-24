@@ -8,7 +8,11 @@ if (Platform.OS !== "web") {
   require("../src/services/location-task");
 }
 import { resolveActiveStaffAppMode } from "@scholonix/mobile-shared";
-import { AppLaunchSkeleton, registerCommsPushToken } from "@scholonix/mobile-ui";
+import {
+  AppLaunchSkeleton,
+  attachCommsNotificationListener,
+  registerCommsPushToken,
+} from "@scholonix/mobile-ui";
 import { DriverProviders, useAppTheme } from "../src/providers/app-providers";
 import { useDriverStore } from "../src/stores/driver-store";
 
@@ -34,7 +38,15 @@ function DriverAuthGate() {
       authToken: token,
       projectId: "8821c26b-a1dc-48a3-a72a-96c6e4dde599",
     });
-  }, [authedReady, baseUrl, token]);
+    return attachCommsNotificationListener((target) => {
+      if (target.actionIdentifier === "decline") return;
+      const qs = new URLSearchParams();
+      if (target.roomId) qs.set("roomId", target.roomId);
+      if (target.callId) qs.set("callId", target.callId);
+      const suffix = qs.toString() ? `?${qs.toString()}` : "";
+      router.push(`/(driver)/teacher-messages${suffix}` as Href);
+    });
+  }, [authedReady, baseUrl, router, token]);
 
   useEffect(() => {
     if (!hydrated || awaitingSessionCheck) return;

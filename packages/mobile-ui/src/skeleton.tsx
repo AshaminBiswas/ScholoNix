@@ -673,6 +673,132 @@ export function AcademicsSkeleton({ mode }: { mode: ResolvedThemeMode }) {
   );
 }
 
+export function ConversationListSkeleton({ mode }: { mode: ResolvedThemeMode }) {
+  const isDark = mode === "dark";
+  const rowBg = isDark ? "#141830" : "#FFFFFF";
+  const border = isDark ? "#1E2340" : "#F1F5F9";
+  return (
+    <View style={{ paddingTop: 4 }}>
+      {[0, 1, 2, 3, 4, 5, 6].map((idx) => (
+        <View
+          key={idx}
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            paddingHorizontal: 16,
+            paddingVertical: 11,
+            gap: 13,
+            backgroundColor: rowBg,
+            borderBottomWidth: StyleSheet.hairlineWidth,
+            borderBottomColor: border,
+          }}
+        >
+          <SkeletonBlock mode={mode} width={54} height={54} borderRadius={27} />
+          <View style={{ flex: 1, gap: 8 }}>
+            <View style={styles.betweenRow}>
+              <SkeletonBlock mode={mode} width={idx % 2 === 0 ? "52%" : "64%"} height={14} borderRadius={7} />
+              <SkeletonBlock mode={mode} width={38} height={10} borderRadius={5} />
+            </View>
+            <SkeletonBlock mode={mode} width={idx % 3 === 0 ? "78%" : "60%"} height={12} borderRadius={6} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function ChatMessagesSkeleton({ mode }: { mode: ResolvedThemeMode }) {
+  const bubbles = [
+    { mine: false, width: "62%" as DimensionValue, h: 44 },
+    { mine: true, width: "54%" as DimensionValue, h: 40 },
+    { mine: false, width: "74%" as DimensionValue, h: 62 },
+    { mine: true, width: "42%" as DimensionValue, h: 38 },
+    { mine: true, width: "68%" as DimensionValue, h: 54 },
+    { mine: false, width: "48%" as DimensionValue, h: 42 },
+  ];
+  return (
+    <View style={{ flex: 1, justifyContent: "flex-end", paddingHorizontal: 14, paddingVertical: 18, gap: 12 }}>
+      <View style={{ alignItems: "center", marginBottom: 6 }}>
+        <SkeletonBlock mode={mode} width={78} height={22} borderRadius={999} />
+      </View>
+      {bubbles.map((b, idx) => (
+        <View
+          key={idx}
+          style={{
+            flexDirection: "row",
+            justifyContent: b.mine ? "flex-end" : "flex-start",
+            alignItems: "flex-end",
+            gap: 8,
+          }}
+        >
+          {!b.mine ? <SkeletonBlock mode={mode} width={26} height={26} borderRadius={13} /> : null}
+          <SkeletonBlock mode={mode} width={b.width} height={b.h} borderRadius={18} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function ContactListSkeleton({ mode }: { mode: ResolvedThemeMode }) {
+  return (
+    <View style={{ paddingHorizontal: 16, paddingTop: 8, gap: 14 }}>
+      {[0, 1, 2, 3, 4, 5].map((idx) => (
+        <View key={idx} style={styles.row}>
+          <SkeletonBlock mode={mode} width={48} height={48} borderRadius={24} />
+          <View style={styles.flexCol}>
+            <SkeletonBlock mode={mode} width={idx % 2 === 0 ? "58%" : "44%"} height={14} borderRadius={7} />
+            <SkeletonBlock mode={mode} width="32%" height={11} borderRadius={5} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function TeacherDashboardSkeleton({ mode }: { mode: ResolvedThemeMode }) {
+  const colors = getThemeColors(mode);
+  const tokens = getAttendanceThemeTokens(mode);
+  return (
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <LinearGradient
+        colors={tokens.headerGradient}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        style={styles.heroHeader}
+      >
+        <SafeAreaView edges={["top"]}>
+          <View style={styles.heroTopRow}>
+            <View style={{ gap: 8 }}>
+              <SkeletonBlock mode={mode} width={110} height={12} borderRadius={6} style={styles.heroPulse} />
+              <SkeletonBlock mode={mode} width={185} height={22} borderRadius={9} style={styles.heroPulse} />
+            </View>
+            <SkeletonBlock mode={mode} width={42} height={42} borderRadius={21} style={styles.heroPulse} />
+          </View>
+        </SafeAreaView>
+      </LinearGradient>
+      <View style={[styles.overlapWrap, { gap: SPACING.md }]}>
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: tokens.cardBg, borderColor: tokens.cardBorder },
+          ]}
+        >
+          <View style={styles.gridTwo}>
+            <SkeletonBlock mode={mode} width="48%" height={78} borderRadius={16} />
+            <SkeletonBlock mode={mode} width="48%" height={78} borderRadius={16} />
+          </View>
+          <View style={styles.gridTwo}>
+            <SkeletonBlock mode={mode} width="48%" height={78} borderRadius={16} />
+            <SkeletonBlock mode={mode} width="48%" height={78} borderRadius={16} />
+          </View>
+        </View>
+        <SkeletonBlock mode={mode} height={128} borderRadius={22} />
+        <SkeletonBlock mode={mode} height={88} borderRadius={20} />
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1 },
   heroHeader: {
