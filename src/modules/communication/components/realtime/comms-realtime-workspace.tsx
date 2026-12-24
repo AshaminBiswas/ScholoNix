@@ -772,7 +772,12 @@ export function CommsRealtimeWorkspace({
     // Always default video calls to unmuted loudspeaker
     setSpeakerMuted(false);
 
-    const pc = new RTCPeerConnection({ iceServers });
+    const pc = new RTCPeerConnection({
+      iceServers,
+      iceCandidatePoolSize: 4,
+      bundlePolicy: "max-bundle",
+      rtcpMuxPolicy: "require",
+    });
     pcRef.current = pc;
     stream.getTracks().forEach((track) => pc.addTrack(track, stream));
     const collectedTracks = new Map<string, MediaStreamTrack>();
@@ -798,13 +803,24 @@ export function CommsRealtimeWorkspace({
         });
       }
     };
+    const markConnected = () => {
+      setActiveCall((prev) =>
+        prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
+      );
+    };
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === "connected") {
-        setActiveCall((prev) =>
-          prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
-        );
+        markConnected();
       } else if (pc.connectionState === "failed") {
         setNotice("Call connection lost. Check network or enable a TURN relay for strict firewalls.");
+        cleanupCall();
+      }
+    };
+    pc.oniceconnectionstatechange = () => {
+      if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
+        markConnected();
+      } else if (pc.iceConnectionState === "failed") {
+        setNotice("Call connection failed across networks. Check internet connection and retry.");
         cleanupCall();
       }
     };

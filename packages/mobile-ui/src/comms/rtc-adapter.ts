@@ -22,7 +22,10 @@ export interface RtcPeerConnectionLike {
   ontrack?: ((ev: { streams?: RtcMediaStreamLike[] }) => void) | null;
   onicecandidate?: ((ev: { candidate?: { toJSON: () => Record<string, unknown> } | null }) => void) | null;
   onconnectionstatechange?: (() => void) | null;
+  oniceconnectionstatechange?: (() => void) | null;
   connectionState?: string;
+  iceConnectionState?: string;
+  remoteDescription?: unknown | null;
 }
 
 export interface RtcMediaAdapter {
@@ -53,7 +56,13 @@ export function resolveMobileRtcAdapter(): RtcMediaAdapter {
     return {
       isSupported: true,
       engineName: "web-webrtc",
-      createPeerConnection: (iceServers) => new PC({ iceServers }),
+      createPeerConnection: (iceServers) =>
+        new PC({
+          iceServers,
+          iceCandidatePoolSize: 4,
+          bundlePolicy: "max-bundle",
+          rtcpMuxPolicy: "require",
+        }),
       getUserMedia: (constraints) =>
         mediaDevices.getUserMedia(constraints as MediaStreamConstraints) as unknown as Promise<RtcMediaStreamLike>,
       createSessionDescription: (sdp) => (typeof Desc === "function" ? new Desc(sdp as RTCSessionDescriptionInit) : sdp),

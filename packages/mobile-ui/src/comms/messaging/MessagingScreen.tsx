@@ -282,7 +282,24 @@ export function MessagingScreen({
   const pcRef = useRef<RtcPeerConnectionLike | null>(null);
   const localStreamRef = useRef<RtcMediaStreamLike | null>(null);
   const pendingIceRef = useRef<Record<string, unknown>[]>([]);
+  const hasRemoteDescRef = useRef(false);
+  const pendingOfferRef = useRef<{
+    callId: string;
+    roomId: string;
+    fromUserId: string;
+    sdp: { type: "offer" | "answer" | "pranswer" | "rollback"; sdp?: string };
+  } | null>(null);
   const pendingAcceptPeerRef = useRef<{ callId: string; roomId: string; peerUserId: string } | null>(null);
+  const applyRemoteOfferRef = useRef<
+    | ((offer: {
+        callId: string;
+        roomId: string;
+        fromUserId: string;
+        sdp: { type: "offer" | "answer" | "pranswer" | "rollback"; sdp?: string };
+      }) => Promise<void>)
+    | null
+  >(null);
+  const lastConnectErrorRef = useRef<string | null>(null);
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTypingEmitRef = useRef(0);
   const webRecorderRef = useRef<MediaRecorder | null>(null);
@@ -329,6 +346,8 @@ export function MessagingScreen({
     });
     localStreamRef.current = null;
     pendingIceRef.current = [];
+    hasRemoteDescRef.current = false;
+    pendingOfferRef.current = null;
     pendingAcceptPeerRef.current = null;
     setLocalStream(null);
     setRemoteStream(null);
@@ -782,15 +801,32 @@ export function MessagingScreen({
         }
       };
 
+      const markConnected = () => {
+        // Re-apply loudspeaker routing once WebRTC connects (Android can reset audio route mid-handshake)
+        void setCallSpeakerMode(callType === "VIDEO");
+        setActiveCall((prev) =>
+          prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
+        );
+      };
+
       pc.onconnectionstatechange = () => {
         if (pc.connectionState === "connected") {
-          // Re-apply loudspeaker routing once WebRTC connects (Android can reset audio route mid-handshake)
-          void setCallSpeakerMode(callType === "VIDEO");
-          setActiveCall((prev) =>
-            prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
-          );
+          markConnected();
         } else if (pc.connectionState === "failed") {
-          showToast("Call connection lost.");
+          showToast("Call connection lost. Check network and retry.");
+          socketRef.current?.emit("call:end", { callId, roomId, reason: "ICE_FAILED" });
+          cleanupCall();
+        }
+      };
+
+      // Android react-native-webrtc reliably fires oniceconnectionstatechange across Wi-Fi & 4G/5G CGNAT
+      pc.oniceconnectionstatechange = () => {
+        const iceState = pc.iceConnectionState;
+        if (iceState === "connected" || iceState === "completed") {
+          markConnected();
+        } else if (iceState === "failed") {
+          showToast("Call connection failed. Check mobile data/Wi-Fi and retry.");
+          socketRef.current?.emit("call:end", { callId, roomId, reason: "ICE_FAILED" });
           cleanupCall();
         }
       };
@@ -799,6 +835,11 @@ export function MessagingScreen({
         const p = pendingAcceptPeerRef.current;
         pendingAcceptPeerRef.current = null;
         await sendOfferToPeer(p.callId, p.roomId, p.peerUserId);
+      }
+      if (pendingOfferRef.current?.callId === callId && applyRemoteOfferRef.current) {
+        const queued = pendingOfferRef.current;
+        pendingOfferRef.current = null;
+        await applyRemoteOfferRef.current(queued);
       }
       return pc;
     },
@@ -823,19 +864,26 @@ export function MessagingScreen({
           method: "POST",
           headers,
         });
-        if (!res.ok) return null;
+        if (!res.ok) {
+          lastConnectErrorRef.current = `Auth/ticket error (HTTP ${res.status})`;
+          return null;
+        }
         const json = (await res.json()) as {
           ticket?: string;
           realtimeUrl?: string;
           transport?: CommsRealtimeTransport;
         };
-        if (!json.ticket || !json.realtimeUrl) return null;
+        if (!json.ticket || !json.realtimeUrl) {
+          lastConnectErrorRef.current = "Realtime URL not configured";
+          return null;
+        }
         return {
           ticket: json.ticket,
           realtimeUrl: resolveRealtimeUrlForDevice(json.realtimeUrl, cleanBaseUrl),
           transport: json.transport,
         };
       } catch {
+        lastConnectErrorRef.current = "Network error reaching server";
         return null;
       }
     };
@@ -884,10 +932,15 @@ export function MessagingScreen({
 
         sock.on("connect", () => {
           if (!active) return;
+          lastConnectErrorRef.current = null;
           if (selectedRoomIdRef.current) {
             sock?.emit("conversation:join", { roomId: selectedRoomIdRef.current });
             void syncRoomMessages(selectedRoomIdRef.current);
           }
+        });
+
+        sock.on("connect_error", (err) => {
+          lastConnectErrorRef.current = err?.message || "WebSocket rejected";
         });
 
         sock.on("message:new", ({ roomId, message }) => {
@@ -1057,11 +1110,20 @@ export function MessagingScreen({
           void sendOfferToPeer(callId, roomId, peerUserId);
         });
 
-        sock.on("call:offer", async ({ callId, roomId, fromUserId, sdp }) => {
+        const applyRemoteOffer = async (offer: {
+          callId: string;
+          roomId: string;
+          fromUserId: string;
+          sdp: { type: "offer" | "answer" | "pranswer" | "rollback"; sdp?: string };
+        }) => {
           const pc = pcRef.current;
-          if (!pc) return;
+          if (!pc) {
+            pendingOfferRef.current = offer;
+            return;
+          }
           try {
-            await pc.setRemoteDescription(rtcAdapter.createSessionDescription(sdp));
+            await pc.setRemoteDescription(rtcAdapter.createSessionDescription(offer.sdp));
+            hasRemoteDescRef.current = true;
             while (pendingIceRef.current.length > 0) {
               await pc
                 .addIceCandidate(rtcAdapter.createIceCandidate(pendingIceRef.current.shift()!))
@@ -1070,18 +1132,24 @@ export function MessagingScreen({
             const answer = await pc.createAnswer();
             await pc.setLocalDescription(answer);
             sock?.emit("call:answer", {
-              callId,
-              roomId,
-              toUserId: fromUserId,
+              callId: offer.callId,
+              roomId: offer.roomId,
+              toUserId: offer.fromUserId,
               sdp: { type: answer.type, sdp: answer.sdp },
             });
             setActiveCall((prev) =>
-              prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
+              prev && prev.callId === offer.callId ? { ...prev, phase: "CONNECTED" } : prev,
             );
           } catch {
             showToast("Could not connect call audio/video.");
+            sock?.emit("call:end", { callId: offer.callId, roomId: offer.roomId, reason: "OFFER_FAILED" });
             cleanupCall();
           }
+        };
+        applyRemoteOfferRef.current = applyRemoteOffer;
+
+        sock.on("call:offer", (offer) => {
+          void applyRemoteOffer(offer);
         });
 
         sock.on("call:answer", async ({ callId, sdp }) => {
@@ -1089,6 +1157,7 @@ export function MessagingScreen({
           if (!pc) return;
           try {
             await pc.setRemoteDescription(rtcAdapter.createSessionDescription(sdp));
+            hasRemoteDescRef.current = true;
             while (pendingIceRef.current.length > 0) {
               await pc
                 .addIceCandidate(rtcAdapter.createIceCandidate(pendingIceRef.current.shift()!))
@@ -1104,7 +1173,7 @@ export function MessagingScreen({
 
         sock.on("call:ice", async ({ candidate }) => {
           const pc = pcRef.current;
-          if (!pc) {
+          if (!pc || !hasRemoteDescRef.current) {
             pendingIceRef.current.push(candidate);
             return;
           }
@@ -1198,6 +1267,7 @@ export function MessagingScreen({
     return () => {
       active = false;
       ensureSocketConnectedRef.current = null;
+      applyRemoteOfferRef.current = null;
       appStateSub.remove();
       if (retryTimer) clearTimeout(retryTimer);
       activeFetchAbortRef.current?.abort();
@@ -1402,6 +1472,34 @@ export function MessagingScreen({
         }
       };
 
+      const sendViaRest = async () => {
+        try {
+          const res = await fetch(
+            `${cleanBaseUrl}/api/school/comms/conversations/${roomId}/messages`,
+            {
+              method: "POST",
+              headers,
+              body: JSON.stringify({
+                body,
+                messageType: msgType,
+                clientTempId,
+                replyToMessageId: optimistic.replyToMessageId,
+                replyToSnippet: optimistic.replyToSnippet,
+                attachmentId: attId,
+              }),
+            },
+          );
+          if (res.ok) {
+            const data = (await res.json()) as { message: CommsMessageDTO };
+            confirm(data.message);
+          } else {
+            fail();
+          }
+        } catch {
+          fail();
+        }
+      };
+
       if (socketRef.current?.connected) {
         socketRef.current.emit("typing:stop", { roomId });
         socketRef.current.emit(
@@ -1416,8 +1514,12 @@ export function MessagingScreen({
             attachmentId: attId,
           },
           (res) => {
-            if (res?.ok && res.data?.message) confirm(res.data.message);
-            else {
+            if (res?.ok && res.data?.message) {
+              confirm(res.data.message);
+            } else if (res?.code === "DISCONNECTED" || res?.code === "TIMEOUT") {
+              // Seamless REST fallback with identical clientTempId so messages never stall on 4G/5G handoff
+              void sendViaRest();
+            } else {
               fail();
               showToast(res?.error || "Failed to send. Tap message to retry.");
             }
@@ -1426,31 +1528,7 @@ export function MessagingScreen({
         return;
       }
 
-      try {
-        const res = await fetch(
-          `${cleanBaseUrl}/api/school/comms/conversations/${roomId}/messages`,
-          {
-            method: "POST",
-            headers,
-            body: JSON.stringify({
-              body,
-              messageType: msgType,
-              clientTempId,
-              replyToMessageId: optimistic.replyToMessageId,
-              replyToSnippet: optimistic.replyToSnippet,
-              attachmentId: attId,
-            }),
-          },
-        );
-        if (res.ok) {
-          const data = (await res.json()) as { message: CommsMessageDTO };
-          confirm(data.message);
-        } else {
-          fail();
-        }
-      } catch {
-        fail();
-      }
+      await sendViaRest();
     },
     [
       bumpConversation,
@@ -1834,7 +1912,12 @@ export function MessagingScreen({
       ? socketRef.current
       : await ensureSocketConnectedRef.current?.(3500);
     if (!liveSocket?.connected) {
-      showToast("Realtime server unreachable. Check internet and try again.");
+      const reason = lastConnectErrorRef.current;
+      showToast(
+        reason
+          ? `Realtime unreachable: ${reason}`
+          : "Realtime server unreachable. Check internet and try again.",
+      );
       return;
     }
     const peerUserId = selectedRoom.otherParticipant.userId;

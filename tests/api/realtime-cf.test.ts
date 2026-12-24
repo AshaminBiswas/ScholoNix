@@ -14,6 +14,7 @@ import {
   verifyInternalSignature,
   verifySocketTicketWebCrypto,
 } from "../../apps/realtime-cf/src/auth";
+import { isOriginAllowed } from "../../apps/realtime-cf/src/origin";
 import { buildIceServersCf } from "../../apps/realtime-cf/src/turn";
 
 describe("Cloudflare Workers + Durable Objects Realtime Layer", () => {
@@ -104,11 +105,19 @@ describe("Cloudflare Workers + Durable Objects Realtime Layer", () => {
 
     const staticTurn = await buildIceServersCf({
       userId: "u1",
-      turnUrls: "turn:global.relay.metered.ca:80,turns:global.relay.metered.ca:443?transport=tcp",
+      turnUrls:
+        "stun:stun.relay.metered.ca:80,turn:global.relay.metered.ca:80,turns:global.relay.metered.ca:443?transport=tcp",
       turnUsername: "demo-user",
       turnCredential: "demo-cred",
     });
     expect(staticTurn).toHaveLength(2);
+    expect(staticTurn[0]).toEqual({
+      urls: [
+        "stun:stun.l.google.com:19302",
+        "stun:stun1.l.google.com:19302",
+        "stun:stun.relay.metered.ca:80",
+      ],
+    });
     expect(staticTurn[1]).toEqual({
       urls: [
         "turn:global.relay.metered.ca:80",
@@ -117,5 +126,20 @@ describe("Cloudflare Workers + Durable Objects Realtime Layer", () => {
       username: "demo-user",
       credential: "demo-cred",
     });
+  });
+
+  it("allows React Native OkHttp same-host Origin and rejects untrusted browser origins", () => {
+    const workerUrl = new URL("wss://scholonix-realtime-cf.example.workers.dev/ws?token=abc");
+    const cors = "https://www.scholonix.com,https://scholonix.com";
+    expect(isOriginAllowed(null, cors, workerUrl)).toBe(true);
+    expect(isOriginAllowed("null", cors, workerUrl)).toBe(true);
+    expect(
+      isOriginAllowed("https://scholonix-realtime-cf.example.workers.dev", cors, workerUrl),
+    ).toBe(true);
+    expect(
+      isOriginAllowed("http://scholonix-realtime-cf.example.workers.dev", cors, workerUrl),
+    ).toBe(true);
+    expect(isOriginAllowed("https://www.scholonix.com", cors, workerUrl)).toBe(true);
+    expect(isOriginAllowed("https://evil.example.com", cors, workerUrl)).toBe(false);
   });
 });

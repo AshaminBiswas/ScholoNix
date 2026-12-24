@@ -307,10 +307,10 @@ export const PLATFORM_MONITOR_ROOM = "platform:monitor:global";
 export const COMMS_REDIS_BRIDGE_CHANNEL = "scholonix:comms:bridge:v1";
 
 export type CommsBridgeEvent =
-  | { kind: "ROOM_MESSAGE"; surface: "school"; schoolId: string; roomId: string; message: CommsMessageDTO }
-  | { kind: "ROOM_MESSAGE_UPDATED"; surface: "school"; schoolId: string; roomId: string; message: CommsMessageDTO }
-  | { kind: "ROOM_MESSAGE_DELETED"; surface: "school"; schoolId: string; roomId: string; messageId: string; deletedByUserId: string }
-  | { kind: "ROOM_REACTION"; surface: "school"; schoolId: string; roomId: string; messageId: string; userId: string; emoji: string; added: boolean }
+  | { kind: "ROOM_MESSAGE"; surface: "school"; schoolId: string; roomId: string; message: CommsMessageDTO; memberUserIds?: string[] }
+  | { kind: "ROOM_MESSAGE_UPDATED"; surface: "school"; schoolId: string; roomId: string; message: CommsMessageDTO; memberUserIds?: string[] }
+  | { kind: "ROOM_MESSAGE_DELETED"; surface: "school"; schoolId: string; roomId: string; messageId: string; deletedByUserId: string; memberUserIds?: string[] }
+  | { kind: "ROOM_REACTION"; surface: "school"; schoolId: string; roomId: string; messageId: string; userId: string; emoji: string; added: boolean; memberUserIds?: string[] }
   | { kind: "ROOM_RECEIPT"; surface: "school"; schoolId: string; roomId: string; receipt: CommsReceiptPayload }
   | { kind: "ROOM_LOCKED"; surface: "school"; schoolId: string; roomId: string; isLocked: boolean; reason?: string }
   | { kind: "USER_REVOKED"; surface: "school"; schoolId: string; userId: string; reason: string }

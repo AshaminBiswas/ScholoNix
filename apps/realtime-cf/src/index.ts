@@ -24,6 +24,7 @@ import {
   verifyInternalSignature,
   verifySocketTicketWebCrypto,
 } from "./auth";
+import { isOriginAllowed } from "./origin";
 import { buildIceServersCf } from "./turn";
 
 type RuntimeEnv = Env & {
@@ -52,6 +53,7 @@ type RoomAccessRow = {
   subtype: string | null;
   broadcast_only: number;
   trip_id: string | null;
+  member_user_ids: string | null;
   expires_at: number;
 };
 
@@ -83,18 +85,6 @@ interface IncomingWireEnvelope {
 
 const ROOM_CACHE_TTL_MS = 60_000;
 const MAX_MESSAGE_BYTES = 256 * 1024;
-
-function isOriginAllowed(origin: string | null, corsOriginsRaw: string | undefined): boolean {
-  if (!origin) return true; // Native mobile apps (Expo/RN) don't send browser Origin
-  const configured = (corsOriginsRaw || "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (configured.includes(origin)) return true;
-  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
-  if (/^https:\/\/([a-z0-9-]+\.)?scholonix\.com$/i.test(origin)) return true;
-  return false;
-}
 
 function corsHeaders(origin: string | null): Record<string, string> {
   return {
@@ -163,6 +153,7 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           subtype TEXT,
           broadcast_only INTEGER NOT NULL,
           trip_id TEXT,
+          member_user_ids TEXT,
           expires_at INTEGER NOT NULL
         );
         CREATE TABLE IF NOT EXISTS active_calls (
@@ -189,6 +180,12 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           reset_at_ms INTEGER NOT NULL
         );
       `);
+      // Safe idempotent column migration for existing SQLite Durable Objects
+      try {
+        this.ctx.storage.sql.exec("ALTER TABLE room_access_cache ADD COLUMN member_user_ids TEXT");
+      } catch {
+        // Column already exists
+      }
     });
   }
 
@@ -289,6 +286,7 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
     subtype: string | null;
     broadcastOnly: boolean;
     tripId: string | null;
+    memberUserIds: string[];
   }> {
     const cacheKey = `${att.surface}:${att.schoolId ?? "platform"}:${att.userId}:${roomId}`;
     const now = Date.now();
@@ -300,6 +298,17 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
       .toArray()[0];
 
     if (cached && cached.expires_at > now) {
+      let cachedMembers: string[] = [];
+      if (cached.member_user_ids) {
+        try {
+          const parsed = JSON.parse(cached.member_user_ids) as unknown;
+          if (Array.isArray(parsed)) {
+            cachedMembers = parsed.filter((id): id is string => typeof id === "string");
+          }
+        } catch {
+          cachedMembers = [];
+        }
+      }
       return {
         allowed: cached.allowed === 1,
         isLocked: cached.is_locked === 1,
@@ -309,6 +318,7 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
         subtype: cached.subtype,
         broadcastOnly: cached.broadcast_only === 1,
         tripId: cached.trip_id,
+        memberUserIds: cachedMembers,
       };
     }
 
@@ -321,6 +331,7 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
       subtype: string | null;
       broadcastOnly: boolean;
       tripId: string | null;
+      memberUserIds?: string[];
     }>("/api/internal/comms/verify-room", {
       surface: att.surface,
       schoolId: att.schoolId,
@@ -339,13 +350,18 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
         subtype: null,
         broadcastOnly: false,
         tripId: null,
+        memberUserIds: [],
       };
     }
 
+    const memberUserIds = Array.isArray(verified.memberUserIds)
+      ? verified.memberUserIds.filter((id): id is string => typeof id === "string").slice(0, 200)
+      : [];
+
     this.ctx.storage.sql.exec(
       `INSERT OR REPLACE INTO room_access_cache
-        (cache_key, allowed, is_locked, can_moderate, room_title, room_type, subtype, broadcast_only, trip_id, expires_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (cache_key, allowed, is_locked, can_moderate, room_title, room_type, subtype, broadcast_only, trip_id, member_user_ids, expires_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       cacheKey,
       verified.allowed ? 1 : 0,
       verified.isLocked ? 1 : 0,
@@ -355,9 +371,34 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
       verified.subtype ?? null,
       verified.broadcastOnly ? 1 : 0,
       verified.tripId ?? null,
+      JSON.stringify(memberUserIds),
       now + ROOM_CACHE_TTL_MS,
     );
-    return verified;
+    return { ...verified, memberUserIds };
+  }
+
+  private getCachedRoomMemberIds(roomId: string): string[] {
+    const rows = this.ctx.storage.sql
+      .exec<{ member_user_ids: string | null }>(
+        "SELECT member_user_ids FROM room_access_cache WHERE cache_key LIKE ? AND allowed = 1 LIMIT 5",
+        `%:${roomId}`,
+      )
+      .toArray();
+    const out = new Set<string>();
+    for (const r of rows) {
+      if (!r.member_user_ids) continue;
+      try {
+        const parsed = JSON.parse(r.member_user_ids) as unknown;
+        if (Array.isArray(parsed)) {
+          for (const id of parsed) {
+            if (typeof id === "string") out.add(id);
+          }
+        }
+      } catch {
+        // Ignore malformed cache rows
+      }
+    }
+    return Array.from(out);
   }
 
   private invalidateRoomCache(roomId?: string, userId?: string): void {
@@ -382,6 +423,31 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
       if (exclude && client === exclude) continue;
       const att = getAttachment(client);
       if (att && att.rooms.includes(roomId)) {
+        sendJsonEvent(client, event, payload);
+      }
+    }
+  }
+
+  /**
+   * Delivers room events to every socket currently inside `roomId` AND to every online socket
+   * belonging to `memberUserIds` (deduplicated per socket), so users sitting on the Inbox
+   * or inside another chat room still receive instant messages, unread badges, and banners.
+   */
+  private broadcastToRoomAndMembers(
+    roomId: string,
+    memberUserIds: string[],
+    event: string,
+    payload: unknown,
+    exclude?: WebSocket,
+  ): void {
+    const memberSet = new Set(memberUserIds);
+    const sent = new Set<WebSocket>();
+    for (const client of this.ctx.getWebSockets()) {
+      if ((exclude && client === exclude) || sent.has(client)) continue;
+      const att = getAttachment(client);
+      if (!att) continue;
+      if (att.rooms.includes(roomId) || memberSet.has(att.userId)) {
+        sent.add(client);
         sendJsonEvent(client, event, payload);
       }
     }
@@ -590,27 +656,46 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
   async dispatchBridge(evt: CommsBridgeEvent): Promise<void> {
     if (evt.surface === "school") {
       switch (evt.kind) {
-        case "ROOM_MESSAGE":
-          this.broadcastToRoom(evt.roomId, "message:new", {
+        case "ROOM_MESSAGE": {
+          const members =
+            evt.memberUserIds && evt.memberUserIds.length > 0
+              ? evt.memberUserIds
+              : this.getCachedRoomMemberIds(evt.roomId);
+          this.broadcastToRoomAndMembers(evt.roomId, members, "message:new", {
             roomId: evt.roomId,
             message: evt.message,
           });
           break;
-        case "ROOM_MESSAGE_UPDATED":
-          this.broadcastToRoom(evt.roomId, "message:updated", {
+        }
+        case "ROOM_MESSAGE_UPDATED": {
+          const members =
+            evt.memberUserIds && evt.memberUserIds.length > 0
+              ? evt.memberUserIds
+              : this.getCachedRoomMemberIds(evt.roomId);
+          this.broadcastToRoomAndMembers(evt.roomId, members, "message:updated", {
             roomId: evt.roomId,
             message: evt.message,
           });
           break;
-        case "ROOM_MESSAGE_DELETED":
-          this.broadcastToRoom(evt.roomId, "message:deleted", {
+        }
+        case "ROOM_MESSAGE_DELETED": {
+          const members =
+            evt.memberUserIds && evt.memberUserIds.length > 0
+              ? evt.memberUserIds
+              : this.getCachedRoomMemberIds(evt.roomId);
+          this.broadcastToRoomAndMembers(evt.roomId, members, "message:deleted", {
             roomId: evt.roomId,
             messageId: evt.messageId,
             deletedByUserId: evt.deletedByUserId,
           });
           break;
-        case "ROOM_REACTION":
-          this.broadcastToRoom(evt.roomId, "message:reaction", {
+        }
+        case "ROOM_REACTION": {
+          const members =
+            evt.memberUserIds && evt.memberUserIds.length > 0
+              ? evt.memberUserIds
+              : this.getCachedRoomMemberIds(evt.roomId);
+          this.broadcastToRoomAndMembers(evt.roomId, members, "message:reaction", {
             roomId: evt.roomId,
             messageId: evt.messageId,
             userId: evt.userId,
@@ -618,6 +703,7 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
             added: evt.added,
           });
           break;
+        }
         case "ROOM_RECEIPT":
           this.broadcastToRoom(evt.roomId, "receipt:update", evt.receipt);
           this.broadcastToUser(evt.receipt.userId, "receipt:update", evt.receipt);
@@ -780,10 +866,15 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           createdAt: nowIso,
           updatedAt: nowIso,
         };
-        this.broadcastToRoom(parsed.data.roomId, "message:new", {
-          roomId: parsed.data.roomId,
-          message: msg,
-        });
+        this.broadcastToRoomAndMembers(
+          parsed.data.roomId,
+          access.memberUserIds,
+          "message:new",
+          {
+            roomId: parsed.data.roomId,
+            message: msg,
+          },
+        );
         sendAck(ws, ackId, { ok: true, data: { message: msg, duplicate: false } });
         if (att.surface === "school" && att.schoolId) {
           this.persistAsync({
@@ -838,10 +929,15 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           createdAt: nowIso,
           updatedAt: nowIso,
         };
-        this.broadcastToRoom(parsed.data.roomId, "message:updated", {
-          roomId: parsed.data.roomId,
-          message: updatedMsg,
-        });
+        this.broadcastToRoomAndMembers(
+          parsed.data.roomId,
+          access.memberUserIds,
+          "message:updated",
+          {
+            roomId: parsed.data.roomId,
+            message: updatedMsg,
+          },
+        );
         sendAck(ws, ackId, { ok: true, data: { message: updatedMsg } });
         if (att.surface === "school" && att.schoolId) {
           this.persistAsync({
@@ -867,11 +963,16 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           sendAck(ws, ackId, { ok: false, code: "FORBIDDEN" });
           return;
         }
-        this.broadcastToRoom(parsed.data.roomId, "message:deleted", {
-          roomId: parsed.data.roomId,
-          messageId: parsed.data.messageId,
-          deletedByUserId: att.userId,
-        });
+        this.broadcastToRoomAndMembers(
+          parsed.data.roomId,
+          access.memberUserIds,
+          "message:deleted",
+          {
+            roomId: parsed.data.roomId,
+            messageId: parsed.data.messageId,
+            deletedByUserId: att.userId,
+          },
+        );
         sendAck(ws, ackId, { ok: true, data: { messageId: parsed.data.messageId } });
         if (att.surface === "school" && att.schoolId) {
           this.persistAsync({
@@ -897,13 +998,18 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           sendAck(ws, ackId, { ok: false, code: "FORBIDDEN" });
           return;
         }
-        this.broadcastToRoom(parsed.data.roomId, "message:reaction", {
-          roomId: parsed.data.roomId,
-          messageId: parsed.data.messageId,
-          userId: att.userId,
-          emoji: parsed.data.emoji,
-          added: true,
-        });
+        this.broadcastToRoomAndMembers(
+          parsed.data.roomId,
+          access.memberUserIds,
+          "message:reaction",
+          {
+            roomId: parsed.data.roomId,
+            messageId: parsed.data.messageId,
+            userId: att.userId,
+            emoji: parsed.data.emoji,
+            added: true,
+          },
+        );
         sendAck(ws, ackId, { ok: true, data: { added: true } });
         if (att.surface === "school" && att.schoolId) {
           this.persistAsync({
@@ -1324,13 +1430,20 @@ export default {
     }
 
     if (url.pathname === "/ws") {
-      if (request.headers.get("Upgrade") !== "websocket") {
+      if ((request.headers.get("Upgrade") || "").toLowerCase() !== "websocket") {
         return Response.json(
           { error: "Expected WebSocket upgrade." },
           { status: 426, headers: corsHeaders(origin) },
         );
       }
-      if (!isOriginAllowed(origin, env.CORS_ORIGINS)) {
+      if (!isOriginAllowed(origin, env.CORS_ORIGINS, url)) {
+        console.log(
+          JSON.stringify({
+            level: "warn",
+            event: "ws_origin_rejected",
+            origin,
+          }),
+        );
         return Response.json(
           { error: "Origin not allowed." },
           { status: 403, headers: corsHeaders(origin) },

@@ -2,7 +2,12 @@ import { NativeModules } from "react-native";
 import type { RtcMediaAdapter, RtcMediaStreamLike, RtcPeerConnectionLike } from "./rtc-adapter";
 
 interface ReactNativeWebRtcExports {
-  RTCPeerConnection: new (cfg: { iceServers: unknown[] }) => RtcPeerConnectionLike;
+  RTCPeerConnection: new (cfg: {
+    iceServers: unknown[];
+    iceCandidatePoolSize?: number;
+    bundlePolicy?: "balanced" | "max-compat" | "max-bundle";
+    rtcpMuxPolicy?: "negotiate" | "require";
+  }) => RtcPeerConnectionLike;
   RTCSessionDescription: new (sdp: { type: string; sdp?: string }) => unknown;
   RTCIceCandidate: new (candidate: Record<string, unknown>) => unknown;
   mediaDevices: {
@@ -45,7 +50,13 @@ export function resolveMobileRtcAdapter(): RtcMediaAdapter {
     return {
       isSupported: true,
       engineName: "react-native-webrtc",
-      createPeerConnection: (iceServers) => new webrtc.RTCPeerConnection({ iceServers }),
+      createPeerConnection: (iceServers) =>
+        new webrtc.RTCPeerConnection({
+          iceServers,
+          iceCandidatePoolSize: 4,
+          bundlePolicy: "max-bundle",
+          rtcpMuxPolicy: "require",
+        }),
       getUserMedia: (constraints) => webrtc.mediaDevices.getUserMedia(constraints),
       createSessionDescription: (sdp) => new webrtc.RTCSessionDescription(sdp),
       createIceCandidate: (c) => new webrtc.RTCIceCandidate(c),

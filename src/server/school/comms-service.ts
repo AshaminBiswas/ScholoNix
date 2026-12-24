@@ -757,6 +757,7 @@ export const commsService = {
         schoolId: actor.schoolId,
         roomId,
         message: res.message,
+        memberUserIds: found.members.map((m) => m.userId),
       });
     }
     return res;
@@ -834,6 +835,7 @@ export const commsService = {
       userId: actor.userId,
       emoji: emoji.slice(0, 16),
       added: res.added,
+      memberUserIds: found?.members.map((m) => m.userId),
     });
     return res;
   },

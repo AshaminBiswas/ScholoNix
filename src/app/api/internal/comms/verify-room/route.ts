@@ -33,6 +33,7 @@ const DENY_PAYLOAD = {
   subtype: null,
   broadcastOnly: false,
   tripId: null,
+  memberUserIds: [] as string[],
 };
 
 export async function POST(req: NextRequest) {
@@ -63,6 +64,7 @@ export async function POST(req: NextRequest) {
       subtype: null,
       broadcastOnly: false,
       tripId: null,
+      memberUserIds: [userId],
     });
   }
 
@@ -74,10 +76,10 @@ export async function POST(req: NextRequest) {
     const room = await db.platformCommsRoom
       .findUnique({
         where: { id: roomId },
-        include: { members: { where: { adminId: userId } } },
+        include: { members: { select: { adminId: true }, take: 200 } },
       })
       .catch(() => null);
-    if (!room || (!isGlobalAdmin && room.members.length === 0)) {
+    if (!room || (!isGlobalAdmin && !room.members.some((m) => m.adminId === userId))) {
       return NextResponse.json(DENY_PAYLOAD);
     }
     return NextResponse.json({
@@ -89,6 +91,7 @@ export async function POST(req: NextRequest) {
       subtype: room.roomType,
       broadcastOnly: false,
       tripId: null,
+      memberUserIds: room.members.map((m) => m.adminId),
     });
   }
 
@@ -99,10 +102,15 @@ export async function POST(req: NextRequest) {
   const result = await withTenantTx(schoolId, async (tx) => {
     const room = await tx.chatRoom.findFirst({
       where: { id: roomId, schoolId },
-      include: { members: { where: { userId } } },
+      include: {
+        members: {
+          select: { userId: true, memberRoleInRoom: true },
+          take: 200,
+        },
+      },
     });
     if (!room) return null;
-    const mem = room.members[0] ?? null;
+    const mem = room.members.find((m) => m.userId === userId) ?? null;
     const isAdmin =
       normalizedRole === "ADMIN" ||
       normalizedRole === "PRINCIPAL" ||
@@ -132,6 +140,7 @@ export async function POST(req: NextRequest) {
       subtype: room.roomSubtype ?? null,
       broadcastOnly: Boolean(room.broadcastOnly),
       tripId: room.tripId ?? null,
+      memberUserIds: room.members.map((m) => m.userId),
     };
   }).catch(() => null);
 
