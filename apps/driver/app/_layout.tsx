@@ -10,6 +10,7 @@ if (Platform.OS !== "web") {
 import { resolveActiveStaffAppMode } from "@scholonix/mobile-shared";
 import {
   AppLaunchSkeleton,
+  GlobalCommsNotifier,
   attachCommsNotificationListener,
   registerCommsPushToken,
 } from "@scholonix/mobile-ui";
@@ -81,15 +82,27 @@ function DriverAuthGate() {
   }
 
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        gestureEnabled: true,
-      }}
-    >
-      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-      <Stack.Screen name="(driver)" options={{ headerShown: false }} />
-    </Stack>
+    <>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          gestureEnabled: true,
+        }}
+      >
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        <Stack.Screen name="(driver)" options={{ headerShown: false }} />
+      </Stack>
+      <GlobalCommsNotifier
+        enabled={authedReady}
+        mode={mode}
+        baseUrl={baseUrl}
+        authToken={token ?? ""}
+        currentUserId={user?.id ?? ""}
+        onOpenRoom={(roomId) =>
+          router.push(`/(driver)/teacher-messages?roomId=${encodeURIComponent(roomId)}` as Href)
+        }
+      />
+    </>
   );
 }
 

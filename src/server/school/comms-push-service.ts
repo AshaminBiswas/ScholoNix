@@ -142,7 +142,26 @@ async function sendExpoPush(tokens: string[], payload: {
       headers,
       body: JSON.stringify(messages),
     });
-    return { ok: res.ok, status: res.status, error: res.ok ? undefined : `Expo HTTP ${res.status}` };
+    if (!res.ok) {
+      return { ok: false, status: res.status, error: `Expo HTTP ${res.status}` };
+    }
+    const json = (await res.json().catch(() => null)) as {
+      data?: Array<{ status?: string; message?: string; details?: { error?: string } }>;
+    } | null;
+    const failedTickets = (json?.data ?? []).filter((t) => t.status === "error");
+    if (failedTickets.length > 0) {
+      const errorCodes = Array.from(
+        new Set(failedTickets.map((t) => t.details?.error || t.message || "unknown")),
+      );
+      logger.warn(
+        { count: failedTickets.length, errorCodes },
+        "[comms-push] expo returned ticket errors",
+      );
+      if (failedTickets.length === (json?.data ?? []).length) {
+        return { ok: false, status: res.status, error: errorCodes.join(", ") };
+      }
+    }
+    return { ok: true, status: res.status };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Expo push failed" };
   }

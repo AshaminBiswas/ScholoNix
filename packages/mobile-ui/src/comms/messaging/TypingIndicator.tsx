@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Animated, StyleSheet, Text, View } from "react-native";
+import { Animated, Platform, StyleSheet, Text, View } from "react-native";
 import type { MessagingPalette } from "./theme";
 import { getInitials } from "./types";
 
@@ -22,8 +22,8 @@ export function TypingIndicator({
       Animated.loop(
         Animated.sequence([
           Animated.delay(delay),
-          Animated.timing(val, { toValue: -4, duration: 240, useNativeDriver: true }),
-          Animated.timing(val, { toValue: 0, duration: 240, useNativeDriver: true }),
+          Animated.timing(val, { toValue: -4, duration: 240, useNativeDriver: Platform.OS !== "web" }),
+          Animated.timing(val, { toValue: 0, duration: 240, useNativeDriver: Platform.OS !== "web" }),
           Animated.delay(Math.max(0, 360 - delay)),
         ]),
       );

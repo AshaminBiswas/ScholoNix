@@ -91,8 +91,17 @@ export async function registerCommsPushToken(params: {
         deviceLabel: `${Platform.OS}-app`,
       }),
     });
+    if (!res.ok && __DEV__) {
+      console.warn(`[comms-push] token registration HTTP ${res.status}`);
+    }
     return res.ok;
-  } catch {
+  } catch (err) {
+    if (__DEV__) {
+      console.warn(
+        "[comms-push] registration skipped:",
+        err instanceof Error ? err.message : String(err),
+      );
+    }
     return false;
   }
 }

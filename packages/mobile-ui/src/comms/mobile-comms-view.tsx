@@ -61,8 +61,10 @@ import {
   startOutgoingCallertune,
 } from "./call-ringtone";
 import {
+  boostRemoteAudioTracks,
   resetCallAudioMode,
   setCallSpeakerMode,
+  startNativeCallAudioSession,
 } from "./call-audio";
 import {
   MessageNotificationBanner,
@@ -383,6 +385,13 @@ export function MobileCommsView({
   const incomingCallRef = useRef<CommsCallIncomingPayload | null>(null);
   incomingCallRef.current = incomingCall;
   const pcRef = useRef<RtcPeerConnectionLike | null>(null);
+  const hasRemoteDescRef = useRef(false);
+  const pendingOfferRef = useRef<{
+    callId: string;
+    roomId: string;
+    fromUserId: string;
+    sdp: { type: "offer" | "answer" | "pranswer" | "rollback"; sdp?: string };
+  } | null>(null);
   const localStreamRef = useRef<RtcMediaStreamLike | null>(null);
   const remoteStreamRef = useRef<RtcMediaStreamLike | null>(null);
   const pendingIceRef = useRef<Record<string, unknown>[]>([]);
@@ -410,6 +419,8 @@ export function MobileCommsView({
     localStreamRef.current = null;
     remoteStreamRef.current = null;
     pendingIceRef.current = [];
+    hasRemoteDescRef.current = false;
+    pendingOfferRef.current = null;
     pendingAcceptPeerRef.current = null;
     setLocalStream(null);
     setRemoteStream(null);
@@ -478,16 +489,29 @@ export function MobileCommsView({
       peerUserId: string,
       callType: "AUDIO" | "VIDEO",
     ) => {
-      // Default video calls to loudspeaker on native Android/iOS
-      await setCallSpeakerMode(callType === "VIDEO");
+      // Wait for Android MODE_IN_COMMUNICATION to settle BEFORE AudioRecord opens (prevents static/crackling)
+      await startNativeCallAudioSession(callType);
       const stream = await rtcAdapter.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
+        audio:
+          Platform.OS === "web"
+            ? {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true,
+                channelCount: { ideal: 1 },
+                sampleRate: { ideal: 48000 },
+              }
+            : {
+                googEchoCancellation: true,
+                googNoiseSuppression: true,
+                googAutoGainControl: true,
+                googHighpassFilter: true,
+              },
         video: callType === "VIDEO" ? { facingMode: "user" } : false,
       });
+      for (const track of stream.getAudioTracks()) {
+        track.enabled = true;
+      }
       localStreamRef.current = stream;
       setLocalStream(stream);
 
@@ -524,8 +548,17 @@ export function MobileCommsView({
         }
         const incoming = ev.streams?.[0];
         if (incoming) {
+          boostRemoteAudioTracks(incoming, 0.95);
           remoteStreamRef.current = incoming;
           setRemoteStream(incoming);
+        } else {
+          const directTrack = (ev as unknown as {
+            track?: { kind?: string; enabled: boolean; _setVolume?: (v: number) => void };
+          }).track;
+          if (directTrack?.kind === "audio") {
+            directTrack.enabled = true;
+            directTrack._setVolume?.(0.95);
+          }
         }
       };
 
@@ -540,16 +573,29 @@ export function MobileCommsView({
         }
       };
 
+      const markConnected = () => {
+        // Avoid mid-call communication device reset that tears AudioTrack
+        setActiveCall((prev) =>
+          prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
+        );
+      };
+
       pc.onconnectionstatechange = () => {
         if (pc.connectionState === "connected") {
-          void setCallSpeakerMode(callType === "VIDEO");
-          setActiveCall((prev) =>
-            prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
-          );
+          markConnected();
         } else if (pc.connectionState === "failed") {
           setStatusBanner(
             "Call connection failed. Check Wi-Fi/4G or configure a TURN relay on your server.",
           );
+          cleanupCall();
+        }
+      };
+
+      pc.oniceconnectionstatechange = () => {
+        if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
+          markConnected();
+        } else if (pc.iceConnectionState === "failed") {
+          setStatusBanner("Call connection failed. Check mobile data/Wi-Fi and retry.");
           cleanupCall();
         }
       };
@@ -870,16 +916,22 @@ export function MobileCommsView({
           sock?.emit("call:ringing", { callId: payload.callId, roomId: payload.roomId });
         });
         sock.on("call:accepted", ({ callId, roomId, peerUserId }) => {
+          if (activeCallRef.current && activeCallRef.current.callId !== callId) return;
           setActiveCall((prev) =>
             prev && prev.callId === callId ? { ...prev, phase: "CONNECTING" } : prev,
           );
           void sendOfferToPeer(callId, roomId, peerUserId);
         });
         sock.on("call:offer", async ({ callId, roomId, fromUserId, sdp }) => {
+          if (activeCallRef.current && activeCallRef.current.callId !== callId) return;
           const pc = pcRef.current;
-          if (!pc) return;
+          if (!pc) {
+            pendingOfferRef.current = { callId, roomId, fromUserId, sdp };
+            return;
+          }
           try {
             await pc.setRemoteDescription(rtcAdapter.createSessionDescription(sdp));
+            hasRemoteDescRef.current = true;
             while (pendingIceRef.current.length > 0) {
               const cand = pendingIceRef.current.shift()!;
               await pc.addIceCandidate(rtcAdapter.createIceCandidate(cand)).catch(() => {});
@@ -893,7 +945,9 @@ export function MobileCommsView({
               sdp: { type: answer.type, sdp: answer.sdp },
             });
             setActiveCall((prev) =>
-              prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
+              prev && prev.callId === callId && prev.phase === "RINGING"
+                ? { ...prev, phase: "CONNECTING" }
+                : prev,
             );
           } catch {
             setStatusBanner("Could not establish media stream.");
@@ -901,24 +955,29 @@ export function MobileCommsView({
           }
         });
         sock.on("call:answer", async ({ callId, sdp }) => {
+          if (activeCallRef.current?.callId !== callId) return;
           const pc = pcRef.current;
           if (!pc) return;
           try {
             await pc.setRemoteDescription(rtcAdapter.createSessionDescription(sdp));
+            hasRemoteDescRef.current = true;
             while (pendingIceRef.current.length > 0) {
               const cand = pendingIceRef.current.shift()!;
               await pc.addIceCandidate(rtcAdapter.createIceCandidate(cand)).catch(() => {});
             }
             setActiveCall((prev) =>
-              prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
+              prev && prev.callId === callId && prev.phase === "RINGING"
+                ? { ...prev, phase: "CONNECTING" }
+                : prev,
             );
           } catch {
             cleanupCall();
           }
         });
-        sock.on("call:ice", async ({ candidate }) => {
+        sock.on("call:ice", async ({ callId, candidate }) => {
+          if (activeCallRef.current?.callId && activeCallRef.current.callId !== callId) return;
           const pc = pcRef.current;
-          if (!pc) {
+          if (!pc || !hasRemoteDescRef.current) {
             pendingIceRef.current.push(candidate);
             return;
           }

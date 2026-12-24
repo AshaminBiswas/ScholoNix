@@ -5,8 +5,8 @@ export interface RtcIceServer {
 }
 
 export interface RtcMediaStreamLike {
-  getTracks: () => Array<{ kind: string; enabled: boolean; stop: () => void }>;
-  getAudioTracks: () => Array<{ enabled: boolean; stop: () => void }>;
+  getTracks: () => Array<{ kind: string; enabled: boolean; stop: () => void; _setVolume?: (volume: number) => void }>;
+  getAudioTracks: () => Array<{ enabled: boolean; stop: () => void; _setVolume?: (volume: number) => void }>;
   getVideoTracks: () => Array<{ enabled: boolean; stop: () => void; _switchCamera?: () => void }>;
   toURL?: () => string;
 }

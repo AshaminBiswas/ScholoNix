@@ -294,6 +294,36 @@ export function writeWebCachedRoom(
   }
 }
 
+export function deleteWebCachedRoom(userId: string, roomId: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(safeRoomKey(userId, roomId));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function readWebChatLanguage(userId: string): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(`snx_web_chat_lang_${userId}`.replace(/[^a-zA-Z0-9._-]/g, "_"));
+  } catch {
+    return null;
+  }
+}
+
+export function writeWebChatLanguage(userId: string, langCode: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      `snx_web_chat_lang_${userId}`.replace(/[^a-zA-Z0-9._-]/g, "_"),
+      langCode,
+    );
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function readWebRoomThemes(userId: string): Record<string, WebChatRoomThemeId> {
   if (typeof window === "undefined") return {};
   try {

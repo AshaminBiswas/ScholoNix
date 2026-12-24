@@ -1,3 +1,37 @@
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// Zero-dependency .env loader for local development (`tsx watch` does not load root `.env`).
+// Never overwrites explicitly supplied environment variables.
+function loadRootEnvIfPresent(): void {
+  if (process.env.NODE_ENV === "test") return;
+  try {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const candidates = [resolve(here, "../.env"), resolve(here, "../../../.env")];
+    for (const file of candidates) {
+      if (!existsSync(file)) continue;
+      for (const rawLine of readFileSync(file, "utf8").split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line || line.startsWith("#")) continue;
+        const eq = line.indexOf("=");
+        if (eq <= 0) continue;
+        const key = line.slice(0, eq).trim();
+        if (process.env[key] !== undefined) continue;
+        let val = line.slice(eq + 1).trim();
+        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+          val = val.slice(1, -1);
+        }
+        process.env[key] = val;
+      }
+    }
+  } catch {
+    // Non-fatal in containerized environments where env vars are injected directly
+  }
+}
+
+loadRootEnvIfPresent();
+
 export interface RealtimeConfig {
   port: number;
   host: string;

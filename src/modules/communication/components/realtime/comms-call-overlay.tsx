@@ -26,6 +26,7 @@ export interface ActiveCallUiState {
   direction: "OUTGOING" | "INCOMING";
   phase: "RINGING" | "CONNECTING" | "CONNECTED";
   startedAtMs: number;
+  mediaStatus?: string;
 }
 
 function formatDuration(seconds: number): string {
@@ -247,11 +248,12 @@ export function ActiveCallOverlay({
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
   const [elapsed, setElapsed] = useState(0);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   useCallertune(call.direction === "OUTGOING" && call.phase === "RINGING");
 
   useEffect(() => {
     const el = localVideoRef.current;
-    if (el && localStream) {
+    if (el && localStream && el.srcObject !== localStream) {
       el.srcObject = localStream;
       el.muted = true;
       void el.play().catch(() => {});
@@ -261,18 +263,36 @@ export function ActiveCallOverlay({
   useEffect(() => {
     const vid = remoteVideoRef.current;
     if (vid && remoteStream) {
-      vid.srcObject = remoteStream;
-      // Mute the <video> element itself; dedicated <audio> plays voice cleanly without double-audio or autoplay stalls
+      if (vid.srcObject !== remoteStream) vid.srcObject = remoteStream;
+      // Mute the <video> element itself; dedicated <audio> plays voice cleanly without double-audio
       vid.muted = true;
       void vid.play().catch(() => {});
     }
     const aud = remoteAudioRef.current;
-    if (aud && remoteStream) {
-      aud.srcObject = remoteStream;
-      aud.volume = 1.0;
-      aud.muted = speakerMuted;
-      void aud.play().catch(() => {});
+    if (!aud || !remoteStream) return;
+    for (const t of remoteStream.getAudioTracks()) {
+      t.enabled = true;
     }
+    if (aud.srcObject !== remoteStream) {
+      aud.srcObject = remoteStream;
+    }
+    aud.volume = 0.9;
+    aud.muted = speakerMuted;
+    const tryPlay = () => {
+      void aud
+        .play()
+        .then(() => setAutoplayBlocked(false))
+        .catch((err: unknown) => {
+          const name = err instanceof Error ? err.name : "";
+          // Ignore AbortError caused when video track arrives right after audio track
+          if (name !== "AbortError" && !speakerMuted) setAutoplayBlocked(true);
+        });
+    };
+    tryPlay();
+    aud.oncanplay = tryPlay;
+    return () => {
+      aud.oncanplay = null;
+    };
   }, [remoteStream, speakerMuted]);
 
   useEffect(() => {
@@ -298,16 +318,43 @@ export function ActiveCallOverlay({
             {call.peerRole} • {formatDuration(elapsed)}
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-3 py-1 text-[11px] font-bold text-emerald-200">
-          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-          Encrypted WebRTC
-        </span>
+        <div className="flex flex-col items-end gap-1">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-3 py-1 text-[11px] font-bold text-emerald-200">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+            Encrypted WebRTC
+          </span>
+          {call.mediaStatus ? (
+            <span className="text-[10px] font-medium text-white/60">{call.mediaStatus}</span>
+          ) : null}
+        </div>
       </div>
 
       <div className="relative my-6 flex flex-1 items-center justify-center overflow-hidden rounded-3xl border border-white/15 bg-black/40">
-        {/* Dedicated remote audio element guarantees loud, clear voice in both audio & video calls */}
+        {/* Dedicated visually-hidden (not display:none) remote audio element for reliable Chrome/Safari playback */}
         {remoteStream && (
-          <audio ref={remoteAudioRef} autoPlay playsInline className="hidden" />
+          <audio
+            ref={remoteAudioRef}
+            autoPlay
+            playsInline
+            className="sr-only"
+          />
+        )}
+        {autoplayBlocked && (
+          <button
+            type="button"
+            onClick={() => {
+              const aud = remoteAudioRef.current;
+              if (aud) {
+                aud.muted = false;
+                aud.volume = 0.9;
+                void aud.play().then(() => setAutoplayBlocked(false)).catch(() => {});
+              }
+            }}
+            className="absolute top-4 z-20 inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 shadow-lg hover:bg-amber-300"
+          >
+            <Volume2 className="h-4 w-4" aria-hidden="true" />
+            Tap to enable call audio
+          </button>
         )}
         {call.callType === "VIDEO" && remoteStream ? (
           <video

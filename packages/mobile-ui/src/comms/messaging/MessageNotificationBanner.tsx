@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { X } from "lucide-react-native";
 import type { MessagingPalette } from "./theme";
 import { getInitials } from "./types";
@@ -40,19 +40,19 @@ export function MessageNotificationBanner({
         toValue: 0,
         damping: 18,
         stiffness: 210,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== "web",
       }),
       Animated.timing(opacity, {
         toValue: 1,
         duration: 180,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== "web",
       }),
     ]).start();
 
     const timer = setTimeout(() => {
       Animated.parallel([
-        Animated.timing(slideY, { toValue: -96, duration: 180, useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 0, duration: 160, useNativeDriver: true }),
+        Animated.timing(slideY, { toValue: -96, duration: 180, useNativeDriver: Platform.OS !== "web" }),
+        Animated.timing(opacity, { toValue: 0, duration: 160, useNativeDriver: Platform.OS !== "web" }),
       ]).start(() => onDismiss());
     }, 4200);
     return () => clearTimeout(timer);

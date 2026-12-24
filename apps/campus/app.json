@@ -99,6 +99,7 @@
           "version": "9.4.1"
         }
       ],
+      "../../packages/mobile-shared/webrtc-audio-plugin.js",
       "../../packages/mobile-shared/upi-queries-plugin.js"
     ],
     "experiments": {

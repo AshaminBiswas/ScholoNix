@@ -35,6 +35,7 @@ import {
 import {
   createCommsWsClient,
   isCloudflareWsHint,
+  type ChatKeyboardLangCode,
   type CommsCallIncomingPayload,
   type CommsConversationDTO,
   type CommsMessageDTO,
@@ -56,8 +57,10 @@ import {
   startOutgoingCallertune,
 } from "../call-ringtone";
 import {
+  boostRemoteAudioTracks,
   resetCallAudioMode,
   setCallSpeakerMode,
+  startNativeCallAudioSession,
 } from "../call-audio";
 import {
   resolveMobileRtcAdapter,
@@ -66,11 +69,20 @@ import {
   type RtcPeerConnectionLike,
 } from "../rtc-adapter";
 import {
+  checkCallMediaPermissions,
+  requestCallMediaPermissions,
+} from "../media-permissions";
+import { setMessagingScreenMounted } from "./active-mount";
+import { CallConsentModal } from "./CallConsentModal";
+import {
   CHAT_CACHE_WINDOW_MS,
+  deleteCachedRoom,
   getCachedInbox,
   getCachedRoom,
+  getSavedChatLanguage,
   setCachedInbox,
   setCachedRoom,
+  setSavedChatLanguage,
 } from "./cache";
 import { ChatScreen } from "./ChatScreen";
 import { ChatThemeSelector } from "./ChatThemeSelector";
@@ -184,23 +196,84 @@ function WebRemoteAudio({
   muted?: boolean;
 }) {
   const ref = useRef<HTMLAudioElement | null>(null);
+  const [blocked, setBlocked] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (el && stream) {
-      el.srcObject = stream as unknown as MediaStream;
-      el.volume = 1.0;
-      el.muted = Boolean(muted);
-      void el.play().catch(() => {});
+    if (!el || !stream) return;
+    for (const t of stream.getAudioTracks()) {
+      t.enabled = true;
     }
+    if (el.srcObject !== (stream as unknown as MediaStream)) {
+      el.srcObject = stream as unknown as MediaStream;
+    }
+    el.volume = 0.9;
+    el.muted = Boolean(muted);
+    const tryPlay = () => {
+      void el
+        .play()
+        .then(() => setBlocked(false))
+        .catch((err: unknown) => {
+          const name = err instanceof Error ? err.name : "";
+          if (name !== "AbortError" && !muted) setBlocked(true);
+        });
+    };
+    tryPlay();
+    el.oncanplay = tryPlay;
+    return () => {
+      el.oncanplay = null;
+    };
   }, [stream, muted]);
   if (Platform.OS !== "web" || !stream) return null;
-  return React.createElement("audio", {
-    ref,
-    autoPlay: true,
-    playsInline: true,
-    muted: Boolean(muted),
-    style: { display: "none" },
-  });
+  return React.createElement(
+    React.Fragment,
+    null,
+    React.createElement("audio", {
+      ref,
+      autoPlay: true,
+      playsInline: true,
+      muted: Boolean(muted),
+      style: {
+        position: "absolute",
+        width: 1,
+        height: 1,
+        opacity: 0,
+        pointerEvents: "none",
+      },
+    }),
+    blocked
+      ? React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: () => {
+              const el = ref.current;
+              if (el) {
+                el.muted = false;
+                el.volume = 0.9;
+                void el
+                  .play()
+                  .then(() => setBlocked(false))
+                  .catch(() => {});
+              }
+            },
+            style: {
+              position: "absolute",
+              top: 16,
+              zIndex: 30,
+              backgroundColor: "#FBBF24",
+              color: "#0F172A",
+              border: "none",
+              borderRadius: 999,
+              padding: "8px 16px",
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: "pointer",
+            },
+          },
+          "Tap to enable call audio",
+        )
+      : null,
+  );
 }
 
 /**
@@ -264,10 +337,23 @@ export function MessagingScreen({
   const [msgPopup, setMsgPopup] = useState<IncomingMessagePopup | null>(null);
 
   const [convMenuTarget, setConvMenuTarget] = useState<CommsConversationDTO | null>(null);
+  const [deleteConfirmTarget, setDeleteConfirmTarget] = useState<CommsConversationDTO | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [msgMenuTarget, setMsgMenuTarget] = useState<UiMessage | null>(null);
+  const [keyboardLang, setKeyboardLang] = useState<ChatKeyboardLangCode>(() =>
+    getSavedChatLanguage(cacheKey),
+  );
 
   const [incomingCall, setIncomingCall] = useState<CommsCallIncomingPayload | null>(null);
   const [activeCall, setActiveCall] = useState<ActiveCallState | null>(null);
+  const [consentPrompt, setConsentPrompt] = useState<{
+    callType: "AUDIO" | "VIDEO";
+    blocked: boolean;
+    busy: boolean;
+    pending:
+      | { kind: "OUTGOING"; callType: "AUDIO" | "VIDEO" }
+      | { kind: "INCOMING"; payload: CommsCallIncomingPayload };
+  } | null>(null);
   const [localStream, setLocalStream] = useState<RtcMediaStreamLike | null>(null);
   const [remoteStream, setRemoteStream] = useState<RtcMediaStreamLike | null>(null);
   const [callElapsedSec, setCallElapsedSec] = useState(0);
@@ -300,6 +386,8 @@ export function MessagingScreen({
     | null
   >(null);
   const lastConnectErrorRef = useRef<string | null>(null);
+  const presenceMapRef = useRef<Map<string, { status: "online" | "away" | "offline"; lastSeenAt: string }>>(new Map());
+  const typingExpireTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTypingEmitRef = useRef(0);
   const webRecorderRef = useRef<MediaRecorder | null>(null);
@@ -368,7 +456,9 @@ export function MessagingScreen({
   }, [activeCall]);
 
   useEffect(() => {
+    setMessagingScreenMounted(true);
     return () => {
+      setMessagingScreenMounted(false);
       cleanupCall();
     };
   }, [cleanupCall]);
@@ -399,6 +489,10 @@ export function MessagingScreen({
     }
     if (chatSettingsOpen) {
       setChatSettingsOpen(false);
+      return true;
+    }
+    if (deleteConfirmTarget) {
+      setDeleteConfirmTarget(null);
       return true;
     }
     if (convMenuTarget) {
@@ -543,9 +637,23 @@ export function MessagingScreen({
           conversations?: CommsConversationDTO[];
           settings?: TenantCommsSettingsDTO;
         };
-        const list = (data.conversations ?? []).sort((a, b) =>
-          (b.lastMessageAt || b.updatedAt).localeCompare(a.lastMessageAt || a.updatedAt),
-        );
+        const list = (data.conversations ?? [])
+          .map((c) => {
+            const peerId = c.otherParticipant?.userId;
+            const live = peerId ? presenceMapRef.current.get(peerId) : undefined;
+            if (!live || !c.otherParticipant) return c;
+            return {
+              ...c,
+              otherParticipant: {
+                ...c.otherParticipant,
+                presence: live.status,
+                lastSeenAt: live.lastSeenAt,
+              },
+            };
+          })
+          .sort((a, b) =>
+            (b.lastMessageAt || b.updatedAt).localeCompare(a.lastMessageAt || a.updatedAt),
+          );
         setConversations(list);
         setCachedInbox(cacheKey, list);
         if (data.settings) setSettings(data.settings);
@@ -741,16 +849,38 @@ export function MessagingScreen({
       peerUserId: string,
       callType: "AUDIO" | "VIDEO",
     ) => {
-      // Route video calls to loudspeaker by default (audio calls start on earpiece on native)
-      await setCallSpeakerMode(callType === "VIDEO");
+      // Wait briefly for Android AudioManager.MODE_IN_COMMUNICATION to settle BEFORE AudioRecord opens
+      await startNativeCallAudioSession(callType);
       const stream = await rtcAdapter.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-        video: callType === "VIDEO" ? { facingMode: "user" } : false,
+        audio:
+          Platform.OS === "web"
+            ? {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true,
+                channelCount: { ideal: 1 },
+                sampleRate: { ideal: 48000 },
+              }
+            : {
+                // Universal native Android WebRTC DSP keys (WebRTCModule.constraintsForOptions -> JavaAudioDeviceModule)
+                googEchoCancellation: true,
+                googNoiseSuppression: true,
+                googAutoGainControl: true,
+                googHighpassFilter: true,
+              },
+        video:
+          callType === "VIDEO"
+            ? {
+                facingMode: "user",
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+                frameRate: { ideal: 24, max: 30 },
+              }
+            : false,
       });
+      for (const audioTrack of stream.getAudioTracks()) {
+        audioTrack.enabled = true;
+      }
       localStreamRef.current = stream;
       setLocalStream(stream);
 
@@ -771,11 +901,13 @@ export function MessagingScreen({
           const incomingStream = ev.streams?.[0] as unknown as MediaStream | undefined;
           if (incomingStream) {
             for (const t of incomingStream.getTracks()) {
+              t.enabled = true;
               collectedWebTracks.set(t.id, t);
             }
           }
           const directTrack = (ev as unknown as { track?: MediaStreamTrack }).track;
           if (directTrack) {
+            directTrack.enabled = true;
             collectedWebTracks.set(directTrack.id, directTrack);
           }
           // Always emit a fresh MediaStream so React re-renders & calls audio.play()
@@ -786,7 +918,17 @@ export function MessagingScreen({
         }
         const incoming = ev.streams?.[0];
         if (incoming) {
+          // 0.95 unity margin prevents DAC clipping distortion on mobile speakers
+          boostRemoteAudioTracks(incoming, 0.95);
           setRemoteStream(incoming);
+        } else {
+          const directTrack = (ev as unknown as {
+            track?: { kind?: string; enabled: boolean; _setVolume?: (v: number) => void };
+          }).track;
+          if (directTrack?.kind === "audio") {
+            directTrack.enabled = true;
+            directTrack._setVolume?.(0.95);
+          }
         }
       };
 
@@ -802,8 +944,7 @@ export function MessagingScreen({
       };
 
       const markConnected = () => {
-        // Re-apply loudspeaker routing once WebRTC connects (Android can reset audio route mid-handshake)
-        void setCallSpeakerMode(callType === "VIDEO");
+        // Do NOT re-toggle speaker route here; changing communication device mid-call tears AudioTrack & causes crackling
         setActiveCall((prev) =>
           prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
         );
@@ -959,9 +1100,16 @@ export function MessagingScreen({
           if (viewing) {
             setMessages((prev) => mergeMessages(prev, [message]));
             if (message.senderId !== currentUserId) {
+              setTypingName(null);
+              if (typingExpireTimerRef.current) {
+                clearTimeout(typingExpireTimerRef.current);
+                typingExpireTimerRef.current = null;
+              }
               sock?.emit("receipt:read", { roomId, messageIds: [message.id] });
             }
           } else if (message.senderId !== currentUserId && message.messageType !== "CALL_EVENT") {
+            // Confirm delivery immediately so sender's tick turns double (✓✓) while we are online
+            sock?.emit("receipt:delivered", { roomId, messageIds: [message.id] });
             playMessageChime();
             setMsgPopup({
               id: message.id,
@@ -1069,7 +1217,30 @@ export function MessagingScreen({
           if (roomId === selectedRoomIdRef.current) setMessages((cur) => applyReaction(cur));
         });
 
+        sock.on("presence:update", ({ userId, status, lastSeenAt }) => {
+          presenceMapRef.current.set(userId, { status, lastSeenAt });
+          setConversations((prev) => {
+            let changed = false;
+            const next = prev.map((c) => {
+              if (c.otherParticipant?.userId !== userId) return c;
+              changed = true;
+              return {
+                ...c,
+                otherParticipant: {
+                  ...c.otherParticipant,
+                  presence: status,
+                  lastSeenAt,
+                },
+              };
+            });
+            return changed ? next : prev;
+          });
+        });
+
         sock.on("receipt:update", ({ roomId, userId, messageIds, status }) => {
+          const rank = (s: string) => (s === "READ" ? 3 : s === "DELIVERED" ? 2 : 1);
+          const upgrade = (cur: UiMessage["receiptStatus"]): UiMessage["receiptStatus"] =>
+            rank(status) >= rank(cur) ? status : cur;
           if (status === "READ" && userId === currentUserId) {
             setConversations((prev) => {
               const next = prev.map((c) => (c.id === roomId ? { ...c, unreadCount: 0 } : c));
@@ -1080,14 +1251,14 @@ export function MessagingScreen({
           const prev = getCachedRoom(cacheKey, roomId)?.messages;
           if (prev) {
             const next = prev.map((m) =>
-              messageIds.includes(m.id) ? { ...m, receiptStatus: status } : m,
+              messageIds.includes(m.id) ? { ...m, receiptStatus: upgrade(m.receiptStatus) } : m,
             );
             setCachedRoom(cacheKey, roomId, next);
           }
           if (roomId === selectedRoomIdRef.current) {
             setMessages((cur) =>
               cur.map((m) =>
-                messageIds.includes(m.id) ? { ...m, receiptStatus: status } : m,
+                messageIds.includes(m.id) ? { ...m, receiptStatus: upgrade(m.receiptStatus) } : m,
               ),
             );
           }
@@ -1095,7 +1266,19 @@ export function MessagingScreen({
 
         sock.on("typing:update", ({ roomId, userId, userName, isTyping }) => {
           if (roomId !== selectedRoomIdRef.current || userId === currentUserId) return;
-          setTypingName(isTyping ? userName : null);
+          if (typingExpireTimerRef.current) {
+            clearTimeout(typingExpireTimerRef.current);
+            typingExpireTimerRef.current = null;
+          }
+          if (isTyping) {
+            setTypingName(userName);
+            typingExpireTimerRef.current = setTimeout(() => {
+              setTypingName(null);
+              typingExpireTimerRef.current = null;
+            }, 5000);
+          } else {
+            setTypingName(null);
+          }
         });
 
         sock.on("call:incoming", (payload) => {
@@ -1104,6 +1287,7 @@ export function MessagingScreen({
         });
 
         sock.on("call:accepted", ({ callId, roomId, peerUserId }) => {
+          if (activeCallRef.current && activeCallRef.current.callId !== callId) return;
           setActiveCall((prev) =>
             prev && prev.callId === callId ? { ...prev, phase: "CONNECTING" } : prev,
           );
@@ -1116,12 +1300,14 @@ export function MessagingScreen({
           fromUserId: string;
           sdp: { type: "offer" | "answer" | "pranswer" | "rollback"; sdp?: string };
         }) => {
+          if (activeCallRef.current && activeCallRef.current.callId !== offer.callId) return;
           const pc = pcRef.current;
           if (!pc) {
             pendingOfferRef.current = offer;
             return;
           }
           try {
+            // Pass unmodified SDP to respect RFC 8829 JSEP across Web/Android/iOS
             await pc.setRemoteDescription(rtcAdapter.createSessionDescription(offer.sdp));
             hasRemoteDescRef.current = true;
             while (pendingIceRef.current.length > 0) {
@@ -1138,7 +1324,9 @@ export function MessagingScreen({
               sdp: { type: answer.type, sdp: answer.sdp },
             });
             setActiveCall((prev) =>
-              prev && prev.callId === offer.callId ? { ...prev, phase: "CONNECTED" } : prev,
+              prev && prev.callId === offer.callId && prev.phase === "RINGING"
+                ? { ...prev, phase: "CONNECTING" }
+                : prev,
             );
           } catch {
             showToast("Could not connect call audio/video.");
@@ -1153,6 +1341,7 @@ export function MessagingScreen({
         });
 
         sock.on("call:answer", async ({ callId, sdp }) => {
+          if (activeCallRef.current?.callId !== callId) return;
           const pc = pcRef.current;
           if (!pc) return;
           try {
@@ -1164,14 +1353,17 @@ export function MessagingScreen({
                 .catch(() => {});
             }
             setActiveCall((prev) =>
-              prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
+              prev && prev.callId === callId && prev.phase === "RINGING"
+                ? { ...prev, phase: "CONNECTING" }
+                : prev,
             );
           } catch {
             cleanupCall();
           }
         });
 
-        sock.on("call:ice", async ({ candidate }) => {
+        sock.on("call:ice", async ({ callId, candidate }) => {
+          if (activeCallRef.current?.callId && activeCallRef.current.callId !== callId) return;
           const pc = pcRef.current;
           if (!pc || !hasRemoteDescRef.current) {
             pendingIceRef.current.push(candidate);
@@ -1272,6 +1464,7 @@ export function MessagingScreen({
       if (retryTimer) clearTimeout(retryTimer);
       activeFetchAbortRef.current?.abort();
       if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+      if (typingExpireTimerRef.current) clearTimeout(typingExpireTimerRef.current);
       sock?.disconnect();
       socketRef.current = null;
     };
@@ -1817,6 +2010,62 @@ export function MessagingScreen({
     }
   };
 
+  const executeDeleteConversation = async (
+    conv: CommsConversationDTO,
+    mode: "me" | "clear" | "everyone",
+  ) => {
+    setDeleteBusy(true);
+    try {
+      const res = await fetch(
+        `${cleanBaseUrl}/api/school/comms/conversations/${conv.id}?mode=${mode}`,
+        { method: "DELETE", headers },
+      );
+      if (!res.ok) {
+        const errData = (await res.json().catch(() => null)) as {
+          error?: { message?: string };
+        } | null;
+        showToast(errData?.error?.message || "Action not permitted.");
+        return;
+      }
+
+      deleteCachedRoom(cacheKey, conv.id);
+      if (mode === "clear") {
+        if (selectedRoomIdRef.current === conv.id) {
+          setMessages([]);
+          setHasMoreOlder(false);
+        }
+        setConversations((prev) => {
+          const next = prev.map((c) =>
+            c.id === conv.id ? { ...c, lastMessagePreview: "Chat cleared", unreadCount: 0 } : c,
+          );
+          setCachedInbox(cacheKey, next);
+          return next;
+        });
+        showToast("Chat messages cleared.");
+      } else {
+        setConversations((prev) => {
+          const next = prev.filter((c) => c.id !== conv.id);
+          setCachedInbox(cacheKey, next);
+          return next;
+        });
+        if (selectedRoomIdRef.current === conv.id) {
+          activeFetchAbortRef.current?.abort();
+          setSelectedRoomId(null);
+          setMessages([]);
+          setView("inbox");
+        }
+        showToast(
+          mode === "everyone" ? "Conversation deleted." : "Removed from your inbox.",
+        );
+      }
+      setDeleteConfirmTarget(null);
+    } catch {
+      showToast("Network error. Please try again.");
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
   const patchConversationAction = async (
     conv: CommsConversationDTO,
     patch: { markUnread?: boolean; notificationsMuted?: boolean; archived?: boolean },
@@ -1864,50 +2113,8 @@ export function MessagingScreen({
     }
   };
 
-  const triggerCall = async (callType: "AUDIO" | "VIDEO") => {
-    if (!selectedRoom) return;
-    if (isDriver && callType === "VIDEO") return;
-
-    // Group / Class calls (10–60 participants) route through LiveKit SFU instead of P2P mesh
-    if (!selectedRoom.otherParticipant && (selectedRoom.type === "GROUP" || selectedRoom.type === "CLASS")) {
-      void (async () => {
-        try {
-          const res = await fetch(`${cleanBaseUrl}/api/school/comms/calls/sfu-token`, {
-            method: "POST",
-            headers,
-            body: JSON.stringify({ roomId: selectedRoom.id, callType }),
-          });
-          const data = (await res.json()) as {
-            configured?: boolean;
-            sfuUrl?: string;
-            sfuToken?: string;
-            message?: string;
-            error?: { message?: string };
-          };
-          if (!res.ok || !data.configured || !data.sfuUrl || !data.sfuToken) {
-            showToast(
-              data.message ||
-                data.error?.message ||
-                "Group/class calls require LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET.",
-            );
-            return;
-          }
-          const meetUrl = `https://meet.livekit.io/custom?liveKitUrl=${encodeURIComponent(data.sfuUrl)}&token=${encodeURIComponent(data.sfuToken)}`;
-          void Linking.openURL(meetUrl).catch(() =>
-            showToast("Unable to open class call link on this device."),
-          );
-        } catch {
-          showToast("Could not connect to group call server.");
-        }
-      })();
-      return;
-    }
-
-    if (!selectedRoom.otherParticipant) return;
-    if (!rtcAdapter.isSupported) {
-      showToast("Native calling requires an EAS APK/IPA build (not Expo Go).");
-      return;
-    }
+  const startOutgoingCallWithPermission = async (callType: "AUDIO" | "VIDEO") => {
+    if (!selectedRoom || !selectedRoom.otherParticipant) return;
     const liveSocket = socketRef.current?.connected
       ? socketRef.current
       : await ensureSocketConnectedRef.current?.(3500);
@@ -1965,9 +2172,64 @@ export function MessagingScreen({
     );
   };
 
-  const acceptIncomingCall = async () => {
-    const payload = incomingCall;
-    if (!payload) return;
+  const triggerCall = async (callType: "AUDIO" | "VIDEO") => {
+    if (!selectedRoom) return;
+    if (isDriver && callType === "VIDEO") return;
+
+    // Group / Class calls (10–60 participants) route through LiveKit SFU instead of P2P mesh
+    if (!selectedRoom.otherParticipant && (selectedRoom.type === "GROUP" || selectedRoom.type === "CLASS")) {
+      void (async () => {
+        try {
+          const res = await fetch(`${cleanBaseUrl}/api/school/comms/calls/sfu-token`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ roomId: selectedRoom.id, callType }),
+          });
+          const data = (await res.json()) as {
+            configured?: boolean;
+            sfuUrl?: string;
+            sfuToken?: string;
+            message?: string;
+            error?: { message?: string };
+          };
+          if (!res.ok || !data.configured || !data.sfuUrl || !data.sfuToken) {
+            showToast(
+              data.message ||
+                data.error?.message ||
+                "Group/class calls require LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET.",
+            );
+            return;
+          }
+          const meetUrl = `https://meet.livekit.io/custom?liveKitUrl=${encodeURIComponent(data.sfuUrl)}&token=${encodeURIComponent(data.sfuToken)}`;
+          void Linking.openURL(meetUrl).catch(() =>
+            showToast("Unable to open class call link on this device."),
+          );
+        } catch {
+          showToast("Could not connect to group call server.");
+        }
+      })();
+      return;
+    }
+
+    if (!selectedRoom.otherParticipant) return;
+    if (!rtcAdapter.isSupported) {
+      showToast("Native calling requires an EAS APK/IPA build (not Expo Go).");
+      return;
+    }
+    const perm = await checkCallMediaPermissions(callType);
+    if (!perm.granted) {
+      setConsentPrompt({
+        callType,
+        blocked: perm.blocked,
+        busy: false,
+        pending: { kind: "OUTGOING", callType },
+      });
+      return;
+    }
+    await startOutgoingCallWithPermission(callType);
+  };
+
+  const acceptIncomingCallWithPermission = async (payload: CommsCallIncomingPayload) => {
     setIncomingCall(null);
     if (!rtcAdapter.isSupported) {
       showToast("Calling requires a native app build.");
@@ -2008,6 +2270,53 @@ export function MessagingScreen({
       showToast("Microphone/camera permission required.");
       socketRef.current?.emit("call:decline", { callId: payload.callId, roomId: payload.roomId });
       cleanupCall();
+    }
+  };
+
+  const acceptIncomingCall = async () => {
+    const payload = incomingCall;
+    if (!payload) return;
+    if (!rtcAdapter.isSupported) {
+      setIncomingCall(null);
+      showToast("Calling requires a native app build.");
+      socketRef.current?.emit("call:decline", { callId: payload.callId, roomId: payload.roomId });
+      return;
+    }
+    const perm = await checkCallMediaPermissions(payload.callType);
+    if (!perm.granted) {
+      setConsentPrompt({
+        callType: payload.callType,
+        blocked: perm.blocked,
+        busy: false,
+        pending: { kind: "INCOMING", payload },
+      });
+      return;
+    }
+    await acceptIncomingCallWithPermission(payload);
+  };
+
+  const handleConfirmCallConsent = async () => {
+    if (!consentPrompt) return;
+    const { pending, callType } = consentPrompt;
+    setConsentPrompt((cur) => (cur ? { ...cur, busy: true } : null));
+    const res = await requestCallMediaPermissions(callType);
+    if (!res.granted) {
+      setConsentPrompt((cur) =>
+        cur ? { ...cur, busy: false, blocked: res.blocked } : null,
+      );
+      if (res.blocked) return;
+      showToast(
+        callType === "VIDEO"
+          ? "Microphone & camera access is required for video calls."
+          : "Microphone access is required for voice calls.",
+      );
+      return;
+    }
+    setConsentPrompt(null);
+    if (pending.kind === "OUTGOING") {
+      await startOutgoingCallWithPermission(pending.callType);
+    } else {
+      await acceptIncomingCallWithPermission(pending.payload);
     }
   };
 
@@ -2065,6 +2374,11 @@ export function MessagingScreen({
           appPalette={palette}
           palette={chatPalette}
           themeId={roomThemeId}
+          keyboardLang={keyboardLang}
+          onChangeKeyboardLang={(nextLang) => {
+            setKeyboardLang(nextLang);
+            setSavedChatLanguage(cacheKey, nextLang);
+          }}
           onBack={() => {
             activeFetchAbortRef.current?.abort();
             setChatSettingsOpen(false);
@@ -2141,6 +2455,26 @@ export function MessagingScreen({
           openRoomInstant(roomId);
         }}
         onDismiss={() => setMsgPopup(null)}
+      />
+
+      <CallConsentModal
+        visible={Boolean(consentPrompt)}
+        callType={consentPrompt?.callType ?? "AUDIO"}
+        blocked={Boolean(consentPrompt?.blocked)}
+        busy={Boolean(consentPrompt?.busy)}
+        palette={palette}
+        onAllow={() => void handleConfirmCallConsent()}
+        onCancel={() => {
+          if (consentPrompt?.pending.kind === "INCOMING") {
+            const inc = consentPrompt.pending.payload;
+            socketRef.current?.emit("call:decline", {
+              callId: inc.callId,
+              roomId: inc.roomId,
+            });
+            setIncomingCall(null);
+          }
+          setConsentPrompt(null);
+        }}
       />
 
       {toast ? (
@@ -2260,12 +2594,26 @@ export function MessagingScreen({
                     }}
                     style={styles.sheetRow}
                   >
-                    <Archive size={19} color={palette.danger} />
-                    <Text style={[styles.sheetLabel, { color: palette.danger }]}>
+                    <Archive size={19} color={palette.iconColor} />
+                    <Text style={[styles.sheetLabel, { color: palette.text }]}>
                       Archive conversation
                     </Text>
                   </Pressable>
                 ) : null}
+
+                <Pressable
+                  onPress={() => {
+                    const target = selectedRoom;
+                    setChatSettingsOpen(false);
+                    setDeleteConfirmTarget(target);
+                  }}
+                  style={styles.sheetRow}
+                >
+                  <Trash2 size={19} color={palette.danger} />
+                  <Text style={[styles.sheetLabel, { color: palette.danger }]}>
+                    Delete or clear chat
+                  </Text>
+                </Pressable>
               </>
             ) : null}
           </Pressable>
@@ -2360,12 +2708,153 @@ export function MessagingScreen({
                     }
                     style={styles.sheetRow}
                   >
-                    <Archive size={19} color={palette.danger} />
-                    <Text style={[styles.sheetLabel, { color: palette.danger }]}>
+                    <Archive size={19} color={palette.text} />
+                    <Text style={[styles.sheetLabel, { color: palette.text }]}>
                       Archive conversation
                     </Text>
                   </Pressable>
                 ) : null}
+
+                <Pressable
+                  onPress={() => {
+                    const target = convMenuTarget;
+                    setConvMenuTarget(null);
+                    setDeleteConfirmTarget(target);
+                  }}
+                  style={styles.sheetRow}
+                >
+                  <Trash2 size={19} color={palette.danger} />
+                  <Text style={[styles.sheetLabel, { color: palette.danger }]}>
+                    Delete or clear chat
+                  </Text>
+                </Pressable>
+              </>
+            ) : null}
+          </Pressable>
+        </Pressable>
+      </Modal>
+
+      {/* Delete Conversation / Clear Chat Confirmation Modal */}
+      <Modal
+        visible={Boolean(deleteConfirmTarget)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setDeleteConfirmTarget(null)}
+      >
+        <Pressable
+          onPress={() => {
+            if (!deleteBusy) setDeleteConfirmTarget(null);
+          }}
+          style={[styles.sheetOverlay, { backgroundColor: palette.overlay }]}
+        >
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={[
+              styles.sheetCard,
+              {
+                backgroundColor: palette.surface,
+                borderColor: palette.border,
+                paddingBottom: Math.max(insets.bottom, 18),
+              },
+            ]}
+          >
+            {deleteConfirmTarget ? (
+              <>
+                <View style={styles.sheetHeader}>
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.sheetTitle, { color: palette.text }]}
+                  >
+                    Delete &ldquo;{getConversationDisplayName(deleteConfirmTarget)}&rdquo;?
+                  </Text>
+                  <Pressable
+                    disabled={deleteBusy}
+                    onPress={() => setDeleteConfirmTarget(null)}
+                    hitSlop={8}
+                  >
+                    <X size={18} color={palette.textMuted} />
+                  </Pressable>
+                </View>
+
+                <Text
+                  style={{
+                    fontSize: 12.5,
+                    color: palette.textMuted,
+                    marginBottom: 8,
+                  }}
+                >
+                  Choose whether to remove this person from your inbox, clear chat messages, or delete for everyone.
+                </Text>
+
+                <Pressable
+                  disabled={deleteBusy}
+                  onPress={() => void executeDeleteConversation(deleteConfirmTarget, "me")}
+                  style={[styles.sheetRow, { opacity: deleteBusy ? 0.55 : 1 }]}
+                >
+                  <Trash2 size={18} color={palette.text} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.sheetLabel, { color: palette.text }]}>
+                      Remove person from my inbox
+                    </Text>
+                    <Text style={{ fontSize: 11.5, color: palette.textMuted }}>
+                      Hides this chat from your list. Message them again anytime.
+                    </Text>
+                  </View>
+                </Pressable>
+
+                {deleteConfirmTarget.type === "DM" || deleteConfirmTarget.canModerate ? (
+                  <>
+                    <Pressable
+                      disabled={deleteBusy}
+                      onPress={() => void executeDeleteConversation(deleteConfirmTarget, "clear")}
+                      style={[styles.sheetRow, { opacity: deleteBusy ? 0.55 : 1 }]}
+                    >
+                      <Trash2 size={18} color={palette.danger} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={[styles.sheetLabel, { color: palette.danger }]}>
+                          Clear all messages
+                        </Text>
+                        <Text style={{ fontSize: 11.5, color: palette.textMuted }}>
+                          Removes chat messages while keeping this contact.
+                        </Text>
+                      </View>
+                    </Pressable>
+
+                    <Pressable
+                      disabled={deleteBusy}
+                      onPress={() => void executeDeleteConversation(deleteConfirmTarget, "everyone")}
+                      style={[styles.sheetRow, { opacity: deleteBusy ? 0.55 : 1 }]}
+                    >
+                      <Trash2 size={18} color={palette.danger} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={[styles.sheetLabel, { color: palette.danger, fontWeight: "700" }]}>
+                          Delete chat &amp; messages for everyone
+                        </Text>
+                        <Text style={{ fontSize: 11.5, color: palette.textMuted }}>
+                          Archives this chat and clears messages for all members.
+                        </Text>
+                      </View>
+                    </Pressable>
+                  </>
+                ) : null}
+
+                <Pressable
+                  disabled={deleteBusy}
+                  onPress={() => setDeleteConfirmTarget(null)}
+                  style={{
+                    marginTop: 8,
+                    borderRadius: 12,
+                    borderWidth: StyleSheet.hairlineWidth,
+                    borderColor: palette.border,
+                    backgroundColor: palette.inputBg,
+                    paddingVertical: 11,
+                    alignItems: "center",
+                  }}
+                >
+                  <Text style={{ fontSize: 14, fontWeight: "600", color: palette.text }}>
+                    Cancel
+                  </Text>
+                </Pressable>
               </>
             ) : null}
           </Pressable>
@@ -2551,6 +3040,15 @@ export function MessagingScreen({
                     const nextMuted = !p.muted;
                     localStreamRef.current?.getAudioTracks().forEach((t) => {
                       t.enabled = !nextMuted;
+                    });
+                    socketRef.current?.emit("call:media-state", {
+                      callId: p.callId,
+                      roomId: p.roomId,
+                      userId: currentUserId,
+                      audioMuted: nextMuted,
+                      videoEnabled: p.videoEnabled,
+                      screenSharing: false,
+                      speakerOn: !p.speakerMuted,
                     });
                     return { ...p, muted: nextMuted };
                   })

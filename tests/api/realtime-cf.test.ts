@@ -2,6 +2,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   isCloudflareWsHint,
+  optimizeOpusSdp,
   resolveCommsWsUrl,
 } from "@scholonix/comms-contracts";
 import { mintSocketTicket } from "@/server/school/comms-ticket";
@@ -141,5 +142,25 @@ describe("Cloudflare Workers + Durable Objects Realtime Layer", () => {
     ).toBe(true);
     expect(isOriginAllowed("https://www.scholonix.com", cors, workerUrl)).toBe(true);
     expect(isOriginAllowed("https://evil.example.com", cors, workerUrl)).toBe(false);
+  });
+
+  it("tunes Opus SDP parameters for clean mono FEC voice with DTX disabled", () => {
+    const raw = [
+      "v=0",
+      "m=audio 9 UDP/TLS/RTP/SAVPF 111",
+      "a=rtpmap:111 opus/48000/2",
+      "a=fmtp:111 minptime=10;useinbandfec=0",
+      "",
+    ].join("\r\n");
+    const tuned = optimizeOpusSdp(raw)!;
+    expect(tuned).toContain("useinbandfec=1");
+    expect(tuned).toContain("usedtx=0");
+    expect(tuned).toContain("stereo=0");
+    expect(tuned).toContain("sprop-stereo=0");
+    expect(tuned).toContain("maxaveragebitrate=48000");
+
+    // Also inserts fmtp line when missing
+    const noFmtp = "v=0\r\na=rtpmap:111 opus/48000/2\r\n";
+    expect(optimizeOpusSdp(noFmtp)).toContain("a=fmtp:111 minptime=10;useinbandfec=1;usedtx=0");
   });
 });

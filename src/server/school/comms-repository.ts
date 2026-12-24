@@ -626,7 +626,36 @@ export const commsRepository = {
       const store = getMem(schoolId);
       if (input.dmPairKey) {
         const existing = store.rooms.find((r) => r.dmPairKey === input.dmPairKey);
-        if (existing) return { roomId: existing.id, created: false };
+        if (existing) {
+          if (existing.archivedAt) {
+            existing.archivedAt = null;
+            if (!input.tripId) existing.isLocked = false;
+          }
+          for (const m of input.members) {
+            const existsMem = store.members.find(
+              (item) => item.roomId === existing.id && item.userId === m.userId,
+            );
+            if (!existsMem) {
+              store.members.push({
+                id: randomUUID(),
+                schoolId,
+                roomId: existing.id,
+                userId: m.userId,
+                userName: m.userName,
+                role: m.role,
+                memberRoleInRoom: m.memberRoleInRoom ?? "MEMBER",
+                mutedUntil: null,
+                notificationsMuted: false,
+                lastDeliveredAt: null,
+                lastReadAt: null,
+                unreadCount: 0,
+                createdAt: now,
+                updatedAt: now,
+              });
+            }
+          }
+          return { roomId: existing.id, created: false };
+        }
       }
       const roomId = randomUUID();
       store.rooms.push({
@@ -686,13 +715,13 @@ export const commsRepository = {
             ? existing.archivedAt
               ? await tx.chatRoom.update({
                   where: { id: existing.id },
-                  data: { archivedAt: null },
+                  data: { archivedAt: null, ...(!input.tripId ? { isLocked: false } : {}) },
                   select: { id: true },
                 })
               : existing
             : await tx.chatRoom.upsert({
                 where: { schoolId_dmPairKey: { schoolId, dmPairKey } },
-                update: { archivedAt: null },
+                update: { archivedAt: null, ...(!input.tripId ? { isLocked: false } : {}) },
                 create: {
                   schoolId,
                   type: input.type,
@@ -1274,6 +1303,111 @@ export const commsRepository = {
     });
   },
 
+  async removeMemberFromRoom(
+    schoolId: string,
+    roomId: string,
+    userId: string,
+  ): Promise<boolean> {
+    if (shouldUseMemoryStore()) {
+      const store = getMem(schoolId);
+      const before = store.members.length;
+      store.members = store.members.filter(
+        (m) => !(m.roomId === roomId && m.userId === userId),
+      );
+      return store.members.length < before;
+    }
+    return withTenantTx(schoolId, async (tx) => {
+      const res = await tx.chatRoomMember.deleteMany({
+        where: { schoolId, roomId, userId },
+      });
+      return res.count > 0;
+    });
+  },
+
+  async clearRoomMessages(
+    schoolId: string,
+    roomId: string,
+    deletedByUserId: string,
+  ): Promise<{ clearedCount: number; messageIds: string[] }> {
+    const now = new Date();
+    if (shouldUseMemoryStore()) {
+      const store = getMem(schoolId);
+      const messageIds: string[] = [];
+      for (const m of store.messages) {
+        if (m.roomId === roomId && !m.deletedAt) {
+          m.deletedAt = now.toISOString();
+          m.deletedByUserId = deletedByUserId;
+          m.updatedAt = now.toISOString();
+          messageIds.push(m.id);
+        }
+      }
+      const room = store.rooms.find((r) => r.id === roomId);
+      if (room) {
+        room.lastMessagePreview = "Chat cleared";
+        room.updatedAt = now.toISOString();
+      }
+      return { clearedCount: messageIds.length, messageIds: messageIds.slice(-50) };
+    }
+    return withTenantTx(schoolId, async (tx) => {
+      const recent = await tx.chatMessage.findMany({
+        where: { schoolId, roomId, deletedAt: null },
+        select: { id: true },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+      });
+      const res = await tx.chatMessage.updateMany({
+        where: { schoolId, roomId, deletedAt: null },
+        data: { deletedAt: now, deletedByUserId },
+      });
+      await tx.chatRoom.updateMany({
+        where: { id: roomId, schoolId },
+        data: { lastMessagePreview: "Chat cleared" },
+      });
+      return {
+        clearedCount: res.count,
+        messageIds: recent.map((r) => r.id),
+      };
+    });
+  },
+
+  async deleteConversationForEveryone(
+    schoolId: string,
+    roomId: string,
+    deletedByUserId: string,
+  ): Promise<{ clearedCount: number }> {
+    const now = new Date();
+    if (shouldUseMemoryStore()) {
+      const store = getMem(schoolId);
+      const room = store.rooms.find((r) => r.id === roomId);
+      if (!room) return { clearedCount: 0 };
+      let clearedCount = 0;
+      for (const m of store.messages) {
+        if (m.roomId === roomId && !m.deletedAt) {
+          m.deletedAt = now.toISOString();
+          m.deletedByUserId = deletedByUserId;
+          m.updatedAt = now.toISOString();
+          clearedCount += 1;
+        }
+      }
+      room.archivedAt = now.toISOString();
+      room.isLocked = true;
+      room.lastMessagePreview = null;
+      room.updatedAt = now.toISOString();
+      return { clearedCount };
+    }
+    return withTenantTx(schoolId, async (tx) => {
+      const res = await tx.chatMessage.updateMany({
+        where: { schoolId, roomId, deletedAt: null },
+        data: { deletedAt: now, deletedByUserId },
+      });
+      await tx.chatRoom.updateMany({
+        where: { id: roomId, schoolId },
+        data: { archivedAt: now, isLocked: true, lastMessagePreview: null },
+      });
+      return { clearedCount: res.count };
+    });
+  },
+
   async softDeleteMessage(schoolId: string, messageId: string, deletedByUserId: string): Promise<boolean> {
     const now = new Date();
     if (shouldUseMemoryStore()) {
@@ -1626,5 +1760,63 @@ export const commsRepository = {
         data: { isActive: false },
       });
     });
+  },
+
+  async listActivePushTokensForUsers(
+    schoolId: string,
+    userIds: string[],
+  ): Promise<
+    Record<
+      string,
+      Array<{
+        id: string;
+        schoolId: string;
+        userId: string;
+        platform: "EXPO_IOS" | "EXPO_ANDROID" | "FCM_WEB" | "WEB_PUSH";
+        token: string;
+        isActive: boolean;
+      }>
+    >
+  > {
+    const out: Record<
+      string,
+      Array<{
+        id: string;
+        schoolId: string;
+        userId: string;
+        platform: "EXPO_IOS" | "EXPO_ANDROID" | "FCM_WEB" | "WEB_PUSH";
+        token: string;
+        isActive: boolean;
+      }>
+    > = {};
+    if (userIds.length === 0) return out;
+
+    const rows = shouldUseMemoryStore()
+      ? getMem(schoolId).pushTokens.filter((t) => t.isActive && userIds.includes(t.userId))
+      : await withTenantTx(schoolId, async (tx) =>
+          tx.pushDeviceToken.findMany({
+            where: {
+              schoolId,
+              userId: { in: userIds },
+              isActive: true,
+            },
+          }),
+        );
+
+    for (const r of rows) {
+      const token = decryptPushToken(r.tokenCiphertext);
+      if (!token) continue;
+      const list = out[r.userId] ?? [];
+      list.push({
+        id: r.id,
+        schoolId: r.schoolId,
+        userId: r.userId,
+        platform: r.platform as "EXPO_IOS" | "EXPO_ANDROID" | "FCM_WEB" | "WEB_PUSH",
+        token,
+        isActive: r.isActive,
+      });
+      out[r.userId] = list;
+    }
+    return out;
   },
 };

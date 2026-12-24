@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { Stack, useRouter, useSegments, type Href } from "expo-router";
 import {
   AppLaunchSkeleton,
+  GlobalCommsNotifier,
   attachCommsNotificationListener,
   registerCommsPushToken,
 } from "@scholonix/mobile-ui";
@@ -58,22 +59,34 @@ function RootNavigator() {
   }
 
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        gestureEnabled: true,
-      }}
-    >
-      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen
-        name="notifications"
-        options={{
+    <>
+      <Stack
+        screenOptions={{
           headerShown: false,
-          animation: "slide_from_right",
+          gestureEnabled: true,
         }}
+      >
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="notifications"
+          options={{
+            headerShown: false,
+            animation: "slide_from_right",
+          }}
+        />
+      </Stack>
+      <GlobalCommsNotifier
+        enabled={isAuthenticated}
+        mode={mode}
+        baseUrl={baseUrl}
+        authToken={token ?? ""}
+        currentUserId={user?.id ?? ""}
+        onOpenRoom={(roomId) =>
+          router.push(`/(tabs)/updates?roomId=${encodeURIComponent(roomId)}` as Href)
+        }
       />
-    </Stack>
+    </>
   );
 }
 

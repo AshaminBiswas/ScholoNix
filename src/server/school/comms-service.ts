@@ -22,6 +22,7 @@ import { studentRepository } from "@/server/school/student-repository";
 import { transportStore } from "@/server/school/transport-store";
 import { liveBusRepository } from "@/server/school/live-bus-repository";
 import { publishCommsBridgeEvent } from "@/server/school/comms-bridge";
+import { dispatchCommsPushNotifications } from "@/server/school/comms-push-service";
 import {
   appendCachedRoomMessage,
   getCachedInboxMeta,
@@ -630,6 +631,91 @@ export const commsService = {
     return { updated: true };
   },
 
+  async deleteConversation(
+    actor: CommsActorContext,
+    roomId: string,
+    mode: "me" | "clear" | "everyone" = "me",
+  ): Promise<{ deleted: true; mode: "me" | "clear" | "everyone"; clearedCount?: number }> {
+    const found = await commsRepository.findRoomWithMembers(actor.schoolId, roomId);
+    if (!found) throw new NotFoundError("Conversation not found.");
+
+    const myMem = found.members.find((m) => m.userId === actor.userId);
+    const isAdmin = isSchoolAdmin(actor.commsRole);
+    const isMod =
+      isAdmin ||
+      myMem?.memberRoleInRoom === "OWNER" ||
+      myMem?.memberRoleInRoom === "MODERATOR";
+
+    if (!myMem && !isAdmin) {
+      throw new AuthorizationError("You are not a member of this conversation.");
+    }
+
+    const memberIds = found.members.map((m) => m.userId);
+
+    if (mode === "me") {
+      await commsRepository.removeMemberFromRoom(actor.schoolId, roomId, actor.userId);
+      void invalidateInboxForUsers(actor.schoolId, [actor.userId]);
+      return { deleted: true, mode: "me" };
+    }
+
+    const canAffectRoom = found.room.type === "DM" ? Boolean(myMem || isAdmin) : isMod;
+    if (!canAffectRoom) {
+      throw new AuthorizationError(
+        "Only moderators or admins can clear or delete group conversations.",
+      );
+    }
+
+    if (mode === "clear") {
+      const res = await commsRepository.clearRoomMessages(actor.schoolId, roomId, actor.userId);
+      void invalidateRoomMessages(actor.schoolId, roomId);
+      void invalidateInboxForUsers(actor.schoolId, memberIds);
+      for (const messageId of res.messageIds) {
+        void publishCommsBridgeEvent({
+          kind: "ROOM_MESSAGE_DELETED",
+          surface: "school",
+          schoolId: actor.schoolId,
+          roomId,
+          messageId,
+          deletedByUserId: actor.userId,
+        });
+      }
+      await logAuditEvent({
+        schoolId: actor.schoolId,
+        actorId: actor.userId,
+        action: "COMMS_ROOM_CLEARED",
+        entityType: "chat_rooms",
+        entityId: roomId,
+        details: { clearedCount: res.clearedCount },
+      });
+      return { deleted: true, mode: "clear", clearedCount: res.clearedCount };
+    }
+
+    const res = await commsRepository.deleteConversationForEveryone(
+      actor.schoolId,
+      roomId,
+      actor.userId,
+    );
+    void invalidateRoomMessages(actor.schoolId, roomId);
+    void invalidateInboxForUsers(actor.schoolId, memberIds);
+    void publishCommsBridgeEvent({
+      kind: "ROOM_LOCKED",
+      surface: "school",
+      schoolId: actor.schoolId,
+      roomId,
+      isLocked: true,
+      reason: "CONVERSATION_DELETED",
+    });
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: "COMMS_ROOM_DELETED",
+      entityType: "chat_rooms",
+      entityId: roomId,
+      details: { clearedCount: res.clearedCount },
+    });
+    return { deleted: true, mode: "everyone", clearedCount: res.clearedCount };
+  },
+
   async listMessages(
     actor: CommsActorContext,
     roomId: string,
@@ -759,6 +845,32 @@ export const commsService = {
         message: res.message,
         memberUserIds: found.members.map((m) => m.userId),
       });
+      const pushTargets = found.members
+        .filter((m) => !m.notificationsMuted && m.userId !== actor.userId)
+        .map((m) => m.userId);
+      if (pushTargets.length > 0 && res.message.messageType !== "CALL_EVENT") {
+        void (async () => {
+          const tokensByUserId = await commsRepository.listActivePushTokensForUsers(
+            actor.schoolId,
+            pushTargets,
+          );
+          if (Object.keys(tokensByUserId).length === 0) return;
+          await dispatchCommsPushNotifications({
+            schoolId: actor.schoolId,
+            dedupKey: res.message.id,
+            kind: "NEW_MESSAGE",
+            targetUserIds: pushTargets,
+            title: found.room.type === "DM" ? actor.userName : found.room.title,
+            body: res.message.messageType === "AUDIO" ? "Sent a voice note" : res.message.body,
+            roomId,
+            hidePreview: Boolean(settings.hidePushMessagePreview),
+            quietHoursStart: settings.quietHoursStart,
+            quietHoursEnd: settings.quietHoursEnd,
+            quietHoursTz: settings.quietHoursTz,
+            tokensByUserId,
+          });
+        })().catch(() => {});
+      }
     }
     return res;
   },

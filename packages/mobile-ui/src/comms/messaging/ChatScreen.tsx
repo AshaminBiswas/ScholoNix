@@ -1,6 +1,9 @@
 import React from "react";
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
-import type { CommsConversationDTO } from "@scholonix/comms-contracts";
+import type {
+  ChatKeyboardLangCode,
+  CommsConversationDTO,
+} from "@scholonix/comms-contracts";
 import type { CommsMediaPickKind } from "../media-picker";
 import { ChatBackgroundArt } from "./ChatBackgroundArt";
 import { ChatHeader } from "./ChatHeader";
@@ -33,6 +36,8 @@ export function ChatScreen({
   appPalette,
   palette,
   themeId = "classic-light",
+  keyboardLang,
+  onChangeKeyboardLang,
   onBack,
   onOpenChatSettings,
   onOpenThemes,
@@ -75,6 +80,8 @@ export function ChatScreen({
   /** Applied ONLY to the chat room background canvas, art, and message area. */
   palette: MessagingPalette;
   themeId?: ChatThemeId;
+  keyboardLang?: ChatKeyboardLangCode;
+  onChangeKeyboardLang?: (lang: ChatKeyboardLangCode) => void;
   onBack: () => void;
   onOpenChatSettings?: () => void;
   onOpenThemes?: () => void;
@@ -152,6 +159,8 @@ export function ChatScreen({
         canVoiceNote={canVoiceNote}
         bottomInset={bottomInset}
         palette={appPalette}
+        keyboardLang={keyboardLang}
+        onChangeKeyboardLang={onChangeKeyboardLang}
         onSend={onSend}
         onPickMedia={onPickMedia}
         onToggleVoiceRecording={onToggleVoiceRecording}

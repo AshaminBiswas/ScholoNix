@@ -59,18 +59,58 @@ export function MessageList({
 }) {
   const listRef = useRef<FlatList<MessageListRow> | null>(null);
   const nearBottomRef = useRef(true);
+  const needsInitialSnapRef = useRef(true);
   const prevRoomIdRef = useRef<string | undefined>(undefined);
   const prevFirstMsgIdRef = useRef<string | undefined>(undefined);
   const prevLastMsgIdRef = useRef<string | undefined>(undefined);
+  const snapTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const clearSnapTimers = () => {
+    for (const t of snapTimersRef.current) clearTimeout(t);
+    snapTimersRef.current = [];
+  };
+
+  const scheduleSnapToBottom = (animated = false) => {
+    clearSnapTimers();
+    const run = () => {
+      listRef.current?.scrollToEnd({ animated });
+    };
+    requestAnimationFrame(run);
+    snapTimersRef.current.push(setTimeout(run, 60));
+    snapTimersRef.current.push(setTimeout(run, 180));
+    snapTimersRef.current.push(setTimeout(run, 340));
+  };
 
   useEffect(() => {
     if (prevRoomIdRef.current !== roomId) {
       prevRoomIdRef.current = roomId;
       nearBottomRef.current = true;
+      needsInitialSnapRef.current = true;
       prevFirstMsgIdRef.current = undefined;
       prevLastMsgIdRef.current = undefined;
+      if (messages.length > 0) {
+        scheduleSnapToBottom(false);
+      }
     }
+    return () => {
+      clearSnapTimers();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomId]);
+
+  useEffect(() => {
+    if (messages.length > 0 && needsInitialSnapRef.current && !loadingOlder) {
+      scheduleSnapToBottom(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages.length, loading, loadingOlder]);
+
+  useEffect(() => {
+    if (typingName && nearBottomRef.current) {
+      const id = setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 40);
+      return () => clearTimeout(id);
+    }
+  }, [typingName]);
 
   const rows = useMemo<MessageListRow[]>(() => {
     const out: MessageListRow[] = [];
@@ -146,12 +186,21 @@ export function MessageList({
           ? ({ scrollbarWidth: "none", msOverflowStyle: "none" } as object)
           : undefined
       }
-      initialNumToRender={22}
-      maxToRenderPerBatch={16}
-      windowSize={9}
-      removeClippedSubviews={Platform.OS === "android"}
-      maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
+      initialNumToRender={30}
+      maxToRenderPerBatch={20}
+      windowSize={11}
+      removeClippedSubviews={false}
+      maintainVisibleContentPosition={loadingOlder ? { minIndexForVisible: 0 } : undefined}
       onScroll={handleScroll}
+      onScrollBeginDrag={() => {
+        needsInitialSnapRef.current = false;
+        clearSnapTimers();
+      }}
+      onLayout={() => {
+        if (needsInitialSnapRef.current && messages.length > 0 && !loadingOlder) {
+          listRef.current?.scrollToEnd({ animated: false });
+        }
+      }}
       scrollEventThrottle={100}
       onContentSizeChange={() => {
         const firstId = messages[0]?.id;
@@ -163,7 +212,11 @@ export function MessageList({
           lastId === prevLastMsgIdRef.current;
         prevFirstMsgIdRef.current = firstId;
         prevLastMsgIdRef.current = lastId;
-        if (!prependedOlder && !loadingOlder && nearBottomRef.current) {
+        if (
+          !prependedOlder &&
+          !loadingOlder &&
+          (needsInitialSnapRef.current || nearBottomRef.current)
+        ) {
           listRef.current?.scrollToEnd({ animated: false });
         }
       }}
@@ -262,7 +315,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   content: {
-    paddingVertical: 10,
+    paddingTop: 10,
+    paddingBottom: 18,
     flexGrow: 1,
   },
   olderWrap: {

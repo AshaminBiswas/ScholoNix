@@ -105,7 +105,8 @@
         {
           "version": "9.4.1"
         }
-      ]
+      ],
+      "../../packages/mobile-shared/webrtc-audio-plugin.js"
     ],
     "experiments": {
       "typedRoutes": true

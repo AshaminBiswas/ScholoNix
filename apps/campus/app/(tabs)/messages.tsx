@@ -7,7 +7,7 @@ import { useCampusSessionStore } from "../../src/stores/session-store";
 export default function CampusRealtimeMessagesScreen() {
   const router = useRouter();
   const isFocused = useIsFocused();
-  const params = useLocalSearchParams<{ tripId?: string }>();
+  const params = useLocalSearchParams<{ tripId?: string; roomId?: string }>();
   const { mode } = useAppTheme();
 
   const user = useCampusSessionStore((s) => s.user);
@@ -26,6 +26,7 @@ export default function CampusRealtimeMessagesScreen() {
       currentUserId={user?.id ?? ""}
       currentUserName={user?.name ?? "You"}
       currentUserRole={commsRole}
+      initialRoomId={params.roomId ?? null}
       activeTripId={params.tripId ?? null}
       isFocused={isFocused}
       onExit={() => {

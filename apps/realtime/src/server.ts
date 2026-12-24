@@ -92,6 +92,7 @@ const roomAccessCache = new Map<
       subtype: string | null;
       broadcastOnly: boolean;
       tripId: string | null;
+      memberUserIds: string[];
     };
   }
 >();
@@ -114,6 +115,7 @@ async function verifyRoomAccess(actor: SocketTicketClaims, roomId: string): Prom
   subtype: string | null;
   broadcastOnly: boolean;
   tripId: string | null;
+  memberUserIds: string[];
 }> {
   if (actor.surface === "platform") {
     if (!hasDatabaseUrl()) {
@@ -126,6 +128,7 @@ async function verifyRoomAccess(actor: SocketTicketClaims, roomId: string): Prom
         subtype: "SUPPORT_LINK",
         broadcastOnly: false,
         tripId: null,
+        memberUserIds: [actor.sub],
       };
     }
     const prisma = getRealtimeDb();
@@ -139,19 +142,20 @@ async function verifyRoomAccess(actor: SocketTicketClaims, roomId: string): Prom
         subtype: null,
         broadcastOnly: false,
         tripId: null,
+        memberUserIds: [],
       };
     }
     const platRoom = await prisma.platformCommsRoom
       .findUnique({
         where: { id: roomId },
-        include: { members: { where: { adminId: actor.sub } } },
+        include: { members: { select: { adminId: true }, take: 200 } },
       })
       .catch(() => null);
     const isGlobalAdmin =
       actor.normalizedRole === "PLATFORM_SUPER_ADMIN" ||
       actor.normalizedRole === "COMPANY_ADMIN" ||
       actor.normalizedRole === "SUPPORT_AGENT";
-    if (!platRoom || (!isGlobalAdmin && (platRoom.members?.length ?? 0) === 0)) {
+    if (!platRoom || (!isGlobalAdmin && !platRoom.members?.some((m: { adminId: string | null }) => m.adminId === actor.sub))) {
       return {
         allowed: false,
         isLocked: true,
@@ -161,6 +165,7 @@ async function verifyRoomAccess(actor: SocketTicketClaims, roomId: string): Prom
         subtype: null,
         broadcastOnly: false,
         tripId: null,
+        memberUserIds: [],
       };
     }
     return {
@@ -172,6 +177,9 @@ async function verifyRoomAccess(actor: SocketTicketClaims, roomId: string): Prom
       subtype: platRoom.roomType,
       broadcastOnly: false,
       tripId: null,
+      memberUserIds: (platRoom.members ?? [])
+        .map((m: { adminId: string | null }) => m.adminId)
+        .filter((id): id is string => typeof id === "string"),
     };
   }
   if (!actor.schoolId) {
@@ -184,6 +192,7 @@ async function verifyRoomAccess(actor: SocketTicketClaims, roomId: string): Prom
       subtype: null,
       broadcastOnly: false,
       tripId: null,
+      memberUserIds: [],
     };
   }
   if (!hasDatabaseUrl()) {
@@ -200,6 +209,7 @@ async function verifyRoomAccess(actor: SocketTicketClaims, roomId: string): Prom
       subtype: null,
       broadcastOnly: false,
       tripId: null,
+      memberUserIds: [actor.sub],
     };
   }
 
@@ -212,10 +222,10 @@ async function verifyRoomAccess(actor: SocketTicketClaims, roomId: string): Prom
   const res = await withTenantTx(actor.schoolId, async (tx) => {
     const room = await tx.chatRoom.findFirst({
       where: { id: roomId, schoolId: actor.schoolId },
-      include: { members: { where: { userId: actor.sub } } },
+      include: { members: { select: { userId: true, memberRoleInRoom: true }, take: 200 } },
     });
     if (!room) return null;
-    const mem = room.members?.[0] ?? null;
+    const mem = room.members?.find((m: { userId: string }) => m.userId === actor.sub) ?? null;
     const isAdmin =
       actor.normalizedRole === "ADMIN" ||
       actor.normalizedRole === "PRINCIPAL" ||
@@ -245,6 +255,7 @@ async function verifyRoomAccess(actor: SocketTicketClaims, roomId: string): Prom
       subtype: (room.roomSubtype as string | null) ?? null,
       broadcastOnly: Boolean(room.broadcastOnly),
       tripId: (room.tripId as string | null) ?? null,
+      memberUserIds: (room.members ?? []).map((m: { userId: string }) => m.userId),
     };
   }).catch(() => null);
 
@@ -258,6 +269,7 @@ async function verifyRoomAccess(actor: SocketTicketClaims, roomId: string): Prom
       subtype: null,
       broadcastOnly: false,
       tripId: null,
+      memberUserIds: [],
     };
   }
   roomAccessCache.set(cacheKey, {
@@ -433,12 +445,17 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
   function dispatchBridgeEvent(evt: CommsBridgeEvent) {
     if (evt.surface === "school") {
       switch (evt.kind) {
-        case "ROOM_MESSAGE":
-          io.to(buildTenantConvRoom(evt.schoolId, evt.roomId)).emit("message:new", {
+        case "ROOM_MESSAGE": {
+          const targets = [
+            buildTenantConvRoom(evt.schoolId, evt.roomId),
+            ...(evt.memberUserIds ?? []).map((uid) => buildTenantUserRoom(evt.schoolId, uid)),
+          ];
+          io.to(targets).emit("message:new", {
             roomId: evt.roomId,
             message: evt.message,
           });
           break;
+        }
         case "ROOM_MESSAGE_UPDATED":
           io.to(buildTenantConvRoom(evt.schoolId, evt.roomId)).emit("message:updated", {
             roomId: evt.roomId,
@@ -673,6 +690,7 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
     // Join personal room for incoming calls, notifications, and forced revocation
     if (actor.surface === "school" && actor.schoolId) {
       void socket.join(buildTenantUserRoom(actor.schoolId, actor.sub));
+      void socket.join(`tenant:${actor.schoolId}:school`);
       if (actor.normalizedRole === "ADMIN" || actor.normalizedRole === "PRINCIPAL") {
         void socket.join(buildTenantSchoolMonitorRoom(actor.schoolId));
       }
@@ -683,15 +701,33 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
 
     const prevCount = onlineSocketsByUser.get(userKey) ?? 0;
     onlineSocketsByUser.set(userKey, prevCount + 1);
-    if (prevCount === 0 && actor.surface === "school" && actor.schoolId) {
-      io.to(buildTenantSchoolMonitorRoom(actor.schoolId)).emit("presence:update", {
-        userId: actor.sub,
-        schoolId: actor.schoolId,
-        status: "online",
-        lastSeenAt: new Date().toISOString(),
-      });
-      if (pubClient && pubClient.status === "ready") {
-        void pubClient.setex(`comms:presence:${actor.schoolId}:${actor.sub}`, 120, "online").catch(() => {});
+    if (actor.surface === "school" && actor.schoolId) {
+      const nowIso = new Date().toISOString();
+      if (prevCount === 0) {
+        socket.to(`tenant:${actor.schoolId}:school`).emit("presence:update", {
+          userId: actor.sub,
+          schoolId: actor.schoolId,
+          status: "online",
+          lastSeenAt: nowIso,
+        });
+        if (pubClient && pubClient.status === "ready") {
+          void pubClient.setex(`comms:presence:${actor.schoolId}:${actor.sub}`, 120, "online").catch(() => {});
+        }
+      }
+      // Send initial snapshot of online users inside the same school tenant
+      const prefix = `${actor.schoolId}:`;
+      for (const [k, count] of onlineSocketsByUser) {
+        if (count > 0 && k.startsWith(prefix)) {
+          const otherUid = k.slice(prefix.length);
+          if (otherUid !== actor.sub) {
+            socket.emit("presence:update", {
+              userId: otherUid,
+              schoolId: actor.schoolId,
+              status: "online",
+              lastSeenAt: nowIso,
+            });
+          }
+        }
       }
     }
     broadcastCallStats();
@@ -861,7 +897,14 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
           : buildPlatformConvRoom(parsed.data.roomId);
 
       if (!duplicate) {
-        io.to(socketRoom).emit("message:new", { roomId: parsed.data.roomId, message });
+        const msgTargets =
+          actor.surface === "school" && actor.schoolId
+            ? [
+                socketRoom,
+                ...access.memberUserIds.map((uid) => buildTenantUserRoom(actor.schoolId!, uid)),
+              ]
+            : [socketRoom];
+        io.to(msgTargets).emit("message:new", { roomId: parsed.data.roomId, message });
         if (actor.surface === "school" && actor.schoolId) {
           const schoolId = actor.schoolId;
           void notifyOfflineMembersViaPush({
@@ -1074,13 +1117,16 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
           actor.surface === "school" && actor.schoolId
             ? buildTenantConvRoom(actor.schoolId, parsed.data.roomId)
             : buildPlatformConvRoom(parsed.data.roomId);
-        io.to(socketRoom).emit("receipt:update", receiptPayload);
-        // Cross-device unread badge sync: notify the reader's other open devices (Web <-> Mobile)
-        const selfRoom =
+        const receiptTargets =
           actor.surface === "school" && actor.schoolId
-            ? buildTenantUserRoom(actor.schoolId, actor.sub)
-            : buildPlatformAdminRoom(actor.sub);
-        io.to(selfRoom).emit("receipt:update", receiptPayload);
+            ? [
+                socketRoom,
+                ...Array.from(new Set([...access.memberUserIds, actor.sub])).map((uid) =>
+                  buildTenantUserRoom(actor.schoolId!, uid),
+                ),
+              ]
+            : [socketRoom, buildPlatformAdminRoom(actor.sub)];
+        io.to(receiptTargets).emit("receipt:update", receiptPayload);
       });
     }
 
@@ -1094,7 +1140,17 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
         actor.surface === "school" && actor.schoolId
           ? buildTenantConvRoom(actor.schoolId, parsed.data.roomId)
           : buildPlatformConvRoom(parsed.data.roomId);
-      socket.to(socketRoom).emit("typing:update", {
+      void socket.join(socketRoom);
+      const typingTargets =
+        actor.surface === "school" && actor.schoolId
+          ? [
+              socketRoom,
+              ...access.memberUserIds
+                .filter((uid) => uid !== actor.sub)
+                .map((uid) => buildTenantUserRoom(actor.schoolId!, uid)),
+            ]
+          : [socketRoom];
+      socket.to(typingTargets).emit("typing:update", {
         roomId: parsed.data.roomId,
         userId: actor.sub,
         userName: actor.displayName,
@@ -1108,7 +1164,7 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
         timerKey,
         setTimeout(() => {
           typingTimers.delete(timerKey);
-          socket.to(socketRoom).emit("typing:update", {
+          socket.to(typingTargets).emit("typing:update", {
             roomId: parsed.data.roomId,
             userId: actor.sub,
             userName: actor.displayName,
@@ -1142,7 +1198,7 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
     socket.on("presence:set", (raw) => {
       const parsed = socketPresenceSetSchema.safeParse(raw);
       if (!parsed.success || !actor.schoolId) return;
-      io.to(buildTenantSchoolMonitorRoom(actor.schoolId)).emit("presence:update", {
+      socket.to(`tenant:${actor.schoolId}:school`).emit("presence:update", {
         userId: actor.sub,
         schoolId: actor.schoolId,
         status: parsed.data.status,
@@ -1437,6 +1493,8 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
       if (!parsed.success) return;
       const call = activeCalls.get(parsed.data.callId);
       if (!call || call.schoolId !== actor.schoolId) return;
+      const participants = new Set<string>([call.callerUserId, ...call.targetUserIds]);
+      if (!participants.has(actor.sub) || !participants.has(parsed.data.toUserId)) return;
       const destRoom =
         call.surface === "school" && call.schoolId
           ? buildTenantUserRoom(call.schoolId, parsed.data.toUserId)
@@ -1454,6 +1512,8 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
       if (!parsed.success) return;
       const call = activeCalls.get(parsed.data.callId);
       if (!call || call.schoolId !== actor.schoolId) return;
+      const participants = new Set<string>([call.callerUserId, ...call.targetUserIds]);
+      if (!participants.has(actor.sub) || !participants.has(parsed.data.toUserId)) return;
       const destRoom =
         call.surface === "school" && call.schoolId
           ? buildTenantUserRoom(call.schoolId, parsed.data.toUserId)
@@ -1471,6 +1531,8 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
       if (!parsed.success) return;
       const call = activeCalls.get(parsed.data.callId);
       if (!call || call.schoolId !== actor.schoolId) return;
+      const participants = new Set<string>([call.callerUserId, ...call.targetUserIds]);
+      if (!participants.has(actor.sub) || !participants.has(parsed.data.toUserId)) return;
       const destRoom =
         call.surface === "school" && call.schoolId
           ? buildTenantUserRoom(call.schoolId, parsed.data.toUserId)
@@ -1529,7 +1591,7 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
       if (count <= 0) {
         onlineSocketsByUser.delete(userKey);
         if (actor.surface === "school" && actor.schoolId) {
-          io.to(buildTenantSchoolMonitorRoom(actor.schoolId)).emit("presence:update", {
+          io.to(`tenant:${actor.schoolId}:school`).emit("presence:update", {
             userId: actor.sub,
             schoolId: actor.schoolId,
             status: "offline",

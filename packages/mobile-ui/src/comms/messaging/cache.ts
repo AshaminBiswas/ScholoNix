@@ -1,5 +1,9 @@
 import { Platform } from "react-native";
-import type { CommsConversationDTO } from "@scholonix/comms-contracts";
+import {
+  resolveChatKeyboardLanguage,
+  type ChatKeyboardLangCode,
+  type CommsConversationDTO,
+} from "@scholonix/comms-contracts";
 import {
   DEFAULT_CHAT_THEME_ID,
   resolveChatThemeId,
@@ -133,6 +137,7 @@ export interface UserChatThemePreferences {
 const inboxMemory = new Map<string, CommsConversationDTO[]>();
 const roomMemory = new Map<string, CachedRoomPayload>();
 const themePrefsMemory = new Map<string, UserChatThemePreferences>();
+const langPrefsMemory = new Map<string, ChatKeyboardLangCode>();
 
 export function filterMessagesWithin48h(messages: UiMessage[], nowMs = Date.now()): UiMessage[] {
   const cutoff = nowMs - CHAT_CACHE_WINDOW_MS;
@@ -153,6 +158,31 @@ function getRoomStorageKey(scopeKey: string, roomId: string): string {
 
 function getThemesStorageKey(scopeKey: string): string {
   return sanitizeKey(`themes_${scopeKey}`);
+}
+
+function getLangStorageKey(scopeKey: string): string {
+  return sanitizeKey(`lang_${scopeKey}`);
+}
+
+export function getSavedChatLanguage(scopeKey: string): ChatKeyboardLangCode {
+  const mem = langPrefsMemory.get(scopeKey);
+  if (mem) return mem;
+  const persisted = readPersisted<{ lang: string }>(getLangStorageKey(scopeKey));
+  const resolved = resolveChatKeyboardLanguage(persisted?.lang).code;
+  langPrefsMemory.set(scopeKey, resolved);
+  return resolved;
+}
+
+export function setSavedChatLanguage(scopeKey: string, lang: ChatKeyboardLangCode): void {
+  const resolved = resolveChatKeyboardLanguage(lang).code;
+  langPrefsMemory.set(scopeKey, resolved);
+  scheduleWrite(getLangStorageKey(scopeKey), { lang: resolved });
+}
+
+export function deleteCachedRoom(scopeKey: string, roomId: string): void {
+  const mapKey = `${scopeKey}:${roomId}`;
+  roomMemory.delete(mapKey);
+  removePersisted(getRoomStorageKey(scopeKey, roomId));
 }
 
 export function getCachedInbox(scopeKey: string): CommsConversationDTO[] {
@@ -333,6 +363,10 @@ export function clearCommsLocalCache(): void {
   for (const scopeKey of inboxMemory.keys()) {
     keysToDelete.push(getInboxStorageKey(scopeKey));
     keysToDelete.push(getThemesStorageKey(scopeKey));
+    keysToDelete.push(getLangStorageKey(scopeKey));
+  }
+  for (const scopeKey of langPrefsMemory.keys()) {
+    keysToDelete.push(getLangStorageKey(scopeKey));
   }
   for (const mapKey of roomMemory.keys()) {
     const idx = mapKey.lastIndexOf(":");
@@ -345,6 +379,7 @@ export function clearCommsLocalCache(): void {
   inboxMemory.clear();
   roomMemory.clear();
   themePrefsMemory.clear();
+  langPrefsMemory.clear();
 
   for (const k of keysToDelete) removePersisted(k);
 

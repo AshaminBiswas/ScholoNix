@@ -12,6 +12,7 @@ import {
   FileText,
   Flag,
   Image as ImageIcon,
+  Languages,
   Lock,
   Megaphone,
   Mic,
@@ -32,12 +33,14 @@ import {
   Video,
   X,
 } from "lucide-react";
-import type {
-  CommsCallIncomingPayload,
-  CommsCallLogDTO,
-  CommsConversationDTO,
-  CommsMessageDTO,
-  TenantCommsSettingsDTO,
+import {
+  resolveChatKeyboardLanguage,
+  type ChatKeyboardLangCode,
+  type CommsCallIncomingPayload,
+  type CommsCallLogDTO,
+  type CommsConversationDTO,
+  type CommsMessageDTO,
+  type TenantCommsSettingsDTO,
 } from "@scholonix/comms-contracts";
 import { useCommsSocket } from "./use-comms-socket";
 import {
@@ -49,13 +52,17 @@ import {
   WEB_CHAT_CACHE_WINDOW_MS,
   WEB_CHAT_THEMES,
   buildChatArtCssBg,
+  deleteWebCachedRoom,
   getWebChatTheme,
   readWebCachedRoom,
+  readWebChatLanguage,
   readWebRoomThemes,
   writeWebCachedRoom,
+  writeWebChatLanguage,
   writeWebRoomTheme,
   type WebChatRoomThemeId,
 } from "./chat-cache";
+import { WebLanguageKeyboardBar } from "./language-keyboard-bar";
 
 const QUICK_EMOJIS = ["😊", "🙏", "👍", "📚", "✅", "❤️"];
 
@@ -113,7 +120,12 @@ export function CommsRealtimeWorkspace({
   const [draft, setDraft] = useState("");
   const [replyTo, setReplyTo] = useState<CommsMessageDTO | null>(null);
   const [showEmojiBar, setShowEmojiBar] = useState(false);
+  const [showLanguageBar, setShowLanguageBar] = useState(false);
+  const [keyboardLang, setKeyboardLang] = useState<ChatKeyboardLangCode>("en-IN");
   const [showAttachSheet, setShowAttachSheet] = useState(false);
+  const [roomMenuOpen, setRoomMenuOpen] = useState(false);
+  const [deleteTargetConv, setDeleteTargetConv] = useState<CommsConversationDTO | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [showBroadcastModal, setShowBroadcastModal] = useState(false);
   const [showNewChatModal, setShowNewChatModal] = useState(false);
   const [contacts, setContacts] = useState<Array<{ userId: string; name: string; role: string; subtitle: string }>>([]);
@@ -150,6 +162,14 @@ export function CommsRealtimeWorkspace({
   const screenStreamRef = useRef<MediaStream | null>(null);
   const facingModeRef = useRef<"user" | "environment">("user");
   const pendingIceRef = useRef<RTCIceCandidateInit[]>([]);
+  const pendingAcceptPeerRef = useRef<{ callId: string; roomId: string; peerUserId: string } | null>(null);
+  const pendingOfferRef = useRef<{
+    callId: string;
+    roomId: string;
+    fromUserId: string;
+    sdp: RTCSessionDescriptionInit;
+  } | null>(null);
+  const statsTimerRef = useRef<number | null>(null);
   const activeCallRef = useRef<ActiveCallUiState | null>(null);
   activeCallRef.current = activeCall;
   const incomingCallRef = useRef<CommsCallIncomingPayload | null>(null);
@@ -160,11 +180,32 @@ export function CommsRealtimeWorkspace({
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const activeFetchAbortRef = useRef<AbortController | null>(null);
   const prefetchedRoomsRef = useRef<Set<string>>(new Set());
+  const presenceMapRef = useRef<Map<string, { status: "online" | "away" | "offline"; lastSeenAt: string }>>(new Map());
+  const typingExpireRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
   const activeTheme = useMemo(
     () => getWebChatTheme(selectedRoomId ? roomThemes[selectedRoomId] : null),
     [roomThemes, selectedRoomId],
   );
+  const activeKeyboardLang = useMemo(
+    () => resolveChatKeyboardLanguage(keyboardLang),
+    [keyboardLang],
+  );
+
+  useEffect(() => {
+    const saved = readWebChatLanguage(currentUserId);
+    if (saved) setKeyboardLang(resolveChatKeyboardLanguage(saved).code);
+  }, [currentUserId]);
+
+  const snapWebToBottom = useCallback(() => {
+    const run = () => {
+      const scroller = scrollContainerRef.current;
+      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+    };
+    requestAnimationFrame(run);
+    setTimeout(run, 40);
+    setTimeout(run, 140);
+  }, []);
   const activeArtLight = useMemo(
     () => buildChatArtCssBg(activeTheme.id),
     [activeTheme],
@@ -180,6 +221,10 @@ export function CommsRealtimeWorkspace({
   );
 
   const cleanupCall = useCallback(() => {
+    if (statsTimerRef.current !== null) {
+      window.clearInterval(statsTimerRef.current);
+      statsTimerRef.current = null;
+    }
     pcRef.current?.close();
     pcRef.current = null;
     localStreamRef.current?.getTracks().forEach((t) => t.stop());
@@ -189,6 +234,8 @@ export function CommsRealtimeWorkspace({
     cameraTrackRef.current?.stop();
     cameraTrackRef.current = null;
     pendingIceRef.current = [];
+    pendingAcceptPeerRef.current = null;
+    pendingOfferRef.current = null;
     setLocalStream(null);
     setRemoteStream(null);
     setActiveCall(null);
@@ -217,7 +264,19 @@ export function CommsRealtimeWorkspace({
       conversations: CommsConversationDTO[];
       settings: TenantCommsSettingsDTO;
     };
-    const list = data.conversations ?? [];
+    const list = (data.conversations ?? []).map((c) => {
+      const peerId = c.otherParticipant?.userId;
+      const live = peerId ? presenceMapRef.current.get(peerId) : undefined;
+      if (!live || !c.otherParticipant) return c;
+      return {
+        ...c,
+        otherParticipant: {
+          ...c.otherParticipant,
+          presence: live.status,
+          lastSeenAt: live.lastSeenAt,
+        },
+      };
+    });
     setConversations(list);
     if (data.settings) setSettings(data.settings);
 
@@ -344,10 +403,18 @@ export function CommsRealtimeWorkspace({
         if (roomId === selectedRoomIdRef.current) {
           setMessages(merged);
           if (message.senderId !== currentUserId) {
+            setTypingUsers((prev) => {
+              if (!prev[message.senderId]) return prev;
+              const next = { ...prev };
+              delete next[message.senderId];
+              return next;
+            });
             emitReceipt(roomId, [message.id], "READ");
           }
           setTimeout(() => endRef.current?.scrollIntoView({ behavior: "auto" }), 16);
         } else if (message.senderId !== currentUserId && message.messageType !== "CALL_EVENT") {
+          // Confirm delivery immediately so sender's tick upgrades to double (✓✓)
+          emitReceipt(roomId, [message.id], "DELIVERED");
           // Soft chime + floating in-app notification popup + OS notification if tab is hidden
           try {
             const Ctx =
@@ -461,7 +528,23 @@ export function CommsRealtimeWorkspace({
           }),
         );
       },
+      onPresence: ({ userId, status, lastSeenAt }) => {
+        presenceMapRef.current.set(userId, { status, lastSeenAt });
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.otherParticipant?.userId === userId
+              ? {
+                  ...c,
+                  otherParticipant: { ...c.otherParticipant, presence: status, lastSeenAt },
+                }
+              : c,
+          ),
+        );
+      },
       onReceipt: ({ roomId, userId, messageIds, status }) => {
+        const rank = (s: string) => (s === "READ" ? 3 : s === "DELIVERED" ? 2 : 1);
+        const upgrade = (cur: CommsMessageDTO["receiptStatus"]): CommsMessageDTO["receiptStatus"] =>
+          rank(status) >= rank(cur) ? status : cur;
         if (status === "READ" && userId === currentUserId) {
           // Sync unread badge cleared when read from another device (e.g. mobile)
           setConversations((prev) =>
@@ -471,20 +554,46 @@ export function CommsRealtimeWorkspace({
         const cached = messagesCacheRef.current.get(roomId);
         if (cached) {
           const updated = cached.map((m) =>
-            messageIds.includes(m.id) ? { ...m, receiptStatus: status } : m,
+            messageIds.includes(m.id) ? { ...m, receiptStatus: upgrade(m.receiptStatus) } : m,
           );
           messagesCacheRef.current.set(roomId, updated);
           if (roomId === selectedRoomIdRef.current) setMessages(updated);
+        } else if (roomId === selectedRoomIdRef.current) {
+          setMessages((cur) =>
+            cur.map((m) =>
+              messageIds.includes(m.id) ? { ...m, receiptStatus: upgrade(m.receiptStatus) } : m,
+            ),
+          );
         }
       },
       onTyping: ({ roomId, userId, userName, isTyping }) => {
-        if (roomId !== selectedRoomId || userId === currentUserId) return;
-        setTypingUsers((prev) => {
-          const next = { ...prev };
-          if (isTyping) next[userId] = userName;
-          else delete next[userId];
-          return next;
-        });
+        if (roomId !== selectedRoomIdRef.current || userId === currentUserId) return;
+        const prevTimer = typingExpireRef.current.get(userId);
+        if (prevTimer) {
+          clearTimeout(prevTimer);
+          typingExpireRef.current.delete(userId);
+        }
+        if (isTyping) {
+          setTypingUsers((prev) => ({ ...prev, [userId]: userName }));
+          typingExpireRef.current.set(
+            userId,
+            setTimeout(() => {
+              typingExpireRef.current.delete(userId);
+              setTypingUsers((prev) => {
+                if (!prev[userId]) return prev;
+                const next = { ...prev };
+                delete next[userId];
+                return next;
+              });
+            }, 5000),
+          );
+        } else {
+          setTypingUsers((prev) => {
+            const next = { ...prev };
+            delete next[userId];
+            return next;
+          });
+        }
       },
       onRoomLocked: ({ roomId, isLocked }) => {
         setConversations((prev) => prev.map((c) => (c.id === roomId ? { ...c, isLocked } : c)));
@@ -494,53 +603,84 @@ export function CommsRealtimeWorkspace({
         socketRef.current?.emit("call:ringing", { callId: payload.callId, roomId: payload.roomId });
       },
       onCallAccepted: async ({ callId, roomId, peerUserId }) => {
+        if (activeCallRef.current && activeCallRef.current.callId !== callId) return;
         setActiveCall((prev) =>
           prev && prev.callId === callId ? { ...prev, phase: "CONNECTING" } : prev,
         );
         const pc = pcRef.current;
-        if (!pc) return;
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        socketRef.current?.emit("call:offer", {
-          callId,
-          roomId,
-          toUserId: peerUserId,
-          sdp: { type: offer.type, sdp: offer.sdp },
-        });
+        if (!pc) {
+          pendingAcceptPeerRef.current = { callId, roomId, peerUserId };
+          return;
+        }
+        try {
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          socketRef.current?.emit("call:offer", {
+            callId,
+            roomId,
+            toUserId: peerUserId,
+            sdp: { type: offer.type, sdp: offer.sdp },
+          });
+        } catch (err) {
+          setNotice(`Could not start call media: ${err instanceof Error ? err.message : "SDP offer failed"}`);
+          cleanupCall();
+        }
       },
       onCallOffer: async ({ callId, roomId, fromUserId, sdp }) => {
+        if (activeCallRef.current && activeCallRef.current.callId !== callId) return;
         const pc = pcRef.current;
-        if (!pc) return;
-        await pc.setRemoteDescription(new RTCSessionDescription(sdp));
-        while (pendingIceRef.current.length > 0) {
-          const cand = pendingIceRef.current.shift()!;
-          await pc.addIceCandidate(cand).catch(() => {});
+        if (!pc) {
+          pendingOfferRef.current = { callId, roomId, fromUserId, sdp };
+          return;
         }
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-        socketRef.current?.emit("call:answer", {
-          callId,
-          roomId,
-          toUserId: fromUserId,
-          sdp: { type: answer.type, sdp: answer.sdp },
-        });
-        setActiveCall((prev) =>
-          prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
-        );
+        try {
+          // Pass unmodified SDP per RFC 8829 JSEP across Web/Android/iOS
+          await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+          while (pendingIceRef.current.length > 0) {
+            const cand = pendingIceRef.current.shift()!;
+            await pc.addIceCandidate(cand).catch(() => {});
+          }
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          socketRef.current?.emit("call:answer", {
+            callId,
+            roomId,
+            toUserId: fromUserId,
+            sdp: { type: answer.type, sdp: answer.sdp },
+          });
+          setActiveCall((prev) =>
+            prev && prev.callId === callId && prev.phase === "RINGING"
+              ? { ...prev, phase: "CONNECTING" }
+              : prev,
+          );
+        } catch (err) {
+          setNotice(`Could not answer call media: ${err instanceof Error ? err.message : "SDP answer failed"}`);
+          socketRef.current?.emit("call:end", { callId, roomId, reason: "OFFER_FAILED" });
+          cleanupCall();
+        }
       },
       onCallAnswer: async ({ callId, sdp }) => {
+        if (activeCallRef.current?.callId !== callId) return;
         const pc = pcRef.current;
         if (!pc) return;
-        await pc.setRemoteDescription(new RTCSessionDescription(sdp));
-        while (pendingIceRef.current.length > 0) {
-          const cand = pendingIceRef.current.shift()!;
-          await pc.addIceCandidate(cand).catch(() => {});
+        try {
+          await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+          while (pendingIceRef.current.length > 0) {
+            const cand = pendingIceRef.current.shift()!;
+            await pc.addIceCandidate(cand).catch(() => {});
+          }
+          setActiveCall((prev) =>
+            prev && prev.callId === callId && prev.phase === "RINGING"
+              ? { ...prev, phase: "CONNECTING" }
+              : prev,
+          );
+        } catch (err) {
+          setNotice(`Could not finalize call media: ${err instanceof Error ? err.message : "SDP answer failed"}`);
+          cleanupCall();
         }
-        setActiveCall((prev) =>
-          prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
-        );
       },
-      onCallIce: async ({ candidate }) => {
+      onCallIce: async ({ callId, candidate }) => {
+        if (activeCallRef.current?.callId && activeCallRef.current.callId !== callId) return;
         const pc = pcRef.current;
         const ice = candidate as RTCIceCandidateInit;
         if (!pc || !pc.remoteDescription) {
@@ -639,7 +779,7 @@ export function CommsRealtimeWorkspace({
         if (selectedRoomIdRef.current === roomId) {
           setMessages(merged);
           if (!last) setHasMoreOlder(Boolean(data.nextCursor));
-          setTimeout(() => endRef.current?.scrollIntoView({ behavior: "auto" }), 20);
+          snapWebToBottom();
         }
         // Mark unread incoming messages as READ immediately & broadcast to user's other devices (mobile!)
         const unreadIncomingIds = merged
@@ -667,7 +807,7 @@ export function CommsRealtimeWorkspace({
         }
       }
     },
-    [currentUserId, socketRef],
+    [currentUserId, snapWebToBottom, socketRef],
   );
 
   const handleLoadOlderMessages = useCallback(async () => {
@@ -717,6 +857,7 @@ export function CommsRealtimeWorkspace({
   const handleSelectRoom = useCallback(
     (roomId: string) => {
       setThemePickerOpen(false);
+      setRoomMenuOpen(false);
       const cached = messagesCacheRef.current.get(roomId) ?? readWebCachedRoom(currentUserId, roomId)?.messages;
       if (cached && cached.length > 0) {
         setMessages(cached);
@@ -726,6 +867,57 @@ export function CommsRealtimeWorkspace({
         setMessagesLoading(true);
       }
       setSelectedRoomId(roomId);
+      snapWebToBottom();
+    },
+    [currentUserId, snapWebToBottom],
+  );
+
+  const handleDeleteConversation = useCallback(
+    async (conv: CommsConversationDTO, mode: "me" | "clear" | "everyone") => {
+      setDeleteBusy(true);
+      try {
+        const res = await fetch(`/api/school/comms/conversations/${conv.id}?mode=${mode}`, {
+          method: "DELETE",
+        });
+        if (!res.ok) {
+          const errData = (await res.json().catch(() => null)) as {
+            error?: { message?: string };
+          } | null;
+          setNotice(errData?.error?.message || "Action not permitted.");
+          return;
+        }
+        messagesCacheRef.current.delete(conv.id);
+        deleteWebCachedRoom(currentUserId, conv.id);
+        if (mode === "clear") {
+          if (selectedRoomIdRef.current === conv.id) {
+            setMessages([]);
+            setHasMoreOlder(false);
+          }
+          setConversations((prev) =>
+            prev.map((c) =>
+              c.id === conv.id ? { ...c, lastMessagePreview: "Chat cleared", unreadCount: 0 } : c,
+            ),
+          );
+          setNotice("Chat messages cleared.");
+        } else {
+          setConversations((prev) => prev.filter((c) => c.id !== conv.id));
+          if (selectedRoomIdRef.current === conv.id) {
+            activeFetchAbortRef.current?.abort();
+            setSelectedRoomId(null);
+            setMessages([]);
+          }
+          setNotice(
+            mode === "everyone"
+              ? "Conversation deleted for everyone."
+              : "Conversation removed from your inbox.",
+          );
+        }
+        setDeleteTargetConv(null);
+      } catch {
+        setNotice("Network error. Please retry.");
+      } finally {
+        setDeleteBusy(false);
+      }
     },
     [currentUserId],
   );
@@ -762,8 +954,18 @@ export function CommsRealtimeWorkspace({
         echoCancellation: true,
         noiseSuppression: true,
         autoGainControl: true,
+        channelCount: { ideal: 1 },
+        sampleRate: { ideal: 48000 },
       },
-      video: callType === "VIDEO" ? { facingMode: "user" } : false,
+      video:
+        callType === "VIDEO"
+          ? {
+              facingMode: "user",
+              width: { ideal: 640 },
+              height: { ideal: 480 },
+              frameRate: { ideal: 24, max: 30 },
+            }
+          : false,
     });
     localStreamRef.current = stream;
     cameraTrackRef.current = stream.getVideoTracks()[0] ?? null;
@@ -779,7 +981,21 @@ export function CommsRealtimeWorkspace({
       rtcpMuxPolicy: "require",
     });
     pcRef.current = pc;
-    stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+    // Prefer standard RTCRtpSender.setParameters over mutating raw SDP
+    stream.getTracks().forEach((track) => {
+      const sender = pc.addTrack(track, stream);
+      if (track.kind === "audio" && typeof sender.setParameters === "function") {
+        try {
+          const params = sender.getParameters();
+          if (params.encodings?.[0]) {
+            params.encodings[0].maxBitrate = 48_000;
+            void sender.setParameters(params).catch(() => {});
+          }
+        } catch {
+          // Ignore browsers that reject pre-negotiation setParameters
+        }
+      }
+    });
     const collectedTracks = new Map<string, MediaStreamTrack>();
     pc.ontrack = (ev) => {
       if (ev.streams?.[0]) {
@@ -824,6 +1040,76 @@ export function CommsRealtimeWorkspace({
         cleanupCall();
       }
     };
+    if (statsTimerRef.current !== null) window.clearInterval(statsTimerRef.current);
+    statsTimerRef.current = window.setInterval(() => {
+      void pc
+        .getStats()
+        .then((report) => {
+          let txBytes = 0;
+          let rxBytes = 0;
+          let packetsLost = 0;
+          let pairType = "";
+          report.forEach((stat) => {
+            const s = stat as {
+              type?: string;
+              kind?: string;
+              mediaType?: string;
+              bytesSent?: number;
+              bytesReceived?: number;
+              packetsLost?: number;
+              state?: string;
+              localCandidateId?: string;
+              remoteCandidateId?: string;
+            };
+            if (s.type === "outbound-rtp" && (s.kind === "audio" || s.mediaType === "audio")) {
+              txBytes += s.bytesSent ?? 0;
+            }
+            if (s.type === "inbound-rtp" && (s.kind === "audio" || s.mediaType === "audio")) {
+              rxBytes += s.bytesReceived ?? 0;
+              packetsLost += s.packetsLost ?? 0;
+            }
+            if (s.type === "candidate-pair" && s.state === "succeeded" && s.localCandidateId) {
+              const cand = report.get(s.localCandidateId) as { candidateType?: string } | undefined;
+              if (cand?.candidateType) pairType = cand.candidateType;
+            }
+          });
+          const hasAudioM = Boolean(pc.localDescription?.sdp?.includes("m=audio"));
+          const statusLabel = `ICE: ${pc.iceConnectionState}${pairType ? ` (${pairType})` : ""} • m=audio:${hasAudioM ? "ok" : "NO"} • Tx:${Math.round(txBytes / 1024)}KB Rx:${Math.round(rxBytes / 1024)}KB Loss:${packetsLost}`;
+          setActiveCall((prev) =>
+            prev && prev.callId === callId ? { ...prev, mediaStatus: statusLabel } : prev,
+          );
+        })
+        .catch(() => {});
+    }, 2000);
+    if (pendingAcceptPeerRef.current?.callId === callId) {
+      const queued = pendingAcceptPeerRef.current;
+      pendingAcceptPeerRef.current = null;
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      socketRef.current?.emit("call:offer", {
+        callId: queued.callId,
+        roomId: queued.roomId,
+        toUserId: queued.peerUserId,
+        sdp: { type: offer.type, sdp: offer.sdp },
+      });
+    }
+    if (pendingOfferRef.current?.callId === callId) {
+      const queued = pendingOfferRef.current;
+      pendingOfferRef.current = null;
+      await pc.setRemoteDescription(new RTCSessionDescription(queued.sdp));
+      while (pendingIceRef.current.length > 0) {
+        const cand = pendingIceRef.current.shift()!;
+        await pc.addIceCandidate(cand).catch(() => {});
+      }
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      socketRef.current?.emit("call:answer", {
+        callId: queued.callId,
+        roomId: queued.roomId,
+        toUserId: queued.fromUserId,
+        sdp: { type: answer.type, sdp: answer.sdp },
+      });
+    }
     return pc;
   };
 
@@ -1326,44 +1612,56 @@ export function CommsRealtimeWorkspace({
                 conversations.map((conv) => {
                   const active = conv.id === selectedRoomId;
                   return (
-                    <button
+                    <div
                       key={conv.id}
-                      type="button"
-                      onClick={() => handleSelectRoom(conv.id)}
-                      className={`flex w-full items-center gap-3 px-4 py-3 text-left transition ${
+                      className={`group flex w-full items-center gap-1 pr-2 transition ${
                         active
                           ? "bg-[#F0EBFE] dark:bg-[#1D183D]"
                           : "hover:bg-[#F5F7FD] dark:hover:bg-[#10122A]"
                       }`}
                     >
-                      <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1535D9] to-[#6815F5] text-xs font-extrabold text-white">
-                        {conv.title.slice(0, 2).toUpperCase()}
-                        {conv.otherParticipant?.presence === "online" && (
-                          <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500 dark:border-[#141731]" />
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="truncate text-sm font-bold text-[#08093B] dark:text-[#F3F5FF]">
-                            {conv.title}
-                          </p>
-                          <span className="shrink-0 text-[10px] font-semibold text-[#76799C] dark:text-[#9EA4C8]">
-                            {conv.lastMessageAt ? formatMsgTime(conv.lastMessageAt) : ""}
-                          </span>
-                        </div>
-                        <div className="mt-0.5 flex items-center justify-between gap-2">
-                          <p className="truncate text-xs text-[#4D5072] dark:text-[#9EA4C8]">
-                            {conv.isLocked && "🔒 "}
-                            {conv.lastMessagePreview || conv.subtype || conv.type}
-                          </p>
-                          {conv.unreadCount > 0 && (
-                            <span className="shrink-0 rounded-full bg-[#6815F5] px-1.5 py-0.5 text-[10px] font-extrabold text-white">
-                              {conv.unreadCount}
-                            </span>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectRoom(conv.id)}
+                        className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left"
+                      >
+                        <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1535D9] to-[#6815F5] text-xs font-extrabold text-white">
+                          {conv.title.slice(0, 2).toUpperCase()}
+                          {conv.otherParticipant?.presence === "online" && (
+                            <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500 dark:border-[#141731]" />
                           )}
                         </div>
-                      </div>
-                    </button>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="truncate text-sm font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                              {conv.title}
+                            </p>
+                            <span className="shrink-0 text-[10px] font-semibold text-[#76799C] dark:text-[#9EA4C8]">
+                              {conv.lastMessageAt ? formatMsgTime(conv.lastMessageAt) : ""}
+                            </span>
+                          </div>
+                          <div className="mt-0.5 flex items-center justify-between gap-2">
+                            <p className="truncate text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                              {conv.isLocked && "🔒 "}
+                              {conv.lastMessagePreview || conv.subtype || conv.type}
+                            </p>
+                            {conv.unreadCount > 0 && (
+                              <span className="shrink-0 rounded-full bg-[#6815F5] px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+                                {conv.unreadCount}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTargetConv(conv)}
+                        aria-label={`Delete or clear chat with ${conv.title}`}
+                        className="shrink-0 rounded-full p-1.5 text-[#76799C] opacity-0 transition hover:bg-rose-50 hover:text-rose-600 focus:opacity-100 group-hover:opacity-100 dark:text-[#9EA4C8] dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
                   );
                 })
               )}
@@ -1432,14 +1730,55 @@ export function CommsRealtimeWorkspace({
                         <Video className="h-4 w-4" />
                       </button>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => void loadMessages(selectedRoom.id)}
-                      aria-label="Refresh messages"
-                      className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F7FD] text-[#4D5072] hover:bg-[#EDE9FE] dark:bg-[#1A1F3B] dark:text-[#E2E8F0] dark:hover:bg-[#252B4D]"
-                    >
-                      <MoreVertical className="h-4 w-4" />
-                    </button>
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setThemePickerOpen(false);
+                          setRoomMenuOpen((v) => !v);
+                        }}
+                        aria-label="Conversation options"
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F7FD] text-[#4D5072] hover:bg-[#EDE9FE] dark:bg-[#1A1F3B] dark:text-[#E2E8F0] dark:hover:bg-[#252B4D]"
+                      >
+                        <MoreVertical className="h-4 w-4" />
+                      </button>
+                      {roomMenuOpen && (
+                        <div className="absolute right-0 top-11 z-30 w-48 rounded-2xl border border-[#D6DBF0] bg-white p-1.5 shadow-xl dark:border-[#272B4D] dark:bg-[#141731]">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRoomMenuOpen(false);
+                              void loadMessages(selectedRoom.id);
+                            }}
+                            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[#1B1D45] hover:bg-[#F5F7FD] dark:text-[#E2E8F0] dark:hover:bg-[#1E2340]"
+                          >
+                            Refresh messages
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRoomMenuOpen(false);
+                              setThemePickerOpen(true);
+                            }}
+                            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[#1B1D45] hover:bg-[#F5F7FD] dark:text-[#E2E8F0] dark:hover:bg-[#1E2340]"
+                          >
+                            <Palette className="h-3.5 w-3.5" aria-hidden="true" />
+                            Chat Theme
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRoomMenuOpen(false);
+                              setDeleteTargetConv(selectedRoom);
+                            }}
+                            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            Delete or clear chat
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </header>
 
@@ -1787,12 +2126,22 @@ export function CommsRealtimeWorkspace({
                               {(isMine || isAdmin) && (
                                 <button
                                   type="button"
-                                  onClick={() =>
-                                    socketRef.current?.emit("message:delete", {
-                                      roomId: selectedRoom.id,
-                                      messageId: msg.id,
-                                    })
-                                  }
+                                  onClick={() => {
+                                    if (socketRef.current?.connected) {
+                                      socketRef.current.emit("message:delete", {
+                                        roomId: selectedRoom.id,
+                                        messageId: msg.id,
+                                      });
+                                    } else {
+                                      void fetch(`/api/school/comms/messages/${msg.id}`, {
+                                        method: "DELETE",
+                                      })
+                                        .then((r) => {
+                                          if (r.ok) void loadMessages(selectedRoom.id);
+                                        })
+                                        .catch(() => {});
+                                    }
+                                  }}
                                   className="rounded-full bg-white p-1 text-rose-500 shadow-xs dark:bg-[#141731]"
                                   aria-label="Delete message"
                                 >
@@ -1838,6 +2187,21 @@ export function CommsRealtimeWorkspace({
                             <X className="h-4 w-4 text-[#4D5072] dark:text-[#CBD5E1]" />
                           </button>
                         </div>
+                      )}
+
+                      {showLanguageBar && (
+                        <WebLanguageKeyboardBar
+                          langCode={activeKeyboardLang.code}
+                          draft={draft}
+                          onSelectLang={(next) => {
+                            setKeyboardLang(next);
+                            writeWebChatLanguage(currentUserId, next);
+                          }}
+                          onChangeDraft={(nextDraft) => {
+                            setDraft(nextDraft);
+                            emitTyping(selectedRoom.id, nextDraft.length > 0);
+                          }}
+                        />
                       )}
 
                       {showEmojiBar && (
@@ -1905,6 +2269,7 @@ export function CommsRealtimeWorkspace({
                         <div className="flex flex-1 items-center gap-1 rounded-full border border-[#CAD0EB] bg-[#F5F7FD] px-3 py-1.5 dark:border-[#313761] dark:bg-[#090A1A]">
                           <input
                             value={draft}
+                            dir={activeKeyboardLang.dir}
                             onChange={(e) => {
                               setDraft(e.target.value);
                               emitTyping(selectedRoom.id, e.target.value.length > 0);
@@ -1915,13 +2280,34 @@ export function CommsRealtimeWorkspace({
                                 void handleSendMessage();
                               }
                             }}
-                            placeholder={uploading ? "Uploading file..." : "Type a message"}
+                            placeholder={
+                              uploading ? "Uploading file..." : activeKeyboardLang.placeholder
+                            }
                             disabled={uploading}
                             className="w-full bg-transparent text-xs font-medium text-[#1B1D45] placeholder:text-[#76799C] focus:outline-none dark:text-[#F3F5FF] dark:placeholder:text-[#7C83AA]"
                           />
                           <button
                             type="button"
-                            onClick={() => setShowEmojiBar((v) => !v)}
+                            onClick={() => {
+                              setShowEmojiBar(false);
+                              setShowAttachSheet(false);
+                              setShowLanguageBar((v) => !v);
+                            }}
+                            aria-label={`Typing language (${activeKeyboardLang.label})`}
+                            className={`p-1 transition ${
+                              showLanguageBar || activeKeyboardLang.code !== "en-IN"
+                                ? "text-[#6335E8] dark:text-cyan-300"
+                                : "text-[#76799C] hover:text-[#6815F5] dark:text-[#9EA4C8]"
+                            }`}
+                          >
+                            <Languages className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowLanguageBar(false);
+                              setShowEmojiBar((v) => !v);
+                            }}
                             aria-label="Toggle emoji picker"
                             className="p-1 text-[#76799C] hover:text-[#6815F5] dark:text-[#9EA4C8]"
                           >
@@ -2228,6 +2614,100 @@ export function CommsRealtimeWorkspace({
         </div>
       )}
 
+      {deleteTargetConv && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-chat-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={() => {
+            if (!deleteBusy) setDeleteTargetConv(null);
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl border border-[#D6DBF0] bg-white p-5 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <h3
+                id="delete-chat-title"
+                className="text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]"
+              >
+                Delete &ldquo;{deleteTargetConv.title}&rdquo;?
+              </h3>
+              <button
+                type="button"
+                disabled={deleteBusy}
+                onClick={() => setDeleteTargetConv(null)}
+                aria-label="Close dialog"
+                className="rounded-full p-1 text-[#64748B] hover:bg-[#F1F5F9] dark:text-[#94A3B8] dark:hover:bg-[#1E2340]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="mt-1 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+              Remove this person from your inbox, clear chat messages, or delete for everyone.
+            </p>
+            <div className="mt-4 space-y-2">
+              <button
+                type="button"
+                disabled={deleteBusy}
+                onClick={() => void handleDeleteConversation(deleteTargetConv, "me")}
+                className="flex w-full items-center gap-3 rounded-xl border border-[#D6DBF0] bg-[#F5F7FD] px-3.5 py-2.5 text-left text-xs font-bold text-[#08093B] hover:bg-[#EDE9FE] disabled:opacity-50 dark:border-[#272B4D] dark:bg-[#10122A] dark:text-[#F3F5FF] dark:hover:bg-[#1D183D]"
+              >
+                <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  Remove person from my inbox
+                  <span className="block text-[10px] font-normal text-[#4D5072] dark:text-[#9EA4C8]">
+                    Hides this conversation from your list. Message them again anytime.
+                  </span>
+                </span>
+              </button>
+              {(deleteTargetConv.type === "DM" || deleteTargetConv.canModerate || isAdmin) && (
+                <>
+                  <button
+                    type="button"
+                    disabled={deleteBusy}
+                    onClick={() => void handleDeleteConversation(deleteTargetConv, "clear")}
+                    className="flex w-full items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-left text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70"
+                  >
+                    <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      Clear all messages
+                      <span className="block text-[10px] font-normal opacity-80">
+                        Clears messages while keeping this contact in the chat list.
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deleteBusy}
+                    onClick={() => void handleDeleteConversation(deleteTargetConv, "everyone")}
+                    className="flex w-full items-center gap-3 rounded-xl bg-rose-600 px-3.5 py-2.5 text-left text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-50"
+                  >
+                    <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      Delete chat &amp; messages for everyone
+                      <span className="block text-[10px] font-normal text-rose-100">
+                        Archives the conversation and clears messages for all members.
+                      </span>
+                    </span>
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                disabled={deleteBusy}
+                onClick={() => setDeleteTargetConv(null)}
+                className="w-full rounded-xl border border-[#D6DBF0] bg-white px-3.5 py-2 text-xs font-bold text-[#4D5072] hover:bg-[#F5F7FD] disabled:opacity-50 dark:border-[#272B4D] dark:bg-[#141731] dark:text-[#CBD5E1] dark:hover:bg-[#1E2340]"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {incomingCall && !activeCall && (
         <IncomingCallBanner
           incoming={incomingCall}
@@ -2253,17 +2733,35 @@ export function CommsRealtimeWorkspace({
           speakerMuted={speakerMuted}
           onToggleAudio={() => {
             const next = !audioMuted;
-            localStream?.getAudioTracks().forEach((t) => {
+            localStreamRef.current?.getAudioTracks().forEach((t) => {
               t.enabled = !next;
             });
             setAudioMuted(next);
+            socketRef.current?.emit("call:media-state", {
+              callId: activeCall.callId,
+              roomId: activeCall.roomId,
+              userId: currentUserId,
+              audioMuted: next,
+              videoEnabled,
+              screenSharing,
+              speakerOn: !speakerMuted,
+            });
           }}
           onToggleVideo={() => {
             const next = !videoEnabled;
-            localStream?.getVideoTracks().forEach((t) => {
+            localStreamRef.current?.getVideoTracks().forEach((t) => {
               t.enabled = next;
             });
             setVideoEnabled(next);
+            socketRef.current?.emit("call:media-state", {
+              callId: activeCall.callId,
+              roomId: activeCall.roomId,
+              userId: currentUserId,
+              audioMuted,
+              videoEnabled: next,
+              screenSharing,
+              speakerOn: !speakerMuted,
+            });
           }}
           onToggleScreenShare={async () => {
             if (!pcRef.current) return;

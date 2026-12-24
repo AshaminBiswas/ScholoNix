@@ -11,6 +11,7 @@ import {
   Camera,
   FileText,
   Image as ImageIcon,
+  Languages,
   Lock,
   Mic,
   Paperclip,
@@ -19,8 +20,14 @@ import {
   Square,
   X,
 } from "lucide-react-native";
+import {
+  DEFAULT_CHAT_KEYBOARD_LANG,
+  resolveChatKeyboardLanguage,
+  type ChatKeyboardLangCode,
+} from "@scholonix/comms-contracts";
 import type { CommsMediaPickKind } from "../media-picker";
 import { AttachmentPreview } from "./AttachmentPreview";
+import { LanguageKeyboardBar } from "./LanguageKeyboardBar";
 import type { MessagingPalette } from "./theme";
 import type { PendingAttachment, UiMessage } from "./types";
 
@@ -40,6 +47,8 @@ export function MessageComposer({
   canVoiceNote,
   bottomInset,
   palette,
+  keyboardLang = DEFAULT_CHAT_KEYBOARD_LANG,
+  onChangeKeyboardLang,
   onSend,
   onPickMedia,
   onToggleVoiceRecording,
@@ -57,12 +66,16 @@ export function MessageComposer({
   canVoiceNote: boolean;
   bottomInset: number;
   palette: MessagingPalette;
+  keyboardLang?: ChatKeyboardLangCode;
+  onChangeKeyboardLang?: (lang: ChatKeyboardLangCode) => void;
   onSend: () => void;
   onPickMedia: (kind: CommsMediaPickKind) => void;
   onToggleVoiceRecording: () => void;
 }) {
   const [showEmoji, setShowEmoji] = useState(false);
   const [showAttachMenu, setShowAttachMenu] = useState(false);
+  const [showLanguageBar, setShowLanguageBar] = useState(false);
+  const activeLang = resolveChatKeyboardLanguage(keyboardLang);
 
   const hasReadyAttachment = pendingAttachments.some((a) => !a.uploading && !a.error && a.attachmentId);
   const isUploading = pendingAttachments.some((a) => a.uploading);
@@ -121,6 +134,16 @@ export function MessageComposer({
         palette={palette}
         onRemove={onRemoveAttachment}
       />
+
+      {showLanguageBar && onChangeKeyboardLang ? (
+        <LanguageKeyboardBar
+          langCode={activeLang.code}
+          draft={draft}
+          palette={palette}
+          onSelectLang={onChangeKeyboardLang}
+          onChangeDraft={onChangeText}
+        />
+      ) : null}
 
       {showEmoji ? (
         <View style={[styles.emojiBar, { borderTopColor: palette.divider }]}>
@@ -200,7 +223,7 @@ export function MessageComposer({
             value={draft}
             onChangeText={onChangeText}
             placeholder={
-              recording ? "Recording voice note..." : "Message..."
+              recording ? "Recording voice note..." : activeLang.placeholder
             }
             placeholderTextColor={palette.textMuted}
             multiline
@@ -215,12 +238,42 @@ export function MessageComposer({
                 }
               }
             }}
-            style={[styles.input, { color: palette.text }]}
+            style={[
+              styles.input,
+              {
+                color: palette.text,
+                textAlign: activeLang.dir === "rtl" ? "right" : "left",
+                writingDirection: activeLang.dir,
+              },
+            ]}
           />
+
+          {onChangeKeyboardLang ? (
+            <Pressable
+              onPress={() => {
+                setShowAttachMenu(false);
+                setShowEmoji(false);
+                setShowLanguageBar((v) => !v);
+              }}
+              hitSlop={8}
+              accessibilityLabel={`Typing language (${activeLang.label})`}
+              style={styles.innerIconBtn}
+            >
+              <Languages
+                size={18}
+                color={
+                  showLanguageBar || activeLang.code !== DEFAULT_CHAT_KEYBOARD_LANG
+                    ? palette.accent
+                    : palette.iconColor
+                }
+              />
+            </Pressable>
+          ) : null}
 
           <Pressable
             onPress={() => {
               setShowAttachMenu(false);
+              setShowLanguageBar(false);
               setShowEmoji((v) => !v);
             }}
             hitSlop={8}

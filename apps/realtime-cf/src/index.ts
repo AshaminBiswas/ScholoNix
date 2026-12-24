@@ -462,6 +462,16 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
     }
   }
 
+  private broadcastToSchool(event: string, payload: unknown, exclude?: WebSocket): void {
+    for (const client of this.ctx.getWebSockets()) {
+      if (exclude && client === exclude) continue;
+      const att = getAttachment(client);
+      if (att && att.surface === "school") {
+        sendJsonEvent(client, event, payload);
+      }
+    }
+  }
+
   private broadcastToMonitors(event: string, payload: unknown): void {
     for (const client of this.ctx.getWebSockets()) {
       const att = getAttachment(client);
@@ -493,8 +503,9 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
     });
   }
 
-  private isUserOnline(userId: string): boolean {
+  private isUserOnline(userId: string, exclude?: WebSocket): boolean {
     for (const ws of this.ctx.getWebSockets()) {
+      if (exclude && ws === exclude) continue;
       const att = getAttachment(ws);
       if (att && att.userId === userId) return true;
     }
@@ -640,12 +651,38 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
     server.serializeAttachment(attachment);
 
     if (claims.surface === "school" && claims.schoolId) {
-      this.broadcastToMonitors("presence:update", {
-        userId: claims.sub,
-        schoolId: claims.schoolId,
-        status: "online",
-        lastSeenAt: new Date().toISOString(),
-      });
+      const nowIso = new Date().toISOString();
+      // Broadcast online status to all members in the SAME tenant Durable Object
+      this.broadcastToSchool(
+        "presence:update",
+        {
+          userId: claims.sub,
+          schoolId: claims.schoolId,
+          status: "online",
+          lastSeenAt: nowIso,
+        },
+        server,
+      );
+      // Send snapshot of already-online users in this tenant to the newly connected socket
+      const seenOnline = new Set<string>();
+      for (const existing of this.ctx.getWebSockets()) {
+        if (existing === server) continue;
+        const other = getAttachment(existing);
+        if (
+          other &&
+          other.surface === "school" &&
+          other.userId !== claims.sub &&
+          !seenOnline.has(other.userId)
+        ) {
+          seenOnline.add(other.userId);
+          sendJsonEvent(server, "presence:update", {
+            userId: other.userId,
+            schoolId: claims.schoolId,
+            status: "online",
+            lastSeenAt: nowIso,
+          });
+        }
+      }
     }
     this.broadcastCallStats();
 
@@ -704,10 +741,16 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           });
           break;
         }
-        case "ROOM_RECEIPT":
-          this.broadcastToRoom(evt.roomId, "receipt:update", evt.receipt);
-          this.broadcastToUser(evt.receipt.userId, "receipt:update", evt.receipt);
+        case "ROOM_RECEIPT": {
+          const members = this.getCachedRoomMemberIds(evt.roomId);
+          this.broadcastToRoomAndMembers(
+            evt.roomId,
+            Array.from(new Set([...members, evt.receipt.userId])),
+            "receipt:update",
+            evt.receipt,
+          );
           break;
+        }
         case "ROOM_LOCKED":
           this.invalidateRoomCache(evt.roomId);
           this.broadcastToRoom(evt.roomId, "conversation:locked", {
@@ -1041,9 +1084,12 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           messageIds: parsed.data.messageIds,
           upToCreatedAt: new Date().toISOString(),
         };
-        this.broadcastToRoom(parsed.data.roomId, "receipt:update", receiptPayload);
-        // Cross-device unread badge sync (Web <-> Mobile)
-        this.broadcastToUser(att.userId, "receipt:update", receiptPayload);
+        this.broadcastToRoomAndMembers(
+          parsed.data.roomId,
+          Array.from(new Set([...access.memberUserIds, att.userId])),
+          "receipt:update",
+          receiptPayload,
+        );
         if (att.surface === "school" && att.schoolId) {
           this.persistAsync({
             kind: "RECEIPT",
@@ -1061,9 +1107,15 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
       case "typing:stop": {
         const parsed = socketTypingSchema.safeParse(payload);
         if (!parsed.success) return;
-        if (!att.rooms.includes(parsed.data.roomId)) return;
-        this.broadcastToRoom(
+        const access = await this.verifyRoomAccess(att, parsed.data.roomId);
+        if (!access.allowed) return;
+        if (!att.rooms.includes(parsed.data.roomId)) {
+          const nextRooms = [...att.rooms.slice(-49), parsed.data.roomId];
+          ws.serializeAttachment({ ...att, rooms: nextRooms });
+        }
+        this.broadcastToRoomAndMembers(
           parsed.data.roomId,
+          access.memberUserIds,
           "typing:update",
           {
             roomId: parsed.data.roomId,
@@ -1079,12 +1131,16 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
       case "presence:set": {
         const parsed = socketPresenceSetSchema.safeParse(payload);
         if (!parsed.success || !att.schoolId) return;
-        this.broadcastToMonitors("presence:update", {
-          userId: att.userId,
-          schoolId: att.schoolId,
-          status: parsed.data.status,
-          lastSeenAt: new Date().toISOString(),
-        });
+        this.broadcastToSchool(
+          "presence:update",
+          {
+            userId: att.userId,
+            schoolId: att.schoolId,
+            status: parsed.data.status,
+            lastSeenAt: new Date().toISOString(),
+          },
+          ws,
+        );
         return;
       }
 
@@ -1316,6 +1372,11 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           .exec<ActiveCallRow>("SELECT * FROM active_calls WHERE call_id = ?", parsed.data.callId)
           .toArray()[0];
         if (!call) return;
+        const participants = new Set<string>([
+          call.caller_user_id,
+          ...(JSON.parse(call.target_user_ids) as string[]),
+        ]);
+        if (!participants.has(att.userId) || !participants.has(parsed.data.toUserId)) return;
         this.broadcastToUser(parsed.data.toUserId, event, {
           callId: call.call_id,
           roomId: call.room_id,
@@ -1332,6 +1393,11 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           .exec<ActiveCallRow>("SELECT * FROM active_calls WHERE call_id = ?", parsed.data.callId)
           .toArray()[0];
         if (!call) return;
+        const participants = new Set<string>([
+          call.caller_user_id,
+          ...(JSON.parse(call.target_user_ids) as string[]),
+        ]);
+        if (!participants.has(att.userId) || !participants.has(parsed.data.toUserId)) return;
         this.broadcastToUser(parsed.data.toUserId, "call:ice", {
           callId: call.call_id,
           roomId: call.room_id,
@@ -1387,13 +1453,17 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
   async webSocketClose(ws: WebSocket): Promise<void> {
     const att = getAttachment(ws);
     if (!att) return;
-    if (att.surface === "school" && att.schoolId && !this.isUserOnline(att.userId)) {
-      this.broadcastToMonitors("presence:update", {
-        userId: att.userId,
-        schoolId: att.schoolId,
-        status: "offline",
-        lastSeenAt: new Date().toISOString(),
-      });
+    if (att.surface === "school" && att.schoolId && !this.isUserOnline(att.userId, ws)) {
+      this.broadcastToSchool(
+        "presence:update",
+        {
+          userId: att.userId,
+          schoolId: att.schoolId,
+          status: "offline",
+          lastSeenAt: new Date().toISOString(),
+        },
+        ws,
+      );
     }
     this.broadcastCallStats();
   }
