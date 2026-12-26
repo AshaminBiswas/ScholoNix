@@ -1,10 +1,11 @@
 import { DurableObject } from "cloudflare:workers";
 import {
-  socketCallIceSchema,
+  addRealtimeKitParticipant,
+  createRealtimeKitCallSession,
+  resolveRealtimeKitConfig,
   socketCallIdSchema,
   socketCallInitiateSchema,
   socketCallMediaStateSchema,
-  socketCallSdpSchema,
   socketDeleteMessageSchema,
   socketEditMessageSchema,
   socketJoinRoomSchema,
@@ -13,10 +14,12 @@ import {
   socketReceiptSchema,
   socketSendMessageSchema,
   socketTypingSchema,
+  type CommsAttachmentSummary,
   type CommsBridgeEvent,
   type CommsMessageDTO,
   type CommsRole,
   type CommsSurface,
+  type RealtimeKitBindingLike,
   type SocketTicketClaims,
 } from "@scholonix/comms-contracts";
 import {
@@ -25,14 +28,19 @@ import {
   verifySocketTicketWebCrypto,
 } from "./auth";
 import { isOriginAllowed } from "./origin";
-import { buildIceServersCf } from "./turn";
+import { buildCfWorkerHealthResponse } from "./health";
 
 type RuntimeEnv = Env & {
   SOCKET_TOKEN_SECRET?: string;
-  TURN_URLS?: string;
-  TURN_STATIC_SECRET?: string;
-  TURN_USERNAME?: string;
-  TURN_CREDENTIAL?: string;
+  CF_ACCOUNT_ID?: string;
+  CLOUDFLARE_ACCOUNT_ID?: string;
+  CF_REALTIME_APP_ID?: string;
+  CF_REALTIMEKIT_APP_ID?: string;
+  CF_API_TOKEN?: string;
+  CF_REALTIME_API_TOKEN?: string;
+  CF_REALTIME_PRESET_HOST?: string;
+  CF_REALTIME_PRESET_PARTICIPANT?: string;
+  REALTIMEKIT?: RealtimeKitBindingLike;
 };
 
 interface SocketAttachment {
@@ -74,6 +82,8 @@ type ActiveCallRow = {
   started_at_ms: number;
   answered_at_ms: number | null;
   ring_expires_at_ms: number;
+  meeting_id?: string | null;
+  participant_tokens?: string | null;
 };
 
 interface IncomingWireEnvelope {
@@ -172,17 +182,35 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           status TEXT NOT NULL,
           started_at_ms INTEGER NOT NULL,
           answered_at_ms INTEGER,
-          ring_expires_at_ms INTEGER NOT NULL
+          ring_expires_at_ms INTEGER NOT NULL,
+          meeting_id TEXT,
+          participant_tokens TEXT
         );
         CREATE TABLE IF NOT EXISTS rate_limits (
           bucket_key TEXT PRIMARY KEY,
           count INTEGER NOT NULL,
           reset_at_ms INTEGER NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS message_owners (
+          message_id TEXT PRIMARY KEY,
+          room_id TEXT NOT NULL,
+          sender_id TEXT NOT NULL,
+          created_at_ms INTEGER NOT NULL
+        );
       `);
       // Safe idempotent column migration for existing SQLite Durable Objects
       try {
         this.ctx.storage.sql.exec("ALTER TABLE room_access_cache ADD COLUMN member_user_ids TEXT");
+      } catch {
+        // Column already exists
+      }
+      try {
+        this.ctx.storage.sql.exec("ALTER TABLE active_calls ADD COLUMN meeting_id TEXT");
+      } catch {
+        // Column already exists
+      }
+      try {
+        this.ctx.storage.sql.exec("ALTER TABLE active_calls ADD COLUMN participant_tokens TEXT");
       } catch {
         // Column already exists
       }
@@ -603,10 +631,15 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
         createdAt: new Date(endedAtMs).toISOString(),
         updatedAt: new Date(endedAtMs).toISOString(),
       };
-      this.broadcastToRoom(call.room_id, "message:new", {
-        roomId: call.room_id,
-        message: eventMsg,
-      });
+      this.broadcastToRoomAndMembers(
+        call.room_id,
+        Array.from(allUsers),
+        "message:new",
+        {
+          roomId: call.room_id,
+          message: eventMsg,
+        },
+      );
       this.persistAsync({
         kind: "CALL_FINALIZE",
         schoolId: call.school_id,
@@ -742,7 +775,10 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           break;
         }
         case "ROOM_RECEIPT": {
-          const members = this.getCachedRoomMemberIds(evt.roomId);
+          const members =
+            evt.memberUserIds && evt.memberUserIds.length > 0
+              ? evt.memberUserIds
+              : this.getCachedRoomMemberIds(evt.roomId);
           this.broadcastToRoomAndMembers(
             evt.roomId,
             Array.from(new Set([...members, evt.receipt.userId])),
@@ -909,6 +945,48 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           createdAt: nowIso,
           updatedAt: nowIso,
         };
+        this.ctx.storage.sql.exec(
+          "INSERT OR REPLACE INTO message_owners (message_id, room_id, sender_id, created_at_ms) VALUES (?, ?, ?, ?)",
+          msgId,
+          parsed.data.roomId,
+          att.userId,
+          Date.now(),
+        );
+        const canPersistToBackend =
+          att.surface === "school" &&
+          Boolean(att.schoolId) &&
+          Boolean(this.getBackendUrl() && this.getSecret());
+        if (parsed.data.attachmentId && canPersistToBackend) {
+          const persisted = await this.postSignedBackend<{
+            ok?: boolean;
+            attachment?: CommsAttachmentSummary | null;
+          }>("/api/internal/comms/event", {
+            kind: "MESSAGE_SEND",
+            schoolId: att.schoolId,
+            roomId: parsed.data.roomId,
+            roomTitle: access.roomTitle,
+            roomType: access.roomType,
+            senderId: att.userId,
+            senderName: att.displayName,
+            senderRole: att.normalizedRole,
+            message: msg,
+            onlineUserIds: this.getOnlineUserIds(),
+          });
+          if (persisted?.attachment) {
+            msg.attachment = persisted.attachment;
+          }
+          this.broadcastToRoomAndMembers(
+            parsed.data.roomId,
+            access.memberUserIds,
+            "message:new",
+            {
+              roomId: parsed.data.roomId,
+              message: msg,
+            },
+          );
+          sendAck(ws, ackId, { ok: true, data: { message: msg, duplicate: false } });
+          return;
+        }
         this.broadcastToRoomAndMembers(
           parsed.data.roomId,
           access.memberUserIds,
@@ -947,6 +1025,48 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           sendAck(ws, ackId, { ok: false, code: "FORBIDDEN" });
           return;
         }
+        if (access.isLocked) {
+          sendAck(ws, ackId, { ok: false, code: "ROOM_LOCKED", error: "Conversation is locked." });
+          return;
+        }
+        const ownerRow = this.ctx.storage.sql
+          .exec<{ room_id: string; sender_id: string }>(
+            "SELECT room_id, sender_id FROM message_owners WHERE message_id = ?",
+            parsed.data.messageId,
+          )
+          .toArray()[0];
+        if (ownerRow && (ownerRow.sender_id !== att.userId || ownerRow.room_id !== parsed.data.roomId)) {
+          sendAck(ws, ackId, { ok: false, code: "FORBIDDEN", error: "You can only edit your own messages." });
+          return;
+        }
+        const canVerifyBackend =
+          att.surface === "school" &&
+          Boolean(att.schoolId) &&
+          Boolean(this.getBackendUrl() && this.getSecret());
+        if (canVerifyBackend) {
+          const persisted = await this.postSignedBackend<{ ok?: boolean; error?: string }>(
+            "/api/internal/comms/event",
+            {
+              kind: "MESSAGE_EDIT",
+              schoolId: att.schoolId,
+              roomId: parsed.data.roomId,
+              messageId: parsed.data.messageId,
+              senderId: att.userId,
+              body: parsed.data.body.trim(),
+            },
+          );
+          if (!persisted?.ok) {
+            sendAck(ws, ackId, {
+              ok: false,
+              code: "FORBIDDEN",
+              error: persisted?.error || "You can only edit your own messages.",
+            });
+            return;
+          }
+        } else if (!ownerRow) {
+          sendAck(ws, ackId, { ok: false, code: "FORBIDDEN", error: "Message not found or unauthorized." });
+          return;
+        }
         const nowIso = new Date().toISOString();
         const updatedMsg: CommsMessageDTO = {
           id: parsed.data.messageId,
@@ -982,16 +1102,6 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           },
         );
         sendAck(ws, ackId, { ok: true, data: { message: updatedMsg } });
-        if (att.surface === "school" && att.schoolId) {
-          this.persistAsync({
-            kind: "MESSAGE_EDIT",
-            schoolId: att.schoolId,
-            roomId: parsed.data.roomId,
-            messageId: parsed.data.messageId,
-            senderId: att.userId,
-            body: parsed.data.body.trim(),
-          });
-        }
         return;
       }
 
@@ -1006,6 +1116,58 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           sendAck(ws, ackId, { ok: false, code: "FORBIDDEN" });
           return;
         }
+        if (access.isLocked && !access.canModerate) {
+          sendAck(ws, ackId, { ok: false, code: "ROOM_LOCKED", error: "Conversation is locked." });
+          return;
+        }
+        const ownerRow = this.ctx.storage.sql
+          .exec<{ room_id: string; sender_id: string }>(
+            "SELECT room_id, sender_id FROM message_owners WHERE message_id = ?",
+            parsed.data.messageId,
+          )
+          .toArray()[0];
+        if (
+          ownerRow &&
+          (ownerRow.room_id !== parsed.data.roomId ||
+            (!access.canModerate && ownerRow.sender_id !== att.userId))
+        ) {
+          sendAck(ws, ackId, { ok: false, code: "FORBIDDEN", error: "You cannot delete this message." });
+          return;
+        }
+        const canVerifyBackend =
+          att.surface === "school" &&
+          Boolean(att.schoolId) &&
+          Boolean(this.getBackendUrl() && this.getSecret());
+        if (canVerifyBackend) {
+          const persisted = await this.postSignedBackend<{ ok?: boolean; error?: string }>(
+            "/api/internal/comms/event",
+            {
+              kind: "MESSAGE_DELETE",
+              schoolId: att.schoolId,
+              roomId: parsed.data.roomId,
+              messageId: parsed.data.messageId,
+              actorId: att.userId,
+              canModerate: access.canModerate,
+            },
+          );
+          if (!persisted?.ok) {
+            sendAck(ws, ackId, {
+              ok: false,
+              code: "FORBIDDEN",
+              error: persisted?.error || "You cannot delete this message.",
+            });
+            return;
+          }
+        } else if (!ownerRow) {
+          sendAck(ws, ackId, { ok: false, code: "FORBIDDEN", error: "Message not found or unauthorized." });
+          return;
+        }
+        if (ownerRow) {
+          this.ctx.storage.sql.exec(
+            "DELETE FROM message_owners WHERE message_id = ?",
+            parsed.data.messageId,
+          );
+        }
         this.broadcastToRoomAndMembers(
           parsed.data.roomId,
           access.memberUserIds,
@@ -1017,16 +1179,6 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           },
         );
         sendAck(ws, ackId, { ok: true, data: { messageId: parsed.data.messageId } });
-        if (att.surface === "school" && att.schoolId) {
-          this.persistAsync({
-            kind: "MESSAGE_DELETE",
-            schoolId: att.schoolId,
-            roomId: parsed.data.roomId,
-            messageId: parsed.data.messageId,
-            actorId: att.userId,
-            canModerate: access.canModerate,
-          });
-        }
         return;
       }
 
@@ -1189,6 +1341,51 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           return;
         }
 
+        const rtkEnvRecord: Record<string, string | undefined> = {
+          CF_ACCOUNT_ID: this.env.CF_ACCOUNT_ID,
+          CLOUDFLARE_ACCOUNT_ID: this.env.CLOUDFLARE_ACCOUNT_ID,
+          CF_REALTIME_APP_ID: this.env.CF_REALTIME_APP_ID,
+          CF_REALTIMEKIT_APP_ID: this.env.CF_REALTIMEKIT_APP_ID,
+          CF_API_TOKEN: this.env.CF_API_TOKEN,
+          CF_REALTIME_API_TOKEN: this.env.CF_REALTIME_API_TOKEN,
+          CF_REALTIME_PRESET_HOST: this.env.CF_REALTIME_PRESET_HOST,
+          CF_REALTIME_PRESET_PARTICIPANT: this.env.CF_REALTIME_PRESET_PARTICIPANT,
+        };
+        const rtkConfig = resolveRealtimeKitConfig(rtkEnvRecord);
+        const rtkBinding = this.env.REALTIMEKIT ?? null;
+        if (!rtkConfig && !rtkBinding) {
+          sendAck(ws, ackId, {
+            ok: false,
+            code: "RTC_NOT_CONFIGURED",
+            error:
+              "Cloudflare RealtimeKit is not configured. Set CF_ACCOUNT_ID, CF_REALTIME_APP_ID, and CF_API_TOKEN.",
+          });
+          return;
+        }
+
+        let rtkSession: Awaited<ReturnType<typeof createRealtimeKitCallSession>>;
+        try {
+          rtkSession = await createRealtimeKitCallSession({
+            config: rtkConfig,
+            binding: rtkBinding,
+            title: `ScholoNix · ${access.roomTitle || "Call"}`,
+            hostUser: { userId: att.userId, name: att.displayName },
+            participants: targetUserIds.map((uid) => ({ userId: uid, name: "Member" })),
+          });
+        } catch (err) {
+          sendAck(ws, ackId, {
+            ok: false,
+            code: "RTC_UPSTREAM_ERROR",
+            error: err instanceof Error ? err.message : "Could not create RealtimeKit call.",
+          });
+          return;
+        }
+
+        const tokenMap: Record<string, string> = {
+          [att.userId]: rtkSession.hostAuthToken,
+          ...rtkSession.participantTokens,
+        };
+
         const callId = crypto.randomUUID();
         const startedAtMs = Date.now();
         const ringTimeoutMs = this.getRingTimeoutMs();
@@ -1204,8 +1401,8 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
 
         this.ctx.storage.sql.exec(
           `INSERT INTO active_calls
-            (call_id, room_id, school_id, surface, call_type, scope, trip_id, caller_user_id, caller_name, caller_role, target_user_ids, accepted_user_ids, status, started_at_ms, answered_at_ms, ring_expires_at_ms)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'RINGING', ?, NULL, ?)`,
+            (call_id, room_id, school_id, surface, call_type, scope, trip_id, caller_user_id, caller_name, caller_role, target_user_ids, accepted_user_ids, status, started_at_ms, answered_at_ms, ring_expires_at_ms, meeting_id, participant_tokens)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'RINGING', ?, NULL, ?, ?, ?)`,
           callId,
           parsed.data.roomId,
           att.schoolId,
@@ -1220,27 +1417,12 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           JSON.stringify([att.userId]),
           startedAtMs,
           startedAtMs + ringTimeoutMs,
+          rtkSession.meetingId,
+          JSON.stringify(tokenMap),
         );
         await this.rescheduleNextAlarm();
 
-        const callerIce = await buildIceServersCf({
-          userId: att.userId,
-          stunUrls: this.env.STUN_URLS,
-          turnUrls: this.env.TURN_URLS,
-          turnStaticSecret: this.env.TURN_STATIC_SECRET,
-          turnUsername: this.env.TURN_USERNAME,
-          turnCredential: this.env.TURN_CREDENTIAL,
-        });
-
         for (const targetId of targetUserIds) {
-          const targetIce = await buildIceServersCf({
-            userId: targetId,
-            stunUrls: this.env.STUN_URLS,
-            turnUrls: this.env.TURN_URLS,
-            turnStaticSecret: this.env.TURN_STATIC_SECRET,
-            turnUsername: this.env.TURN_USERNAME,
-            turnCredential: this.env.TURN_CREDENTIAL,
-          });
           this.broadcastToUser(targetId, "call:incoming", {
             callId,
             roomId: parsed.data.roomId,
@@ -1253,8 +1435,9 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
               name: att.displayName,
               role: att.normalizedRole,
             },
-            iceServers: targetIce,
-            rtcProvider: "WEBRTC",
+            rtcProvider: "REALTIMEKIT",
+            meetingId: rtkSession.meetingId,
+            authToken: tokenMap[targetId] ?? "",
             ringTimeoutSeconds: Math.round(ringTimeoutMs / 1000),
             startedAt: new Date(startedAtMs).toISOString(),
           });
@@ -1277,7 +1460,15 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           });
         }
         this.broadcastCallStats();
-        sendAck(ws, ackId, { ok: true, data: { callId, iceServers: callerIce, rtcProvider: "WEBRTC" } });
+        sendAck(ws, ackId, {
+          ok: true,
+          data: {
+            callId,
+            rtcProvider: "REALTIMEKIT",
+            meetingId: rtkSession.meetingId,
+            authToken: rtkSession.hostAuthToken,
+          },
+        });
         return;
       }
 
@@ -1311,6 +1502,7 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           return;
         }
         const accepted = new Set<string>(JSON.parse(call.accepted_user_ids) as string[]);
+        const alreadyAccepted = accepted.has(att.userId);
         accepted.add(att.userId);
         const answeredAtMs = call.answered_at_ms ?? Date.now();
         this.ctx.storage.sql.exec(
@@ -1319,28 +1511,74 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           JSON.stringify(Array.from(accepted)),
           call.call_id,
         );
-        this.broadcastToUser(call.caller_user_id, "call:accepted", {
-          callId: call.call_id,
-          roomId: call.room_id,
-          peerUserId: att.userId,
-        });
-        if (call.surface === "school" && call.school_id) {
-          this.persistAsync({
-            kind: "CALL_ACCEPT",
-            schoolId: call.school_id,
+        if (!alreadyAccepted) {
+          this.broadcastToUser(call.caller_user_id, "call:accepted", {
             callId: call.call_id,
-            answeredAtIso: new Date(answeredAtMs).toISOString(),
+            roomId: call.room_id,
+            peerUserId: att.userId,
           });
+          if (call.surface === "school" && call.school_id) {
+            this.persistAsync({
+              kind: "CALL_ACCEPT",
+              schoolId: call.school_id,
+              callId: call.call_id,
+              answeredAtIso: new Date(answeredAtMs).toISOString(),
+            });
+          }
         }
-        const ice = await buildIceServersCf({
-          userId: att.userId,
-          stunUrls: this.env.STUN_URLS,
-          turnUrls: this.env.TURN_URLS,
-          turnStaticSecret: this.env.TURN_STATIC_SECRET,
-          turnUsername: this.env.TURN_USERNAME,
-          turnCredential: this.env.TURN_CREDENTIAL,
+        const tokenMap = call.participant_tokens
+          ? (JSON.parse(call.participant_tokens) as Record<string, string>)
+          : {};
+        let authToken = tokenMap[att.userId] ?? "";
+        const meetingId = call.meeting_id ?? "";
+        if (!authToken && meetingId) {
+          const rtkConfig = resolveRealtimeKitConfig({
+            CF_ACCOUNT_ID: this.env.CF_ACCOUNT_ID,
+            CLOUDFLARE_ACCOUNT_ID: this.env.CLOUDFLARE_ACCOUNT_ID,
+            CF_REALTIME_APP_ID: this.env.CF_REALTIME_APP_ID,
+            CF_REALTIMEKIT_APP_ID: this.env.CF_REALTIMEKIT_APP_ID,
+            CF_API_TOKEN: this.env.CF_API_TOKEN,
+            CF_REALTIME_API_TOKEN: this.env.CF_REALTIME_API_TOKEN,
+            CF_REALTIME_PRESET_HOST: this.env.CF_REALTIME_PRESET_HOST,
+            CF_REALTIME_PRESET_PARTICIPANT: this.env.CF_REALTIME_PRESET_PARTICIPANT,
+          });
+          if (rtkConfig) {
+            try {
+              const added = await addRealtimeKitParticipant({
+                config: rtkConfig,
+                meetingId,
+                userId: att.userId,
+                name: att.displayName,
+              });
+              authToken = added.authToken;
+              tokenMap[att.userId] = authToken;
+              this.ctx.storage.sql.exec(
+                "UPDATE active_calls SET participant_tokens = ? WHERE call_id = ?",
+                JSON.stringify(tokenMap),
+                call.call_id,
+              );
+            } catch {
+              // Handled below
+            }
+          }
+        }
+        if (!authToken || !meetingId) {
+          sendAck(ws, ackId, {
+            ok: false,
+            code: "RTC_NOT_CONFIGURED",
+            error: "Could not issue RealtimeKit participant token for call.",
+          });
+          return;
+        }
+        sendAck(ws, ackId, {
+          ok: true,
+          data: {
+            callId: call.call_id,
+            rtcProvider: "REALTIMEKIT",
+            meetingId,
+            authToken,
+          },
         });
-        sendAck(ws, ackId, { ok: true, data: { callId: call.call_id, iceServers: ice } });
         return;
       }
 
@@ -1361,49 +1599,6 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
         if (targets.length <= 1) {
           this.finalizeCallRow(call, "DECLINED", att.userId, parsed.data.reason || "DECLINED");
         }
-        return;
-      }
-
-      case "call:offer":
-      case "call:answer": {
-        const parsed = socketCallSdpSchema.safeParse(payload);
-        if (!parsed.success) return;
-        const call = this.ctx.storage.sql
-          .exec<ActiveCallRow>("SELECT * FROM active_calls WHERE call_id = ?", parsed.data.callId)
-          .toArray()[0];
-        if (!call) return;
-        const participants = new Set<string>([
-          call.caller_user_id,
-          ...(JSON.parse(call.target_user_ids) as string[]),
-        ]);
-        if (!participants.has(att.userId) || !participants.has(parsed.data.toUserId)) return;
-        this.broadcastToUser(parsed.data.toUserId, event, {
-          callId: call.call_id,
-          roomId: call.room_id,
-          fromUserId: att.userId,
-          sdp: parsed.data.sdp,
-        });
-        return;
-      }
-
-      case "call:ice": {
-        const parsed = socketCallIceSchema.safeParse(payload);
-        if (!parsed.success) return;
-        const call = this.ctx.storage.sql
-          .exec<ActiveCallRow>("SELECT * FROM active_calls WHERE call_id = ?", parsed.data.callId)
-          .toArray()[0];
-        if (!call) return;
-        const participants = new Set<string>([
-          call.caller_user_id,
-          ...(JSON.parse(call.target_user_ids) as string[]),
-        ]);
-        if (!participants.has(att.userId) || !participants.has(parsed.data.toUserId)) return;
-        this.broadcastToUser(parsed.data.toUserId, "call:ice", {
-          callId: call.call_id,
-          roomId: call.room_id,
-          fromUserId: att.userId,
-          candidate: parsed.data.candidate,
-        });
         return;
       }
 
@@ -1428,6 +1623,82 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
         return;
       }
 
+      case "call:sync": {
+        const now = Date.now();
+        const ringingRows = this.ctx.storage.sql
+          .exec<ActiveCallRow>(
+            "SELECT * FROM active_calls WHERE status = 'RINGING' AND ring_expires_at_ms > ?",
+            now,
+          )
+          .toArray();
+        const calls = [];
+        for (const call of ringingRows) {
+          if (call.surface !== att.surface) continue;
+          if (att.surface === "school" && call.school_id !== att.schoolId) continue;
+          const targets = JSON.parse(call.target_user_ids) as string[];
+          if (!targets.includes(att.userId)) continue;
+          const tokenMap = call.participant_tokens
+            ? (JSON.parse(call.participant_tokens) as Record<string, string>)
+            : {};
+          const meetingId = call.meeting_id ?? "";
+          let authToken = tokenMap[att.userId] ?? "";
+          if (!authToken && meetingId) {
+            const rtkConfig = resolveRealtimeKitConfig({
+              CF_ACCOUNT_ID: this.env.CF_ACCOUNT_ID,
+              CLOUDFLARE_ACCOUNT_ID: this.env.CLOUDFLARE_ACCOUNT_ID,
+              CF_REALTIME_APP_ID: this.env.CF_REALTIME_APP_ID,
+              CF_REALTIMEKIT_APP_ID: this.env.CF_REALTIMEKIT_APP_ID,
+              CF_API_TOKEN: this.env.CF_API_TOKEN,
+              CF_REALTIME_API_TOKEN: this.env.CF_REALTIME_API_TOKEN,
+            });
+            if (rtkConfig) {
+              try {
+                const added = await addRealtimeKitParticipant({
+                  config: rtkConfig,
+                  meetingId,
+                  userId: att.userId,
+                  name: att.displayName,
+                });
+                authToken = added.authToken;
+                tokenMap[att.userId] = authToken;
+                this.ctx.storage.sql.exec(
+                  "UPDATE active_calls SET participant_tokens = ? WHERE call_id = ?",
+                  JSON.stringify(tokenMap),
+                  call.call_id,
+                );
+              } catch {
+                continue;
+              }
+            }
+          }
+          if (!meetingId || !authToken) continue;
+          const access = await this.verifyRoomAccess(att, call.room_id);
+          calls.push({
+            callId: call.call_id,
+            roomId: call.room_id,
+            roomTitle: access.roomTitle || "Conversation",
+            callType: call.call_type,
+            scope: call.scope,
+            tripId: call.trip_id ?? null,
+            caller: {
+              userId: call.caller_user_id,
+              name: call.caller_name,
+              role: call.caller_role,
+            },
+            rtcProvider: "REALTIMEKIT" as const,
+            meetingId,
+            authToken,
+            ringTimeoutSeconds: Math.max(
+              1,
+              Math.round((call.ring_expires_at_ms - now) / 1000),
+            ),
+            startedAt: new Date(call.started_at_ms).toISOString(),
+          });
+        }
+        sendAck(ws, ackId, { ok: true, data: { calls } });
+        return;
+      }
+
       case "call:end": {
         const parsed = socketCallIdSchema.safeParse(payload);
         if (!parsed.success) return;
@@ -1437,13 +1708,21 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
         if (!call) return;
         const targets = JSON.parse(call.target_user_ids) as string[];
         if (call.caller_user_id !== att.userId && !targets.includes(att.userId)) return;
+        const reason = parsed.data.reason?.trim() || "";
+        const isTechnicalFailure =
+          Boolean(reason) &&
+          reason !== "CALLER_CANCELLED" &&
+          reason !== "USER_HANGUP" &&
+          reason !== "NO_ANSWER_TIMEOUT";
         const isUnansweredCallerCancel =
-          call.status === "RINGING" && call.caller_user_id === att.userId;
+          call.status === "RINGING" &&
+          call.caller_user_id === att.userId &&
+          !isTechnicalFailure;
         this.finalizeCallRow(
           call,
           isUnansweredCallerCancel ? "MISSED" : "ENDED",
           att.userId,
-          parsed.data.reason || (isUnansweredCallerCancel ? "CALLER_CANCELLED" : "USER_HANGUP"),
+          reason || (isUnansweredCallerCancel ? "CALLER_CANCELLED" : "USER_HANGUP"),
         );
         return;
       }
@@ -1487,16 +1766,7 @@ export default {
     }
 
     if (url.pathname === "/" || url.pathname === "/health" || url.pathname === "/readiness") {
-      return Response.json(
-        {
-          ok: true,
-          ready: Boolean(env.SOCKET_TOKEN_SECRET && env.SOCKET_TOKEN_SECRET.length >= 16),
-          service: "scholonix-realtime-cf",
-          runtime: "cloudflare-workers-durable-objects",
-          transport: "cloudflare-ws",
-        },
-        { headers: corsHeaders(origin) },
-      );
+      return buildCfWorkerHealthResponse(url.pathname, env, corsHeaders(origin));
     }
 
     if (url.pathname === "/ws") {

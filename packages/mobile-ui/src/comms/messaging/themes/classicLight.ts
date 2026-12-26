@@ -52,7 +52,7 @@ export const classicLightTheme: ChatThemeDefinition = {
   artSecondary: "#EDE9FE",
   datePillBg: "#EFEFF5",
   datePillText: "#555562",
-  readTick: "#C4B5FD",
+  readTick: "#00E5FF",
   sentMeta: "rgba(255,255,255,0.85)",
   online: "#10B981",
   danger: "#DC2626",

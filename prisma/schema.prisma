@@ -268,7 +268,9 @@ model School {
   schoolAddons                  SchoolAddon[]
   usageCounters                 TenantUsageCounter[]
   billingWebhookEvents          BillingWebhookEvent[]
+  outboxJobs                    SchoolOutboxJob[]
 
+  @@index([parentSchoolId])
   @@index([status])
   @@index([plan])
   @@index([slug])
@@ -397,6 +399,7 @@ model OtpVerification {
 
   user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
   @@index([identifier, purpose, channel])
   @@index([expiresAt])
   @@map("otp_verifications")
@@ -1282,6 +1285,7 @@ model StudentPromotionDecision {
   student Student                @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@unique([schoolId, studentId, academicYear])
+  @@index([schoolId, batchId])
   @@index([schoolId, academicYear, fromGrade, status])
   @@map("student_promotion_decisions")
 }
@@ -1380,6 +1384,7 @@ model GuardianCommunication {
   student  Student? @relation(fields: [studentId], references: [id], onDelete: SetNull)
 
   @@index([schoolId, guardianId, createdAt])
+  @@index([schoolId, studentId])
   @@map("guardian_communications")
 }
 
@@ -1451,6 +1456,7 @@ model AcademicSection {
 
   @@unique([schoolId, classId, name])
   @@index([schoolId, academicYear, classId])
+  @@index([schoolId, roomId])
   @@map("academic_sections")
 }
 
@@ -1497,6 +1503,7 @@ model ClassSubjectAssignment {
 
   @@unique([schoolId, classId, subjectId])
   @@index([schoolId, academicYear, classId])
+  @@index([schoolId, subjectId])
   @@map("class_subject_assignments")
 }
 
@@ -1520,6 +1527,7 @@ model AcademicTerm {
 
   @@unique([schoolId, academicYear, code])
   @@index([schoolId, academicYear, startDate])
+  @@index([schoolId, sessionId])
   @@map("academic_terms")
 }
 
@@ -1620,6 +1628,7 @@ model Timetable {
 
   @@unique([schoolId, academicYear, name])
   @@index([schoolId, academicYear, status])
+  @@index([schoolId, termId])
   @@map("timetables")
 }
 
@@ -1656,6 +1665,10 @@ model TimetableSlot {
 
   @@unique([schoolId, academicYear, className, sectionName, dayOfWeek, periodNumber])
   @@index([schoolId, academicYear, dayOfWeek, periodNumber])
+  @@index([schoolId, timetableId])
+  @@index([schoolId, classId])
+  @@index([schoolId, sectionId])
+  @@index([schoolId, subjectId])
   @@index([schoolId, teacherId])
   @@index([schoolId, roomId])
   @@map("timetable_slots")
@@ -1727,6 +1740,8 @@ model TimetableClassWorkingDay {
   academicClass AcademicClass?   @relation(fields: [classId], references: [id], onDelete: SetNull)
 
   @@index([schoolId, academicYear])
+  @@index([schoolId, settingId])
+  @@index([schoolId, classId])
   @@map("timetable_class_working_days")
 }
 
@@ -1747,6 +1762,7 @@ model TimetableHoliday {
   setting TimetableSetting @relation(fields: [settingId], references: [id], onDelete: Cascade)
 
   @@index([schoolId, academicYear])
+  @@index([schoolId, settingId])
   @@map("timetable_holidays")
 }
 
@@ -1766,6 +1782,7 @@ model TimetableCustomRule {
   setting TimetableSetting @relation(fields: [settingId], references: [id], onDelete: Cascade)
 
   @@index([schoolId, academicYear])
+  @@index([schoolId, settingId])
   @@map("timetable_custom_rules")
 }
 
@@ -1940,6 +1957,7 @@ model StaffMember {
   @@unique([schoolId, employeeCode])
   @@index([schoolId, staffCategory, status])
   @@index([schoolId, branchId])
+  @@index([schoolId, shiftId])
   @@index([schoolId, fullName])
   @@index([schoolId, department])
   @@index([schoolId, userId])
@@ -2005,6 +2023,7 @@ model StaffLeaveBalance {
   leaveType StaffLeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
 
   @@unique([schoolId, staffId, leaveTypeId, year])
+  @@index([schoolId, leaveTypeId])
   @@index([schoolId, year])
   @@map("staff_leave_balances")
 }
@@ -2032,6 +2051,7 @@ model StaffLeaveRequest {
 
   @@index([schoolId, status, fromDate])
   @@index([schoolId, staffId])
+  @@index([schoolId, leaveTypeId])
   @@map("staff_leave_requests")
 }
 
@@ -2278,6 +2298,7 @@ model AttendanceCorrectionLog {
 
   @@index([schoolId, attendanceDate])
   @@index([schoolId, sessionId])
+  @@index([schoolId, entryId])
   @@map("attendance_correction_logs")
 }
 
@@ -2347,6 +2368,7 @@ model StaffQrSession {
   scanEvents StaffQrScanEvent[]
 
   @@index([schoolId, expiresAt])
+  @@index([schoolId, branchId])
   @@map("staff_qr_sessions")
 }
 
@@ -2364,6 +2386,7 @@ model StaffQrScanEvent {
   staff   StaffMember    @relation(fields: [staffId], references: [id], onDelete: Cascade)
 
   @@unique([schoolId, idempotencyKey])
+  @@index([schoolId, sessionId])
   @@index([schoolId, staffId, occurredAt])
   @@map("staff_qr_scan_events")
 }
@@ -2546,6 +2569,7 @@ model PlatformAnnouncement {
 
   targetSchool School? @relation(fields: [targetSchoolId], references: [id], onDelete: Cascade)
 
+  @@index([targetSchoolId])
   @@index([isActive, startsAt, endsAt])
   @@map("platform_announcements")
 }
@@ -2924,6 +2948,9 @@ model SchoolEvent {
   @@index([schoolId, academicYear, startDate])
   @@index([schoolId, status, startDate])
   @@index([schoolId, categoryName])
+  @@index([schoolId, categoryId])
+  @@index([schoolId, calendarEventId])
+  @@index([schoolId, roomId])
   @@map("school_events")
 }
 
@@ -3021,6 +3048,7 @@ model SchoolEventWinner {
 
   @@index([schoolId, eventId, isPublished])
   @@index([schoolId, competitionId, position])
+  @@index([schoolId, studentId])
   @@map("school_event_winners")
 }
 
@@ -3067,6 +3095,8 @@ model SchoolEventVenue {
   event  SchoolEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
 
   @@index([schoolId, status, bookingDate])
+  @@index([schoolId, roomId])
+  @@index([schoolId, eventId])
   @@map("school_event_venues")
 }
 
@@ -3830,6 +3860,8 @@ model ChatReport {
   message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
 
   @@index([schoolId, status, createdAt])
+  @@index([schoolId, roomId])
+  @@index([schoolId, messageId])
   @@map("chat_reports")
 }
 
@@ -4600,4 +4632,37 @@ model TeacherDutyAssignment {
   @@index([schoolId, teacherUserId, dutyDate])
   @@index([schoolId, status, category])
   @@map("teacher_duty_assignments")
+}
+
+// =============================================================================
+// TRANSACTIONAL OUTBOX & DURABLE BACKGROUND JOBS
+// =============================================================================
+
+model SchoolOutboxJob {
+  id                String    @id @default(uuid()) @db.Uuid
+  schoolId          String    @map("school_id") @db.Uuid
+  jobType           String    @map("job_type") @db.VarChar(60)
+  idempotencyKey    String    @map("idempotency_key") @db.VarChar(140)
+  status            String    @default("QUEUED") @db.VarChar(20) // QUEUED | PROCESSING | COMPLETED | FAILED | DEAD_LETTER
+  attempts          Int       @default(0)
+  maxAttempts       Int       @default(5) @map("max_attempts")
+  triggeredBy       String    @map("triggered_by") @db.Uuid
+  actorJson         Json      @map("actor_json") @db.JsonB
+  payloadJson       Json      @default("{}") @map("payload_json") @db.JsonB
+  resultSummaryJson Json?     @map("result_summary_json") @db.JsonB
+  errorMessage      String?   @map("error_message") @db.Text
+  nextRetryAt       DateTime  @default(now()) @map("next_retry_at") @db.Timestamptz(6)
+  lockedAt          DateTime? @map("locked_at") @db.Timestamptz(6)
+  lockedBy          String?   @map("locked_by") @db.VarChar(100)
+  completedAt       DateTime? @map("completed_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, jobType, idempotencyKey])
+  @@index([schoolId, status, nextRetryAt])
+  @@index([status, nextRetryAt])
+  @@index([schoolId, createdAt])
+  @@map("school_outbox_jobs")
 }

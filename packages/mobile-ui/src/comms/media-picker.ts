@@ -124,20 +124,40 @@ export async function uploadCommsAudioNote(params: {
   try {
     const fd = new FormData();
     if (Platform.OS === "web" && params.webBlob) {
-      const mime = params.mimeType || params.webBlob.type || "audio/webm";
-      const ext = mime.includes("ogg") ? "ogg" : mime.includes("mp4") ? "m4a" : "webm";
+      const rawMime = params.mimeType || params.webBlob.type || "audio/webm";
+      const mime = (rawMime.split(";")[0] || "audio/webm").trim().toLowerCase();
+      const ext = mime.includes("ogg")
+        ? "ogg"
+        : mime.includes("mp4") || mime.includes("m4a") || mime.includes("aac")
+          ? "m4a"
+          : mime.includes("wav")
+            ? "wav"
+            : mime.includes("mpeg") || mime.includes("mp3")
+              ? "mp3"
+              : "webm";
       const name = params.fileName || `voice-note-${Date.now()}.${ext}`;
       fd.append("file", new File([params.webBlob], name, { type: mime }));
     } else if (params.nativeUri) {
-      const name = params.fileName || `voice-note-${Date.now()}.m4a`;
-      const type = params.mimeType || guessMimeType(name, "audio/mp4");
+      const uriExt = params.nativeUri.split("?")[0]?.split(".").pop()?.toLowerCase() ?? "";
+      const safeExt = ["m4a", "aac", "mp3", "wav", "ogg", "webm"].includes(uriExt)
+        ? uriExt
+        : "m4a";
+      const name = params.fileName || `voice-note-${Date.now()}.${safeExt}`;
+      const rawMime = params.mimeType || guessMimeType(name, "audio/mp4");
+      const type = (rawMime.split(";")[0] || "audio/mp4").trim().toLowerCase();
       fd.append("file", { uri: params.nativeUri, name, type } as unknown as Blob);
     } else {
       return { ok: false, error: "No audio recording captured." };
     }
     return await postFormData(params.baseUrl, params.authToken, fd);
-  } catch {
-    return { ok: false, error: "Network error while uploading voice note." };
+  } catch (err) {
+    return {
+      ok: false,
+      error:
+        err instanceof Error && err.message
+          ? `Voice note upload error: ${err.message}`
+          : "Network error while uploading voice note.",
+    };
   }
 }
 

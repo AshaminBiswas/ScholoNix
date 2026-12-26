@@ -21,7 +21,7 @@ export const oceanBlueTheme: ChatThemeDefinition = {
   artSecondary: "#3EA9F5",
   datePillBg: "rgba(255,255,255,0.84)",
   datePillText: "#25496B",
-  readTick: "#BAE6FD",
+  readTick: "#00E5FF",
   sentMeta: "rgba(255,255,255,0.86)",
   online: "#10B981",
   danger: "#DC2626",

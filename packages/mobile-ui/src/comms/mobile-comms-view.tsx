@@ -26,23 +26,18 @@ import {
   Image as ImageIcon,
   MessageSquarePlus,
   Mic,
-  MicOff,
   Phone,
   PhoneCall,
   PhoneIncoming,
   PhoneMissed,
   PhoneOff,
   Plus,
-  RefreshCw,
   Search,
   Send,
   ShieldCheck,
   Smile,
   Square,
   Video,
-  VideoOff,
-  Volume2,
-  VolumeX,
   X,
 } from "lucide-react-native";
 import {
@@ -61,22 +56,16 @@ import {
   startOutgoingCallertune,
 } from "./call-ringtone";
 import {
-  boostRemoteAudioTracks,
-  resetCallAudioMode,
-  setCallSpeakerMode,
-  startNativeCallAudioSession,
-} from "./call-audio";
-import {
   MessageNotificationBanner,
   type IncomingMessagePopup,
 } from "./messaging/MessageNotificationBanner";
+import { VoiceNotePlayer } from "./messaging/VoiceNotePlayer";
 import { getMessagingPalette } from "./messaging/theme";
 import {
-  resolveMobileRtcAdapter,
-  type RtcIceServer,
-  type RtcMediaStreamLike,
-  type RtcPeerConnectionLike,
-} from "./rtc-adapter";
+  isRealtimeKitCallSupported,
+  RealtimeKitCallView,
+  unlockWebAudioGesture,
+} from "./RealtimeKitCallView";
 import {
   pickAndUploadCommsMedia,
   resolveCommsAssetUrl,
@@ -84,6 +73,7 @@ import {
   type CommsMediaPickKind,
   type CommsUploadResult,
 } from "./media-picker";
+import { startVoiceNoteRecording, type VoiceRecorderSession } from "./voice-recorder";
 
 const QUICK_EMOJIS = ["😊", "🙏", "👍", "📚", "✅"];
 const DRIVER_QUICK_TEMPLATES = [
@@ -131,12 +121,6 @@ function formatShortTime(iso: string): string {
   }
 }
 
-function formatCallDuration(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
-
 interface ActiveMobileCallState {
   callId: string;
   roomId: string;
@@ -144,73 +128,13 @@ interface ActiveMobileCallState {
   peerName: string;
   callType: "AUDIO" | "VIDEO";
   phase: "RINGING" | "CONNECTING" | "CONNECTED";
+  meetingId: string;
+  authToken: string;
   muted: boolean;
   videoEnabled: boolean;
   speakerMuted: boolean;
   startedAtMs: number;
-}
-
-interface NativeAudioRecorderLike {
-  prepareToRecordAsync: () => Promise<void>;
-  record: () => void;
-  stop: () => Promise<void>;
-  uri: string | null;
-}
-
-function WebStreamVideo({
-  stream,
-  muted,
-  style,
-}: {
-  stream: RtcMediaStreamLike | null;
-  muted?: boolean;
-  style?: Record<string, unknown>;
-}) {
-  const ref = useRef<HTMLVideoElement | null>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (el && stream) {
-      el.srcObject = stream as unknown as MediaStream;
-      el.muted = Boolean(muted);
-      el.volume = 1.0;
-      void el.play().catch(() => {});
-    }
-  }, [stream, muted]);
-  if (Platform.OS !== "web") return null;
-  return React.createElement("video", {
-    ref,
-    autoPlay: true,
-    playsInline: true,
-    muted: Boolean(muted),
-    style: { width: "100%", height: "100%", objectFit: "cover", ...style },
-  });
-}
-
-function WebRemoteAudio({
-  stream,
-  muted,
-}: {
-  stream: RtcMediaStreamLike | null;
-  muted?: boolean;
-}) {
-  const ref = useRef<HTMLAudioElement | null>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (el && stream) {
-      el.srcObject = stream as unknown as MediaStream;
-      el.volume = 1.0;
-      el.muted = Boolean(muted);
-      void el.play().catch(() => {});
-    }
-  }, [stream, muted]);
-  if (Platform.OS !== "web" || !stream) return null;
-  return React.createElement("audio", {
-    ref,
-    autoPlay: true,
-    playsInline: true,
-    muted: Boolean(muted),
-    style: { display: "none" },
-  });
+  mediaStatus?: string;
 }
 
 /** Smooth 3-dot WhatsApp-style bouncing typing animation for native & web. */
@@ -239,12 +163,12 @@ function TypingDotsBubble({
           Animated.timing(val, {
             toValue: -5,
             duration: 280,
-            useNativeDriver: true,
+            useNativeDriver: Platform.OS !== "web",
           }),
           Animated.timing(val, {
             toValue: 0,
             duration: 280,
-            useNativeDriver: true,
+            useNativeDriver: Platform.OS !== "web",
           }),
           Animated.delay(Math.max(0, 420 - delay)),
         ]),
@@ -307,11 +231,30 @@ function mergeMessagesById(existing: UiMessage[], incoming: UiMessage[]): UiMess
     if (m.clientTempId) byTempId.set(m.clientTempId, m.id);
   }
   for (const m of incoming) {
+    let prev: UiMessage | undefined = byId.get(m.id);
     if (m.clientTempId && byTempId.has(m.clientTempId)) {
       const oldId = byTempId.get(m.clientTempId)!;
+      if (!prev) prev = byId.get(oldId);
       if (oldId !== m.id) byId.delete(oldId);
     }
-    byId.set(m.id, { ...m, _localState: undefined });
+    const preservedAttachment =
+      m.attachment ??
+      (prev?.attachment &&
+      (!m.attachmentId || m.attachmentId === prev.attachmentId || m.attachmentId === prev.attachment.id)
+        ? prev.attachment
+        : null);
+    const bestReceipt =
+      prev &&
+      ((prev.receiptStatus === "READ" && m.receiptStatus !== "READ") ||
+        (prev.receiptStatus === "DELIVERED" && m.receiptStatus === "SENT"))
+        ? prev.receiptStatus
+        : m.receiptStatus;
+    byId.set(m.id, {
+      ...m,
+      attachment: preservedAttachment,
+      receiptStatus: bestReceipt,
+      _localState: undefined,
+    });
   }
   return Array.from(byId.values()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
@@ -343,9 +286,9 @@ export function MobileCommsView({
   topSwitcher,
 }: MobileCommsViewProps) {
   const isDark = mode === "dark";
+  const palette = useMemo(() => getMessagingPalette(mode), [mode]);
   const isDriver = currentUserRole === "DRIVER";
   const isStudent = currentUserRole === "STUDENT";
-  const rtcAdapter = useMemo(() => resolveMobileRtcAdapter(), []);
 
   const cleanBaseUrl = useMemo(() => baseUrl.replace(/\/+$/, ""), [baseUrl]);
   const convCacheKey = `${cleanBaseUrl}:${currentUserId}`;
@@ -373,9 +316,6 @@ export function MobileCommsView({
   const [recording, setRecording] = useState(false);
   const [incomingCall, setIncomingCall] = useState<CommsCallIncomingPayload | null>(null);
   const [activeCall, setActiveCall] = useState<ActiveMobileCallState | null>(null);
-  const [localStream, setLocalStream] = useState<RtcMediaStreamLike | null>(null);
-  const [remoteStream, setRemoteStream] = useState<RtcMediaStreamLike | null>(null);
-  const [callElapsedSec, setCallElapsedSec] = useState(0);
 
   const socketRef = useRef<CommsRealtimeClient | null>(null);
   const selectedRoomIdRef = useRef<string | null>(null);
@@ -384,61 +324,30 @@ export function MobileCommsView({
   activeCallRef.current = activeCall;
   const incomingCallRef = useRef<CommsCallIncomingPayload | null>(null);
   incomingCallRef.current = incomingCall;
-  const pcRef = useRef<RtcPeerConnectionLike | null>(null);
-  const hasRemoteDescRef = useRef(false);
-  const pendingOfferRef = useRef<{
-    callId: string;
-    roomId: string;
-    fromUserId: string;
-    sdp: { type: "offer" | "answer" | "pranswer" | "rollback"; sdp?: string };
-  } | null>(null);
-  const localStreamRef = useRef<RtcMediaStreamLike | null>(null);
-  const remoteStreamRef = useRef<RtcMediaStreamLike | null>(null);
-  const pendingIceRef = useRef<Record<string, unknown>[]>([]);
-  const pendingAcceptPeerRef = useRef<{ callId: string; roomId: string; peerUserId: string } | null>(null);
-  const webRecorderRef = useRef<MediaRecorder | null>(null);
-  const nativeRecorderRef = useRef<NativeAudioRecorderLike | null>(null);
+  const voiceSessionRef = useRef<VoiceRecorderSession | null>(null);
   const listRef = useRef<FlatList<UiMessage> | null>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTypingEmitRef = useRef<number>(0);
+  const acceptingCallIdRef = useRef<string | null>(null);
+  const cancelledCallIdsRef = useRef<Set<string>>(new Set());
 
-  const cleanupCall = useCallback(() => {
-    try {
-      pcRef.current?.close();
-    } catch {
-      // Ignore close errors
+  const markCancelledCall = useCallback((callId: string) => {
+    const set = cancelledCallIdsRef.current;
+    if (set.size >= 60) {
+      const oldest = set.values().next().value;
+      if (oldest) set.delete(oldest);
     }
-    pcRef.current = null;
-    localStreamRef.current?.getTracks().forEach((t) => {
-      try {
-        t.stop();
-      } catch {
-        // Ignore stop errors
-      }
-    });
-    localStreamRef.current = null;
-    remoteStreamRef.current = null;
-    pendingIceRef.current = [];
-    hasRemoteDescRef.current = false;
-    pendingOfferRef.current = null;
-    pendingAcceptPeerRef.current = null;
-    setLocalStream(null);
-    setRemoteStream(null);
-    setActiveCall(null);
-    setCallElapsedSec(0);
-    void resetCallAudioMode();
+    set.add(callId);
   }, []);
 
-  useEffect(() => {
-    if (!activeCall) {
-      setCallElapsedSec(0);
-      return;
-    }
-    const id = setInterval(() => {
-      setCallElapsedSec(Math.max(0, Math.floor((Date.now() - activeCall.startedAtMs) / 1000)));
-    }, 1000);
-    return () => clearInterval(id);
-  }, [activeCall]);
+  const cleanupCall = useCallback(() => {
+    acceptingCallIdRef.current = null;
+    activeCallRef.current = null;
+    setActiveCall(null);
+  }, []);
+
+  const activeCallId = activeCall?.callId ?? null;
+  const activeCallPhase = activeCall?.phase ?? null;
 
   useEffect(() => {
     return () => {
@@ -447,171 +356,20 @@ export function MobileCommsView({
   }, [cleanupCall]);
 
   useEffect(() => {
-    if (!incomingCall || activeCall) return;
+    if (!incomingCall || activeCallId) return;
     const stopRingtone = startIncomingRingtone();
     return () => {
       stopRingtone();
     };
-  }, [incomingCall, activeCall]);
+  }, [incomingCall, activeCallId]);
 
   useEffect(() => {
-    if (!activeCall || activeCall.phase !== "RINGING") return;
+    if (!activeCallId || activeCallPhase !== "RINGING") return;
     const stopCallertune = startOutgoingCallertune();
     return () => {
       stopCallertune();
     };
-  }, [activeCall]);
-
-  const sendOfferToPeer = useCallback(
-    async (callId: string, roomId: string, peerUserId: string) => {
-      const pc = pcRef.current;
-      if (!pc) {
-        pendingAcceptPeerRef.current = { callId, roomId, peerUserId };
-        return;
-      }
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      socketRef.current?.emit("call:offer", {
-        callId,
-        roomId,
-        toUserId: peerUserId,
-        sdp: { type: offer.type, sdp: offer.sdp },
-      });
-    },
-    [],
-  );
-
-  const setupPeerConnection = useCallback(
-    async (
-      iceServers: RtcIceServer[],
-      callId: string,
-      roomId: string,
-      peerUserId: string,
-      callType: "AUDIO" | "VIDEO",
-    ) => {
-      // Wait for Android MODE_IN_COMMUNICATION to settle BEFORE AudioRecord opens (prevents static/crackling)
-      await startNativeCallAudioSession(callType);
-      const stream = await rtcAdapter.getUserMedia({
-        audio:
-          Platform.OS === "web"
-            ? {
-                echoCancellation: true,
-                noiseSuppression: true,
-                autoGainControl: true,
-                channelCount: { ideal: 1 },
-                sampleRate: { ideal: 48000 },
-              }
-            : {
-                googEchoCancellation: true,
-                googNoiseSuppression: true,
-                googAutoGainControl: true,
-                googHighpassFilter: true,
-              },
-        video: callType === "VIDEO" ? { facingMode: "user" } : false,
-      });
-      for (const track of stream.getAudioTracks()) {
-        track.enabled = true;
-      }
-      localStreamRef.current = stream;
-      setLocalStream(stream);
-
-      const pc = rtcAdapter.createPeerConnection(iceServers);
-      if (!pc) {
-        stream.getTracks().forEach((t) => t.stop());
-        throw new Error("WebRTC is unavailable in this runtime.");
-      }
-      pcRef.current = pc;
-
-      for (const track of stream.getTracks()) {
-        pc.addTrack(track, stream);
-      }
-
-      const collectedWebTracks = new Map<string, MediaStreamTrack>();
-      pc.ontrack = (ev) => {
-        if (Platform.OS === "web" && typeof MediaStream !== "undefined") {
-          const incomingStream = ev.streams?.[0] as unknown as MediaStream | undefined;
-          if (incomingStream) {
-            for (const t of incomingStream.getTracks()) {
-              collectedWebTracks.set(t.id, t);
-            }
-          }
-          const directTrack = (ev as unknown as { track?: MediaStreamTrack }).track;
-          if (directTrack) {
-            collectedWebTracks.set(directTrack.id, directTrack);
-          }
-          const fresh = new MediaStream(
-            Array.from(collectedWebTracks.values()),
-          ) as unknown as RtcMediaStreamLike;
-          remoteStreamRef.current = fresh;
-          setRemoteStream(fresh);
-          return;
-        }
-        const incoming = ev.streams?.[0];
-        if (incoming) {
-          boostRemoteAudioTracks(incoming, 0.95);
-          remoteStreamRef.current = incoming;
-          setRemoteStream(incoming);
-        } else {
-          const directTrack = (ev as unknown as {
-            track?: { kind?: string; enabled: boolean; _setVolume?: (v: number) => void };
-          }).track;
-          if (directTrack?.kind === "audio") {
-            directTrack.enabled = true;
-            directTrack._setVolume?.(0.95);
-          }
-        }
-      };
-
-      pc.onicecandidate = (ev) => {
-        if (ev.candidate) {
-          socketRef.current?.emit("call:ice", {
-            callId,
-            roomId,
-            toUserId: peerUserId,
-            candidate: ev.candidate.toJSON(),
-          });
-        }
-      };
-
-      const markConnected = () => {
-        // Avoid mid-call communication device reset that tears AudioTrack
-        setActiveCall((prev) =>
-          prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
-        );
-      };
-
-      pc.onconnectionstatechange = () => {
-        if (pc.connectionState === "connected") {
-          markConnected();
-        } else if (pc.connectionState === "failed") {
-          setStatusBanner(
-            "Call connection failed. Check Wi-Fi/4G or configure a TURN relay on your server.",
-          );
-          cleanupCall();
-        }
-      };
-
-      pc.oniceconnectionstatechange = () => {
-        if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
-          markConnected();
-        } else if (pc.iceConnectionState === "failed") {
-          setStatusBanner("Call connection failed. Check mobile data/Wi-Fi and retry.");
-          cleanupCall();
-        }
-      };
-
-      if (
-        pendingAcceptPeerRef.current &&
-        pendingAcceptPeerRef.current.callId === callId
-      ) {
-        const p = pendingAcceptPeerRef.current;
-        pendingAcceptPeerRef.current = null;
-        await sendOfferToPeer(p.callId, p.roomId, p.peerUserId);
-      }
-      return pc;
-    },
-    [cleanupCall, rtcAdapter, sendOfferToPeer],
-  );
+  }, [activeCallId, activeCallPhase]);
 
   const headers = useMemo(
     () => ({
@@ -733,9 +491,21 @@ export function MobileCommsView({
       const lastConfirmed = cached
         ? [...cached].reverse().find((m) => !m._localState)
         : undefined;
-      const qs = lastConfirmed
-        ? `limit=60&after=${encodeURIComponent(lastConfirmed.createdAt)}`
-        : "limit=60";
+      const hasPendingReceipts = cached
+        ? cached
+            .slice(-25)
+            .some(
+              (m) =>
+                !m._localState &&
+                m.senderId === currentUserId &&
+                m.messageType !== "CALL_EVENT" &&
+                m.receiptStatus !== "READ",
+            )
+        : false;
+      const qs =
+        lastConfirmed && !hasPendingReceipts
+          ? `limit=60&after=${encodeURIComponent(lastConfirmed.createdAt)}`
+          : "limit=60";
 
       try {
         const res = await fetch(
@@ -790,29 +560,53 @@ export function MobileCommsView({
     let sock: CommsRealtimeClient | null = null;
     setSocketState("connecting");
 
+    const fetchFreshTicket = async () => {
+      const res = await fetch(`${cleanBaseUrl}/api/school/comms/socket-token`, {
+        method: "POST",
+        headers,
+      });
+      if (!res.ok) return null;
+      const json = (await res.json()) as {
+        ticket: string;
+        realtimeUrl: string;
+        transport?: CommsRealtimeTransport;
+      };
+      return {
+        ticket: json.ticket,
+        realtimeUrl: resolveRealtimeUrlForDevice(json.realtimeUrl, cleanBaseUrl),
+        transport: json.transport,
+      };
+    };
+
     const connect = async () => {
       try {
-        const res = await fetch(`${cleanBaseUrl}/api/school/comms/socket-token`, {
-          method: "POST",
-          headers,
-        });
-        if (!res.ok || !active) {
-          setSocketState("rest");
+        const json = await fetchFreshTicket();
+        if (!active || !json) {
+          if (active) setSocketState("rest");
           return;
         }
-        const json = (await res.json()) as {
-          ticket: string;
-          realtimeUrl: string;
-          transport?: CommsRealtimeTransport;
-        };
-        if (!active) return;
 
-        const targetUrl = resolveRealtimeUrlForDevice(json.realtimeUrl, cleanBaseUrl);
+        const targetUrl = json.realtimeUrl;
         const useCfWs = isCloudflareWsHint(targetUrl, json.transport);
+        let initialTicketUsed = false;
         sock = useCfWs
-          ? createCommsWsClient(targetUrl, json.ticket)
+          ? createCommsWsClient(targetUrl, json.ticket, {
+              refreshTicket: async () => {
+                const next = await fetchFreshTicket();
+                return next ? { ticket: next.ticket, realtimeUrl: next.realtimeUrl } : null;
+              },
+            })
           : (io(targetUrl, {
-              auth: { token: json.ticket },
+              auth: (cb) => {
+                if (!initialTicketUsed) {
+                  initialTicketUsed = true;
+                  cb({ token: json.ticket });
+                  return;
+                }
+                void fetchFreshTicket().then((next) =>
+                  cb({ token: next?.ticket ?? json.ticket }),
+                );
+              },
               transports: ["websocket"],
               reconnection: true,
               reconnectionDelay: 500,
@@ -827,6 +621,22 @@ export function MobileCommsView({
             sock?.emit("conversation:join", { roomId: selectedRoomIdRef.current });
             void syncRoomMessages(selectedRoomIdRef.current);
           }
+          sock?.emit("call:sync", {}, (res) => {
+            if (!active || !res?.ok || !res.data?.calls?.length) return;
+            const liveIncoming = res.data.calls[0];
+            if (
+              liveIncoming &&
+              !activeCallRef.current &&
+              !incomingCallRef.current &&
+              !cancelledCallIdsRef.current.has(liveIncoming.callId)
+            ) {
+              setIncomingCall(liveIncoming);
+              sock?.emit("call:ringing", {
+                callId: liveIncoming.callId,
+                roomId: liveIncoming.roomId,
+              });
+            }
+          });
         });
         sock.on("disconnect", () => {
           if (active) setSocketState("rest");
@@ -912,78 +722,20 @@ export function MobileCommsView({
           }
         });
         sock.on("call:incoming", (payload) => {
+          if (cancelledCallIdsRef.current.has(payload.callId)) return;
           setIncomingCall(payload);
           sock?.emit("call:ringing", { callId: payload.callId, roomId: payload.roomId });
         });
-        sock.on("call:accepted", ({ callId, roomId, peerUserId }) => {
-          if (activeCallRef.current && activeCallRef.current.callId !== callId) return;
+        sock.on("call:accepted", ({ callId }) => {
+          if (
+            cancelledCallIdsRef.current.has(callId) ||
+            activeCallRef.current?.callId !== callId
+          ) {
+            return;
+          }
           setActiveCall((prev) =>
-            prev && prev.callId === callId ? { ...prev, phase: "CONNECTING" } : prev,
+            prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
           );
-          void sendOfferToPeer(callId, roomId, peerUserId);
-        });
-        sock.on("call:offer", async ({ callId, roomId, fromUserId, sdp }) => {
-          if (activeCallRef.current && activeCallRef.current.callId !== callId) return;
-          const pc = pcRef.current;
-          if (!pc) {
-            pendingOfferRef.current = { callId, roomId, fromUserId, sdp };
-            return;
-          }
-          try {
-            await pc.setRemoteDescription(rtcAdapter.createSessionDescription(sdp));
-            hasRemoteDescRef.current = true;
-            while (pendingIceRef.current.length > 0) {
-              const cand = pendingIceRef.current.shift()!;
-              await pc.addIceCandidate(rtcAdapter.createIceCandidate(cand)).catch(() => {});
-            }
-            const answer = await pc.createAnswer();
-            await pc.setLocalDescription(answer);
-            sock?.emit("call:answer", {
-              callId,
-              roomId,
-              toUserId: fromUserId,
-              sdp: { type: answer.type, sdp: answer.sdp },
-            });
-            setActiveCall((prev) =>
-              prev && prev.callId === callId && prev.phase === "RINGING"
-                ? { ...prev, phase: "CONNECTING" }
-                : prev,
-            );
-          } catch {
-            setStatusBanner("Could not establish media stream.");
-            cleanupCall();
-          }
-        });
-        sock.on("call:answer", async ({ callId, sdp }) => {
-          if (activeCallRef.current?.callId !== callId) return;
-          const pc = pcRef.current;
-          if (!pc) return;
-          try {
-            await pc.setRemoteDescription(rtcAdapter.createSessionDescription(sdp));
-            hasRemoteDescRef.current = true;
-            while (pendingIceRef.current.length > 0) {
-              const cand = pendingIceRef.current.shift()!;
-              await pc.addIceCandidate(rtcAdapter.createIceCandidate(cand)).catch(() => {});
-            }
-            setActiveCall((prev) =>
-              prev && prev.callId === callId && prev.phase === "RINGING"
-                ? { ...prev, phase: "CONNECTING" }
-                : prev,
-            );
-          } catch {
-            cleanupCall();
-          }
-        });
-        sock.on("call:ice", async ({ callId, candidate }) => {
-          if (activeCallRef.current?.callId && activeCallRef.current.callId !== callId) return;
-          const pc = pcRef.current;
-          if (!pc || !hasRemoteDescRef.current) {
-            pendingIceRef.current.push(candidate);
-            return;
-          }
-          await pc.addIceCandidate(rtcAdapter.createIceCandidate(candidate)).catch(() => {
-            pendingIceRef.current.push(candidate);
-          });
         });
         sock.on("call:declined", ({ callId }) => {
           if (activeCallRef.current?.callId === callId) {
@@ -992,6 +744,8 @@ export function MobileCommsView({
           }
         });
         sock.on("call:missed", ({ callId, roomId, callerUserId }) => {
+          markCancelledCall(callId);
+          if (acceptingCallIdRef.current === callId) acceptingCallIdRef.current = null;
           const inc = incomingCallRef.current;
           if (inc?.callId === callId) setIncomingCall(null);
           if (activeCallRef.current?.callId === callId) cleanupCall();
@@ -1018,6 +772,8 @@ export function MobileCommsView({
           );
         });
         sock.on("call:ended", ({ callId }) => {
+          markCancelledCall(callId);
+          if (acceptingCallIdRef.current === callId) acceptingCallIdRef.current = null;
           if (incomingCallRef.current?.callId === callId) setIncomingCall(null);
           if (activeCallRef.current?.callId === callId) cleanupCall();
         });
@@ -1041,8 +797,7 @@ export function MobileCommsView({
     convCacheKey,
     currentUserId,
     headers,
-    rtcAdapter,
-    sendOfferToPeer,
+    markCancelledCall,
     syncRoomMessages,
   ]);
 
@@ -1264,93 +1019,44 @@ export function MobileCommsView({
     setShowAttach(false);
     if (recording) {
       setRecording(false);
-      if (Platform.OS === "web" && webRecorderRef.current) {
-        webRecorderRef.current.stop();
-        webRecorderRef.current = null;
-        return;
-      }
-      if (nativeRecorderRef.current) {
-        const rec = nativeRecorderRef.current;
-        nativeRecorderRef.current = null;
-        setUploading(true);
-        try {
-          await rec.stop();
-          if (rec.uri) {
-            const uploaded = await uploadCommsAudioNote({
-              baseUrl: cleanBaseUrl,
-              authToken,
-              nativeUri: rec.uri,
-            });
-            await finalizeUpload(uploaded);
-          }
-        } catch {
-          setStatusBanner("Could not save voice note recording.");
-        } finally {
-          setUploading(false);
-        }
-      }
-      return;
-    }
-
-    if (Platform.OS === "web") {
+      const session = voiceSessionRef.current;
+      voiceSessionRef.current = null;
+      if (!session) return;
+      setUploading(true);
       try {
-        if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-          setStatusBanner("Voice recording is unavailable in this browser.");
+        const recorded = await session.stop();
+        if (!recorded) {
+          setStatusBanner("Recording was empty. Hold a bit longer and try again.");
           return;
         }
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const mimeType = MediaRecorder.isTypeSupported("audio/webm")
-          ? "audio/webm"
-          : "audio/ogg";
-        const rec = new MediaRecorder(stream, { mimeType });
-        const chunks: BlobPart[] = [];
-        rec.ondataavailable = (ev) => {
-          if (ev.data.size > 0) chunks.push(ev.data);
-        };
-        rec.onstop = () => {
-          stream.getTracks().forEach((t) => t.stop());
-          const blob = new Blob(chunks, { type: mimeType });
-          setUploading(true);
-          void uploadCommsAudioNote({
-            baseUrl: cleanBaseUrl,
-            authToken,
-            webBlob: blob,
-            mimeType,
-          })
-            .then(finalizeUpload)
-            .finally(() => setUploading(false));
-        };
-        webRecorderRef.current = rec;
-        rec.start();
-        setRecording(true);
-      } catch {
-        setStatusBanner("Microphone permission is required to record voice notes.");
+        const uploaded = await uploadCommsAudioNote({
+          baseUrl: cleanBaseUrl,
+          authToken,
+          webBlob: recorded.webBlob,
+          nativeUri: recorded.nativeUri,
+          fileName: recorded.fileName,
+          mimeType: recorded.mimeType,
+        });
+        await finalizeUpload(uploaded);
+      } catch (err) {
+        setStatusBanner(
+          err instanceof Error && err.message
+            ? `Could not save voice note: ${err.message}`
+            : "Could not save voice note recording.",
+        );
+      } finally {
+        setUploading(false);
       }
       return;
     }
 
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const expoAudio = require("expo-audio") as {
-        requestRecordingPermissionsAsync: () => Promise<{ granted: boolean }>;
-        setAudioModeAsync: (mode: { allowsRecording?: boolean; playsInSilentMode?: boolean }) => Promise<void>;
-        RecordingPresets: { HIGH_QUALITY: Record<string, unknown> };
-        AudioModule: { AudioRecorder: new (opts: Record<string, unknown>) => NativeAudioRecorderLike };
-      };
-      const perm = await expoAudio.requestRecordingPermissionsAsync();
-      if (!perm.granted) {
-        setStatusBanner("Microphone permission is required to record voice notes.");
-        return;
-      }
-      await expoAudio.setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
-      const rec = new expoAudio.AudioModule.AudioRecorder(expoAudio.RecordingPresets.HIGH_QUALITY);
-      await rec.prepareToRecordAsync();
-      rec.record();
-      nativeRecorderRef.current = rec;
-      setRecording(true);
-    } catch {
-      setStatusBanner("Voice notes require an EAS dev/production build with microphone access.");
+    const started = await startVoiceNoteRecording();
+    if (!started.ok || !started.session) {
+      setStatusBanner(started.error || "Could not start voice recording.");
+      return;
     }
+    voiceSessionRef.current = started.session;
+    setRecording(true);
   };
 
   const handleOpenAttachment = async (downloadUrl: string, fileName: string) => {
@@ -1379,19 +1085,68 @@ export function MobileCommsView({
     });
   };
 
-  const triggerCall = (callType: "AUDIO" | "VIDEO") => {
-    if (!selectedRoom?.otherParticipant) {
-      setStatusBanner("Select a direct conversation to call.");
+  const triggerCall = async (callType: "AUDIO" | "VIDEO") => {
+    if (!selectedRoom) {
+      setStatusBanner("Select a conversation to call.");
       return;
     }
+    unlockWebAudioGesture();
     if (isDriver && callType === "VIDEO") {
       setStatusBanner("Video calls are disabled for driver safety. Use audio call.");
       return;
     }
-    if (!rtcAdapter.isSupported) {
+    if (!isRealtimeKitCallSupported()) {
       setStatusBanner(
-        "Live audio/video calling uses react-native-webrtc inside an EAS dev/production build.",
+        "Live audio/video calling uses Cloudflare RealtimeKit inside an EAS dev/production build.",
       );
+      return;
+    }
+    if (!selectedRoom.otherParticipant && (selectedRoom.type === "GROUP" || selectedRoom.type === "CLASS")) {
+      try {
+        const res = await fetch(`${cleanBaseUrl}/api/school/comms/calls/session`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ roomId: selectedRoom.id, callType }),
+        });
+        const data = (await res.json()) as {
+          configured?: boolean;
+          meetingId?: string;
+          authToken?: string;
+          callId?: string | null;
+          message?: string;
+          error?: { message?: string };
+        };
+        if (!res.ok || !data.configured || !data.meetingId || !data.authToken) {
+          setStatusBanner(
+            data.message ||
+              data.error?.message ||
+              "Group calls require CF_ACCOUNT_ID, CF_REALTIME_APP_ID, and CF_API_TOKEN.",
+          );
+          return;
+        }
+        const nextCall: ActiveMobileCallState = {
+          callId: data.callId || `group:${selectedRoom.id}`,
+          roomId: selectedRoom.id,
+          peerUserId: "group",
+          peerName: selectedRoom.title,
+          callType,
+          phase: "CONNECTED",
+          meetingId: data.meetingId,
+          authToken: data.authToken,
+          muted: false,
+          videoEnabled: callType === "VIDEO",
+          speakerMuted: false,
+          startedAtMs: Date.now(),
+        };
+        activeCallRef.current = nextCall;
+        setActiveCall(nextCall);
+      } catch {
+        setStatusBanner("Unable to connect to Cloudflare RealtimeKit group call.");
+      }
+      return;
+    }
+    if (!selectedRoom.otherParticipant) {
+      setStatusBanner("Select a direct or class/group conversation to call.");
       return;
     }
     if (!socketRef.current?.connected) {
@@ -1401,6 +1156,7 @@ export function MobileCommsView({
     const peerUserId = selectedRoom.otherParticipant.userId;
     const peerName = selectedRoom.otherParticipant.name ?? selectedRoom.title;
     const roomId = selectedRoom.id;
+
     socketRef.current.emit(
       "call:initiate",
       {
@@ -1409,36 +1165,27 @@ export function MobileCommsView({
         targetUserIds: [peerUserId],
         tripId: activeTripId ?? selectedRoom.tripId ?? undefined,
       },
-      async (res) => {
-        if (!res.ok || !res.data) {
-          setStatusBanner(res.error || "Unable to start call.");
+      (res) => {
+        if (!res.ok || !res.data || !res.data.meetingId || !res.data.authToken) {
+          setStatusBanner(res.error || "Unable to start Cloudflare RealtimeKit call.");
           return;
         }
-        setActiveCall({
+        const nextCall: ActiveMobileCallState = {
           callId: res.data.callId,
           roomId,
           peerUserId,
           peerName,
           callType,
           phase: "RINGING",
+          meetingId: res.data.meetingId,
+          authToken: res.data.authToken,
           muted: false,
           videoEnabled: callType === "VIDEO",
           speakerMuted: false,
           startedAtMs: Date.now(),
-        });
-        try {
-          await setupPeerConnection(
-            res.data.iceServers as RtcIceServer[],
-            res.data.callId,
-            roomId,
-            peerUserId,
-            callType,
-          );
-        } catch {
-          setStatusBanner("Microphone/camera permission is required to place calls.");
-          socketRef.current?.emit("call:end", { callId: res.data.callId, roomId });
-          cleanupCall();
-        }
+        };
+        activeCallRef.current = nextCall;
+        setActiveCall(nextCall);
       },
     );
   };
@@ -1446,49 +1193,65 @@ export function MobileCommsView({
   const acceptIncomingCall = async () => {
     const payload = incomingCall;
     if (!payload) return;
+    unlockWebAudioGesture();
+    if (
+      cancelledCallIdsRef.current.has(payload.callId) ||
+      acceptingCallIdRef.current === payload.callId ||
+      activeCallRef.current?.callId === payload.callId
+    ) {
+      return;
+    }
+    acceptingCallIdRef.current = payload.callId;
     setIncomingCall(null);
-    if (!rtcAdapter.isSupported) {
+    if (!isRealtimeKitCallSupported()) {
+      acceptingCallIdRef.current = null;
       setStatusBanner(
-        "Live audio/video calling uses react-native-webrtc inside an EAS dev/production build.",
+        "Live audio/video calling uses Cloudflare RealtimeKit inside an EAS dev/production build.",
       );
       socketRef.current?.emit("call:decline", { callId: payload.callId, roomId: payload.roomId });
       return;
     }
-    try {
-      await setupPeerConnection(
-        payload.iceServers as RtcIceServer[],
-        payload.callId,
-        payload.roomId,
-        payload.caller.userId,
-        payload.callType,
-      );
-      setActiveCall({
-        callId: payload.callId,
-        roomId: payload.roomId,
-        peerUserId: payload.caller.userId,
-        peerName: payload.caller.name,
-        callType: payload.callType,
-        phase: "CONNECTING",
-        muted: false,
-        videoEnabled: payload.callType === "VIDEO",
-        speakerMuted: false,
-        startedAtMs: Date.now(),
-      });
-      socketRef.current?.emit(
-        "call:accept",
-        { callId: payload.callId, roomId: payload.roomId },
-        (res) => {
-          if (!res.ok) {
-            setStatusBanner(res.error || "Call is no longer available.");
-            cleanupCall();
-          }
-        },
-      );
-    } catch {
-      setStatusBanner("Microphone/camera permission is required to answer calls.");
-      socketRef.current?.emit("call:decline", { callId: payload.callId, roomId: payload.roomId });
-      cleanupCall();
-    }
+    socketRef.current?.emit(
+      "call:accept",
+      { callId: payload.callId, roomId: payload.roomId },
+      (res) => {
+        if (
+          cancelledCallIdsRef.current.has(payload.callId) ||
+          acceptingCallIdRef.current !== payload.callId
+        ) {
+          cleanupCall();
+          return;
+        }
+        if (!res.ok || !res.data) {
+          setStatusBanner(res.error || "Call is no longer available.");
+          cleanupCall();
+          return;
+        }
+        const meetingId = res.data.meetingId || payload.meetingId;
+        const authToken = res.data.authToken || payload.authToken;
+        if (!meetingId || !authToken) {
+          setStatusBanner("Cloudflare RealtimeKit token missing for call.");
+          cleanupCall();
+          return;
+        }
+        const nextCall: ActiveMobileCallState = {
+          callId: payload.callId,
+          roomId: payload.roomId,
+          peerUserId: payload.caller.userId,
+          peerName: payload.caller.name,
+          callType: payload.callType,
+          phase: "CONNECTED",
+          meetingId,
+          authToken,
+          muted: false,
+          videoEnabled: payload.callType === "VIDEO",
+          speakerMuted: false,
+          startedAtMs: Date.now(),
+        };
+        activeCallRef.current = nextCall;
+        setActiveCall(nextCall);
+      },
+    );
   };
 
   const handleTypingChange = (txt: string) => {
@@ -1901,21 +1664,36 @@ export function MobileCommsView({
                         </View>
                       ) : null}
                       {item.attachment && item.attachment.downloadUrl ? (
-                        <Pressable
-                          onPress={() =>
-                            void handleOpenAttachment(
-                              item.attachment!.downloadUrl,
-                              item.attachment!.fileName,
-                            )
-                          }
-                          style={styles.attRowMine}
-                        >
-                          <FileText size={15} color="#00D9FF" />
-                          <Text numberOfLines={1} style={{ fontSize: 11, fontWeight: "700", color: "#FFFFFF", flex: 1 }}>
-                            {item.attachment.fileName}
-                          </Text>
-                          <Download size={14} color="#FFFFFF" />
-                        </Pressable>
+                        item.messageType === "AUDIO" ? (
+                          <VoiceNotePlayer
+                            url={resolveCommsAssetUrl(cleanBaseUrl, item.attachment.downloadUrl)}
+                            authToken={authToken}
+                            isMine
+                            palette={palette}
+                            onFallbackOpen={() =>
+                              void handleOpenAttachment(
+                                item.attachment!.downloadUrl,
+                                item.attachment!.fileName,
+                              )
+                            }
+                          />
+                        ) : (
+                          <Pressable
+                            onPress={() =>
+                              void handleOpenAttachment(
+                                item.attachment!.downloadUrl,
+                                item.attachment!.fileName,
+                              )
+                            }
+                            style={styles.attRowMine}
+                          >
+                            <FileText size={15} color="#00D9FF" />
+                            <Text numberOfLines={1} style={{ fontSize: 11, fontWeight: "700", color: "#FFFFFF", flex: 1 }}>
+                              {item.attachment.fileName}
+                            </Text>
+                            <Download size={14} color="#FFFFFF" />
+                          </Pressable>
+                        )
                       ) : null}
                       <Text style={{ color: "#FFFFFF", fontSize: 13.5 }}>{item.body}</Text>
                       <View style={styles.tickRow}>
@@ -1959,24 +1737,39 @@ export function MobileCommsView({
                         {item.senderName}
                       </Text>
                       {item.attachment && item.attachment.downloadUrl ? (
-                        <Pressable
-                          onPress={() =>
-                            void handleOpenAttachment(
-                              item.attachment!.downloadUrl,
-                              item.attachment!.fileName,
-                            )
-                          }
-                          style={[
-                            styles.attRow,
-                            { backgroundColor: isDark ? "#1D183D" : "#F0EBFE", padding: 6, borderRadius: 8 },
-                          ]}
-                        >
-                          <FileText size={16} color="#00D9FF" />
-                          <Text numberOfLines={1} style={{ fontSize: 11, fontWeight: "700", color: textMain, flex: 1 }}>
-                            {item.attachment.fileName}
-                          </Text>
-                          <Download size={14} color={textMuted} />
-                        </Pressable>
+                        item.messageType === "AUDIO" ? (
+                          <VoiceNotePlayer
+                            url={resolveCommsAssetUrl(cleanBaseUrl, item.attachment.downloadUrl)}
+                            authToken={authToken}
+                            isMine={false}
+                            palette={palette}
+                            onFallbackOpen={() =>
+                              void handleOpenAttachment(
+                                item.attachment!.downloadUrl,
+                                item.attachment!.fileName,
+                              )
+                            }
+                          />
+                        ) : (
+                          <Pressable
+                            onPress={() =>
+                              void handleOpenAttachment(
+                                item.attachment!.downloadUrl,
+                                item.attachment!.fileName,
+                              )
+                            }
+                            style={[
+                              styles.attRow,
+                              { backgroundColor: isDark ? "#1D183D" : "#F0EBFE", padding: 6, borderRadius: 8 },
+                            ]}
+                          >
+                            <FileText size={16} color="#00D9FF" />
+                            <Text numberOfLines={1} style={{ fontSize: 11, fontWeight: "700", color: textMain, flex: 1 }}>
+                              {item.attachment.fileName}
+                            </Text>
+                            <Download size={14} color={textMuted} />
+                          </Pressable>
+                        )
                       ) : null}
                       <Text style={{ color: textMain, fontSize: 13.5 }}>{item.body}</Text>
                       <Text style={{ fontSize: 9.5, color: textMuted, alignSelf: "flex-end", marginTop: 2 }}>
@@ -2184,200 +1977,39 @@ export function MobileCommsView({
         </View>
       </Modal>
 
-      {/* Active Call HUD (Native RTCView + Web video/audio + live timer + full controls) */}
-      <Modal visible={Boolean(activeCall)} transparent animationType="fade">
+      {/* Active Call HUD (Cloudflare RealtimeKit Web + Native Mobile) */}
+      {activeCall ? (
+      <Modal visible transparent animationType="fade">
         <View style={styles.modalOverlay}>
-          <LinearGradient colors={["#070922", "#11153A", "#23104C"]} style={styles.callCardFull}>
-            <View style={{ alignItems: "center" }}>
-              <Text style={{ color: "#22D3EE", fontSize: 11, fontWeight: "800" }}>
-                {activeCall?.callType === "VIDEO" ? "VIDEO CALL" : "AUDIO CALL"} • {activeCall?.phase}
-              </Text>
-              <Text style={{ color: "#FFFFFF", fontSize: 22, fontWeight: "800", marginTop: 6 }}>
-                {activeCall?.peerName}
-              </Text>
-              <Text style={{ color: "rgba(255,255,255,0.75)", fontSize: 12, marginTop: 2 }}>
-                {formatCallDuration(callElapsedSec)} • Encrypted WebRTC
-              </Text>
-            </View>
-
-            <View style={styles.videoStage}>
-              <WebRemoteAudio stream={remoteStream} muted={activeCall?.speakerMuted} />
-              {activeCall?.callType === "VIDEO" && remoteStream ? (
-                Platform.OS === "web" ? (
-                  <WebStreamVideo stream={remoteStream} muted />
-                ) : rtcAdapter.RTCViewComponent ? (
-                  React.createElement(
-                    rtcAdapter.RTCViewComponent as React.ComponentType<{
-                      streamURL: string;
-                      style: Record<string, unknown>;
-                      objectFit?: string;
-                    }>,
-                    {
-                      streamURL: remoteStream.toURL?.() ?? "",
-                      style: { width: "100%", height: "100%" },
-                      objectFit: "cover",
-                    },
-                  )
-                ) : null
-              ) : (
-                <View style={{ alignItems: "center", gap: 12 }}>
-                  <LinearGradient colors={["#1535D9", "#6815F5"]} style={styles.callAvatar}>
-                    <Text style={{ color: "#FFFFFF", fontSize: 28, fontWeight: "800" }}>
-                      {(activeCall?.peerName ?? "U").slice(0, 2).toUpperCase()}
-                    </Text>
-                  </LinearGradient>
-                  <Text style={{ color: "rgba(255,255,255,0.78)", fontSize: 13, fontWeight: "600" }}>
-                    {activeCall?.phase === "CONNECTED" ? "Connected" : "Connecting..."}
-                  </Text>
-                </View>
-              )}
-
-              {activeCall?.callType === "VIDEO" && localStream ? (
-                <View style={styles.localPip}>
-                  {Platform.OS === "web" ? (
-                    <WebStreamVideo stream={localStream} muted />
-                  ) : rtcAdapter.RTCViewComponent ? (
-                    React.createElement(
-                      rtcAdapter.RTCViewComponent as React.ComponentType<{
-                        streamURL: string;
-                        style: Record<string, unknown>;
-                        objectFit?: string;
-                        mirror?: boolean;
-                        zOrder?: number;
-                      }>,
-                      {
-                        streamURL: localStream.toURL?.() ?? "",
-                        style: { width: "100%", height: "100%" },
-                        objectFit: "cover",
-                        mirror: true,
-                        zOrder: 1,
-                      },
-                    )
-                  ) : null}
-                </View>
-              ) : null}
-            </View>
-
-            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 12 }}>
-              <Pressable
-                onPress={() => {
-                  setActiveCall((p) => {
-                    if (!p) return null;
-                    const nextMuted = !p.muted;
-                    localStreamRef.current?.getAudioTracks().forEach((t) => {
-                      t.enabled = !nextMuted;
-                    });
-                    socketRef.current?.emit("call:media-state", {
-                      callId: p.callId,
-                      roomId: p.roomId,
-                      userId: currentUserId,
-                      audioMuted: nextMuted,
-                      videoEnabled: p.videoEnabled,
-                      screenSharing: false,
-                      speakerOn: !p.speakerMuted,
-                    });
-                    return { ...p, muted: nextMuted };
-                  });
-                }}
-                style={[
-                  styles.callCircle,
-                  { backgroundColor: activeCall?.muted ? "#EF4444" : "rgba(255,255,255,0.18)" },
-                ]}
-              >
-                {activeCall?.muted ? (
-                  <MicOff size={22} color="#FFFFFF" />
-                ) : (
-                  <Mic size={22} color="#FFFFFF" />
-                )}
-              </Pressable>
-
-              {activeCall?.callType === "VIDEO" ? (
-                <>
-                  <Pressable
-                    onPress={() => {
-                      setActiveCall((p) => {
-                        if (!p) return null;
-                        const nextEnabled = !p.videoEnabled;
-                        localStreamRef.current?.getVideoTracks().forEach((t) => {
-                          t.enabled = nextEnabled;
-                        });
-                        return { ...p, videoEnabled: nextEnabled };
-                      });
-                    }}
-                    style={[
-                      styles.callCircle,
-                      {
-                        backgroundColor: !activeCall.videoEnabled
-                          ? "#EF4444"
-                          : "rgba(255,255,255,0.18)",
-                      },
-                    ]}
-                  >
-                    {activeCall.videoEnabled ? (
-                      <Video size={22} color="#FFFFFF" />
-                    ) : (
-                      <VideoOff size={22} color="#FFFFFF" />
-                    )}
-                  </Pressable>
-                  <Pressable
-                    onPress={() => {
-                      const track = localStreamRef.current?.getVideoTracks()[0];
-                      if (track?._switchCamera) {
-                        track._switchCamera();
-                      } else {
-                        setStatusBanner("Camera switch is available on native mobile devices.");
-                      }
-                    }}
-                    style={[styles.callCircle, { backgroundColor: "rgba(255,255,255,0.18)" }]}
-                  >
-                    <RefreshCw size={20} color="#FFFFFF" />
-                  </Pressable>
-                </>
-              ) : null}
-
-              <Pressable
-                onPress={() =>
-                  setActiveCall((p) => {
-                    if (!p) return null;
-                    const nextSpeakerMuted = !p.speakerMuted;
-                    void setCallSpeakerMode(!nextSpeakerMuted);
-                    return { ...p, speakerMuted: nextSpeakerMuted };
-                  })
-                }
-                style={[
-                  styles.callCircle,
-                  {
-                    backgroundColor: activeCall?.speakerMuted
-                      ? "#F59E0B"
-                      : "#10B981",
-                  },
-                ]}
-              >
-                {activeCall?.speakerMuted ? (
-                  <VolumeX size={21} color="#FFFFFF" />
-                ) : (
-                  <Volume2 size={21} color="#FFFFFF" />
-                )}
-              </Pressable>
-
-              <Pressable
-                onPress={() => {
-                  if (activeCall) {
-                    socketRef.current?.emit("call:end", {
-                      callId: activeCall.callId,
-                      roomId: activeCall.roomId,
-                    });
-                  }
-                  cleanupCall();
-                }}
-                style={[styles.callCircle, { backgroundColor: "#EF4444" }]}
-              >
-                <PhoneOff size={22} color="#FFFFFF" />
-              </Pressable>
-            </View>
-          </LinearGradient>
+          <RealtimeKitCallView
+            authToken={activeCall.authToken}
+            callId={activeCall.callId}
+            roomId={activeCall.roomId}
+            title={activeCall.peerName}
+            callType={activeCall.callType}
+            phase={activeCall.phase}
+            startedAtMs={activeCall.startedAtMs}
+            onConnected={() => {
+              setActiveCall((prev) =>
+                prev && prev.callId === activeCall.callId && prev.phase !== "CONNECTED"
+                  ? { ...prev, phase: "CONNECTED" }
+                  : prev,
+              );
+            }}
+            onEndCall={(reason) => {
+              if (!activeCall.callId.startsWith("group:")) {
+                socketRef.current?.emit("call:end", {
+                  callId: activeCall.callId,
+                  roomId: activeCall.roomId,
+                  reason,
+                });
+              }
+              cleanupCall();
+            }}
+          />
         </View>
       </Modal>
+      ) : null}
     </View>
   );
 }

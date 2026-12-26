@@ -20,7 +20,14 @@ export function MessageStatus({
     return <Clock size={12} color={palette.sentMeta} accessibilityLabel="Sending" />;
   }
   if (receiptStatus === "READ") {
-    return <CheckCheck size={14} color={palette.readTick} accessibilityLabel="Read" />;
+    return (
+      <CheckCheck
+        size={14}
+        strokeWidth={2.5}
+        color={palette.readTick}
+        accessibilityLabel="Read"
+      />
+    );
   }
   if (receiptStatus === "DELIVERED") {
     return <CheckCheck size={14} color={palette.sentMeta} accessibilityLabel="Delivered" />;

@@ -259,15 +259,23 @@ export default function CampusFeesScreen() {
   useEffect(() => {
     if (!isFocused || !trackedOrderId) return;
     let lastState = AppState.currentState;
+    let resumeTimer: ReturnType<typeof setTimeout> | null = null;
     const sub = AppState.addEventListener("change", (nextState) => {
       const returnedToForeground =
         (lastState === "background" || lastState === "inactive") && nextState === "active";
       lastState = nextState;
       if (returnedToForeground) {
-        void syncOrderAndPortalNow(trackedOrderId);
+        if (resumeTimer) clearTimeout(resumeTimer);
+        resumeTimer = setTimeout(() => {
+          resumeTimer = null;
+          void syncOrderAndPortalNow(trackedOrderId);
+        }, 0);
       }
     });
-    return () => sub.remove();
+    return () => {
+      sub.remove();
+      if (resumeTimer) clearTimeout(resumeTimer);
+    };
   }, [isFocused, syncOrderAndPortalNow, trackedOrderId]);
 
   // Poll only while user actively has a payment order modal open

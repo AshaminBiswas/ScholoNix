@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ArrowLeft,
   ArrowUp,
+  AtSign,
   Camera,
   Check,
   CheckCheck,
@@ -30,16 +31,23 @@ import {
   Smile,
   Square,
   Trash2,
+  Users,
   Video,
   X,
 } from "lucide-react";
 import {
+  assignUniqueUsernames,
+  extractActiveMentionQuery,
+  extractMentionedUsernames,
+  insertMentionAtQuery,
+  parseTextWithMentions,
   resolveChatKeyboardLanguage,
   type ChatKeyboardLangCode,
   type CommsCallIncomingPayload,
   type CommsCallLogDTO,
   type CommsConversationDTO,
   type CommsMessageDTO,
+  type CommsParticipantDTO,
   type TenantCommsSettingsDTO,
 } from "@scholonix/comms-contracts";
 import { useCommsSocket } from "./use-comms-socket";
@@ -116,6 +124,10 @@ export function CommsRealtimeWorkspace({
   const [hasMoreOlder, setHasMoreOlder] = useState(false);
   const [roomThemes, setRoomThemes] = useState<Record<string, WebChatRoomThemeId>>({});
   const [themePickerOpen, setThemePickerOpen] = useState(false);
+  const [groupMembersOpen, setGroupMembersOpen] = useState(false);
+  const [groupParticipants, setGroupParticipants] = useState<CommsParticipantDTO[]>([]);
+  const [groupMembersLoading, setGroupMembersLoading] = useState(false);
+  const [groupMemberSearch, setGroupMemberSearch] = useState("");
   const [callLogs, setCallLogs] = useState<CommsCallLogDTO[]>([]);
   const [draft, setDraft] = useState("");
   const [replyTo, setReplyTo] = useState<CommsMessageDTO | null>(null);
@@ -149,27 +161,10 @@ export function CommsRealtimeWorkspace({
 
   const [incomingCall, setIncomingCall] = useState<CommsCallIncomingPayload | null>(null);
   const [activeCall, setActiveCall] = useState<ActiveCallUiState | null>(null);
-  const [localStream, setLocalStream] = useState<MediaStream | null>(null);
-  const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
-  const [audioMuted, setAudioMuted] = useState(false);
-  const [videoEnabled, setVideoEnabled] = useState(true);
-  const [screenSharing, setScreenSharing] = useState(false);
-  const [speakerMuted, setSpeakerMuted] = useState(false);
 
-  const pcRef = useRef<RTCPeerConnection | null>(null);
-  const localStreamRef = useRef<MediaStream | null>(null);
-  const cameraTrackRef = useRef<MediaStreamTrack | null>(null);
-  const screenStreamRef = useRef<MediaStream | null>(null);
-  const facingModeRef = useRef<"user" | "environment">("user");
-  const pendingIceRef = useRef<RTCIceCandidateInit[]>([]);
-  const pendingAcceptPeerRef = useRef<{ callId: string; roomId: string; peerUserId: string } | null>(null);
-  const pendingOfferRef = useRef<{
-    callId: string;
-    roomId: string;
-    fromUserId: string;
-    sdp: RTCSessionDescriptionInit;
-  } | null>(null);
-  const statsTimerRef = useRef<number | null>(null);
+  const acceptingCallIdRef = useRef<string | null>(null);
+  const cancelledCallIdsRef = useRef<Set<string>>(new Set());
+  const urlRoomInitializedRef = useRef(false);
   const activeCallRef = useRef<ActiveCallUiState | null>(null);
   activeCallRef.current = activeCall;
   const incomingCallRef = useRef<CommsCallIncomingPayload | null>(null);
@@ -220,27 +215,19 @@ export function CommsRealtimeWorkspace({
     [conversations, selectedRoomId],
   );
 
-  const cleanupCall = useCallback(() => {
-    if (statsTimerRef.current !== null) {
-      window.clearInterval(statsTimerRef.current);
-      statsTimerRef.current = null;
+  const markCancelledCall = useCallback((callId: string) => {
+    const set = cancelledCallIdsRef.current;
+    if (set.size >= 60) {
+      const oldest = set.values().next().value;
+      if (oldest) set.delete(oldest);
     }
-    pcRef.current?.close();
-    pcRef.current = null;
-    localStreamRef.current?.getTracks().forEach((t) => t.stop());
-    localStreamRef.current = null;
-    screenStreamRef.current?.getTracks().forEach((t) => t.stop());
-    screenStreamRef.current = null;
-    cameraTrackRef.current?.stop();
-    cameraTrackRef.current = null;
-    pendingIceRef.current = [];
-    pendingAcceptPeerRef.current = null;
-    pendingOfferRef.current = null;
-    setLocalStream(null);
-    setRemoteStream(null);
+    set.add(callId);
+  }, []);
+
+  const cleanupCall = useCallback(() => {
+    acceptingCallIdRef.current = null;
+    activeCallRef.current = null;
     setActiveCall(null);
-    setScreenSharing(false);
-    setAudioMuted(false);
   }, []);
 
   useEffect(() => {
@@ -254,6 +241,23 @@ export function CommsRealtimeWorkspace({
     const id = window.setTimeout(() => setMsgPopup(null), 4200);
     return () => window.clearTimeout(id);
   }, [msgPopup]);
+
+  const loadGroupParticipants = useCallback(async (roomId: string) => {
+    setGroupMembersLoading(true);
+    try {
+      const res = await fetch(`/api/school/comms/conversations/${roomId}`);
+      if (!res.ok) return;
+      const data = (await res.json()) as { participants?: CommsParticipantDTO[] };
+      if (selectedRoomIdRef.current !== roomId) return;
+      setGroupParticipants(assignUniqueUsernames(data.participants ?? []));
+    } catch {
+      // Keep existing list on transient error
+    } finally {
+      if (selectedRoomIdRef.current === roomId) {
+        setGroupMembersLoading(false);
+      }
+    }
+  }, []);
 
   const loadConversations = useCallback(async () => {
     const params = new URLSearchParams({ filter });
@@ -384,12 +388,22 @@ export function CommsRealtimeWorkspace({
       onMessageNew: ({ roomId, message }) => {
         const prevList = messagesCacheRef.current.get(roomId) ?? [];
         const byId = new Map(prevList.map((m) => [m.id, m]));
+        let matchedPrev: CommsMessageDTO | undefined = byId.get(message.id);
         for (const m of prevList) {
           if (message.clientTempId && m.clientTempId === message.clientTempId && m.id !== message.id) {
+            if (!matchedPrev) matchedPrev = m;
             byId.delete(m.id);
           }
         }
-        byId.set(message.id, message);
+        const preservedAttachment =
+          message.attachment ??
+          (matchedPrev?.attachment &&
+          (!message.attachmentId ||
+            message.attachmentId === matchedPrev.attachmentId ||
+            message.attachmentId === matchedPrev.attachment.id)
+            ? matchedPrev.attachment
+            : null);
+        byId.set(message.id, { ...message, attachment: preservedAttachment });
         const merged = Array.from(byId.values()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
         messagesCacheRef.current.set(roomId, merged);
         writeWebCachedRoom(currentUserId, roomId, merged);
@@ -465,7 +479,7 @@ export function CommsRealtimeWorkspace({
         bumpConvInMemory(roomId, previewText, message.createdAt, roomId !== selectedRoomIdRef.current && message.senderId !== currentUserId);
       },
       onMessageUpdated: ({ roomId, message }) => {
-        const cached = messagesCacheRef.current.get(roomId);
+        const cached = messagesCacheRef.current.get(roomId) ?? readWebCachedRoom(currentUserId, roomId)?.messages;
         if (cached) {
           const next = cached.map((m) =>
             m.id === message.id
@@ -473,23 +487,43 @@ export function CommsRealtimeWorkspace({
               : m,
           );
           messagesCacheRef.current.set(roomId, next);
+          writeWebCachedRoom(currentUserId, roomId, next);
           if (roomId === selectedRoomIdRef.current) setMessages(next);
+          return;
+        }
+        if (roomId === selectedRoomIdRef.current) {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === message.id
+                ? { ...m, body: message.body, editedAt: message.editedAt, updatedAt: message.updatedAt }
+                : m,
+            ),
+          );
         }
       },
       onMessageDeleted: ({ roomId, messageId }) => {
-        if (roomId !== selectedRoomIdRef.current) return;
-        setMessages((prev) =>
-          prev.map((m) =>
+        const deletedAt = new Date().toISOString();
+        const patchDeleted = (list: CommsMessageDTO[]) =>
+          list.map((m) =>
             m.id === messageId
-              ? { ...m, body: "This message was deleted.", deletedAt: new Date().toISOString() }
+              ? { ...m, body: "This message was deleted.", deletedAt }
               : m,
-          ),
-        );
+          );
+        const cached = messagesCacheRef.current.get(roomId) ?? readWebCachedRoom(currentUserId, roomId)?.messages;
+        if (cached) {
+          const next = patchDeleted(cached);
+          messagesCacheRef.current.set(roomId, next);
+          writeWebCachedRoom(currentUserId, roomId, next);
+          if (roomId === selectedRoomIdRef.current) setMessages(next);
+          return;
+        }
+        if (roomId === selectedRoomIdRef.current) {
+          setMessages((prev) => patchDeleted(prev));
+        }
       },
       onReaction: ({ roomId, messageId, userId, emoji, added }) => {
-        if (roomId !== selectedRoomId) return;
-        setMessages((prev) =>
-          prev.map((m) => {
+        const applyReaction = (list: CommsMessageDTO[]) =>
+          list.map((m) => {
             if (m.id !== messageId) return m;
             const next = [...m.reactions];
             const idx = next.findIndex((r) => r.emoji === emoji);
@@ -525,8 +559,18 @@ export function CommsRealtimeWorkspace({
               }
             }
             return { ...m, reactions: next };
-          }),
-        );
+          });
+        const cached = messagesCacheRef.current.get(roomId) ?? readWebCachedRoom(currentUserId, roomId)?.messages;
+        if (cached) {
+          const next = applyReaction(cached);
+          messagesCacheRef.current.set(roomId, next);
+          writeWebCachedRoom(currentUserId, roomId, next);
+          if (roomId === selectedRoomIdRef.current) setMessages(next);
+          return;
+        }
+        if (roomId === selectedRoomIdRef.current) {
+          setMessages((prev) => applyReaction(prev));
+        }
       },
       onPresence: ({ userId, status, lastSeenAt }) => {
         presenceMapRef.current.set(userId, { status, lastSeenAt });
@@ -557,6 +601,7 @@ export function CommsRealtimeWorkspace({
             messageIds.includes(m.id) ? { ...m, receiptStatus: upgrade(m.receiptStatus) } : m,
           );
           messagesCacheRef.current.set(roomId, updated);
+          writeWebCachedRoom(currentUserId, roomId, updated);
           if (roomId === selectedRoomIdRef.current) setMessages(updated);
         } else if (roomId === selectedRoomIdRef.current) {
           setMessages((cur) =>
@@ -599,97 +644,24 @@ export function CommsRealtimeWorkspace({
         setConversations((prev) => prev.map((c) => (c.id === roomId ? { ...c, isLocked } : c)));
       },
       onIncomingCall: (payload) => {
+        if (cancelledCallIdsRef.current.has(payload.callId)) return;
         setIncomingCall(payload);
         socketRef.current?.emit("call:ringing", { callId: payload.callId, roomId: payload.roomId });
       },
-      onCallAccepted: async ({ callId, roomId, peerUserId }) => {
-        if (activeCallRef.current && activeCallRef.current.callId !== callId) return;
+      onCallAccepted: ({ callId }) => {
+        if (
+          cancelledCallIdsRef.current.has(callId) ||
+          activeCallRef.current?.callId !== callId
+        ) {
+          return;
+        }
         setActiveCall((prev) =>
-          prev && prev.callId === callId ? { ...prev, phase: "CONNECTING" } : prev,
+          prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
         );
-        const pc = pcRef.current;
-        if (!pc) {
-          pendingAcceptPeerRef.current = { callId, roomId, peerUserId };
-          return;
-        }
-        try {
-          const offer = await pc.createOffer();
-          await pc.setLocalDescription(offer);
-          socketRef.current?.emit("call:offer", {
-            callId,
-            roomId,
-            toUserId: peerUserId,
-            sdp: { type: offer.type, sdp: offer.sdp },
-          });
-        } catch (err) {
-          setNotice(`Could not start call media: ${err instanceof Error ? err.message : "SDP offer failed"}`);
-          cleanupCall();
-        }
-      },
-      onCallOffer: async ({ callId, roomId, fromUserId, sdp }) => {
-        if (activeCallRef.current && activeCallRef.current.callId !== callId) return;
-        const pc = pcRef.current;
-        if (!pc) {
-          pendingOfferRef.current = { callId, roomId, fromUserId, sdp };
-          return;
-        }
-        try {
-          // Pass unmodified SDP per RFC 8829 JSEP across Web/Android/iOS
-          await pc.setRemoteDescription(new RTCSessionDescription(sdp));
-          while (pendingIceRef.current.length > 0) {
-            const cand = pendingIceRef.current.shift()!;
-            await pc.addIceCandidate(cand).catch(() => {});
-          }
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-          socketRef.current?.emit("call:answer", {
-            callId,
-            roomId,
-            toUserId: fromUserId,
-            sdp: { type: answer.type, sdp: answer.sdp },
-          });
-          setActiveCall((prev) =>
-            prev && prev.callId === callId && prev.phase === "RINGING"
-              ? { ...prev, phase: "CONNECTING" }
-              : prev,
-          );
-        } catch (err) {
-          setNotice(`Could not answer call media: ${err instanceof Error ? err.message : "SDP answer failed"}`);
-          socketRef.current?.emit("call:end", { callId, roomId, reason: "OFFER_FAILED" });
-          cleanupCall();
-        }
-      },
-      onCallAnswer: async ({ callId, sdp }) => {
-        if (activeCallRef.current?.callId !== callId) return;
-        const pc = pcRef.current;
-        if (!pc) return;
-        try {
-          await pc.setRemoteDescription(new RTCSessionDescription(sdp));
-          while (pendingIceRef.current.length > 0) {
-            const cand = pendingIceRef.current.shift()!;
-            await pc.addIceCandidate(cand).catch(() => {});
-          }
-          setActiveCall((prev) =>
-            prev && prev.callId === callId && prev.phase === "RINGING"
-              ? { ...prev, phase: "CONNECTING" }
-              : prev,
-          );
-        } catch (err) {
-          setNotice(`Could not finalize call media: ${err instanceof Error ? err.message : "SDP answer failed"}`);
-          cleanupCall();
-        }
-      },
-      onCallIce: async ({ callId, candidate }) => {
-        if (activeCallRef.current?.callId && activeCallRef.current.callId !== callId) return;
-        const pc = pcRef.current;
-        const ice = candidate as RTCIceCandidateInit;
-        if (!pc || !pc.remoteDescription) {
-          pendingIceRef.current.push(ice);
-          return;
-        }
-        await pc.addIceCandidate(ice).catch(() => {});
       },
       onCallMissed: ({ callId, roomId, callerUserId }) => {
+        markCancelledCall(callId);
+        if (acceptingCallIdRef.current === callId) acceptingCallIdRef.current = null;
         const inc = incomingCallRef.current;
         if (inc?.callId === callId) setIncomingCall(null);
         if (activeCallRef.current?.callId === callId) cleanupCall();
@@ -710,6 +682,8 @@ export function CommsRealtimeWorkspace({
         );
       },
       onCallEnded: ({ callId }) => {
+        markCancelledCall(callId);
+        if (acceptingCallIdRef.current === callId) acceptingCallIdRef.current = null;
         if (incomingCallRef.current?.callId === callId) setIncomingCall(null);
         if (activeCallRef.current?.callId === callId) cleanupCall();
       },
@@ -745,7 +719,20 @@ export function CommsRealtimeWorkspace({
       }
 
       const last = memCached && memCached.length > 0 ? memCached[memCached.length - 1] : undefined;
-      const qs = last ? `limit=100&after=${encodeURIComponent(last.createdAt)}` : "limit=60";
+      const hasPendingReceipts = memCached
+        ? memCached
+            .slice(-25)
+            .some(
+              (m) =>
+                m.senderId === currentUserId &&
+                m.messageType !== "CALL_EVENT" &&
+                m.receiptStatus !== "READ",
+            )
+        : false;
+      const qs =
+        last && !hasPendingReceipts
+          ? `limit=100&after=${encodeURIComponent(last.createdAt)}`
+          : "limit=60";
       try {
         const res = await fetch(
           `/api/school/comms/conversations/${roomId}/messages?${qs}`,
@@ -872,6 +859,28 @@ export function CommsRealtimeWorkspace({
     [currentUserId, snapWebToBottom],
   );
 
+  // Sync deep-link ?roomId= query param symmetrically across SaaS Web, Parent & Teacher apps
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!urlRoomInitializedRef.current) {
+      urlRoomInitializedRef.current = true;
+      const urlRoomId = new URLSearchParams(window.location.search).get("roomId")?.trim();
+      if (urlRoomId && selectedRoomIdRef.current !== urlRoomId) {
+        handleSelectRoom(urlRoomId);
+      }
+      return;
+    }
+    const url = new URL(window.location.href);
+    const curParam = url.searchParams.get("roomId");
+    if (selectedRoomId && curParam !== selectedRoomId) {
+      url.searchParams.set("roomId", selectedRoomId);
+      window.history.replaceState(window.history.state, "", url.toString());
+    } else if (!selectedRoomId && curParam) {
+      url.searchParams.delete("roomId");
+      window.history.replaceState(window.history.state, "", url.toString());
+    }
+  }, [selectedRoomId, handleSelectRoom]);
+
   const handleDeleteConversation = useCallback(
     async (conv: CommsConversationDTO, mode: "me" | "clear" | "everyone") => {
       setDeleteBusy(true);
@@ -932,217 +941,67 @@ export function CommsRealtimeWorkspace({
 
   useEffect(() => {
     if (!selectedRoomId) return;
+    setGroupMembersOpen(false);
+    setGroupMemberSearch("");
+    setGroupParticipants([]);
     joinRoom(selectedRoomId);
     void loadMessages(selectedRoomId);
+    const activeConv = conversations.find((c) => c.id === selectedRoomId);
+    if (activeConv && (activeConv.type === "GROUP" || activeConv.type === "CLASS")) {
+      void loadGroupParticipants(selectedRoomId);
+    }
     return () => {
       activeFetchAbortRef.current?.abort();
       leaveRoom(selectedRoomId);
       setTypingUsers({});
     };
-  }, [selectedRoomId, joinRoom, leaveRoom, loadMessages]);
-
-  const setupPeerConnection = async (
-    iceServers: RTCIceServer[],
-    callId: string,
-    roomId: string,
-    peerUserId: string,
-    callType: "AUDIO" | "VIDEO",
-  ) => {
-    facingModeRef.current = "user";
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-        channelCount: { ideal: 1 },
-        sampleRate: { ideal: 48000 },
-      },
-      video:
-        callType === "VIDEO"
-          ? {
-              facingMode: "user",
-              width: { ideal: 640 },
-              height: { ideal: 480 },
-              frameRate: { ideal: 24, max: 30 },
-            }
-          : false,
-    });
-    localStreamRef.current = stream;
-    cameraTrackRef.current = stream.getVideoTracks()[0] ?? null;
-    setLocalStream(stream);
-    setVideoEnabled(callType === "VIDEO");
-    // Always default video calls to unmuted loudspeaker
-    setSpeakerMuted(false);
-
-    const pc = new RTCPeerConnection({
-      iceServers,
-      iceCandidatePoolSize: 4,
-      bundlePolicy: "max-bundle",
-      rtcpMuxPolicy: "require",
-    });
-    pcRef.current = pc;
-    // Prefer standard RTCRtpSender.setParameters over mutating raw SDP
-    stream.getTracks().forEach((track) => {
-      const sender = pc.addTrack(track, stream);
-      if (track.kind === "audio" && typeof sender.setParameters === "function") {
-        try {
-          const params = sender.getParameters();
-          if (params.encodings?.[0]) {
-            params.encodings[0].maxBitrate = 48_000;
-            void sender.setParameters(params).catch(() => {});
-          }
-        } catch {
-          // Ignore browsers that reject pre-negotiation setParameters
-        }
-      }
-    });
-    const collectedTracks = new Map<string, MediaStreamTrack>();
-    pc.ontrack = (ev) => {
-      if (ev.streams?.[0]) {
-        for (const t of ev.streams[0].getTracks()) {
-          collectedTracks.set(t.id, t);
-        }
-      }
-      if (ev.track) {
-        collectedTracks.set(ev.track.id, ev.track);
-      }
-      // Always emit a NEW MediaStream instance so React re-renders & calls audio.play()
-      setRemoteStream(new MediaStream(Array.from(collectedTracks.values())));
-    };
-    pc.onicecandidate = (ev) => {
-      if (ev.candidate) {
-        socketRef.current?.emit("call:ice", {
-          callId,
-          roomId,
-          toUserId: peerUserId,
-          candidate: ev.candidate.toJSON() as Record<string, unknown>,
-        });
-      }
-    };
-    const markConnected = () => {
-      setActiveCall((prev) =>
-        prev && prev.callId === callId ? { ...prev, phase: "CONNECTED" } : prev,
-      );
-    };
-    pc.onconnectionstatechange = () => {
-      if (pc.connectionState === "connected") {
-        markConnected();
-      } else if (pc.connectionState === "failed") {
-        setNotice("Call connection lost. Check network or enable a TURN relay for strict firewalls.");
-        cleanupCall();
-      }
-    };
-    pc.oniceconnectionstatechange = () => {
-      if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
-        markConnected();
-      } else if (pc.iceConnectionState === "failed") {
-        setNotice("Call connection failed across networks. Check internet connection and retry.");
-        cleanupCall();
-      }
-    };
-    if (statsTimerRef.current !== null) window.clearInterval(statsTimerRef.current);
-    statsTimerRef.current = window.setInterval(() => {
-      void pc
-        .getStats()
-        .then((report) => {
-          let txBytes = 0;
-          let rxBytes = 0;
-          let packetsLost = 0;
-          let pairType = "";
-          report.forEach((stat) => {
-            const s = stat as {
-              type?: string;
-              kind?: string;
-              mediaType?: string;
-              bytesSent?: number;
-              bytesReceived?: number;
-              packetsLost?: number;
-              state?: string;
-              localCandidateId?: string;
-              remoteCandidateId?: string;
-            };
-            if (s.type === "outbound-rtp" && (s.kind === "audio" || s.mediaType === "audio")) {
-              txBytes += s.bytesSent ?? 0;
-            }
-            if (s.type === "inbound-rtp" && (s.kind === "audio" || s.mediaType === "audio")) {
-              rxBytes += s.bytesReceived ?? 0;
-              packetsLost += s.packetsLost ?? 0;
-            }
-            if (s.type === "candidate-pair" && s.state === "succeeded" && s.localCandidateId) {
-              const cand = report.get(s.localCandidateId) as { candidateType?: string } | undefined;
-              if (cand?.candidateType) pairType = cand.candidateType;
-            }
-          });
-          const hasAudioM = Boolean(pc.localDescription?.sdp?.includes("m=audio"));
-          const statusLabel = `ICE: ${pc.iceConnectionState}${pairType ? ` (${pairType})` : ""} • m=audio:${hasAudioM ? "ok" : "NO"} • Tx:${Math.round(txBytes / 1024)}KB Rx:${Math.round(rxBytes / 1024)}KB Loss:${packetsLost}`;
-          setActiveCall((prev) =>
-            prev && prev.callId === callId ? { ...prev, mediaStatus: statusLabel } : prev,
-          );
-        })
-        .catch(() => {});
-    }, 2000);
-    if (pendingAcceptPeerRef.current?.callId === callId) {
-      const queued = pendingAcceptPeerRef.current;
-      pendingAcceptPeerRef.current = null;
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      socketRef.current?.emit("call:offer", {
-        callId: queued.callId,
-        roomId: queued.roomId,
-        toUserId: queued.peerUserId,
-        sdp: { type: offer.type, sdp: offer.sdp },
-      });
-    }
-    if (pendingOfferRef.current?.callId === callId) {
-      const queued = pendingOfferRef.current;
-      pendingOfferRef.current = null;
-      await pc.setRemoteDescription(new RTCSessionDescription(queued.sdp));
-      while (pendingIceRef.current.length > 0) {
-        const cand = pendingIceRef.current.shift()!;
-        await pc.addIceCandidate(cand).catch(() => {});
-      }
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-      socketRef.current?.emit("call:answer", {
-        callId: queued.callId,
-        roomId: queued.roomId,
-        toUserId: queued.fromUserId,
-        sdp: { type: answer.type, sdp: answer.sdp },
-      });
-    }
-    return pc;
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedRoomId, joinRoom, leaveRoom, loadMessages, loadGroupParticipants]);
 
   const handleStartCall = async (callType: "AUDIO" | "VIDEO") => {
     if (!selectedRoom) return;
     const targetId = selectedRoom.otherParticipant?.userId;
-    // Group / Class calls (10–60 participants) route through LiveKit SFU
+    // Group / Class calls connect directly inside Cloudflare RealtimeKit (in-app)
     if (!targetId && (selectedRoom.type === "GROUP" || selectedRoom.type === "CLASS")) {
       try {
-        const res = await fetch("/api/school/comms/calls/sfu-token", {
+        const res = await fetch("/api/school/comms/calls/session", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ roomId: selectedRoom.id, callType }),
         });
         const data = (await res.json()) as {
           configured?: boolean;
-          sfuUrl?: string;
-          sfuToken?: string;
+          meetingId?: string;
+          authToken?: string;
+          callId?: string | null;
           message?: string;
           error?: { message?: string };
         };
-        if (!res.ok || !data.configured || !data.sfuUrl || !data.sfuToken) {
+        if (!res.ok || !data.configured || !data.meetingId || !data.authToken) {
           setNotice(
             data.message ||
               data.error?.message ||
-              "Group/class calls require LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET.",
+              "Group/class calls require CF_ACCOUNT_ID, CF_REALTIME_APP_ID, and CF_API_TOKEN.",
           );
           return;
         }
-        const meetUrl = `https://meet.livekit.io/custom?liveKitUrl=${encodeURIComponent(data.sfuUrl)}&token=${encodeURIComponent(data.sfuToken)}`;
-        window.open(meetUrl, "_blank", "noopener,noreferrer");
+        const nextCall: ActiveCallUiState = {
+          callId: data.callId || `group:${selectedRoom.id}`,
+          roomId: selectedRoom.id,
+          roomTitle: selectedRoom.title,
+          peerName: selectedRoom.title,
+          peerRole: selectedRoom.type === "CLASS" ? "CLASS" : "GROUP",
+          callType,
+          direction: "OUTGOING",
+          phase: "CONNECTED",
+          meetingId: data.meetingId,
+          authToken: data.authToken,
+          startedAtMs: Date.now(),
+        };
+        activeCallRef.current = nextCall;
+        setActiveCall(nextCall);
       } catch {
-        setNotice("Unable to reach group call server.");
+        setNotice("Unable to reach Cloudflare RealtimeKit call server.");
       }
       return;
     }
@@ -1150,83 +1009,90 @@ export function CommsRealtimeWorkspace({
       setNotice("Open a direct or class/group conversation to place a call.");
       return;
     }
-    try {
-      socketRef.current.emit(
-        "call:initiate",
-        { roomId: selectedRoom.id, callType, targetUserIds: [targetId] },
-        async (res) => {
-          if (!res.ok || !res.data) {
-            setNotice(res.error || "Could not start call.");
-            return;
-          }
-          await setupPeerConnection(
-            res.data.iceServers as RTCIceServer[],
-            res.data.callId,
-            selectedRoom.id,
-            targetId,
-            callType,
-          );
-          setActiveCall({
-            callId: res.data.callId,
-            roomId: selectedRoom.id,
-            roomTitle: selectedRoom.title,
-            peerName: selectedRoom.otherParticipant?.name || selectedRoom.title,
-            peerRole: selectedRoom.otherParticipant?.role || "MEMBER",
-            callType,
-            direction: "OUTGOING",
-            phase: "RINGING",
-            startedAtMs: Date.now(),
-          });
-        },
-      );
-    } catch {
-      setNotice("Camera/microphone permission is required to place calls.");
-    }
+    socketRef.current.emit(
+      "call:initiate",
+      { roomId: selectedRoom.id, callType, targetUserIds: [targetId] },
+      (res) => {
+        if (!res.ok || !res.data || !res.data.authToken || !res.data.meetingId) {
+          setNotice(res.error || "Could not start Cloudflare RealtimeKit call.");
+          return;
+        }
+        const nextCall: ActiveCallUiState = {
+          callId: res.data.callId,
+          roomId: selectedRoom.id,
+          roomTitle: selectedRoom.title,
+          peerName: selectedRoom.otherParticipant?.name || selectedRoom.title,
+          peerRole: selectedRoom.otherParticipant?.role || "MEMBER",
+          callType,
+          direction: "OUTGOING",
+          phase: "RINGING",
+          meetingId: res.data.meetingId,
+          authToken: res.data.authToken,
+          startedAtMs: Date.now(),
+        };
+        activeCallRef.current = nextCall;
+        setActiveCall(nextCall);
+      },
+    );
   };
 
   const handleAcceptIncoming = async () => {
     if (!incomingCall || !socketRef.current) return;
     const payload = incomingCall;
-    setIncomingCall(null);
-    try {
-      // Acquire media & PC BEFORE emitting call:accept so caller's SDP offer never races ahead
-      await setupPeerConnection(
-        payload.iceServers as RTCIceServer[],
-        payload.callId,
-        payload.roomId,
-        payload.caller.userId,
-        payload.callType,
-      );
-      setActiveCall({
-        callId: payload.callId,
-        roomId: payload.roomId,
-        roomTitle: payload.roomTitle,
-        peerName: payload.caller.name,
-        peerRole: payload.caller.role,
-        callType: payload.callType,
-        direction: "INCOMING",
-        phase: "CONNECTING",
-        startedAtMs: Date.now(),
-      });
-      socketRef.current.emit(
-        "call:accept",
-        { callId: payload.callId, roomId: payload.roomId },
-        (res) => {
-          if (!res.ok) {
-            setNotice(res.error || "Call is no longer available.");
-            cleanupCall();
-          }
-        },
-      );
-    } catch {
-      setNotice("Camera/microphone permission is required to answer calls.");
-      socketRef.current.emit("call:decline", { callId: payload.callId, roomId: payload.roomId });
-      cleanupCall();
+    if (
+      cancelledCallIdsRef.current.has(payload.callId) ||
+      acceptingCallIdRef.current === payload.callId ||
+      activeCallRef.current?.callId === payload.callId
+    ) {
+      return;
     }
+    acceptingCallIdRef.current = payload.callId;
+    setIncomingCall(null);
+    socketRef.current.emit(
+      "call:accept",
+      { callId: payload.callId, roomId: payload.roomId },
+      (res) => {
+        if (
+          cancelledCallIdsRef.current.has(payload.callId) ||
+          acceptingCallIdRef.current !== payload.callId
+        ) {
+          cleanupCall();
+          return;
+        }
+        if (!res.ok || !res.data) {
+          setNotice(res.error || "Call is no longer available.");
+          cleanupCall();
+          return;
+        }
+        const meetingId = res.data.meetingId || payload.meetingId;
+        const authToken = res.data.authToken || payload.authToken;
+        if (!meetingId || !authToken) {
+          setNotice("Cloudflare RealtimeKit token missing for incoming call.");
+          cleanupCall();
+          return;
+        }
+        const nextCall: ActiveCallUiState = {
+          callId: payload.callId,
+          roomId: payload.roomId,
+          roomTitle: payload.roomTitle,
+          peerName: payload.caller.name,
+          peerRole: payload.caller.role,
+          callType: payload.callType,
+          direction: "INCOMING",
+          phase: "CONNECTED",
+          meetingId,
+          authToken,
+          startedAtMs: Date.now(),
+        };
+        activeCallRef.current = nextCall;
+        setActiveCall(nextCall);
+      },
+    );
   };
 
   const handleSendMessage = async (opts?: {
     attachmentId?: string;
+    attachmentSummary?: CommsMessageDTO["attachment"];
     messageType?: CommsMessageDTO["messageType"];
     bodyOverride?: string;
   }) => {
@@ -1235,6 +1101,18 @@ export function CommsRealtimeWorkspace({
     if (!body && !opts?.attachmentId) return;
     const clientTempId = `tmp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const nowIso = new Date().toISOString();
+    const mentions =
+      (opts?.messageType ?? "TEXT") === "TEXT" && groupParticipants.length > 0
+        ? extractMentionedUsernames(
+            body,
+            new Set(
+              groupParticipants
+                .map((p) => (p.username || "").toLowerCase())
+                .filter(Boolean),
+            ),
+          )
+        : [];
+    const metadata = mentions.length > 0 ? { mentions } : null;
     const optimistic: CommsMessageDTO = {
       id: clientTempId,
       roomId: selectedRoomId,
@@ -1248,8 +1126,8 @@ export function CommsRealtimeWorkspace({
       replyToMessageId: replyTo?.id ?? null,
       replyToSnippet: replyTo?.body.slice(0, 120) ?? null,
       attachmentId: opts?.attachmentId ?? null,
-      attachment: null,
-      metadata: null,
+      attachment: opts?.attachmentSummary ?? null,
+      metadata,
       reactions: [],
       receiptStatus: "SENT",
       deliveredCount: 0,
@@ -1270,6 +1148,19 @@ export function CommsRealtimeWorkspace({
     emitTyping(selectedRoomId, false);
     setTimeout(() => endRef.current?.scrollIntoView({ behavior: "auto" }), 10);
 
+    const applyServerConfirm = (serverMsg: CommsMessageDTO) => {
+      const mergedMsg: CommsMessageDTO = {
+        ...serverMsg,
+        attachment: serverMsg.attachment ?? opts?.attachmentSummary ?? null,
+      };
+      const list = (messagesCacheRef.current.get(selectedRoomId) ?? []).map((m) =>
+        m.clientTempId === clientTempId ? mergedMsg : m,
+      );
+      messagesCacheRef.current.set(selectedRoomId, list);
+      writeWebCachedRoom(currentUserId, selectedRoomId, list);
+      if (selectedRoomIdRef.current === selectedRoomId) setMessages(list);
+    };
+
     if (socketStatus === "connected" && socketRef.current) {
       socketRef.current.emit(
         "message:send",
@@ -1281,6 +1172,7 @@ export function CommsRealtimeWorkspace({
           replyToMessageId: optimistic.replyToMessageId,
           replyToSnippet: optimistic.replyToSnippet,
           attachmentId: opts?.attachmentId ?? null,
+          metadata,
         },
         (res) => {
           if (!res.ok) {
@@ -1288,13 +1180,7 @@ export function CommsRealtimeWorkspace({
             return;
           }
           if (res.data?.message) {
-            const serverMsg = res.data.message;
-            const list = (messagesCacheRef.current.get(selectedRoomId) ?? []).map((m) =>
-              m.clientTempId === clientTempId ? serverMsg : m,
-            );
-            messagesCacheRef.current.set(selectedRoomId, list);
-            writeWebCachedRoom(currentUserId, selectedRoomId, list);
-            if (selectedRoomIdRef.current === selectedRoomId) setMessages(list);
+            applyServerConfirm(res.data.message);
           }
         },
       );
@@ -1309,17 +1195,13 @@ export function CommsRealtimeWorkspace({
           replyToMessageId: optimistic.replyToMessageId,
           replyToSnippet: optimistic.replyToSnippet,
           attachmentId: opts?.attachmentId ?? null,
+          metadata,
         }),
       });
       if (res.ok) {
         const data = (await res.json()) as { message?: CommsMessageDTO };
         if (data.message) {
-          const list = (messagesCacheRef.current.get(selectedRoomId) ?? []).map((m) =>
-            m.clientTempId === clientTempId ? data.message! : m,
-          );
-          messagesCacheRef.current.set(selectedRoomId, list);
-          writeWebCachedRoom(currentUserId, selectedRoomId, list);
-          if (selectedRoomIdRef.current === selectedRoomId) setMessages(list);
+          applyServerConfirm(data.message);
         }
       } else {
         setNotice("Could not send message. Please retry.");
@@ -1338,7 +1220,14 @@ export function CommsRealtimeWorkspace({
       const data = (await res.json()) as {
         success?: boolean;
         messageType?: CommsMessageDTO["messageType"];
-        attachment?: { id: string; fileName: string };
+        attachment?: {
+          id: string;
+          fileName: string;
+          mimeType?: string;
+          fileSizeBytes?: number;
+          storageProvider?: string;
+          downloadUrl?: string;
+        };
         error?: { message?: string };
       };
       if (!res.ok || !data.attachment) {
@@ -1347,6 +1236,14 @@ export function CommsRealtimeWorkspace({
       }
       await handleSendMessage({
         attachmentId: data.attachment.id,
+        attachmentSummary: {
+          id: data.attachment.id,
+          fileName: data.attachment.fileName,
+          mimeType: data.attachment.mimeType || file.type || "application/octet-stream",
+          fileSizeBytes: data.attachment.fileSizeBytes ?? file.size,
+          storageProvider: data.attachment.storageProvider || "upload",
+          downloadUrl: data.attachment.downloadUrl || "",
+        },
         messageType: data.messageType ?? "DOC",
         bodyOverride: data.attachment.fileName,
       });
@@ -1363,26 +1260,50 @@ export function CommsRealtimeWorkspace({
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mimeType = MediaRecorder.isTypeSupported("audio/webm")
-        ? "audio/webm"
-        : "audio/ogg";
-      const rec = new MediaRecorder(stream, { mimeType });
+      const candidates = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/ogg;codecs=opus",
+        "audio/ogg",
+        "audio/mp4",
+      ];
+      const chosenMime =
+        typeof MediaRecorder.isTypeSupported === "function"
+          ? candidates.find((m) => MediaRecorder.isTypeSupported(m))
+          : undefined;
+      const rec = chosenMime
+        ? new MediaRecorder(stream, { mimeType: chosenMime })
+        : new MediaRecorder(stream);
       const chunks: BlobPart[] = [];
       rec.ondataavailable = (ev) => {
         if (ev.data.size > 0) chunks.push(ev.data);
       };
       rec.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
-        const ext = mimeType.includes("webm") ? "webm" : "ogg";
+        const rawMime = rec.mimeType || chosenMime || "audio/webm";
+        const mimeType = (rawMime.split(";")[0] || "audio/webm").trim().toLowerCase();
+        const ext = mimeType.includes("ogg")
+          ? "ogg"
+          : mimeType.includes("mp4") || mimeType.includes("m4a") || mimeType.includes("aac")
+            ? "m4a"
+            : "webm";
         const blob = new Blob(chunks, { type: mimeType });
+        if (blob.size <= 0) {
+          setNotice("Recording was empty. Please try again.");
+          return;
+        }
         const file = new File([blob], `voice-note-${Date.now()}.${ext}`, { type: mimeType });
         void handleFileUpload(file);
       };
       recorderRef.current = rec;
       rec.start();
       setRecording(true);
-    } catch {
-      setNotice("Microphone permission is required to record voice notes.");
+    } catch (err) {
+      setNotice(
+        err instanceof Error && err.message
+          ? `Voice recording failed: ${err.message}`
+          : "Microphone permission is required to record voice notes.",
+      );
     }
   };
 
@@ -1463,6 +1384,37 @@ export function CommsRealtimeWorkspace({
   };
 
   const typingText = Object.values(typingUsers).join(", ");
+  const isSelectedGroup =
+    selectedRoom?.type === "GROUP" || selectedRoom?.type === "CLASS";
+  const activeMentionMatch = useMemo(
+    () => (isSelectedGroup ? extractActiveMentionQuery(draft) : null),
+    [draft, isSelectedGroup],
+  );
+  const mentionSuggestions = useMemo(() => {
+    if (!activeMentionMatch || !isSelectedGroup) return [];
+    const q = activeMentionMatch.query;
+    return groupParticipants
+      .filter((p) => {
+        if (p.userId === currentUserId) return false;
+        if (!q) return true;
+        return (
+          (p.username || "").toLowerCase().includes(q) ||
+          p.userName.toLowerCase().includes(q) ||
+          p.role.toLowerCase().includes(q)
+        );
+      })
+      .slice(0, 6);
+  }, [activeMentionMatch, currentUserId, groupParticipants, isSelectedGroup]);
+  const filteredGroupParticipants = useMemo(() => {
+    const q = groupMemberSearch.trim().toLowerCase();
+    if (!q) return groupParticipants;
+    return groupParticipants.filter(
+      (p) =>
+        p.userName.toLowerCase().includes(q) ||
+        (p.username || "").toLowerCase().includes(q) ||
+        p.role.toLowerCase().includes(q),
+    );
+  }, [groupMemberSearch, groupParticipants]);
 
   return (
     <div className="space-y-4">
@@ -1692,16 +1644,44 @@ export function CommsRealtimeWorkspace({
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-extrabold">{selectedRoom.title}</p>
-                      <p className="truncate text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-                        {selectedRoom.broadcastOnly
-                          ? "Broadcast Channel"
-                          : selectedRoom.subtype === "TRIP_CHAT"
-                            ? "Active Trip • Audio Only"
-                            : `${selectedRoom.memberCount} participants`}
-                      </p>
+                      {isSelectedGroup ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void loadGroupParticipants(selectedRoom.id);
+                            setGroupMembersOpen(true);
+                          }}
+                          className="truncate text-[11px] font-semibold text-[#5B21B6] hover:underline dark:text-cyan-300"
+                        >
+                          {selectedRoom.broadcastOnly
+                            ? `Broadcast Channel • ${selectedRoom.memberCount} members`
+                            : `${selectedRoom.memberCount} members • View`}
+                        </button>
+                      ) : (
+                        <p className="truncate text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                          {selectedRoom.broadcastOnly
+                            ? "Broadcast Channel"
+                            : selectedRoom.subtype === "TRIP_CHAT"
+                              ? "Active Trip • Audio Only"
+                              : `${selectedRoom.memberCount} participants`}
+                        </p>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5">
+                    {isSelectedGroup && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void loadGroupParticipants(selectedRoom.id);
+                          setGroupMembersOpen(true);
+                        }}
+                        aria-label="View group members"
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F5F7FD] text-[#4D5072] hover:bg-[#EDE9FE] dark:bg-[#1A1F3B] dark:text-[#E2E8F0] dark:hover:bg-[#252B4D]"
+                      >
+                        <Users className="h-4 w-4" />
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => setThemePickerOpen((v) => !v)}
@@ -1754,6 +1734,20 @@ export function CommsRealtimeWorkspace({
                           >
                             Refresh messages
                           </button>
+                          {isSelectedGroup && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRoomMenuOpen(false);
+                                void loadGroupParticipants(selectedRoom.id);
+                                setGroupMembersOpen(true);
+                              }}
+                              className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[#1B1D45] hover:bg-[#F5F7FD] dark:text-[#E2E8F0] dark:hover:bg-[#1E2340]"
+                            >
+                              <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                              Group Members
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
@@ -2035,7 +2029,26 @@ export function CommsRealtimeWorkspace({
                               </div>
                             </div>
                           ) : (
-                            <p className="whitespace-pre-wrap break-words leading-relaxed">{msg.body}</p>
+                            <p className="whitespace-pre-wrap break-words leading-relaxed">
+                              {msg.deletedAt
+                                ? msg.body
+                                : parseTextWithMentions(msg.body).map((seg, idx) =>
+                                    seg.kind === "mention" ? (
+                                      <span
+                                        key={idx}
+                                        className={
+                                          isMine
+                                            ? "rounded bg-white/20 px-1 font-bold text-cyan-100"
+                                            : "rounded bg-[#EDE9FE] px-1 font-bold text-[#5B21B6] dark:bg-[#2E2559] dark:text-cyan-200"
+                                        }
+                                      >
+                                        {seg.value}
+                                      </span>
+                                    ) : (
+                                      <React.Fragment key={idx}>{seg.value}</React.Fragment>
+                                    ),
+                                  )}
+                            </p>
                           )}
 
                           <div
@@ -2186,6 +2199,44 @@ export function CommsRealtimeWorkspace({
                           <button type="button" onClick={() => setReplyTo(null)}>
                             <X className="h-4 w-4 text-[#4D5072] dark:text-[#CBD5E1]" />
                           </button>
+                        </div>
+                      )}
+
+                      {mentionSuggestions.length > 0 && (
+                        <div
+                          role="listbox"
+                          aria-label="Mention suggestions"
+                          className="mb-2 max-h-48 overflow-y-auto rounded-2xl border border-[#D6DBF0] bg-white p-1 shadow-lg dark:border-[#272B4D] dark:bg-[#141731]"
+                        >
+                          {mentionSuggestions.map((p) => (
+                            <button
+                              key={p.userId}
+                              type="button"
+                              role="option"
+                              aria-selected="false"
+                              onClick={() => {
+                                const match = extractActiveMentionQuery(draft);
+                                if (match && p.username) {
+                                  const nextDraft = insertMentionAtQuery(draft, match, p.username);
+                                  setDraft(nextDraft);
+                                  emitTyping(selectedRoom.id, true);
+                                }
+                              }}
+                              className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition hover:bg-[#F0EBFE] dark:hover:bg-[#1D183D]"
+                            >
+                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[10px] font-bold text-[#5B21B6] dark:bg-[#252B4D] dark:text-cyan-200">
+                                {p.userName.slice(0, 2).toUpperCase()}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                                  {p.userName}
+                                </span>
+                                <span className="block truncate text-[10px] text-[#4D5072] dark:text-[#9EA4C8]">
+                                  @{p.username} • {p.role}
+                                </span>
+                              </span>
+                            </button>
+                          ))}
                         </div>
                       )}
 
@@ -2361,7 +2412,7 @@ export function CommsRealtimeWorkspace({
                 </h3>
                 <p className="mt-1 max-w-sm text-xs text-[#4D5072] dark:text-[#9EA4C8]">
                   Real-time messaging, voice notes, validated PDFs &amp; docs, read receipts, and
-                  encrypted WebRTC audio/video calling across your school.
+                  Cloudflare RealtimeKit audio/video calling across your school.
                 </p>
               </div>
             )}
@@ -2445,6 +2496,119 @@ export function CommsRealtimeWorkspace({
               </label>
             );
           })}
+        </div>
+      )}
+
+      {/* Group Members & @Username Mention Modal */}
+      {groupMembersOpen && selectedRoom && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="group-members-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={() => setGroupMembersOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md space-y-3 rounded-3xl border border-[#D6DBF0] bg-white p-5 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[#5B21B6] dark:bg-[#1D183D] dark:text-cyan-300">
+                  <Users className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h3
+                    id="group-members-title"
+                    className="truncate text-sm font-extrabold text-[#08093B] dark:text-[#F3F5FF]"
+                  >
+                    {selectedRoom.title}
+                  </h3>
+                  <p className="text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                    {groupParticipants.length || selectedRoom.memberCount} members
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setGroupMembersOpen(false)}
+                aria-label="Close group members"
+                className="rounded-full p-1 text-[#64748B] hover:bg-[#F1F5F9] dark:text-[#94A3B8] dark:hover:bg-[#1E2340]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {groupParticipants.length > 5 && (
+              <input
+                value={groupMemberSearch}
+                onChange={(e) => setGroupMemberSearch(e.target.value)}
+                placeholder="Search name, @username, or role..."
+                className="w-full rounded-xl border border-[#CAD0EB] bg-[#F5F7FD] px-3 py-2 text-xs text-[#1B1D45] placeholder:text-[#76799C] focus:border-[#6335E8] focus:outline-none dark:border-[#313761] dark:bg-[#090A1A] dark:text-[#F3F5FF] dark:placeholder:text-[#7C83AA]"
+              />
+            )}
+
+            <div className="no-scrollbar max-h-80 divide-y divide-[#DFE3F5] overflow-y-auto dark:divide-[#232746]">
+              {groupMembersLoading && groupParticipants.length === 0 ? (
+                <p className="py-8 text-center text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                  Loading members...
+                </p>
+              ) : filteredGroupParticipants.length === 0 ? (
+                <p className="py-8 text-center text-xs text-[#4D5072] dark:text-[#9EA4C8]">
+                  No members found.
+                </p>
+              ) : (
+                filteredGroupParticipants.map((p) => {
+                  const isMe = p.userId === currentUserId;
+                  const roomBadge =
+                    p.memberRoleInRoom === "OWNER"
+                      ? "Owner"
+                      : p.memberRoleInRoom === "MODERATOR"
+                        ? "Mod"
+                        : null;
+                  return (
+                    <div key={p.userId} className="flex items-center gap-3 py-2.5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1535D9] to-[#6815F5] text-xs font-extrabold text-white">
+                        {p.userName.slice(0, 2).toUpperCase()}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate text-xs font-bold text-[#08093B] dark:text-[#F3F5FF]">
+                            {p.userName}
+                            {isMe ? " (You)" : ""}
+                          </span>
+                          {roomBadge && (
+                            <span className="rounded bg-[#EDE9FE] px-1.5 py-0.5 text-[10px] font-bold text-[#5B21B6] dark:bg-[#1D183D] dark:text-cyan-300">
+                              {roomBadge}
+                            </span>
+                          )}
+                        </div>
+                        <p className="truncate text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                          @{p.username} • {p.role}
+                        </p>
+                      </div>
+                      {!isMe && p.username && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setGroupMembersOpen(false);
+                            setDraft((prev) => {
+                              const sep = prev.length > 0 && !/\s$/.test(prev) ? " " : "";
+                              return `${prev}${sep}@${p.username} `;
+                            });
+                          }}
+                          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#D6DBF0] bg-[#F5F7FD] px-2.5 py-1 text-[11px] font-bold text-[#5B21B6] transition hover:bg-[#EDE9FE] dark:border-[#313761] dark:bg-[#10122A] dark:text-cyan-300 dark:hover:bg-[#1D183D]"
+                        >
+                          <AtSign className="h-3 w-3" aria-hidden="true" />
+                          Mention
+                        </button>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
         </div>
       )}
 
@@ -2725,107 +2889,20 @@ export function CommsRealtimeWorkspace({
       {activeCall && (
         <ActiveCallOverlay
           call={activeCall}
-          localStream={localStream}
-          remoteStream={remoteStream}
-          audioMuted={audioMuted}
-          videoEnabled={videoEnabled}
-          screenSharing={screenSharing}
-          speakerMuted={speakerMuted}
-          onToggleAudio={() => {
-            const next = !audioMuted;
-            localStreamRef.current?.getAudioTracks().forEach((t) => {
-              t.enabled = !next;
-            });
-            setAudioMuted(next);
-            socketRef.current?.emit("call:media-state", {
-              callId: activeCall.callId,
-              roomId: activeCall.roomId,
-              userId: currentUserId,
-              audioMuted: next,
-              videoEnabled,
-              screenSharing,
-              speakerOn: !speakerMuted,
-            });
-          }}
-          onToggleVideo={() => {
-            const next = !videoEnabled;
-            localStreamRef.current?.getVideoTracks().forEach((t) => {
-              t.enabled = next;
-            });
-            setVideoEnabled(next);
-            socketRef.current?.emit("call:media-state", {
-              callId: activeCall.callId,
-              roomId: activeCall.roomId,
-              userId: currentUserId,
-              audioMuted,
-              videoEnabled: next,
-              screenSharing,
-              speakerOn: !speakerMuted,
-            });
-          }}
-          onToggleScreenShare={async () => {
-            if (!pcRef.current) return;
-            const sender = pcRef.current.getSenders().find((s) => s.track?.kind === "video");
-            if (!sender) return;
-            if (screenSharing) {
-              screenStreamRef.current?.getTracks().forEach((t) => t.stop());
-              screenStreamRef.current = null;
-              if (cameraTrackRef.current) {
-                await sender.replaceTrack(cameraTrackRef.current);
-              }
-              setScreenSharing(false);
-              return;
-            }
-            try {
-              const display = await navigator.mediaDevices.getDisplayMedia({ video: true });
-              const screenTrack = display.getVideoTracks()[0];
-              if (!screenTrack) return;
-              screenStreamRef.current = display;
-              screenTrack.onended = () => {
-                screenStreamRef.current = null;
-                if (cameraTrackRef.current && pcRef.current) {
-                  const vidSender = pcRef.current.getSenders().find((s) => s.track?.kind === "video");
-                  void vidSender?.replaceTrack(cameraTrackRef.current);
-                }
-                setScreenSharing(false);
-              };
-              await sender.replaceTrack(screenTrack);
-              setScreenSharing(true);
-            } catch {
-              setScreenSharing(false);
-            }
-          }}
-          onToggleSpeaker={() => setSpeakerMuted((v) => !v)}
-          onSwitchCamera={async () => {
-            if (!pcRef.current) return;
-            const nextFacing = facingModeRef.current === "user" ? "environment" : "user";
-            try {
-              const nextStream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: { ideal: nextFacing } },
-                audio: false,
-              });
-              const nextTrack = nextStream.getVideoTracks()[0];
-              if (!nextTrack) return;
-              const sender = pcRef.current.getSenders().find((s) => s.track?.kind === "video");
-              if (sender) await sender.replaceTrack(nextTrack);
-              cameraTrackRef.current?.stop();
-              cameraTrackRef.current = nextTrack;
-              facingModeRef.current = nextFacing;
-              if (localStreamRef.current) {
-                const audioTracks = localStreamRef.current.getAudioTracks();
-                const merged = new MediaStream([...audioTracks, nextTrack]);
-                localStreamRef.current = merged;
-                setLocalStream(merged);
-              }
-            } catch {
-              setNotice("No secondary camera available on this device.");
-            }
+          onConnected={() => {
+            setActiveCall((prev) =>
+              prev && prev.callId === activeCall.callId && prev.phase !== "CONNECTED"
+                ? { ...prev, phase: "CONNECTED" }
+                : prev,
+            );
           }}
           onEndCall={() => {
-            socketRef.current?.emit("call:end", {
-              callId: activeCall.callId,
-              roomId: activeCall.roomId,
-            });
+            if (!activeCall.callId.startsWith("group:")) {
+              socketRef.current?.emit("call:end", {
+                callId: activeCall.callId,
+                roomId: activeCall.roomId,
+              });
+            }
             cleanupCall();
           }}
         />

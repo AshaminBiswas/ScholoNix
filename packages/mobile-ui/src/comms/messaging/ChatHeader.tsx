@@ -1,6 +1,6 @@
 import React from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { ArrowLeft, MoreVertical, Phone, Video } from "lucide-react-native";
+import { ArrowLeft, MoreVertical, Phone, Users, Video } from "lucide-react-native";
 import type { CommsConversationDTO } from "@scholonix/comms-contracts";
 import type { MessagingPalette } from "./theme";
 import {
@@ -23,6 +23,7 @@ export function ChatHeader({
   palette,
   onBack,
   onOpenChatSettings,
+  onOpenMembers,
   onOpenThemes,
   onAudioCall,
   onVideoCall,
@@ -35,6 +36,7 @@ export function ChatHeader({
   palette: MessagingPalette;
   onBack: () => void;
   onOpenChatSettings?: () => void;
+  onOpenMembers?: () => void;
   onOpenThemes?: () => void;
   onAudioCall: () => void;
   onVideoCall: () => void;
@@ -42,6 +44,7 @@ export function ChatHeader({
   const displayName = getConversationDisplayName(conversation);
   const avatarUrl = getConversationAvatarUrl(conversation);
   const isOnline = conversation.otherParticipant?.presence === "online";
+  const isGroup = conversation.type === "GROUP" || conversation.type === "CLASS";
 
   let statusText = "";
   if (typingName) {
@@ -50,8 +53,8 @@ export function ChatHeader({
     statusText = "Active now";
   } else if (conversation.otherParticipant?.lastSeenAt) {
     statusText = `Active ${formatListTimestamp(conversation.otherParticipant.lastSeenAt)}`;
-  } else if (conversation.type === "GROUP" || conversation.type === "CLASS") {
-    statusText = `${conversation.memberCount} members`;
+  } else if (isGroup) {
+    statusText = `${conversation.memberCount} members • Tap to view`;
   }
 
   return (
@@ -75,9 +78,13 @@ export function ChatHeader({
       </Pressable>
 
       <Pressable
-        onPress={onOpenChatSettings ?? onOpenThemes}
+        onPress={isGroup && onOpenMembers ? onOpenMembers : onOpenChatSettings ?? onOpenThemes}
         accessibilityRole="button"
-        accessibilityLabel={`Open chat settings for ${displayName}`}
+        accessibilityLabel={
+          isGroup && onOpenMembers
+            ? `View members of ${displayName}`
+            : `Open chat settings for ${displayName}`
+        }
         style={({ pressed }) => [styles.identity, { opacity: pressed ? 0.72 : 1 }]}
       >
         <View style={styles.avatarWrap}>
@@ -118,6 +125,16 @@ export function ChatHeader({
       </Pressable>
 
       <View style={styles.actions}>
+        {isGroup && onOpenMembers ? (
+          <Pressable
+            onPress={onOpenMembers}
+            hitSlop={8}
+            accessibilityLabel="View group members"
+            style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.6 : 1 }]}
+          >
+            <Users size={19} color={palette.iconColor} strokeWidth={2} />
+          </Pressable>
+        ) : null}
         {showAudioCall ? (
           <Pressable
             onPress={onAudioCall}

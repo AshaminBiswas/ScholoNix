@@ -27,7 +27,7 @@
     "realtime:start": "pnpm --filter @scholonix/realtime start",
     "realtime:typecheck": "pnpm --filter @scholonix/realtime typecheck",
     "realtime-cf:dev": "pnpm --filter @scholonix/realtime-cf dev",
-    "realtime-cf:deploy": "pnpm --filter @scholonix/realtime-cf deploy",
+    "realtime-cf:deploy": "pnpm --filter @scholonix/realtime-cf run deploy",
     "realtime-cf:typecheck": "pnpm --filter @scholonix/realtime-cf typecheck",
     "contracts:typecheck": "pnpm --filter @scholonix/comms-contracts typecheck",
     "campus:dev": "pnpm --filter @scholonix/campus start",
@@ -58,6 +58,7 @@
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
     "db:bootstrap": "node scripts/bootstrap-postgres.mjs",
+    "ops:check-parity": "node scripts/check-runtime-parity.mjs",
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
@@ -70,6 +71,7 @@
     "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
+    "@cloudflare/realtimekit": "^2.2.0",
     "@imagekit/next": "^2.1.6",
     "@imagekit/nodejs": "^7.15.0",
     "@prisma/adapter-pg": "^6.19.3",

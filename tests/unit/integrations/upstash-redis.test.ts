@@ -6,6 +6,7 @@ const mockUpstashState = {
   get: vi.fn(),
   set: vi.fn(),
   del: vi.fn(),
+  incr: vi.fn(),
   expire: vi.fn(),
   eval: vi.fn(),
   ping: vi.fn(),
@@ -30,6 +31,10 @@ vi.mock("@upstash/redis", () => {
 
     del(key: string) {
       return mockUpstashState.del(key);
+    }
+
+    incr(key: string) {
+      return mockUpstashState.incr(key);
     }
 
     expire(key: string, seconds: number) {
@@ -82,6 +87,7 @@ describe("Upstash Redis integration", () => {
     mockUpstashState.get = vi.fn();
     mockUpstashState.set = vi.fn().mockResolvedValue("OK");
     mockUpstashState.del = vi.fn().mockResolvedValue(1);
+    mockUpstashState.incr = vi.fn().mockResolvedValue(2);
     mockUpstashState.expire = vi.fn().mockResolvedValue(1);
     mockUpstashState.eval = vi.fn().mockResolvedValue([1, 300]);
     mockUpstashState.ping = vi.fn().mockResolvedValue("PONG");
@@ -263,6 +269,60 @@ describe("Upstash Redis integration", () => {
       provider: "upstash",
       error: "Unauthorized",
     });
+  });
+
+  it("gzip-compresses medium JSON values, skips oversized blobs from Upstash, and avoids GET before INCR", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://mock-bw.upstash.io");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "mock_upstash_token_value");
+
+    const { MAX_REMOTE_REDIS_VALUE_BYTES, tenantCache } = await import(
+      "@/server/integrations/redis/cache"
+    );
+
+    // Medium repetitive JSON (~15 KB raw -> ~0.3 KB gzipped)
+    const mediumPayload = {
+      rows: Array.from({ length: 120 }, (_, i) => ({
+        id: `student-${i}`,
+        name: "Demo Student Record",
+        section: "A",
+        grade: "Class 6",
+      })),
+    };
+    await tenantCache.set("school_bw", "medium", mediumPayload, 300);
+    expect(mockUpstashState.set).toHaveBeenCalledTimes(1);
+    const storedWire = mockUpstashState.set.mock.calls[0]?.[1];
+    expect(typeof storedWire).toBe("string");
+    expect((storedWire as string).startsWith("__gz1:")).toBe(true);
+    expect((storedWire as string).length).toBeLessThan(
+      JSON.stringify(mediumPayload).length / 3,
+    );
+
+    // Simulate cold instance reading the compressed value back
+    mockUpstashState.get.mockResolvedValueOnce(storedWire);
+    await expect(
+      tenantCache.get<typeof mediumPayload>("school_bw", "medium_cold"),
+    ).resolves.toEqual(mediumPayload);
+
+    // Oversized high-entropy payload exceeding MAX_REMOTE_REDIS_VALUE_BYTES after gzip must skip Upstash
+    mockUpstashState.set.mockClear();
+    const { randomBytes } = await import("node:crypto");
+    const hugeIncompressible = {
+      blob: randomBytes(MAX_REMOTE_REDIS_VALUE_BYTES + 8192).toString("base64"),
+    };
+    await tenantCache.set("school_bw", "huge_snap", hugeIncompressible, 120);
+    expect(mockUpstashState.set).not.toHaveBeenCalled();
+
+    // bumpVersion must issue INCR + EXPIRE without an unnecessary preceding GET
+    mockUpstashState.get.mockClear();
+    mockUpstashState.incr.mockResolvedValueOnce(5);
+    await expect(tenantCache.bumpVersion("school_bw", "students")).resolves.toBe(5);
+    expect(mockUpstashState.get).not.toHaveBeenCalled();
+    expect(mockUpstashState.incr).toHaveBeenCalledWith("tenant:school_bw:ver:students");
+    expect(mockUpstashState.expire).toHaveBeenCalledWith(
+      "tenant:school_bw:ver:students",
+      86_400,
+    );
   });
 
   it("validates Upstash environment variables cleanly in Zod schema", async () => {

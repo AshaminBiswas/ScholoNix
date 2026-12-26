@@ -1,6 +1,8 @@
 import type { FastifyInstance } from "fastify";
-import { checkDatabaseHealth } from "@/server/database/health";
+import { checkDatabaseHealth, checkReadReplicaHealth } from "@/server/database/health";
 import { checkRedisHealth } from "@/server/integrations/redis/health";
+import { getOutboxDepthSummary } from "@/server/jobs/outbox-repository";
+import { inspectServerRuntimeParity } from "@/server/system/runtime-parity";
 
 export async function registerHealthRoutes(app: FastifyInstance): Promise<void> {
   app.get("/api/health", async (_request, reply) => {
@@ -12,11 +14,14 @@ export async function registerHealthRoutes(app: FastifyInstance): Promise<void> 
   });
 
   app.get("/api/health/readiness", async (_request, reply) => {
-    const [database, redis] = await Promise.all([
+    const [database, redis, readReplica, outbox] = await Promise.all([
       checkDatabaseHealth(),
       checkRedisHealth(),
+      checkReadReplicaHealth(),
+      getOutboxDepthSummary(),
     ]);
 
+    const parity = inspectServerRuntimeParity();
     const isReady = database.status === "healthy" && redis.status === "healthy";
     return reply.code(isReady ? 200 : 503).send({
       status: isReady ? "ready" : "degraded",
@@ -24,7 +29,10 @@ export async function registerHealthRoutes(app: FastifyInstance): Promise<void> 
       checks: {
         database,
         redis,
+        readReplica,
       },
+      outbox,
+      parity,
     });
   });
 }

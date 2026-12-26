@@ -21,8 +21,10 @@ interface ScholoNixCallAudioLike {
 
 interface InCallManagerLike {
   start?: (opts?: { media?: "audio" | "video"; auto?: boolean }) => void;
-  stop?: () => void;
-  setForceSpeakerphoneOn?: (flag: boolean | null) => void;
+  stop?: (opts?: Record<string, unknown>) => void;
+  setVoiceCallMode?: () => void;
+  setSpeakerphoneOn?: (flag: boolean) => void;
+  setForceSpeakerphoneOn?: (flag: boolean | number | null) => void;
   setKeepScreenOn?: (flag: boolean) => void;
 }
 
@@ -34,15 +36,24 @@ function getNativeCallAudio(): ScholoNixCallAudioLike | null {
   return mod && typeof mod.start === "function" ? mod : null;
 }
 
-function getInCallManager(): InCallManagerLike | null {
+function getInCallManager(): { mgr: InCallManagerLike; numericForceFlag: boolean } | null {
   if (Platform.OS === "web") return null;
+  const cfMod = (NativeModules as Record<string, unknown> | undefined)?.InCallManager as
+    | InCallManagerLike
+    | undefined;
+  if (cfMod && (typeof cfMod.setForceSpeakerphoneOn === "function" || typeof cfMod.setSpeakerphoneOn === "function")) {
+    return { mgr: cfMod, numericForceFlag: true };
+  }
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const mod = require("react-native-incall-manager") as
       | InCallManagerLike
       | { default?: InCallManagerLike };
     const resolved = "default" in mod && mod.default ? mod.default : (mod as InCallManagerLike);
-    return typeof resolved?.setForceSpeakerphoneOn === "function" ? resolved : null;
+    if (typeof resolved?.setForceSpeakerphoneOn === "function") {
+      return { mgr: resolved, numericForceFlag: false };
+    }
+    return null;
   } catch {
     return null;
   }
@@ -55,7 +66,9 @@ function getInCallManager(): InCallManagerLike | null {
  */
 export async function startNativeCallAudioSession(callType: "AUDIO" | "VIDEO"): Promise<void> {
   if (Platform.OS === "web") return;
-  const preferSpeaker = callType === "VIDEO";
+  // The active-call control starts in the unmuted speaker state. Keep the actual
+  // native route in sync so audio calls do not silently play through the earpiece.
+  const preferSpeaker = true;
 
   const snx = getNativeCallAudio();
   if (snx) {
@@ -68,12 +81,17 @@ export async function startNativeCallAudioSession(callType: "AUDIO" | "VIDEO"): 
     return;
   }
 
-  const mgr = getInCallManager();
-  if (!mgr) return;
+  const found = getInCallManager();
+  if (!found) return;
+  const { mgr, numericForceFlag } = found;
   try {
-    mgr.start?.({ media: callType === "VIDEO" ? "video" : "audio", auto: true });
+    mgr.start?.(numericForceFlag ? undefined : { media: callType === "VIDEO" ? "video" : "audio", auto: true });
+    if (numericForceFlag && callType === "AUDIO") {
+      mgr.setVoiceCallMode?.();
+    }
     mgr.setKeepScreenOn?.(true);
-    mgr.setForceSpeakerphoneOn?.(preferSpeaker);
+    mgr.setSpeakerphoneOn?.(preferSpeaker);
+    mgr.setForceSpeakerphoneOn?.(numericForceFlag ? (preferSpeaker ? 1 : -1) : preferSpeaker);
     await new Promise((r) => setTimeout(r, 220));
   } catch {
     // Keep WebRTC default audio session
@@ -92,17 +110,19 @@ export async function setCallSpeakerMode(speakerOn: boolean): Promise<void> {
     return;
   }
 
-  const mgr = getInCallManager();
-  if (!mgr) return;
+  const found = getInCallManager();
+  if (!found) return;
+  const { mgr, numericForceFlag } = found;
   try {
-    mgr.setForceSpeakerphoneOn?.(speakerOn);
+    mgr.setSpeakerphoneOn?.(speakerOn);
+    mgr.setForceSpeakerphoneOn?.(numericForceFlag ? (speakerOn ? 1 : -1) : speakerOn);
   } catch {
     // Ignore when native call manager isn't linked
   }
 }
 
 /**
- * Ensures remote `react-native-webrtc` audio tracks stay unmuted at clean unity margin (0.95).
+ * Ensures remote `@cloudflare/react-native-webrtc` audio tracks stay unmuted at clean unity margin (0.95).
  */
 export function boostRemoteAudioTracks(
   stream: { getAudioTracks?: () => Array<{ enabled: boolean; _setVolume?: (v: number) => void }> } | null,
@@ -136,12 +156,13 @@ export async function resetCallAudioMode(): Promise<void> {
     return;
   }
 
-  const mgr = getInCallManager();
-  if (!mgr) return;
+  const found = getInCallManager();
+  if (!found) return;
+  const { mgr, numericForceFlag } = found;
   try {
-    mgr.setForceSpeakerphoneOn?.(null);
+    mgr.setForceSpeakerphoneOn?.(numericForceFlag ? 0 : null);
     mgr.setKeepScreenOn?.(false);
-    mgr.stop?.();
+    mgr.stop?.(numericForceFlag && Platform.OS === "ios" ? {} : undefined);
   } catch {
     // Ignore cleanup errors
   }

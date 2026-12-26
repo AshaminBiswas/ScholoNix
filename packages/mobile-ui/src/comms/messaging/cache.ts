@@ -271,6 +271,28 @@ export function setCachedRoom(
   });
 }
 
+export function upgradeCachedRoomReceipts(
+  scopeKey: string,
+  roomId: string,
+  messageIds: string[],
+  status: "SENT" | "DELIVERED" | "READ",
+): UiMessage[] | null {
+  const cached = getCachedRoom(scopeKey, roomId);
+  if (!cached || messageIds.length === 0) return null;
+  const rank = (s: string) => (s === "READ" ? 3 : s === "DELIVERED" ? 2 : 1);
+  const nextRank = rank(status);
+  let changed = false;
+  const next = cached.messages.map((m) => {
+    if (!messageIds.includes(m.id) || nextRank <= rank(m.receiptStatus)) return m;
+    changed = true;
+    return { ...m, receiptStatus: status };
+  });
+  if (changed) {
+    setCachedRoom(scopeKey, roomId, next);
+  }
+  return changed ? next : cached.messages;
+}
+
 function readThemePrefs(scopeKey: string): UserChatThemePreferences {
   const cached = themePrefsMemory.get(scopeKey);
   if (cached) return cached;

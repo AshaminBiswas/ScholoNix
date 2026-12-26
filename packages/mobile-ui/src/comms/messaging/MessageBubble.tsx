@@ -10,8 +10,10 @@ import {
   Vibration,
   View,
 } from "react-native";
-import { Download, FileText, Mic, PhoneCall, PhoneMissed, Reply } from "lucide-react-native";
+import { Download, FileText, PhoneCall, PhoneMissed, Reply } from "lucide-react-native";
+import { parseTextWithMentions } from "@scholonix/comms-contracts";
 import { MessageStatus } from "./MessageStatus";
+import { VoiceNotePlayer } from "./VoiceNotePlayer";
 import type { MessagingPalette } from "./theme";
 import { formatTimeShort, getInitials, type UiMessage } from "./types";
 
@@ -35,6 +37,7 @@ export const MessageBubble = React.memo(function MessageBubble({
   showSenderName,
   palette,
   resolvedAttachmentUrl,
+  authToken,
   onReply,
   onPressFailed,
   onLongPress,
@@ -50,6 +53,7 @@ export const MessageBubble = React.memo(function MessageBubble({
   showSenderName: boolean;
   palette: MessagingPalette;
   resolvedAttachmentUrl: string | null;
+  authToken?: string;
   onReply?: (msg: UiMessage) => void;
   onPressFailed: (msg: UiMessage) => void;
   onLongPress: (msg: UiMessage) => void;
@@ -63,9 +67,11 @@ export const MessageBubble = React.memo(function MessageBubble({
 
   const panResponder = useMemo(
     () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_, gs) =>
-          canSwipeReply && gs.dx > 12 && Math.abs(gs.dx) > Math.abs(gs.dy) * 1.4,
+      Platform.OS === "web"
+        ? ({ panHandlers: {} } as ReturnType<typeof PanResponder.create>)
+        : PanResponder.create({
+            onMoveShouldSetPanResponder: (_, gs) =>
+              canSwipeReply && gs.dx > 12 && Math.abs(gs.dx) > Math.abs(gs.dy) * 1.4,
         onPanResponderMove: (_, gs) => {
           if (!canSwipeReply) return;
           const clamped = Math.max(0, Math.min(SWIPE_MAX_DRAG, gs.dx));
@@ -167,9 +173,11 @@ export const MessageBubble = React.memo(function MessageBubble({
     borderBottomRightRadius: isMine && !isLastInGroup ? 6 : 20,
   };
 
+  const swipeReplyEnabled = Platform.OS !== "web" && canSwipeReply;
+
   return (
-    <View style={styles.swipeContainer} {...(canSwipeReply ? panResponder.panHandlers : {})}>
-      {canSwipeReply ? (
+    <View style={styles.swipeContainer} {...(swipeReplyEnabled ? panResponder.panHandlers : {})}>
+      {swipeReplyEnabled ? (
         <Animated.View
           pointerEvents="none"
           style={[
@@ -192,8 +200,8 @@ export const MessageBubble = React.memo(function MessageBubble({
           {
             justifyContent: isMine ? "flex-end" : "flex-start",
             marginTop: isFirstInGroup ? 10 : 2,
-            transform: [{ translateX }],
           },
+          swipeReplyEnabled ? { transform: [{ translateX }] } : null,
         ]}
       >
       {!isMine ? (
@@ -271,42 +279,15 @@ export const MessageBubble = React.memo(function MessageBubble({
           ) : null}
 
           {isAudio && resolvedAttachmentUrl && !isDeleted ? (
-            Platform.OS === "web" ? (
-              <View style={styles.audioWebWrap}>
-                {React.createElement("audio", {
-                  controls: true,
-                  src: resolvedAttachmentUrl,
-                  style: { height: 32, maxWidth: 210 },
-                })}
-              </View>
-            ) : (
-              <Pressable
-                onPress={() =>
-                  onOpenAttachment(resolvedAttachmentUrl, message.attachment?.fileName || "voice.m4a")
-                }
-                style={styles.fileRow}
-              >
-                <View
-                  style={[
-                    styles.fileIcon,
-                    { backgroundColor: isMine ? "rgba(255,255,255,0.2)" : palette.avatarBg },
-                  ]}
-                >
-                  <Mic size={16} color={isMine ? "#FFFFFF" : palette.accent} />
-                </View>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text
-                    numberOfLines={1}
-                    style={[styles.fileName, { color: isMine ? palette.sentText : palette.receivedText }]}
-                  >
-                    Voice message
-                  </Text>
-                  <Text style={[styles.fileMeta, { color: isMine ? palette.sentMeta : palette.receivedMeta }]}>
-                    Tap to play
-                  </Text>
-                </View>
-              </Pressable>
-            )
+            <VoiceNotePlayer
+              url={resolvedAttachmentUrl}
+              authToken={authToken}
+              isMine={isMine}
+              palette={palette}
+              onFallbackOpen={() =>
+                onOpenAttachment(resolvedAttachmentUrl, message.attachment?.fileName || "voice.m4a")
+              }
+            />
           ) : null}
 
           {hasFileAtt && message.attachment ? (
@@ -365,7 +346,24 @@ export const MessageBubble = React.memo(function MessageBubble({
                 },
               ]}
             >
-              {message.body}
+              {isDeleted
+                ? message.body
+                : parseTextWithMentions(message.body).map((seg, idx) =>
+                    seg.kind === "mention" ? (
+                      <Text
+                        key={idx}
+                        style={{
+                          fontWeight: "700",
+                          color: isMine ? "#E0F2FE" : palette.accent,
+                          textDecorationLine: isMine ? "underline" : "none",
+                        }}
+                      >
+                        {seg.value}
+                      </Text>
+                    ) : (
+                      <React.Fragment key={idx}>{seg.value}</React.Fragment>
+                    ),
+                  )}
             </Text>
           ) : null}
 

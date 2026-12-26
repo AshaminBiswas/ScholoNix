@@ -1,12 +1,14 @@
 import "server-only";
-import type {
-  CommsCallLogDTO,
-  CommsConversationDTO,
-  CommsMessageDTO,
-  CommsMessageType,
-  CommsParticipantDTO,
-  CommsRole,
-  TenantCommsSettingsDTO,
+import {
+  assignUniqueUsernames,
+  deriveUsernameHandle,
+  type CommsCallLogDTO,
+  type CommsConversationDTO,
+  type CommsMessageDTO,
+  type CommsMessageType,
+  type CommsParticipantDTO,
+  type CommsRole,
+  type TenantCommsSettingsDTO,
 } from "@scholonix/comms-contracts";
 import {
   AuthorizationError,
@@ -235,10 +237,21 @@ export const commsService = {
       }),
     ]);
 
+    const otherIds = Array.from(
+      new Set(
+        data.rooms
+          .filter((r) => r.type === "DM")
+          .map((r) => (data.membersByRoom[r.id] ?? []).find((m) => m.userId !== actor.userId)?.userId)
+          .filter((id): id is string => Boolean(id)),
+      ),
+    );
+    const otherProfiles = await commsRepository.getUserProfilesMap(actor.schoolId, otherIds);
+
     let conversations: CommsConversationDTO[] = data.rooms.map((r) => {
       const mems = data.membersByRoom[r.id] ?? [];
       const myMem = mems.find((m) => m.userId === actor.userId);
       const other = r.type === "DM" ? mems.find((m) => m.userId !== actor.userId) ?? null : null;
+      const otherProf = other ? otherProfiles.get(other.userId) : undefined;
       const callCaps = canCallInRoom({
         actorRole: actor.commsRole,
         roomType: r.type,
@@ -265,7 +278,12 @@ export const commsService = {
         otherParticipant: other
           ? {
               userId: other.userId,
-              name: other.userName,
+              name: otherProf?.name || other.userName,
+              username: deriveUsernameHandle({
+                loginId: otherProf?.loginId,
+                name: otherProf?.name || other.userName,
+                fallbackId: other.userId,
+              }),
               role: other.role,
               subtitle: other.role,
               presence: other.presence,
@@ -434,6 +452,57 @@ export const commsService = {
       if (!isSchoolAdmin(actor.commsRole)) {
         throw new AuthorizationError("Only school admins can create broadcast channels.");
       }
+      const audienceUsers = await commsRepository.listActiveUsersByAudienceRoles(
+        actor.schoolId,
+        input.audienceRoles,
+      );
+      const targetRoleSet = new Set(input.audienceRoles.map((r) => r.trim().toUpperCase()));
+      const memAuthUsers = authRepository
+        .listUsersBySchoolInMemory(actor.schoolId)
+        .filter((u) => {
+          if (u.status && String(u.status).toUpperCase() !== "ACTIVE") return false;
+          const upper = String(u.role || "").toUpperCase();
+          const aud =
+            upper === "GUARDIAN" || upper === "PARENT"
+              ? "PARENT"
+              : upper === "TEACHER" || upper === "STUDENT" || upper === "DRIVER"
+                ? upper
+                : "STAFF";
+          return targetRoleSet.has(aud);
+        })
+        .map((u) => ({
+          userId: u.id,
+          userName: u.name || "Member",
+          role:
+            String(u.role || "").toUpperCase() === "SCHOOL_ADMIN"
+              ? "ADMIN"
+              : String(u.role || "").toUpperCase() === "GUARDIAN"
+                ? "PARENT"
+                : String(u.role || "STAFF").toUpperCase(),
+        }));
+
+      const membersMap = new Map<
+        string,
+        { userId: string; userName: string; role: string; memberRoleInRoom: "OWNER" | "MEMBER" }
+      >();
+      membersMap.set(actor.userId, {
+        userId: actor.userId,
+        userName: actor.userName,
+        role: actor.commsRole,
+        memberRoleInRoom: "OWNER",
+      });
+      for (const u of [...audienceUsers, ...memAuthUsers]) {
+        if (!membersMap.has(u.userId)) {
+          membersMap.set(u.userId, {
+            userId: u.userId,
+            userName: u.userName,
+            role: u.role,
+            memberRoleInRoom: "MEMBER",
+          });
+        }
+      }
+
+      const members = Array.from(membersMap.values());
       const created = await commsRepository.findOrCreateRoom(actor.schoolId, {
         type: "GROUP",
         subtype: "ANNOUNCEMENT",
@@ -441,10 +510,12 @@ export const commsService = {
         description: input.description ? sanitizePlainText(input.description) : null,
         broadcastOnly: true,
         createdByUserId: actor.userId,
-        members: [
-          { userId: actor.userId, userName: actor.userName, role: actor.commsRole, memberRoleInRoom: "OWNER" },
-        ],
+        members,
       });
+      void invalidateInboxForUsers(
+        actor.schoolId,
+        members.map((m) => m.userId),
+      );
       if (input.initialBody?.trim()) {
         await this.sendMessage(actor, created.roomId, {
           body: input.initialBody,
@@ -458,7 +529,7 @@ export const commsService = {
         action: "COMMS_BROADCAST_CREATED",
         entityType: "chat_rooms",
         entityId: created.roomId,
-        details: { audienceRoles: input.audienceRoles },
+        details: { audienceRoles: input.audienceRoles, memberCount: members.length },
       });
       return created;
     }
@@ -468,6 +539,7 @@ export const commsService = {
       throw new AuthorizationError("Only teachers, staff, or admins can create group conversations.");
     }
     const uniqueMemberIds = Array.from(new Set([actor.userId, ...input.memberUserIds]));
+    const memberProfiles = await commsRepository.getUserProfilesMap(actor.schoolId, uniqueMemberIds);
     return commsRepository.findOrCreateRoom(actor.schoolId, {
       type: "GROUP",
       subtype: input.subtype ?? "STAFF_GROUP",
@@ -475,12 +547,22 @@ export const commsService = {
       description: input.description ? sanitizePlainText(input.description) : null,
       broadcastOnly: Boolean(input.broadcastOnly && isSchoolAdmin(actor.commsRole)),
       createdByUserId: actor.userId,
-      members: uniqueMemberIds.map((uid) => ({
-        userId: uid,
-        userName: uid === actor.userId ? actor.userName : "Member",
-        role: uid === actor.userId ? actor.commsRole : "MEMBER",
-        memberRoleInRoom: uid === actor.userId ? "OWNER" : "MEMBER",
-      })),
+      members: uniqueMemberIds.map((uid) => {
+        const profile = memberProfiles.get(uid);
+        const mappedRole = profile
+          ? profile.role === "SCHOOL_ADMIN"
+            ? "ADMIN"
+            : profile.role === "GUARDIAN"
+              ? "PARENT"
+              : profile.role
+          : "MEMBER";
+        return {
+          userId: uid,
+          userName: uid === actor.userId ? actor.userName : profile?.name || "Member",
+          role: uid === actor.userId ? actor.commsRole : mappedRole,
+          memberRoleInRoom: uid === actor.userId ? "OWNER" : "MEMBER",
+        };
+      }),
     });
   },
 
@@ -496,7 +578,13 @@ export const commsService = {
       throw new AuthorizationError("You are not a member of this conversation.");
     }
 
-    const settings = await commsRepository.getSettings(actor.schoolId);
+    const [settings, profileMap] = await Promise.all([
+      commsRepository.getSettings(actor.schoolId),
+      commsRepository.getUserProfilesMap(
+        actor.schoolId,
+        found.members.map((m) => m.userId),
+      ),
+    ]);
     const callCaps = canCallInRoom({
       actorRole: actor.commsRole,
       roomType: found.room.type,
@@ -508,6 +596,38 @@ export const commsService = {
       isSchoolAdmin(actor.commsRole) ||
       myMem?.memberRoleInRoom === "OWNER" ||
       myMem?.memberRoleInRoom === "MODERATOR";
+
+    const enrichedMembers = assignUniqueUsernames(
+      found.members.map((m) => {
+        const profile = profileMap.get(m.userId);
+        const displayName =
+          profile?.name && (m.userName === "Member" || !m.userName.trim())
+            ? profile.name
+            : profile?.name || m.userName;
+        const displayRole =
+          m.role === "MEMBER" && profile?.role
+            ? profile.role === "SCHOOL_ADMIN"
+              ? "ADMIN"
+              : profile.role === "GUARDIAN"
+                ? "PARENT"
+                : profile.role
+            : m.role;
+        return {
+          userId: m.userId,
+          userName: displayName,
+          loginId: profile?.loginId ?? null,
+          role: displayRole,
+          memberRoleInRoom: m.memberRoleInRoom,
+          isMutedByHost: Boolean(m.mutedUntil && new Date(m.mutedUntil) > new Date()),
+          mutedUntil: m.mutedUntil,
+          notificationsMuted: m.notificationsMuted,
+          lastDeliveredAt: m.lastDeliveredAt,
+          lastReadAt: m.lastReadAt,
+          presence: "offline" as const,
+          lastSeenAt: null,
+        };
+      }),
+    );
 
     return {
       room: {
@@ -540,19 +660,10 @@ export const commsService = {
         lastMessagePreview: found.room.lastMessagePreview,
         updatedAt: found.room.updatedAt,
       },
-      participants: found.members.map((m) => ({
-        userId: m.userId,
-        userName: m.userName,
-        role: m.role,
-        memberRoleInRoom: m.memberRoleInRoom,
-        isMutedByHost: Boolean(m.mutedUntil && new Date(m.mutedUntil) > new Date()),
-        mutedUntil: m.mutedUntil,
-        notificationsMuted: m.notificationsMuted,
-        lastDeliveredAt: m.lastDeliveredAt,
-        lastReadAt: m.lastReadAt,
-        presence: "offline",
-        lastSeenAt: null,
-      })),
+      participants: enrichedMembers.map(({ loginId: _loginId, ...rest }) => {
+        void _loginId;
+        return rest;
+      }),
     };
   },
 
@@ -881,6 +992,10 @@ export const commsService = {
     if (msg.senderId !== actor.userId) {
       throw new AuthorizationError("You can only edit your own messages.");
     }
+    const found = await commsRepository.findRoomWithMembers(actor.schoolId, msg.roomId);
+    if (found?.room.isLocked) {
+      throw new AuthorizationError("This conversation is locked.");
+    }
     const clean = sanitizePlainText(body, { allowNewlines: true });
     if (!clean) throw new ValidationError("Message cannot be empty.");
     const ok = await commsRepository.editMessage(actor.schoolId, messageId, clean);
@@ -892,6 +1007,21 @@ export const commsService = {
       clean,
       new Date().toISOString(),
     );
+    const updatedDto = await commsRepository.getMessageDto(
+      actor.schoolId,
+      messageId,
+      actor.userId,
+    );
+    if (updatedDto) {
+      void publishCommsBridgeEvent({
+        kind: "ROOM_MESSAGE_UPDATED",
+        surface: "school",
+        schoolId: actor.schoolId,
+        roomId: msg.roomId,
+        message: updatedDto,
+        memberUserIds: found?.members.map((m) => m.userId),
+      });
+    }
     return { updated: true, body: clean };
   },
 
@@ -901,8 +1031,16 @@ export const commsService = {
     if (msg.senderId !== actor.userId && !isSchoolAdmin(actor.commsRole)) {
       throw new AuthorizationError("You can only delete your own messages unless you are an admin.");
     }
+    const found = await commsRepository.findRoomWithMembers(actor.schoolId, msg.roomId);
+    if (found?.room.isLocked && !isSchoolAdmin(actor.commsRole)) {
+      throw new AuthorizationError("This conversation is locked.");
+    }
     await commsRepository.softDeleteMessage(actor.schoolId, messageId, actor.userId);
     void markCachedRoomMessageDeleted(actor.schoolId, msg.roomId, messageId);
+    const memberUserIds = found?.members.map((m) => m.userId);
+    if (memberUserIds && memberUserIds.length > 0) {
+      void invalidateInboxForUsers(actor.schoolId, memberUserIds);
+    }
     void publishCommsBridgeEvent({
       kind: "ROOM_MESSAGE_DELETED",
       surface: "school",
@@ -910,6 +1048,7 @@ export const commsService = {
       roomId: msg.roomId,
       messageId,
       deletedByUserId: actor.userId,
+      memberUserIds,
     });
     if (msg.senderId !== actor.userId) {
       await logAuditEvent({
@@ -963,21 +1102,24 @@ export const commsService = {
       throw new AuthorizationError("You are not a member of this conversation.");
     }
     await commsRepository.upsertReceipts(actor.schoolId, roomId, actor.userId, messageIds, status);
-    void invalidateRoomMessages(actor.schoolId, roomId);
-    void invalidateInboxForUsers(actor.schoolId, [actor.userId]);
-    void publishCommsBridgeEvent({
-      kind: "ROOM_RECEIPT",
-      surface: "school",
-      schoolId: actor.schoolId,
-      roomId,
-      receipt: {
+    await Promise.all([
+      invalidateRoomMessages(actor.schoolId, roomId),
+      invalidateInboxForUsers(actor.schoolId, [actor.userId]),
+      publishCommsBridgeEvent({
+        kind: "ROOM_RECEIPT",
+        surface: "school",
+        schoolId: actor.schoolId,
         roomId,
-        userId: actor.userId,
-        status,
-        messageIds,
-        upToCreatedAt: new Date().toISOString(),
-      },
-    });
+        receipt: {
+          roomId,
+          userId: actor.userId,
+          status,
+          messageIds,
+          upToCreatedAt: new Date().toISOString(),
+        },
+        memberUserIds: found.members.map((m) => m.userId),
+      }),
+    ]);
     return { ok: true };
   },
 

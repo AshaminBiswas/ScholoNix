@@ -34,7 +34,6 @@
     // Set SOCKET_TOKEN_SECRET via: npx wrangler secret put SOCKET_TOKEN_SECRET
     "BACKEND_API_URL": "https://www.scholonix.com",
     "CORS_ORIGINS": "https://www.scholonix.com,https://scholonix.com,https://admin.scholonix.com,http://localhost:3000,http://127.0.0.1:3000",
-    "STUN_URLS": "stun:stun.l.google.com:19302,stun1.l.google.com:19302",
     "COMMS_RING_TIMEOUT_SECONDS": "45"
   }
 }

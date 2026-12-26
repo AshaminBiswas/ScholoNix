@@ -31,6 +31,8 @@ module.exports = {
       env: {
         NODE_ENV: "production",
         WORKER_CONCURRENCY: process.env.WORKER_CONCURRENCY || "8",
+        OUTBOX_POLL_INTERVAL_MS: process.env.OUTBOX_POLL_INTERVAL_MS || "15000",
+        WORKER_HEALTH_PORT: process.env.WORKER_HEALTH_PORT || "4200",
       },
       kill_timeout: 10000,
       merge_logs: true,

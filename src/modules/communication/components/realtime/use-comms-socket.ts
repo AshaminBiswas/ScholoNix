@@ -31,9 +31,6 @@ export interface UseCommsSocketOptions {
   onIncomingCall?: (payload: CommsCallIncomingPayload) => void;
   onCallAccepted?: (payload: { callId: string; roomId: string; peerUserId: string }) => void;
   onCallDeclined?: (payload: { callId: string; roomId: string; peerUserId: string; reason?: string }) => void;
-  onCallOffer?: (payload: { callId: string; roomId: string; fromUserId: string; sdp: RTCSessionDescriptionInit }) => void;
-  onCallAnswer?: (payload: { callId: string; roomId: string; fromUserId: string; sdp: RTCSessionDescriptionInit }) => void;
-  onCallIce?: (payload: { callId: string; roomId: string; fromUserId: string; candidate: Record<string, unknown> }) => void;
   onCallMediaState?: (payload: CommsCallMediaStatePayload) => void;
   onCallEnded?: (payload: { callId: string; roomId: string; endedByUserId: string | null; reason: string; durationSeconds: number }) => void;
   onCallMissed?: (payload: { callId: string; roomId: string; callerUserId: string }) => void;
@@ -103,6 +100,7 @@ export function useCommsSocket(options: UseCommsSocketOptions) {
       retryAttempt = 0;
 
       const useCfWs = isCloudflareWsHint(json.realtimeUrl, json.transport);
+      let initialTicketUsed = false;
       activeSocket = useCfWs
         ? createCommsWsClient(json.realtimeUrl, json.ticket, {
             refreshTicket: async () => {
@@ -112,6 +110,11 @@ export function useCommsSocket(options: UseCommsSocketOptions) {
           })
         : (io(json.realtimeUrl, {
             auth: (cb) => {
+              if (!initialTicketUsed) {
+                initialTicketUsed = true;
+                cb({ token: json.ticket });
+                return;
+              }
               void fetchFreshTicket().then((next) =>
                 cb({ token: next?.ticket ?? json.ticket }),
               );
@@ -128,6 +131,13 @@ export function useCommsSocket(options: UseCommsSocketOptions) {
         if (!cancelled) {
           setStatus("connected");
           setError(null);
+          activeSocket?.emit("call:sync", {}, (res) => {
+            if (cancelled || !res?.ok || !res.data?.calls?.length) return;
+            const liveIncoming = res.data.calls[0];
+            if (liveIncoming) {
+              cbRef.current.onIncomingCall?.(liveIncoming);
+            }
+          });
         }
       });
       activeSocket.on("disconnect", () => {
@@ -151,13 +161,6 @@ export function useCommsSocket(options: UseCommsSocketOptions) {
       activeSocket.on("call:incoming", (p) => cbRef.current.onIncomingCall?.(p));
       activeSocket.on("call:accepted", (p) => cbRef.current.onCallAccepted?.(p));
       activeSocket.on("call:declined", (p) => cbRef.current.onCallDeclined?.(p));
-      activeSocket.on("call:offer", (p) =>
-        cbRef.current.onCallOffer?.({ ...p, sdp: p.sdp as RTCSessionDescriptionInit }),
-      );
-      activeSocket.on("call:answer", (p) =>
-        cbRef.current.onCallAnswer?.({ ...p, sdp: p.sdp as RTCSessionDescriptionInit }),
-      );
-      activeSocket.on("call:ice", (p) => cbRef.current.onCallIce?.(p));
       activeSocket.on("call:media-state", (p) => cbRef.current.onCallMediaState?.(p));
       activeSocket.on("call:ended", (p) => cbRef.current.onCallEnded?.(p));
       activeSocket.on("call:missed", (p) => cbRef.current.onCallMissed?.(p));

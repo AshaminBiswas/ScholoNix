@@ -48,7 +48,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid internal signature." }, { status: 401 });
   }
 
-  const parsed = verifyRoomSchema.safeParse(JSON.parse(rawBody));
+  let bodyJson: unknown = null;
+  try {
+    bodyJson = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json(DENY_PAYLOAD, { status: 400 });
+  }
+
+  const parsed = verifyRoomSchema.safeParse(bodyJson);
   if (!parsed.success) {
     return NextResponse.json(DENY_PAYLOAD, { status: 400 });
   }

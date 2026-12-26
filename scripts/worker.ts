@@ -1,17 +1,15 @@
+import "./env-bootstrap";
 import { logger } from "@/lib/logger";
-import { closeRedisConnection, closeRedisSubscriber } from "@/server/integrations/redis";
-import { startSchoolJobWorkers } from "@/server/jobs/school-jobs";
+import { startWorkerRuntime } from "@/server/jobs/worker-runtime";
 
-const concurrency = Math.max(1, Number(process.env.WORKER_CONCURRENCY || "8"));
-const worker = await startSchoolJobWorkers(concurrency);
+const runtime = await startWorkerRuntime();
 
-logger.info({ concurrency }, "[Worker] ScholoNix BullMQ school job worker started");
-
+let shuttingDown = false;
 async function shutdown(signal: string) {
-  logger.info({ signal }, "[Worker] Shutting down BullMQ worker gracefully...");
-  await worker.close().catch(() => {});
-  await closeRedisSubscriber().catch(() => {});
-  await closeRedisConnection().catch(() => {});
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info({ signal, workerId: runtime.workerId }, "[Worker] Shutting down durable worker gracefully...");
+  await runtime.close();
   process.exit(0);
 }
 

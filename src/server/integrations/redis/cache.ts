@@ -1,9 +1,23 @@
 import "server-only";
+import { gunzipSync, gzipSync } from "node:zlib";
 import {
   getUpstashRedis,
   isServerlessWithoutTcpRedis,
   redis,
 } from "./client";
+
+const GZIP_ENVELOPE_PREFIX = "__gz1:";
+const COMPRESS_THRESHOLD_BYTES = 1024;
+const parsedMaxRemoteBytes = Number.parseInt(process.env.REDIS_MAX_VALUE_BYTES || "", 10);
+/**
+ * Hard cap on remote Upstash/TCP Redis value size (bytes after optional gzip).
+ * Oversized workspace snapshots stay in warm per-instance L1 RAM only instead of
+ * exhausting Upstash's 10 GB/month bandwidth quota on repeated HTTP GET/SET calls.
+ */
+export const MAX_REMOTE_REDIS_VALUE_BYTES =
+  Number.isFinite(parsedMaxRemoteBytes) && parsedMaxRemoteBytes >= 4096
+    ? Math.min(parsedMaxRemoteBytes, 262_144)
+    : 32 * 1024;
 
 /**
  * Tenant-safe Redis cache key namespace generator.
@@ -30,14 +44,70 @@ function parseUpstashValue<T>(data: unknown): T | null {
   if (data === null || data === undefined) {
     return null;
   }
-  if (typeof data === "string" && (data.startsWith("{") || data.startsWith("["))) {
-    try {
-      return JSON.parse(data) as T;
-    } catch {
-      return data as T;
+  if (typeof data === "string") {
+    if (data.startsWith(GZIP_ENVELOPE_PREFIX)) {
+      try {
+        const inflated = gunzipSync(
+          Buffer.from(data.slice(GZIP_ENVELOPE_PREFIX.length), "base64"),
+        ).toString("utf8");
+        return JSON.parse(inflated) as T;
+      } catch {
+        return null;
+      }
+    }
+    if (data.startsWith("{") || data.startsWith("[")) {
+      try {
+        return JSON.parse(data) as T;
+      } catch {
+        return data as T;
+      }
     }
   }
   return data as T;
+}
+
+/**
+ * Serializes, optionally gzip-compresses (`>= 1 KB`), and size-guards a value before
+ * sending it to remote Upstash/TCP Redis. Small values (`< 1 KB`) pass through untouched.
+ */
+export function prepareRemoteCacheValue<T>(
+  value: T,
+  maxBytes: number = MAX_REMOTE_REDIS_VALUE_BYTES,
+): { skip: true; rawBytes: number; encodedBytes: number } | { skip: false; payload: T | string; compressed: boolean } {
+  let serialized: string;
+  try {
+    const maybe = JSON.stringify(value);
+    if (maybe === undefined) {
+      return { skip: false, payload: value, compressed: false };
+    }
+    serialized = maybe;
+  } catch {
+    return { skip: true, rawBytes: maxBytes + 1, encodedBytes: maxBytes + 1 };
+  }
+
+  const rawBytes = Buffer.byteLength(serialized, "utf8");
+  if (rawBytes < COMPRESS_THRESHOLD_BYTES) {
+    return { skip: false, payload: value, compressed: false };
+  }
+
+  try {
+    const compressed = gzipSync(Buffer.from(serialized, "utf8"), { level: 6 });
+    const envelope = `${GZIP_ENVELOPE_PREFIX}${compressed.toString("base64")}`;
+    const envelopeBytes = Buffer.byteLength(envelope, "utf8");
+    const useCompressed = envelopeBytes < rawBytes;
+    const effectiveBytes = useCompressed ? envelopeBytes : rawBytes;
+    if (effectiveBytes > maxBytes) {
+      return { skip: true, rawBytes, encodedBytes: effectiveBytes };
+    }
+    return useCompressed
+      ? { skip: false, payload: envelope, compressed: true }
+      : { skip: false, payload: value, compressed: false };
+  } catch {
+    if (rawBytes > maxBytes) {
+      return { skip: true, rawBytes, encodedBytes: rawBytes };
+    }
+    return { skip: false, payload: value, compressed: false };
+  }
 }
 
 const REDIS_OP_TIMEOUT_MS = 1200;
@@ -46,7 +116,7 @@ const L1_CACHE_MAX_ENTRIES =
   Number.isFinite(parsedL1Max) && parsedL1Max >= 500
     ? Math.min(parsedL1Max, 100_000)
     : 10_000;
-const L1_CACHE_MAX_TTL_SECONDS = 30;
+const L1_CACHE_MAX_TTL_SECONDS = 90;
 const REDIS_CIRCUIT_COOLDOWN_MS = 60_000;
 const inFlightTenantLoads = new Map<string, Promise<unknown>>();
 
@@ -188,8 +258,8 @@ async function getCachedByFullKey<T>(
 
     const data = await withFastRedisTimeout(redis.get(fullKey));
     if (data === null) return null;
-    const parsed = JSON.parse(data) as T;
-    if (!options?.skipL1) {
+    const parsed = parseUpstashValue<T>(data);
+    if (parsed !== null && !options?.skipL1) {
       setL1Cached(fullKey, parsed, L1_CACHE_MAX_TTL_SECONDS);
     }
     return parsed;
@@ -209,10 +279,18 @@ async function setCachedByFullKey<T>(
     setL1Cached(fullKey, value, ttlSeconds);
   }
 
+  const prepared = prepareRemoteCacheValue(value);
+  if (prepared.skip) {
+    // Keep oversized snapshots in warm L1 memory only to protect Upstash bandwidth quota
+    return;
+  }
+
   try {
     const upstash = getUpstashRedis();
     if (upstash) {
-      await withFastRedisTimeout(upstash.set(fullKey, value, { ex: ttlSeconds }));
+      await withFastRedisTimeout(
+        upstash.set(fullKey, prepared.payload, { ex: ttlSeconds }),
+      );
       return;
     }
 
@@ -224,7 +302,11 @@ async function setCachedByFullKey<T>(
       return;
     }
 
-    await withFastRedisTimeout(redis.set(fullKey, JSON.stringify(value), "EX", ttlSeconds));
+    const wire =
+      typeof prepared.payload === "string" && prepared.compressed
+        ? prepared.payload
+        : JSON.stringify(prepared.payload);
+    await withFastRedisTimeout(redis.set(fullKey, wire, "EX", ttlSeconds));
   } catch {
     tripLocalRedisCircuit();
     // Graceful degradation when cache fails
@@ -289,7 +371,11 @@ export const tenantCache = {
     ttlSeconds: number = 86_400,
   ): Promise<number> {
     const fullKey = buildTenantCacheKey(schoolId, `ver:${namespace}`);
-    const prev = await this.getVersion(schoolId, namespace);
+    const cachedPrev = getL1Cached<number>(fullKey);
+    const prev =
+      typeof cachedPrev === "number" && Number.isFinite(cachedPrev) && cachedPrev > 0
+        ? cachedPrev
+        : 1;
     delL1Cached(fullKey);
 
     try {

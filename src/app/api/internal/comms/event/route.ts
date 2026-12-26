@@ -227,7 +227,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, skipped: true });
   }
 
-  const evt = parsed.data;
+    const evt = parsed.data;
+    let hydratedAttachment: {
+      id: string;
+      fileName: string;
+      mimeType: string;
+      fileSizeBytes: number;
+      storageProvider: string;
+      downloadUrl: string;
+    } | null = null;
   try {
     switch (evt.kind) {
       case "MESSAGE_SEND": {
@@ -254,10 +262,58 @@ export async function POST(req: NextRequest) {
                 createdAt,
               },
             });
+            if (evt.message.attachmentId) {
+              const att = await tx.communicationAttachment.findFirst({
+                where: { id: evt.message.attachmentId, schoolId: evt.schoolId },
+                select: {
+                  id: true,
+                  fileName: true,
+                  mimeType: true,
+                  fileSizeBytes: true,
+                  storageProvider: true,
+                  storageKey: true,
+                },
+              });
+              if (att) {
+                hydratedAttachment = {
+                  id: att.id,
+                  fileName: att.fileName,
+                  mimeType: att.mimeType,
+                  fileSizeBytes: Number(att.fileSizeBytes ?? 0),
+                  storageProvider: att.storageProvider,
+                  downloadUrl: `/api/school/communication-hub/asset?key=${encodeURIComponent(att.storageKey)}&provider=${encodeURIComponent(att.storageProvider)}&download=1`,
+                };
+              }
+            }
           });
         } catch (err: unknown) {
           if ((err as { code?: string })?.code === "P2002") {
             duplicate = true;
+            if (evt.message.attachmentId) {
+              await withTenantTx(evt.schoolId, async (tx) => {
+                const att = await tx.communicationAttachment.findFirst({
+                  where: { id: evt.message.attachmentId!, schoolId: evt.schoolId },
+                  select: {
+                    id: true,
+                    fileName: true,
+                    mimeType: true,
+                    fileSizeBytes: true,
+                    storageProvider: true,
+                    storageKey: true,
+                  },
+                });
+                if (att) {
+                  hydratedAttachment = {
+                    id: att.id,
+                    fileName: att.fileName,
+                    mimeType: att.mimeType,
+                    fileSizeBytes: Number(att.fileSizeBytes ?? 0),
+                    storageProvider: att.storageProvider,
+                    downloadUrl: `/api/school/communication-hub/asset?key=${encodeURIComponent(att.storageKey)}&provider=${encodeURIComponent(att.storageProvider)}&download=1`,
+                  };
+                }
+              });
+            }
           } else {
             throw err;
           }
@@ -306,29 +362,75 @@ export async function POST(req: NextRequest) {
         break;
       }
 
-      case "MESSAGE_EDIT":
-        await withTenantTx(evt.schoolId, async (tx) => {
-          await tx.chatMessage.updateMany({
-            where: { id: evt.messageId, schoolId: evt.schoolId, senderId: evt.senderId, deletedAt: null },
-            data: { body: evt.body, editedAt: new Date() },
+      case "MESSAGE_EDIT": {
+        const updatedCount = await withTenantTx(evt.schoolId, async (tx) => {
+          const room = await tx.chatRoom.findFirst({
+            where: { id: evt.roomId, schoolId: evt.schoolId },
+            select: { isLocked: true },
           });
-        });
-        void invalidateRoomMessages(evt.schoolId, evt.roomId);
-        break;
-
-      case "MESSAGE_DELETE":
-        await withTenantTx(evt.schoolId, async (tx) => {
-          await tx.chatMessage.updateMany({
+          if (room?.isLocked) return -1;
+          const res = await tx.chatMessage.updateMany({
             where: {
               id: evt.messageId,
               schoolId: evt.schoolId,
+              roomId: evt.roomId,
+              senderId: evt.senderId,
+              deletedAt: null,
+            },
+            data: { body: evt.body, editedAt: new Date() },
+          });
+          return res.count;
+        });
+        if (updatedCount <= 0) {
+          return NextResponse.json(
+            {
+              ok: false,
+              error:
+                updatedCount === -1
+                  ? "Conversation is locked."
+                  : "Message cannot be edited.",
+            },
+            { status: 403 },
+          );
+        }
+        void invalidateRoomMessages(evt.schoolId, evt.roomId);
+        break;
+      }
+
+      case "MESSAGE_DELETE": {
+        const deletedCount = await withTenantTx(evt.schoolId, async (tx) => {
+          const room = await tx.chatRoom.findFirst({
+            where: { id: evt.roomId, schoolId: evt.schoolId },
+            select: { isLocked: true },
+          });
+          if (room?.isLocked) return -1;
+          const res = await tx.chatMessage.updateMany({
+            where: {
+              id: evt.messageId,
+              schoolId: evt.schoolId,
+              roomId: evt.roomId,
+              deletedAt: null,
               ...(evt.canModerate ? {} : { senderId: evt.actorId }),
             },
             data: { deletedAt: new Date(), deletedByUserId: evt.actorId },
           });
+          return res.count;
         });
+        if (deletedCount <= 0) {
+          return NextResponse.json(
+            {
+              ok: false,
+              error:
+                deletedCount === -1
+                  ? "Conversation is locked."
+                  : "Message cannot be deleted.",
+            },
+            { status: 403 },
+          );
+        }
         void invalidateRoomMessages(evt.schoolId, evt.roomId);
         break;
+      }
 
       case "MESSAGE_REACT":
         await withTenantTx(evt.schoolId, async (tx) => {
@@ -359,40 +461,66 @@ export async function POST(req: NextRequest) {
 
       case "RECEIPT": {
         const now = new Date();
-        await withTenantTx(evt.schoolId, async (tx) => {
-          for (const messageId of evt.messageIds) {
-            await tx.chatMessageReceipt.upsert({
-              where: {
-                schoolId_messageId_userId: {
+        const uniqueMessageIds = Array.from(new Set(evt.messageIds));
+        const persistReceiptsBatch = () =>
+          withTenantTx(evt.schoolId, async (tx) => {
+            let targetIds: string[] = [];
+            if (uniqueMessageIds.length > 0) {
+              const existingRows = await tx.chatMessage.findMany({
+                where: {
                   schoolId: evt.schoolId,
-                  messageId,
-                  userId: evt.userId,
+                  roomId: evt.roomId,
+                  id: { in: uniqueMessageIds },
                 },
-              },
-              update:
-                evt.status === "READ"
-                  ? { status: "READ", readAt: now, deliveredAt: now }
-                  : { deliveredAt: now },
-              create: {
-                schoolId: evt.schoolId,
-                roomId: evt.roomId,
-                messageId,
-                userId: evt.userId,
-                status: evt.status,
-                deliveredAt: now,
-                readAt: evt.status === "READ" ? now : null,
-              },
-            });
-          }
-          if (evt.status === "READ") {
-            await tx.chatRoomMember.updateMany({
-              where: { schoolId: evt.schoolId, roomId: evt.roomId, userId: evt.userId },
-              data: { lastReadAt: now, lastDeliveredAt: now, unreadCount: 0 },
-            });
-          }
-        });
-        void invalidateRoomMessages(evt.schoolId, evt.roomId);
-        void invalidateInboxForUsers(evt.schoolId, [evt.userId]);
+                select: { id: true },
+              });
+              targetIds = existingRows.map((r) => r.id);
+              if (targetIds.length > 0) {
+                await tx.chatMessageReceipt.createMany({
+                  data: targetIds.map((messageId) => ({
+                    schoolId: evt.schoolId,
+                    roomId: evt.roomId,
+                    messageId,
+                    userId: evt.userId,
+                    status: evt.status,
+                    deliveredAt: now,
+                    readAt: evt.status === "READ" ? now : null,
+                  })),
+                  skipDuplicates: true,
+                });
+                if (evt.status === "READ") {
+                  await tx.chatMessageReceipt.updateMany({
+                    where: {
+                      schoolId: evt.schoolId,
+                      roomId: evt.roomId,
+                      userId: evt.userId,
+                      messageId: { in: targetIds },
+                      status: { not: "READ" },
+                    },
+                    data: { status: "READ", readAt: now, deliveredAt: now },
+                  });
+                }
+              }
+            }
+            if (evt.status === "READ") {
+              await tx.chatRoomMember.updateMany({
+                where: { schoolId: evt.schoolId, roomId: evt.roomId, userId: evt.userId },
+                data: { lastReadAt: now, lastDeliveredAt: now, unreadCount: 0 },
+              });
+            }
+            return targetIds.length;
+          });
+
+        const persistedCount = await persistReceiptsBatch();
+        // If MESSAGE_SEND persistAsync is still committing in parallel, retry once briefly.
+        if (uniqueMessageIds.length > 0 && persistedCount < uniqueMessageIds.length) {
+          await new Promise((r) => setTimeout(r, 300));
+          await persistReceiptsBatch();
+        }
+        await Promise.all([
+          invalidateRoomMessages(evt.schoolId, evt.roomId),
+          invalidateInboxForUsers(evt.schoolId, [evt.userId]),
+        ]);
         break;
       }
 
@@ -470,6 +598,16 @@ export async function POST(req: NextRequest) {
             where: { id: evt.roomId, schoolId: evt.schoolId },
             data: { lastMessageAt: new Date(evt.endedAtIso), lastMessagePreview: evt.eventBody },
           });
+          if (evt.status === "MISSED" && evt.targetUserIds.length > 0) {
+            await tx.chatRoomMember.updateMany({
+              where: {
+                schoolId: evt.schoolId,
+                roomId: evt.roomId,
+                userId: { in: evt.targetUserIds },
+              },
+              data: { unreadCount: { increment: 1 } },
+            });
+          }
         });
         void invalidateRoomMessages(evt.schoolId, evt.roomId);
         void invalidateInboxForUsers(evt.schoolId, [evt.callerUserId, ...evt.targetUserIds]);
@@ -490,7 +628,10 @@ export async function POST(req: NextRequest) {
         break;
     }
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({
+      ok: true,
+      ...(hydratedAttachment ? { attachment: hydratedAttachment } : {}),
+    });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Persistence failed." },

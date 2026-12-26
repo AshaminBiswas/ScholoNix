@@ -463,9 +463,8 @@ export function PlatformCommsPanel({
                     }
                     className="rounded-lg border border-[#CAD0EB] bg-white px-2 py-1 dark:border-[#313761] dark:bg-[#090A1A]"
                   >
-                    <option value="WEBRTC">WebRTC P2P + TURN</option>
-                    <option value="LIVEKIT">LiveKit SFU</option>
-                    <option value="AGORA">Agora SFU</option>
+                    <option value="REALTIMEKIT">Cloudflare RealtimeKit</option>
+                    <option value="WEBRTC">Legacy WebRTC (Auto to RealtimeKit)</option>
                   </select>
                 </label>
               </div>

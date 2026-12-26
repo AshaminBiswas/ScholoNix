@@ -21,7 +21,7 @@ export const darkModeTheme: ChatThemeDefinition = {
   artSecondary: "#1D1A42",
   datePillBg: "#222338",
   datePillText: "#C7C8DC",
-  readTick: "#C4B5FD",
+  readTick: "#00E5FF",
   sentMeta: "rgba(255,255,255,0.84)",
   online: "#10B981",
   danger: "#F87171",

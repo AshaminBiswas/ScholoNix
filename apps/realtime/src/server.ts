@@ -1,22 +1,24 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { Server, type Socket } from "socket.io";
 import { createAdapter } from "@socket.io/redis-adapter";
 import { Redis } from "ioredis";
 import pino from "pino";
 import {
+  addRealtimeKitParticipant,
   buildPlatformAdminRoom,
   buildPlatformConvRoom,
   buildTenantConvRoom,
   buildTenantSchoolMonitorRoom,
   buildTenantUserRoom,
   COMMS_REDIS_BRIDGE_CHANNEL,
+  createRealtimeKitCallSession,
+  hasRealtimeKitConfigured,
   PLATFORM_MONITOR_ROOM,
-  socketCallIceSchema,
+  resolveRealtimeKitConfig,
   socketCallIdSchema,
   socketCallInitiateSchema,
   socketCallMediaStateSchema,
-  socketCallSdpSchema,
   socketDeleteMessageSchema,
   socketEditMessageSchema,
   socketJoinRoomSchema,
@@ -27,6 +29,7 @@ import {
   socketSyncCatchupSchema,
   socketTypingSchema,
   type ClientToServerEvents,
+  type CommsAttachmentSummary,
   type CommsBridgeEvent,
   type CommsMessageDTO,
   type ServerToClientEvents,
@@ -34,7 +37,7 @@ import {
 } from "@scholonix/comms-contracts";
 import { loadRealtimeConfig, type RealtimeConfig } from "./config.js";
 import { verifyHandshakeTicket } from "./auth.js";
-import { buildIceServersForUser } from "./turn.js";
+import { invalidateCommsRoomCache } from "./comms-cache.js";
 import { closeRealtimeDb, getRealtimeDb, hasDatabaseUrl, withTenantTx } from "./db.js";
 import { notifyOfflineMembersViaPush } from "./push.js";
 import { SocketRateLimiter } from "./rate-limit.js";
@@ -57,6 +60,8 @@ interface ActiveCallState {
   callerRole: string;
   targetUserIds: string[];
   acceptedUserIds: Set<string>;
+  meetingId: string;
+  participantTokens: Record<string, string>;
   status: "RINGING" | "ACCEPTED" | "ENDED" | "MISSED" | "DECLINED";
   startedAtMs: number;
   answeredAtMs: number | null;
@@ -285,6 +290,7 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
   let messagesTotal = 0;
   let callInitiationsTotal = 0;
   const activeCalls = new Map<string, ActiveCallState>();
+  const memMessageOwners = new Map<string, { schoolId: string; roomId: string; senderId: string }>();
   const typingTimers = new Map<string, ReturnType<typeof setTimeout>>();
   const onlineSocketsByUser = new Map<string, number>();
   const rateLimiter = new SocketRateLimiter();
@@ -324,7 +330,7 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
       return;
     }
     if (url === "/health") {
-      res.writeHead(200, { "Content-Type": "application/json" });
+      res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
       res.end(
         JSON.stringify({
           ok: true,
@@ -332,6 +338,11 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
           connections: io.engine.clientsCount,
           activeCalls: activeCalls.size,
           redisAdapter: Boolean(pubClient && subClient),
+          capabilities: {
+            socketAuthReady: config.socketTokenSecret.length >= 16,
+            realtimeKitConfigured: hasRealtimeKitConfigured(),
+            corsOriginsCount: config.corsOrigins.length,
+          },
           uptimeSeconds: Math.floor(process.uptime()),
         }),
       );
@@ -339,24 +350,41 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
     }
     if (url === "/readiness") {
       const redisReady = !isRedisConfigured || pubClient?.status === "ready";
-      res.writeHead(redisReady ? 200 : 503, { "Content-Type": "application/json" });
+      const socketAuthReady = config.socketTokenSecret.length >= 16;
+      const ready = redisReady && socketAuthReady;
+      res.writeHead(ready ? 200 : 503, {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+      });
       res.end(
         JSON.stringify({
-          ready: redisReady,
+          ready,
           redis: isRedisConfigured ? pubClient?.status ?? "disconnected" : "disabled",
           dbConfigured: hasDatabaseUrl(),
+          capabilities: {
+            socketAuthReady,
+            realtimeKitConfigured: hasRealtimeKitConfigured(),
+            corsOriginsCount: config.corsOrigins.length,
+          },
         }),
       );
       return;
     }
     if (url === "/metrics") {
-      if (config.nodeEnv === "production" && config.metricsToken) {
+      if (config.metricsToken) {
         const auth = req.headers.authorization || "";
-        if (auth !== `Bearer ${config.metricsToken}`) {
-          res.writeHead(401, { "Content-Type": "text/plain" });
+        const expected = `Bearer ${config.metricsToken}`;
+        const a = Buffer.from(auth, "utf8");
+        const b = Buffer.from(expected, "utf8");
+        if (a.length === 0 || a.length !== b.length || !timingSafeEqual(a, b)) {
+          res.writeHead(401, { "Content-Type": "text/plain", "Cache-Control": "no-store" });
           res.end("Unauthorized");
           return;
         }
+      } else if (config.nodeEnv === "production") {
+        res.writeHead(403, { "Content-Type": "text/plain", "Cache-Control": "no-store" });
+        res.end("Forbidden: METRICS_TOKEN required in production");
+        return;
       }
       res.writeHead(200, { "Content-Type": "text/plain; version=0.0.4" });
       res.end(
@@ -456,21 +484,35 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
           });
           break;
         }
-        case "ROOM_MESSAGE_UPDATED":
-          io.to(buildTenantConvRoom(evt.schoolId, evt.roomId)).emit("message:updated", {
+        case "ROOM_MESSAGE_UPDATED": {
+          const targets = [
+            buildTenantConvRoom(evt.schoolId, evt.roomId),
+            ...(evt.memberUserIds ?? []).map((uid) => buildTenantUserRoom(evt.schoolId, uid)),
+          ];
+          io.to(targets).emit("message:updated", {
             roomId: evt.roomId,
             message: evt.message,
           });
           break;
-        case "ROOM_MESSAGE_DELETED":
-          io.to(buildTenantConvRoom(evt.schoolId, evt.roomId)).emit("message:deleted", {
+        }
+        case "ROOM_MESSAGE_DELETED": {
+          const targets = [
+            buildTenantConvRoom(evt.schoolId, evt.roomId),
+            ...(evt.memberUserIds ?? []).map((uid) => buildTenantUserRoom(evt.schoolId, uid)),
+          ];
+          io.to(targets).emit("message:deleted", {
             roomId: evt.roomId,
             messageId: evt.messageId,
             deletedByUserId: evt.deletedByUserId,
           });
           break;
-        case "ROOM_REACTION":
-          io.to(buildTenantConvRoom(evt.schoolId, evt.roomId)).emit("message:reaction", {
+        }
+        case "ROOM_REACTION": {
+          const targets = [
+            buildTenantConvRoom(evt.schoolId, evt.roomId),
+            ...(evt.memberUserIds ?? []).map((uid) => buildTenantUserRoom(evt.schoolId, uid)),
+          ];
+          io.to(targets).emit("message:reaction", {
             roomId: evt.roomId,
             messageId: evt.messageId,
             userId: evt.userId,
@@ -478,13 +520,15 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
             added: evt.added,
           });
           break;
+        }
         case "ROOM_RECEIPT": {
-          io.to(buildTenantConvRoom(evt.schoolId, evt.roomId)).emit("receipt:update", evt.receipt);
-          // Also notify the reader's other logged-in devices (Web <-> Mobile unread badge sync)
-          io.to(buildTenantUserRoom(evt.schoolId, evt.receipt.userId)).emit(
-            "receipt:update",
-            evt.receipt,
-          );
+          const targets = [
+            buildTenantConvRoom(evt.schoolId, evt.roomId),
+            ...Array.from(new Set([...(evt.memberUserIds ?? []), evt.receipt.userId])).map(
+              (uid) => buildTenantUserRoom(evt.schoolId, uid),
+            ),
+          ];
+          io.to(targets).emit("receipt:update", evt.receipt);
           break;
         }
         case "ROOM_LOCKED":
@@ -620,7 +664,21 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
           where: { id: call.roomId, schoolId },
           data: { lastMessageAt: eventMsg.createdAt, lastMessagePreview: eventBody },
         });
-        io.to(buildTenantConvRoom(schoolId, call.roomId)).emit("message:new", {
+        if (status === "MISSED" && call.targetUserIds.length > 0) {
+          await tx.chatRoomMember.updateMany({
+            where: {
+              schoolId,
+              roomId: call.roomId,
+              userId: { in: call.targetUserIds },
+            },
+            data: { unreadCount: { increment: 1 } },
+          });
+        }
+        const callEventTargets = [
+          buildTenantConvRoom(schoolId, call.roomId),
+          ...Array.from(targets).map((uid) => buildTenantUserRoom(schoolId, uid)),
+        ];
+        io.to(callEventTargets).emit("message:new", {
           roomId: call.roomId,
           message: {
             id: eventMsg.id,
@@ -647,7 +705,11 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
             updatedAt: new Date(eventMsg.updatedAt).toISOString(),
           },
         });
-      }).catch(() => {});
+      })
+        .then(() => {
+          void invalidateCommsRoomCache(schoolId, call.roomId, Array.from(targets));
+        })
+        .catch(() => {});
 
       if (status === "MISSED") {
         void notifyOfflineMembersViaPush({
@@ -810,9 +872,33 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
       let duplicate = false;
 
       if (actor.surface === "school" && actor.schoolId && hasDatabaseUrl()) {
-        // Ultra-fast single-INSERT write path (no extra SELECT before write).
-        // Room preview & unread counts update asynchronously right after broadcast.
-        let persisted: { row: { id: string; createdAt: Date; updatedAt: Date }; duplicate: boolean } | null = null;
+        // Single-transaction write path; also hydrates attachment metadata when attachmentId is provided
+        // so live recipients can immediately render voice notes, images, and files without reload.
+        let persisted: {
+          row: { id: string; createdAt: Date; updatedAt: Date };
+          attachment: CommsAttachmentSummary | null;
+          duplicate: boolean;
+        } | null = null;
+        const mapAtt = (
+          att: {
+            id: string;
+            fileName: string;
+            mimeType: string;
+            fileSizeBytes: number | bigint;
+            storageProvider: string;
+            storageKey: string;
+          } | null,
+        ): CommsAttachmentSummary | null =>
+          att
+            ? {
+                id: att.id,
+                fileName: att.fileName,
+                mimeType: att.mimeType,
+                fileSizeBytes: Number(att.fileSizeBytes ?? 0),
+                storageProvider: att.storageProvider,
+                downloadUrl: `/api/school/communication-hub/asset?key=${encodeURIComponent(att.storageKey)}&provider=${encodeURIComponent(att.storageProvider)}&download=1`,
+              }
+            : null;
         try {
           persisted = await withTenantTx(actor.schoolId, async (tx) => {
             const row = await tx.chatMessage.create({
@@ -831,7 +917,20 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
               },
               select: { id: true, createdAt: true, updatedAt: true },
             });
-            return { row, duplicate: false };
+            const attRow = parsed.data.attachmentId
+              ? await tx.communicationAttachment.findFirst({
+                  where: { id: parsed.data.attachmentId, schoolId: actor.schoolId },
+                  select: {
+                    id: true,
+                    fileName: true,
+                    mimeType: true,
+                    fileSizeBytes: true,
+                    storageProvider: true,
+                    storageKey: true,
+                  },
+                })
+              : null;
+            return { row, attachment: mapAtt(attRow), duplicate: false };
           });
         } catch (err: unknown) {
           const code = (err as { code?: string })?.code;
@@ -844,9 +943,23 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
                   senderId: actor.sub,
                   clientTempId: parsed.data.clientTempId,
                 },
-                select: { id: true, createdAt: true, updatedAt: true },
+                select: { id: true, createdAt: true, updatedAt: true, attachmentId: true },
               });
-              return existing ? { row: existing, duplicate: true } : null;
+              if (!existing) return null;
+              const attRow = existing.attachmentId
+                ? await tx.communicationAttachment.findFirst({
+                    where: { id: existing.attachmentId, schoolId: actor.schoolId },
+                    select: {
+                      id: true,
+                      fileName: true,
+                      mimeType: true,
+                      fileSizeBytes: true,
+                      storageProvider: true,
+                      storageKey: true,
+                    },
+                  })
+                : null;
+              return { row: existing, attachment: mapAtt(attRow), duplicate: true };
             }).catch(() => null);
           }
         }
@@ -856,6 +969,7 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
           message = {
             ...message,
             id: persisted.row.id,
+            attachment: persisted.attachment,
             createdAt: new Date(persisted.row.createdAt).toISOString(),
             updatedAt: new Date(persisted.row.updatedAt).toISOString(),
           };
@@ -873,7 +987,7 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
             const schoolId = actor.schoolId;
             const senderId = actor.sub;
             const createdAt = persisted.row.createdAt;
-            // Background metadata bump so the ack & live fan-out return immediately
+            // Background metadata bump + cache invalidation so ack & live fan-out return immediately
             void withTenantTx(schoolId, async (tx) => {
               await Promise.all([
                 tx.chatRoom.updateMany({
@@ -885,9 +999,25 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
                   data: { unreadCount: { increment: 1 } },
                 }),
               ]);
-            }).catch(() => {});
+            })
+              .then(() => {
+                void invalidateCommsRoomCache(schoolId, roomId, access.memberUserIds);
+              })
+              .catch(() => {});
           }
         }
+      }
+
+      if (!duplicate) {
+        if (memMessageOwners.size >= 10_000) {
+          const oldest = memMessageOwners.keys().next().value;
+          if (oldest) memMessageOwners.delete(oldest);
+        }
+        memMessageOwners.set(message.id, {
+          schoolId: actor.schoolId || "platform",
+          roomId: parsed.data.roomId,
+          senderId: actor.sub,
+        });
       }
 
       messagesTotal += 1;
@@ -926,21 +1056,47 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
       if (!parsed.success) return ack?.({ ok: false, code: "INVALID_PAYLOAD" });
       const access = await verifyRoomAccess(actor, parsed.data.roomId);
       if (!access.allowed) return ack?.({ ok: false, code: "FORBIDDEN" });
+      if (access.isLocked) {
+        return ack?.({ ok: false, code: "ROOM_LOCKED", error: "This conversation is locked." });
+      }
 
+      const now = new Date();
+      let existingMeta: {
+        messageType: string;
+        attachmentId: string | null;
+        createdAt: Date;
+      } | null = null;
       if (actor.surface === "school" && actor.schoolId && hasDatabaseUrl()) {
-        await withTenantTx(actor.schoolId, async (tx) => {
-          await tx.chatMessage.updateMany({
+        const res = await withTenantTx(actor.schoolId, async (tx) => {
+          const existing = await tx.chatMessage.findFirst({
             where: {
               id: parsed.data.messageId,
               schoolId: actor.schoolId,
+              roomId: parsed.data.roomId,
               senderId: actor.sub,
               deletedAt: null,
             },
-            data: { body: parsed.data.body.trim(), editedAt: new Date() },
+            select: { id: true, messageType: true, attachmentId: true, createdAt: true },
           });
-        }).catch(() => {});
+          if (!existing) return null;
+          await tx.chatMessage.update({
+            where: { id: existing.id },
+            data: { body: parsed.data.body.trim(), editedAt: now },
+          });
+          return existing;
+        }).catch(() => null);
+        if (!res) {
+          return ack?.({ ok: false, code: "FORBIDDEN", error: "You can only edit your own messages." });
+        }
+        existingMeta = res;
+      } else {
+        const memOwner = memMessageOwners.get(parsed.data.messageId);
+        if (!memOwner || memOwner.senderId !== actor.sub || memOwner.roomId !== parsed.data.roomId) {
+          return ack?.({ ok: false, code: "FORBIDDEN", error: "You can only edit your own messages." });
+        }
       }
-      const nowIso = new Date().toISOString();
+
+      const nowIso = now.toISOString();
       const updatedMsg: CommsMessageDTO = {
         id: parsed.data.messageId,
         roomId: parsed.data.roomId,
@@ -948,12 +1104,12 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
         senderId: actor.sub,
         senderName: actor.displayName,
         senderRole: actor.normalizedRole,
-        messageType: "TEXT",
+        messageType: (existingMeta?.messageType as CommsMessageDTO["messageType"]) || "TEXT",
         body: parsed.data.body.trim(),
         clientTempId: null,
         replyToMessageId: null,
         replyToSnippet: null,
-        attachmentId: null,
+        attachmentId: existingMeta?.attachmentId ?? null,
         attachment: null,
         metadata: null,
         reactions: [],
@@ -962,14 +1118,24 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
         readCount: 0,
         editedAt: nowIso,
         deletedAt: null,
-        createdAt: nowIso,
+        createdAt: existingMeta ? new Date(existingMeta.createdAt).toISOString() : nowIso,
         updatedAt: nowIso,
       };
       const socketRoom =
         actor.surface === "school" && actor.schoolId
           ? buildTenantConvRoom(actor.schoolId, parsed.data.roomId)
           : buildPlatformConvRoom(parsed.data.roomId);
-      io.to(socketRoom).emit("message:updated", { roomId: parsed.data.roomId, message: updatedMsg });
+      const targets =
+        actor.surface === "school" && actor.schoolId
+          ? [
+              socketRoom,
+              ...access.memberUserIds.map((uid) => buildTenantUserRoom(actor.schoolId!, uid)),
+            ]
+          : [socketRoom];
+      io.to(targets).emit("message:updated", { roomId: parsed.data.roomId, message: updatedMsg });
+      if (actor.surface === "school" && actor.schoolId) {
+        void invalidateCommsRoomCache(actor.schoolId, parsed.data.roomId, access.memberUserIds);
+      }
       ack?.({ ok: true, data: { message: updatedMsg } });
     });
 
@@ -978,28 +1144,66 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
       if (!parsed.success) return ack?.({ ok: false, code: "INVALID_PAYLOAD" });
       const access = await verifyRoomAccess(actor, parsed.data.roomId);
       if (!access.allowed) return ack?.({ ok: false, code: "FORBIDDEN" });
+      if (access.isLocked && !access.canModerate) {
+        return ack?.({ ok: false, code: "ROOM_LOCKED", error: "This conversation is locked." });
+      }
 
       if (actor.surface === "school" && actor.schoolId && hasDatabaseUrl()) {
-        await withTenantTx(actor.schoolId, async (tx) => {
-          await tx.chatMessage.updateMany({
+        const count = await withTenantTx(actor.schoolId, async (tx) => {
+          const res = await tx.chatMessage.updateMany({
             where: {
               id: parsed.data.messageId,
               schoolId: actor.schoolId,
+              roomId: parsed.data.roomId,
+              deletedAt: null,
               ...(access.canModerate ? {} : { senderId: actor.sub }),
             },
             data: { deletedAt: new Date(), deletedByUserId: actor.sub },
           });
-        }).catch(() => {});
+          return res.count;
+        }).catch(() => 0);
+        if (count <= 0) {
+          return ack?.({
+            ok: false,
+            code: "FORBIDDEN",
+            error: "You cannot delete this message.",
+          });
+        }
+      } else {
+        const memOwner = memMessageOwners.get(parsed.data.messageId);
+        if (
+          !memOwner ||
+          memOwner.roomId !== parsed.data.roomId ||
+          (!access.canModerate && memOwner.senderId !== actor.sub)
+        ) {
+          return ack?.({
+            ok: false,
+            code: "FORBIDDEN",
+            error: "You cannot delete this message.",
+          });
+        }
+        memMessageOwners.delete(parsed.data.messageId);
       }
+
       const socketRoom =
         actor.surface === "school" && actor.schoolId
           ? buildTenantConvRoom(actor.schoolId, parsed.data.roomId)
           : buildPlatformConvRoom(parsed.data.roomId);
-      io.to(socketRoom).emit("message:deleted", {
+      const targets =
+        actor.surface === "school" && actor.schoolId
+          ? [
+              socketRoom,
+              ...access.memberUserIds.map((uid) => buildTenantUserRoom(actor.schoolId!, uid)),
+            ]
+          : [socketRoom];
+      io.to(targets).emit("message:deleted", {
         roomId: parsed.data.roomId,
         messageId: parsed.data.messageId,
         deletedByUserId: actor.sub,
       });
+      if (actor.surface === "school" && actor.schoolId) {
+        void invalidateCommsRoomCache(actor.schoolId, parsed.data.roomId, access.memberUserIds);
+      }
       ack?.({ ok: true, data: { messageId: parsed.data.messageId } });
     });
 
@@ -1042,13 +1246,23 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
         actor.surface === "school" && actor.schoolId
           ? buildTenantConvRoom(actor.schoolId, parsed.data.roomId)
           : buildPlatformConvRoom(parsed.data.roomId);
-      io.to(socketRoom).emit("message:reaction", {
+      const targets =
+        actor.surface === "school" && actor.schoolId
+          ? [
+              socketRoom,
+              ...access.memberUserIds.map((uid) => buildTenantUserRoom(actor.schoolId!, uid)),
+            ]
+          : [socketRoom];
+      io.to(targets).emit("message:reaction", {
         roomId: parsed.data.roomId,
         messageId: parsed.data.messageId,
         userId: actor.sub,
         emoji: parsed.data.emoji,
         added,
       });
+      if (actor.surface === "school" && actor.schoolId) {
+        void invalidateCommsRoomCache(actor.schoolId, parsed.data.roomId);
+      }
       ack?.({ ok: true, data: { added } });
     });
 
@@ -1068,21 +1282,11 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
 
         if (actor.surface === "school" && actor.schoolId && hasDatabaseUrl()) {
           const now = new Date();
+          const uniqueMessageIds = Array.from(new Set(parsed.data.messageIds));
           await withTenantTx(actor.schoolId, async (tx) => {
-            for (const messageId of parsed.data.messageIds) {
-              await tx.chatMessageReceipt.upsert({
-                where: {
-                  schoolId_messageId_userId: {
-                    schoolId: actor.schoolId,
-                    messageId,
-                    userId: actor.sub,
-                  },
-                },
-                update:
-                  status === "READ"
-                    ? { status: "READ", readAt: now, deliveredAt: now }
-                    : { deliveredAt: now },
-                create: {
+            if (uniqueMessageIds.length > 0) {
+              await tx.chatMessageReceipt.createMany({
+                data: uniqueMessageIds.map((messageId) => ({
                   schoolId: actor.schoolId,
                   roomId: parsed.data.roomId,
                   messageId,
@@ -1090,8 +1294,21 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
                   status,
                   deliveredAt: now,
                   readAt: status === "READ" ? now : null,
-                },
+                })),
+                skipDuplicates: true,
               });
+              if (status === "READ") {
+                await tx.chatMessageReceipt.updateMany({
+                  where: {
+                    schoolId: actor.schoolId,
+                    roomId: parsed.data.roomId,
+                    userId: actor.sub,
+                    messageId: { in: uniqueMessageIds },
+                    status: { not: "READ" },
+                  },
+                  data: { status: "READ", readAt: now, deliveredAt: now },
+                });
+              }
             }
             if (status === "READ") {
               await tx.chatRoomMember.updateMany({
@@ -1103,7 +1320,15 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
                 data: { lastReadAt: now, lastDeliveredAt: now, unreadCount: 0 },
               });
             }
-          }).catch(() => {});
+          })
+            .then(() => {
+              void invalidateCommsRoomCache(
+                actor.schoolId,
+                parsed.data.roomId,
+                status === "READ" ? [actor.sub] : undefined,
+              );
+            })
+            .catch(() => {});
         }
 
         const receiptPayload = {
@@ -1255,7 +1480,7 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
     });
 
     // =========================================================================
-    // WEBRTC CALL SIGNALING
+    // CLOUDFLARE REALTIMEKIT CALL SIGNALING
     // =========================================================================
     socket.on("call:initiate", async (raw, ack) => {
       if (!rateLimiter.allow(`call:${actor.sub}`, 6, 60_000)) {
@@ -1291,8 +1516,17 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
         return ack?.({ ok: false, code: "NO_TARGETS", error: "No callee specified." });
       }
 
+      const rtkConfig = resolveRealtimeKitConfig();
+      if (!rtkConfig) {
+        return ack?.({
+          ok: false,
+          code: "RTC_NOT_CONFIGURED",
+          error:
+            "Cloudflare RealtimeKit is not configured. Set CF_ACCOUNT_ID, CF_REALTIME_APP_ID, and CF_API_TOKEN.",
+        });
+      }
+
       let callId = randomUUID();
-      const iceServers = buildIceServersForUser(actor.sub);
       const scope =
         parsed.data.scope ??
         (access.subtype === "TRIP_CHAT"
@@ -1302,6 +1536,23 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
             : access.roomType === "GROUP"
               ? "GROUP"
               : "DM");
+
+      let rtkSession: Awaited<ReturnType<typeof createRealtimeKitCallSession>>;
+      try {
+        rtkSession = await createRealtimeKitCallSession({
+          config: rtkConfig,
+          title: `ScholoNix · ${access.roomTitle || "Call"}`,
+          hostUser: { userId: actor.sub, name: actor.displayName },
+          participants: targetUserIds.map((uid) => ({ userId: uid, name: "Member" })),
+        });
+      } catch (err) {
+        logger.error({ err, roomId: parsed.data.roomId }, "Failed to create RealtimeKit call session");
+        return ack?.({
+          ok: false,
+          code: "RTC_UPSTREAM_ERROR",
+          error: err instanceof Error ? err.message : "Could not create Cloudflare RealtimeKit call.",
+        });
+      }
 
       if (actor.surface === "school" && actor.schoolId && hasDatabaseUrl()) {
         const dbCall = await withTenantTx(actor.schoolId, async (tx) => {
@@ -1357,6 +1608,11 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
         callerRole: actor.normalizedRole,
         targetUserIds,
         acceptedUserIds: new Set([actor.sub]),
+        meetingId: rtkSession.meetingId,
+        participantTokens: {
+          [actor.sub]: rtkSession.hostAuthToken,
+          ...rtkSession.participantTokens,
+        },
         status: "RINGING",
         startedAtMs: Date.now(),
         answeredAtMs: null,
@@ -1372,6 +1628,7 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
           actor.surface === "school" && actor.schoolId
             ? buildTenantUserRoom(actor.schoolId, targetId)
             : buildPlatformAdminRoom(targetId);
+        const targetToken = rtkSession.participantTokens[targetId] ?? "";
         io.to(targetRoom).emit("call:incoming", {
           callId,
           roomId: parsed.data.roomId,
@@ -1384,8 +1641,9 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
             name: actor.displayName,
             role: actor.normalizedRole,
           },
-          iceServers: buildIceServersForUser(targetId),
-          rtcProvider: "WEBRTC",
+          rtcProvider: "REALTIMEKIT",
+          meetingId: rtkSession.meetingId,
+          authToken: targetToken,
           ringTimeoutSeconds: config.ringTimeoutSeconds,
           startedAt: new Date(callState.startedAtMs).toISOString(),
         });
@@ -1409,7 +1667,12 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
       broadcastCallStats();
       ack?.({
         ok: true,
-        data: { callId, iceServers, rtcProvider: "WEBRTC" },
+        data: {
+          callId,
+          rtcProvider: "REALTIMEKIT",
+          meetingId: rtkSession.meetingId,
+          authToken: rtkSession.hostAuthToken,
+        },
       });
     });
 
@@ -1440,11 +1703,12 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
         clearTimeout(call.ringTimer);
         call.ringTimer = null;
       }
+      const alreadyAccepted = call.acceptedUserIds.has(actor.sub);
       call.status = "ACCEPTED";
       if (!call.answeredAtMs) call.answeredAtMs = Date.now();
       call.acceptedUserIds.add(actor.sub);
 
-      if (call.surface === "school" && call.schoolId && hasDatabaseUrl()) {
+      if (!alreadyAccepted && call.surface === "school" && call.schoolId && hasDatabaseUrl()) {
         await withTenantTx(call.schoolId, async (tx) => {
           await tx.callLog.updateMany({
             where: { id: call.callId, schoolId: call.schoolId },
@@ -1453,18 +1717,51 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
         }).catch(() => {});
       }
 
-      const callerRoom =
-        call.surface === "school" && call.schoolId
-          ? buildTenantUserRoom(call.schoolId, call.callerUserId)
-          : buildPlatformAdminRoom(call.callerUserId);
-      io.to(callerRoom).emit("call:accepted", {
-        callId: call.callId,
-        roomId: call.roomId,
-        peerUserId: actor.sub,
-      });
+      if (!alreadyAccepted) {
+        const callerRoom =
+          call.surface === "school" && call.schoolId
+            ? buildTenantUserRoom(call.schoolId, call.callerUserId)
+            : buildPlatformAdminRoom(call.callerUserId);
+        io.to(callerRoom).emit("call:accepted", {
+          callId: call.callId,
+          roomId: call.roomId,
+          peerUserId: actor.sub,
+        });
+      }
+      let authToken = call.participantTokens[actor.sub] ?? "";
+      if (!authToken) {
+        const rtkConfig = resolveRealtimeKitConfig();
+        if (rtkConfig && call.meetingId) {
+          try {
+            const added = await addRealtimeKitParticipant({
+              config: rtkConfig,
+              meetingId: call.meetingId,
+              userId: actor.sub,
+              name: actor.displayName,
+            });
+            authToken = added.authToken;
+            call.participantTokens[actor.sub] = authToken;
+          } catch {
+            // Fall through cleanly below
+          }
+        }
+      }
+      if (!authToken || !call.meetingId) {
+        return ack?.({
+          ok: false,
+          code: "RTC_NOT_CONFIGURED",
+          error: "Could not issue RealtimeKit participant token for call.",
+        });
+      }
+
       ack?.({
         ok: true,
-        data: { callId: call.callId, iceServers: buildIceServersForUser(actor.sub) },
+        data: {
+          callId: call.callId,
+          rtcProvider: "REALTIMEKIT",
+          meetingId: call.meetingId,
+          authToken,
+        },
       });
     });
 
@@ -1488,63 +1785,6 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
       }
     });
 
-    socket.on("call:offer", (raw) => {
-      const parsed = socketCallSdpSchema.safeParse(raw);
-      if (!parsed.success) return;
-      const call = activeCalls.get(parsed.data.callId);
-      if (!call || call.schoolId !== actor.schoolId) return;
-      const participants = new Set<string>([call.callerUserId, ...call.targetUserIds]);
-      if (!participants.has(actor.sub) || !participants.has(parsed.data.toUserId)) return;
-      const destRoom =
-        call.surface === "school" && call.schoolId
-          ? buildTenantUserRoom(call.schoolId, parsed.data.toUserId)
-          : buildPlatformAdminRoom(parsed.data.toUserId);
-      io.to(destRoom).emit("call:offer", {
-        callId: call.callId,
-        roomId: call.roomId,
-        fromUserId: actor.sub,
-        sdp: parsed.data.sdp,
-      });
-    });
-
-    socket.on("call:answer", (raw) => {
-      const parsed = socketCallSdpSchema.safeParse(raw);
-      if (!parsed.success) return;
-      const call = activeCalls.get(parsed.data.callId);
-      if (!call || call.schoolId !== actor.schoolId) return;
-      const participants = new Set<string>([call.callerUserId, ...call.targetUserIds]);
-      if (!participants.has(actor.sub) || !participants.has(parsed.data.toUserId)) return;
-      const destRoom =
-        call.surface === "school" && call.schoolId
-          ? buildTenantUserRoom(call.schoolId, parsed.data.toUserId)
-          : buildPlatformAdminRoom(parsed.data.toUserId);
-      io.to(destRoom).emit("call:answer", {
-        callId: call.callId,
-        roomId: call.roomId,
-        fromUserId: actor.sub,
-        sdp: parsed.data.sdp,
-      });
-    });
-
-    socket.on("call:ice", (raw) => {
-      const parsed = socketCallIceSchema.safeParse(raw);
-      if (!parsed.success) return;
-      const call = activeCalls.get(parsed.data.callId);
-      if (!call || call.schoolId !== actor.schoolId) return;
-      const participants = new Set<string>([call.callerUserId, ...call.targetUserIds]);
-      if (!participants.has(actor.sub) || !participants.has(parsed.data.toUserId)) return;
-      const destRoom =
-        call.surface === "school" && call.schoolId
-          ? buildTenantUserRoom(call.schoolId, parsed.data.toUserId)
-          : buildPlatformAdminRoom(parsed.data.toUserId);
-      io.to(destRoom).emit("call:ice", {
-        callId: call.callId,
-        roomId: call.roomId,
-        fromUserId: actor.sub,
-        candidate: parsed.data.candidate,
-      });
-    });
-
     socket.on("call:media-state", (raw) => {
       const parsed = socketCallMediaStateSchema.safeParse(raw);
       if (!parsed.success) return;
@@ -1564,19 +1804,82 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
       }
     });
 
+    socket.on("call:sync", async (_raw, ack) => {
+      const now = Date.now();
+      const calls = [];
+      const rtkConfig = resolveRealtimeKitConfig();
+      for (const call of activeCalls.values()) {
+        if (call.status !== "RINGING") continue;
+        if (call.surface !== actor.surface || call.schoolId !== actor.schoolId) continue;
+        if (!call.targetUserIds.includes(actor.sub)) continue;
+        let authToken = call.participantTokens[actor.sub] ?? "";
+        if (!authToken && rtkConfig && call.meetingId) {
+          try {
+            const added = await addRealtimeKitParticipant({
+              config: rtkConfig,
+              meetingId: call.meetingId,
+              userId: actor.sub,
+              name: actor.displayName,
+            });
+            authToken = added.authToken;
+            call.participantTokens[actor.sub] = authToken;
+          } catch {
+            continue;
+          }
+        }
+        if (!authToken || !call.meetingId) continue;
+        const elapsedSec = Math.floor((now - call.startedAtMs) / 1000);
+        const remainingSec = Math.max(1, config.ringTimeoutSeconds - elapsedSec);
+        const access = await verifyRoomAccess(actor, call.roomId);
+        calls.push({
+          callId: call.callId,
+          roomId: call.roomId,
+          roomTitle: access.roomTitle || "Conversation",
+          callType: call.callType,
+          scope: call.scope,
+          tripId: call.tripId,
+          caller: {
+            userId: call.callerUserId,
+            name: call.callerName,
+            role: call.callerRole,
+          },
+          rtcProvider: "REALTIMEKIT" as const,
+          meetingId: call.meetingId,
+          authToken,
+          ringTimeoutSeconds: remainingSec,
+          startedAt: new Date(call.startedAtMs).toISOString(),
+        });
+      }
+      ack?.({ ok: true, data: { calls } });
+    });
+
     socket.on("call:end", (raw) => {
       const parsed = socketCallIdSchema.safeParse(raw);
       if (!parsed.success) return;
       const call = activeCalls.get(parsed.data.callId);
       if (!call || call.schoolId !== actor.schoolId) return;
       if (call.callerUserId !== actor.sub && !call.targetUserIds.includes(actor.sub)) return;
+      const reason = parsed.data.reason?.trim() || "";
+      const isTechnicalFailure =
+        Boolean(reason) &&
+        reason !== "CALLER_CANCELLED" &&
+        reason !== "USER_HANGUP" &&
+        reason !== "NO_ANSWER_TIMEOUT";
       const isUnansweredCallerCancel =
-        call.status === "RINGING" && call.callerUserId === actor.sub;
+        call.status === "RINGING" &&
+        call.callerUserId === actor.sub &&
+        !isTechnicalFailure;
+      if (isTechnicalFailure) {
+        logger.warn(
+          { callId: call.callId, reason, status: call.status },
+          "Call ended due to technical failure",
+        );
+      }
       finalizeCall(
         call,
         isUnansweredCallerCancel ? "MISSED" : "ENDED",
         actor.sub,
-        parsed.data.reason || (isUnansweredCallerCancel ? "CALLER_CANCELLED" : "USER_HANGUP"),
+        reason || (isUnansweredCallerCancel ? "CALLER_CANCELLED" : "USER_HANGUP"),
       );
     });
 

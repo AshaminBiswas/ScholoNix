@@ -35,10 +35,13 @@ export interface ActiveCallState {
   peerName: string;
   callType: "AUDIO" | "VIDEO";
   phase: "RINGING" | "CONNECTING" | "CONNECTED";
+  meetingId: string;
+  authToken: string;
   muted: boolean;
   videoEnabled: boolean;
   speakerMuted: boolean;
   startedAtMs: number;
+  mediaStatus?: string;
 }
 
 export type MessageListRow =
@@ -65,6 +68,8 @@ export interface MessagingScreenProps {
   activeTripId?: string | null;
   /** Opens a specific conversation directly (e.g. from tapping a push notification). */
   initialRoomId?: string | null;
+  /** Called whenever the user opens or exits a conversation room (syncs URL/navigation params). */
+  onRoomChange?: (roomId: string | null) => void;
   /** Called when exiting the Messaging inbox (back arrow or Android hardware back). */
   onExit: () => void;
   /** Whether this screen currently has navigation focus (guards Android BackHandler on tabs). */

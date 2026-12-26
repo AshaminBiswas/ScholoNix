@@ -326,6 +326,7 @@ export default function TeacherExamScheduleScreen() {
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
+    if (Platform.OS === "web") return;
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulseAnim, {

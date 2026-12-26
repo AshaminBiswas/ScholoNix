@@ -1,15 +1,34 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import "server-only";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
-import { singleFlightCache, tenantCache, withCacheTtlJitter } from "@/server/integrations/redis";
+import { singleFlightCache } from "@/server/integrations/redis";
 
-const EXTENDED_CONFIG_CACHE_KEY = "admission:extended_config:v1";
-const EXTENDED_CONFIG_TTL_SECONDS = 15;
+const EXTENDED_CONFIG_TTL_MS = 15_000;
+const EXTENDED_CONFIG_MAX_ENTRIES = 500;
+
+interface ExtendedConfigCacheEntry {
+  value: Record<string, unknown>;
+  expiresAtMs: number;
+}
+
+const globalForExtCfg = globalThis as unknown as {
+  __scholonixExtendedConfigL1?: Map<string, ExtendedConfigCacheEntry>;
+};
+
+function getExtCfgStore(): Map<string, ExtendedConfigCacheEntry> {
+  if (!globalForExtCfg.__scholonixExtendedConfigL1) {
+    globalForExtCfg.__scholonixExtendedConfigL1 = new Map();
+  }
+  return globalForExtCfg.__scholonixExtendedConfigL1;
+}
 
 /**
  * Coalesces concurrent reads of a tenant's `admission_settings.extended_config` JSON row
  * across sub-module stores (transport, notices, resources, fees, exams, library, documents,
- * leaderboard, portal feed) into a single short-lived cached query.
+ * leaderboard, portal feed) inside a bounded per-instance L1 memory cache.
+ *
+ * Intentionally does NOT replicate this multi-module JSON blob into Upstash Redis every 15s,
+ * preventing excessive HTTP Redis bandwidth consumption.
  */
 export async function readTenantExtendedConfig(
   schoolId: string,
@@ -18,11 +37,13 @@ export async function readTenantExtendedConfig(
     return null;
   }
 
-  const cached = await tenantCache
-    .get<Record<string, unknown>>(schoolId, EXTENDED_CONFIG_CACHE_KEY)
-    .catch(() => null);
-  if (cached && typeof cached === "object") {
-    return cached;
+  const store = getExtCfgStore();
+  const cached = store.get(schoolId);
+  if (cached && cached.expiresAtMs > Date.now()) {
+    return cached.value;
+  }
+  if (cached) {
+    store.delete(schoolId);
   }
 
   return singleFlightCache(`extcfg:${schoolId}`, async () => {
@@ -37,14 +58,20 @@ export async function readTenantExtendedConfig(
         : {};
     });
 
-    await tenantCache
-      .set(
-        schoolId,
-        EXTENDED_CONFIG_CACHE_KEY,
-        ext,
-        withCacheTtlJitter(EXTENDED_CONFIG_TTL_SECONDS),
-      )
-      .catch(() => {});
+    const now = Date.now();
+    if (store.size >= EXTENDED_CONFIG_MAX_ENTRIES && !store.has(schoolId)) {
+      for (const [k, entry] of store) {
+        if (entry.expiresAtMs <= now) store.delete(k);
+      }
+      if (store.size >= EXTENDED_CONFIG_MAX_ENTRIES) {
+        const oldest = store.keys().next().value;
+        if (oldest) store.delete(oldest);
+      }
+    }
+    store.set(schoolId, {
+      value: ext,
+      expiresAtMs: now + EXTENDED_CONFIG_TTL_MS,
+    });
 
     return ext;
   });
@@ -54,5 +81,5 @@ export async function readTenantExtendedConfig(
  * Invalidates the cached extendedConfig snapshot for a school immediately after a mutation.
  */
 export async function invalidateTenantExtendedConfig(schoolId: string): Promise<void> {
-  await tenantCache.del(schoolId, EXTENDED_CONFIG_CACHE_KEY).catch(() => {});
+  getExtCfgStore().delete(schoolId);
 }

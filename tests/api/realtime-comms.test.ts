@@ -1,9 +1,11 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { io as ioClient } from "socket.io-client";
 import { mintSocketTicket, verifySocketTicket } from "@/server/school/comms-ticket";
-import { buildIceServers } from "@/server/school/turn-credentials";
-import { mintLiveKitGroupCallToken } from "@/server/school/sfu-token";
+import {
+  issueRealtimeKitRoomSession,
+  resetRealtimeKitCacheForTests,
+} from "@/server/school/realtimekit";
 import {
   dispatchCommsPushNotifications,
   isWithinQuietHours,
@@ -18,7 +20,6 @@ import {
 import { commsService } from "@/server/school/comms-service";
 import type { CommsActorContext } from "@/server/school/resolve-comms-actor";
 import { createRealtimeServer } from "../../apps/realtime/src/server";
-import { buildIceServersForUser } from "../../apps/realtime/src/turn";
 import { SocketRateLimiter } from "../../apps/realtime/src/rate-limit";
 
 function makeActor(
@@ -52,6 +53,7 @@ describe("Real-Time Communication System", () => {
   beforeEach(() => {
     resetCommsMemoryStoreForTests();
     resetPushDedupForTests();
+    resetRealtimeKitCacheForTests();
   });
 
   it("mints and verifies HS256 socket handshake tickets and rejects tampering", async () => {
@@ -72,37 +74,6 @@ describe("Real-Time Communication System", () => {
     await expect(verifySocketTicket(`${ticket.token}tampered`)).rejects.toThrow();
   });
 
-  it("returns default Google STUN ICE servers and appends HMAC-SHA1 coturn credentials when configured", () => {
-    const prevStun = process.env.STUN_URLS;
-    const prevTurnUrls = process.env.TURN_URLS;
-    const prevTurnSecret = process.env.TURN_STATIC_SECRET;
-    delete process.env.STUN_URLS;
-    delete process.env.TURN_URLS;
-    delete process.env.TURN_STATIC_SECRET;
-    try {
-      const ice = buildIceServers();
-      expect(ice).toEqual([
-        { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
-      ]);
-
-      process.env.TURN_URLS = "turn:realtime.example.test:3478?transport=udp";
-      process.env.TURN_STATIC_SECRET = randomBytes(24).toString("hex");
-      const webIce = buildIceServers("user-123");
-      const rtIce = buildIceServersForUser("user-123");
-      expect(webIce).toHaveLength(2);
-      expect(rtIce).toHaveLength(2);
-      expect(webIce[1]?.username).toMatch(/^\d+:user-123$/);
-      expect(rtIce[1]?.credential).toBeTruthy();
-      expect(webIce[1]?.credential).toBe(rtIce[1]?.credential);
-    } finally {
-      if (prevStun !== undefined) process.env.STUN_URLS = prevStun;
-      if (prevTurnUrls !== undefined) process.env.TURN_URLS = prevTurnUrls;
-      else delete process.env.TURN_URLS;
-      if (prevTurnSecret !== undefined) process.env.TURN_STATIC_SECRET = prevTurnSecret;
-      else delete process.env.TURN_STATIC_SECRET;
-    }
-  });
-
   it("throttles socket bursts via SocketRateLimiter", () => {
     const limiter = new SocketRateLimiter();
     expect(limiter.allow("msg:u1", 3, 5000)).toBe(true);
@@ -113,49 +84,134 @@ describe("Real-Time Communication System", () => {
     limiter.clear();
   });
 
-  it("mints tenant-scoped LiveKit SFU group call tokens when configured", async () => {
-    const prevUrl = process.env.LIVEKIT_URL;
-    const prevKey = process.env.LIVEKIT_API_KEY;
-    const prevSecret = process.env.LIVEKIT_API_SECRET;
-    delete process.env.LIVEKIT_URL;
-    delete process.env.LIVEKIT_API_KEY;
-    delete process.env.LIVEKIT_API_SECRET;
+  it("reuses active Cloudflare RealtimeKit room meetings per tenant and recovers from stale meetings", async () => {
+    const prevAcc = process.env.CF_ACCOUNT_ID;
+    const prevApp = process.env.CF_REALTIME_APP_ID;
+    const prevTok = process.env.CF_API_TOKEN;
+    delete process.env.CF_ACCOUNT_ID;
+    delete process.env.CF_REALTIME_APP_ID;
+    delete process.env.CF_API_TOKEN;
     try {
-      const unconf = await mintLiveKitGroupCallToken({
+      const unconf = await issueRealtimeKitRoomSession({
         schoolId: schoolA,
         roomId: "class-5a",
+        callType: "VIDEO",
         userId: "u1",
         userName: "Teacher A",
         role: "TEACHER",
-        canPublishAudio: true,
-        canPublishVideo: true,
       });
       expect(unconf.configured).toBe(false);
 
-      process.env.LIVEKIT_URL = "wss://demo.livekit.cloud";
-      process.env.LIVEKIT_API_KEY = "APIkeydemo";
-      process.env.LIVEKIT_API_SECRET = randomBytes(24).toString("hex");
-      const ok = await mintLiveKitGroupCallToken({
+      process.env.CF_ACCOUNT_ID = "acc_school_test";
+      process.env.CF_REALTIME_APP_ID = "app_school_test";
+      process.env.CF_API_TOKEN = "tok_school_test";
+
+      let meetingSeq = 0;
+      const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+        const url = String(input);
+        if (url.endsWith("/meetings")) {
+          meetingSeq += 1;
+          return new Response(
+            JSON.stringify({ success: true, result: { id: `mtg-${meetingSeq}` } }),
+            { status: 201 },
+          );
+        }
+        if (url.includes("/mtg-1/participants") && String(init?.body || "").includes("u3-stale")) {
+          return new Response(JSON.stringify({ success: false, message: "Meeting not found" }), {
+            status: 404,
+          });
+        }
+        const body = JSON.parse(String(init?.body || "{}")) as {
+          custom_participant_id?: string;
+          preset_name?: string;
+        };
+        return new Response(
+          JSON.stringify({
+            success: true,
+            result: {
+              id: `part-${body.custom_participant_id}`,
+              token: `jwt-${body.custom_participant_id}-${body.preset_name}`,
+            },
+          }),
+          { status: 201 },
+        );
+      });
+
+      const first = await issueRealtimeKitRoomSession({
         schoolId: schoolA,
         roomId: "class-5a",
+        roomTitle: "Class 5-A",
+        callType: "VIDEO",
         userId: "u1",
         userName: "Teacher A",
         role: "TEACHER",
-        canPublishAudio: true,
-        canPublishVideo: true,
+        fetchImpl: fetchMock,
       });
-      expect(ok.configured).toBe(true);
-      if (ok.configured) {
-        expect(ok.roomName).toBe(`scholonix-${schoolA}-class-5a`);
-        expect(ok.sfuToken.split(".")).toHaveLength(3);
+      expect(first.configured).toBe(true);
+      if (first.configured) {
+        expect(first.meetingId).toBe("mtg-1");
+        expect(first.isNewMeeting).toBe(true);
+        expect(first.authToken).toBe("jwt-u1-group_call_host");
+      }
+
+      // Second participant in same room joins the SAME live meeting
+      const second = await issueRealtimeKitRoomSession({
+        schoolId: schoolA,
+        roomId: "class-5a",
+        roomTitle: "Class 5-A",
+        callType: "VIDEO",
+        userId: "u2",
+        userName: "Parent A",
+        role: "PARENT",
+        fetchImpl: fetchMock,
+      });
+      expect(second.configured).toBe(true);
+      if (second.configured) {
+        expect(second.meetingId).toBe("mtg-1");
+        expect(second.isNewMeeting).toBe(false);
+        expect(second.authToken).toBe("jwt-u2-group_call_participant");
+      }
+
+      // Cross-tenant isolation creates an isolated meeting for schoolB
+      const schoolBSession = await issueRealtimeKitRoomSession({
+        schoolId: schoolB,
+        roomId: "class-5a",
+        roomTitle: "Class 5-A",
+        callType: "VIDEO",
+        userId: "u-b1",
+        userName: "Teacher B",
+        role: "TEACHER",
+        fetchImpl: fetchMock,
+      });
+      expect(schoolBSession.configured).toBe(true);
+      if (schoolBSession.configured) {
+        expect(schoolBSession.meetingId).toBe("mtg-2");
+        expect(schoolBSession.isNewMeeting).toBe(true);
+      }
+
+      // Stale cached meeting error automatically recreates a fresh meeting
+      const recovered = await issueRealtimeKitRoomSession({
+        schoolId: schoolA,
+        roomId: "class-5a",
+        roomTitle: "Class 5-A",
+        callType: "VIDEO",
+        userId: "u3-stale",
+        userName: "Student C",
+        role: "STUDENT",
+        fetchImpl: fetchMock,
+      });
+      expect(recovered.configured).toBe(true);
+      if (recovered.configured) {
+        expect(recovered.meetingId).toBe("mtg-3");
+        expect(recovered.isNewMeeting).toBe(true);
       }
     } finally {
-      if (prevUrl !== undefined) process.env.LIVEKIT_URL = prevUrl;
-      else delete process.env.LIVEKIT_URL;
-      if (prevKey !== undefined) process.env.LIVEKIT_API_KEY = prevKey;
-      else delete process.env.LIVEKIT_API_KEY;
-      if (prevSecret !== undefined) process.env.LIVEKIT_API_SECRET = prevSecret;
-      else delete process.env.LIVEKIT_API_SECRET;
+      if (prevAcc !== undefined) process.env.CF_ACCOUNT_ID = prevAcc;
+      else delete process.env.CF_ACCOUNT_ID;
+      if (prevApp !== undefined) process.env.CF_REALTIME_APP_ID = prevApp;
+      else delete process.env.CF_REALTIME_APP_ID;
+      if (prevTok !== undefined) process.env.CF_API_TOKEN = prevTok;
+      else delete process.env.CF_API_TOKEN;
     }
   });
 

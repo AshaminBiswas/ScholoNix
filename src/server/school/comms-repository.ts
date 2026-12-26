@@ -91,7 +91,7 @@ export function defaultTenantSettings(schoolId: string): TenantCommsSettingsDTO 
     quietHoursEnd: "06:30",
     quietHoursTz: "Asia/Kolkata",
     profanityFilterEnabled: false,
-    rtcProvider: "WEBRTC",
+    rtcProvider: "REALTIMEKIT",
     hidePushMessagePreview: true,
     updatedAt: new Date().toISOString(),
   };
@@ -310,7 +310,7 @@ function mapSettingsRow(
     quietHoursEnd: row.quietHoursEnd ?? null,
     quietHoursTz: row.quietHoursTz || "Asia/Kolkata",
     profanityFilterEnabled: Boolean(row.profanityFilterEnabled),
-    rtcProvider: (row.rtcProvider || "WEBRTC") as TenantCommsSettingsDTO["rtcProvider"],
+    rtcProvider: (row.rtcProvider || "REALTIMEKIT") as TenantCommsSettingsDTO["rtcProvider"],
     hidePushMessagePreview: Boolean(row.hidePushMessagePreview),
     updatedAt: new Date(row.updatedAt).toISOString(),
   };
@@ -801,18 +801,17 @@ export const commsRepository = {
           lastMessageAt: new Date(),
         },
       });
-      for (const m of input.members) {
-        await tx.chatRoomMember.upsert({
-          where: { roomId_userId: { roomId: room.id, userId: m.userId } },
-          update: { userName: m.userName, role: m.role },
-          create: {
+      if (input.members.length > 0) {
+        await tx.chatRoomMember.createMany({
+          data: input.members.map((m) => ({
             schoolId,
             roomId: room.id,
             userId: m.userId,
             userName: m.userName,
             role: m.role,
             memberRoleInRoom: m.memberRoleInRoom ?? "MEMBER",
-          },
+          })),
+          skipDuplicates: true,
         });
       }
       return { roomId: room.id, created: true };
@@ -1240,6 +1239,12 @@ export const commsRepository = {
         data: { unreadCount: { increment: 1 } },
       });
 
+      const hydratedAtt = input.attachmentId
+        ? await tx.communicationAttachment.findFirst({
+            where: { id: input.attachmentId, schoolId },
+          })
+        : null;
+
       return {
         duplicate: false,
         message: {
@@ -1255,7 +1260,16 @@ export const commsRepository = {
           replyToMessageId: row.replyToMessageId ?? null,
           replyToSnippet: input.replyToSnippet ?? null,
           attachmentId: row.attachmentId ?? null,
-          attachment: null,
+          attachment: hydratedAtt
+            ? {
+                id: hydratedAtt.id,
+                fileName: hydratedAtt.fileName,
+                mimeType: hydratedAtt.mimeType,
+                fileSizeBytes: Number(hydratedAtt.fileSizeBytes ?? 0),
+                storageProvider: hydratedAtt.storageProvider,
+                downloadUrl: `/api/school/communication-hub/asset?key=${encodeURIComponent(hydratedAtt.storageKey)}&provider=${encodeURIComponent(hydratedAtt.storageProvider)}&download=1`,
+              }
+            : null,
           metadata:
             row.metadataJson &&
             typeof row.metadataJson === "object" &&
@@ -1275,6 +1289,32 @@ export const commsRepository = {
     });
   },
 
+  async getUserProfilesMap(
+    schoolId: string,
+    userIds: string[],
+  ): Promise<Map<string, { id: string; name: string; role: string; loginId: string | null }>> {
+    const out = new Map<string, { id: string; name: string; role: string; loginId: string | null }>();
+    const unique = Array.from(new Set(userIds.filter(Boolean)));
+    if (unique.length === 0 || shouldUseMemoryStore()) {
+      return out;
+    }
+    const rows = await db.user
+      .findMany({
+        where: { schoolId, id: { in: unique } },
+        select: { id: true, name: true, role: true, loginId: true },
+      })
+      .catch(() => []);
+    for (const r of rows) {
+      out.set(r.id, {
+        id: r.id,
+        name: r.name || "Member",
+        role: String(r.role || "MEMBER").toUpperCase(),
+        loginId: r.loginId ?? null,
+      });
+    }
+    return out;
+  },
+
   async findMessage(schoolId: string, messageId: string) {
     if (shouldUseMemoryStore()) {
       return getMem(schoolId).messages.find((m) => m.id === messageId) ?? null;
@@ -1282,6 +1322,157 @@ export const commsRepository = {
     return withTenantTx(schoolId, async (tx) => {
       return tx.chatMessage.findFirst({ where: { id: messageId, schoolId } });
     });
+  },
+
+  async getMessageDto(
+    schoolId: string,
+    messageId: string,
+    viewerUserId: string,
+  ): Promise<CommsMessageDTO | null> {
+    if (shouldUseMemoryStore()) {
+      const store = getMem(schoolId);
+      const m = store.messages.find((item) => item.id === messageId);
+      if (!m) return null;
+      const reacts = store.reactions.filter((r) => r.messageId === m.id);
+      const rcpts = store.receipts.filter((r) => r.messageId === m.id);
+      const rec = computeReceiptStatus(m.senderId, rcpts);
+      return {
+        id: m.id,
+        roomId: m.roomId,
+        schoolId: m.schoolId,
+        senderId: m.senderId,
+        senderName: m.senderName,
+        senderRole: m.senderRole,
+        messageType: m.messageType,
+        body: m.deletedAt ? "This message was deleted." : m.body,
+        clientTempId: m.clientTempId,
+        replyToMessageId: m.replyToMessageId,
+        replyToSnippet: m.replyToSnippet,
+        attachmentId: m.attachmentId,
+        attachment: null,
+        metadata: m.metadataJson,
+        reactions: buildReactionsSummary(reacts, viewerUserId),
+        receiptStatus: rec.status,
+        deliveredCount: rec.deliveredCount,
+        readCount: rec.readCount,
+        editedAt: m.editedAt,
+        deletedAt: m.deletedAt,
+        createdAt: m.createdAt,
+        updatedAt: m.updatedAt,
+      };
+    }
+    return withTenantTx(schoolId, async (tx) => {
+      const m = await tx.chatMessage.findFirst({
+        where: { id: messageId, schoolId },
+        include: { reactions: true, receipts: true },
+      });
+      if (!m) return null;
+      const att = m.attachmentId
+        ? await tx.communicationAttachment.findFirst({
+            where: { id: m.attachmentId, schoolId },
+          })
+        : null;
+      const rec = computeReceiptStatus(m.senderId, m.receipts ?? []);
+      return {
+        id: m.id,
+        roomId: m.roomId,
+        schoolId: m.schoolId,
+        senderId: m.senderId,
+        senderName: m.senderName,
+        senderRole: m.senderRole,
+        messageType: (m.messageType || "TEXT") as CommsMessageType,
+        body: m.deletedAt ? "This message was deleted." : m.body,
+        clientTempId: m.clientTempId ?? null,
+        replyToMessageId: m.replyToMessageId ?? null,
+        replyToSnippet: null,
+        attachmentId: m.attachmentId ?? null,
+        attachment: att
+          ? {
+              id: att.id,
+              fileName: att.fileName,
+              mimeType: att.mimeType,
+              fileSizeBytes: Number(att.fileSizeBytes ?? 0),
+              storageProvider: att.storageProvider,
+              downloadUrl: `/api/school/communication-hub/asset?key=${encodeURIComponent(att.storageKey)}&provider=${encodeURIComponent(att.storageProvider)}&download=1`,
+            }
+          : null,
+        metadata:
+          m.metadataJson && typeof m.metadataJson === "object" && !Array.isArray(m.metadataJson)
+            ? (m.metadataJson as Record<string, unknown>)
+            : null,
+        reactions: buildReactionsSummary(m.reactions ?? [], viewerUserId),
+        receiptStatus: rec.status,
+        deliveredCount: rec.deliveredCount,
+        readCount: rec.readCount,
+        editedAt: m.editedAt ? new Date(m.editedAt).toISOString() : null,
+        deletedAt: m.deletedAt ? new Date(m.deletedAt).toISOString() : null,
+        createdAt: new Date(m.createdAt).toISOString(),
+        updatedAt: new Date(m.updatedAt).toISOString(),
+      };
+    });
+  },
+
+  async listActiveUsersByAudienceRoles(
+    schoolId: string,
+    audienceRoles: string[],
+  ): Promise<Array<{ userId: string; userName: string; role: string }>> {
+    const targetSet = new Set(audienceRoles.map((r) => r.trim().toUpperCase()));
+    const mapRole = (rawRole: string): { normalizedAudience: string; commsRole: string } => {
+      const upper = rawRole.trim().toUpperCase();
+      if (upper === "PARENT" || upper === "GUARDIAN") {
+        return { normalizedAudience: "PARENT", commsRole: "PARENT" };
+      }
+      if (upper === "TEACHER") {
+        return { normalizedAudience: "TEACHER", commsRole: "TEACHER" };
+      }
+      if (upper === "STUDENT") {
+        return { normalizedAudience: "STUDENT", commsRole: "STUDENT" };
+      }
+      if (upper === "DRIVER") {
+        return { normalizedAudience: "DRIVER", commsRole: "DRIVER" };
+      }
+      if (upper === "SCHOOL_ADMIN" || upper === "ADMIN") {
+        return { normalizedAudience: "STAFF", commsRole: "ADMIN" };
+      }
+      if (upper === "PRINCIPAL" || upper === "VICE_PRINCIPAL") {
+        return { normalizedAudience: "STAFF", commsRole: "PRINCIPAL" };
+      }
+      return { normalizedAudience: "STAFF", commsRole: "STAFF" };
+    };
+
+    if (shouldUseMemoryStore()) {
+      const seen = new Map<string, { userId: string; userName: string; role: string }>();
+      for (const m of getMem(schoolId).members) {
+        if (seen.has(m.userId)) continue;
+        const { normalizedAudience, commsRole } = mapRole(m.role);
+        if (targetSet.has(normalizedAudience)) {
+          seen.set(m.userId, { userId: m.userId, userName: m.userName, role: commsRole });
+        }
+      }
+      return Array.from(seen.values());
+    }
+
+    const rows = await db.user
+      .findMany({
+        where: { schoolId, status: "ACTIVE" },
+        select: { id: true, name: true, role: true },
+        orderBy: { name: "asc" },
+        take: 1000,
+      })
+      .catch(() => []);
+
+    const result: Array<{ userId: string; userName: string; role: string }> = [];
+    for (const u of rows) {
+      const { normalizedAudience, commsRole } = mapRole(String(u.role || "STAFF"));
+      if (targetSet.has(normalizedAudience)) {
+        result.push({
+          userId: u.id,
+          userName: u.name || "Member",
+          role: commsRole,
+        });
+      }
+    }
+    return result;
   },
 
   async editMessage(schoolId: string, messageId: string, newBody: string): Promise<boolean> {
@@ -1514,15 +1705,11 @@ export const commsRepository = {
       return;
     }
 
+    const uniqueIds = Array.from(new Set(messageIds));
     await withTenantTx(schoolId, async (tx) => {
-      for (const messageId of messageIds) {
-        await tx.chatMessageReceipt.upsert({
-          where: { schoolId_messageId_userId: { schoolId, messageId, userId } },
-          update:
-            status === "READ"
-              ? { status: "READ", readAt: now, deliveredAt: now }
-              : { deliveredAt: now },
-          create: {
+      if (uniqueIds.length > 0) {
+        await tx.chatMessageReceipt.createMany({
+          data: uniqueIds.map((messageId) => ({
             schoolId,
             roomId,
             messageId,
@@ -1530,8 +1717,21 @@ export const commsRepository = {
             status,
             deliveredAt: now,
             readAt: status === "READ" ? now : null,
-          },
+          })),
+          skipDuplicates: true,
         });
+        if (status === "READ") {
+          await tx.chatMessageReceipt.updateMany({
+            where: {
+              schoolId,
+              roomId,
+              userId,
+              messageId: { in: uniqueIds },
+              status: { not: "READ" },
+            },
+            data: { status: "READ", readAt: now, deliveredAt: now },
+          });
+        }
       }
       await tx.chatRoomMember.updateMany({
         where: { schoolId, roomId, userId },

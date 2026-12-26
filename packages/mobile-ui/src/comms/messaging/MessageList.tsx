@@ -20,7 +20,7 @@ import { formatDateSeparator, type MessageListRow, type UiMessage } from "./type
 
 const GROUP_WINDOW_MS = 3 * 60_000;
 
-export function MessageList({
+export const MessageList = React.memo(function MessageList({
   roomId,
   messages,
   loading,
@@ -31,6 +31,7 @@ export function MessageList({
   firstUnreadMessageId,
   typingName,
   baseUrl,
+  authToken,
   palette,
   onLoadOlder,
   onReply,
@@ -49,6 +50,7 @@ export function MessageList({
   firstUnreadMessageId: string | null;
   typingName: string | null;
   baseUrl: string;
+  authToken?: string;
   palette: MessagingPalette;
   onLoadOlder?: () => void;
   onReply?: (msg: UiMessage) => void;
@@ -186,10 +188,10 @@ export function MessageList({
           ? ({ scrollbarWidth: "none", msOverflowStyle: "none" } as object)
           : undefined
       }
-      initialNumToRender={30}
-      maxToRenderPerBatch={20}
-      windowSize={11}
-      removeClippedSubviews={false}
+      initialNumToRender={16}
+      maxToRenderPerBatch={10}
+      windowSize={7}
+      removeClippedSubviews={Platform.OS !== "web"}
       maintainVisibleContentPosition={loadingOlder ? { minIndexForVisible: 0 } : undefined}
       onScroll={handleScroll}
       onScrollBeginDrag={() => {
@@ -198,7 +200,9 @@ export function MessageList({
       }}
       onLayout={() => {
         if (needsInitialSnapRef.current && messages.length > 0 && !loadingOlder) {
-          listRef.current?.scrollToEnd({ animated: false });
+          requestAnimationFrame(() => {
+            listRef.current?.scrollToEnd({ animated: false });
+          });
         }
       }}
       scrollEventThrottle={100}
@@ -296,6 +300,7 @@ export function MessageList({
             showSenderName={isGroup}
             palette={palette}
             resolvedAttachmentUrl={url}
+            authToken={authToken}
             onReply={onReply}
             onPressFailed={onPressFailed}
             onLongPress={onLongPressMessage}
@@ -306,7 +311,7 @@ export function MessageList({
       }}
     />
   );
-}
+});
 
 const styles = StyleSheet.create({
   center: {

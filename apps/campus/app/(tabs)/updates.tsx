@@ -7,7 +7,7 @@ import { useCampusSessionStore } from "../../src/stores/session-store";
 export default function CampusUpdatesMessagesScreen() {
   const router = useRouter();
   const isFocused = useIsFocused();
-  const params = useLocalSearchParams<{ roomId?: string }>();
+  const params = useLocalSearchParams<{ roomId?: string; tripId?: string }>();
   const { mode } = useAppTheme();
 
   const user = useCampusSessionStore((s) => s.user);
@@ -30,7 +30,13 @@ export default function CampusUpdatesMessagesScreen() {
       currentUserId={user?.id ?? ""}
       currentUserName={user?.name ?? "You"}
       currentUserRole={commsRole}
-      initialRoomId={params.roomId ?? null}
+      initialRoomId={params.roomId || null}
+      activeTripId={params.tripId || null}
+      onRoomChange={(nextRoomId) => {
+        if ((params.roomId || null) !== (nextRoomId ?? null)) {
+          router.setParams({ roomId: nextRoomId ?? "" });
+        }
+      }}
       isFocused={isFocused}
       onExit={() => {
         if (router.canGoBack()) {

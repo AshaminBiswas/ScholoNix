@@ -2,7 +2,10 @@ import crypto from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
-import { resolveHostSurface } from "@/lib/routing/host-surface";
+import {
+  resolveHostSurface,
+} from "@/lib/routing/host-surface";
+import { recordHttpRequestMetric } from "@/lib/observability/metrics";
 import {
   isPotentialCustomDomain,
   resolveCustomDomainSlugEdge,
@@ -52,7 +55,10 @@ export async function registerCorsAndSurfacePlugin(app: FastifyInstance): Promis
     maxAge: 86400,
   });
 
+  const requestStartTimes = new WeakMap<object, number>();
+
   app.addHook("onRequest", async (request, reply) => {
+    requestStartTimes.set(request, performance.now());
     const incomingId = request.headers["x-request-id"];
     const requestId =
       (Array.isArray(incomingId) ? incomingId[0] : incomingId)?.trim() ||
@@ -95,5 +101,18 @@ export async function registerCorsAndSurfacePlugin(app: FastifyInstance): Promis
     if (customDomainSlug) {
       request.headers["x-scholonix-custom-domain"] = rawHost || "";
     }
+  });
+
+  app.addHook("onResponse", async (request, reply) => {
+    const started = requestStartTimes.get(request);
+    const durationSeconds =
+      started !== undefined ? Math.max(0, (performance.now() - started) / 1000) : undefined;
+    const routePattern = request.routeOptions?.url || "unmatched";
+    recordHttpRequestMetric({
+      method: request.method,
+      route: routePattern,
+      status: reply.statusCode,
+      durationSeconds,
+    });
   });
 }

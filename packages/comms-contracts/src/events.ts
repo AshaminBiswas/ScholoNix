@@ -1,7 +1,6 @@
 import type {
   CommsCallIncomingPayload,
   CommsCallMediaStatePayload,
-  CommsIceServerConfig,
   CommsMessageDTO,
   CommsPresencePayload,
   CommsReceiptPayload,
@@ -67,39 +66,31 @@ export interface ClientToServerEvents {
     ack?: (
       res: SocketAck<{
         callId: string;
-        iceServers: CommsIceServerConfig[];
         rtcProvider: CommsRtcProvider;
-        sfuToken?: string | null;
-        sfuUrl?: string | null;
+        meetingId: string;
+        authToken: string;
       }>,
     ) => void,
   ) => void;
   "call:ringing": (payload: { callId: string; roomId?: string }) => void;
   "call:accept": (
     payload: { callId: string; roomId?: string },
-    ack?: (res: SocketAck<{ callId: string; iceServers: CommsIceServerConfig[] }>) => void,
+    ack?: (
+      res: SocketAck<{
+        callId: string;
+        rtcProvider: CommsRtcProvider;
+        meetingId: string;
+        authToken: string;
+      }>,
+    ) => void,
   ) => void;
   "call:decline": (payload: { callId: string; roomId?: string; reason?: string }) => void;
-  "call:offer": (payload: {
-    callId: string;
-    roomId: string;
-    toUserId: string;
-    sdp: { type: "offer" | "answer" | "pranswer" | "rollback"; sdp?: string };
-  }) => void;
-  "call:answer": (payload: {
-    callId: string;
-    roomId: string;
-    toUserId: string;
-    sdp: { type: "offer" | "answer" | "pranswer" | "rollback"; sdp?: string };
-  }) => void;
-  "call:ice": (payload: {
-    callId: string;
-    roomId: string;
-    toUserId: string;
-    candidate: Record<string, unknown>;
-  }) => void;
   "call:media-state": (payload: CommsCallMediaStatePayload) => void;
   "call:end": (payload: { callId: string; roomId?: string; reason?: string }) => void;
+  "call:sync": (
+    payload: Record<string, never>,
+    ack?: (res: SocketAck<{ calls: CommsCallIncomingPayload[] }>) => void,
+  ) => void;
 }
 
 export interface ServerToClientEvents {
@@ -130,24 +121,6 @@ export interface ServerToClientEvents {
     roomId: string;
     peerUserId: string;
     reason?: string;
-  }) => void;
-  "call:offer": (payload: {
-    callId: string;
-    roomId: string;
-    fromUserId: string;
-    sdp: { type: "offer" | "answer" | "pranswer" | "rollback"; sdp?: string };
-  }) => void;
-  "call:answer": (payload: {
-    callId: string;
-    roomId: string;
-    fromUserId: string;
-    sdp: { type: "offer" | "answer" | "pranswer" | "rollback"; sdp?: string };
-  }) => void;
-  "call:ice": (payload: {
-    callId: string;
-    roomId: string;
-    fromUserId: string;
-    candidate: Record<string, unknown>;
   }) => void;
   "call:media-state": (payload: CommsCallMediaStatePayload) => void;
   "call:ended": (payload: {

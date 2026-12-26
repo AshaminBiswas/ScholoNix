@@ -1,0 +1,13 @@
+# Cloudflare Workers + Durable Objects local & Wrangler secrets template
+# Copy to `.dev.vars` locally for `wrangler dev`, and upload production secrets via:
+#   npx wrangler secret put SOCKET_TOKEN_SECRET
+#   npx wrangler secret put CF_ACCOUNT_ID
+#   npx wrangler secret put CF_REALTIME_APP_ID
+#   npx wrangler secret put CF_API_TOKEN
+
+SOCKET_TOKEN_SECRET=""
+CF_ACCOUNT_ID=""
+CF_REALTIME_APP_ID=""
+CF_API_TOKEN=""
+CF_REALTIME_PRESET_HOST="group_call_host"
+CF_REALTIME_PRESET_PARTICIPANT="group_call_participant"

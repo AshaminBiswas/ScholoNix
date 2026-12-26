@@ -13,6 +13,19 @@ import { tenantShardRouter } from "@/server/tenant/shard-router";
 import { hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { isCloudflareWorkersRuntime, isServerlessRuntime } from "@/lib/runtime/cloudflare";
 import type { TenantJobPayload } from "./index";
+import {
+  claimDueOutboxJobs,
+  enqueueOutboxJobRecord,
+  getOutboxDepthSummary,
+  getOutboxJobById,
+  listRecentOutboxJobs,
+  markOutboxJobCompleted,
+  markOutboxJobFailedOrDeadLetter,
+  markOutboxJobProcessing,
+  resetInMemoryOutboxForTests,
+  shouldUseOutboxDb,
+  type OutboxJobRecord,
+} from "./outbox-repository";
 
 export type SchoolJobType =
   | "STAFF_PAYROLL_RUN"
@@ -22,7 +35,7 @@ export type SchoolJobType =
   | "ARCHIVE_EXPIRED_TELEMETRY"
   | "STUDENT_ID_CARD_GENERATE";
 
-export type SchoolJobStatusValue = "QUEUED" | "ACTIVE" | "COMPLETED" | "FAILED";
+export type SchoolJobStatusValue = "QUEUED" | "ACTIVE" | "COMPLETED" | "FAILED" | "DEAD_LETTER";
 
 export interface SchoolJobActor {
   userId: string;
@@ -40,6 +53,7 @@ export interface SchoolJobRecord {
   idempotencyKey: string;
   status: SchoolJobStatusValue;
   attempts: number;
+  maxAttempts?: number;
   triggeredBy: string;
   createdAt: string;
   updatedAt: string;
@@ -54,8 +68,17 @@ export interface EnqueueSchoolJobInput {
   payload: Record<string, unknown>;
 }
 
+export interface OutboxSweepSummary {
+  workerId: string;
+  claimed: number;
+  completed: number;
+  failed: number;
+  deadLettered: number;
+}
+
 const JOB_QUEUE_NAME = "scholonix-school-jobs";
 const JOB_TTL_SECONDS = 86_400;
+const DEFAULT_MAX_ATTEMPTS = 5;
 
 const REQUIRED_PERMISSION_BY_JOB: Record<SchoolJobType, Permission> = {
   STAFF_PAYROLL_RUN: "staff:payroll:write",
@@ -92,9 +115,10 @@ function getMemoryJobStore(schoolId: string): InternalJobStore {
 
 export function resetInMemorySchoolJobsForTests(): void {
   globalForJobs.__scholonixJobStore = {};
+  resetInMemoryOutboxForTests();
 }
 
-function shouldUseBullMqRuntime(): boolean {
+export function shouldUseBullMqRuntime(): boolean {
   if (
     process.env.NODE_ENV === "test" ||
     Boolean(process.env.VITEST) ||
@@ -108,6 +132,26 @@ function shouldUseBullMqRuntime(): boolean {
     return false;
   }
   return true;
+}
+
+function outboxToJobRecord(rec: OutboxJobRecord): SchoolJobRecord {
+  const mappedStatus: SchoolJobStatusValue =
+    rec.status === "PROCESSING" ? "ACTIVE" : (rec.status as SchoolJobStatusValue);
+  return {
+    jobId: rec.id,
+    schoolId: rec.schoolId,
+    jobType: rec.jobType as SchoolJobType,
+    idempotencyKey: rec.idempotencyKey,
+    status: mappedStatus,
+    attempts: rec.attempts,
+    maxAttempts: rec.maxAttempts,
+    triggeredBy: rec.triggeredBy,
+    createdAt: rec.createdAt,
+    updatedAt: rec.updatedAt,
+    completedAt: rec.completedAt,
+    resultSummary: rec.resultSummary,
+    errorMessage: rec.errorMessage,
+  };
 }
 
 async function saveJobRecord(record: SchoolJobRecord): Promise<void> {
@@ -132,6 +176,14 @@ async function saveJobRecord(record: SchoolJobRecord): Promise<void> {
 }
 
 async function getJobById(schoolId: string, jobId: string): Promise<SchoolJobRecord | null> {
+  if (shouldUseOutboxDb()) {
+    const dbRec = await getOutboxJobById(schoolId, jobId);
+    if (dbRec) {
+      const mapped = outboxToJobRecord(dbRec);
+      getMemoryJobStore(schoolId).byId[jobId] = mapped;
+      return mapped;
+    }
+  }
   if (process.env.NODE_ENV !== "test") {
     const cached = await tenantCache
       .get<SchoolJobRecord>(schoolId, `jobs:rec:${jobId}`)
@@ -149,28 +201,6 @@ async function getJobById(schoolId: string, jobId: string): Promise<SchoolJobRec
   return cached && cached.schoolId === schoolId ? cached : null;
 }
 
-async function findExistingJobId(
-  schoolId: string,
-  jobType: SchoolJobType,
-  idempotencyKey: string,
-): Promise<string | null> {
-  const composite = `${jobType}:${idempotencyKey}`;
-  if (process.env.NODE_ENV !== "test") {
-    const cachedId = await tenantCache
-      .get<string>(schoolId, `jobs:idem:${composite}`)
-      .catch(() => null);
-    if (cachedId) {
-      getMemoryJobStore(schoolId).byIdemKey[composite] = cachedId;
-      return cachedId;
-    }
-  }
-  const memId = getMemoryJobStore(schoolId).byIdemKey[composite];
-  if (memId) return memId;
-  return tenantCache
-    .get<string>(schoolId, `jobs:idem:${composite}`)
-    .catch(() => null);
-}
-
 export async function processSchoolJobPayload(
   jobId: string,
   payload: TenantJobPayload & {
@@ -178,6 +208,7 @@ export async function processSchoolJobPayload(
     idempotencyKey: string;
     actor: SchoolJobActor;
   },
+  options?: { preClaimedAttempts?: number; workerId?: string },
 ): Promise<Record<string, unknown>> {
   const { schoolId, jobType, idempotencyKey, actor, data } = payload;
   if (!schoolId?.trim()) {
@@ -190,7 +221,17 @@ export async function processSchoolJobPayload(
     REQUIRED_PERMISSION_BY_JOB[jobType],
   );
 
+  if (options?.preClaimedAttempts === undefined) {
+    await markOutboxJobProcessing(
+      schoolId,
+      jobId,
+      options?.workerId ?? (shouldUseBullMqRuntime() ? "bullmq-worker" : "inline-runner"),
+    );
+  }
+
   const existing = await getJobById(schoolId, jobId);
+  const effectiveAttempts = options?.preClaimedAttempts ?? (existing ? Math.max(1, existing.attempts) : 1);
+  const maxAttempts = existing?.maxAttempts ?? DEFAULT_MAX_ATTEMPTS;
   const nowIso = new Date().toISOString();
   const baseRecord: SchoolJobRecord = existing ?? {
     jobId,
@@ -198,7 +239,8 @@ export async function processSchoolJobPayload(
     jobType,
     idempotencyKey,
     status: "ACTIVE",
-    attempts: 1,
+    attempts: effectiveAttempts,
+    maxAttempts,
     triggeredBy: actor.userId,
     createdAt: nowIso,
     updatedAt: nowIso,
@@ -210,7 +252,7 @@ export async function processSchoolJobPayload(
   await saveJobRecord({
     ...baseRecord,
     status: "ACTIVE",
-    attempts: existing ? existing.attempts + 1 : 1,
+    attempts: effectiveAttempts,
     updatedAt: nowIso,
   });
 
@@ -252,22 +294,46 @@ export async function processSchoolJobPayload(
       }
 
       case "NOTIFICATION_DISPATCH": {
-        // Queue payloads avoid raw PII; worker resolves templates/recipients by IDs when needed
+        // Queue payloads avoid raw PII; worker resolves recipients by IDs when supplied
         const channel = String(data.channel || "IN_APP").slice(0, 30);
         const campaignId = String(data.campaignId || idempotencyKey).slice(0, 120);
-        const recipientCount = Math.max(0, Number(data.recipientCount || 0));
+        const targetUserIds = Array.isArray(data.targetUserIds)
+          ? data.targetUserIds.map(String).filter(Boolean)
+          : [];
+        const recipientCount = Math.max(targetUserIds.length, Number(data.recipientCount || 0));
+
+        let pushSent = 0;
+        if (targetUserIds.length > 0 && channel === "PUSH") {
+          const { dispatchCommsPushNotifications } = await import(
+            "@/server/school/comms-push-service"
+          );
+          const pushRes = await dispatchCommsPushNotifications({
+            schoolId,
+            dedupKey: `notif:${campaignId}:${idempotencyKey}`,
+            kind: "BROADCAST",
+            targetUserIds,
+            title: String(data.title || "School Announcement"),
+            body: String(data.body || "You have a new school notification."),
+            roomId: String(data.roomId || campaignId),
+            hidePreview: data.hidePreview !== false,
+            bypassQuietHours: Boolean(data.bypassQuietHours),
+          });
+          pushSent = pushRes.sent;
+        }
+
         await logAuditEvent({
           schoolId,
           actorId: actor.userId,
           action: "NOTIFICATION_CAMPAIGN_DISPATCHED",
           entityType: "school_jobs",
           entityId: jobId,
-          details: { channel, campaignId, recipientCount },
+          details: { channel, campaignId, recipientCount, pushSent },
         });
         resultSummary = {
           channel,
           campaignId,
           recipientCount,
+          pushSent,
           dispatched: true,
         };
         break;
@@ -280,11 +346,11 @@ export async function processSchoolJobPayload(
         const dispatchRes = await dispatchCommsPushNotifications({
           schoolId,
           dedupKey: String(data.dedupKey || idempotencyKey),
-          kind: (String(data.kind || "NEW_MESSAGE") as
+          kind: String(data.kind || "NEW_MESSAGE") as
             | "NEW_MESSAGE"
             | "INCOMING_CALL"
             | "MISSED_CALL"
-            | "BROADCAST"),
+            | "BROADCAST",
           targetUserIds: Array.isArray(data.targetUserIds)
             ? data.targetUserIds.map(String)
             : [],
@@ -430,10 +496,11 @@ export async function processSchoolJobPayload(
     }
 
     const doneIso = new Date().toISOString();
+    await markOutboxJobCompleted(schoolId, jobId, resultSummary);
     await saveJobRecord({
       ...baseRecord,
       status: "COMPLETED",
-      attempts: existing ? existing.attempts + 1 : 1,
+      attempts: effectiveAttempts,
       updatedAt: doneIso,
       completedAt: doneIso,
       resultSummary,
@@ -444,14 +511,21 @@ export async function processSchoolJobPayload(
   } catch (err) {
     const failIso = new Date().toISOString();
     const message = err instanceof Error ? err.message : "Job execution failed";
+    const nextOutboxStatus = await markOutboxJobFailedOrDeadLetter(
+      schoolId,
+      jobId,
+      effectiveAttempts,
+      maxAttempts,
+      message,
+    );
     await saveJobRecord({
       ...baseRecord,
-      status: "FAILED",
-      attempts: existing ? existing.attempts + 1 : 1,
+      status: nextOutboxStatus === "DEAD_LETTER" ? "DEAD_LETTER" : "FAILED",
+      attempts: effectiveAttempts,
       updatedAt: failIso,
       errorMessage: message.slice(0, 300),
     });
-    jLog.error({ err }, "Background tenant job failed");
+    jLog.error({ err, nextOutboxStatus }, "Background tenant job failed");
     throw err;
   }
 }
@@ -471,30 +545,21 @@ export const schoolJobsService = {
       REQUIRED_PERMISSION_BY_JOB[input.jobType],
     );
 
-    const existingId = await findExistingJobId(actor.schoolId, input.jobType, cleanKey);
-    if (existingId) {
-      const existing = await getJobById(actor.schoolId, existingId);
-      if (existing) {
-        return { job: existing, deduplicated: true };
-      }
-    }
-
-    const jobId = randomUUID();
-    const nowIso = new Date().toISOString();
-    const queuedRecord: SchoolJobRecord = {
-      jobId,
+    const outbox = await enqueueOutboxJobRecord({
       schoolId: actor.schoolId,
       jobType: input.jobType,
       idempotencyKey: cleanKey,
-      status: "QUEUED",
-      attempts: 0,
       triggeredBy: actor.userId,
-      createdAt: nowIso,
-      updatedAt: nowIso,
-      completedAt: null,
-      resultSummary: null,
-      errorMessage: null,
-    };
+      actor,
+      payload: input.payload,
+      maxAttempts: DEFAULT_MAX_ATTEMPTS,
+    });
+    const queuedRecord = outboxToJobRecord(outbox.record);
+
+    if (outbox.deduplicated) {
+      return { job: queuedRecord, deduplicated: true };
+    }
+
     await saveJobRecord(queuedRecord);
 
     const fullPayload = {
@@ -504,21 +569,30 @@ export const schoolJobsService = {
       jobType: input.jobType,
       idempotencyKey: cleanKey,
       actor,
+      outboxJobId: queuedRecord.jobId,
     };
 
     if (shouldUseBullMqRuntime()) {
-      const { createTenantQueue, dispatchTenantJob } = await import("./index");
-      const queue = createTenantQueue<typeof fullPayload, SchoolJobType>(JOB_QUEUE_NAME);
-      await dispatchTenantJob(queue, input.jobType, fullPayload, {
-        jobId: `${actor.schoolId}:${input.jobType}:${cleanKey}`,
-      });
-      await queue.close().catch(() => {});
+      try {
+        const { createTenantQueue, dispatchTenantJob } = await import("./index");
+        const queue = createTenantQueue<typeof fullPayload, SchoolJobType>(JOB_QUEUE_NAME);
+        await dispatchTenantJob(queue, input.jobType, fullPayload, {
+          jobId: `${actor.schoolId}:${input.jobType}:${cleanKey}`,
+        });
+        await queue.close().catch(() => {});
+      } catch (queueErr) {
+        // Outbox row remains durably persisted in QUEUED state for worker recovery sweep
+        createJobLogger(input.jobType, queuedRecord.jobId, actor.schoolId).warn(
+          { err: queueErr },
+          "[Outbox] BullMQ dispatch unavailable; persisted in outbox for worker recovery",
+        );
+      }
       return { job: queuedRecord, deduplicated: false };
     }
 
-    // Single-node dev / unit test runtime: process immediately using exact idempotent handler
-    await processSchoolJobPayload(jobId, fullPayload);
-    const completed = (await getJobById(actor.schoolId, jobId)) ?? queuedRecord;
+    // Single-node / serverless / test runtime: attempt immediate execution while preserving outbox state
+    await processSchoolJobPayload(queuedRecord.jobId, fullPayload);
+    const completed = (await getJobById(actor.schoolId, queuedRecord.jobId)) ?? queuedRecord;
     return { job: completed, deduplicated: false };
   },
 
@@ -539,6 +613,12 @@ export const schoolJobsService = {
       { id: actor.userId, role: actor.role, schoolId: actor.schoolId },
       "reports:view",
     );
+    if (shouldUseOutboxDb()) {
+      const dbRecords = await listRecentOutboxJobs(actor.schoolId, 25);
+      if (dbRecords.length > 0) {
+        return dbRecords.map(outboxToJobRecord);
+      }
+    }
     const store = getMemoryJobStore(actor.schoolId);
     const ids =
       store.recentIds.length > 0
@@ -549,15 +629,81 @@ export const schoolJobsService = {
   },
 };
 
+/**
+ * Claims due or stale-locked transactional outbox jobs using `FOR UPDATE SKIP LOCKED`
+ * and executes each inside its own strict tenant boundary.
+ */
+export async function sweepOutboxJobs(
+  workerId: string,
+  options?: { limit?: number; staleLockMs?: number },
+): Promise<OutboxSweepSummary> {
+  const claimed = await claimDueOutboxJobs(
+    workerId,
+    options?.limit ?? 20,
+    options?.staleLockMs,
+  );
+  let completed = 0;
+  let failed = 0;
+  let deadLettered = 0;
+
+  for (const job of claimed) {
+    try {
+      await processSchoolJobPayload(
+        job.id,
+        {
+          schoolId: job.schoolId,
+          triggeredBy: job.triggeredBy,
+          data: job.payload,
+          jobType: job.jobType as SchoolJobType,
+          idempotencyKey: job.idempotencyKey,
+          actor: job.actor,
+        },
+        {
+          preClaimedAttempts: job.attempts,
+          workerId,
+        },
+      );
+      completed += 1;
+    } catch {
+      if (job.attempts >= job.maxAttempts) {
+        deadLettered += 1;
+      } else {
+        failed += 1;
+      }
+    }
+  }
+
+  return {
+    workerId,
+    claimed: claimed.length,
+    completed,
+    failed,
+    deadLettered,
+  };
+}
+
+export { getOutboxDepthSummary };
+
 export async function startSchoolJobWorkers(
   concurrency: number = 8,
-): Promise<Worker<TenantJobPayload & { jobType: SchoolJobType; idempotencyKey: string; actor: SchoolJobActor }>> {
+): Promise<
+  Worker<
+    TenantJobPayload & {
+      jobType: SchoolJobType;
+      idempotencyKey: string;
+      actor: SchoolJobActor;
+      outboxJobId?: string;
+    }
+  >
+> {
   const { createTenantWorker } = await import("./index");
   return createTenantWorker(
     JOB_QUEUE_NAME,
     async (job) => {
-      const fallbackId = String(job.id || randomUUID());
-      return processSchoolJobPayload(fallbackId, job.data);
+      const targetJobId = String(job.data.outboxJobId || job.id || randomUUID());
+      return processSchoolJobPayload(targetJobId, job.data, {
+        workerId: `bullmq:${process.pid}`,
+      });
     },
     concurrency,
   );

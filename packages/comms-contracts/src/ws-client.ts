@@ -51,6 +51,10 @@ export function resolveCommsWsUrl(baseUrl: string, token: string): string {
 export function isCloudflareWsHint(url: string, explicitTransport?: string | null): boolean {
   const norm = (explicitTransport || "").trim().toLowerCase();
   if (norm === "cloudflare-ws" || norm === "cf-ws" || norm === "ws") return true;
+  // A workers.dev endpoint only speaks the custom Worker WebSocket protocol.
+  // Mobile builds may replace a localhost URL with their EXPO_PUBLIC_REALTIME_URL
+  // fallback while retaining the API's socketio hint, so the endpoint must win.
+  if (/workers\.dev(?:[/:?#]|$)/i.test(url.trim())) return true;
   if (norm === "socketio" || norm === "socket.io") return false;
   return /workers\.dev|\/ws(\?|$)|^wss?:\/\//i.test(url.trim());
 }

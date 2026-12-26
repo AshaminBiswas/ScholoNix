@@ -62,7 +62,7 @@ export type CommsStudentCallingPolicy = "DISABLED" | "TEACHER_ONLY" | "CLASS_GRO
 
 export type CommsParentDriverChatMode = "DISABLED" | "ACTIVE_TRIP_ONLY" | "ASSIGNED_ROUTE";
 
-export type CommsRtcProvider = "WEBRTC" | "LIVEKIT" | "AGORA";
+export type CommsRtcProvider = "REALTIMEKIT" | "WEBRTC" | "LIVEKIT" | "AGORA";
 
 export interface SocketTicketClaims {
   sub: string;
@@ -125,6 +125,7 @@ export interface CommsMessageDTO {
 export interface CommsParticipantDTO {
   userId: string;
   userName: string;
+  username?: string;
   role: string;
   memberRoleInRoom: "OWNER" | "MODERATOR" | "MEMBER" | "OBSERVER";
   isMutedByHost: boolean;
@@ -164,18 +165,13 @@ export interface CommsConversationDTO {
   otherParticipant?: {
     userId: string;
     name: string;
+    username?: string;
     role: string;
     subtitle: string;
     presence: "online" | "away" | "offline";
     lastSeenAt: string | null;
   } | null;
   updatedAt: string;
-}
-
-export interface CommsIceServerConfig {
-  urls: string | string[];
-  username?: string;
-  credential?: string;
 }
 
 export interface CommsCallLogDTO {
@@ -234,10 +230,9 @@ export interface CommsCallIncomingPayload {
     name: string;
     role: string;
   };
-  iceServers: CommsIceServerConfig[];
   rtcProvider: CommsRtcProvider;
-  sfuToken?: string | null;
-  sfuUrl?: string | null;
+  meetingId: string;
+  authToken: string;
   ringTimeoutSeconds: number;
   startedAt: string;
 }
@@ -276,11 +271,14 @@ export interface TenantCommsSettingsDTO {
   updatedAt: string;
 }
 
-export interface RtcProviderTokenResult {
-  provider: CommsRtcProvider;
-  iceServers: CommsIceServerConfig[];
-  sfuUrl: string | null;
-  sfuToken: string | null;
+export interface RealtimeKitCallSessionGrant {
+  configured: true;
+  provider: "REALTIMEKIT";
+  meetingId: string;
+  authToken: string;
+  callType: CommsCallType;
+  roomId: string;
+  callId?: string | null;
 }
 
 export function buildTenantUserRoom(schoolId: string, userId: string): string {
@@ -311,7 +309,7 @@ export type CommsBridgeEvent =
   | { kind: "ROOM_MESSAGE_UPDATED"; surface: "school"; schoolId: string; roomId: string; message: CommsMessageDTO; memberUserIds?: string[] }
   | { kind: "ROOM_MESSAGE_DELETED"; surface: "school"; schoolId: string; roomId: string; messageId: string; deletedByUserId: string; memberUserIds?: string[] }
   | { kind: "ROOM_REACTION"; surface: "school"; schoolId: string; roomId: string; messageId: string; userId: string; emoji: string; added: boolean; memberUserIds?: string[] }
-  | { kind: "ROOM_RECEIPT"; surface: "school"; schoolId: string; roomId: string; receipt: CommsReceiptPayload }
+  | { kind: "ROOM_RECEIPT"; surface: "school"; schoolId: string; roomId: string; receipt: CommsReceiptPayload; memberUserIds?: string[] }
   | { kind: "ROOM_LOCKED"; surface: "school"; schoolId: string; roomId: string; isLocked: boolean; reason?: string }
   | { kind: "USER_REVOKED"; surface: "school"; schoolId: string; userId: string; reason: string }
   | { kind: "CALL_FORCE_END"; surface: "school"; schoolId: string; callId: string; roomId: string; reason: string }

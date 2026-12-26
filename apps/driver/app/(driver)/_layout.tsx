@@ -56,14 +56,19 @@ export default function DriverTabsLayout() {
       }}
       screenOptions={{
         headerShown: false,
-        animation: "shift",
-        transitionSpec: {
-          animation: "timing",
-          config: {
-            duration: 220,
-            easing: Easing.bezier(0.2, 0, 0, 1),
-          },
-        },
+        lazy: true,
+        freezeOnBlur: true,
+        animation: Platform.OS === "web" ? "none" : "shift",
+        transitionSpec:
+          Platform.OS === "web"
+            ? undefined
+            : {
+                animation: "timing",
+                config: {
+                  duration: 220,
+                  easing: Easing.bezier(0.2, 0, 0, 1),
+                },
+              },
         tabBarActiveTintColor: colors.brandAccent,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {

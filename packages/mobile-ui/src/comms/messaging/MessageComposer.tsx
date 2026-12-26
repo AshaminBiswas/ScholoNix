@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -24,16 +25,17 @@ import {
   DEFAULT_CHAT_KEYBOARD_LANG,
   resolveChatKeyboardLanguage,
   type ChatKeyboardLangCode,
+  type CommsParticipantDTO,
 } from "@scholonix/comms-contracts";
 import type { CommsMediaPickKind } from "../media-picker";
 import { AttachmentPreview } from "./AttachmentPreview";
 import { LanguageKeyboardBar } from "./LanguageKeyboardBar";
 import type { MessagingPalette } from "./theme";
-import type { PendingAttachment, UiMessage } from "./types";
+import { formatRoleLabel, getInitials, type PendingAttachment, type UiMessage } from "./types";
 
 const QUICK_EMOJIS = ["😊", "🙏", "👍", "❤️", "😂", "👏", "✅", "📚"];
 
-export function MessageComposer({
+export const MessageComposer = React.memo(function MessageComposer({
   draft,
   onChangeText,
   replyTo,
@@ -49,6 +51,8 @@ export function MessageComposer({
   palette,
   keyboardLang = DEFAULT_CHAT_KEYBOARD_LANG,
   onChangeKeyboardLang,
+  mentionSuggestions = [],
+  onSelectMention,
   onSend,
   onPickMedia,
   onToggleVoiceRecording,
@@ -68,6 +72,8 @@ export function MessageComposer({
   palette: MessagingPalette;
   keyboardLang?: ChatKeyboardLangCode;
   onChangeKeyboardLang?: (lang: ChatKeyboardLangCode) => void;
+  mentionSuggestions?: CommsParticipantDTO[];
+  onSelectMention?: (participant: CommsParticipantDTO) => void;
   onSend: () => void;
   onPickMedia: (kind: CommsMediaPickKind) => void;
   onToggleVoiceRecording: () => void;
@@ -134,6 +140,52 @@ export function MessageComposer({
         palette={palette}
         onRemove={onRemoveAttachment}
       />
+
+      {mentionSuggestions.length > 0 && onSelectMention ? (
+        <View
+          style={[
+            styles.mentionList,
+            {
+              backgroundColor: palette.surface,
+              borderTopColor: palette.divider,
+            },
+          ]}
+        >
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            style={{ maxHeight: 190 }}
+          >
+            {mentionSuggestions.map((p) => (
+              <Pressable
+                key={p.userId}
+                onPress={() => onSelectMention(p)}
+                accessibilityLabel={`Mention ${p.userName}`}
+                style={({ pressed }) => [
+                  styles.mentionItem,
+                  {
+                    borderBottomColor: palette.divider,
+                    backgroundColor: pressed ? palette.inputBg : "transparent",
+                  },
+                ]}
+              >
+                <View style={[styles.mentionAvatar, { backgroundColor: palette.avatarBg }]}>
+                  <Text style={[styles.mentionAvatarText, { color: palette.avatarText }]}>
+                    {getInitials(p.userName)}
+                  </Text>
+                </View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text numberOfLines={1} style={[styles.mentionName, { color: palette.text }]}>
+                    {p.userName}
+                  </Text>
+                  <Text numberOfLines={1} style={[styles.mentionSub, { color: palette.textMuted }]}>
+                    @{p.username} • {formatRoleLabel(p.role)}
+                  </Text>
+                </View>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
 
       {showLanguageBar && onChangeKeyboardLang ? (
         <LanguageKeyboardBar
@@ -322,7 +374,7 @@ export function MessageComposer({
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -438,5 +490,34 @@ const styles = StyleSheet.create({
     borderRadius: 21,
     alignItems: "center",
     justifyContent: "center",
+  },
+  mentionList: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  mentionItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  mentionAvatar: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  mentionAvatarText: {
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  mentionName: {
+    fontSize: 13.5,
+    fontWeight: "600",
+  },
+  mentionSub: {
+    fontSize: 11.5,
   },
 });

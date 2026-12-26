@@ -310,3 +310,51 @@ export function getCommsRedisStatus(): {
     maxMessagesPerRoom: COMMS_REDIS_MAX_MESSAGES,
   };
 }
+
+function realtimeKitRoomKey(schoolId: string, roomId: string): string {
+  return `snx:comms:${schoolId}:rtk:room:${roomId}:meeting`;
+}
+
+export async function getCachedRealtimeKitMeetingId(
+  schoolId: string,
+  roomId: string,
+): Promise<string | null> {
+  const redis = getCommsRedis();
+  if (!redis) return null;
+  try {
+    const val = await withTimeout(redis.get<string>(realtimeKitRoomKey(schoolId, roomId)));
+    return typeof val === "string" && val.trim() ? val.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setCachedRealtimeKitMeetingId(
+  schoolId: string,
+  roomId: string,
+  meetingId: string,
+  ttlSeconds = 7200,
+): Promise<void> {
+  const redis = getCommsRedis();
+  if (!redis) return;
+  try {
+    await withTimeout(
+      redis.set(realtimeKitRoomKey(schoolId, roomId), meetingId, { ex: ttlSeconds }),
+    );
+  } catch {
+    // Non-fatal
+  }
+}
+
+export async function clearCachedRealtimeKitMeetingId(
+  schoolId: string,
+  roomId: string,
+): Promise<void> {
+  const redis = getCommsRedis();
+  if (!redis) return;
+  try {
+    await withTimeout(redis.del(realtimeKitRoomKey(schoolId, roomId)));
+  } catch {
+    // Non-fatal
+  }
+}

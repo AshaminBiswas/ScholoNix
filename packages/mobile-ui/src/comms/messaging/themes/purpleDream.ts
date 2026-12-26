@@ -21,7 +21,7 @@ export const purpleDreamTheme: ChatThemeDefinition = {
   artSecondary: "#A855F7",
   datePillBg: "rgba(255,255,255,0.82)",
   datePillText: "#4B3566",
-  readTick: "#E9D5FF",
+  readTick: "#00E5FF",
   sentMeta: "rgba(255,255,255,0.86)",
   online: "#10B981",
   danger: "#DC2626",

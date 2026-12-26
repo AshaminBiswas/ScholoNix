@@ -8,7 +8,14 @@ function loadRootEnvIfPresent(): void {
   if (process.env.NODE_ENV === "test") return;
   try {
     const here = dirname(fileURLToPath(import.meta.url));
-    const candidates = [resolve(here, "../.env"), resolve(here, "../../../.env")];
+    // Match Next.js local precedence while keeping platform-injected process env
+    // values authoritative: first loaded file wins for each key.
+    const candidates = [
+      resolve(here, "../../../.env.local"),
+      resolve(here, "../../../.env"),
+      resolve(here, "../.env.local"),
+      resolve(here, "../.env"),
+    ];
     for (const file of candidates) {
       if (!existsSync(file)) continue;
       for (const rawLine of readFileSync(file, "utf8").split(/\r?\n/)) {

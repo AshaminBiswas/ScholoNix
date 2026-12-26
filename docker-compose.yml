@@ -108,6 +108,33 @@ services:
       api:
         condition: service_healthy
 
+  worker:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: school-saas-worker
+    restart: unless-stopped
+    command: ["pnpm", "worker"]
+    ports:
+      - "${WORKER_HEALTH_PORT:-4200}:4200"
+    env_file:
+      - .env.local
+    environment:
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-8}
+      OUTBOX_POLL_INTERVAL_MS: ${OUTBOX_POLL_INTERVAL_MS:-15000}
+      WORKER_HEALTH_PORT: 4200
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:4200/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres_data:
   redis_data:

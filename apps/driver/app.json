@@ -94,7 +94,15 @@
         }
       ],
       [
-        "@config-plugins/react-native-webrtc",
+        "@cloudflare/realtimekit-react-native",
+        {
+          "cameraPermission": "Allow ScholoNix Teacher to use your camera during school video calls.",
+          "microphonePermission": "Allow ScholoNix Teacher & Driver to use your microphone during audio and video calls.",
+          "libraryPermission": false
+        }
+      ],
+      [
+        "@cloudflare/react-native-webrtc",
         {
           "cameraPermission": "Allow ScholoNix Teacher to use your camera during school video calls.",
           "microphonePermission": "Allow ScholoNix Teacher & Driver to use your microphone during audio and video calls."

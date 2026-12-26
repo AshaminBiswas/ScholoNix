@@ -21,7 +21,7 @@ type ListEntry =
   | { kind: "contact-header"; key: string }
   | { kind: "contact"; key: string; data: CommsContactItem };
 
-export function ConversationList({
+export const ConversationList = React.memo(function ConversationList({
   conversations,
   matchingContacts,
   searchQuery,
@@ -169,7 +169,7 @@ export function ConversationList({
       }}
     />
   );
-}
+});
 
 const styles = StyleSheet.create({
   center: {

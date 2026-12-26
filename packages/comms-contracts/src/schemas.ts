@@ -71,23 +71,6 @@ export const socketCallIdSchema = z.object({
   reason: z.string().max(120).optional(),
 });
 
-export const socketCallSdpSchema = z.object({
-  callId: uuidOrId,
-  roomId: uuidOrId,
-  toUserId: uuidOrId,
-  sdp: z.object({
-    type: z.enum(["offer", "answer", "pranswer", "rollback"]),
-    sdp: z.string().max(65536).optional(),
-  }),
-});
-
-export const socketCallIceSchema = z.object({
-  callId: uuidOrId,
-  roomId: uuidOrId,
-  toUserId: uuidOrId,
-  candidate: z.record(z.string(), z.unknown()),
-});
-
 export const socketCallMediaStateSchema = z.object({
   callId: uuidOrId,
   roomId: uuidOrId,
@@ -181,7 +164,7 @@ export const commsSettingsPatchSchema = z.object({
     .optional(),
   quietHoursTz: z.string().min(1).max(64).optional(),
   profanityFilterEnabled: z.boolean().optional(),
-  rtcProvider: z.enum(["WEBRTC", "LIVEKIT", "AGORA"]).optional(),
+  rtcProvider: z.enum(["REALTIMEKIT", "WEBRTC", "LIVEKIT", "AGORA"]).optional(),
   hidePushMessagePreview: z.boolean().optional(),
 });
 

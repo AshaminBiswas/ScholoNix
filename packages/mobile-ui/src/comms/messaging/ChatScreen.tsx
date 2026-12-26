@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
 import type {
   ChatKeyboardLangCode,
   CommsConversationDTO,
+  CommsParticipantDTO,
 } from "@scholonix/comms-contracts";
 import type { CommsMediaPickKind } from "../media-picker";
 import { ChatBackgroundArt } from "./ChatBackgroundArt";
@@ -13,7 +14,7 @@ import type { ChatThemeId } from "./config/chatThemeRegistry";
 import type { MessagingPalette } from "./theme";
 import type { PendingAttachment, UiMessage } from "./types";
 
-export function ChatScreen({
+export const ChatScreen = React.memo(function ChatScreen({
   conversation,
   messages,
   loadingMessages,
@@ -23,6 +24,7 @@ export function ChatScreen({
   firstUnreadMessageId,
   typingName,
   baseUrl,
+  authToken,
   draft,
   replyTo,
   pendingAttachments,
@@ -38,8 +40,11 @@ export function ChatScreen({
   themeId = "classic-light",
   keyboardLang,
   onChangeKeyboardLang,
+  mentionSuggestions = [],
+  onSelectMention,
   onBack,
   onOpenChatSettings,
+  onOpenMembers,
   onOpenThemes,
   onLoadOlder,
   onReply,
@@ -65,6 +70,7 @@ export function ChatScreen({
   firstUnreadMessageId: string | null;
   typingName: string | null;
   baseUrl: string;
+  authToken?: string;
   draft: string;
   replyTo: UiMessage | null;
   pendingAttachments: PendingAttachment[];
@@ -82,8 +88,11 @@ export function ChatScreen({
   themeId?: ChatThemeId;
   keyboardLang?: ChatKeyboardLangCode;
   onChangeKeyboardLang?: (lang: ChatKeyboardLangCode) => void;
+  mentionSuggestions?: CommsParticipantDTO[];
+  onSelectMention?: (participant: CommsParticipantDTO) => void;
   onBack: () => void;
   onOpenChatSettings?: () => void;
+  onOpenMembers?: () => void;
   onOpenThemes?: () => void;
   onLoadOlder?: () => void;
   onReply?: (msg: UiMessage) => void;
@@ -117,12 +126,19 @@ export function ChatScreen({
         palette={appPalette}
         onBack={onBack}
         onOpenChatSettings={onOpenChatSettings}
+        onOpenMembers={onOpenMembers}
         onOpenThemes={onOpenThemes}
         onAudioCall={onAudioCall}
         onVideoCall={onVideoCall}
       />
 
-      <View style={[styles.listWrap, { backgroundColor: palette.bg }]}>
+      <View
+        style={[
+          styles.listWrap,
+          { backgroundColor: palette.bg },
+          Platform.OS === "web" ? ({ contain: "layout style" } as never) : null,
+        ]}
+      >
         <ChatBackgroundArt themeId={themeId} palette={palette} />
         <MessageList
           roomId={conversation.id}
@@ -135,6 +151,7 @@ export function ChatScreen({
           firstUnreadMessageId={firstUnreadMessageId}
           typingName={typingName}
           baseUrl={baseUrl}
+          authToken={authToken}
           palette={palette}
           onLoadOlder={onLoadOlder}
           onReply={onReply}
@@ -161,13 +178,15 @@ export function ChatScreen({
         palette={appPalette}
         keyboardLang={keyboardLang}
         onChangeKeyboardLang={onChangeKeyboardLang}
+        mentionSuggestions={mentionSuggestions}
+        onSelectMention={onSelectMention}
         onSend={onSend}
         onPickMedia={onPickMedia}
         onToggleVoiceRecording={onToggleVoiceRecording}
       />
     </KeyboardAvoidingView>
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: { flex: 1 },

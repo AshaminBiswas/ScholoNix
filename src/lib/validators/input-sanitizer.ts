@@ -320,13 +320,13 @@ export const EXTENSION_CANONICAL_MIME: Record<string, readonly string[]> = {
   ],
   doc: ["application/msword"],
   ppt: ["application/vnd.ms-powerpoint"],
-  mp4: ["video/mp4", "application/mp4"],
+  mp4: ["video/mp4", "application/mp4", "audio/mp4"],
   webm: ["audio/webm", "video/webm"],
   ogg: ["audio/ogg", "application/ogg"],
-  m4a: ["audio/mp4", "audio/x-m4a", "audio/aac"],
+  m4a: ["audio/mp4", "audio/x-m4a", "audio/m4a", "audio/mp4a-latm", "audio/aac", "audio/mpeg4"],
   mp3: ["audio/mpeg", "audio/mp3"],
-  wav: ["audio/wav", "audio/x-wav", "audio/wave"],
-  aac: ["audio/aac", "audio/x-aac"],
+  wav: ["audio/wav", "audio/x-wav", "audio/wave", "audio/vnd.wave"],
+  aac: ["audio/aac", "audio/x-aac", "audio/aacp"],
   zip: ["application/zip", "application/x-zip-compressed", "multipart/x-zip"],
 };
 
@@ -458,8 +458,9 @@ export function matchesExtensionMagicHeader(bytes: Uint8Array, ext: string): boo
   }
 
   if (ext === "mp4" || ext === "m4a") {
-    // ISO Base Media File Format: bytes 4..7 are ASCII "ftyp"
-    return bytes.length >= 12 && startsWithAscii(bytes, "ftyp", 4);
+    // ISO Base Media File Format: bytes 4..7 are ASCII "ftyp" (or ADTS AAC frame if recorder emitted raw AAC)
+    if (bytes.length >= 12 && startsWithAscii(bytes, "ftyp", 4)) return true;
+    return false;
   }
 
   if (ext === "webm") {

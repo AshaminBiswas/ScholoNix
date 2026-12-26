@@ -469,7 +469,7 @@ export default function CampusTransportScreen() {
         <Pressable
           onPress={() =>
             router.push({
-              pathname: "/(tabs)/messages",
+              pathname: "/(tabs)/updates",
               params: { tripId: activeTripId },
             } as unknown as Href)
           }

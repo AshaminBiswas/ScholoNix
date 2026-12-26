@@ -23,6 +23,8 @@ import {
   MessageNotificationBanner,
   type IncomingMessagePopup,
 } from "./MessageNotificationBanner";
+import { upgradeCachedRoomReceipts } from "./cache";
+import { clearPendingIncomingCall, setPendingIncomingCall } from "./pending-call";
 import { getMessagingPalette } from "./theme";
 
 function resolveRealtimeUrlForDevice(realtimeUrl: string, apiBaseUrl: string): string {
@@ -163,6 +165,7 @@ export function GlobalCommsNotifier({
       }
       retryAttempt = 0;
 
+      let initialTicketUsed = false;
       sock = isCloudflareWsHint(json.realtimeUrl, json.transport)
         ? createCommsWsClient(json.realtimeUrl, json.ticket, {
             refreshTicket: async () => {
@@ -172,6 +175,11 @@ export function GlobalCommsNotifier({
           })
         : (io(json.realtimeUrl, {
             auth: (cb) => {
+              if (!initialTicketUsed) {
+                initialTicketUsed = true;
+                cb({ token: json.ticket });
+                return;
+              }
               void fetchFreshTicket().then((next) =>
                 cb({ token: next?.ticket ?? json.ticket }),
               );
@@ -182,6 +190,21 @@ export function GlobalCommsNotifier({
             reconnectionDelayMax: 6000,
           }) as unknown as CommsRealtimeClient);
       socketRef.current = sock;
+
+      sock.on("connect", () => {
+        if (!active) return;
+        sock?.emit("call:sync", {}, (res) => {
+          if (!active || !res?.ok || !res.data?.calls?.length) return;
+          const activeIncoming = res.data.calls[0];
+          if (activeIncoming) {
+            setIncomingCall(activeIncoming);
+            sock?.emit("call:ringing", {
+              callId: activeIncoming.callId,
+              roomId: activeIncoming.roomId,
+            });
+          }
+        });
+      });
 
       sock.on("message:new", ({ roomId, message }) => {
         if (message.senderId === currentUserId || message.messageType === "CALL_EVENT") return;
@@ -215,6 +238,7 @@ export function GlobalCommsNotifier({
       });
 
       sock.on("call:missed", ({ callId, roomId, callerUserId }) => {
+        clearPendingIncomingCall(callId);
         setIncomingCall((cur) => (cur?.callId === callId ? null : cur));
         if (callerUserId === currentUserId) return;
         playMessageChime();
@@ -227,14 +251,26 @@ export function GlobalCommsNotifier({
       });
 
       sock.on("call:ended", ({ callId }) => {
+        clearPendingIncomingCall(callId);
         setIncomingCall((cur) => (cur?.callId === callId ? null : cur));
+      });
+
+      sock.on("receipt:update", ({ roomId, messageIds, status }) => {
+        if (messageIds.length === 0) return;
+        upgradeCachedRoomReceipts(`${cleanBaseUrl}:${currentUserId}`, roomId, messageIds, status);
       });
     };
 
+    let appStateResumeTimer: ReturnType<typeof setTimeout> | null = null;
     const appStateSub = AppState.addEventListener("change", (next) => {
       if (next === "active" && active) {
-        if (sock && !sock.connected) sock.reconnect?.();
-        else if (!sock && !retryTimer) void connect();
+        if (appStateResumeTimer) clearTimeout(appStateResumeTimer);
+        appStateResumeTimer = setTimeout(() => {
+          appStateResumeTimer = null;
+          if (!active) return;
+          if (sock && !sock.connected) sock.reconnect?.();
+          else if (!sock && !retryTimer) void connect();
+        }, 0);
       }
     });
 
@@ -242,6 +278,7 @@ export function GlobalCommsNotifier({
     return () => {
       active = false;
       appStateSub.remove();
+      if (appStateResumeTimer) clearTimeout(appStateResumeTimer);
       if (retryTimer) clearTimeout(retryTimer);
       sock?.disconnect();
       socketRef.current = null;
@@ -266,7 +303,15 @@ export function GlobalCommsNotifier({
               { backgroundColor: "#0F172A", borderColor: "rgba(16,185,129,0.55)" },
             ]}
           >
-            <View style={styles.callInfo}>
+            <Pressable
+              onPress={() => {
+                const payload = incomingCall;
+                setPendingIncomingCall(payload, false);
+                setIncomingCall(null);
+                onOpenRoomRef.current(payload.roomId);
+              }}
+              style={styles.callInfo}
+            >
               <PhoneIncoming size={20} color="#10B981" />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text numberOfLines={1} style={styles.callName}>
@@ -276,10 +321,11 @@ export function GlobalCommsNotifier({
                   Incoming {incomingCall.callType === "VIDEO" ? "video" : "audio"} call
                 </Text>
               </View>
-            </View>
+            </Pressable>
             <View style={styles.callBtns}>
               <Pressable
                 onPress={() => {
+                  clearPendingIncomingCall(incomingCall.callId);
                   socketRef.current?.emit("call:decline", {
                     callId: incomingCall.callId,
                     roomId: incomingCall.roomId,
@@ -293,11 +339,12 @@ export function GlobalCommsNotifier({
               </Pressable>
               <Pressable
                 onPress={() => {
-                  const roomId = incomingCall.roomId;
+                  const payload = incomingCall;
+                  setPendingIncomingCall(payload, true);
                   setIncomingCall(null);
-                  onOpenRoomRef.current(roomId);
+                  onOpenRoomRef.current(payload.roomId);
                 }}
-                accessibilityLabel="Open call"
+                accessibilityLabel="Accept call"
                 style={[styles.callBtn, { backgroundColor: "#10B981" }]}
               >
                 <Phone size={16} color="#FFFFFF" />

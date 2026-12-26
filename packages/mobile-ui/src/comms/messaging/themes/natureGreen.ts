@@ -21,7 +21,7 @@ export const natureGreenTheme: ChatThemeDefinition = {
   artSecondary: "#3FA564",
   datePillBg: "rgba(255,255,255,0.84)",
   datePillText: "#24543D",
-  readTick: "#A7F3D0",
+  readTick: "#00E5FF",
   sentMeta: "rgba(255,255,255,0.86)",
   online: "#10B981",
   danger: "#DC2626",

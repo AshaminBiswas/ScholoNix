@@ -1,9 +1,12 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
+  addRealtimeKitParticipant,
+  createRealtimeKitCallSession,
+  hasRealtimeKitConfigured,
   isCloudflareWsHint,
-  optimizeOpusSdp,
   resolveCommsWsUrl,
+  resolveRealtimeKitConfig,
 } from "@scholonix/comms-contracts";
 import { mintSocketTicket } from "@/server/school/comms-ticket";
 import {
@@ -16,7 +19,6 @@ import {
   verifySocketTicketWebCrypto,
 } from "../../apps/realtime-cf/src/auth";
 import { isOriginAllowed } from "../../apps/realtime-cf/src/origin";
-import { buildIceServersCf } from "../../apps/realtime-cf/src/turn";
 
 describe("Cloudflare Workers + Durable Objects Realtime Layer", () => {
   it("verifies HS256 socket tickets with Web Crypto and rejects tampering", async () => {
@@ -68,7 +70,14 @@ describe("Cloudflare Workers + Durable Objects Realtime Layer", () => {
 
       const nodeSigned = signCommsInternalPayload(raw);
       expect(await verifyInternalSignature(raw, nodeSigned.ts, nodeSigned.sig, secret)).toBe(true);
-      expect(await verifyInternalSignature(raw, String(Math.floor(Date.now() / 1000) - 300), nodeSigned.sig, secret)).toBe(false);
+      expect(
+        await verifyInternalSignature(
+          raw,
+          String(Math.floor(Date.now() / 1000) - 300),
+          nodeSigned.sig,
+          secret,
+        ),
+      ).toBe(false);
     } finally {
       if (prevSecret !== undefined) process.env.SOCKET_TOKEN_SECRET = prevSecret;
       else delete process.env.SOCKET_TOKEN_SECRET;
@@ -79,7 +88,8 @@ describe("Cloudflare Workers + Durable Objects Realtime Layer", () => {
     expect(isCloudflareWsHint("https://scholonix-realtime-cf.abc.workers.dev")).toBe(true);
     expect(isCloudflareWsHint("http://localhost:4100")).toBe(false);
     expect(isCloudflareWsHint("https://realtime.example.com", "cloudflare-ws")).toBe(true);
-    expect(isCloudflareWsHint("https://x.workers.dev", "socketio")).toBe(false);
+    expect(isCloudflareWsHint("https://x.workers.dev", "socketio")).toBe(true);
+    expect(isCloudflareWsHint("https://realtime.example.com", "socketio")).toBe(false);
     expect(resolveCommsWsUrl("https://scholonix-realtime-cf.abc.workers.dev", "tok123")).toBe(
       "wss://scholonix-realtime-cf.abc.workers.dev/ws?token=tok123",
     );
@@ -88,45 +98,106 @@ describe("Cloudflare Workers + Durable Objects Realtime Layer", () => {
     );
   });
 
-  it("builds default Google STUN and optional HMAC-SHA1 TURN credentials in Workers Web Crypto", async () => {
-    const def = await buildIceServersCf({ userId: "u1" });
-    expect(def).toEqual([
-      { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
-    ]);
+  it("creates Cloudflare RealtimeKit meetings and participant JWT tokens via REST v4 and Worker bindings", async () => {
+    expect(resolveRealtimeKitConfig({})).toBeNull();
+    expect(hasRealtimeKitConfigured({})).toBe(false);
 
-    const secret = randomBytes(24).toString("hex");
-    const withTurn = await buildIceServersCf({
-      userId: "u1",
-      turnUrls: "turn:turn.example.test:3478?transport=udp",
-      turnStaticSecret: secret,
-    });
-    expect(withTurn).toHaveLength(2);
-    expect(withTurn[1]?.username).toMatch(/^\d+:u1$/);
-    expect(withTurn[1]?.credential).toBeTruthy();
+    const config = resolveRealtimeKitConfig({
+      CF_ACCOUNT_ID: "acc_test_123",
+      CF_REALTIME_APP_ID: "app_test_456",
+      CF_API_TOKEN: "tok_test_secret",
+    })!;
+    expect(config).not.toBeNull();
+    expect(hasRealtimeKitConfigured({
+      CF_ACCOUNT_ID: "acc_test_123",
+      CF_REALTIME_APP_ID: "app_test_456",
+      CF_API_TOKEN: "tok_test_secret",
+    })).toBe(true);
 
-    const staticTurn = await buildIceServersCf({
-      userId: "u1",
-      turnUrls:
-        "stun:stun.relay.metered.ca:80,turn:global.relay.metered.ca:80,turns:global.relay.metered.ca:443?transport=tcp",
-      turnUsername: "demo-user",
-      turnCredential: "demo-cred",
+    const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+      const url = String(input);
+      expect(init?.headers).toMatchObject({
+        Authorization: "Bearer tok_test_secret",
+      });
+      if (url.endsWith("/meetings")) {
+        return new Response(JSON.stringify({ success: true, result: { id: "mtg-cf-001" } }), {
+          status: 201,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      const body = JSON.parse(String(init?.body || "{}")) as {
+        custom_participant_id?: string;
+        preset_name?: string;
+      };
+      return new Response(
+        JSON.stringify({
+          success: true,
+          result: {
+            id: `p-${body.custom_participant_id}`,
+            token: `rtk-jwt-${body.custom_participant_id}-${body.preset_name}`,
+          },
+        }),
+        { status: 201, headers: { "content-type": "application/json" } },
+      );
     });
-    expect(staticTurn).toHaveLength(2);
-    expect(staticTurn[0]).toEqual({
-      urls: [
-        "stun:stun.l.google.com:19302",
-        "stun:stun1.l.google.com:19302",
-        "stun:stun.relay.metered.ca:80",
-      ],
+
+    const session = await createRealtimeKitCallSession({
+      config,
+      title: "Math Teacher DM",
+      hostUser: { userId: "u-host", name: "Ms. Anita" },
+      participants: [{ userId: "u-peer", name: "Parent Ravi" }],
+      fetchImpl: fetchMock,
     });
-    expect(staticTurn[1]).toEqual({
-      urls: [
-        "turn:global.relay.metered.ca:80",
-        "turns:global.relay.metered.ca:443?transport=tcp",
-      ],
-      username: "demo-user",
-      credential: "demo-cred",
+    expect(session.meetingId).toBe("mtg-cf-001");
+    expect(session.hostAuthToken).toBe("rtk-jwt-u-host-group_call_host");
+    expect(session.participantTokens["u-peer"]).toBe("rtk-jwt-u-peer-group_call_participant");
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+
+    // Preset fallback retries cleanly with host preset when custom participant preset is missing
+    const fallbackVal = `fb-${randomUUID()}`;
+    const fallbackFetch = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ success: false, errors: [{ message: "preset not found" }] }),
+          { status: 404 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ success: true, result: { id: "p-fb", token: fallbackVal } }),
+          { status: 200 },
+        ),
+      );
+    const addedFallback = await addRealtimeKitParticipant({
+      config,
+      meetingId: "mtg-cf-001",
+      userId: "u-fb",
+      name: "Fallback Peer",
+      presetName: "custom_missing_preset",
+      fetchImpl: fallbackFetch,
     });
+    expect(addedFallback.authToken).toBe(fallbackVal);
+    expect(fallbackFetch).toHaveBeenCalledTimes(2);
+
+    // Native Cloudflare Worker binding path
+    const bindingSession = await createRealtimeKitCallSession({
+      binding: {
+        createMeeting: async () => ({
+          id: "mtg-binding-999",
+          addParticipant: async ({ custom_participant_id }) => ({
+            id: `bp-${custom_participant_id}`,
+            token: `binding-tok-${custom_participant_id}`,
+          }),
+        }),
+      },
+      title: "Binding Call",
+      hostUser: { userId: "u1", name: "Teacher" },
+      participants: [{ userId: "u2", name: "Student" }],
+    });
+    expect(bindingSession.meetingId).toBe("mtg-binding-999");
+    expect(bindingSession.hostAuthToken).toBe("binding-tok-u1");
+    expect(bindingSession.participantTokens["u2"]).toBe("binding-tok-u2");
   });
 
   it("allows React Native OkHttp same-host Origin and rejects untrusted browser origins", () => {
@@ -142,25 +213,5 @@ describe("Cloudflare Workers + Durable Objects Realtime Layer", () => {
     ).toBe(true);
     expect(isOriginAllowed("https://www.scholonix.com", cors, workerUrl)).toBe(true);
     expect(isOriginAllowed("https://evil.example.com", cors, workerUrl)).toBe(false);
-  });
-
-  it("tunes Opus SDP parameters for clean mono FEC voice with DTX disabled", () => {
-    const raw = [
-      "v=0",
-      "m=audio 9 UDP/TLS/RTP/SAVPF 111",
-      "a=rtpmap:111 opus/48000/2",
-      "a=fmtp:111 minptime=10;useinbandfec=0",
-      "",
-    ].join("\r\n");
-    const tuned = optimizeOpusSdp(raw)!;
-    expect(tuned).toContain("useinbandfec=1");
-    expect(tuned).toContain("usedtx=0");
-    expect(tuned).toContain("stereo=0");
-    expect(tuned).toContain("sprop-stereo=0");
-    expect(tuned).toContain("maxaveragebitrate=48000");
-
-    // Also inserts fmtp line when missing
-    const noFmtp = "v=0\r\na=rtpmap:111 opus/48000/2\r\n";
-    expect(optimizeOpusSdp(noFmtp)).toContain("a=fmtp:111 minptime=10;useinbandfec=1;usedtx=0");
   });
 });

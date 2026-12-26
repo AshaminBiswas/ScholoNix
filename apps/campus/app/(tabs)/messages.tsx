@@ -1,40 +1,16 @@
 import React from "react";
-import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
-import { MessagingScreen } from "@scholonix/mobile-ui";
-import { useAppTheme } from "../../src/providers/app-providers";
-import { useCampusSessionStore } from "../../src/stores/session-store";
+import { Redirect, useLocalSearchParams } from "expo-router";
 
-export default function CampusRealtimeMessagesScreen() {
-  const router = useRouter();
-  const isFocused = useIsFocused();
+export default function CampusRealtimeMessagesRedirect() {
   const params = useLocalSearchParams<{ tripId?: string; roomId?: string }>();
-  const { mode } = useAppTheme();
-
-  const user = useCampusSessionStore((s) => s.user);
-  const baseUrl = useCampusSessionStore((s) => s.baseUrl);
-  const token = useCampusSessionStore((s) => s.token);
-  const activeRole = useCampusSessionStore((s) => s.activeCampusRole());
-
-  const commsRole: "PARENT" | "STUDENT" =
-    activeRole === "STUDENT" ? "STUDENT" : "PARENT";
-
+  const nextParams: Record<string, string> = {};
+  if (params.roomId) nextParams.roomId = params.roomId;
+  if (params.tripId) nextParams.tripId = params.tripId;
   return (
-    <MessagingScreen
-      mode={mode}
-      baseUrl={baseUrl}
-      authToken={token ?? ""}
-      currentUserId={user?.id ?? ""}
-      currentUserName={user?.name ?? "You"}
-      currentUserRole={commsRole}
-      initialRoomId={params.roomId ?? null}
-      activeTripId={params.tripId ?? null}
-      isFocused={isFocused}
-      onExit={() => {
-        if (router.canGoBack()) {
-          router.back();
-        } else {
-          router.replace("/(tabs)");
-        }
+    <Redirect
+      href={{
+        pathname: "/(tabs)/updates",
+        params: nextParams,
       }}
     />
   );

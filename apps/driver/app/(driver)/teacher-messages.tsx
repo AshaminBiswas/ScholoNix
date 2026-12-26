@@ -22,7 +22,12 @@ export default function TeacherMessagesScreen() {
       currentUserId={user?.id ?? ""}
       currentUserName={user?.name ?? "Teacher"}
       currentUserRole="TEACHER"
-      initialRoomId={params.roomId ?? null}
+      initialRoomId={params.roomId || null}
+      onRoomChange={(nextRoomId) => {
+        if ((params.roomId || null) !== (nextRoomId ?? null)) {
+          router.setParams({ roomId: nextRoomId ?? "" });
+        }
+      }}
       isFocused={isFocused}
       onExit={() => {
         if (router.canGoBack()) {

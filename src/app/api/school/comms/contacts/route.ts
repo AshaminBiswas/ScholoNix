@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { assignUniqueUsernames } from "@scholonix/comms-contracts";
 import { toErrorResponse } from "@/lib/errors";
 import { resolveCommsApiActor } from "@/server/school/resolve-comms-actor";
 import { commsRepository } from "@/server/school/comms-repository";
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
 export interface CommsContactItem {
   userId: string;
   name: string;
+  username?: string;
   role: string;
   subtitle: string;
 }
@@ -23,7 +25,7 @@ export async function GET(req: NextRequest) {
     if ("response" in resolved) return resolved.response;
 
     const { ctx } = resolved;
-    const contacts: CommsContactItem[] = [];
+    const rawContacts: Array<CommsContactItem & { loginId?: string | null }> = [];
 
     if (process.env.NODE_ENV !== "test" && hasConfiguredDatabaseUrl()) {
       const [settings, schoolUsers] = await Promise.all([
@@ -35,7 +37,7 @@ export async function GET(req: NextRequest) {
               status: "ACTIVE",
               id: { not: ctx.userId },
             },
-            select: { id: true, name: true, role: true },
+            select: { id: true, name: true, role: true, loginId: true },
             orderBy: { name: "asc" },
             take: 200,
           })
@@ -51,9 +53,10 @@ export async function GET(req: NextRequest) {
             upperRole === "PRINCIPAL" ||
             upperRole === "VICE_PRINCIPAL"
           ) {
-            contacts.push({
+            rawContacts.push({
               userId: u.id,
               name: u.name || "School Staff",
+              loginId: u.loginId,
               role: upperRole === "SCHOOL_ADMIN" ? "ADMIN" : upperRole,
               subtitle: upperRole === "TEACHER" ? "Teacher" : "School Admin",
             });
@@ -67,9 +70,10 @@ export async function GET(req: NextRequest) {
             upperRole === "PRINCIPAL" ||
             upperRole === "VICE_PRINCIPAL"
           ) {
-            contacts.push({
+            rawContacts.push({
               userId: u.id,
               name: u.name || "Member",
+              loginId: u.loginId,
               role: upperRole === "SCHOOL_ADMIN" ? "ADMIN" : upperRole,
               subtitle:
                 upperRole === "TEACHER"
@@ -90,9 +94,10 @@ export async function GET(req: NextRequest) {
             upperRole === "VICE_PRINCIPAL" ||
             upperRole === "STAFF"
           ) {
-            contacts.push({
+            rawContacts.push({
               userId: u.id,
               name: u.name || "Member",
+              loginId: u.loginId,
               role:
                 upperRole === "GUARDIAN"
                   ? "PARENT"
@@ -104,17 +109,19 @@ export async function GET(req: NextRequest) {
           }
         } else if (ctx.commsRole === "DRIVER") {
           if (upperRole === "SCHOOL_ADMIN" || upperRole === "PRINCIPAL" || upperRole === "STAFF") {
-            contacts.push({
+            rawContacts.push({
               userId: u.id,
               name: u.name || "Transport Desk",
+              loginId: u.loginId,
               role: upperRole === "SCHOOL_ADMIN" ? "ADMIN" : upperRole,
               subtitle: "Transport Admin",
             });
           }
         } else {
-          contacts.push({
+          rawContacts.push({
             userId: u.id,
             name: u.name || "User",
+            loginId: u.loginId,
             role: upperRole === "SCHOOL_ADMIN" ? "ADMIN" : upperRole,
             subtitle: upperRole,
           });
@@ -122,11 +129,20 @@ export async function GET(req: NextRequest) {
       }
     }
 
+    const contacts: CommsContactItem[] = assignUniqueUsernames(
+      rawContacts.map((c) => ({ ...c, userName: c.name })),
+    ).map(({ userName: _u, loginId: _l, ...rest }) => {
+      void _u;
+      void _l;
+      return rest;
+    });
+
     const q = (req.nextUrl.searchParams.get("search") || "").trim().toLowerCase();
     const filtered = q
       ? contacts.filter(
           (c) =>
             c.name.toLowerCase().includes(q) ||
+            (c.username || "").toLowerCase().includes(q) ||
             c.role.toLowerCase().includes(q) ||
             c.subtitle.toLowerCase().includes(q),
         )

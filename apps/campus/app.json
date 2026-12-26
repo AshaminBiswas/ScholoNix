@@ -51,7 +51,8 @@
         "android.permission.ACCESS_BACKGROUND_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION"
-      ]
+      ],
+      "versionCode": 2
     },
     "plugins": [
       "expo-router",
@@ -87,7 +88,15 @@
         }
       ],
       [
-        "@config-plugins/react-native-webrtc",
+        "@cloudflare/realtimekit-react-native",
+        {
+          "cameraPermission": "Allow ScholoNix Campus to use your camera during school video calls.",
+          "microphonePermission": "Allow ScholoNix Campus to use your microphone during school audio and video calls.",
+          "libraryPermission": false
+        }
+      ],
+      [
+        "@cloudflare/react-native-webrtc",
         {
           "cameraPermission": "Allow ScholoNix Campus to use your camera during school video calls.",
           "microphonePermission": "Allow ScholoNix Campus to use your microphone during school audio and video calls."
