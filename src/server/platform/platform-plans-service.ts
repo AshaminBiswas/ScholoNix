@@ -201,8 +201,8 @@ function defaultSeedPlans(nowIso = new Date().toISOString()): PlatformPlanRecord
       maxStorageMb: 2048,
       badgeText: "₹1 Test",
       isMostPopular: false,
-      isActive: true,
-      showOnWebsite: true,
+      isActive: process.env.NODE_ENV !== "production",
+      showOnWebsite: process.env.NODE_ENV !== "production",
       sortOrder: 5,
       features: [
         "₹1 Live UPIPay Checkout Verification",

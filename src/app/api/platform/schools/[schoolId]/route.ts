@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { toErrorResponse } from "@/lib/errors";
 import { requirePlatformSuperAdmin } from "@/server/platform/require-platform-admin";
+import { allowedRolesFor } from "@/modules/platform/rbac-matrix";
 import { platformService } from "@/server/platform/platform-service";
 import { entitlementService } from "@/server/authorization/entitlement-service";
 import { updatePlatformSchoolSchema } from "@/modules/platform/schemas";
@@ -13,7 +14,9 @@ export async function PATCH(
 ) {
   try {
     const { schoolId } = await context.params;
-    const auth = await requirePlatformSuperAdmin(req, `school:${schoolId}`);
+    const auth = await requirePlatformSuperAdmin(req, `school:${schoolId}`, {
+      allowedRoles: allowedRolesFor("SCHOOL_UPDATE"),
+    });
     if (!auth.authorized) return auth.response;
 
     const body = await req.json();
@@ -44,7 +47,9 @@ export async function DELETE(
 ) {
   try {
     const { schoolId } = await context.params;
-    const auth = await requirePlatformSuperAdmin(req, `school:${schoolId}:delete`);
+    const auth = await requirePlatformSuperAdmin(req, `school:${schoolId}:delete`, {
+      allowedRoles: allowedRolesFor("SCHOOL_DELETE"),
+    });
     if (!auth.authorized) return auth.response;
 
     await platformService.deleteSchool(
@@ -57,6 +62,7 @@ export async function DELETE(
       },
       schoolId,
     );
+    await entitlementService.invalidateSchoolEntitlementsCache(schoolId);
 
     return NextResponse.json({ success: true });
   } catch (error) {

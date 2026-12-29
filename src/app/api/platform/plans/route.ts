@@ -52,6 +52,13 @@ export async function POST(req: NextRequest) {
     const parsed = createPlatformPlanSchema.parse(body);
 
     const plan = await platformPlansService.createPlan(parsed);
+    await Promise.all([
+      entitlementService.invalidateEntitlementsForPlan({
+        code: plan.code,
+        basePlanTier: plan.basePlanTier,
+      }),
+      platformCache.bumpPlansVersion(),
+    ]);
     revalidateWebsitePricingRoutes();
 
     await logAuditEvent({
@@ -138,6 +145,7 @@ export async function DELETE(req: NextRequest) {
     }
 
     await platformPlansService.deletePlan(id);
+    await platformCache.bumpPlansVersion();
     revalidateWebsitePricingRoutes();
 
     await logAuditEvent({

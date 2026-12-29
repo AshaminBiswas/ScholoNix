@@ -2,6 +2,7 @@ import { timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { toErrorResponse } from "@/lib/errors";
 import { requirePlatformSuperAdmin } from "@/server/platform/require-platform-admin";
+import { allowedRolesFor } from "@/modules/platform/rbac-matrix";
 import { billingLifecycleService } from "@/server/platform/billing-lifecycle-service";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,9 @@ export async function POST(req: NextRequest) {
     if (configuredCronSecret && cronHeader && safeCronSecretEquals(cronHeader, configuredCronSecret)) {
       actorId = "SYSTEM_LIFECYCLE_CRON";
     } else {
-      const auth = await requirePlatformSuperAdmin(req, "billing:update");
+      const auth = await requirePlatformSuperAdmin(req, "billing:update", {
+        allowedRoles: allowedRolesFor("BILLING_MUTATE"),
+      });
       if (!auth.authorized) return auth.response;
       actorId = auth.session.user.id;
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -55,32 +56,102 @@ import {
   type PlatformRouteState,
   type SchoolSubTab,
 } from "@/modules/platform/routing";
-import { PlatformOverviewTab } from "./platform-overview-tab";
-import { PlatformSchoolsTab } from "./platform-schools-tab";
-import { PlatformStudentsGlobalTab } from "./platform-students-global-tab";
-import { PlatformPromotionsGlobalTab } from "./platform-promotions-global-tab";
-import {
-  PlatformAcademicsGlobalTab,
-  PlatformParentsGlobalTab,
-} from "./platform-academics-parents-tabs";
-import { PlatformAdminsTab } from "./platform-admins-tab";
-import { PlatformSettingsTab } from "./platform-settings-tab";
-import { PlatformProvisionSchoolModal } from "./platform-provision-modal";
-import {
-  PlatformAnnouncementsTab,
-  PlatformAuditHealthTab,
-  PlatformSupportTab,
-  PlatformUsersTab,
-} from "./platform-operations-tabs";
-import { PlatformCompanyOpsTab } from "./platform-company-ops-tabs";
-import {
-  PlatformPlansManagementTab,
-  type PlansSubView,
-} from "./platform-plans-management-tab";
-import { PlatformEmployeesTab, type EmployeesSubView } from "./platform-employees-tab";
-import { PlatformFleetTab } from "./platform-fleet-tab";
-import { PlatformCommsPanel } from "./platform-comms-panel";
+import { canAccessPlatformTab } from "@/modules/platform/rbac-matrix";
+import type { PlansSubView } from "./platform-plans-management-tab";
+import type { EmployeesSubView } from "./platform-employees-tab";
+import { PlatformTabErrorBoundary } from "./platform-tab-error-boundary";
 import { formatDateShort } from "./platform-shared";
+
+function PlatformTabSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading module"
+      className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white/80 p-6 dark:border-[#1E293B] dark:bg-[#0F172A]/70"
+    >
+      <div className="h-5 w-48 animate-pulse rounded-lg bg-[#E2E8F0] dark:bg-[#1E293B]" />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="h-24 animate-pulse rounded-xl bg-[#F1F5F9] dark:bg-[#1E293B]/70" />
+        <div className="h-24 animate-pulse rounded-xl bg-[#F1F5F9] dark:bg-[#1E293B]/70" />
+        <div className="h-24 animate-pulse rounded-xl bg-[#F1F5F9] dark:bg-[#1E293B]/70" />
+      </div>
+      <div className="h-44 animate-pulse rounded-xl bg-[#F1F5F9] dark:bg-[#1E293B]/60" />
+    </div>
+  );
+}
+
+const PlatformOverviewTab = dynamic(
+  () => import("./platform-overview-tab").then((m) => m.PlatformOverviewTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformSchoolsTab = dynamic(
+  () => import("./platform-schools-tab").then((m) => m.PlatformSchoolsTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformStudentsGlobalTab = dynamic(
+  () => import("./platform-students-global-tab").then((m) => m.PlatformStudentsGlobalTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformPromotionsGlobalTab = dynamic(
+  () => import("./platform-promotions-global-tab").then((m) => m.PlatformPromotionsGlobalTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformAcademicsGlobalTab = dynamic(
+  () => import("./platform-academics-parents-tabs").then((m) => m.PlatformAcademicsGlobalTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformParentsGlobalTab = dynamic(
+  () => import("./platform-academics-parents-tabs").then((m) => m.PlatformParentsGlobalTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformAdminsTab = dynamic(
+  () => import("./platform-admins-tab").then((m) => m.PlatformAdminsTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformSettingsTab = dynamic(
+  () => import("./platform-settings-tab").then((m) => m.PlatformSettingsTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformProvisionSchoolModal = dynamic(
+  () => import("./platform-provision-modal").then((m) => m.PlatformProvisionSchoolModal),
+  { ssr: false },
+);
+const PlatformAnnouncementsTab = dynamic(
+  () => import("./platform-operations-tabs").then((m) => m.PlatformAnnouncementsTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformAuditHealthTab = dynamic(
+  () => import("./platform-operations-tabs").then((m) => m.PlatformAuditHealthTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformSupportTab = dynamic(
+  () => import("./platform-operations-tabs").then((m) => m.PlatformSupportTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformUsersTab = dynamic(
+  () => import("./platform-operations-tabs").then((m) => m.PlatformUsersTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformCompanyOpsTab = dynamic(
+  () => import("./platform-company-ops-tabs").then((m) => m.PlatformCompanyOpsTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformPlansManagementTab = dynamic(
+  () => import("./platform-plans-management-tab").then((m) => m.PlatformPlansManagementTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformEmployeesTab = dynamic(
+  () => import("./platform-employees-tab").then((m) => m.PlatformEmployeesTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformFleetTab = dynamic(
+  () => import("./platform-fleet-tab").then((m) => m.PlatformFleetTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformCommsPanel = dynamic(
+  () => import("./platform-comms-panel").then((m) => m.PlatformCommsPanel),
+  { loading: () => <PlatformTabSkeleton /> },
+);
 
 interface CompanyAdminPanelProps {
   adminUser: {
@@ -1153,6 +1224,17 @@ export function CompanyAdminPanel({
             </div>
           )}
 
+          <PlatformTabErrorBoundary resetKey={activeTab}>
+          {!canAccessPlatformTab(adminUser.platformRole, activeTab) ? (
+            <div
+              role="alert"
+              className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm font-semibold text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200"
+            >
+              Your role ({adminUser.platformRole || "ADMIN"}) does not have permission to access the{" "}
+              <span className="font-extrabold uppercase">{activeTab}</span> module.
+            </div>
+          ) : (
+          <>
           {activeTab === "overview" && (
             <PlatformOverviewTab
               overview={overview}
@@ -1331,6 +1413,9 @@ export function CompanyAdminPanel({
               onToast={showToast}
             />
           )}
+          </>
+          )}
+          </PlatformTabErrorBoundary>
         </main>
       </div>
 

@@ -44,6 +44,12 @@ export type FeatureModuleKey =
   | "leaderboard"
   | "documents"
   | "idCards"
+  | "commsVoiceNotes"
+  | "commsP2pCalls"
+  | "commsGroupCalls"
+  | "commsFileUploads"
+  | "commsWhatsapp"
+  | "customDomain"
   | "multiBranch"
   | "apiAccess";
 
@@ -282,6 +288,54 @@ export const FEATURE_MODULE_DEFINITIONS: readonly FeatureModuleDefinition[] = [
     isCore: false,
     sortOrder: 26,
   },
+  {
+    key: "commsVoiceNotes",
+    name: "Chat Voice Notes (R2 Audio)",
+    category: "OPERATIONS",
+    description: "Encrypted voice note recording, streaming, and playback inside chat rooms.",
+    isCore: false,
+    sortOrder: 27,
+  },
+  {
+    key: "commsP2pCalls",
+    name: "1-on-1 P2P Audio & Video Calls",
+    category: "OPERATIONS",
+    description: "Direct WebRTC P2P calling between teachers, parents, and admins.",
+    isCore: false,
+    sortOrder: 28,
+  },
+  {
+    key: "commsGroupCalls",
+    name: "P2C Group & Class Video Calls",
+    category: "ENTERPRISE",
+    description: "Teacher-initiated Cloudflare RealtimeKit group calls for classes.",
+    isCore: false,
+    sortOrder: 29,
+  },
+  {
+    key: "commsFileUploads",
+    name: "Chat File Attachments (up to 100 MB)",
+    category: "OPERATIONS",
+    description: "Malware-screened PDF, Office, ZIP, and image attachments stored in private R2.",
+    isCore: false,
+    sortOrder: 30,
+  },
+  {
+    key: "commsWhatsapp",
+    name: "WhatsApp Business Alerts & Templates",
+    category: "OPERATIONS",
+    description: "Automated WhatsApp notifications for attendance, fee dues, and notices.",
+    isCore: false,
+    sortOrder: 31,
+  },
+  {
+    key: "customDomain",
+    name: "Custom School Domain & White-Label",
+    category: "ENTERPRISE",
+    description: "Branded portal subdomain or custom domain routing with TLS.",
+    isCore: false,
+    sortOrder: 32,
+  },
   // ENTERPRISE
   {
     key: "multiBranch",
@@ -289,7 +343,7 @@ export const FEATURE_MODULE_DEFINITIONS: readonly FeatureModuleDefinition[] = [
     category: "ENTERPRISE",
     description: "Centralized oversight across multiple campuses under one institution group.",
     isCore: false,
-    sortOrder: 27,
+    sortOrder: 33,
   },
   {
     key: "apiAccess",
@@ -297,7 +351,7 @@ export const FEATURE_MODULE_DEFINITIONS: readonly FeatureModuleDefinition[] = [
     category: "ENTERPRISE",
     description: "Programmatic REST API integrations, audit feeds, and custom connectors.",
     isCore: false,
-    sortOrder: 28,
+    sortOrder: 34,
   },
 ] as const;
 
@@ -362,6 +416,9 @@ export const PLAN_TIER_ENTITLEMENTS: Record<SaaSPlanValue, PlanTierEntitlementTe
       "resources",
       "documents",
       "idCards",
+      "commsVoiceNotes",
+      "commsP2pCalls",
+      "commsFileUploads",
       "portalAdmin",
       "portalTeacher",
       "portalParent",
@@ -406,6 +463,11 @@ export const PLAN_TIER_ENTITLEMENTS: Record<SaaSPlanValue, PlanTierEntitlementTe
       "leaderboard",
       "documents",
       "idCards",
+      "commsVoiceNotes",
+      "commsP2pCalls",
+      "commsGroupCalls",
+      "commsFileUploads",
+      "commsWhatsapp",
     ]),
   },
   ENTERPRISE: {
@@ -599,5 +661,159 @@ export function resolveEffectiveTenantEntitlements(params: {
     portals: extractPortalEntitlements(modules),
     limits,
     overriddenKeys: Array.from(overriddenKeys),
+  };
+}
+
+export type SubscriptionTenantRole =
+  | "ADMIN"
+  | "TEACHER"
+  | "STAFF"
+  | "PARENT"
+  | "STUDENT"
+  | "DRIVER";
+
+export interface RoleFeatureCapability {
+  canRead: boolean;
+  canWrite: boolean;
+  canCall: boolean;
+  canVoiceNote: boolean;
+  canUploadFiles: boolean;
+  canExport: boolean;
+}
+
+export interface ExtendedCommsQuotas {
+  maxChatAttachmentMb: number;
+  maxDailyCallMinutes: number;
+  monthlySmsQuota: number;
+  monthlyWhatsappQuota: number;
+}
+
+export const DEFAULT_EXTENDED_COMMS_QUOTAS: Record<SaaSPlanValue, ExtendedCommsQuotas> = {
+  ESSENTIAL: {
+    maxChatAttachmentMb: 25,
+    maxDailyCallMinutes: 120,
+    monthlySmsQuota: 500,
+    monthlyWhatsappQuota: 0,
+  },
+  PROFESSIONAL: {
+    maxChatAttachmentMb: 100,
+    maxDailyCallMinutes: 600,
+    monthlySmsQuota: 5000,
+    monthlyWhatsappQuota: 2000,
+  },
+  ENTERPRISE: {
+    maxChatAttachmentMb: 100,
+    maxDailyCallMinutes: 5000,
+    monthlySmsQuota: 50_000,
+    monthlyWhatsappQuota: 25_000,
+  },
+  CUSTOM: {
+    maxChatAttachmentMb: 100,
+    maxDailyCallMinutes: 50_000,
+    monthlySmsQuota: 100_000,
+    monthlyWhatsappQuota: 100_000,
+  },
+};
+
+export const DEFAULT_PLAN_ROLE_MATRIX: Record<SubscriptionTenantRole, RoleFeatureCapability> = {
+  ADMIN: {
+    canRead: true,
+    canWrite: true,
+    canCall: true,
+    canVoiceNote: true,
+    canUploadFiles: true,
+    canExport: true,
+  },
+  TEACHER: {
+    canRead: true,
+    canWrite: true,
+    canCall: true,
+    canVoiceNote: true,
+    canUploadFiles: true,
+    canExport: true,
+  },
+  STAFF: {
+    canRead: true,
+    canWrite: true,
+    canCall: true,
+    canVoiceNote: true,
+    canUploadFiles: true,
+    canExport: false,
+  },
+  PARENT: {
+    canRead: true,
+    canWrite: true,
+    canCall: true,
+    canVoiceNote: true,
+    canUploadFiles: true,
+    canExport: false,
+  },
+  STUDENT: {
+    canRead: true,
+    canWrite: false,
+    canCall: false,
+    canVoiceNote: true,
+    canUploadFiles: true,
+    canExport: false,
+  },
+  DRIVER: {
+    canRead: true,
+    canWrite: false,
+    canCall: true,
+    canVoiceNote: true,
+    canUploadFiles: false,
+    canExport: false,
+  },
+};
+
+/**
+ * Deterministic role-based capability resolver combining:
+ * 1) Global kill switch
+ * 2) Plan/school module entitlement (`moduleKey`)
+ * 3) Role default capability matrix
+ * 4) Explicit per-school role override
+ */
+export function resolveEffectiveRoleCapability(params: {
+  entitlements: EffectiveTenantEntitlements;
+  role: SubscriptionTenantRole;
+  moduleKey: FeatureModuleKey;
+  roleOverride?: Partial<RoleFeatureCapability> | null;
+  killSwitchKeys?: ReadonlySet<string> | null;
+}): RoleFeatureCapability {
+  const denied: RoleFeatureCapability = {
+    canRead: false,
+    canWrite: false,
+    canCall: false,
+    canVoiceNote: false,
+    canUploadFiles: false,
+    canExport: false,
+  };
+  if (params.killSwitchKeys?.has(params.moduleKey)) {
+    return denied;
+  }
+  if (!params.entitlements.modules[params.moduleKey]) {
+    return denied;
+  }
+
+  const base = DEFAULT_PLAN_ROLE_MATRIX[params.role] ?? denied;
+  const ov = params.roleOverride ?? {};
+  const allowVoice =
+    Boolean(params.entitlements.modules.commsVoiceNotes) &&
+    !params.killSwitchKeys?.has("commsVoiceNotes");
+  const allowFiles =
+    Boolean(params.entitlements.modules.commsFileUploads) &&
+    !params.killSwitchKeys?.has("commsFileUploads");
+  const allowCall =
+    Boolean(
+      params.entitlements.modules.commsP2pCalls || params.entitlements.modules.commsGroupCalls,
+    ) && !params.killSwitchKeys?.has("commsP2pCalls");
+
+  return {
+    canRead: ov.canRead ?? base.canRead,
+    canWrite: ov.canWrite ?? base.canWrite,
+    canCall: (ov.canCall ?? base.canCall) && allowCall,
+    canVoiceNote: (ov.canVoiceNote ?? base.canVoiceNote) && allowVoice,
+    canUploadFiles: (ov.canUploadFiles ?? base.canUploadFiles) && allowFiles,
+    canExport: (ov.canExport ?? base.canExport) && Boolean(params.entitlements.modules.reportsExport),
   };
 }

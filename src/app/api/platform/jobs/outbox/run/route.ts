@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { toErrorResponse } from "@/lib/errors";
 import { captureException } from "@/lib/observability/error-reporter";
 import { requirePlatformSuperAdmin } from "@/server/platform/require-platform-admin";
+import { allowedRolesFor } from "@/modules/platform/rbac-matrix";
 import { getOutboxDepthSummary, sweepOutboxJobs } from "@/server/jobs/school-jobs";
 import { inspectServerRuntimeParity } from "@/server/system/runtime-parity";
 
@@ -14,7 +15,7 @@ function safeCronSecretEquals(provided: string, expected: string): boolean {
   return a.length > 0 && a.length === b.length && timingSafeEqual(a, b);
 }
 
-async function authorizeCronOrAdmin(req: NextRequest, resource: string) {
+async function authorizeCronOrAdmin(req: NextRequest, resource: string, requireRunRole = false) {
   const cronHeader = req.headers.get("x-cron-secret")?.trim() || "";
   const configuredCronSecret =
     process.env.CRON_SECRET?.trim() || process.env.INTERNAL_CRON_SECRET?.trim() || "";
@@ -23,7 +24,11 @@ async function authorizeCronOrAdmin(req: NextRequest, resource: string) {
     return { authorized: true as const, actorId: "SYSTEM_OUTBOX_CRON" };
   }
 
-  const auth = await requirePlatformSuperAdmin(req, resource);
+  const auth = await requirePlatformSuperAdmin(
+    req,
+    resource,
+    requireRunRole ? { allowedRoles: allowedRolesFor("JOBS_RUN") } : undefined,
+  );
   if (!auth.authorized) {
     return { authorized: false as const, response: auth.response };
   }
@@ -48,7 +53,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const auth = await authorizeCronOrAdmin(req, "outbox:run");
+    const auth = await authorizeCronOrAdmin(req, "outbox:run", true);
     if (!auth.authorized) return auth.response;
 
     const body = (await req.json().catch(() => ({}))) as {

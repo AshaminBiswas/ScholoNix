@@ -16,10 +16,39 @@ import {
   TenantNotFoundError,
 } from "@/lib/errors";
 import { logAuditEvent } from "@/server/security/audit-logger";
-import { singleFlightCache, tenantCache, withCacheTtlJitter } from "@/server/integrations/redis";
+import {
+  singleFlightCache,
+  systemCache,
+  tenantCache,
+  withCacheTtlJitter,
+} from "@/server/integrations/redis";
 
-const ENTITLEMENT_CACHE_KEY = "entitlements:snapshot:v1";
+const ENTITLEMENT_CACHE_KEY = "entitlements:snapshot:v2";
 const ENTITLEMENT_CACHE_TTL_SECONDS = 300;
+const PLAN_VERSION_TTL_SECONDS = 86_400;
+
+interface VersionedEntitlementEnvelope {
+  snapshot: EffectiveTenantEntitlements;
+  planCodeVer: number;
+  planTierVer: number;
+}
+
+function planCodeVerKey(code: string): string {
+  return `entitlements:plan:ver:code:${code.trim().toLowerCase()}`;
+}
+
+function planTierVerKey(tier: string): string {
+  return `entitlements:plan:ver:tier:${tier.trim().toUpperCase()}`;
+}
+
+async function readPlanVersionToken(key: string): Promise<number> {
+  try {
+    const val = await systemCache.get<number>(key);
+    return typeof val === "number" && Number.isFinite(val) && val > 0 ? val : 1;
+  } catch {
+    return 1;
+  }
+}
 
 export type SubscriptionLifecycleState =
   | "TRIALING"
@@ -132,12 +161,27 @@ export const entitlementService = {
       throw new TenantNotFoundError("School tenant not found");
     }
 
-    const cached = await tenantCache.get<EffectiveTenantEntitlements>(
-      school.id,
-      ENTITLEMENT_CACHE_KEY,
-    );
-    if (cached && cached.modules && cached.limits) {
-      return cached;
+    const schoolPlanCode = (school.planCode || school.plan || "essential").trim().toLowerCase();
+    const schoolPlanTier = (school.plan || "ESSENTIAL").trim().toUpperCase();
+    const [cachedEnvelope, currentCodeVer, currentTierVer] = await Promise.all([
+      tenantCache.get<VersionedEntitlementEnvelope | EffectiveTenantEntitlements>(
+        school.id,
+        ENTITLEMENT_CACHE_KEY,
+      ),
+      readPlanVersionToken(planCodeVerKey(schoolPlanCode)),
+      readPlanVersionToken(planTierVerKey(schoolPlanTier)),
+    ]);
+
+    if (cachedEnvelope) {
+      if (
+        "snapshot" in cachedEnvelope &&
+        cachedEnvelope.snapshot?.modules &&
+        cachedEnvelope.snapshot?.limits &&
+        cachedEnvelope.planCodeVer === currentCodeVer &&
+        cachedEnvelope.planTierVer === currentTierVer
+      ) {
+        return cachedEnvelope.snapshot;
+      }
     }
 
     return singleFlightCache(`entitlements:${school.id}`, async () => {
@@ -198,10 +242,15 @@ export const entitlementService = {
         }
       }
 
+      const envelope: VersionedEntitlementEnvelope = {
+        snapshot: resolved,
+        planCodeVer: currentCodeVer,
+        planTierVer: currentTierVer,
+      };
       await tenantCache.set(
         school.id,
         ENTITLEMENT_CACHE_KEY,
-        resolved,
+        envelope,
         withCacheTtlJitter(ENTITLEMENT_CACHE_TTL_SECONDS),
       );
       return resolved;
@@ -306,35 +355,27 @@ export const entitlementService = {
     await tenantCache.del(schoolId, ENTITLEMENT_CACHE_KEY).catch(() => {});
   },
 
+  /**
+   * O(1) Plan Entitlement Invalidation using Redis version tokens.
+   * Avoids scanning `db.school.findMany()` across thousands of tenants on plan edits.
+   */
   async invalidateEntitlementsForPlan(plan: {
     code?: string | null;
     basePlanTier?: string | null;
   }): Promise<void> {
-    if (process.env.NODE_ENV === "test" || !hasConfiguredDatabaseUrl()) {
-      return;
-    }
-    try {
-      const targetCode = (plan.code || "").trim().toLowerCase();
-      const targetTier = (plan.basePlanTier || "").trim().toUpperCase();
-      const schools = await db.school.findMany({
-        select: { id: true, planCode: true, plan: true },
-      });
-      const matchingIds = schools
-        .filter((s) => {
-          const sCode = (s.planCode || "").trim().toLowerCase();
-          const sTier = String(s.plan || "").trim().toUpperCase();
-          if (targetCode && sCode === targetCode) return true;
-          if (targetTier && sTier === targetTier) return true;
-          return false;
-        })
-        .map((s) => s.id);
-      await Promise.all(
-        matchingIds.map((id) =>
-          tenantCache.del(id, ENTITLEMENT_CACHE_KEY).catch(() => {}),
-        ),
+    const tasks: Promise<unknown>[] = [];
+    const targetCode = (plan.code || "").trim().toLowerCase();
+    const targetTier = (plan.basePlanTier || "").trim().toUpperCase();
+    if (targetCode) {
+      tasks.push(
+        systemCache.incrVersion(planCodeVerKey(targetCode), PLAN_VERSION_TTL_SECONDS).catch(() => {}),
       );
-    } catch {
-      // Cache invalidation is best-effort
     }
+    if (targetTier) {
+      tasks.push(
+        systemCache.incrVersion(planTierVerKey(targetTier), PLAN_VERSION_TTL_SECONDS).catch(() => {}),
+      );
+    }
+    await Promise.all(tasks);
   },
 };

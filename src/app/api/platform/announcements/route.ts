@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { toErrorResponse } from "@/lib/errors";
 import { requirePlatformSuperAdmin } from "@/server/platform/require-platform-admin";
+import { allowedRolesFor } from "@/modules/platform/rbac-matrix";
 import { platformService } from "@/server/platform/platform-service";
 import {
   createAnnouncementSchema,
@@ -23,7 +24,9 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const auth = await requirePlatformSuperAdmin(req, "announcements:create");
+    const auth = await requirePlatformSuperAdmin(req, "announcements:create", {
+      allowedRoles: allowedRolesFor("ANNOUNCEMENTS_MUTATE"),
+    });
     if (!auth.authorized) return auth.response;
 
     const body = await req.json();
@@ -48,7 +51,9 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const auth = await requirePlatformSuperAdmin(req, "announcements:update");
+    const auth = await requirePlatformSuperAdmin(req, "announcements:update", {
+      allowedRoles: allowedRolesFor("ANNOUNCEMENTS_MUTATE"),
+    });
     if (!auth.authorized) return auth.response;
 
     const body = await req.json();
@@ -73,7 +78,9 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const auth = await requirePlatformSuperAdmin(req, "announcements:delete");
+    const auth = await requirePlatformSuperAdmin(req, "announcements:delete", {
+      allowedRoles: allowedRolesFor("ANNOUNCEMENTS_MUTATE"),
+    });
     if (!auth.authorized) return auth.response;
 
     const url = new URL(req.url);

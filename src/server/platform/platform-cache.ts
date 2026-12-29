@@ -16,6 +16,14 @@ import type {
 } from "@/modules/platform/types";
 
 const GLOBAL_VER_KEY = "platform:ver:global";
+const OVERVIEW_VER_KEY = "platform:ver:overview";
+const SCHOOLS_VER_KEY = "platform:ver:schools";
+const BILLING_VER_KEY = "platform:ver:billing";
+const USERS_VER_KEY = "platform:ver:users";
+const TICKETS_VER_KEY = "platform:ver:tickets";
+const AUDIT_VER_KEY = "platform:ver:audit";
+const ANNOUNCEMENTS_VER_KEY = "platform:ver:announcements";
+const PLANS_VER_KEY = "platform:ver:plans";
 const ADMINS_VER_KEY = "platform:ver:admins";
 const SCHOOL_INSPECT_RESOURCE = "platform:inspect";
 const SCHOOL_USERS_RESOURCE = "platform:users";
@@ -123,7 +131,40 @@ export const platformCache = {
   },
 
   async bumpGlobalVersion(): Promise<void> {
-    await bumpVersion(GLOBAL_VER_KEY);
+    await Promise.all([
+      bumpVersion(GLOBAL_VER_KEY),
+      bumpVersion(OVERVIEW_VER_KEY),
+      bumpVersion(SCHOOLS_VER_KEY),
+      bumpVersion(BILLING_VER_KEY),
+      bumpVersion(USERS_VER_KEY),
+      bumpVersion(TICKETS_VER_KEY),
+      bumpVersion(AUDIT_VER_KEY),
+      bumpVersion(ANNOUNCEMENTS_VER_KEY),
+    ]);
+  },
+
+  async bumpOverviewVersion(): Promise<void> {
+    await bumpVersion(OVERVIEW_VER_KEY);
+  },
+
+  async bumpBillingVersion(): Promise<void> {
+    await Promise.all([bumpVersion(BILLING_VER_KEY), bumpVersion(OVERVIEW_VER_KEY)]);
+  },
+
+  async bumpPlansVersion(): Promise<void> {
+    await Promise.all([bumpVersion(PLANS_VER_KEY), bumpVersion(OVERVIEW_VER_KEY)]);
+  },
+
+  async bumpAnnouncementsVersion(): Promise<void> {
+    await bumpVersion(ANNOUNCEMENTS_VER_KEY);
+  },
+
+  async bumpTicketsVersion(): Promise<void> {
+    await Promise.all([bumpVersion(TICKETS_VER_KEY), bumpVersion(OVERVIEW_VER_KEY)]);
+  },
+
+  async getPlansVersion(): Promise<number> {
+    return readVersion(PLANS_VER_KEY);
   },
 
   async bumpAdminsListVersion(): Promise<void> {
@@ -145,7 +186,8 @@ export const platformCache = {
     await Promise.all([
       tenantCache.del(schoolId, SCHOOL_INSPECT_RESOURCE).catch(() => {}),
       tenantCache.del(schoolId, SCHOOL_USERS_RESOURCE).catch(() => {}),
-      bumpVersion(GLOBAL_VER_KEY),
+      bumpVersion(SCHOOLS_VER_KEY),
+      bumpVersion(OVERVIEW_VER_KEY),
     ]);
   },
 
@@ -154,8 +196,11 @@ export const platformCache = {
     periodDays: PlatformOverviewPeriodDays,
     loader: () => Promise<{ overview: PlatformOverviewData; schools: PlatformSchoolEntry[] }>,
   ): Promise<{ overview: PlatformOverviewData; schools: PlatformSchoolEntry[] }> {
-    const ver = await readVersion(GLOBAL_VER_KEY);
-    const cacheKey = `platform:overview:v${ver}:d${periodDays}`;
+    const [overviewVer, schoolsVer] = await Promise.all([
+      readVersion(OVERVIEW_VER_KEY),
+      readVersion(SCHOOLS_VER_KEY),
+    ]);
+    const cacheKey = `platform:overview:v${overviewVer}:s${schoolsVer}:d${periodDays}`;
     const cached = await safeGetSystem<{
       overview: PlatformOverviewData;
       schools: PlatformSchoolEntry[];
@@ -167,7 +212,7 @@ export const platformCache = {
       await Promise.all([
         safeSetSystem(cacheKey, fresh, withTtlJitter(OVERVIEW_TTL_SECONDS)),
         safeSetSystem(
-          `platform:schools:v${ver}:all`,
+          `platform:schools:v${schoolsVer}:all`,
           fresh.schools,
           withTtlJitter(SCHOOLS_TTL_SECONDS),
         ),
@@ -180,7 +225,7 @@ export const platformCache = {
   async getOrLoadAllSchools(
     loader: () => Promise<PlatformSchoolEntry[]>,
   ): Promise<PlatformSchoolEntry[]> {
-    const ver = await readVersion(GLOBAL_VER_KEY);
+    const ver = await readVersion(SCHOOLS_VER_KEY);
     const cacheKey = `platform:schools:v${ver}:all`;
     const cached = await safeGetSystem<PlatformSchoolEntry[]>(cacheKey);
     if (cached) return cached;
@@ -243,7 +288,7 @@ export const platformCache = {
     params: { q?: string; role?: string; status?: string } | undefined,
     loader: () => Promise<PlatformSchoolUserItem[]>,
   ): Promise<PlatformSchoolUserItem[]> {
-    const ver = await readVersion(GLOBAL_VER_KEY);
+    const ver = await readVersion(USERS_VER_KEY);
     const sig = hashFilterParts([params?.q, params?.role, params?.status]);
     const cacheKey = `platform:global-users:v${ver}:${sig}`;
     const cached = await safeGetSystem<PlatformSchoolUserItem[]>(cacheKey);
@@ -261,7 +306,7 @@ export const platformCache = {
     filters: { schoolId?: string; status?: string } | undefined,
     loader: () => Promise<PlatformInvoiceRecord[]>,
   ): Promise<PlatformInvoiceRecord[]> {
-    const ver = await readVersion(GLOBAL_VER_KEY);
+    const ver = await readVersion(BILLING_VER_KEY);
     const sig = hashFilterParts([filters?.schoolId, filters?.status]);
     const cacheKey = `platform:invoices:v${ver}:${sig}`;
     const cached = await safeGetSystem<PlatformInvoiceRecord[]>(cacheKey);
@@ -279,7 +324,7 @@ export const platformCache = {
     status: string | undefined,
     loader: () => Promise<PlatformSupportTicketRecord[]>,
   ): Promise<PlatformSupportTicketRecord[]> {
-    const ver = await readVersion(GLOBAL_VER_KEY);
+    const ver = await readVersion(TICKETS_VER_KEY);
     const sig = hashFilterParts([status]);
     const cacheKey = `platform:tickets:v${ver}:${sig}`;
     const cached = await safeGetSystem<PlatformSupportTicketRecord[]>(cacheKey);
@@ -297,7 +342,7 @@ export const platformCache = {
     params: { schoolId?: string; q?: string } | undefined,
     loader: () => Promise<PlatformAuditLogRecord[]>,
   ): Promise<PlatformAuditLogRecord[]> {
-    const ver = await readVersion(GLOBAL_VER_KEY);
+    const ver = await readVersion(AUDIT_VER_KEY);
     const sig = hashFilterParts([params?.schoolId, params?.q]);
     const cacheKey = `platform:audit:v${ver}:${sig}`;
     const cached = await safeGetSystem<PlatformAuditLogRecord[]>(cacheKey);
@@ -314,7 +359,7 @@ export const platformCache = {
   async getOrLoadAnnouncements(
     loader: () => Promise<PlatformAnnouncementRecord[]>,
   ): Promise<PlatformAnnouncementRecord[]> {
-    const ver = await readVersion(GLOBAL_VER_KEY);
+    const ver = await readVersion(ANNOUNCEMENTS_VER_KEY);
     const cacheKey = `platform:announcements:v${ver}`;
     const cached = await safeGetSystem<PlatformAnnouncementRecord[]>(cacheKey);
     if (cached) return cached;

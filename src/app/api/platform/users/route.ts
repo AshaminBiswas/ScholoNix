@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { toErrorResponse } from "@/lib/errors";
 import { requirePlatformSuperAdmin } from "@/server/platform/require-platform-admin";
+import { allowedRolesFor } from "@/modules/platform/rbac-matrix";
 import { platformService } from "@/server/platform/platform-service";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +31,9 @@ export async function GET(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const auth = await requirePlatformSuperAdmin(req, "users:revoke");
+    const auth = await requirePlatformSuperAdmin(req, "users:revoke", {
+      allowedRoles: allowedRolesFor("USERS_MUTATE"),
+    });
     if (!auth.authorized) return auth.response;
 
     const body = await req.json();

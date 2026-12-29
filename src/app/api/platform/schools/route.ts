@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { toErrorResponse } from "@/lib/errors";
 import { requirePlatformSuperAdmin } from "@/server/platform/require-platform-admin";
+import { allowedRolesFor } from "@/modules/platform/rbac-matrix";
 import { platformService } from "@/server/platform/platform-service";
 import { provisionSchoolSchema } from "@/modules/platform/schemas";
 import { logAuditEvent } from "@/server/security/audit-logger";
@@ -44,7 +45,9 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const auth = await requirePlatformSuperAdmin(req, "schools:provision");
+    const auth = await requirePlatformSuperAdmin(req, "schools:provision", {
+      allowedRoles: allowedRolesFor("SCHOOL_PROVISION"),
+    });
     if (!auth.authorized) return auth.response;
 
     const body = await req.json();
