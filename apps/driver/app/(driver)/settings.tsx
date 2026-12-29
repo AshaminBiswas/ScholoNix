@@ -29,13 +29,13 @@ import {
   X,
 } from "lucide-react-native";
 import {
+  MOBILE_LANGUAGE_OPTIONS,
   canSwitchStaffAppMode,
   getTeacherAppThemeTokens,
   RADII,
   resolveActiveStaffAppMode,
   SPACING,
   TYPOGRAPHY,
-  type MobileLocale,
   type ThemePreference,
 } from "@scholonix/mobile-shared";
 import { AppPermissionsModal, type AppPermissionItem } from "@scholonix/mobile-ui";
@@ -675,17 +675,11 @@ export default function DriverSettingsScreen() {
               {t("profile.languageLabel")}
             </Text>
           </View>
-          <View style={styles.segmentedRow}>
-            {(
-              [
-                { code: "en", label: "English" },
-                { code: "hi", label: "हिन्दी" },
-                { code: "ar", label: "العربية" },
-              ] as Array<{ code: MobileLocale; label: string }>
-            ).map((item) => {
+          <View style={styles.languageGrid}>
+            {MOBILE_LANGUAGE_OPTIONS.map((item) => {
               const active = locale === item.code;
               return (
-                <View key={item.code} style={{ flex: 1 }}>
+                <View key={item.code} style={styles.languageGridItem}>
                   <AnimatedScaleTile
                     onPress={() => void setLocale(item.code)}
                     style={[
@@ -703,7 +697,7 @@ export default function DriverSettingsScreen() {
                       ]}
                       numberOfLines={1}
                     >
-                      {item.label}
+                      {item.nativeLabel}
                     </Text>
                   </AnimatedScaleTile>
                 </View>
@@ -1023,6 +1017,8 @@ const styles = StyleSheet.create({
   },
   actionRowBtnText: { fontSize: 13, fontWeight: "800" },
   segmentedRow: { flexDirection: "row", gap: 8 },
+  languageGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  languageGridItem: { width: "48.5%" },
   segmentBtn: {
     minHeight: 42,
     borderRadius: 14,

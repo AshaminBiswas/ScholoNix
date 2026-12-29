@@ -187,7 +187,9 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
           ? storedTheme
           : "system";
       const nextLocale: MobileLocale =
-        storedLocale === "hi" || storedLocale === "ar" ? storedLocale : "en";
+        storedLocale === "hi" || storedLocale === "bn" || storedLocale === "ar"
+          ? storedLocale
+          : "en";
 
       set({
         baseUrl: nextUrl,

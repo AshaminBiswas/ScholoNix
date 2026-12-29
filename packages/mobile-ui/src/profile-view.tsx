@@ -30,6 +30,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Edit3,
+  Globe,
   Headphones,
   KeyRound,
   LogOut,
@@ -46,6 +47,7 @@ import {
 import {
   BRAND_FONT_BOLD,
   BRAND_FONT_FAMILY,
+  MOBILE_LANGUAGE_OPTIONS,
   PASSWORD_REQUIREMENT_KEYS,
   RADII,
   SPACING,
@@ -53,6 +55,7 @@ import {
   getProfileThemeTokens,
   type AuthorizedCampusRole,
   type MobileLeaveRequestItem,
+  type MobileLocale,
   type MobileSettingsState,
   type MobileSupportTicketItem,
   type ParentWardSummary,
@@ -71,6 +74,7 @@ import { useHardwareBack } from "./use-hardware-back";
 export interface ProfileViewProps {
   mode: ResolvedThemeMode;
   themePreference: ThemePreference;
+  activeLocale?: MobileLocale;
   activeRole: AuthorizedCampusRole;
   displayName: string;
   identityId: string;
@@ -92,6 +96,7 @@ export interface ProfileViewProps {
   onRefresh?: () => void;
   onBack: () => void;
   onSelectThemePreference: (pref: ThemePreference) => void;
+  onSelectLocale?: (locale: MobileLocale) => void;
   onOpenChild?: (studentId: string) => void;
   onSaveProfile: (input: {
     email?: string;
@@ -120,6 +125,7 @@ export interface ProfileViewProps {
 export function ProfileView({
   mode,
   themePreference,
+  activeLocale = "en",
   activeRole,
   displayName,
   identityId,
@@ -137,6 +143,7 @@ export function ProfileView({
   onRefresh,
   onBack,
   onSelectThemePreference,
+  onSelectLocale,
   onOpenChild,
   onSaveProfile,
   onToggleAlerts,
@@ -1093,6 +1100,77 @@ export function ProfileView({
               </View>
             </View>
 
+            {/* Language Selector (matches Teacher App 4-language grid including Bengali) */}
+            {onSelectLocale ? (
+              <View
+                style={[styles.accountThemeBlock, { borderBottomColor: tokens.rowSepColor }]}
+              >
+                <View style={styles.accountRowLeft}>
+                  <View
+                    style={[
+                      styles.iconTile,
+                      { backgroundColor: tokens.iconTilePurpleBg },
+                    ]}
+                  >
+                    <Globe size={18} color={tokens.iconTilePurpleFg} />
+                  </View>
+                  <View style={styles.contactTextCol}>
+                    <Text style={[styles.rowTitle, { color: tokens.textPrimary }]}>
+                      {t("appSettings.language", "Language")}
+                    </Text>
+                    <Text style={[styles.rowSubText, { color: tokens.textMuted }]}>
+                      Select your preferred language
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.languageGrid}>
+                  {MOBILE_LANGUAGE_OPTIONS.map(({ code, nativeLabel }) => {
+                    const active = activeLocale === code;
+                    return (
+                      <Pressable
+                        key={code}
+                        onPress={() => onSelectLocale(code)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
+                        style={[
+                          styles.languageGridItem,
+                          !active && {
+                            backgroundColor: tokens.editFieldBg,
+                            borderColor: tokens.editFieldBorder,
+                            borderWidth: 1,
+                          },
+                          webNoOutline,
+                        ]}
+                      >
+                        {active ? (
+                          <LinearGradient
+                            colors={["#A52BFF", "#6815F5", "#1535D9"]}
+                            style={styles.languagePillBtn}
+                          >
+                            <Text style={styles.languagePillTextActive}>
+                              {nativeLabel}
+                            </Text>
+                          </LinearGradient>
+                        ) : (
+                          <View style={styles.languagePillBtn}>
+                            <Text
+                              style={[
+                                styles.languagePillText,
+                                { color: tokens.textPrimary },
+                              ]}
+                            >
+                              {nativeLabel}
+                            </Text>
+                          </View>
+                        )}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            ) : null}
+
             {/* Change Password Row */}
             <Pressable
               onPress={() => {
@@ -2022,6 +2100,34 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 8,
     paddingLeft: 48,
+  },
+  languageGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    paddingLeft: 48,
+  },
+  languageGridItem: {
+    width: "47.5%",
+    borderRadius: 14,
+    overflow: "hidden",
+  },
+  languagePillBtn: {
+    minHeight: 40,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  languagePillTextActive: {
+    fontSize: 12.5,
+    fontFamily: BRAND_FONT_BOLD,
+    color: "#FFFFFF",
+  },
+  languagePillText: {
+    fontSize: 12.5,
+    fontFamily: BRAND_FONT_FAMILY,
   },
   themeChip: {
     borderWidth: 1,

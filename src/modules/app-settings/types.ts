@@ -1,5 +1,5 @@
 export type AppThemeMode = "light" | "dark" | "system";
-export type AppLocaleCode = "en" | "hi" | "ar";
+export type AppLocaleCode = "en" | "hi" | "bn" | "ar";
 export type AppTextSize = "small" | "medium" | "large";
 export type AppTwoFactorMethod = "SMS OTP" | "Email OTP" | "Authenticator App";
 

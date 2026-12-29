@@ -18,6 +18,8 @@ export default function CampusProfileScreen() {
   const setSelectedChildId = useCampusSessionStore((s) => s.setSelectedChildId);
   const themePreference = useCampusSessionStore((s) => s.themePreference);
   const setThemePreference = useCampusSessionStore((s) => s.setThemePreference);
+  const locale = useCampusSessionStore((s) => s.locale);
+  const setLocale = useCampusSessionStore((s) => s.setLocale);
   const signOut = useCampusSessionStore((s) => s.signOut);
   const getClient = useCampusSessionStore((s) => s.getClient);
 
@@ -153,6 +155,7 @@ export default function CampusProfileScreen() {
     <ProfileView
       mode={mode}
       themePreference={themePreference}
+      activeLocale={locale}
       activeRole={effectiveRole}
       displayName={displayName}
       identityId={identityId}
@@ -195,6 +198,15 @@ export default function CampusProfileScreen() {
         }
       }}
       onSelectThemePreference={(pref) => void setThemePreference(pref)}
+      onSelectLocale={(nextLocale) => {
+        void setLocale(nextLocale);
+        void getClient()
+          .updatePreferences({ action: "UPDATE_PREFERENCES", locale: nextLocale })
+          .catch(() => {});
+        void getClient()
+          .mutateAppSettings({ action: "UPDATE_PREFERENCES", language: nextLocale })
+          .catch(() => {});
+      }}
       onOpenChild={(studentId) => {
         setSelectedChildId(studentId);
         router.push("/(tabs)/attendance");

@@ -74,7 +74,7 @@ export function AcademicDatePickerModal({
     }
   }, [fadeAnim, parsed.month, parsed.year, visible]);
 
-  const localeTag = locale === "hi" ? "hi-IN" : locale === "ar" ? "ar-EG" : "en-US";
+  const localeTag = locale === "hi" ? "hi-IN" : locale === "bn" ? "bn-IN" : locale === "ar" ? "ar-EG" : "en-US";
 
   const monthHeading = useMemo(() => {
     try {

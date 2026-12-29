@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export interface MobileSettingsState {
   preferences: {
-    locale: "en" | "hi" | "ar";
+    locale: "en" | "hi" | "bn" | "ar";
     themeMode: "light" | "dark" | "system";
     fontSize: "small" | "medium" | "large";
     wifiOnlyVideo: boolean;
@@ -57,7 +57,7 @@ export interface MobileSettingsState {
 const actionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("UPDATE_PREFERENCES"),
-    locale: z.enum(["en", "hi", "ar"]).optional(),
+    locale: z.enum(["en", "hi", "bn", "ar"]).optional(),
     themeMode: z.enum(["light", "dark", "system"]).optional(),
     fontSize: z.enum(["small", "medium", "large"]).optional(),
     wifiOnlyVideo: z.boolean().optional(),
@@ -213,7 +213,12 @@ async function loadSettingsForActor(
   for (const row of rows) {
     const meta = row.metadata;
     if (row.action === "MOBILE_PREFERENCES_UPDATED") {
-      if (meta.locale === "en" || meta.locale === "hi" || meta.locale === "ar") {
+      if (
+        meta.locale === "en" ||
+        meta.locale === "hi" ||
+        meta.locale === "bn" ||
+        meta.locale === "ar"
+      ) {
         state.preferences.locale = meta.locale;
       }
       if (meta.themeMode === "light" || meta.themeMode === "dark" || meta.themeMode === "system") {

@@ -210,7 +210,9 @@ function buildInitialDriverState() {
       ? storedTheme
       : "system";
   const nextLocale: MobileLocale =
-    storedLocale === "hi" || storedLocale === "ar" ? storedLocale : "en";
+    storedLocale === "hi" || storedLocale === "bn" || storedLocale === "ar"
+      ? storedLocale
+      : "en";
   const nextStaffMode: StaffAppMode | null =
     storedStaffMode === "TEACHER" || storedStaffMode === "DRIVER"
       ? storedStaffMode
@@ -331,7 +333,9 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
           ? storedTheme
           : "system";
       const nextLocale: MobileLocale =
-        storedLocale === "hi" || storedLocale === "ar" ? storedLocale : "en";
+        storedLocale === "hi" || storedLocale === "bn" || storedLocale === "ar"
+          ? storedLocale
+          : "en";
       const nextStaffMode: StaffAppMode | null =
         storedStaffMode === "TEACHER" || storedStaffMode === "DRIVER"
           ? storedStaffMode

@@ -465,7 +465,7 @@ export function AcademicsRoutineSection({
   }, [subjectSearch, timetableSlots]);
 
   const formattedDateLabel = useMemo(() => {
-    const localeTag = locale === "hi" ? "hi-IN" : locale === "ar" ? "ar-EG" : "en-GB";
+    const localeTag = locale === "hi" ? "hi-IN" : locale === "bn" ? "bn-IN" : locale === "ar" ? "ar-EG" : "en-GB";
     try {
       const formatted = new Intl.DateTimeFormat(localeTag, {
         weekday: "short",

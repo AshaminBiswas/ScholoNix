@@ -4,7 +4,7 @@ export const appSettingsActionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("UPDATE_PREFERENCES"),
     theme: z.enum(["light", "dark", "system"]).optional(),
-    language: z.enum(["en", "hi", "ar"]).optional(),
+    language: z.enum(["en", "hi", "bn", "ar"]).optional(),
     textSize: z.enum(["small", "medium", "large"]).optional(),
     autoDownload: z.boolean().optional(),
   }),

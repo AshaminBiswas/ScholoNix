@@ -151,6 +151,7 @@ function resolveGreetingKey(): string {
 
 function resolveLocaleTag(locale: MobileLocale): string {
   if (locale === "hi") return "hi-IN";
+  if (locale === "bn") return "bn-IN";
   if (locale === "ar") return "ar-EG";
   return "en-GB";
 }

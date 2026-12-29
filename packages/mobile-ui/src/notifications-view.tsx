@@ -136,7 +136,7 @@ function formatNotifTime(
 ): string {
   const dt = new Date(isoString);
   if (!Number.isFinite(dt.getTime())) return "";
-  const tag = locale === "hi" ? "hi-IN" : locale === "ar" ? "ar-EG" : "en-US";
+  const tag = locale === "hi" ? "hi-IN" : locale === "bn" ? "bn-IN" : locale === "ar" ? "ar-EG" : "en-US";
   const timeText = dt.toLocaleTimeString(tag, {
     hour: "2-digit",
     minute: "2-digit",

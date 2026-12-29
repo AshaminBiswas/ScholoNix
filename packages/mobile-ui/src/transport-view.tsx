@@ -141,7 +141,7 @@ function formatTimeLabel(isoOrText: string | null | undefined, locale: MobileLoc
   if (!isoOrText) return "—";
   const parsed = new Date(isoOrText);
   if (Number.isNaN(parsed.getTime())) return isoOrText;
-  const tag = locale === "hi" ? "hi-IN" : locale === "ar" ? "ar-EG" : "en-US";
+  const tag = locale === "hi" ? "hi-IN" : locale === "bn" ? "bn-IN" : locale === "ar" ? "ar-EG" : "en-US";
   return parsed.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit" });
 }
 
@@ -149,7 +149,7 @@ function formatDateTimeLabel(isoOrText: string | null | undefined, locale: Mobil
   if (!isoOrText) return "—";
   const parsed = new Date(isoOrText);
   if (Number.isNaN(parsed.getTime())) return isoOrText;
-  const tag = locale === "hi" ? "hi-IN" : locale === "ar" ? "ar-EG" : "en-US";
+  const tag = locale === "hi" ? "hi-IN" : locale === "bn" ? "bn-IN" : locale === "ar" ? "ar-EG" : "en-US";
   return parsed.toLocaleString(tag, {
     day: "numeric",
     month: "short",

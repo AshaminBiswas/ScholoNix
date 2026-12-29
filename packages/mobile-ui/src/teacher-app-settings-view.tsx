@@ -45,6 +45,7 @@ import {
   X,
 } from "lucide-react-native";
 import {
+  MOBILE_LANGUAGE_OPTIONS,
   getTeacherAppThemeTokens,
   type AppSettingsLocaleCode,
   type AppSettingsNotificationsDTO,
@@ -477,36 +478,34 @@ export function TeacherAppSettingsView({
                 </Text>
               </View>
             </View>
-            <View
-              style={[
-                styles.segmentWrap,
-                { backgroundColor: subSurface, borderColor: tokens.surfaceBorder },
-              ]}
-            >
-              {(
-                [
-                  { code: "en", label: "English" },
-                  { code: "hi", label: "हिन्दी" },
-                  { code: "ar", label: "العربية" },
-                ] as const
-              ).map(({ code, label }) => {
+            <View style={styles.languageGrid}>
+              {MOBILE_LANGUAGE_OPTIONS.map(({ code, nativeLabel }) => {
                 const active = activeLocale === code;
                 return (
                   <Pressable
                     key={code}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
                     onPress={() => onUpdatePreferences({ language: code })}
-                    style={{ flex: 1 }}
+                    style={[
+                      styles.languageGridItem,
+                      !active && {
+                        backgroundColor: subSurface,
+                        borderColor: tokens.surfaceBorder,
+                        borderWidth: 1,
+                      },
+                    ]}
                   >
                     {active ? (
-                      <LinearGradient colors={ACTIVE_GRADIENT} style={styles.segmentBtn}>
-                        <Text style={{ fontSize: 11.5, fontWeight: "700", color: "#FFFFFF" }}>
-                          {label}
+                      <LinearGradient colors={ACTIVE_GRADIENT} style={styles.languagePillBtn}>
+                        <Text style={{ fontSize: 12.5, fontWeight: "700", color: "#FFFFFF" }}>
+                          {nativeLabel}
                         </Text>
                       </LinearGradient>
                     ) : (
-                      <View style={styles.segmentBtn}>
-                        <Text style={{ fontSize: 11.5, fontWeight: "600", color: tokens.textPrimary }}>
-                          {label}
+                      <View style={styles.languagePillBtn}>
+                        <Text style={{ fontSize: 12.5, fontWeight: "600", color: tokens.textPrimary }}>
+                          {nativeLabel}
                         </Text>
                       </View>
                     )}
@@ -1122,6 +1121,24 @@ const styles = StyleSheet.create({
   divider: { height: 1, opacity: 0.7 },
   pillBadge: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
   segmentWrap: { flexDirection: "row", borderRadius: 999, borderWidth: 1, padding: 3, gap: 3 },
+  languageGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  languageGridItem: {
+    width: "48.5%",
+    borderRadius: 14,
+    overflow: "hidden",
+  },
+  languagePillBtn: {
+    minHeight: 40,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
   segmentBtn: {
     borderRadius: 999,
     paddingVertical: 7,

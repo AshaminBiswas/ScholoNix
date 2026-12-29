@@ -155,7 +155,7 @@ function formatNoticeDateTime(raw: string | null | undefined, locale: MobileLoca
   if (!raw) return "";
   const dt = new Date(raw);
   if (Number.isNaN(dt.getTime())) return String(raw).slice(0, 10);
-  const loc = locale === "hi" ? "hi-IN" : locale === "ar" ? "ar-SA" : "en-GB";
+  const loc = locale === "hi" ? "hi-IN" : locale === "bn" ? "bn-IN" : locale === "ar" ? "ar-SA" : "en-GB";
   return dt.toLocaleDateString(loc, {
     day: "2-digit",
     month: "short",

@@ -254,7 +254,7 @@ export const ParentDashboardView = React.memo(function ParentDashboardView({
   const nextEvent = upcomingList[0] ?? null;
 
   const todayFormatted = new Date().toLocaleDateString(
-    locale === "hi" ? "hi-IN" : locale === "ar" ? "ar-EG" : "en-GB",
+    locale === "hi" ? "hi-IN" : locale === "bn" ? "bn-IN" : locale === "ar" ? "ar-EG" : "en-GB",
     { weekday: "short", day: "2-digit", month: "short", year: "numeric" },
   );
 
@@ -778,7 +778,7 @@ export const ParentDashboardView = React.memo(function ParentDashboardView({
                   <Calendar size={14} color={tokens.textMuted} />
                   <Text style={[styles.cardSubText, { color: tokens.textMuted }]}>
                     {new Date(nextEvent.startDate).toLocaleDateString(
-                      locale === "hi" ? "hi-IN" : locale === "ar" ? "ar-EG" : "en-GB",
+                      locale === "hi" ? "hi-IN" : locale === "bn" ? "bn-IN" : locale === "ar" ? "ar-EG" : "en-GB",
                       { day: "numeric", month: "long", year: "numeric" },
                     )}
                   </Text>
