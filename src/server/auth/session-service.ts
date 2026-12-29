@@ -8,7 +8,7 @@ const parsedSessionTtl = Number.parseInt(process.env.AUTH_SESSION_TTL_SECONDS ||
 const SESSION_TTL_SECONDS =
   Number.isFinite(parsedSessionTtl) && parsedSessionTtl > 0 ? parsedSessionTtl : 2592000; // 30 days default
 const SESSION_CACHE_TTL_SECONDS = 900;
-const SESSION_L1_TTL_MS = 5_000;
+const SESSION_L1_TTL_MS = 45_000;
 
 interface L1VerifiedSessionEntry {
   ctx: SessionContext;

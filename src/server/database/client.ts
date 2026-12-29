@@ -46,15 +46,15 @@ export function normalizePoolerDatabaseUrl(rawUrl?: string): string | undefined 
     if (usesPoolerHost && !parsed.searchParams.has("pgbouncer")) {
       parsed.searchParams.set("pgbouncer", "true");
     }
-    // Ensure TLS and cold-start wake timeout for Neon serverless Postgres hosts
-    if (hostnameLower.endsWith(".neon.tech")) {
-      if (!parsed.searchParams.has("sslmode")) {
-        parsed.searchParams.set("sslmode", "require");
-      }
+    // Ensure cold-start / pooler handshake timeout >= 15s for cloud PgBouncer & Neon hosts
+    if (usesPoolerHost || hostnameLower.endsWith(".neon.tech")) {
       const currentConnectTimeout = Number(parsed.searchParams.get("connect_timeout") || "0");
       if (!currentConnectTimeout || currentConnectTimeout < 15) {
         parsed.searchParams.set("connect_timeout", "15");
       }
+    }
+    if (hostnameLower.endsWith(".neon.tech") && !parsed.searchParams.has("sslmode")) {
+      parsed.searchParams.set("sslmode", "require");
     }
     return parsed.toString();
   } catch {

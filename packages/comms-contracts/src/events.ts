@@ -7,6 +7,7 @@ import type {
   CommsRtcProvider,
   CommsTypingPayload,
 } from "./types";
+import type { CommsIceServerDTO, CommsWebRtcSignalData } from "./webrtc-ice";
 
 export interface SocketAck<T = Record<string, never>> {
   ok: boolean;
@@ -69,6 +70,7 @@ export interface ClientToServerEvents {
         rtcProvider: CommsRtcProvider;
         meetingId: string;
         authToken: string;
+        iceServers?: CommsIceServerDTO[];
       }>,
     ) => void,
   ) => void;
@@ -81,11 +83,25 @@ export interface ClientToServerEvents {
         rtcProvider: CommsRtcProvider;
         meetingId: string;
         authToken: string;
+        iceServers?: CommsIceServerDTO[];
       }>,
     ) => void,
   ) => void;
+  "call:signal": (payload: {
+    callId: string;
+    roomId?: string;
+    targetUserId?: string;
+    signal: CommsWebRtcSignalData;
+  }) => void;
   "call:decline": (payload: { callId: string; roomId?: string; reason?: string }) => void;
-  "call:media-state": (payload: CommsCallMediaStatePayload) => void;
+  "call:media-state": (payload: {
+    callId: string;
+    roomId: string;
+    userId?: string;
+    audioMuted: boolean;
+    videoEnabled: boolean;
+    screenSharing?: boolean;
+  }) => void;
   "call:end": (payload: { callId: string; roomId?: string; reason?: string }) => void;
   "call:sync": (
     payload: Record<string, never>,
@@ -116,6 +132,12 @@ export interface ServerToClientEvents {
   "call:incoming": (payload: CommsCallIncomingPayload) => void;
   "call:ringing": (payload: { callId: string; roomId: string; peerUserId: string }) => void;
   "call:accepted": (payload: { callId: string; roomId: string; peerUserId: string }) => void;
+  "call:signal": (payload: {
+    callId: string;
+    roomId: string;
+    fromUserId: string;
+    signal: CommsWebRtcSignalData;
+  }) => void;
   "call:declined": (payload: {
     callId: string;
     roomId: string;

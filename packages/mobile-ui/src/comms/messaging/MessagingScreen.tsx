@@ -58,6 +58,7 @@ import {
 } from "../call-ringtone";
 import {
   isRealtimeKitCallSupported,
+  preloadRealtimeKitSdk,
   RealtimeKitCallView,
   unlockWebAudioGesture,
 } from "../RealtimeKitCallView";
@@ -266,6 +267,7 @@ export function MessagingScreen({
   const voiceSessionRef = useRef<VoiceRecorderSession | null>(null);
   const acceptingCallIdRef = useRef<string | null>(null);
   const cancelledCallIdsRef = useRef<Set<string>>(new Set());
+  const earlyAcceptedCallIdsRef = useRef<Set<string>>(new Set());
   const onRoomChangeRef = useRef(onRoomChange);
   onRoomChangeRef.current = onRoomChange;
   const markCancelledCall = useCallback((callId: string) => {
@@ -323,6 +325,10 @@ export function MessagingScreen({
       setMessagingScreenMounted(false);
     };
   }, [ownsRealtimeSocket]);
+
+  useEffect(() => {
+    preloadRealtimeKitSdk(cleanBaseUrl);
+  }, [cleanBaseUrl]);
 
   useEffect(() => {
     return () => {
@@ -736,6 +742,7 @@ export function MessagingScreen({
     let sock: CommsRealtimeClient | null = null;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
     let retryAttempt = 0;
+    let authRejected = false;
 
     const fetchFreshTicket = async (): Promise<{
       ticket: string;
@@ -747,6 +754,11 @@ export function MessagingScreen({
           method: "POST",
           headers,
         });
+        if (res.status === 401 || res.status === 403) {
+          authRejected = true;
+          lastConnectErrorRef.current = `Session expired or unauthorized (HTTP ${res.status})`;
+          return null;
+        }
         if (!res.ok) {
           lastConnectErrorRef.current = `Auth/ticket error (HTTP ${res.status})`;
           return null;
@@ -772,22 +784,22 @@ export function MessagingScreen({
     };
 
     const scheduleInitialRetry = () => {
-      if (!active || retryTimer) return;
+      if (!active || retryTimer || authRejected) return;
       const delay = Math.min(10_000, 1500 * Math.pow(2, retryAttempt));
       retryAttempt += 1;
       retryTimer = setTimeout(() => {
         retryTimer = null;
-        if (active && !sock) void connect();
+        if (active && !sock && !authRejected) void connect();
       }, delay);
     };
 
     const connect = async () => {
-      if (!active || sock) return;
+      if (!active || sock || authRejected) return;
       try {
         const json = await fetchFreshTicket();
         if (!active) return;
         if (!json) {
-          scheduleInitialRetry();
+          if (!authRejected) scheduleInitialRetry();
           return;
         }
         retryAttempt = 0;
@@ -812,7 +824,7 @@ export function MessagingScreen({
                   cb({ token: next?.ticket ?? json.ticket }),
                 );
               },
-              transports: ["websocket"],
+              transports: ["websocket", "polling"],
               reconnection: true,
               reconnectionDelay: 500,
               reconnectionDelayMax: 5000,
@@ -860,6 +872,58 @@ export function MessagingScreen({
           const merged = mergeMessages(existing, [message]);
           setCachedRoom(cacheKey, roomId, merged);
           const viewing = roomId === selectedRoomIdRef.current;
+          if (message.messageType === "CALL_EVENT") {
+            const metaStatus =
+              typeof message.metadata?.status === "string" ? message.metadata.status : "";
+            const metaMeetingId =
+              typeof message.metadata?.meetingId === "string" ? message.metadata.meetingId : "";
+            const metaCallId =
+              typeof message.metadata?.callId === "string"
+                ? message.metadata.callId
+                : `group:${roomId}`;
+            if (metaStatus === "STARTED" && metaMeetingId) {
+              const metaCallType =
+                message.metadata?.callType === "AUDIO" ? ("AUDIO" as const) : ("VIDEO" as const);
+              const metaStartedById =
+                typeof message.metadata?.startedByUserId === "string"
+                  ? message.metadata.startedByUserId
+                  : message.senderId;
+              const metaStartedByName =
+                typeof message.metadata?.startedByName === "string"
+                  ? message.metadata.startedByName
+                  : message.senderName;
+              setConversations((prev) => {
+                const next = prev.map((c) =>
+                  c.id === roomId
+                    ? {
+                        ...c,
+                        activeCall: {
+                          callId: metaCallId,
+                          meetingId: metaMeetingId,
+                          callType: metaCallType,
+                          startedByUserId: metaStartedById,
+                          startedByName: metaStartedByName,
+                          startedAt: message.createdAt,
+                        },
+                      }
+                    : c,
+                );
+                setCachedInbox(cacheKey, next);
+                return next;
+              });
+            } else if (metaStatus === "ENDED") {
+              setConversations((prev) => {
+                const next = prev.map((c) => (c.id === roomId ? { ...c, activeCall: null } : c));
+                setCachedInbox(cacheKey, next);
+                return next;
+              });
+              if (activeCallRef.current?.isGroup && activeCallRef.current.roomId === roomId) {
+                showToast("Group call ended by the teacher.");
+                cleanupCall();
+              }
+            }
+          }
+
           const previewText =
             message.messageType === "AUDIO"
               ? "Voice message"
@@ -1066,10 +1130,10 @@ export function MessagingScreen({
         });
 
         sock.on("call:accepted", ({ callId }) => {
-          if (
-            cancelledCallIdsRef.current.has(callId) ||
-            activeCallRef.current?.callId !== callId
-          ) {
+          if (cancelledCallIdsRef.current.has(callId)) return;
+          if (activeCallRef.current?.callId !== callId) {
+            earlyAcceptedCallIdsRef.current.add(callId);
+            setTimeout(() => earlyAcceptedCallIdsRef.current.delete(callId), 30_000);
             return;
           }
           setActiveCall((prev) =>
@@ -1117,7 +1181,7 @@ export function MessagingScreen({
           );
         });
 
-        sock.on("call:ended", ({ callId }) => {
+        sock.on("call:ended", ({ callId, roomId }) => {
           markCancelledCall(callId);
           clearPendingIncomingCall(callId);
           if (acceptingCallIdRef.current === callId) acceptingCallIdRef.current = null;
@@ -1125,6 +1189,11 @@ export function MessagingScreen({
             pendingAutoAcceptRef.current = null;
           }
           if (incomingCallRef.current?.callId === callId) setIncomingCall(null);
+          setConversations((prev) =>
+            prev.map((c) =>
+              c.id === roomId && c.activeCall?.callId === callId ? { ...c, activeCall: null } : c,
+            ),
+          );
           if (activeCallRef.current?.callId === callId) cleanupCall();
         });
       } catch {
@@ -1134,6 +1203,7 @@ export function MessagingScreen({
 
     ensureSocketConnectedRef.current = async (timeoutMs = 3500) => {
       if (socketRef.current?.connected) return socketRef.current;
+      if (authRejected) return null;
       if (socketRef.current) {
         socketRef.current.reconnect?.();
       } else {
@@ -1145,7 +1215,7 @@ export function MessagingScreen({
       }
       if (socketRef.current?.connected) return socketRef.current;
       const start = Date.now();
-      while (active && Date.now() - start < timeoutMs) {
+      while (active && !authRejected && Date.now() - start < timeoutMs) {
         if (socketRef.current?.connected) return socketRef.current;
         await new Promise((r) => setTimeout(r, 150));
       }
@@ -1154,11 +1224,11 @@ export function MessagingScreen({
 
     let appStateResumeTimer: ReturnType<typeof setTimeout> | null = null;
     const appStateSub = AppState.addEventListener("change", (nextState) => {
-      if (nextState === "active" && active) {
+      if (nextState === "active" && active && !authRejected) {
         if (appStateResumeTimer) clearTimeout(appStateResumeTimer);
         appStateResumeTimer = setTimeout(() => {
           appStateResumeTimer = null;
-          if (!active) return;
+          if (!active || authRejected) return;
           if (sock && !sock.connected) {
             sock.reconnect?.();
           } else if (!sock) {
@@ -1819,26 +1889,38 @@ export function MessagingScreen({
         roomId,
         callType,
         targetUserIds: [peerUserId],
+        scope: "DM",
         tripId: activeTripId ?? selectedRoom.tripId ?? undefined,
       },
       (res) => {
-        if (!res.ok || !res.data || !res.data.authToken || !res.data.meetingId) {
-          showToast(res.error || "Unable to place Cloudflare RealtimeKit call.");
+        const provider = res.data?.rtcProvider ?? "WEBRTC";
+        const requiresRtk = provider === "REALTIMEKIT";
+        if (
+          !res.ok ||
+          !res.data ||
+          (requiresRtk && (!res.data.authToken || !res.data.meetingId))
+        ) {
+          showToast(res.error || "Unable to place call.");
           return;
         }
+        const alreadyAccepted = earlyAcceptedCallIdsRef.current.delete(res.data.callId);
         const nextCall: ActiveCallState = {
           callId: res.data.callId,
           roomId,
           peerUserId,
           peerName,
           callType,
-          phase: "RINGING",
-          meetingId: res.data.meetingId,
-          authToken: res.data.authToken,
+          phase: alreadyAccepted ? "CONNECTED" : "RINGING",
+          rtcProvider: provider,
+          meetingId: res.data.meetingId || "",
+          authToken: res.data.authToken || "",
+          iceServers: res.data.iceServers,
           muted: false,
           videoEnabled: callType === "VIDEO",
           speakerMuted: false,
           startedAtMs: Date.now(),
+          isGroup: false,
+          startedByCurrentUser: true,
         };
         activeCallRef.current = nextCall;
         setActiveCall(nextCall);
@@ -1856,8 +1938,13 @@ export function MessagingScreen({
       return;
     }
 
-    // Group / Class calls connect directly inside Cloudflare RealtimeKit in-app
-    if (!selectedRoom.otherParticipant && (selectedRoom.type === "GROUP" || selectedRoom.type === "CLASS")) {
+    const isGroup = selectedRoom.type === "GROUP" || selectedRoom.type === "CLASS";
+    // Group / Class calls: only TEACHER can start
+    if (isGroup) {
+      if (currentUserRole !== "TEACHER") {
+        showToast("Only teachers can initiate calls in group or class conversations.");
+        return;
+      }
       const perm = await checkCallMediaPermissions(callType);
       if (!perm.granted) {
         const resPerm = await requestCallMediaPermissions(callType);
@@ -1875,13 +1962,14 @@ export function MessagingScreen({
           const res = await fetch(`${cleanBaseUrl}/api/school/comms/calls/session`, {
             method: "POST",
             headers,
-            body: JSON.stringify({ roomId: selectedRoom.id, callType }),
+            body: JSON.stringify({ roomId: selectedRoom.id, callType, action: "START" }),
           });
           const data = (await res.json()) as {
             configured?: boolean;
             meetingId?: string;
             authToken?: string;
             callId?: string | null;
+            activeCall?: CommsConversationDTO["activeCall"];
             message?: string;
             error?: { message?: string };
           };
@@ -1889,28 +1977,43 @@ export function MessagingScreen({
             showToast(
               data.message ||
                 data.error?.message ||
-                "Group/class calls require CF_ACCOUNT_ID, CF_REALTIME_APP_ID, and CF_API_TOKEN.",
+                "Group/class calls are not configured on the server.",
             );
             return;
           }
+          const resolvedCallId = data.callId || `group:${selectedRoom.id}`;
+          const activeMeta = data.activeCall ?? {
+            callId: resolvedCallId,
+            meetingId: data.meetingId,
+            callType,
+            startedByUserId: currentUserId,
+            startedByName: currentUserName,
+            startedAt: new Date().toISOString(),
+          };
+          setConversations((prev) =>
+            prev.map((c) => (c.id === selectedRoom.id ? { ...c, activeCall: activeMeta } : c)),
+          );
           const nextCall: ActiveCallState = {
-            callId: data.callId || `group:${selectedRoom.id}`,
+            callId: resolvedCallId,
             roomId: selectedRoom.id,
             peerUserId: "group",
             peerName: selectedRoom.title,
             callType,
             phase: "CONNECTED",
+            rtcProvider: "REALTIMEKIT",
             meetingId: data.meetingId,
             authToken: data.authToken,
             muted: false,
             videoEnabled: callType === "VIDEO",
             speakerMuted: false,
             startedAtMs: Date.now(),
+            isGroup: true,
+            startedByCurrentUser: true,
           };
           activeCallRef.current = nextCall;
           setActiveCall(nextCall);
         } catch {
-          showToast("Could not connect to Cloudflare RealtimeKit group call.");
+          showToast("Could not connect to group call.");
         }
       })();
       return;
@@ -1930,18 +2033,108 @@ export function MessagingScreen({
     await startOutgoingCallWithPermission(callType);
   };
 
+  const joinActiveGroupCall = async () => {
+    if (!selectedRoom?.activeCall) return;
+    unlockWebAudioGesture();
+    if (!isRealtimeKitCallSupported()) {
+      showToast("Calling requires a native app build or web browser.");
+      return;
+    }
+    const callType = selectedRoom.activeCall.callType;
+    const perm = await checkCallMediaPermissions(callType);
+    if (!perm.granted) {
+      const resPerm = await requestCallMediaPermissions(callType);
+      if (!resPerm.granted) {
+        showToast(
+          callType === "VIDEO"
+            ? "Microphone & camera permission required."
+            : "Microphone permission required.",
+        );
+        return;
+      }
+    }
+    try {
+      const res = await fetch(`${cleanBaseUrl}/api/school/comms/calls/session`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ roomId: selectedRoom.id, callType, action: "JOIN" }),
+      });
+      const data = (await res.json()) as {
+        configured?: boolean;
+        meetingId?: string;
+        authToken?: string;
+        callId?: string | null;
+        message?: string;
+        error?: { message?: string };
+      };
+      if (!res.ok || !data.configured || !data.meetingId || !data.authToken) {
+        showToast(data.message || data.error?.message || "Could not join live group call.");
+        return;
+      }
+      const nextCall: ActiveCallState = {
+        callId: data.callId || selectedRoom.activeCall.callId || `group:${selectedRoom.id}`,
+        roomId: selectedRoom.id,
+        peerUserId: "group",
+        peerName: selectedRoom.title,
+        callType,
+        phase: "CONNECTED",
+        rtcProvider: "REALTIMEKIT",
+        meetingId: data.meetingId,
+        authToken: data.authToken,
+        muted: false,
+        videoEnabled: callType === "VIDEO",
+        speakerMuted: false,
+        startedAtMs: Date.now(),
+        isGroup: true,
+        startedByCurrentUser: selectedRoom.activeCall.startedByUserId === currentUserId,
+      };
+      activeCallRef.current = nextCall;
+      setActiveCall(nextCall);
+    } catch {
+      showToast("Unable to join live group call.");
+    }
+  };
+
   const acceptIncomingCallWithPermission = async (payload: CommsCallIncomingPayload) => {
     if (
       cancelledCallIdsRef.current.has(payload.callId) ||
       acceptingCallIdRef.current === payload.callId ||
-      activeCallRef.current?.callId === payload.callId
+      (activeCallRef.current?.callId === payload.callId &&
+        activeCallRef.current.phase === "CONNECTED")
     ) {
       return;
     }
     acceptingCallIdRef.current = payload.callId;
     setIncomingCall(null);
+    const provisionalStartedAtMs =
+      activeCallRef.current?.callId === payload.callId
+        ? activeCallRef.current.startedAtMs
+        : Date.now();
+    const isGroupIncoming = payload.scope === "GROUP" || payload.scope === "CLASS";
+    const incomingProvider = payload.rtcProvider ?? (isGroupIncoming ? "REALTIMEKIT" : "WEBRTC");
+    const provisionalCall: ActiveCallState = {
+      callId: payload.callId,
+      roomId: payload.roomId,
+      peerUserId: payload.caller.userId,
+      peerName: isGroupIncoming ? payload.roomTitle : payload.caller.name,
+      callType: payload.callType,
+      phase: "CONNECTING",
+      rtcProvider: incomingProvider,
+      meetingId: payload.meetingId || "",
+      authToken: payload.authToken || "",
+      iceServers: payload.iceServers,
+      muted: false,
+      videoEnabled: payload.callType === "VIDEO",
+      speakerMuted: false,
+      startedAtMs: provisionalStartedAtMs,
+      isGroup: isGroupIncoming,
+      startedByCurrentUser: false,
+    };
+    activeCallRef.current = provisionalCall;
+    setActiveCall(provisionalCall);
     if (!isRealtimeKitCallSupported()) {
       acceptingCallIdRef.current = null;
+      cleanupCall();
       showToast("Calling requires a native app build.");
       socketRef.current?.emit("call:decline", { callId: payload.callId, roomId: payload.roomId });
       return;
@@ -1962,10 +2155,11 @@ export function MessagingScreen({
           cleanupCall();
           return;
         }
-        const meetingId = res.data.meetingId || payload.meetingId;
-        const authToken = res.data.authToken || payload.authToken;
-        if (!meetingId || !authToken) {
-          showToast("RealtimeKit token missing for incoming call.");
+        const resolvedProvider = res.data.rtcProvider ?? incomingProvider;
+        const meetingId = res.data.meetingId || payload.meetingId || "";
+        const authToken = res.data.authToken || payload.authToken || "";
+        if (resolvedProvider === "REALTIMEKIT" && (!meetingId || !authToken)) {
+          showToast("Call session token missing.");
           cleanupCall();
           return;
         }
@@ -1973,15 +2167,19 @@ export function MessagingScreen({
           callId: payload.callId,
           roomId: payload.roomId,
           peerUserId: payload.caller.userId,
-          peerName: payload.caller.name,
+          peerName: isGroupIncoming ? payload.roomTitle : payload.caller.name,
           callType: payload.callType,
           phase: "CONNECTED",
+          rtcProvider: resolvedProvider,
           meetingId,
           authToken,
+          iceServers: res.data.iceServers ?? payload.iceServers,
           muted: false,
           videoEnabled: payload.callType === "VIDEO",
           speakerMuted: false,
-          startedAtMs: Date.now(),
+          startedAtMs: provisionalStartedAtMs,
+          isGroup: isGroupIncoming,
+          startedByCurrentUser: false,
         };
         activeCallRef.current = nextCall;
         setActiveCall(nextCall);
@@ -2014,8 +2212,28 @@ export function MessagingScreen({
       : await ensureSocketConnectedRef.current?.(3500);
     if (!liveSocket?.connected) {
       pendingAutoAcceptRef.current = payload;
-      setIncomingCall(payload);
-      showToast("Reconnecting to answer call...");
+      if (payload.meetingId && payload.authToken) {
+        const fastCall: ActiveCallState = {
+          callId: payload.callId,
+          roomId: payload.roomId,
+          peerUserId: payload.caller.userId,
+          peerName: payload.caller.name,
+          callType: payload.callType,
+          phase: "CONNECTING",
+          meetingId: payload.meetingId,
+          authToken: payload.authToken,
+          muted: false,
+          videoEnabled: payload.callType === "VIDEO",
+          speakerMuted: false,
+          startedAtMs: Date.now(),
+        };
+        activeCallRef.current = fastCall;
+        setActiveCall(fastCall);
+        setIncomingCall(null);
+      } else {
+        setIncomingCall(payload);
+        showToast("Reconnecting to answer call...");
+      }
       return;
     }
     await acceptIncomingCallWithPermission(payload);
@@ -2045,6 +2263,7 @@ export function MessagingScreen({
 
   const handleConfirmCallConsent = async () => {
     if (!consentPrompt) return;
+    unlockWebAudioGesture();
     const { pending, callType } = consentPrompt;
     setConsentPrompt((cur) => (cur ? { ...cur, busy: true } : null));
     const res = await requestCallMediaPermissions(callType);
@@ -2222,13 +2441,15 @@ export function MessagingScreen({
   const showAudioCall = Boolean(
     selectedRoom &&
       selectedRoom.canAudioCall &&
-      ((selectedRoom.otherParticipant && rtkSupported) || isGroupRoom),
+      rtkSupported &&
+      (Boolean(selectedRoom.otherParticipant) || isGroupRoom),
   );
   const showVideoCall = Boolean(
     selectedRoom &&
       selectedRoom.canVideoCall &&
       !isDriver &&
-      ((selectedRoom.otherParticipant && rtkSupported) || isGroupRoom),
+      rtkSupported &&
+      (Boolean(selectedRoom.otherParticipant) || isGroupRoom),
   );
 
   return (
@@ -2283,6 +2504,11 @@ export function MessagingScreen({
           onReply={handleSelectReply}
           onAudioCall={handleAudioCall}
           onVideoCall={handleVideoCall}
+          onJoinActiveCall={
+            isGroupRoom && selectedRoom.activeCall && activeCall?.roomId !== selectedRoom.id
+              ? () => void joinActiveGroupCall()
+              : undefined
+          }
           onChangeDraft={handleTypingStable}
           onSend={handleSendStable}
           onClearReply={handleClearReply}
@@ -2897,7 +3123,7 @@ export function MessagingScreen({
       {/* Active Call Overlay */}
       {activeCall ? (
       <Modal visible transparent animationType="fade">
-        <View style={styles.callBackdrop}>
+        <View style={styles.activeCallBackdrop}>
           <RealtimeKitCallView
             authToken={activeCall.authToken}
             callId={activeCall.callId}
@@ -2906,6 +3132,14 @@ export function MessagingScreen({
             callType={activeCall.callType}
             phase={activeCall.phase}
             startedAtMs={activeCall.startedAtMs}
+            rtcProvider={activeCall.rtcProvider}
+            isGroup={activeCall.isGroup}
+            isCaller={Boolean(activeCall.startedByCurrentUser)}
+            peerUserId={activeCall.peerUserId}
+            iceServers={activeCall.iceServers}
+            socket={socketRef.current}
+            apiAuthToken={authToken}
+            serverBaseUrl={cleanBaseUrl}
             topInset={insets.top}
             bottomInset={insets.bottom}
             onConnected={() => {
@@ -2916,6 +3150,15 @@ export function MessagingScreen({
               );
             }}
             onEndCall={(reason) => {
+              if (activeCall.isGroup && activeCall.startedByCurrentUser) {
+                setConversations((prev) =>
+                  prev.map((c) => (c.id === activeCall.roomId ? { ...c, activeCall: null } : c)),
+                );
+                void fetch(
+                  `${cleanBaseUrl}/api/school/comms/calls/session?roomId=${encodeURIComponent(activeCall.roomId)}&callId=${encodeURIComponent(activeCall.callId)}`,
+                  { method: "DELETE", headers },
+                ).catch(() => {});
+              }
               if (!activeCall.callId.startsWith("group:")) {
                 socketRef.current?.emit("call:end", {
                   callId: activeCall.callId,
@@ -2995,6 +3238,12 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
+  },
+  activeCallBackdrop: {
+    flex: 1,
+    width: "100%",
+    height: "100%",
+    backgroundColor: "#070922",
   },
   callBackdrop: {
     flex: 1,

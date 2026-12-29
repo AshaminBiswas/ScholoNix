@@ -2,6 +2,7 @@ import "server-only";
 import {
   assignUniqueUsernames,
   deriveUsernameHandle,
+  evaluateCommsCallPermission,
   type CommsCallLogDTO,
   type CommsConversationDTO,
   type CommsMessageDTO,
@@ -10,6 +11,10 @@ import {
   type CommsRole,
   type TenantCommsSettingsDTO,
 } from "@scholonix/comms-contracts";
+import {
+  getActiveGroupRoomCall,
+  listActiveGroupRoomCallsForRooms,
+} from "@/server/school/realtimekit";
 import {
   AuthorizationError,
   NotFoundError,
@@ -148,44 +153,8 @@ function canCallInRoom(params: {
   isLocked: boolean;
   settings: TenantCommsSettingsDTO;
 }): { audio: boolean; video: boolean } {
-  const { actorRole, roomType, subtype, isLocked, settings } = params;
-  if (isLocked) return { audio: false, video: false };
-
-  // Driver safety policy: audio calls prioritized, video disabled while driving
-  if (actorRole === "DRIVER") {
-    return {
-      audio: settings.audioCallsEnabled,
-      video: false,
-    };
-  }
-  if (subtype === "TRIP_CHAT") {
-    return {
-      audio: settings.audioCallsEnabled && settings.parentDriverChatMode !== "DISABLED",
-      video: false,
-    };
-  }
-
-  if (actorRole === "STUDENT") {
-    if (settings.studentCallingPolicy === "DISABLED") {
-      return { audio: false, video: false };
-    }
-    if (settings.studentCallingPolicy === "TEACHER_ONLY" && roomType !== "DM") {
-      return { audio: false, video: false };
-    }
-    return {
-      audio: settings.audioCallsEnabled,
-      video: settings.videoCallsEnabled && roomType === "DM",
-    };
-  }
-
-  const isGroup = roomType === "GROUP" || roomType === "CLASS";
-  if (isGroup && !settings.groupCallsEnabled) {
-    return { audio: false, video: false };
-  }
-  return {
-    audio: settings.audioCallsEnabled,
-    video: settings.videoCallsEnabled,
-  };
+  const res = evaluateCommsCallPermission(params);
+  return { audio: res.audio, video: res.video };
 }
 
 export const commsService = {
@@ -226,7 +195,33 @@ export const commsService = {
         conversations: CommsConversationDTO[];
         settings: TenantCommsSettingsDTO;
       }>(actor.schoolId, actor.userId, includeArchived);
-      if (cached) return cached;
+      if (cached) {
+        const groupIds = cached.conversations
+          .filter((c) => c.type === "GROUP" || c.type === "CLASS")
+          .map((c) => c.id);
+        const activeCallsMap =
+          groupIds.length > 0
+            ? await listActiveGroupRoomCallsForRooms(actor.schoolId, groupIds)
+            : {};
+        return {
+          settings: cached.settings,
+          conversations: cached.conversations.map((c) => {
+            const callCaps = canCallInRoom({
+              actorRole: actor.commsRole,
+              roomType: c.type,
+              subtype: c.subtype,
+              isLocked: c.isLocked,
+              settings: cached.settings,
+            });
+            return {
+              ...c,
+              canAudioCall: callCaps.audio,
+              canVideoCall: callCaps.video,
+              activeCall: activeCallsMap[c.id] ?? null,
+            };
+          }),
+        };
+      }
     }
 
     const [settings, data] = await Promise.all([
@@ -333,7 +328,22 @@ export const commsService = {
     if (canUseInboxCache) {
       void setCachedInboxMeta(actor.schoolId, actor.userId, includeArchived, payload);
     }
-    return payload;
+
+    const groupRoomIds = conversations
+      .filter((c) => c.type === "GROUP" || c.type === "CLASS")
+      .map((c) => c.id);
+    const activeCallsMap =
+      groupRoomIds.length > 0
+        ? await listActiveGroupRoomCallsForRooms(actor.schoolId, groupRoomIds)
+        : {};
+
+    return {
+      conversations: conversations.map((c) => ({
+        ...c,
+        activeCall: activeCallsMap[c.id] ?? null,
+      })),
+      settings,
+    };
   },
 
   async createConversation(
@@ -629,6 +639,11 @@ export const commsService = {
       }),
     );
 
+    const isGroupRoom = found.room.type === "GROUP" || found.room.type === "CLASS";
+    const activeCall = isGroupRoom
+      ? await getActiveGroupRoomCall(actor.schoolId, roomId)
+      : null;
+
     return {
       room: {
         id: found.room.id,
@@ -656,6 +671,7 @@ export const commsService = {
         canModerate,
         canAudioCall: callCaps.audio,
         canVideoCall: callCaps.video,
+        activeCall,
         lastMessageAt: found.room.lastMessageAt,
         lastMessagePreview: found.room.lastMessagePreview,
         updatedAt: found.room.updatedAt,

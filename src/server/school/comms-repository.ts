@@ -1856,6 +1856,45 @@ export const commsRepository = {
     });
   },
 
+  async endCallLog(
+    schoolId: string,
+    callId: string,
+    endReason = "USER_HANGUP",
+  ): Promise<void> {
+    const nowIso = new Date().toISOString();
+    if (shouldUseMemoryStore()) {
+      const found = getMem(schoolId).callLogs.find((c) => c.id === callId);
+      if (found && found.status !== "ENDED") {
+        found.status = "ENDED";
+        found.endedAt = nowIso;
+        found.endReason = endReason;
+        found.durationSeconds = Math.max(
+          0,
+          Math.round((Date.now() - Date.parse(found.answeredAt || found.startedAt)) / 1000),
+        );
+      }
+      return;
+    }
+    await withTenantTx(schoolId, async (tx) => {
+      const row = await tx.callLog.findFirst({
+        where: { id: callId, schoolId },
+        select: { startedAt: true, answeredAt: true, status: true },
+      });
+      if (!row || row.status === "ENDED") return;
+      const baseMs = (row.answeredAt ?? row.startedAt).getTime();
+      const durationSeconds = Math.max(0, Math.round((Date.now() - baseMs) / 1000));
+      await tx.callLog.updateMany({
+        where: { id: callId, schoolId },
+        data: {
+          status: "ENDED",
+          endedAt: new Date(nowIso),
+          endReason,
+          durationSeconds,
+        },
+      });
+    });
+  },
+
   async getDailyCallMinutesUsed(schoolId: string): Promise<number> {
     const startOfDay = new Date();
     startOfDay.setUTCHours(0, 0, 0, 0);

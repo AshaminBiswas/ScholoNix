@@ -1,5 +1,6 @@
 import React from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Phone, Video } from "lucide-react-native";
 import type {
   ChatKeyboardLangCode,
   CommsConversationDTO,
@@ -50,6 +51,7 @@ export const ChatScreen = React.memo(function ChatScreen({
   onReply,
   onAudioCall,
   onVideoCall,
+  onJoinActiveCall,
   onChangeDraft,
   onSend,
   onClearReply,
@@ -98,6 +100,7 @@ export const ChatScreen = React.memo(function ChatScreen({
   onReply?: (msg: UiMessage) => void;
   onAudioCall: () => void;
   onVideoCall: () => void;
+  onJoinActiveCall?: () => void;
   onChangeDraft: (text: string) => void;
   onSend: () => void;
   onClearReply: () => void;
@@ -131,6 +134,43 @@ export const ChatScreen = React.memo(function ChatScreen({
         onAudioCall={onAudioCall}
         onVideoCall={onVideoCall}
       />
+
+      {isGroup && conversation.activeCall && onJoinActiveCall ? (
+        <View
+          style={[
+            styles.liveCallBanner,
+            {
+              backgroundColor: appPalette.isDark ? "rgba(6, 78, 59, 0.45)" : "#ECFDF5",
+              borderBottomColor: appPalette.isDark ? "rgba(16, 185, 129, 0.35)" : "#A7F3D0",
+            },
+          ]}
+        >
+          <View style={styles.liveCallInfo}>
+            <View style={styles.liveDot} />
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.liveCallText,
+                { color: appPalette.isDark ? "#A7F3D0" : "#065F46" },
+              ]}
+            >
+              Live {conversation.activeCall.callType === "VIDEO" ? "Video" : "Audio"} Call ·{" "}
+              {conversation.activeCall.startedByName}
+            </Text>
+          </View>
+          <Pressable
+            onPress={onJoinActiveCall}
+            style={({ pressed }) => [styles.joinCallBtn, { opacity: pressed ? 0.85 : 1 }]}
+          >
+            {conversation.activeCall.callType === "VIDEO" ? (
+              <Video size={14} color="#FFFFFF" />
+            ) : (
+              <Phone size={14} color="#FFFFFF" />
+            )}
+            <Text style={styles.joinCallBtnText}>Join</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       <View
         style={[
@@ -191,4 +231,45 @@ export const ChatScreen = React.memo(function ChatScreen({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   listWrap: { flex: 1, position: "relative", overflow: "hidden" },
+  liveCallBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  liveCallInfo: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    minWidth: 0,
+  },
+  liveDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "#10B981",
+  },
+  liveCallText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  joinCallBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    borderRadius: 999,
+    backgroundColor: "#059669",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  joinCallBtnText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "800",
+  },
 });

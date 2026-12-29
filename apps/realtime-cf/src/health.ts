@@ -36,8 +36,10 @@ export function buildCfWorkerHealthResponse(
       transport: "cloudflare-ws",
       capabilities: {
         socketAuthReady,
+        p2pWebRtcReady: socketAuthReady,
         realtimeKitConfigured,
         rtcProvider: realtimeKitConfigured ? "cloudflare-realtimekit" : "unconfigured",
+        p2pRtcProvider: "webrtc-stun-turn",
         corsConfigured: Boolean(env.CORS_ORIGINS?.trim()),
         backendConfigured: Boolean(env.BACKEND_API_URL?.trim()),
       },

@@ -1,4 +1,5 @@
 import { NativeModules, Platform } from "react-native";
+import { installNativeCallBridge, setBridgePreferredSpeaker } from "./rn-call-bridge";
 
 /**
  * Configures native call audio routing without hijacking Android `AudioManager` into `MODE_NORMAL`.
@@ -66,9 +67,11 @@ function getInCallManager(): { mgr: InCallManagerLike; numericForceFlag: boolean
  */
 export async function startNativeCallAudioSession(callType: "AUDIO" | "VIDEO"): Promise<void> {
   if (Platform.OS === "web") return;
-  // The active-call control starts in the unmuted speaker state. Keep the actual
-  // native route in sync so audio calls do not silently play through the earpiece.
-  const preferSpeaker = true;
+  // Default AUDIO calls to earpiece (eliminates acoustic feedback/echo on Android speakers)
+  // and VIDEO calls to loudspeaker while still respecting connected headsets.
+  const preferSpeaker = callType === "VIDEO";
+  setBridgePreferredSpeaker(preferSpeaker);
+  installNativeCallBridge();
 
   const snx = getNativeCallAudio();
   if (snx) {
@@ -100,6 +103,7 @@ export async function startNativeCallAudioSession(callType: "AUDIO" | "VIDEO"): 
 
 export async function setCallSpeakerMode(speakerOn: boolean): Promise<void> {
   if (Platform.OS === "web") return;
+  setBridgePreferredSpeaker(speakerOn);
   const snx = getNativeCallAudio();
   if (snx) {
     try {

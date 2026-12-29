@@ -5,6 +5,19 @@ import { getOutboxDepthSummary } from "@/server/jobs/outbox-repository";
 import { inspectServerRuntimeParity } from "@/server/system/runtime-parity";
 
 export async function registerHealthRoutes(app: FastifyInstance): Promise<void> {
+  app.get("/", async (_request, reply) => {
+    return reply.code(200).send({
+      status: "ok",
+      service: "scholonix-fastify-api",
+      message: "ScholoNix Backend API Server is running. Open http://localhost:3000 for the SaaS Web UI.",
+      endpoints: {
+        health: "/api/health",
+        readiness: "/api/health/readiness",
+      },
+      timestamp: new Date().toISOString(),
+    });
+  });
+
   app.get("/api/health", async (_request, reply) => {
     return reply.code(200).send({
       status: "ok",

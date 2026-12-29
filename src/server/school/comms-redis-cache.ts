@@ -358,3 +358,66 @@ export async function clearCachedRealtimeKitMeetingId(
     // Non-fatal
   }
 }
+
+export interface CachedActiveGroupCall {
+  callId: string;
+  meetingId: string;
+  callType: "AUDIO" | "VIDEO";
+  startedByUserId: string;
+  startedByName: string;
+  startedAt: string;
+}
+
+function activeGroupCallKey(schoolId: string, roomId: string): string {
+  return `snx:comms:${schoolId}:rtk:room:${roomId}:active-call`;
+}
+
+export async function getCachedActiveGroupCall(
+  schoolId: string,
+  roomId: string,
+): Promise<CachedActiveGroupCall | null> {
+  const redis = getCommsRedis();
+  if (!redis) return null;
+  try {
+    const val = await withTimeout(
+      redis.get<CachedActiveGroupCall | string>(activeGroupCallKey(schoolId, roomId)),
+    );
+    if (!val) return null;
+    if (typeof val === "string") {
+      return JSON.parse(val) as CachedActiveGroupCall;
+    }
+    return val;
+  } catch {
+    return null;
+  }
+}
+
+export async function setCachedActiveGroupCall(
+  schoolId: string,
+  roomId: string,
+  value: CachedActiveGroupCall,
+  ttlSeconds = 7200,
+): Promise<void> {
+  const redis = getCommsRedis();
+  if (!redis) return;
+  try {
+    await withTimeout(
+      redis.set(activeGroupCallKey(schoolId, roomId), JSON.stringify(value), { ex: ttlSeconds }),
+    );
+  } catch {
+    // Non-fatal
+  }
+}
+
+export async function clearCachedActiveGroupCall(
+  schoolId: string,
+  roomId: string,
+): Promise<void> {
+  const redis = getCommsRedis();
+  if (!redis) return;
+  try {
+    await withTimeout(redis.del(activeGroupCallKey(schoolId, roomId)));
+  } catch {
+    // Non-fatal
+  }
+}

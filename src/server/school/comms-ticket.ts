@@ -4,12 +4,17 @@ import { SignJWT, jwtVerify } from "jose";
 import type { CommsRole, CommsSurface, SocketTicketClaims } from "@scholonix/comms-contracts";
 import { ServiceUnavailableError } from "@/lib/errors";
 
-const DEFAULT_TICKET_TTL_SECONDS = 60;
+const DEFAULT_TICKET_TTL_SECONDS = 180;
 
 export function getSocketTokenSecretBytes(): Uint8Array {
   const configured = process.env.SOCKET_TOKEN_SECRET?.trim();
+  const nodeEnv = (process.env.NODE_ENV || "").trim().toLowerCase();
+  const isDevOrTest = nodeEnv === "development" || nodeEnv === "test";
   const fallback =
-    process.env.NODE_ENV === "production" ? "" : process.env.AUTH_SECRET?.trim() || "dev-only-comms-ticket-secret-change-in-production";
+    nodeEnv === "production"
+      ? ""
+      : process.env.AUTH_SECRET?.trim() ||
+        (isDevOrTest ? "dev-only-comms-ticket-secret-change-in-production" : "");
   const secret = configured || fallback;
   if (!secret || secret.length < 16) {
     throw new ServiceUnavailableError(

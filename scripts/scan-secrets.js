@@ -13,8 +13,8 @@ const secretPatterns = [
   { name: 'Exposed Verification/Session Token', regex: /(?:verificationToken|sessionToken)\s*[:=]\s*['"][a-f0-9]{32,}['"]/i },
 ];
 
-const ignoredDirs = new Set(['.git', 'node_modules', '.next', '.vinext', '.cloudflare', 'dist', 'build', '.gemini']);
-const ignoredFiles = new Set(['.env', '.env.local', 'package-lock.json', 'pnpm-lock.yaml', 'scan-secrets.js']);
+const ignoredDirs = new Set(['.git', 'node_modules', '.next', '.vinext', '.cloudflare', '.wrangler', 'dist', 'build', '.gemini']);
+const ignoredFiles = new Set(['.env', '.env.local', '.dev.vars', 'package-lock.json', 'pnpm-lock.yaml', 'scan-secrets.js']);
 
 let findings = [];
 

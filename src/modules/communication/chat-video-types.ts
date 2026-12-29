@@ -71,6 +71,12 @@ export interface ChatReportRecord {
   updatedAt: string;
 }
 
+export interface VideoSessionRtcGrant {
+  provider: "REALTIMEKIT";
+  meetingId: string;
+  authToken: string;
+}
+
 export interface VideoSessionRecord {
   id: string;
   schoolId: string;

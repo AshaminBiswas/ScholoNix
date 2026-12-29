@@ -213,5 +213,21 @@ describe("Cloudflare Workers + Durable Objects Realtime Layer", () => {
     ).toBe(true);
     expect(isOriginAllowed("https://www.scholonix.com", cors, workerUrl)).toBe(true);
     expect(isOriginAllowed("https://evil.example.com", cors, workerUrl)).toBe(false);
+
+    // Production default rejects dev LAN / quick-tunnel origins
+    expect(
+      isOriginAllowed("https://campus-demo.trycloudflare.com", cors, workerUrl, false),
+    ).toBe(false);
+    expect(isOriginAllowed("http://192.168.1.36:8081", cors, workerUrl, false)).toBe(false);
+
+    // Explicit local dev flag allows HTTPS quick tunnels and private LAN IPv4 origins
+    expect(
+      isOriginAllowed("https://campus-demo.trycloudflare.com", cors, workerUrl, true),
+    ).toBe(true);
+    expect(isOriginAllowed("http://192.168.1.36:8081", cors, workerUrl, true)).toBe(true);
+    expect(
+      isOriginAllowed("http://campus-demo.trycloudflare.com", cors, workerUrl, true),
+    ).toBe(false);
+    expect(isOriginAllowed("https://evil.example.com", cors, workerUrl, true)).toBe(false);
   });
 });

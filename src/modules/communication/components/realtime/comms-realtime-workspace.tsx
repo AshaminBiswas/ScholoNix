@@ -42,6 +42,7 @@ import {
   insertMentionAtQuery,
   parseTextWithMentions,
   resolveChatKeyboardLanguage,
+  toInlineCommsMediaUrl,
   type ChatKeyboardLangCode,
   type CommsCallIncomingPayload,
   type CommsCallLogDTO,
@@ -54,6 +55,8 @@ import { useCommsSocket } from "./use-comms-socket";
 import {
   ActiveCallOverlay,
   IncomingCallBanner,
+  preloadWebCallSdk,
+  unlockBrowserAudioGesture,
   type ActiveCallUiState,
 } from "./comms-call-overlay";
 import {
@@ -163,6 +166,11 @@ export function CommsRealtimeWorkspace({
   const [activeCall, setActiveCall] = useState<ActiveCallUiState | null>(null);
 
   const acceptingCallIdRef = useRef<string | null>(null);
+  const earlyAcceptedCallIdsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    preloadWebCallSdk();
+  }, []);
   const cancelledCallIdsRef = useRef<Set<string>>(new Set());
   const urlRoomInitializedRef = useRef(false);
   const activeCallRef = useRef<ActiveCallUiState | null>(null);
@@ -408,6 +416,54 @@ export function CommsRealtimeWorkspace({
         messagesCacheRef.current.set(roomId, merged);
         writeWebCachedRoom(currentUserId, roomId, merged);
 
+        if (message.messageType === "CALL_EVENT") {
+          const metaStatus =
+            typeof message.metadata?.status === "string" ? message.metadata.status : "";
+          const metaMeetingId =
+            typeof message.metadata?.meetingId === "string" ? message.metadata.meetingId : "";
+          const metaCallId =
+            typeof message.metadata?.callId === "string"
+              ? message.metadata.callId
+              : `group:${roomId}`;
+          if (metaStatus === "STARTED" && metaMeetingId) {
+            const metaCallType =
+              message.metadata?.callType === "AUDIO" ? ("AUDIO" as const) : ("VIDEO" as const);
+            const metaStartedById =
+              typeof message.metadata?.startedByUserId === "string"
+                ? message.metadata.startedByUserId
+                : message.senderId;
+            const metaStartedByName =
+              typeof message.metadata?.startedByName === "string"
+                ? message.metadata.startedByName
+                : message.senderName;
+            setConversations((prev) =>
+              prev.map((c) =>
+                c.id === roomId
+                  ? {
+                      ...c,
+                      activeCall: {
+                        callId: metaCallId,
+                        meetingId: metaMeetingId,
+                        callType: metaCallType,
+                        startedByUserId: metaStartedById,
+                        startedByName: metaStartedByName,
+                        startedAt: message.createdAt,
+                      },
+                    }
+                  : c,
+              ),
+            );
+          } else if (metaStatus === "ENDED") {
+            setConversations((prev) =>
+              prev.map((c) => (c.id === roomId ? { ...c, activeCall: null } : c)),
+            );
+            if (activeCallRef.current?.isGroup && activeCallRef.current.roomId === roomId) {
+              setNotice("Group call ended by the teacher.");
+              cleanupCall();
+            }
+          }
+        }
+
         const previewText =
           message.messageType === "AUDIO"
             ? "Voice message"
@@ -649,10 +705,10 @@ export function CommsRealtimeWorkspace({
         socketRef.current?.emit("call:ringing", { callId: payload.callId, roomId: payload.roomId });
       },
       onCallAccepted: ({ callId }) => {
-        if (
-          cancelledCallIdsRef.current.has(callId) ||
-          activeCallRef.current?.callId !== callId
-        ) {
+        if (cancelledCallIdsRef.current.has(callId)) return;
+        if (activeCallRef.current?.callId !== callId) {
+          earlyAcceptedCallIdsRef.current.add(callId);
+          window.setTimeout(() => earlyAcceptedCallIdsRef.current.delete(callId), 30_000);
           return;
         }
         setActiveCall((prev) =>
@@ -681,10 +737,15 @@ export function CommsRealtimeWorkspace({
           roomId !== selectedRoomIdRef.current,
         );
       },
-      onCallEnded: ({ callId }) => {
+      onCallEnded: ({ callId, roomId }) => {
         markCancelledCall(callId);
         if (acceptingCallIdRef.current === callId) acceptingCallIdRef.current = null;
         if (incomingCallRef.current?.callId === callId) setIncomingCall(null);
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.id === roomId && c.activeCall?.callId === callId ? { ...c, activeCall: null } : c,
+          ),
+        );
         if (activeCallRef.current?.callId === callId) cleanupCall();
       },
       onCallDeclined: ({ callId }) => {
@@ -960,20 +1021,26 @@ export function CommsRealtimeWorkspace({
 
   const handleStartCall = async (callType: "AUDIO" | "VIDEO") => {
     if (!selectedRoom) return;
-    const targetId = selectedRoom.otherParticipant?.userId;
-    // Group / Class calls connect directly inside Cloudflare RealtimeKit (in-app)
-    if (!targetId && (selectedRoom.type === "GROUP" || selectedRoom.type === "CLASS")) {
+    unlockBrowserAudioGesture();
+    const isGroupRoom = selectedRoom.type === "GROUP" || selectedRoom.type === "CLASS";
+    // Group / Class (P2C) calls: only TEACHER can initiate; session created via REST + bridged ring
+    if (isGroupRoom) {
+      if (currentUserRole.toUpperCase() !== "TEACHER") {
+        setNotice("Only teachers can initiate calls in group or class conversations.");
+        return;
+      }
       try {
         const res = await fetch("/api/school/comms/calls/session", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ roomId: selectedRoom.id, callType }),
+          body: JSON.stringify({ roomId: selectedRoom.id, callType, action: "START" }),
         });
         const data = (await res.json()) as {
           configured?: boolean;
           meetingId?: string;
           authToken?: string;
           callId?: string | null;
+          activeCall?: CommsConversationDTO["activeCall"];
           message?: string;
           error?: { message?: string };
         };
@@ -985,8 +1052,20 @@ export function CommsRealtimeWorkspace({
           );
           return;
         }
+        const resolvedCallId = data.callId || `group:${selectedRoom.id}`;
+        const activeMeta = data.activeCall ?? {
+          callId: resolvedCallId,
+          meetingId: data.meetingId,
+          callType,
+          startedByUserId: currentUserId,
+          startedByName: "Teacher",
+          startedAt: new Date().toISOString(),
+        };
+        setConversations((prev) =>
+          prev.map((c) => (c.id === selectedRoom.id ? { ...c, activeCall: activeMeta } : c)),
+        );
         const nextCall: ActiveCallUiState = {
-          callId: data.callId || `group:${selectedRoom.id}`,
+          callId: resolvedCallId,
           roomId: selectedRoom.id,
           roomTitle: selectedRoom.title,
           peerName: selectedRoom.title,
@@ -994,41 +1073,58 @@ export function CommsRealtimeWorkspace({
           callType,
           direction: "OUTGOING",
           phase: "CONNECTED",
+          rtcProvider: "REALTIMEKIT",
           meetingId: data.meetingId,
           authToken: data.authToken,
           startedAtMs: Date.now(),
+          isGroup: true,
+          startedByCurrentUser: true,
         };
         activeCallRef.current = nextCall;
         setActiveCall(nextCall);
       } catch {
-        setNotice("Unable to reach Cloudflare RealtimeKit call server.");
+        setNotice("Unable to reach call server.");
       }
       return;
     }
+
+    const targetId = selectedRoom.otherParticipant?.userId;
     if (!targetId || !socketRef.current) {
       setNotice("Open a direct or class/group conversation to place a call.");
       return;
     }
     socketRef.current.emit(
       "call:initiate",
-      { roomId: selectedRoom.id, callType, targetUserIds: [targetId] },
+      { roomId: selectedRoom.id, callType, targetUserIds: [targetId], scope: "DM" },
       (res) => {
-        if (!res.ok || !res.data || !res.data.authToken || !res.data.meetingId) {
-          setNotice(res.error || "Could not start Cloudflare RealtimeKit call.");
+        const provider = res.data?.rtcProvider ?? "WEBRTC";
+        const requiresRtkTokens = provider === "REALTIMEKIT";
+        if (
+          !res.ok ||
+          !res.data ||
+          (requiresRtkTokens && (!res.data.authToken || !res.data.meetingId))
+        ) {
+          setNotice(res.error || "Could not start call.");
           return;
         }
+        const alreadyAccepted = earlyAcceptedCallIdsRef.current.delete(res.data.callId);
         const nextCall: ActiveCallUiState = {
           callId: res.data.callId,
           roomId: selectedRoom.id,
           roomTitle: selectedRoom.title,
           peerName: selectedRoom.otherParticipant?.name || selectedRoom.title,
           peerRole: selectedRoom.otherParticipant?.role || "MEMBER",
+          peerUserId: targetId,
           callType,
           direction: "OUTGOING",
-          phase: "RINGING",
-          meetingId: res.data.meetingId,
-          authToken: res.data.authToken,
+          phase: alreadyAccepted ? "CONNECTED" : "RINGING",
+          rtcProvider: provider,
+          meetingId: res.data.meetingId || "",
+          authToken: res.data.authToken || "",
+          iceServers: res.data.iceServers,
           startedAtMs: Date.now(),
+          isGroup: false,
+          startedByCurrentUser: true,
         };
         activeCallRef.current = nextCall;
         setActiveCall(nextCall);
@@ -1036,9 +1132,54 @@ export function CommsRealtimeWorkspace({
     );
   };
 
+  const handleJoinGroupCall = async (room: CommsConversationDTO) => {
+    unlockBrowserAudioGesture();
+    try {
+      const callType = room.activeCall?.callType ?? "VIDEO";
+      const res = await fetch("/api/school/comms/calls/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomId: room.id, callType, action: "JOIN" }),
+      });
+      const data = (await res.json()) as {
+        configured?: boolean;
+        meetingId?: string;
+        authToken?: string;
+        callId?: string | null;
+        message?: string;
+        error?: { message?: string };
+      };
+      if (!res.ok || !data.configured || !data.meetingId || !data.authToken) {
+        setNotice(data.message || data.error?.message || "Could not join group call.");
+        return;
+      }
+      const nextCall: ActiveCallUiState = {
+        callId: data.callId || room.activeCall?.callId || `group:${room.id}`,
+        roomId: room.id,
+        roomTitle: room.title,
+        peerName: room.title,
+        peerRole: room.type === "CLASS" ? "CLASS" : "GROUP",
+        callType,
+        direction: "INCOMING",
+        phase: "CONNECTED",
+        rtcProvider: "REALTIMEKIT",
+        meetingId: data.meetingId,
+        authToken: data.authToken,
+        startedAtMs: Date.now(),
+        isGroup: true,
+        startedByCurrentUser: room.activeCall?.startedByUserId === currentUserId,
+      };
+      activeCallRef.current = nextCall;
+      setActiveCall(nextCall);
+    } catch {
+      setNotice("Unable to connect to live group call.");
+    }
+  };
+
   const handleAcceptIncoming = async () => {
     if (!incomingCall || !socketRef.current) return;
     const payload = incomingCall;
+    unlockBrowserAudioGesture();
     if (
       cancelledCallIdsRef.current.has(payload.callId) ||
       acceptingCallIdRef.current === payload.callId ||
@@ -1046,8 +1187,30 @@ export function CommsRealtimeWorkspace({
     ) {
       return;
     }
+    const isGroup = payload.scope === "GROUP" || payload.scope === "CLASS";
+    const incomingProvider = payload.rtcProvider ?? (isGroup ? "REALTIMEKIT" : "WEBRTC");
     acceptingCallIdRef.current = payload.callId;
     setIncomingCall(null);
+    const provisionalCall: ActiveCallUiState = {
+      callId: payload.callId,
+      roomId: payload.roomId,
+      roomTitle: payload.roomTitle,
+      peerName: isGroup ? payload.roomTitle : payload.caller.name,
+      peerRole: isGroup ? payload.scope : payload.caller.role,
+      peerUserId: isGroup ? undefined : payload.caller.userId,
+      callType: payload.callType,
+      direction: "INCOMING",
+      phase: "CONNECTING",
+      rtcProvider: incomingProvider,
+      meetingId: payload.meetingId || "",
+      authToken: payload.authToken || "",
+      iceServers: payload.iceServers,
+      startedAtMs: Date.now(),
+      isGroup,
+      startedByCurrentUser: false,
+    };
+    activeCallRef.current = provisionalCall;
+    setActiveCall(provisionalCall);
     socketRef.current.emit(
       "call:accept",
       { callId: payload.callId, roomId: payload.roomId },
@@ -1064,10 +1227,11 @@ export function CommsRealtimeWorkspace({
           cleanupCall();
           return;
         }
-        const meetingId = res.data.meetingId || payload.meetingId;
-        const authToken = res.data.authToken || payload.authToken;
-        if (!meetingId || !authToken) {
-          setNotice("Cloudflare RealtimeKit token missing for incoming call.");
+        const resolvedProvider = res.data.rtcProvider ?? incomingProvider;
+        const meetingId = res.data.meetingId || payload.meetingId || "";
+        const authToken = res.data.authToken || payload.authToken || "";
+        if (resolvedProvider === "REALTIMEKIT" && (!meetingId || !authToken)) {
+          setNotice("Call session token missing for incoming group call.");
           cleanupCall();
           return;
         }
@@ -1075,14 +1239,19 @@ export function CommsRealtimeWorkspace({
           callId: payload.callId,
           roomId: payload.roomId,
           roomTitle: payload.roomTitle,
-          peerName: payload.caller.name,
-          peerRole: payload.caller.role,
+          peerName: isGroup ? payload.roomTitle : payload.caller.name,
+          peerRole: isGroup ? payload.scope : payload.caller.role,
+          peerUserId: isGroup ? undefined : payload.caller.userId,
           callType: payload.callType,
           direction: "INCOMING",
           phase: "CONNECTED",
+          rtcProvider: resolvedProvider,
           meetingId,
           authToken,
-          startedAtMs: Date.now(),
+          iceServers: res.data.iceServers ?? payload.iceServers,
+          startedAtMs: provisionalCall.startedAtMs,
+          isGroup,
+          startedByCurrentUser: false,
         };
         activeCallRef.current = nextCall;
         setActiveCall(nextCall);
@@ -1259,7 +1428,13 @@ export function CommsRealtimeWorkspace({
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
       const candidates = [
         "audio/webm;codecs=opus",
         "audio/webm",
@@ -1710,6 +1885,18 @@ export function CommsRealtimeWorkspace({
                         <Video className="h-4 w-4" />
                       </button>
                     )}
+                    {isSelectedGroup &&
+                      !selectedRoom.canAudioCall &&
+                      !selectedRoom.canVideoCall &&
+                      !selectedRoom.activeCall && (
+                        <span
+                          title="Only teachers can initiate calls in group or class conversations"
+                          className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[#D6DBF0] bg-[#F5F7FD] px-2.5 py-1 text-[10px] font-bold text-[#4D5072] dark:border-[#272B4D] dark:bg-[#1A1F3B] dark:text-[#9EA4C8]"
+                        >
+                          <Lock className="h-3 w-3" aria-hidden="true" />
+                          Teachers Call Only
+                        </span>
+                      )}
                     <div className="relative">
                       <button
                         type="button"
@@ -1775,6 +1962,32 @@ export function CommsRealtimeWorkspace({
                     </div>
                   </div>
                 </header>
+
+                {isSelectedGroup &&
+                  selectedRoom.activeCall &&
+                  activeCall?.roomId !== selectedRoom.id && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 bg-emerald-50 px-4 py-2 text-xs dark:border-emerald-900/60 dark:bg-emerald-950/50">
+                      <div className="flex items-center gap-2 text-emerald-900 dark:text-emerald-200">
+                        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                        <span className="font-bold">
+                          Live {selectedRoom.activeCall.callType === "VIDEO" ? "Video" : "Audio"} Call
+                          started by {selectedRoom.activeCall.startedByName}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void handleJoinGroupCall(selectedRoom)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-xs hover:bg-emerald-700"
+                      >
+                        {selectedRoom.activeCall.callType === "VIDEO" ? (
+                          <Video className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                        Join Call
+                      </button>
+                    </div>
+                  )}
 
                 {themePickerOpen && (
                   <div className="absolute right-4 top-16 z-30 w-64 rounded-2xl border border-[#D6DBF0] bg-white p-3 shadow-2xl dark:border-[#272B4D] dark:bg-[#141731]">
@@ -1923,6 +2136,13 @@ export function CommsRealtimeWorkspace({
                   {messages.map((msg) => {
                     if (msg.messageType === "CALL_EVENT") {
                       const isMissed = /missed|declined/i.test(msg.body);
+                      const isStartedAndLive =
+                        isSelectedGroup &&
+                        msg.metadata?.status === "STARTED" &&
+                        selectedRoom?.activeCall &&
+                        (!msg.metadata?.callId ||
+                          msg.metadata.callId === selectedRoom.activeCall.callId) &&
+                        activeCall?.roomId !== selectedRoom.id;
                       return (
                         <div key={msg.id} className="flex justify-center py-0.5">
                           <span
@@ -1939,6 +2159,15 @@ export function CommsRealtimeWorkspace({
                             )}
                             <span>{msg.body}</span>
                             <span className="opacity-70">• {formatMsgTime(msg.createdAt)}</span>
+                            {isStartedAndLive && selectedRoom && (
+                              <button
+                                type="button"
+                                onClick={() => void handleJoinGroupCall(selectedRoom)}
+                                className="ml-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold text-white hover:bg-emerald-700"
+                              >
+                                Join
+                              </button>
+                            )}
                           </span>
                         </div>
                       );
@@ -1985,7 +2214,12 @@ export function CommsRealtimeWorkspace({
                               }`}
                             >
                               {msg.messageType === "AUDIO" ? (
-                                <audio controls src={msg.attachment.downloadUrl} className="h-8 max-w-[210px]" />
+                                <audio
+                                  controls
+                                  preload="metadata"
+                                  src={toInlineCommsMediaUrl(msg.attachment.downloadUrl)}
+                                  className="h-8 max-w-[210px]"
+                                />
                               ) : (
                                 <>
                                   <FileText className="h-5 w-5 shrink-0 text-[#00D9FF]" />
@@ -2412,7 +2646,7 @@ export function CommsRealtimeWorkspace({
                 </h3>
                 <p className="mt-1 max-w-sm text-xs text-[#4D5072] dark:text-[#9EA4C8]">
                   Real-time messaging, voice notes, validated PDFs &amp; docs, read receipts, and
-                  Cloudflare RealtimeKit audio/video calling across your school.
+                  HD audio/video calling across your school.
                 </p>
               </div>
             )}
@@ -2889,6 +3123,20 @@ export function CommsRealtimeWorkspace({
       {activeCall && (
         <ActiveCallOverlay
           call={activeCall}
+          socket={socketRef.current}
+          messages={selectedRoomId === activeCall.roomId ? messages : []}
+          currentUserId={currentUserId}
+          onSendInCallMessage={(text) => {
+            if (selectedRoomId === activeCall.roomId) {
+              void handleSendMessage({ bodyOverride: text });
+            } else {
+              socketRef.current?.emit("message:send", {
+                roomId: activeCall.roomId,
+                messageType: "TEXT",
+                body: text,
+              });
+            }
+          }}
           onConnected={() => {
             setActiveCall((prev) =>
               prev && prev.callId === activeCall.callId && prev.phase !== "CONNECTED"
@@ -2896,11 +3144,21 @@ export function CommsRealtimeWorkspace({
                 : prev,
             );
           }}
-          onEndCall={() => {
+          onEndCall={(reason) => {
+            if (activeCall.isGroup && activeCall.startedByCurrentUser) {
+              setConversations((prev) =>
+                prev.map((c) => (c.id === activeCall.roomId ? { ...c, activeCall: null } : c)),
+              );
+              void fetch(
+                `/api/school/comms/calls/session?roomId=${encodeURIComponent(activeCall.roomId)}&callId=${encodeURIComponent(activeCall.callId)}`,
+                { method: "DELETE" },
+              ).catch(() => {});
+            }
             if (!activeCall.callId.startsWith("group:")) {
               socketRef.current?.emit("call:end", {
                 callId: activeCall.callId,
                 roomId: activeCall.roomId,
+                reason,
               });
             }
             cleanupCall();

@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "85f1a63f-56ce-483d-9eb1-94d509b7e796"
+      }
+    },
+    "android": {
+      "package": "com.ashaminbiswas123.scholonix"
+    }
+  }
+}

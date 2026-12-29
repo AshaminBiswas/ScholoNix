@@ -5,6 +5,7 @@ import { studentRepository } from "@/server/school/student-repository";
 import { parentRepository } from "@/server/school/parent-repository";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import { chatRealtimeGateway } from "@/server/school/chat-realtime-gateway";
+import { clearRoomMeetingCache, issueRealtimeKitRoomSession } from "@/server/school/realtimekit";
 import { logger } from "@/lib/logger";
 import {
   AuthorizationError,
@@ -281,7 +282,7 @@ export const chatVideoService = {
 
         const canModerate = role === "ADMIN" || role === "TEACHER";
         const canPost = !isMutedByMe && (!room.isLocked || canModerate);
-        const canStartVideo = (role === "ADMIN" || role === "TEACHER") && room.type !== "DM";
+        const canStartVideo = role === "TEACHER" && room.type !== "DM";
         const canJoinVideo = role !== "PARENT";
 
         return {
@@ -594,8 +595,8 @@ export const chatVideoService = {
 
     switch (input.action) {
       case "START_SESSION": {
-        if (actorRole !== "ADMIN" && actorRole !== "TEACHER") {
-          throw new AuthorizationError("Only teachers or admins can start a live video class.");
+        if (actorRole !== "TEACHER") {
+          throw new AuthorizationError("Only teachers can initiate video sessions in class or group rooms.");
         }
         const room = await chatVideoRepository.getRoomById(actor.schoolId, input.roomId);
         if (!room) throw new NotFoundError("Room not found.");
@@ -623,13 +624,31 @@ export const chatVideoService = {
           userRole: actorRole,
           canPublish: true,
         });
+        const rtkSession = await issueRealtimeKitRoomSession({
+          schoolId: actor.schoolId,
+          roomId: `video:${session.id}`,
+          roomType: room.type === "CLASS" ? "CLASS" : "GROUP",
+          roomTitle: session.title,
+          callType: "VIDEO",
+          userId: actor.userId,
+          userName: actor.userName,
+          role: actorRole,
+        }).catch(() => null);
+        const rtc =
+          rtkSession && rtkSession.configured
+            ? {
+                provider: "REALTIMEKIT" as const,
+                meetingId: rtkSession.meetingId,
+                authToken: rtkSession.authToken,
+              }
+            : null;
         await logAuditEvent({
           schoolId: actor.schoolId,
           actorId: actor.userId,
           action: "VIDEO_SESSION_STARTED",
           entityType: "VideoSession",
           entityId: session.id,
-          details: { roomId: room.id, mode: session.mode },
+          details: { roomId: room.id, mode: session.mode, provider: rtc ? "REALTIMEKIT" : "LOCAL" },
           ipAddress: actor.ipAddress,
           userAgent: actor.userAgent,
         });
@@ -637,7 +656,7 @@ export const chatVideoService = {
           { schoolId: actor.schoolId, sessionId: session.id, roomId: room.id },
           "Video session started",
         );
-        return { session, participant };
+        return { session, participant, rtc };
       }
 
       case "JOIN_SESSION": {
@@ -667,12 +686,28 @@ export const chatVideoService = {
           userRole: actorRole,
           canPublish: isTeacherOrAdmin,
         });
-        const participants = await chatVideoRepository.listVideoParticipants(
-          actor.schoolId,
-          session.id,
-          true,
-        );
-        return { session, participant, participants };
+        const [participants, rtkSession] = await Promise.all([
+          chatVideoRepository.listVideoParticipants(actor.schoolId, session.id, true),
+          issueRealtimeKitRoomSession({
+            schoolId: actor.schoolId,
+            roomId: `video:${session.id}`,
+            roomType: room.type === "CLASS" ? "CLASS" : "GROUP",
+            roomTitle: session.title,
+            callType: "VIDEO",
+            userId: actor.userId,
+            userName: actor.userName,
+            role: actorRole,
+          }).catch(() => null),
+        ]);
+        const rtc =
+          rtkSession && rtkSession.configured
+            ? {
+                provider: "REALTIMEKIT" as const,
+                meetingId: rtkSession.meetingId,
+                authToken: rtkSession.authToken,
+              }
+            : null;
+        return { session, participant, participants, rtc };
       }
 
       case "LEAVE_SESSION": {
@@ -854,6 +889,7 @@ export const chatVideoService = {
           { status: "ENDED", endedAt: new Date() },
         );
         if (!session) throw new NotFoundError("Video session not found.");
+        await clearRoomMeetingCache(actor.schoolId, `video:${session.id}`).catch(() => {});
         await logAuditEvent({
           schoolId: actor.schoolId,
           actorId: actor.userId,

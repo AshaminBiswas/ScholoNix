@@ -16,6 +16,11 @@ import {
   startIncomingRingtone,
 } from "../call-ringtone";
 import {
+  preloadRealtimeKitSdk,
+  unlockWebAudioGesture,
+} from "../RealtimeKitCallView";
+import { checkCallMediaPermissions } from "../media-permissions";
+import {
   isMessagingScreenMounted,
   subscribeMessagingScreenMounted,
 } from "./active-mount";
@@ -77,6 +82,12 @@ export function GlobalCommsNotifier({
   const palette = useMemo(() => getMessagingPalette(mode), [mode]);
   const cleanBaseUrl = useMemo(() => baseUrl.replace(/\/+$/, ""), [baseUrl]);
 
+  useEffect(() => {
+    if (enabled && cleanBaseUrl) {
+      preloadRealtimeKitSdk(cleanBaseUrl);
+    }
+  }, [cleanBaseUrl, enabled]);
+
   const [messagingOpen, setMessagingOpen] = useState<boolean>(() =>
     isMessagingScreenMounted(),
   );
@@ -112,6 +123,7 @@ export function GlobalCommsNotifier({
     let sock: CommsRealtimeClient | null = null;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
     let retryAttempt = 0;
+    let authRejected = false;
 
     const headers = {
       "Content-Type": "application/json",
@@ -128,6 +140,10 @@ export function GlobalCommsNotifier({
           method: "POST",
           headers,
         });
+        if (res.status === 401 || res.status === 403) {
+          authRejected = true;
+          return null;
+        }
         if (!res.ok) return null;
         const json = (await res.json()) as {
           ticket?: string;
@@ -146,21 +162,21 @@ export function GlobalCommsNotifier({
     };
 
     const scheduleRetry = () => {
-      if (!active || retryTimer) return;
+      if (!active || retryTimer || authRejected) return;
       const delay = Math.min(10_000, 2000 * Math.pow(2, retryAttempt));
       retryAttempt += 1;
       retryTimer = setTimeout(() => {
         retryTimer = null;
-        if (active && !sock) void connect();
+        if (active && !sock && !authRejected) void connect();
       }, delay);
     };
 
     const connect = async () => {
-      if (!active || sock) return;
+      if (!active || sock || authRejected) return;
       const json = await fetchFreshTicket();
       if (!active) return;
       if (!json) {
-        scheduleRetry();
+        if (!authRejected) scheduleRetry();
         return;
       }
       retryAttempt = 0;
@@ -184,7 +200,7 @@ export function GlobalCommsNotifier({
                 cb({ token: next?.ticket ?? json.ticket }),
               );
             },
-            transports: ["websocket"],
+            transports: ["websocket", "polling"],
             reconnection: true,
             reconnectionDelay: 1000,
             reconnectionDelayMax: 6000,
@@ -267,7 +283,7 @@ export function GlobalCommsNotifier({
         if (appStateResumeTimer) clearTimeout(appStateResumeTimer);
         appStateResumeTimer = setTimeout(() => {
           appStateResumeTimer = null;
-          if (!active) return;
+          if (!active || authRejected) return;
           if (sock && !sock.connected) sock.reconnect?.();
           else if (!sock && !retryTimer) void connect();
         }, 0);
@@ -340,9 +356,53 @@ export function GlobalCommsNotifier({
               <Pressable
                 onPress={() => {
                   const payload = incomingCall;
+                  unlockWebAudioGesture();
+                  preloadRealtimeKitSdk(cleanBaseUrl);
                   setPendingIncomingCall(payload, true);
                   setIncomingCall(null);
                   onOpenRoomRef.current(payload.roomId);
+                  const liveSocket = socketRef.current;
+                  if (liveSocket?.connected) {
+                    void (async () => {
+                      try {
+                        const perm = await checkCallMediaPermissions(payload.callType);
+                        if (!perm.granted) return;
+                        liveSocket.emit(
+                          "call:accept",
+                          { callId: payload.callId, roomId: payload.roomId },
+                          (res) => {
+                            if (!res?.ok || !res.data) return;
+                            const resolvedProvider =
+                              res.data.rtcProvider ??
+                              payload.rtcProvider ??
+                              (payload.scope === "GROUP" || payload.scope === "CLASS"
+                                ? "REALTIMEKIT"
+                                : "WEBRTC");
+                            const nextMeetingId = res.data.meetingId || payload.meetingId || "";
+                            const nextAuthToken = res.data.authToken || payload.authToken || "";
+                            if (
+                              resolvedProvider === "REALTIMEKIT" &&
+                              (!nextMeetingId || !nextAuthToken)
+                            ) {
+                              return;
+                            }
+                            setPendingIncomingCall(
+                              {
+                                ...payload,
+                                rtcProvider: resolvedProvider,
+                                meetingId: nextMeetingId,
+                                authToken: nextAuthToken,
+                                iceServers: res.data.iceServers ?? payload.iceServers,
+                              },
+                              true,
+                            );
+                          },
+                        );
+                      } catch {
+                        // MessagingScreen fallback emits call:accept safely
+                      }
+                    })();
+                  }
                 }}
                 accessibilityLabel="Accept call"
                 style={[styles.callBtn, { backgroundColor: "#10B981" }]}

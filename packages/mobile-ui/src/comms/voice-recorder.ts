@@ -91,7 +91,13 @@ export async function startVoiceNoteRecording(): Promise<StartVoiceRecorderResul
       ) {
         return { ok: false, error: "Voice notes are unavailable in this browser." };
       }
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
       const chosenMime =
         typeof MediaRecorder.isTypeSupported === "function"
           ? WEB_AUDIO_CANDIDATES.find((m) => MediaRecorder.isTypeSupported(m))
@@ -193,6 +199,7 @@ export async function startVoiceNoteRecording(): Promise<StartVoiceRecorderResul
       setAudioModeAsync: (mode: {
         allowsRecording?: boolean;
         playsInSilentMode?: boolean;
+        shouldRouteThroughEarpiece?: boolean;
       }) => Promise<void>;
       AudioModule: {
         AudioRecorder: new (opts: Record<string, unknown>) => ExpoAudioRecorderLike;
@@ -205,6 +212,7 @@ export async function startVoiceNoteRecording(): Promise<StartVoiceRecorderResul
     await expoAudio.setAudioModeAsync({
       allowsRecording: true,
       playsInSilentMode: true,
+      shouldRouteThroughEarpiece: false,
     });
     const rec = new expoAudio.AudioModule.AudioRecorder(
       buildFlattenedExpoRecordingOptions(),
@@ -221,6 +229,7 @@ export async function startVoiceNoteRecording(): Promise<StartVoiceRecorderResul
             await expoAudio.setAudioModeAsync({
               allowsRecording: false,
               playsInSilentMode: true,
+              shouldRouteThroughEarpiece: false,
             });
           } catch {
             // Best-effort restore
@@ -251,6 +260,7 @@ export async function startVoiceNoteRecording(): Promise<StartVoiceRecorderResul
             await expoAudio.setAudioModeAsync({
               allowsRecording: false,
               playsInSilentMode: true,
+              shouldRouteThroughEarpiece: false,
             });
           } catch {
             // Ignore

@@ -1,6 +1,8 @@
 import type {
   CommsConversationDTO,
+  CommsIceServerDTO,
   CommsMessageDTO,
+  CommsRtcProvider,
 } from "@scholonix/comms-contracts";
 
 export type LocalDeliveryState = "SENDING" | "FAILED";
@@ -35,13 +37,17 @@ export interface ActiveCallState {
   peerName: string;
   callType: "AUDIO" | "VIDEO";
   phase: "RINGING" | "CONNECTING" | "CONNECTED";
+  rtcProvider?: CommsRtcProvider;
   meetingId: string;
   authToken: string;
+  iceServers?: CommsIceServerDTO[];
   muted: boolean;
   videoEnabled: boolean;
   speakerMuted: boolean;
   startedAtMs: number;
   mediaStatus?: string;
+  isGroup?: boolean;
+  startedByCurrentUser?: boolean;
 }
 
 export type MessageListRow =

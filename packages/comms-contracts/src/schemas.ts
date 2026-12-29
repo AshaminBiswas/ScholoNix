@@ -60,7 +60,7 @@ export const socketSyncCatchupSchema = z.object({
 export const socketCallInitiateSchema = z.object({
   roomId: uuidOrId,
   callType: z.enum(["AUDIO", "VIDEO"]),
-  targetUserIds: z.array(uuidOrId).min(1).max(32),
+  targetUserIds: z.array(uuidOrId).min(1).max(200),
   scope: z.enum(["DM", "GROUP", "CLASS", "TRIP", "SUPPORT", "INTERNAL"]).optional(),
   tripId: uuidOrId.optional().nullable(),
 });
@@ -69,6 +69,33 @@ export const socketCallIdSchema = z.object({
   callId: uuidOrId,
   roomId: uuidOrId.optional(),
   reason: z.string().max(120).optional(),
+});
+
+export const socketWebRtcSignalDataSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("ready") }),
+  z.object({ type: z.literal("renegotiate") }),
+  z.object({
+    type: z.literal("offer"),
+    sdp: z.string().min(1).max(65_536),
+  }),
+  z.object({
+    type: z.literal("answer"),
+    sdp: z.string().min(1).max(65_536),
+  }),
+  z.object({
+    type: z.literal("candidate"),
+    candidate: z.string().max(4096),
+    sdpMid: z.string().max(128).nullable().optional(),
+    sdpMLineIndex: z.number().int().min(0).max(32).nullable().optional(),
+    usernameFragment: z.string().max(256).nullable().optional(),
+  }),
+]);
+
+export const socketCallSignalSchema = z.object({
+  callId: uuidOrId,
+  roomId: uuidOrId.optional(),
+  targetUserId: uuidOrId.optional(),
+  signal: socketWebRtcSignalDataSchema,
 });
 
 export const socketCallMediaStateSchema = z.object({

@@ -4,12 +4,26 @@ import { Mic, MicOff, PhoneOff, RefreshCw, Video, VideoOff, Volume2, VolumeX } f
 import { LinearGradient } from "expo-linear-gradient";
 import type RTKClient from "@cloudflare/realtimekit";
 import type { MediaStream as CfMediaStream } from "@cloudflare/react-native-webrtc";
+import type {
+  CommsIceServerDTO,
+  CommsRealtimeClient,
+  CommsRtcProvider,
+} from "@scholonix/comms-contracts";
 import {
   boostRemoteAudioTracks,
   resetCallAudioMode,
   setCallSpeakerMode,
   startNativeCallAudioSession,
 } from "./call-audio";
+import { installNativeCallBridge } from "./rn-call-bridge";
+import { WebRtcP2PCallStage } from "./WebRtcP2PCallStage.native";
+
+function hasEventOnMethod(
+  value: unknown,
+): value is { on: (event: string, cb: () => void) => void } {
+  if (typeof value !== "object" || value === null || !("on" in value)) return false;
+  return typeof Reflect.get(value, "on") === "function";
+}
 
 export interface RealtimeKitCallViewProps {
   authToken: string;
@@ -19,6 +33,14 @@ export interface RealtimeKitCallViewProps {
   callType: "AUDIO" | "VIDEO";
   phase: "RINGING" | "CONNECTING" | "CONNECTED";
   startedAtMs: number;
+  rtcProvider?: CommsRtcProvider;
+  isGroup?: boolean;
+  isCaller?: boolean;
+  peerUserId?: string;
+  iceServers?: CommsIceServerDTO[];
+  socket?: CommsRealtimeClient | null;
+  apiAuthToken?: string;
+  serverBaseUrl?: string;
   topInset?: number;
   bottomInset?: number;
   onConnected?: () => void;
@@ -33,9 +55,18 @@ interface NativePeerTile {
   streamUrl: string | null;
 }
 
-export function isRealtimeKitCallSupported(): boolean {
+export function isRealtimeKitCallSupported(rtcProvider?: CommsRtcProvider): boolean {
   if (Platform.OS === "web") return false;
-  return Boolean(NativeModules.Core && NativeModules.WebRTCModule);
+  if (rtcProvider === "REALTIMEKIT") {
+    return Boolean(NativeModules.Core && NativeModules.WebRTCModule);
+  }
+  return Boolean(NativeModules.WebRTCModule);
+}
+
+export function preloadRealtimeKitSdk(_serverBaseUrl?: string): void {
+  void _serverBaseUrl;
+  // Ensure Android RN permissions/audio bridges are in place before client init.
+  installNativeCallBridge();
 }
 
 export function unlockWebAudioGesture(): void {
@@ -61,7 +92,7 @@ export function CallElapsedTimer({
 
   const mins = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
   const secs = String(elapsedSec % 60).padStart(2, "0");
-  return <Text style={style}>{`${mins}:${secs} · Cloudflare Realtime`}</Text>;
+  return <Text style={style}>{`${mins}:${secs} · HD Encrypted Call`}</Text>;
 }
 
 function initials(name: string): string {
@@ -71,7 +102,37 @@ function initials(name: string): string {
   return `${parts[0]![0] ?? ""}${parts[parts.length - 1]![0] ?? ""}`.toUpperCase();
 }
 
-export function RealtimeKitCallView({
+export function RealtimeKitCallView(props: RealtimeKitCallViewProps) {
+  const useRealtimeKit =
+    Boolean(props.isGroup) ||
+    props.rtcProvider === "REALTIMEKIT" ||
+    (!props.rtcProvider && props.authToken.trim().length > 0);
+  if (!useRealtimeKit) {
+    return (
+      <WebRtcP2PCallStage
+        callId={props.callId}
+        roomId={props.roomId}
+        title={props.title}
+        callType={props.callType}
+        phase={props.phase}
+        isCaller={Boolean(props.isCaller)}
+        peerUserId={props.peerUserId}
+        iceServers={props.iceServers}
+        socket={props.socket}
+        serverBaseUrl={props.serverBaseUrl}
+        apiAuthToken={props.apiAuthToken}
+        startedAtMs={props.startedAtMs}
+        topInset={props.topInset}
+        bottomInset={props.bottomInset}
+        onConnected={props.onConnected}
+        onEndCall={props.onEndCall}
+      />
+    );
+  }
+  return <RealtimeKitNativeGroupStage {...props} />;
+}
+
+function RealtimeKitNativeGroupStage({
   authToken,
   title,
   callType,
@@ -91,6 +152,7 @@ export function RealtimeKitCallView({
     zOrder?: number;
   }> | null>(null);
   const [muted, setMuted] = useState(false);
+  const [micWarning, setMicWarning] = useState<string | null>(null);
   const [videoEnabled, setVideoEnabled] = useState(callType === "VIDEO");
   const [speakerMuted, setSpeakerMuted] = useState(false);
   const [localStreamUrl, setLocalStreamUrl] = useState<string | null>(null);
@@ -98,6 +160,9 @@ export function RealtimeKitCallView({
   const [connectError, setConnectError] = useState<string | null>(null);
 
   const endedRef = useRef(false);
+  const manualMuteRef = useRef(false);
+  const speakerMutedRef = useRef(false);
+  speakerMutedRef.current = speakerMuted;
   const streamCacheRef = useRef<Map<string, { trackId: string; stream: CfMediaStream; url: string }>>(
     new Map(),
   );
@@ -108,19 +173,30 @@ export function RealtimeKitCallView({
 
   useEffect(() => {
     if (!authToken) return;
-    if (!isRealtimeKitCallSupported()) {
+    if (!isRealtimeKitCallSupported("REALTIMEKIT")) {
       setConnectError("Native audio/video calls require an EAS Dev/Production build.");
       return;
     }
 
     let cancelled = false;
+    let joinedCompleted = false;
     let activeClient: RTKClient | null = null;
-    const boundPeerIds = new Set<string>();
+    let micRetryTimer: ReturnType<typeof setTimeout> | null = null;
+    let connectWatchdogTimer: ReturnType<typeof setTimeout> | null = null;
+    const boundPeers = new WeakSet<object>();
     endedRef.current = false;
+    manualMuteRef.current = false;
 
     const boot = async () => {
       try {
         setConnectError(null);
+        setMicWarning(null);
+        installNativeCallBridge();
+        connectWatchdogTimer = setTimeout(() => {
+          if (!cancelled && !joinedCompleted) {
+            setConnectError("Call connection timed out. Please hang up and try again.");
+          }
+        }, 15000);
         await startNativeCallAudioSession(callType);
         if (cancelled) return;
 
@@ -156,15 +232,25 @@ export function RealtimeKitCallView({
         };
 
         let rtk: RTKClient;
-        try {
-          rtk = await RealtimeKitNativeClient.init({
-            authToken,
-            defaults: {
-              audio: true,
-              video: callType === "VIDEO",
-            },
-          });
-        } catch {
+        if (callType === "VIDEO") {
+          try {
+            rtk = await RealtimeKitNativeClient.init({
+              authToken,
+              defaults: {
+                audio: true,
+                video: true,
+              },
+            });
+          } catch {
+            rtk = await RealtimeKitNativeClient.init({
+              authToken,
+              defaults: {
+                audio: true,
+                video: false,
+              },
+            });
+          }
+        } else {
           rtk = await RealtimeKitNativeClient.init({
             authToken,
             defaults: {
@@ -181,22 +267,46 @@ export function RealtimeKitCallView({
 
         const syncParticipants = () => {
           if (cancelled) return;
-          const joined = rtk.participants.joined.toArray();
+          const selfId = rtk.self.id;
+          type RtkNativePeer = ReturnType<RTKClient["participants"]["joined"]["toArray"]>[number];
+          const peerById = new Map<string, RtkNativePeer>();
+          for (const peer of rtk.participants.joined.toArray()) {
+            if (peer.id !== selfId) peerById.set(peer.id, peer);
+          }
+          for (const peer of rtk.participants.audioSubscribed.toArray()) {
+            if (peer.id !== selfId) peerById.set(peer.id, peer);
+          }
+          const joined = Array.from(peerById.values());
           for (const peer of joined) {
-            if (!boundPeerIds.has(peer.id)) {
-              boundPeerIds.add(peer.id);
+            if (!boundPeers.has(peer)) {
+              boundPeers.add(peer);
               peer.on("videoUpdate", syncParticipants);
               peer.on("audioUpdate", syncParticipants);
             }
-            if (peer.audioTrack) {
-              const peerAudioTrack = peer.audioTrack as unknown as {
-                enabled: boolean;
-                _setVolume?: (v: number) => void;
-              };
-              peerAudioTrack.enabled = Boolean(peer.audioEnabled);
-              if (peer.audioEnabled) {
+            const peerAudioTrack = peer.audioTrack;
+            if (peerAudioTrack && peerAudioTrack !== rtk.self.audioTrack) {
+              const trackEnabled = Boolean(peer.audioEnabled);
+              peerAudioTrack.enabled = trackEnabled;
+              if (trackEnabled) {
+                const volFn = Reflect.get(peerAudioTrack, "_setVolume");
                 boostRemoteAudioTracks({
-                  getAudioTracks: () => [peerAudioTrack],
+                  getAudioTracks: () => [
+                    {
+                      get enabled() {
+                        return peerAudioTrack.enabled;
+                      },
+                      set enabled(next: boolean) {
+                        peerAudioTrack.enabled = next;
+                      },
+                      ...(typeof volFn === "function"
+                        ? {
+                            _setVolume: (v: number) => {
+                              volFn.call(peerAudioTrack, v);
+                            },
+                          }
+                        : {}),
+                    },
+                  ],
                 });
               }
             }
@@ -213,6 +323,9 @@ export function RealtimeKitCallView({
           }));
           setRemoteTiles(nextTiles);
           setMuted(!rtk.self.audioEnabled);
+          if (rtk.self.audioEnabled) {
+            setMicWarning(null);
+          }
           setVideoEnabled(Boolean(rtk.self.videoEnabled));
           setLocalStreamUrl(
             rtk.self.videoEnabled ? cacheStreamUrl("self", rtk.self.videoTrack) : null,
@@ -221,6 +334,11 @@ export function RealtimeKitCallView({
 
         rtk.self.on("audioUpdate", syncParticipants);
         rtk.self.on("videoUpdate", syncParticipants);
+        rtk.self.on("mediaPermissionError", ({ kind }) => {
+          if (!cancelled && kind === "audio") {
+            setMicWarning("Microphone permission denied — enable Mic in app settings.");
+          }
+        });
         rtk.self.on("roomJoined", syncParticipants);
         rtk.self.on("roomLeft", () => {
           if (!cancelled && !endedRef.current) {
@@ -229,18 +347,61 @@ export function RealtimeKitCallView({
           }
         });
         rtk.participants.joined.on("participantJoined", syncParticipants);
-        rtk.participants.joined.on("participantLeft", (peer) => {
-          boundPeerIds.delete(peer.id);
+        rtk.participants.joined.on("participantLeft", () => {
           syncParticipants();
         });
         rtk.participants.joined.on("participantsUpdate", syncParticipants);
+        rtk.participants.audioSubscribed.on("participantJoined", syncParticipants);
+        rtk.participants.audioSubscribed.on("participantLeft", syncParticipants);
+        rtk.participants.audioSubscribed.on("participantsUpdate", syncParticipants);
+        if (hasEventOnMethod(rtk.participants.joined)) {
+          rtk.participants.joined.on("audioSubscribed", syncParticipants);
+        }
 
         await rtk.join();
+        joinedCompleted = true;
+        if (connectWatchdogTimer) {
+          clearTimeout(connectWatchdogTimer);
+          connectWatchdogTimer = null;
+        }
         if (cancelled) {
           void Promise.resolve(rtk.leave("left")).catch(() => {});
           return;
         }
-        await setCallSpeakerMode(true);
+        await setCallSpeakerMode(!speakerMutedRef.current);
+
+        if ((!rtk.self.audioEnabled || !rtk.self.audioTrack) && !manualMuteRef.current) {
+          try {
+            await rtk.self.enableAudio();
+          } catch {
+            // Retry shortly below if mic hardware is still settling
+          }
+          await setCallSpeakerMode(!speakerMutedRef.current);
+          if (!cancelled && (!rtk.self.audioEnabled || !rtk.self.audioTrack) && !manualMuteRef.current) {
+            micRetryTimer = setTimeout(() => {
+              if (cancelled || !activeClient || manualMuteRef.current) return;
+              void (async () => {
+                try {
+                  if (!activeClient.self.audioEnabled || !activeClient.self.audioTrack) {
+                    await activeClient.self.enableAudio();
+                  }
+                  await setCallSpeakerMode(!speakerMutedRef.current);
+                } catch {
+                  // Ignore
+                }
+                if (
+                  !cancelled &&
+                  activeClient &&
+                  (!activeClient.self.audioEnabled || !activeClient.self.audioTrack) &&
+                  !manualMuteRef.current
+                ) {
+                  setMicWarning("Microphone is inactive — tap Unmute to grant mic access.");
+                }
+                syncParticipants();
+              })();
+            }, 450);
+          }
+        }
 
         setRTCViewComp(() => RTCView as unknown as React.ComponentType<{
           streamURL: string;
@@ -254,9 +415,7 @@ export function RealtimeKitCallView({
       } catch (err) {
         if (!cancelled) {
           setConnectError(
-            err instanceof Error && err.message
-              ? err.message
-              : "Could not join Cloudflare RealtimeKit call.",
+            err instanceof Error && err.message ? err.message : "Could not connect call.",
           );
         }
       }
@@ -267,6 +426,11 @@ export function RealtimeKitCallView({
 
     return () => {
       cancelled = true;
+      if (connectWatchdogTimer) {
+        clearTimeout(connectWatchdogTimer);
+        connectWatchdogTimer = null;
+      }
+      if (micRetryTimer) clearTimeout(micRetryTimer);
       setClient(null);
       cacheMap.clear();
       if (activeClient) {
@@ -280,12 +444,16 @@ export function RealtimeKitCallView({
     if (!client) return;
     try {
       if (client.self.audioEnabled) {
+        manualMuteRef.current = true;
         await client.self.disableAudio();
       } else {
+        manualMuteRef.current = false;
         await client.self.enableAudio();
+        await setCallSpeakerMode(!speakerMutedRef.current);
+        setMicWarning(null);
       }
     } catch {
-      // Ignore toggle error
+      setMicWarning("Microphone permission denied — check app settings.");
     }
   };
 
@@ -358,6 +526,9 @@ export function RealtimeKitCallView({
             {phase === "RINGING" ? "Ringing..." : "Connecting..."}
           </Text>
         )}
+        {micWarning ? (
+          <Text style={styles.micWarningText}>{micWarning}</Text>
+        ) : null}
       </View>
 
       <View style={styles.stage}>
@@ -369,7 +540,7 @@ export function RealtimeKitCallView({
               <Text style={styles.avatarInitials}>{initials(title)}</Text>
             </LinearGradient>
             <Text style={styles.waitingText}>
-              {phase === "CONNECTED" ? "Waiting for peer media..." : "Calling via Cloudflare..."}
+              {phase === "CONNECTED" ? "Waiting for peer audio..." : "Ringing..."}
             </Text>
           </View>
         ) : (
@@ -417,12 +588,14 @@ export function RealtimeKitCallView({
         ) : null}
       </View>
 
+      {/* Bottom Menu Bar with Divider Line */}
       <View style={styles.controls}>
         <Pressable
           onPress={() => void handleToggleMic()}
-          style={[styles.circleBtn, { backgroundColor: muted ? "#EF4444" : "rgba(255,255,255,0.18)" }]}
+          style={[styles.menuBtn, { backgroundColor: muted ? "#EF4444" : "rgba(255,255,255,0.16)" }]}
         >
-          {muted ? <MicOff size={22} color="#FFFFFF" /> : <Mic size={22} color="#FFFFFF" />}
+          {muted ? <MicOff size={20} color="#FFFFFF" /> : <Mic size={20} color="#FFFFFF" />}
+          <Text style={styles.menuBtnText}>{muted ? "Unmute" : "Mute"}</Text>
         </Pressable>
 
         {callType === "VIDEO" ? (
@@ -430,17 +603,19 @@ export function RealtimeKitCallView({
             <Pressable
               onPress={() => void handleToggleVideo()}
               style={[
-                styles.circleBtn,
-                { backgroundColor: !videoEnabled ? "#EF4444" : "rgba(255,255,255,0.18)" },
+                styles.menuBtn,
+                { backgroundColor: !videoEnabled ? "#D97706" : "rgba(255,255,255,0.16)" },
               ]}
             >
-              {videoEnabled ? <Video size={22} color="#FFFFFF" /> : <VideoOff size={22} color="#FFFFFF" />}
+              {videoEnabled ? <Video size={20} color="#FFFFFF" /> : <VideoOff size={20} color="#FFFFFF" />}
+              <Text style={styles.menuBtnText}>{videoEnabled ? "Camera" : "Cam Off"}</Text>
             </Pressable>
             <Pressable
               onPress={() => void handleSwitchCamera()}
-              style={[styles.circleBtn, { backgroundColor: "rgba(255,255,255,0.18)" }]}
+              style={[styles.menuBtn, { backgroundColor: "rgba(255,255,255,0.16)" }]}
             >
-              <RefreshCw size={20} color="#FFFFFF" />
+              <RefreshCw size={19} color="#FFFFFF" />
+              <Text style={styles.menuBtnText}>Flip</Text>
             </Pressable>
           </>
         ) : null}
@@ -449,15 +624,17 @@ export function RealtimeKitCallView({
           onPress={() => void handleToggleSpeaker()}
           accessibilityLabel={speakerMuted ? "Turn speaker on" : "Turn speaker off"}
           style={[
-            styles.circleBtn,
-            { backgroundColor: speakerMuted ? "#F59E0B" : "#10B981" },
+            styles.menuBtn,
+            { backgroundColor: speakerMuted ? "#F59E0B" : "rgba(255,255,255,0.16)" },
           ]}
         >
-          {speakerMuted ? <VolumeX size={21} color="#FFFFFF" /> : <Volume2 size={21} color="#FFFFFF" />}
+          {speakerMuted ? <VolumeX size={20} color="#FFFFFF" /> : <Volume2 size={20} color="#FFFFFF" />}
+          <Text style={styles.menuBtnText}>{speakerMuted ? "Spkr Off" : "Speaker"}</Text>
         </Pressable>
 
-        <Pressable onPress={handleHangup} style={[styles.circleBtn, { backgroundColor: "#EF4444" }]}>
-          <PhoneOff size={22} color="#FFFFFF" />
+        <Pressable onPress={handleHangup} style={[styles.menuBtn, { backgroundColor: "#E11D48" }]}>
+          <PhoneOff size={20} color="#FFFFFF" />
+          <Text style={styles.menuBtnText}>End</Text>
         </Pressable>
       </View>
     </LinearGradient>
@@ -486,6 +663,17 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "600",
     marginTop: 4,
+  },
+  micWarningText: {
+    color: "#FDE68A",
+    backgroundColor: "rgba(245, 158, 11, 0.22)",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 10,
+    fontSize: 12,
+    fontWeight: "600",
+    marginTop: 8,
+    textAlign: "center",
   },
   stage: {
     flex: 1,
@@ -584,14 +772,26 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "center",
-    gap: 14,
-    paddingHorizontal: 16,
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    borderTopWidth: 1.5,
+    borderTopColor: "rgba(255,255,255,0.18)",
+    backgroundColor: "rgba(13,16,54,0.92)",
   },
-  circleBtn: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+  menuBtn: {
+    minWidth: 60,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
+    gap: 3,
+  },
+  menuBtnText: {
+    color: "#FFFFFF",
+    fontSize: 10.5,
+    fontWeight: "700",
   },
 });

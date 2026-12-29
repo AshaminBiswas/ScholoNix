@@ -2,7 +2,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const MODULE_MARKER = "// ScholoNix WebRTC clean voice audio pipeline";
 const PACKAGE_LINE = "add(ScholoNixCallAudioPackage())";
 
 function buildCallAudioModuleKt(packageName) {
@@ -68,7 +67,10 @@ class ScholoNixCallAudioModule(
       }
 
       am.mode = AudioManager.MODE_IN_COMMUNICATION
-      applyOutputRoute(am, preferSpeaker)
+      am.isMicrophoneMute = false
+      // On initial call start, prefer connected wired/Bluetooth headsets even for video calls
+      // so headphones never blast loudspeaker echo.
+      applyOutputRoute(am, preferSpeaker, true)
     } catch (_: Throwable) {
       // Never crash on restricted OEM audio ROMs
     }
@@ -82,7 +84,8 @@ class ScholoNixCallAudioModule(
       if (am.mode != AudioManager.MODE_IN_COMMUNICATION) {
         am.mode = AudioManager.MODE_IN_COMMUNICATION
       }
-      applyOutputRoute(am, speakerOn)
+      am.isMicrophoneMute = false
+      applyOutputRoute(am, speakerOn, false)
     } catch (_: Throwable) {
       // Ignore routing failure on unsupported devices
     }
@@ -113,19 +116,26 @@ class ScholoNixCallAudioModule(
   }
 
   @Suppress("DEPRECATION")
-  private fun applyOutputRoute(am: AudioManager, preferSpeaker: Boolean) {
+  private fun applyOutputRoute(
+    am: AudioManager,
+    preferSpeaker: Boolean,
+    preferConnectedHeadset: Boolean
+  ) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       val devices = am.availableCommunicationDevices
-      val headset = devices.firstOrNull {
-        it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
-          it.type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
+      if (preferConnectedHeadset || !preferSpeaker) {
+        val headset = devices.firstOrNull {
           it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
-          it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
-          it.type == AudioDeviceInfo.TYPE_USB_HEADSET
-      }
-      if (headset != null) {
-        am.setCommunicationDevice(headset)
-        return
+            it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
+            it.type == AudioDeviceInfo.TYPE_USB_HEADSET ||
+            it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+            it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
+        }
+        if (headset != null) {
+          am.setCommunicationDevice(headset)
+          am.isSpeakerphoneOn = false
+          return
+        }
       }
       val desiredType = if (preferSpeaker) {
         AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
@@ -169,51 +179,10 @@ class ScholoNixCallAudioPackage : ReactPackage {
 function applyMainApplicationPatch(contents) {
   let next = contents;
 
-  const requiredImports = [
-    "import android.media.AudioAttributes",
-    "import android.media.AudioFormat",
-    "import android.media.MediaRecorder",
-    "import com.oney.WebRTCModule.WebRTCModuleOptions",
-    "import org.webrtc.audio.JavaAudioDeviceModule",
-  ];
-
-  const missingImports = requiredImports.filter((imp) => !next.includes(imp));
-  if (missingImports.length > 0) {
-    if (/^import\s+/m.test(next)) {
-      next = next.replace(/^(import\s+[^\r\n]+\r?\n)/m, `$1${missingImports.join("\n")}\n`);
-    } else if (/^package\s+[^\r\n]+\r?\n/m.test(next)) {
-      next = next.replace(/^(package\s+[^\r\n]+\r?\n)/m, `$1\n${missingImports.join("\n")}\n`);
-    }
-  }
-
-  if (!next.includes(MODULE_MARKER)) {
-    const admBlock = `    ${MODULE_MARKER} (disables buggy OEM HW AEC/NS)
-    try {
-      val snxAudioAttrs = AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
-        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-        .build()
-      WebRTCModuleOptions.getInstance().audioDeviceModule =
-        JavaAudioDeviceModule.builder(this)
-          .setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION)
-          .setAudioFormat(AudioFormat.ENCODING_PCM_16BIT)
-          .setAudioAttributes(snxAudioAttrs)
-          .setUseHardwareAcousticEchoCanceler(false)
-          .setUseHardwareNoiseSuppressor(false)
-          .setUseLowLatency(false)
-          .setUseStereoInput(false)
-          .setUseStereoOutput(false)
-          .setEnableVolumeLogger(false)
-          .createAudioDeviceModule()
-    } catch (_: Throwable) {
-      // Keep default WebRTCModule AudioDeviceModule if customization fails
-    }
-`;
-    if (/super\.onCreate\(\)/.test(next)) {
-      next = next.replace(/super\.onCreate\(\)/, `super.onCreate()\n${admBlock}`);
-    }
-  }
-
+  // Cloudflare RealtimeKit (`@cloudflare/react-native-webrtc`) already builds its own
+  // JavaAudioDeviceModule with `VOICE_COMMUNICATION` and internal sample callbacks.
+  // Keep MainApplication focused on installing `ScholoNixCallAudioPackage` so no legacy
+  // `com.oney.WebRTCModule` or `org.webrtc` imports are emitted.
   if (!next.includes(PACKAGE_LINE)) {
     if (/PackageList\(this\)\.packages\.apply\s*\{/.test(next)) {
       next = next.replace(
@@ -232,11 +201,9 @@ function applyMainApplicationPatch(contents) {
 }
 
 /**
- * Expo Config Plugin that fixes Android WebRTC static / buzzing / garbled audio by:
- * 1) Overriding `WebRTCModuleOptions.audioDeviceModule` with mono 16-bit PCM software AEC3/NS
- *    (`useHardwareAcousticEchoCanceler=false`, `useHardwareNoiseSuppressor=false`, `useLowLatency=false`).
- * 2) Installing `ScholoNixCallAudioModule` to hold `AudioManager.MODE_IN_COMMUNICATION`,
- *    transient voice focus, and proper speaker/earpiece/headset routing.
+ * Expo Config Plugin that installs `ScholoNixCallAudioModule` to hold
+ * `AudioManager.MODE_IN_COMMUNICATION`, request transient voice focus,
+ * and route loudspeaker/earpiece/headset audio cleanly during Cloudflare RealtimeKit calls.
  *
  * @param {import("@expo/config-plugins").ExpoConfig} config
  */

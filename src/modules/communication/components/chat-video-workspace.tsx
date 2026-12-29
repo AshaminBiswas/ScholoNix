@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -8,9 +9,6 @@ import {
   Hand,
   Lock,
   MessageSquare,
-  Mic,
-  MicOff,
-  MonitorUp,
   PhoneOff,
   Plus,
   RefreshCw,
@@ -21,7 +19,6 @@ import {
   UserPlus,
   Users,
   Video,
-  VideoOff,
   VolumeX,
   X,
 } from "lucide-react";
@@ -31,8 +28,20 @@ import type {
   ChatVideoWorkspaceSnapshot,
   VideoSessionParticipantRecord,
   VideoSessionRecord,
-  VideoSignalRecord,
+  VideoSessionRtcGrant,
 } from "@/modules/communication/chat-video-types";
+
+const RtkMeetingStage = dynamic(
+  () => import("./realtime/rtk-meeting-stage").then((mod) => mod.RtkMeetingStage),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full w-full items-center justify-center bg-[#090C1D] text-xs font-semibold text-slate-300">
+        Loading Cloudflare RealtimeKit classroom...
+      </div>
+    ),
+  },
+);
 
 const CARD =
   "rounded-2xl border border-[#D6DBF0] bg-white shadow-xs dark:border-[#272B4D] dark:bg-[#141731]";
@@ -41,65 +50,12 @@ const SUBTLE =
 const INPUT =
   "w-full rounded-xl border border-[#CAD0EB] bg-white px-3 py-2 text-xs font-semibold text-[#08093B] placeholder:text-[#76799C] focus:border-[#7A38E5] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20 dark:border-[#313761] dark:bg-[#090A1A] dark:text-[#F3F5FF] dark:placeholder:text-[#7C83AA]";
 
-const STUN_SERVERS: RTCConfiguration = {
-  iceServers: [
-    { urls: "stun:stun.l.google.com:19302" },
-    { urls: "stun:stun1.l.google.com:19302" },
-  ],
-};
-
 function formatTime(iso: string): string {
   try {
     return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   } catch {
     return "";
   }
-}
-
-function RemoteVideoTile({
-  stream,
-  name,
-  role,
-  isMutedByHost,
-}: {
-  stream: MediaStream | undefined;
-  name: string;
-  role: string;
-  isMutedByHost: boolean;
-}) {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-
-  useEffect(() => {
-    if (videoRef.current && stream) {
-      videoRef.current.srcObject = stream;
-    }
-  }, [stream]);
-
-  return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#D6DBF0] bg-[#0F172A] aspect-video flex items-center justify-center dark:border-[#272B4D]">
-      {stream ? (
-        <video
-          ref={videoRef}
-          autoPlay
-          playsInline
-          className="h-full w-full object-cover"
-        />
-      ) : (
-        <div className="flex flex-col items-center gap-2 text-slate-300">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-800 text-sm font-bold text-white">
-            {name.slice(0, 2).toUpperCase()}
-          </div>
-          <span className="text-xs font-medium">Connecting stream...</span>
-        </div>
-      )}
-      <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 rounded-lg bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
-        <span className="truncate">
-          {name} <span className="text-slate-300">({role})</span>
-        </span>
-        {isMutedByHost && <MicOff className="h-3.5 w-3.5 text-rose-400 shrink-0" />}
-      </div>
-    </div>
-  );
 }
 
 export function ChatVideoWorkspace({
@@ -129,20 +85,12 @@ export function ChatVideoWorkspace({
   const [reportReason, setReportReason] = useState("");
   const [showReportsDrawer, setShowReportsDrawer] = useState(false);
 
-  // Video state (Built-in P2P WebRTC)
+  // Video state (Cloudflare RealtimeKit)
   const [startMode, setStartMode] = useState<"LECTURE" | "INTERACTIVE">("LECTURE");
   const [activeCallSession, setActiveCallSession] = useState<VideoSessionRecord | null>(null);
+  const [activeRtcGrant, setActiveRtcGrant] = useState<VideoSessionRtcGrant | null>(null);
   const [callParticipants, setCallParticipants] = useState<VideoSessionParticipantRecord[]>([]);
-  const [cameraOn, setCameraOn] = useState(false);
-  const [micOn, setMicOn] = useState(false);
-  const [screenOn, setScreenOn] = useState(false);
   const [mediaError, setMediaError] = useState<string | null>(null);
-
-  const localVideoRef = useRef<HTMLVideoElement | null>(null);
-  const localStreamRef = useRef<MediaStream | null>(null);
-  const screenStreamRef = useRef<MediaStream | null>(null);
-  const peerMapRef = useRef<Map<string, RTCPeerConnection>>(new Map());
-  const [remoteStreams, setRemoteStreams] = useState<Record<string, MediaStream>>({});
 
   const selectedRoom: ChatRoomView | null = useMemo(() => {
     if (!snapshot) return null;
@@ -389,108 +337,17 @@ export function ChatVideoWorkspace({
   }
 
   // ===========================================================================
-  // Built-in P2P WebRTC Video Classroom Helpers
+  // Cloudflare RealtimeKit Video Classroom Helpers
   // ===========================================================================
   const cleanupLocalMediaAndPeers = useCallback(() => {
-    for (const pc of peerMapRef.current.values()) {
-      pc.close();
-    }
-    peerMapRef.current.clear();
-    setRemoteStreams({});
-    if (localStreamRef.current) {
-      localStreamRef.current.getTracks().forEach((t) => t.stop());
-      localStreamRef.current = null;
-    }
-    if (screenStreamRef.current) {
-      screenStreamRef.current.getTracks().forEach((t) => t.stop());
-      screenStreamRef.current = null;
-    }
-    if (localVideoRef.current) {
-      localVideoRef.current.srcObject = null;
-    }
-    setCameraOn(false);
-    setMicOn(false);
-    setScreenOn(false);
+    setActiveRtcGrant(null);
+    setMediaError(null);
   }, []);
-
-  const ensureLocalMedia = useCallback(
-    async (wantVideo: boolean, wantAudio: boolean): Promise<MediaStream | null> => {
-      setMediaError(null);
-      try {
-        if (!navigator.mediaDevices?.getUserMedia) {
-          throw new Error("Camera/microphone access requires HTTPS or localhost.");
-        }
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: wantVideo,
-          audio: wantAudio,
-        });
-        localStreamRef.current = stream;
-        if (localVideoRef.current) {
-          localVideoRef.current.srcObject = stream;
-        }
-        setCameraOn(wantVideo);
-        setMicOn(wantAudio);
-
-        // Attach tracks to existing peer connections
-        for (const pc of peerMapRef.current.values()) {
-          for (const track of stream.getTracks()) {
-            pc.addTrack(track, stream);
-          }
-        }
-        return stream;
-      } catch (err) {
-        const message =
-          err instanceof Error
-            ? err.message
-            : "Permission denied or no camera/microphone found.";
-        setMediaError(message);
-        return null;
-      }
-    },
-    [],
-  );
-
-  const getOrCreatePeer = useCallback(
-    (sessionId: string, remoteUserId: string): RTCPeerConnection => {
-      const existing = peerMapRef.current.get(remoteUserId);
-      if (existing) return existing;
-
-      const pc = new RTCPeerConnection(STUN_SERVERS);
-      peerMapRef.current.set(remoteUserId, pc);
-
-      if (localStreamRef.current) {
-        for (const track of localStreamRef.current.getTracks()) {
-          pc.addTrack(track, localStreamRef.current);
-        }
-      }
-
-      pc.onicecandidate = (ev) => {
-        if (ev.candidate) {
-          void postVideoAction({
-            action: "SEND_SIGNAL",
-            sessionId,
-            toUserId: remoteUserId,
-            type: "ICE",
-            payload: { candidate: ev.candidate.toJSON() },
-          }).catch(() => undefined);
-        }
-      };
-
-      pc.ontrack = (ev) => {
-        const [stream] = ev.streams;
-        if (stream) {
-          setRemoteStreams((prev) => ({ ...prev, [remoteUserId]: stream }));
-        }
-      };
-
-      return pc;
-    },
-    [],
-  );
 
   async function handleStartVideoClass() {
     if (!selectedRoom) return;
     setErrorMsg(null);
+    setMediaError(null);
     try {
       const data = await postVideoAction({
         action: "START_SESSION",
@@ -498,9 +355,14 @@ export function ChatVideoWorkspace({
         mode: startMode,
         maxPublishers: 6,
       });
+      if (!data.rtc?.authToken || !data.rtc?.meetingId) {
+        setMediaError(
+          "Cloudflare RealtimeKit credentials (CF_ACCOUNT_ID, CF_REALTIME_APP_ID, CF_API_TOKEN) are required to connect live video.",
+        );
+      }
       setActiveCallSession(data.session);
+      setActiveRtcGrant(data.rtc ?? null);
       setCallParticipants([data.participant]);
-      await ensureLocalMedia(true, true);
       await loadWorkspace();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not start video class.");
@@ -509,16 +371,20 @@ export function ChatVideoWorkspace({
 
   async function handleJoinVideoClass(session: VideoSessionRecord) {
     setErrorMsg(null);
+    setMediaError(null);
     try {
       const data = await postVideoAction({
         action: "JOIN_SESSION",
         sessionId: session.id,
       });
-      setActiveCallSession(data.session);
-      setCallParticipants(data.participants);
-      if (data.participant?.canPublish) {
-        await ensureLocalMedia(true, true);
+      if (!data.rtc?.authToken || !data.rtc?.meetingId) {
+        setMediaError(
+          "Cloudflare RealtimeKit credentials (CF_ACCOUNT_ID, CF_REALTIME_APP_ID, CF_API_TOKEN) are required to connect live video.",
+        );
       }
+      setActiveCallSession(data.session);
+      setActiveRtcGrant(data.rtc ?? null);
+      setCallParticipants(data.participants);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not join video class.");
     }
@@ -544,67 +410,11 @@ export function ChatVideoWorkspace({
     await loadWorkspace();
   }
 
-  async function handleToggleCamera() {
-    const me = callParticipants.find((p) => p.userId === snapshot?.actorUserId);
-    if (!me?.canPublish) return;
-    if (!localStreamRef.current) {
-      await ensureLocalMedia(true, micOn);
-      return;
-    }
-    const next = !cameraOn;
-    localStreamRef.current.getVideoTracks().forEach((t) => {
-      t.enabled = next;
-    });
-    setCameraOn(next);
-  }
-
-  async function handleToggleMic() {
-    const me = callParticipants.find((p) => p.userId === snapshot?.actorUserId);
-    if (!me?.canPublish || me.isMutedByHost) return;
-    if (!localStreamRef.current) {
-      await ensureLocalMedia(cameraOn, true);
-      return;
-    }
-    const next = !micOn;
-    localStreamRef.current.getAudioTracks().forEach((t) => {
-      t.enabled = next;
-    });
-    setMicOn(next);
-  }
-
-  async function handleToggleScreenShare() {
-    const me = callParticipants.find((p) => p.userId === snapshot?.actorUserId);
-    if (!me?.canPublish) return;
-    if (screenOn) {
-      screenStreamRef.current?.getTracks().forEach((t) => t.stop());
-      screenStreamRef.current = null;
-      setScreenOn(false);
-      return;
-    }
-    try {
-      const screen = await navigator.mediaDevices.getDisplayMedia({ video: true });
-      screenStreamRef.current = screen;
-      const track = screen.getVideoTracks()[0];
-      if (!track) return;
-      for (const pc of peerMapRef.current.values()) {
-        const sender = pc.getSenders().find((s) => s.track?.kind === "video");
-        if (sender) {
-          await sender.replaceTrack(track);
-        }
-      }
-      track.onended = () => setScreenOn(false);
-      setScreenOn(true);
-    } catch {
-      setMediaError("Screen share was cancelled or blocked by browser.");
-    }
-  }
-
-  // Poll active call participants & exchange WebRTC SDP/ICE signals
+  // Poll active call status & participant roster while inside session
   useEffect(() => {
     if (!activeCallSession || !snapshot) return;
     let cancelled = false;
     const sessionId = activeCallSession.id;
-    const myId = snapshot.actorUserId;
 
     const tick = async () => {
       try {
@@ -625,85 +435,18 @@ export function ChatVideoWorkspace({
 
         setActiveCallSession(data.session);
         setCallParticipants(data.participants);
-
-        // Initiate WebRTC offer deterministically (lower userId initiates)
-        for (const p of data.participants as VideoSessionParticipantRecord[]) {
-          if (p.userId === myId) continue;
-          if (!peerMapRef.current.has(p.userId) && myId < p.userId) {
-            const pc = getOrCreatePeer(sessionId, p.userId);
-            const offer = await pc.createOffer();
-            await pc.setLocalDescription(offer);
-            await postVideoAction({
-              action: "SEND_SIGNAL",
-              sessionId,
-              toUserId: p.userId,
-              type: "OFFER",
-              payload: { sdp: offer },
-            }).catch(() => undefined);
-          }
-        }
-
-        // Process incoming signals
-        for (const sig of data.signals as VideoSignalRecord[]) {
-          if (sig.type === "HOST_CONTROL") {
-            const ctrl = sig.payload.control;
-            if (ctrl === "REMOVED") {
-              cleanupLocalMediaAndPeers();
-              setActiveCallSession(null);
-              setErrorMsg("You were removed from the video session by the teacher.");
-              return;
-            }
-            if (ctrl === "MUTE") {
-              localStreamRef.current?.getAudioTracks().forEach((t) => {
-                t.enabled = false;
-              });
-              setMicOn(false);
-            }
-            if (ctrl === "REVOKE_PUBLISH") {
-              localStreamRef.current?.getTracks().forEach((t) => t.stop());
-              localStreamRef.current = null;
-              setCameraOn(false);
-              setMicOn(false);
-            }
-            continue;
-          }
-
-          const pc = getOrCreatePeer(sessionId, sig.fromUserId);
-          if (sig.type === "OFFER" && sig.payload.sdp) {
-            await pc.setRemoteDescription(
-              new RTCSessionDescription(sig.payload.sdp as RTCSessionDescriptionInit),
-            );
-            const answer = await pc.createAnswer();
-            await pc.setLocalDescription(answer);
-            await postVideoAction({
-              action: "SEND_SIGNAL",
-              sessionId,
-              toUserId: sig.fromUserId,
-              type: "ANSWER",
-              payload: { sdp: answer },
-            }).catch(() => undefined);
-          } else if (sig.type === "ANSWER" && sig.payload.sdp) {
-            await pc.setRemoteDescription(
-              new RTCSessionDescription(sig.payload.sdp as RTCSessionDescriptionInit),
-            );
-          } else if (sig.type === "ICE" && sig.payload.candidate) {
-            await pc
-              .addIceCandidate(new RTCIceCandidate(sig.payload.candidate as RTCIceCandidateInit))
-              .catch(() => undefined);
-          }
-        }
       } catch {
         // Resilient polling
       }
     };
 
     void tick();
-    const timer = setInterval(tick, 2000);
+    const timer = setInterval(tick, 6000);
     return () => {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [activeCallSession, snapshot, cleanupLocalMediaAndPeers, getOrCreatePeer]);
+  }, [activeCallSession, snapshot, cleanupLocalMediaAndPeers]);
 
   useEffect(() => {
     return () => {
@@ -786,13 +529,13 @@ export function ChatVideoWorkspace({
             <div>
               <h2 className="text-base font-extrabold text-[#08093B] dark:text-[#F3F5FF] flex items-center gap-2">
                 <Video className="h-4 w-4 text-[#7A38E5]" />
-                {activeCallSession ? activeCallSession.title : "Live Video Classrooms (Free P2P WebRTC)"}
+                {activeCallSession ? activeCallSession.title : "Live Video Classrooms (Cloudflare RealtimeKit)"}
               </h2>
               <p className="text-xs text-[#4D5072] dark:text-[#9EA4C8]">
-                Zero-VPS browser WebRTC for small-group classes &amp; tutoring (up to 6 active publishers).
+                Only teachers can start class/group calls; enrolled students and staff join live when active.
               </p>
             </div>
-            {isModerator && !activeCallSession && selectedRoom && selectedRoom.type !== "DM" && (
+            {snapshot.actorRole === "TEACHER" && !activeCallSession && selectedRoom && selectedRoom.type !== "DM" && (
               <div className="flex flex-wrap items-center gap-2">
                 <select
                   aria-label="Video session mode"
@@ -826,9 +569,9 @@ export function ChatVideoWorkspace({
               {snapshot.activeVideoSessions.length === 0 ? (
                 <div className={`${SUBTLE} md:col-span-2 text-center py-4 text-xs text-[#4D5072] dark:text-[#9EA4C8]`}>
                   No live video classes active right now.{" "}
-                  {isModerator
+                  {snapshot.actorRole === "TEACHER"
                     ? "Select a classroom below and click Start Class to begin."
-                    : "When your teacher starts a live class, it will appear here."}
+                    : "Only teachers can initiate group or class calls. When your teacher starts a live class, it will appear here."}
                 </div>
               ) : (
                 snapshot.activeVideoSessions.map((sess) => (
@@ -863,86 +606,26 @@ export function ChatVideoWorkspace({
             </div>
           ) : (
             <div className="space-y-4">
-              {/* Video Grid */}
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <div className="relative overflow-hidden rounded-2xl border border-[#7A38E5]/50 bg-[#0F172A] aspect-video flex items-center justify-center">
-                  <video
-                    ref={localVideoRef}
-                    autoPlay
-                    muted
-                    playsInline
-                    className="h-full w-full object-cover"
+              {activeRtcGrant?.authToken ? (
+                <div className="h-[540px] w-full overflow-hidden rounded-2xl border border-[#D6DBF0] bg-[#090C1D] dark:border-[#272B4D]">
+                  <RtkMeetingStage
+                    authToken={activeRtcGrant.authToken}
+                    callType="VIDEO"
+                    peerName={activeCallSession.title}
+                    roomTitle={activeCallSession.title}
+                    phase="CONNECTED"
+                    onEndCall={() => void handleLeaveVideoClass()}
                   />
-                  {!cameraOn && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0F172A]/90 text-slate-200">
-                      <VideoOff className="h-6 w-6 mb-1" />
-                      <span className="text-xs font-semibold">
-                        {myCallParticipant?.canPublish ? "Camera Off" : "Viewer Mode (Lecture)"}
-                      </span>
-                    </div>
-                  )}
-                  <div className="absolute bottom-2 left-2 rounded-lg bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white">
-                    You ({snapshot.actorRole})
-                  </div>
                 </div>
-
-                {callParticipants
-                  .filter((p) => p.userId !== snapshot.actorUserId)
-                  .map((p) => (
-                    <RemoteVideoTile
-                      key={p.userId}
-                      stream={remoteStreams[p.userId]}
-                      name={p.userName}
-                      role={p.userRole}
-                      isMutedByHost={p.isMutedByHost}
-                    />
-                  ))}
-              </div>
+              ) : (
+                <div className={`${SUBTLE} py-8 text-center text-xs font-semibold text-[#4D5072] dark:text-[#9EA4C8]`}>
+                  Live media room is initialized in session state; configure Cloudflare RealtimeKit keys to launch audio/video tracks.
+                </div>
+              )}
 
               {/* Call Controls */}
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DFE3F5] bg-[#F5F7FD] p-3 dark:border-[#232746] dark:bg-[#10122A]">
                 <div className="flex flex-wrap items-center gap-2">
-                  {myCallParticipant?.canPublish && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => void handleToggleMic()}
-                        className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold ${
-                          micOn
-                            ? "bg-emerald-600 text-white"
-                            : "bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-100"
-                        }`}
-                      >
-                        {micOn ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
-                        {micOn ? "Mic On" : "Mic Off"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleToggleCamera()}
-                        className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold ${
-                          cameraOn
-                            ? "bg-emerald-600 text-white"
-                            : "bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-100"
-                        }`}
-                      >
-                        {cameraOn ? <Video className="h-3.5 w-3.5" /> : <VideoOff className="h-3.5 w-3.5" />}
-                        {cameraOn ? "Cam On" : "Cam Off"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleToggleScreenShare()}
-                        className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold ${
-                          screenOn
-                            ? "bg-indigo-600 text-white"
-                            : "bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-100"
-                        }`}
-                      >
-                        <MonitorUp className="h-3.5 w-3.5" />
-                        {screenOn ? "Stop Share" : "Share Screen"}
-                      </button>
-                    </>
-                  )}
-
                   {!isModerator && (
                     <button
                       type="button"

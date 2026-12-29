@@ -15,26 +15,42 @@ import {
  * - Authoritative authentication, tenant membership resolution, and RBAC enforcement
  *   still happen inside server-side services and route handlers.
  */
-function applyMobileCorsHeaders(headers: Headers, origin: string | null) {
+const SESSION_COOKIE_NAMES = [
+  "scholonix_session",
+  "__Host-school_session",
+  "school_session",
+  "platform_admin_session",
+  "__Host-platform_admin_session",
+];
+
+const MUTATING_HTTP_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+function isTrustedMobileOrAppOrigin(origin: string | null): boolean {
+  if (!origin) return false;
   const configuredOrigins = (process.env.MOBILE_CORS_ORIGINS || "")
     .split(",")
     .map((value) => value.trim().toLowerCase())
     .filter(Boolean);
-  const normalizedOrigin = origin?.trim().toLowerCase() || "";
+  const normalizedOrigin = origin.trim().toLowerCase();
   const isDevLanOrigin =
     process.env.NODE_ENV !== "production" &&
-    Boolean(origin) &&
     /^https?:\/\/(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/i.test(
-      origin!,
+      origin,
     );
-  const isAllowedOrigin =
-    Boolean(origin) &&
-    (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin!) ||
-      isDevLanOrigin ||
-      /^https:\/\/([a-z0-9-]+\.)?scholonix\.com$/i.test(origin!) ||
-      configuredOrigins.includes(normalizedOrigin));
+  const isDevTunnelOrigin =
+    process.env.NODE_ENV !== "production" &&
+    /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i.test(origin);
+  return (
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin) ||
+    isDevLanOrigin ||
+    isDevTunnelOrigin ||
+    /^https:\/\/([a-z0-9-]+\.)?scholonix\.com$/i.test(origin) ||
+    configuredOrigins.includes(normalizedOrigin)
+  );
+}
 
-  if (isAllowedOrigin && origin) {
+function applyMobileCorsHeaders(headers: Headers, origin: string | null) {
+  if (isTrustedMobileOrAppOrigin(origin) && origin) {
     headers.set("Access-Control-Allow-Origin", origin);
   } else {
     headers.delete("Access-Control-Allow-Origin");
@@ -46,6 +62,81 @@ function applyMobileCorsHeaders(headers: Headers, origin: string | null) {
   );
   headers.set("Access-Control-Max-Age", "86400");
   headers.set("Vary", "Origin");
+}
+
+function verifyCookieMutationCsrf(
+  request: NextRequest,
+  rawHost: string | null,
+): NextResponse | null {
+  const pathname = request.nextUrl.pathname;
+  if (!pathname.startsWith("/api/") || !MUTATING_HTTP_METHODS.has(request.method.toUpperCase())) {
+    return null;
+  }
+  // Exempt cryptographic HMAC-verified machine-to-machine endpoints
+  if (pathname.startsWith("/api/webhooks/") || pathname.startsWith("/api/internal/")) {
+    return null;
+  }
+  // Bearer-authenticated API/mobile requests do not rely on ambient browser cookies
+  const authHeader = request.headers.get("authorization") || "";
+  if (/^Bearer\s+\S+/i.test(authHeader)) {
+    return null;
+  }
+  const hasSessionCookie = SESSION_COOKIE_NAMES.some((name) =>
+    Boolean(request.cookies.get(name)?.value),
+  );
+  if (!hasSessionCookie) {
+    return null;
+  }
+
+  const origin = request.headers.get("origin")?.trim() || "";
+  const effectiveHost = (rawHost || request.nextUrl.host || "").split(",")[0]?.trim().toLowerCase();
+
+  if (origin) {
+    let originHost = "";
+    try {
+      originHost = new URL(origin).host.toLowerCase();
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "CSRF_ORIGIN_INVALID",
+            message: "Cross-origin state-changing cookie request blocked.",
+          },
+        },
+        { status: 403 },
+      );
+    }
+    if (originHost !== effectiveHost) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "CSRF_ORIGIN_MISMATCH",
+            message: "Cross-origin state-changing cookie request blocked.",
+          },
+        },
+        { status: 403 },
+      );
+    }
+    return null;
+  }
+
+  const secFetchSite = (request.headers.get("sec-fetch-site") || "").trim().toLowerCase();
+  if (secFetchSite === "cross-site" || secFetchSite === "same-site") {
+    return NextResponse.json(
+      {
+        success: false,
+        error: {
+          code: "CSRF_FETCH_SITE_BLOCKED",
+          message: "Cross-site state-changing cookie request blocked.",
+        },
+      },
+      { status: 403 },
+    );
+  }
+
+  return null;
 }
 
 const MOBILE_AUTH_PUBLIC_PATHS = new Set([
@@ -153,6 +244,13 @@ export async function middleware(request: NextRequest) {
 
   const rawHost =
     request.headers.get("x-forwarded-host") || request.headers.get("host");
+
+  const csrfRejection = verifyCookieMutationCsrf(request, rawHost);
+  if (csrfRejection) {
+    csrfRejection.headers.set("x-request-id", requestHeaders.get("x-request-id")!);
+    return csrfRejection;
+  }
+
   const rootDomain =
     process.env.NEXT_PUBLIC_ROOT_DOMAIN || process.env.ROOT_DOMAIN;
 
@@ -228,6 +326,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|api/health|api/metrics|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|webmanifest)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/health|api/metrics|api/school/comms/rtk-ui/|rtk-ui/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|webmanifest)$).*)",
   ],
 };

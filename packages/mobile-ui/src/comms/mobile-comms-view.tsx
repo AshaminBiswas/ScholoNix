@@ -63,6 +63,7 @@ import { VoiceNotePlayer } from "./messaging/VoiceNotePlayer";
 import { getMessagingPalette } from "./messaging/theme";
 import {
   isRealtimeKitCallSupported,
+  preloadRealtimeKitSdk,
   RealtimeKitCallView,
   unlockWebAudioGesture,
 } from "./RealtimeKitCallView";
@@ -128,13 +129,17 @@ interface ActiveMobileCallState {
   peerName: string;
   callType: "AUDIO" | "VIDEO";
   phase: "RINGING" | "CONNECTING" | "CONNECTED";
+  rtcProvider?: import("@scholonix/comms-contracts").CommsRtcProvider;
   meetingId: string;
   authToken: string;
+  iceServers?: import("@scholonix/comms-contracts").CommsIceServerDTO[];
   muted: boolean;
   videoEnabled: boolean;
   speakerMuted: boolean;
   startedAtMs: number;
   mediaStatus?: string;
+  isGroup?: boolean;
+  startedByCurrentUser?: boolean;
 }
 
 /** Smooth 3-dot WhatsApp-style bouncing typing animation for native & web. */
@@ -292,6 +297,10 @@ export function MobileCommsView({
 
   const cleanBaseUrl = useMemo(() => baseUrl.replace(/\/+$/, ""), [baseUrl]);
   const convCacheKey = `${cleanBaseUrl}:${currentUserId}`;
+
+  useEffect(() => {
+    preloadRealtimeKitSdk(cleanBaseUrl);
+  }, [cleanBaseUrl]);
 
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
@@ -607,7 +616,7 @@ export function MobileCommsView({
                   cb({ token: next?.ticket ?? json.ticket }),
                 );
               },
-              transports: ["websocket"],
+              transports: ["websocket", "polling"],
               reconnection: true,
               reconnectionDelay: 500,
               reconnectionDelayMax: 5000,
@@ -650,6 +659,58 @@ export function MobileCommsView({
           const prevCached = roomMessagesMemoryCache.get(cacheKey) ?? [];
           const nextCached = mergeMessagesById(prevCached, [message]);
           roomMessagesMemoryCache.set(cacheKey, nextCached);
+
+          if (message.messageType === "CALL_EVENT") {
+            const metaStatus =
+              typeof message.metadata?.status === "string" ? message.metadata.status : "";
+            const metaMeetingId =
+              typeof message.metadata?.meetingId === "string" ? message.metadata.meetingId : "";
+            const metaCallId =
+              typeof message.metadata?.callId === "string"
+                ? message.metadata.callId
+                : `group:${roomId}`;
+            if (metaStatus === "STARTED" && metaMeetingId) {
+              const metaCallType =
+                message.metadata?.callType === "AUDIO" ? ("AUDIO" as const) : ("VIDEO" as const);
+              const metaStartedById =
+                typeof message.metadata?.startedByUserId === "string"
+                  ? message.metadata.startedByUserId
+                  : message.senderId;
+              const metaStartedByName =
+                typeof message.metadata?.startedByName === "string"
+                  ? message.metadata.startedByName
+                  : message.senderName;
+              setConversations((prev) => {
+                const next = prev.map((c) =>
+                  c.id === roomId
+                    ? {
+                        ...c,
+                        activeCall: {
+                          callId: metaCallId,
+                          meetingId: metaMeetingId,
+                          callType: metaCallType,
+                          startedByUserId: metaStartedById,
+                          startedByName: metaStartedByName,
+                          startedAt: message.createdAt,
+                        },
+                      }
+                    : c,
+                );
+                conversationsMemoryCache.set(convCacheKey, next);
+                return next;
+              });
+            } else if (metaStatus === "ENDED") {
+              setConversations((prev) => {
+                const next = prev.map((c) => (c.id === roomId ? { ...c, activeCall: null } : c));
+                conversationsMemoryCache.set(convCacheKey, next);
+                return next;
+              });
+              if (activeCallRef.current?.isGroup && activeCallRef.current.roomId === roomId) {
+                setStatusBanner("Group call ended by teacher.");
+                cleanupCall();
+              }
+            }
+          }
 
           const isViewing = roomId === selectedRoomIdRef.current;
           const previewText =
@@ -771,10 +832,15 @@ export function MobileCommsView({
             roomId !== selectedRoomIdRef.current,
           );
         });
-        sock.on("call:ended", ({ callId }) => {
+        sock.on("call:ended", ({ callId, roomId }) => {
           markCancelledCall(callId);
           if (acceptingCallIdRef.current === callId) acceptingCallIdRef.current = null;
           if (incomingCallRef.current?.callId === callId) setIncomingCall(null);
+          setConversations((prev) =>
+            prev.map((c) =>
+              c.id === roomId && c.activeCall?.callId === callId ? { ...c, activeCall: null } : c,
+            ),
+          );
           if (activeCallRef.current?.callId === callId) cleanupCall();
         });
       } catch {
@@ -1101,18 +1167,24 @@ export function MobileCommsView({
       );
       return;
     }
-    if (!selectedRoom.otherParticipant && (selectedRoom.type === "GROUP" || selectedRoom.type === "CLASS")) {
+    const isGroupRoom = selectedRoom.type === "GROUP" || selectedRoom.type === "CLASS";
+    if (isGroupRoom) {
+      if (currentUserRole !== "TEACHER") {
+        setStatusBanner("Only teachers can initiate calls in group or class conversations.");
+        return;
+      }
       try {
         const res = await fetch(`${cleanBaseUrl}/api/school/comms/calls/session`, {
           method: "POST",
           headers,
-          body: JSON.stringify({ roomId: selectedRoom.id, callType }),
+          body: JSON.stringify({ roomId: selectedRoom.id, callType, action: "START" }),
         });
         const data = (await res.json()) as {
           configured?: boolean;
           meetingId?: string;
           authToken?: string;
           callId?: string | null;
+          activeCall?: CommsConversationDTO["activeCall"];
           message?: string;
           error?: { message?: string };
         };
@@ -1124,19 +1196,34 @@ export function MobileCommsView({
           );
           return;
         }
+        const resolvedCallId = data.callId || `group:${selectedRoom.id}`;
+        const activeMeta = data.activeCall ?? {
+          callId: resolvedCallId,
+          meetingId: data.meetingId,
+          callType,
+          startedByUserId: currentUserId,
+          startedByName: currentUserName,
+          startedAt: new Date().toISOString(),
+        };
+        setConversations((prev) =>
+          prev.map((c) => (c.id === selectedRoom.id ? { ...c, activeCall: activeMeta } : c)),
+        );
         const nextCall: ActiveMobileCallState = {
-          callId: data.callId || `group:${selectedRoom.id}`,
+          callId: resolvedCallId,
           roomId: selectedRoom.id,
           peerUserId: "group",
           peerName: selectedRoom.title,
           callType,
           phase: "CONNECTED",
+          rtcProvider: "REALTIMEKIT",
           meetingId: data.meetingId,
           authToken: data.authToken,
           muted: false,
           videoEnabled: callType === "VIDEO",
           speakerMuted: false,
           startedAtMs: Date.now(),
+          isGroup: true,
+          startedByCurrentUser: true,
         };
         activeCallRef.current = nextCall;
         setActiveCall(nextCall);
@@ -1163,11 +1250,18 @@ export function MobileCommsView({
         roomId,
         callType,
         targetUserIds: [peerUserId],
+        scope: "DM",
         tripId: activeTripId ?? selectedRoom.tripId ?? undefined,
       },
       (res) => {
-        if (!res.ok || !res.data || !res.data.meetingId || !res.data.authToken) {
-          setStatusBanner(res.error || "Unable to start Cloudflare RealtimeKit call.");
+        const provider = res.data?.rtcProvider ?? "WEBRTC";
+        const requiresRtk = provider === "REALTIMEKIT";
+        if (
+          !res.ok ||
+          !res.data ||
+          (requiresRtk && (!res.data.meetingId || !res.data.authToken))
+        ) {
+          setStatusBanner(res.error || "Unable to start call.");
           return;
         }
         const nextCall: ActiveMobileCallState = {
@@ -1177,17 +1271,71 @@ export function MobileCommsView({
           peerName,
           callType,
           phase: "RINGING",
-          meetingId: res.data.meetingId,
-          authToken: res.data.authToken,
+          rtcProvider: provider,
+          meetingId: res.data.meetingId || "",
+          authToken: res.data.authToken || "",
+          iceServers: res.data.iceServers,
           muted: false,
           videoEnabled: callType === "VIDEO",
           speakerMuted: false,
           startedAtMs: Date.now(),
+          isGroup: false,
+          startedByCurrentUser: true,
         };
         activeCallRef.current = nextCall;
         setActiveCall(nextCall);
       },
     );
+  };
+
+  const joinActiveGroupCall = async () => {
+    if (!selectedRoom?.activeCall) return;
+    unlockWebAudioGesture();
+    if (!isRealtimeKitCallSupported()) {
+      setStatusBanner("Live calling requires Cloudflare RealtimeKit in an EAS build or browser.");
+      return;
+    }
+    const callType = selectedRoom.activeCall.callType;
+    try {
+      const res = await fetch(`${cleanBaseUrl}/api/school/comms/calls/session`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ roomId: selectedRoom.id, callType, action: "JOIN" }),
+      });
+      const data = (await res.json()) as {
+        configured?: boolean;
+        meetingId?: string;
+        authToken?: string;
+        callId?: string | null;
+        message?: string;
+        error?: { message?: string };
+      };
+      if (!res.ok || !data.configured || !data.meetingId || !data.authToken) {
+        setStatusBanner(data.message || data.error?.message || "Could not join group call.");
+        return;
+      }
+      const nextCall: ActiveMobileCallState = {
+        callId: data.callId || selectedRoom.activeCall.callId || `group:${selectedRoom.id}`,
+        roomId: selectedRoom.id,
+        peerUserId: "group",
+        peerName: selectedRoom.title,
+        callType,
+        phase: "CONNECTED",
+        rtcProvider: "REALTIMEKIT",
+        meetingId: data.meetingId,
+        authToken: data.authToken,
+        muted: false,
+        videoEnabled: callType === "VIDEO",
+        speakerMuted: false,
+        startedAtMs: Date.now(),
+        isGroup: true,
+        startedByCurrentUser: selectedRoom.activeCall.startedByUserId === currentUserId,
+      };
+      activeCallRef.current = nextCall;
+      setActiveCall(nextCall);
+    } catch {
+      setStatusBanner("Unable to join live group call.");
+    }
   };
 
   const acceptIncomingCall = async () => {
@@ -1211,6 +1359,29 @@ export function MobileCommsView({
       socketRef.current?.emit("call:decline", { callId: payload.callId, roomId: payload.roomId });
       return;
     }
+    const isGroupIncoming = payload.scope === "GROUP" || payload.scope === "CLASS";
+    const incomingProvider = payload.rtcProvider ?? (isGroupIncoming ? "REALTIMEKIT" : "WEBRTC");
+    const provisionalStartedAtMs = Date.now();
+    const provisionalCall: ActiveMobileCallState = {
+      callId: payload.callId,
+      roomId: payload.roomId,
+      peerUserId: payload.caller.userId,
+      peerName: isGroupIncoming ? payload.roomTitle : payload.caller.name,
+      callType: payload.callType,
+      phase: "CONNECTING",
+      rtcProvider: incomingProvider,
+      meetingId: payload.meetingId || "",
+      authToken: payload.authToken || "",
+      iceServers: payload.iceServers,
+      muted: false,
+      videoEnabled: payload.callType === "VIDEO",
+      speakerMuted: false,
+      startedAtMs: provisionalStartedAtMs,
+      isGroup: isGroupIncoming,
+      startedByCurrentUser: false,
+    };
+    activeCallRef.current = provisionalCall;
+    setActiveCall(provisionalCall);
     socketRef.current?.emit(
       "call:accept",
       { callId: payload.callId, roomId: payload.roomId },
@@ -1227,10 +1398,11 @@ export function MobileCommsView({
           cleanupCall();
           return;
         }
-        const meetingId = res.data.meetingId || payload.meetingId;
-        const authToken = res.data.authToken || payload.authToken;
-        if (!meetingId || !authToken) {
-          setStatusBanner("Cloudflare RealtimeKit token missing for call.");
+        const resolvedProvider = res.data.rtcProvider ?? incomingProvider;
+        const meetingId = res.data.meetingId || payload.meetingId || "";
+        const authToken = res.data.authToken || payload.authToken || "";
+        if (resolvedProvider === "REALTIMEKIT" && (!meetingId || !authToken)) {
+          setStatusBanner("Cloudflare RealtimeKit token missing for group call.");
           cleanupCall();
           return;
         }
@@ -1238,15 +1410,19 @@ export function MobileCommsView({
           callId: payload.callId,
           roomId: payload.roomId,
           peerUserId: payload.caller.userId,
-          peerName: payload.caller.name,
+          peerName: isGroupIncoming ? payload.roomTitle : payload.caller.name,
           callType: payload.callType,
           phase: "CONNECTED",
+          rtcProvider: resolvedProvider,
           meetingId,
           authToken,
+          iceServers: res.data.iceServers ?? payload.iceServers,
           muted: false,
           videoEnabled: payload.callType === "VIDEO",
           speakerMuted: false,
-          startedAtMs: Date.now(),
+          startedAtMs: provisionalStartedAtMs,
+          isGroup: isGroupIncoming,
+          startedByCurrentUser: false,
         };
         activeCallRef.current = nextCall;
         setActiveCall(nextCall);
@@ -1530,6 +1706,52 @@ export function MobileCommsView({
               </Pressable>
             )}
           </LinearGradient>
+
+          {(selectedRoom.type === "GROUP" || selectedRoom.type === "CLASS") &&
+            selectedRoom.activeCall &&
+            activeCall?.roomId !== selectedRoom.id && (
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  paddingHorizontal: 14,
+                  paddingVertical: 8,
+                  backgroundColor: isDark ? "rgba(6,78,59,0.45)" : "#ECFDF5",
+                  borderBottomWidth: 1,
+                  borderBottomColor: isDark ? "rgba(16,185,129,0.35)" : "#A7F3D0",
+                }}
+              >
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    flex: 1,
+                    fontSize: 12,
+                    fontWeight: "700",
+                    color: isDark ? "#A7F3D0" : "#065F46",
+                    marginRight: 8,
+                  }}
+                >
+                  Live {selectedRoom.activeCall.callType === "VIDEO" ? "Video" : "Audio"} Call ·{" "}
+                  {selectedRoom.activeCall.startedByName}
+                </Text>
+                <Pressable
+                  onPress={() => void joinActiveGroupCall()}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 5,
+                    borderRadius: 999,
+                    backgroundColor: "#059669",
+                    paddingHorizontal: 12,
+                    paddingVertical: 6,
+                  }}
+                >
+                  <Phone size={13} color="#FFFFFF" />
+                  <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "800" }}>Join</Text>
+                </Pressable>
+              </View>
+            )}
 
           {statusBanner && (
             <Pressable
@@ -1980,7 +2202,7 @@ export function MobileCommsView({
       {/* Active Call HUD (Cloudflare RealtimeKit Web + Native Mobile) */}
       {activeCall ? (
       <Modal visible transparent animationType="fade">
-        <View style={styles.modalOverlay}>
+        <View style={styles.activeCallBackdrop}>
           <RealtimeKitCallView
             authToken={activeCall.authToken}
             callId={activeCall.callId}
@@ -1989,6 +2211,14 @@ export function MobileCommsView({
             callType={activeCall.callType}
             phase={activeCall.phase}
             startedAtMs={activeCall.startedAtMs}
+            rtcProvider={activeCall.rtcProvider}
+            isGroup={activeCall.isGroup}
+            isCaller={Boolean(activeCall.startedByCurrentUser)}
+            peerUserId={activeCall.peerUserId}
+            iceServers={activeCall.iceServers}
+            socket={socketRef.current}
+            apiAuthToken={authToken}
+            serverBaseUrl={cleanBaseUrl}
             onConnected={() => {
               setActiveCall((prev) =>
                 prev && prev.callId === activeCall.callId && prev.phase !== "CONNECTED"
@@ -1997,6 +2227,15 @@ export function MobileCommsView({
               );
             }}
             onEndCall={(reason) => {
+              if (activeCall.isGroup && activeCall.startedByCurrentUser) {
+                setConversations((prev) =>
+                  prev.map((c) => (c.id === activeCall.roomId ? { ...c, activeCall: null } : c)),
+                );
+                void fetch(
+                  `${cleanBaseUrl}/api/school/comms/calls/session?roomId=${encodeURIComponent(activeCall.roomId)}&callId=${encodeURIComponent(activeCall.callId)}`,
+                  { method: "DELETE", headers },
+                ).catch(() => {});
+              }
               if (!activeCall.callId.startsWith("group:")) {
                 socketRef.current?.emit("call:end", {
                   callId: activeCall.callId,
@@ -2160,6 +2399,12 @@ const styles = StyleSheet.create({
   },
   sendBtnWrap: { borderRadius: 20, overflow: "hidden" },
   sendBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  activeCallBackdrop: {
+    flex: 1,
+    width: "100%",
+    height: "100%",
+    backgroundColor: "#070922",
+  },
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.65)",

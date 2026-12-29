@@ -1,3 +1,5 @@
+import type { CommsIceServerDTO } from "./webrtc-ice";
+
 export type CommsSurface = "school" | "platform";
 
 export type CommsRole =
@@ -137,6 +139,15 @@ export interface CommsParticipantDTO {
   lastSeenAt: string | null;
 }
 
+export interface CommsActiveRoomCallDTO {
+  callId: string;
+  meetingId: string;
+  callType: CommsCallType;
+  startedByUserId: string;
+  startedByName: string;
+  startedAt: string;
+}
+
 export interface CommsConversationDTO {
   id: string;
   schoolId: string;
@@ -160,6 +171,7 @@ export interface CommsConversationDTO {
   canModerate: boolean;
   canAudioCall: boolean;
   canVideoCall: boolean;
+  activeCall?: CommsActiveRoomCallDTO | null;
   lastMessageAt: string | null;
   lastMessagePreview: string | null;
   otherParticipant?: {
@@ -233,6 +245,7 @@ export interface CommsCallIncomingPayload {
   rtcProvider: CommsRtcProvider;
   meetingId: string;
   authToken: string;
+  iceServers?: CommsIceServerDTO[];
   ringTimeoutSeconds: number;
   startedAt: string;
 }
@@ -313,5 +326,28 @@ export type CommsBridgeEvent =
   | { kind: "ROOM_LOCKED"; surface: "school"; schoolId: string; roomId: string; isLocked: boolean; reason?: string }
   | { kind: "USER_REVOKED"; surface: "school"; schoolId: string; userId: string; reason: string }
   | { kind: "CALL_FORCE_END"; surface: "school"; schoolId: string; callId: string; roomId: string; reason: string }
+  | {
+      kind: "GROUP_CALL_RING";
+      surface: "school";
+      schoolId: string;
+      roomId: string;
+      roomTitle: string;
+      callId: string;
+      callType: CommsCallType;
+      scope: CommsCallScope;
+      meetingId: string;
+      caller: { userId: string; name: string; role: string };
+      targetUserIds: string[];
+      startedAt: string;
+    }
+  | {
+      kind: "GROUP_CALL_ENDED";
+      surface: "school";
+      schoolId: string;
+      roomId: string;
+      callId: string;
+      endedByUserId: string;
+      reason: string;
+    }
   | { kind: "PLATFORM_MESSAGE"; surface: "platform"; roomId: string; message: Record<string, unknown> }
   | { kind: "ADMIN_REVOKED"; surface: "platform"; adminId: string; reason: string };

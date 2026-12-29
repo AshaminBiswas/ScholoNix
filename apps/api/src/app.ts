@@ -7,6 +7,7 @@ import { registerExamEvaluationRoutes } from "./routes/exam-evaluation";
 import { registerAdaptedNextRoutes } from "./routes/legacy-next-adapter";
 
 export const NATIVE_FASTIFY_ROUTES: ReadonlySet<string> = new Set([
+  "/",
   "/api/health",
   "/api/health/readiness",
   "/api/mobile/auth/me",

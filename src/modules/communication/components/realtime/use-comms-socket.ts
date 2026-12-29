@@ -13,6 +13,7 @@ import {
   type CommsRealtimeTransport,
   type CommsReceiptPayload,
   type CommsTypingPayload,
+  type CommsWebRtcSignalData,
 } from "@scholonix/comms-contracts";
 
 export type CommsSocketStatus = "disconnected" | "connecting" | "connected" | "error";
@@ -31,6 +32,12 @@ export interface UseCommsSocketOptions {
   onIncomingCall?: (payload: CommsCallIncomingPayload) => void;
   onCallAccepted?: (payload: { callId: string; roomId: string; peerUserId: string }) => void;
   onCallDeclined?: (payload: { callId: string; roomId: string; peerUserId: string; reason?: string }) => void;
+  onCallSignal?: (payload: {
+    callId: string;
+    roomId: string;
+    fromUserId: string;
+    signal: CommsWebRtcSignalData;
+  }) => void;
   onCallMediaState?: (payload: CommsCallMediaStatePayload) => void;
   onCallEnded?: (payload: { callId: string; roomId: string; endedByUserId: string | null; reason: string; durationSeconds: number }) => void;
   onCallMissed?: (payload: { callId: string; roomId: string; callerUserId: string }) => void;
@@ -56,6 +63,7 @@ export function useCommsSocket(options: UseCommsSocketOptions) {
     let activeSocket: CommsRealtimeClient | null = null;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
     let retryAttempt = 0;
+    let authRejected = false;
 
     const endpoint =
       surface === "platform"
@@ -69,6 +77,10 @@ export function useCommsSocket(options: UseCommsSocketOptions) {
     } | null> => {
       try {
         const res = await fetch(endpoint, { method: "POST", credentials: "include" });
+        if (res.status === 401 || res.status === 403) {
+          authRejected = true;
+          return null;
+        }
         if (!res.ok) return null;
         return (await res.json()) as {
           ticket: string;
@@ -81,19 +93,20 @@ export function useCommsSocket(options: UseCommsSocketOptions) {
     };
 
     const connect = async () => {
-      if (cancelled) return;
+      if (cancelled || authRejected) return;
       setStatus("connecting");
       setError(null);
       const json = await fetchFreshTicket();
       if (cancelled) return;
       if (!json?.ticket || !json?.realtimeUrl) {
         setStatus("error");
-        setError("Realtime server unavailable");
+        setError(authRejected ? "Session expired — please sign in again." : "Realtime server unavailable");
+        if (authRejected) return;
         const delay = Math.min(10_000, 1500 * Math.pow(2, retryAttempt));
         retryAttempt += 1;
         retryTimer = setTimeout(() => {
           retryTimer = null;
-          void connect();
+          if (!cancelled && !authRejected) void connect();
         }, delay);
         return;
       }
@@ -161,6 +174,7 @@ export function useCommsSocket(options: UseCommsSocketOptions) {
       activeSocket.on("call:incoming", (p) => cbRef.current.onIncomingCall?.(p));
       activeSocket.on("call:accepted", (p) => cbRef.current.onCallAccepted?.(p));
       activeSocket.on("call:declined", (p) => cbRef.current.onCallDeclined?.(p));
+      activeSocket.on("call:signal", (p) => cbRef.current.onCallSignal?.(p));
       activeSocket.on("call:media-state", (p) => cbRef.current.onCallMediaState?.(p));
       activeSocket.on("call:ended", (p) => cbRef.current.onCallEnded?.(p));
       activeSocket.on("call:missed", (p) => cbRef.current.onCallMissed?.(p));
@@ -168,7 +182,7 @@ export function useCommsSocket(options: UseCommsSocketOptions) {
     };
 
     const onVisibility = () => {
-      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+      if (typeof document !== "undefined" && document.visibilityState === "visible" && !authRejected) {
         if (activeSocket && !activeSocket.connected) {
           activeSocket.reconnect?.();
         } else if (!activeSocket && !retryTimer) {

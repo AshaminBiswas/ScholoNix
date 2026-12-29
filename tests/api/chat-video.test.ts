@@ -172,6 +172,8 @@ describe("Chat & Built-in P2P WebRTC Video Service", () => {
       role: "STUDENT",
     });
 
+    const admin = makeActor({ schoolId, role: "SCHOOL_ADMIN", userName: "Principal Rao" });
+
     // Student cannot start a video class
     await expect(
       chatVideoService.applyVideoAction(student, {
@@ -180,7 +182,17 @@ describe("Chat & Built-in P2P WebRTC Video Service", () => {
         mode: "LECTURE",
         maxPublishers: 6,
       }),
-    ).rejects.toThrow(/Only teachers or admins/i);
+    ).rejects.toThrow(/Only teachers can initiate/i);
+
+    // Admin cannot start a group/class video session either (strictly TEACHER only)
+    await expect(
+      chatVideoService.applyVideoAction(admin, {
+        action: "START_SESSION",
+        roomId,
+        mode: "LECTURE",
+        maxPublishers: 6,
+      }),
+    ).rejects.toThrow(/Only teachers can initiate/i);
 
     // Teacher starts lecture session
     const started = await chatVideoService.applyVideoAction(teacher, {

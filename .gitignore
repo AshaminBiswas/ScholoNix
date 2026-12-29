@@ -5,6 +5,7 @@ node_modules/
 
 # Expo / React Native
 .expo/
+public/rtk-ui/
 .expo-shared/
 web-build/
 *.jks
@@ -28,6 +29,7 @@ next-env.d.ts
 .env.*
 !.env.example
 .dev.vars
+**/.dev.vars
 *.pem
 
 # Testing & coverage
@@ -74,3 +76,4 @@ packages/*/dist/
 .cloudflare/
 .wrangler/
 .expo/
+public/rtk-ui/

@@ -4,11 +4,15 @@ import {
   DEFAULT_REALTIMEKIT_HOST_PRESET,
   DEFAULT_REALTIMEKIT_PARTICIPANT_PRESET,
   resolveRealtimeKitConfig,
+  type CommsActiveRoomCallDTO,
   type RealtimeKitCallSessionGrant,
 } from "@scholonix/comms-contracts";
 import {
+  clearCachedActiveGroupCall,
   clearCachedRealtimeKitMeetingId,
+  getCachedActiveGroupCall,
   getCachedRealtimeKitMeetingId,
+  setCachedActiveGroupCall,
   setCachedRealtimeKitMeetingId,
 } from "./comms-redis-cache";
 
@@ -20,6 +24,10 @@ export interface RealtimeKitNotConfigured {
 
 const ROOM_MEETING_TTL_SECONDS = 2 * 60 * 60;
 const inMemoryRoomMeetings = new Map<string, { meetingId: string; expiresAtMs: number }>();
+const inMemoryActiveGroupCalls = new Map<
+  string,
+  { call: CommsActiveRoomCallDTO; expiresAtMs: number }
+>();
 
 function memoryKey(schoolId: string, roomId: string): string {
   return `${schoolId}:${roomId}`;
@@ -57,18 +65,77 @@ export async function clearRoomMeetingCache(schoolId: string, roomId: string): P
   await clearCachedRealtimeKitMeetingId(schoolId, roomId);
 }
 
+export async function getActiveGroupRoomCall(
+  schoolId: string,
+  roomId: string,
+): Promise<CommsActiveRoomCallDTO | null> {
+  const key = memoryKey(schoolId, roomId);
+  const mem = inMemoryActiveGroupCalls.get(key);
+  if (mem && mem.expiresAtMs > Date.now()) {
+    return mem.call;
+  }
+  inMemoryActiveGroupCalls.delete(key);
+
+  const remote = await getCachedActiveGroupCall(schoolId, roomId);
+  if (remote) {
+    inMemoryActiveGroupCalls.set(key, {
+      call: remote,
+      expiresAtMs: Date.now() + ROOM_MEETING_TTL_SECONDS * 1000,
+    });
+    return remote;
+  }
+  return null;
+}
+
+export async function setActiveGroupRoomCall(
+  schoolId: string,
+  roomId: string,
+  call: CommsActiveRoomCallDTO,
+): Promise<void> {
+  inMemoryActiveGroupCalls.set(memoryKey(schoolId, roomId), {
+    call,
+    expiresAtMs: Date.now() + ROOM_MEETING_TTL_SECONDS * 1000,
+  });
+  await setCachedActiveGroupCall(schoolId, roomId, call, ROOM_MEETING_TTL_SECONDS);
+}
+
+export async function clearActiveGroupRoomCall(schoolId: string, roomId: string): Promise<void> {
+  inMemoryActiveGroupCalls.delete(memoryKey(schoolId, roomId));
+  await clearCachedActiveGroupCall(schoolId, roomId);
+}
+
+export async function listActiveGroupRoomCallsForRooms(
+  schoolId: string,
+  roomIds: string[],
+): Promise<Record<string, CommsActiveRoomCallDTO>> {
+  const entries = await Promise.all(
+    roomIds.map(async (rid) => {
+      const active = await getActiveGroupRoomCall(schoolId, rid);
+      return active ? ([rid, active] as const) : null;
+    }),
+  );
+  const out: Record<string, CommsActiveRoomCallDTO> = {};
+  for (const entry of entries) {
+    if (entry) out[entry[0]] = entry[1];
+  }
+  return out;
+}
+
 export function resetRealtimeKitCacheForTests(): void {
   inMemoryRoomMeetings.clear();
+  inMemoryActiveGroupCalls.clear();
 }
 
 export async function issueRealtimeKitRoomSession(params: {
   schoolId: string;
   roomId: string;
+  roomType?: "CLASS" | "GROUP" | "DM";
   roomTitle?: string;
   callType: "AUDIO" | "VIDEO";
   userId: string;
   userName: string;
   role: string;
+  meetingIdOverride?: string | null;
   fetchImpl?: typeof fetch;
 }): Promise<
   | (RealtimeKitCallSessionGrant & { isNewMeeting: boolean })
@@ -84,18 +151,23 @@ export async function issueRealtimeKitRoomSession(params: {
     };
   }
 
-  const isHostRole =
-    params.role === "TEACHER" ||
-    params.role === "ADMIN" ||
-    params.role === "PRINCIPAL" ||
-    params.role === "STAFF" ||
-    params.role === "PLATFORM_SUPER_ADMIN" ||
-    params.role === "COMPANY_ADMIN";
+  const isGroupOrClass = params.roomType === "GROUP" || params.roomType === "CLASS";
+  // In Group / Class calls only TEACHER holds host privileges; all other members join as participants.
+  const isHostRole = isGroupOrClass
+    ? params.role === "TEACHER"
+    : params.role === "TEACHER" ||
+      params.role === "ADMIN" ||
+      params.role === "PRINCIPAL" ||
+      params.role === "STAFF" ||
+      params.role === "PLATFORM_SUPER_ADMIN" ||
+      params.role === "COMPANY_ADMIN";
   const presetName = isHostRole
     ? config.hostPreset || DEFAULT_REALTIMEKIT_HOST_PRESET
     : config.participantPreset || DEFAULT_REALTIMEKIT_PARTICIPANT_PRESET;
 
-  let meetingId = await resolveCachedRoomMeetingId(params.schoolId, params.roomId);
+  let meetingId =
+    params.meetingIdOverride?.trim() ||
+    (await resolveCachedRoomMeetingId(params.schoolId, params.roomId));
   let isNewMeeting = false;
 
   if (meetingId) {
@@ -108,6 +180,7 @@ export async function issueRealtimeKitRoomSession(params: {
         presetName,
         fetchImpl: params.fetchImpl,
       });
+      await cacheRoomMeetingId(params.schoolId, params.roomId, meetingId);
       return {
         configured: true,
         provider: "REALTIMEKIT",

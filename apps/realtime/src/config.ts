@@ -63,13 +63,16 @@ export function loadRealtimeConfig(): RealtimeConfig {
     .filter(Boolean);
 
   const configuredSecret = process.env.SOCKET_TOKEN_SECRET?.trim() || "";
+  const normalizedEnv = nodeEnv.trim().toLowerCase();
+  const isDevOrTest = normalizedEnv === "development" || normalizedEnv === "test";
   const fallbackSecret =
-    nodeEnv === "production"
+    normalizedEnv === "production"
       ? ""
-      : process.env.AUTH_SECRET?.trim() || "dev-only-comms-ticket-secret-change-in-production";
+      : process.env.AUTH_SECRET?.trim() ||
+        (isDevOrTest ? "dev-only-comms-ticket-secret-change-in-production" : "");
   const socketTokenSecret = configuredSecret || fallbackSecret;
   if (!socketTokenSecret || socketTokenSecret.length < 16) {
-    throw new Error("SOCKET_TOKEN_SECRET (min 16 chars) is required in production.");
+    throw new Error("SOCKET_TOKEN_SECRET (min 16 chars) is required outside local development/test.");
   }
 
   const ringEnv = Number(process.env.COMMS_RING_TIMEOUT_SECONDS || "45");

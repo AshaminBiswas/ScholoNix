@@ -11,6 +11,7 @@ export function isOriginAllowed(
   origin: string | null,
   corsOriginsRaw: string | undefined,
   requestUrl?: URL,
+  allowDevOrigins = false,
 ): boolean {
   if (!origin) return true; // Native mobile clients without Origin header
   const trimmed = origin.trim();
@@ -38,6 +39,16 @@ export function isOriginAllowed(
     .filter(Boolean);
   if (configured.includes(trimmed)) return true;
   if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(trimmed)) return true;
+  if (allowDevOrigins) {
+    if (
+      /^https?:\/\/(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/i.test(
+        trimmed,
+      )
+    ) {
+      return true;
+    }
+    if (/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i.test(trimmed)) return true;
+  }
   if (/^https:\/\/([a-z0-9-]+\.)?scholonix\.com$/i.test(trimmed)) return true;
   return false;
 }

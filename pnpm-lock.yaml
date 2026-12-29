@@ -11,6 +11,15 @@ importers:
       '@cloudflare/realtimekit':
         specifier: ^2.2.0
         version: 2.2.0
+      '@cloudflare/realtimekit-react':
+        specifier: 2.2.0
+        version: 2.2.0(react@19.3.1)
+      '@cloudflare/realtimekit-react-ui':
+        specifier: 2.2.0
+        version: 2.2.0
+      '@cloudflare/realtimekit-ui-addons':
+        specifier: 0.2.0
+        version: 0.2.0(@cloudflare/realtimekit-ui@2.2.0)(@cloudflare/realtimekit@2.2.0)
       '@imagekit/next':
         specifier: ^2.1.6
         version: 2.1.6(next@15.5.29(@playwright/test@1.65.1)(@types/node@22.20.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
@@ -532,6 +541,15 @@ importers:
       '@cloudflare/realtimekit':
         specifier: ^2.2.0
         version: 2.2.0
+      '@cloudflare/realtimekit-react':
+        specifier: 2.2.0
+        version: 2.2.0(react@19.3.1)
+      '@cloudflare/realtimekit-react-ui':
+        specifier: 2.2.0
+        version: 2.2.0
+      '@cloudflare/realtimekit-ui-addons':
+        specifier: 0.2.0
+        version: 0.2.0(@cloudflare/realtimekit-ui@2.2.0)(@cloudflare/realtimekit@2.2.0)
       '@scholonix/comms-contracts':
         specifier: workspace:*
         version: link:../comms-contracts
@@ -1024,6 +1042,26 @@ packages:
       '@expo/config-plugins': '*'
       react: '>=19.0.0'
       react-native: '>=0.84.0'
+
+  '@cloudflare/realtimekit-react-ui@2.2.0':
+    resolution: {integrity: sha512-GtgEGmlY5XlUAHOEtL1O2deG7vwEDqsCcgx2Zjv4jDgnR664QsMLFCMZGU9df1mbSYlcR75wRrp4iemc1P5PTA==}
+
+  '@cloudflare/realtimekit-react@2.2.0':
+    resolution: {integrity: sha512-BMMy1JWhTZeDMBcbHvwwed7nEF0BkMvjE80vGUJDNNzPG81/CGPfBW2dz+w1FiegvvW8tszIAjiSSTDEyQ6yyQ==}
+    peerDependencies:
+      react: '>=16.8.6'
+
+  '@cloudflare/realtimekit-ui-addons@0.2.0':
+    resolution: {integrity: sha512-Rqx8gDDM1cBntoMvQL4W0xXo1/zby67gs1vcptMTUIJ5qpx6b/RWkevamjrpaVNFYR3d3o8IoEe1Xr8ow2Gm/w==}
+    peerDependencies:
+      '@cloudflare/realtimekit': '>=1.0.1'
+      '@cloudflare/realtimekit-ui': '>=1.0.1'
+
+  '@cloudflare/realtimekit-ui@2.2.0':
+    resolution: {integrity: sha512-XQGaM2D1d7kFFpE+akI9yfs++AqjbmAJUy6T+0d7COv+dwiEdwzJ/IDPTKHxDCAzQnyk6F47TO0Tn6zLjqbrfQ==}
+
+  '@cloudflare/realtimekit-virtual-background@0.0.2':
+    resolution: {integrity: sha512-4rP9zswpnDwizlfZdf/Ym4AzZiKCQedK4/BqkWhxqk05SKCYNp9nIW+OEot/2dVJgA5/O9mR3X5hoZ5/EGURhw==}
 
   '@cloudflare/realtimekit@2.1.0':
     resolution: {integrity: sha512-RPd5aCnkz5uuJUb/9mwkNsLgM6jQRosmCStQFBM2aM+lWsIVQyUT3XjvzQfE6JKmtO7adY+QaCZiU5P3DnIZdg==}
@@ -1594,6 +1632,15 @@ packages:
 
   '@fastify/proxy-addr@5.1.3':
     resolution: {integrity: sha512-ptgIgB+abBNTs5lsKNvFaKMCauPaTOE6ZIjxJr3FxCLehmYQQKYGg4srwwNICR9QQlFrYw59jWAo+i9GalVCaw==}
+
+  '@floating-ui/core@1.8.1':
+    resolution: {integrity: sha512-ICELHXRERaMRzWhB8/3NbOyS+2C/bCmb1xblaZnXoI8Uv5L1vRLtw7ZHKKWC3OXstsWfBxQQRYFWnJbE4pR1lA==}
+
+  '@floating-ui/dom@1.8.1':
+    resolution: {integrity: sha512-KNnegGZCJPfvsRRI8EdkX2iV2VLeUgpRg2H7kN4a7YlYLHP1bT3KtN9PDMVdHRbKVSNiZTtyo+fLuVWFJ+RvxQ==}
+
+  '@floating-ui/utils@0.2.13':
+    resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4626,6 +4673,9 @@ packages:
   harfbuzzjs@0.10.0:
     resolution: {integrity: sha512-SN8LVwCOzvTq3OPNd0+EAghgXugItz56wst567D1vs7LnnKGWprhi3EG58aVOBwhN8HEbQxL4I9NDWkcXUutRw==}
 
+  hark@1.2.3:
+    resolution: {integrity: sha512-u68vz9SCa38ESiFJSDjqK8XbXqWzyot7Cj6Y2b6jk2NJ+II3MY2dIrLMg/kjtIAun4Y1DHF/20hfx4rq1G5GMg==}
+
   has-bigints@1.1.0:
     resolution: {integrity: sha512-R3pbpkcIqv2Pm3dUwgjclDRVmWpTJW2DcMzcIhEXEx1oh/CEMObMm3KLmRJOdvhM7o4uQBnwr8pzRK2sJWIqfg==}
     engines: {node: '>= 0.4'}
@@ -4667,6 +4717,9 @@ packages:
   hex-rgb@4.3.0:
     resolution: {integrity: sha512-Ox1pJVrDCyGHMG9CFg1tmrRUMRPRsAWYc/PinY0XzJU4K7y7vjNoLKIQ7BR5UJMCxNN8EM1MNDmHWA/B3aZUuw==}
     engines: {node: '>=6'}
+
+  hls.js@1.7.5:
+    resolution: {integrity: sha512-QeE7+eC4fQ5LoeUbfg86tf6M5Nr9LMPMtRCRN42SsKM7AAKGjNULFFlWfKlNZDtBbFBmwQ8VM/pKIcx7TvNE5g==}
 
   hosted-git-info@7.0.2:
     resolution: {integrity: sha512-puUZAUKT5m8Zzvs72XWy3HtvVbTWljRE66cP60bxJzAqf2DgICo7lYTY2IHUmLnNpjYvw5bvmoHvPc0QO2a62w==}
@@ -5089,6 +5142,9 @@ packages:
   locate-path@6.0.0:
     resolution: {integrity: sha512-iPZK6eYjbxRu3uB4/WZ3EsEIMJFMqAoopl3R+zuq0UjcAm/MO6KCweDgPfP3elTztoKP3KtnVHxTn2NHBSDVUw==}
     engines: {node: '>=10'}
+
+  lodash-es@4.18.1:
+    resolution: {integrity: sha512-J8xewKD/Gk22OZbhpOVSwcs60zhd95ESDwezOFuA3/099925PdHJ7OFHNTGtajL3AlZkykD32HykiMo+BIBI8A==}
 
   lodash.debounce@4.0.8:
     resolution: {integrity: sha512-FT1yDzDYEoYWhnSGnpE/4Kj1fLZkDFyqRb7fNt6FdYOSxlUWAtp42Eh6Wb0rGIv/m9Bgo7x4GhQbm5Ys4SG5ow==}
@@ -6113,6 +6169,9 @@ packages:
   require-main-filename@2.0.0:
     resolution: {integrity: sha512-NKN5kMDylKuldxYLSUfrbo5Tuzh4hd+2E8NPPX02mZtn1VuREQToYe/ZdlJy+J3uCpfaiGF05e7B8W0iXbQHmg==}
 
+  resize-observer-polyfill@1.5.1:
+    resolution: {integrity: sha512-LwZrotdHOo12nQuZlHEmtuXdqGoOD0OhaxopaNFxWzInpEgaLWoVuAMbTzixuosCx2nEG58ngzW3vxdWoxIgdg==}
+
   resolve-from@4.0.0:
     resolution: {integrity: sha512-pb/MYmXstAkysRFx8piNI1tGFNQIFA3vkE3Gq4EuA1dF6gHp/+vgZqsCGJapvy8N3Q+4o7FwvquPJcnZ7RYy4g==}
     engines: {node: '>=4'}
@@ -6955,6 +7014,9 @@ packages:
     engines: {node: '>=20.11'}
     hasBin: true
 
+  wildemitter@1.2.1:
+    resolution: {integrity: sha512-UMmSUoIQSir+XbBpTxOTS53uJ8s/lVhADCkEbhfRjUGFDPme/XGOb0sBWLx5sTz7Wx/2+TlAw1eK9O5lw5PiEw==}
+
   word-wrap@1.2.5:
     resolution: {integrity: sha512-BN22B5eaMMI9UMtjrGd5g5eCYPpCPDUy0FJXbYsaT5zYxjFOckS53SQDE3pWkVoWpHXVb3BrYcEN4Twa55B5cA==}
     engines: {node: '>=0.10.0'}
@@ -7680,6 +7742,31 @@ snapshots:
       react-native-url-polyfill: 1.3.0(react-native@0.88.2(@babel/core@7.29.19)(@react-native/metro-config@0.88.2(@babel/core@7.29.19))(@types/react@19.3.0)(react@19.3.1))
       text-encoding-polyfill: 0.6.7
 
+  '@cloudflare/realtimekit-react-ui@2.2.0':
+    dependencies:
+      '@cloudflare/realtimekit-ui': 2.2.0
+
+  '@cloudflare/realtimekit-react@2.2.0(react@19.3.1)':
+    dependencies:
+      '@cloudflare/realtimekit': 2.2.0
+      react: 19.3.1
+
+  '@cloudflare/realtimekit-ui-addons@0.2.0(@cloudflare/realtimekit-ui@2.2.0)(@cloudflare/realtimekit@2.2.0)':
+    dependencies:
+      '@cloudflare/realtimekit': 2.2.0
+      '@cloudflare/realtimekit-ui': 2.2.0
+      '@cloudflare/realtimekit-virtual-background': 0.0.2
+
+  '@cloudflare/realtimekit-ui@2.2.0':
+    dependencies:
+      '@floating-ui/dom': 1.8.1
+      hark: 1.2.3
+      hls.js: 1.7.5
+      lodash-es: 4.18.1
+      resize-observer-polyfill: 1.5.1
+
+  '@cloudflare/realtimekit-virtual-background@0.0.2': {}
+
   '@cloudflare/realtimekit@2.1.0':
     dependencies:
       '@protobuf-ts/runtime': 2.11.1
@@ -8351,6 +8438,17 @@ snapshots:
     dependencies:
       '@fastify/forwarded': 3.1.2
       ipaddr.js: 2.5.0
+
+  '@floating-ui/core@1.8.1':
+    dependencies:
+      '@floating-ui/utils': 0.2.13
+
+  '@floating-ui/dom@1.8.1':
+    dependencies:
+      '@floating-ui/core': 1.8.1
+      '@floating-ui/utils': 0.2.13
+
+  '@floating-ui/utils@0.2.13': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -11473,6 +11571,10 @@ snapshots:
 
   harfbuzzjs@0.10.0: {}
 
+  hark@1.2.3:
+    dependencies:
+      wildemitter: 1.2.1
+
   has-bigints@1.1.0: {}
 
   has-flag@3.0.0: {}
@@ -11502,6 +11604,8 @@ snapshots:
   hermes-compiler@260318099.0.5: {}
 
   hex-rgb@4.3.0: {}
+
+  hls.js@1.7.5: {}
 
   hosted-git-info@7.0.2:
     dependencies:
@@ -11923,6 +12027,8 @@ snapshots:
   locate-path@6.0.0:
     dependencies:
       p-locate: 5.0.0
+
+  lodash-es@4.18.1: {}
 
   lodash.debounce@4.0.8: {}
 
@@ -13196,6 +13302,8 @@ snapshots:
 
   require-main-filename@2.0.0: {}
 
+  resize-observer-polyfill@1.5.1: {}
+
   resolve-from@4.0.0: {}
 
   resolve-from@5.0.0: {}
@@ -14135,6 +14243,8 @@ snapshots:
       isexe: 2.0.0
 
   why-is-node-running@3.2.1: {}
+
+  wildemitter@1.2.1: {}
 
   word-wrap@1.2.5: {}
 

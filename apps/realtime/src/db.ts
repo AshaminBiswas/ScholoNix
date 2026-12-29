@@ -19,10 +19,13 @@ export function getRealtimeDb(): PrismaClient | null {
   poolInstance = new Pool({
     connectionString: process.env.DATABASE_URL,
     max: 15,
-    idleTimeoutMillis: 60_000,
-    connectionTimeoutMillis: 5_000,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 15_000,
     keepAlive: true,
     keepAliveInitialDelayMillis: 10_000,
+  });
+  poolInstance.on("error", () => {
+    // Evict silently dropped idle cloud Postgres connections without crashing the process
   });
   const adapter = new PrismaPg(poolInstance);
   prismaInstance = new PrismaClient({ adapter });

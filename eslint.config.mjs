@@ -15,6 +15,7 @@ const eslintConfig = [
       ".next/**",
       ".vinext/**",
       ".cloudflare/**",
+      "public/rtk-ui/**",
       "dist/**",
       "node_modules/**",
       "coverage/**",
@@ -79,6 +80,12 @@ const eslintConfig = [
           ],
         },
       ],
+    },
+  },
+  {
+    files: ["**/*.cjs"],
+    rules: {
+      "@typescript-eslint/no-require-imports": "off",
     },
   },
 ];

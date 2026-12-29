@@ -15,10 +15,12 @@ import {
   createRealtimeKitCallSession,
   hasRealtimeKitConfigured,
   PLATFORM_MONITOR_ROOM,
+  resolveCommsIceServers,
   resolveRealtimeKitConfig,
   socketCallIdSchema,
   socketCallInitiateSchema,
   socketCallMediaStateSchema,
+  socketCallSignalSchema,
   socketDeleteMessageSchema,
   socketEditMessageSchema,
   socketJoinRoomSchema,
@@ -28,10 +30,12 @@ import {
   socketSendMessageSchema,
   socketSyncCatchupSchema,
   socketTypingSchema,
+  validateSocketCallInitiation,
   type ClientToServerEvents,
   type CommsAttachmentSummary,
   type CommsBridgeEvent,
   type CommsMessageDTO,
+  type CommsRtcProvider,
   type ServerToClientEvents,
   type SocketTicketClaims,
 } from "@scholonix/comms-contracts";
@@ -54,6 +58,7 @@ interface ActiveCallState {
   roomId: string;
   callType: "AUDIO" | "VIDEO";
   scope: "DM" | "GROUP" | "CLASS" | "TRIP" | "SUPPORT" | "INTERNAL";
+  rtcProvider: CommsRtcProvider;
   tripId: string | null;
   callerUserId: string;
   callerName: string;
@@ -420,10 +425,14 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
           /^https?:\/\/(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/i.test(
             origin,
           );
+        const isDevTunnel =
+          config.nodeEnv !== "production" &&
+          /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i.test(origin);
         if (
           config.corsOrigins.includes(origin) ||
           /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin) ||
           isDevLan ||
+          isDevTunnel ||
           /^https:\/\/([a-z0-9-]+\.)?scholonix\.com$/i.test(origin)
         ) {
           return cb(null, true);
@@ -550,6 +559,57 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
           const call = activeCalls.get(evt.callId);
           if (call) {
             finalizeCall(call, "ENDED", null, evt.reason);
+          }
+          break;
+        }
+        case "GROUP_CALL_RING": {
+          if (!activeCalls.has(evt.callId)) {
+            activeCalls.set(evt.callId, {
+              callId: evt.callId,
+              schoolId: evt.schoolId,
+              surface: "school",
+              roomId: evt.roomId,
+              callType: evt.callType,
+              scope: evt.scope,
+              rtcProvider: "REALTIMEKIT",
+              tripId: null,
+              callerUserId: evt.caller.userId,
+              callerName: evt.caller.name,
+              callerRole: evt.caller.role,
+              targetUserIds: evt.targetUserIds,
+              acceptedUserIds: new Set([evt.caller.userId]),
+              meetingId: evt.meetingId,
+              participantTokens: {},
+              status: "RINGING",
+              startedAtMs: Date.parse(evt.startedAt) || Date.now(),
+              answeredAtMs: Date.now(),
+              ringTimer: null,
+            });
+            broadcastCallStats();
+          }
+          for (const targetId of evt.targetUserIds) {
+            if (targetId === evt.caller.userId) continue;
+            io.to(buildTenantUserRoom(evt.schoolId, targetId)).emit("call:incoming", {
+              callId: evt.callId,
+              roomId: evt.roomId,
+              roomTitle: evt.roomTitle,
+              callType: evt.callType,
+              scope: evt.scope,
+              tripId: null,
+              caller: evt.caller,
+              rtcProvider: "REALTIMEKIT",
+              meetingId: evt.meetingId,
+              authToken: "",
+              ringTimeoutSeconds: config.ringTimeoutSeconds,
+              startedAt: evt.startedAt,
+            });
+          }
+          break;
+        }
+        case "GROUP_CALL_ENDED": {
+          const call = activeCalls.get(evt.callId);
+          if (call) {
+            finalizeCall(call, "ENDED", evt.endedByUserId, evt.reason);
           }
           break;
         }
@@ -1494,18 +1554,19 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
       if (!access.allowed) {
         return ack?.({ ok: false, code: "FORBIDDEN", error: "Access denied to call room." });
       }
-      if (access.isLocked) {
-        return ack?.({ ok: false, code: "ROOM_LOCKED", error: "Calls are disabled while room is locked." });
-      }
-      // Driver safety rule: audio-only while driving
-      if (
-        (actor.normalizedRole === "DRIVER" || access.subtype === "TRIP_CHAT") &&
-        parsed.data.callType === "VIDEO"
-      ) {
+      const policyCheck = validateSocketCallInitiation({
+        actorRole: actor.normalizedRole,
+        roomType: access.roomType,
+        subtype: access.subtype,
+        scope: parsed.data.scope,
+        isLocked: access.isLocked,
+        callType: parsed.data.callType,
+      });
+      if (!policyCheck.ok) {
         return ack?.({
           ok: false,
-          code: "DRIVER_VIDEO_DISABLED",
-          error: "Video calling is disabled for driver safety. Use audio call instead.",
+          code: policyCheck.code,
+          error: policyCheck.error,
         });
       }
 
@@ -1514,16 +1575,6 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
       );
       if (targetUserIds.length === 0) {
         return ack?.({ ok: false, code: "NO_TARGETS", error: "No callee specified." });
-      }
-
-      const rtkConfig = resolveRealtimeKitConfig();
-      if (!rtkConfig) {
-        return ack?.({
-          ok: false,
-          code: "RTC_NOT_CONFIGURED",
-          error:
-            "Cloudflare RealtimeKit is not configured. Set CF_ACCOUNT_ID, CF_REALTIME_APP_ID, and CF_API_TOKEN.",
-        });
       }
 
       let callId = randomUUID();
@@ -1537,21 +1588,49 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
               ? "GROUP"
               : "DM");
 
-      let rtkSession: Awaited<ReturnType<typeof createRealtimeKitCallSession>>;
-      try {
-        rtkSession = await createRealtimeKitCallSession({
-          config: rtkConfig,
-          title: `ScholoNix · ${access.roomTitle || "Call"}`,
-          hostUser: { userId: actor.sub, name: actor.displayName },
-          participants: targetUserIds.map((uid) => ({ userId: uid, name: "Member" })),
-        });
-      } catch (err) {
-        logger.error({ err, roomId: parsed.data.roomId }, "Failed to create RealtimeKit call session");
-        return ack?.({
-          ok: false,
-          code: "RTC_UPSTREAM_ERROR",
-          error: err instanceof Error ? err.message : "Could not create Cloudflare RealtimeKit call.",
-        });
+      const isGroupOrClass =
+        scope === "GROUP" ||
+        scope === "CLASS" ||
+        access.roomType === "GROUP" ||
+        access.roomType === "CLASS" ||
+        targetUserIds.length > 1;
+      const rtcProvider: CommsRtcProvider = isGroupOrClass ? "REALTIMEKIT" : "WEBRTC";
+
+      let meetingId = "";
+      let hostAuthToken = "";
+      let participantTokens: Record<string, string> = {};
+
+      if (rtcProvider === "REALTIMEKIT") {
+        const rtkConfig = resolveRealtimeKitConfig();
+        if (!rtkConfig) {
+          return ack?.({
+            ok: false,
+            code: "RTC_NOT_CONFIGURED",
+            error:
+              "Cloudflare RealtimeKit is not configured for group calls. Set CF_ACCOUNT_ID, CF_REALTIME_APP_ID, and CF_API_TOKEN.",
+          });
+        }
+        try {
+          const rtkSession = await createRealtimeKitCallSession({
+            config: rtkConfig,
+            title: `ScholoNix · ${access.roomTitle || "Call"}`,
+            hostUser: { userId: actor.sub, name: actor.displayName },
+            participants: targetUserIds.map((uid) => ({ userId: uid, name: "Member" })),
+          });
+          meetingId = rtkSession.meetingId;
+          hostAuthToken = rtkSession.hostAuthToken;
+          participantTokens = {
+            [actor.sub]: rtkSession.hostAuthToken,
+            ...rtkSession.participantTokens,
+          };
+        } catch (err) {
+          logger.error({ err, roomId: parsed.data.roomId }, "Failed to create RealtimeKit call session");
+          return ack?.({
+            ok: false,
+            code: "RTC_UPSTREAM_ERROR",
+            error: err instanceof Error ? err.message : "Could not create Cloudflare RealtimeKit call.",
+          });
+        }
       }
 
       if (actor.surface === "school" && actor.schoolId && hasDatabaseUrl()) {
@@ -1565,6 +1644,9 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
             }
             if (parsed.data.callType === "VIDEO" && !settings.videoCallsEnabled) {
               throw new Error("Video calls are disabled for this school.");
+            }
+            if ((scope === "GROUP" || scope === "CLASS") && !settings.groupCallsEnabled) {
+              throw new Error("Group/class calls are disabled by your school policy.");
             }
             if (
               actor.normalizedRole === "STUDENT" &&
@@ -1595,6 +1677,11 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
         callId = dbCall.id;
       }
 
+      const callerIce =
+        rtcProvider === "WEBRTC"
+          ? await resolveCommsIceServers({ userId: actor.sub })
+          : null;
+
       const callState: ActiveCallState = {
         callId,
         schoolId: actor.schoolId,
@@ -1602,17 +1689,15 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
         roomId: parsed.data.roomId,
         callType: parsed.data.callType,
         scope,
+        rtcProvider,
         tripId: parsed.data.tripId ?? access.tripId,
         callerUserId: actor.sub,
         callerName: actor.displayName,
         callerRole: actor.normalizedRole,
         targetUserIds,
         acceptedUserIds: new Set([actor.sub]),
-        meetingId: rtkSession.meetingId,
-        participantTokens: {
-          [actor.sub]: rtkSession.hostAuthToken,
-          ...rtkSession.participantTokens,
-        },
+        meetingId,
+        participantTokens,
         status: "RINGING",
         startedAtMs: Date.now(),
         answeredAtMs: null,
@@ -1628,7 +1713,11 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
           actor.surface === "school" && actor.schoolId
             ? buildTenantUserRoom(actor.schoolId, targetId)
             : buildPlatformAdminRoom(targetId);
-        const targetToken = rtkSession.participantTokens[targetId] ?? "";
+        const targetToken = participantTokens[targetId] ?? "";
+        const targetIce =
+          rtcProvider === "WEBRTC"
+            ? await resolveCommsIceServers({ userId: targetId })
+            : null;
         io.to(targetRoom).emit("call:incoming", {
           callId,
           roomId: parsed.data.roomId,
@@ -1641,9 +1730,10 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
             name: actor.displayName,
             role: actor.normalizedRole,
           },
-          rtcProvider: "REALTIMEKIT",
-          meetingId: rtkSession.meetingId,
+          rtcProvider,
+          meetingId,
           authToken: targetToken,
+          ...(targetIce ? { iceServers: targetIce.iceServers } : {}),
           ringTimeoutSeconds: config.ringTimeoutSeconds,
           startedAt: new Date(callState.startedAtMs).toISOString(),
         });
@@ -1669,9 +1759,10 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
         ok: true,
         data: {
           callId,
-          rtcProvider: "REALTIMEKIT",
-          meetingId: rtkSession.meetingId,
-          authToken: rtkSession.hostAuthToken,
+          rtcProvider,
+          meetingId,
+          authToken: hostAuthToken,
+          ...(callerIce ? { iceServers: callerIce.iceServers } : {}),
         },
       });
     });
@@ -1728,6 +1819,20 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
           peerUserId: actor.sub,
         });
       }
+      if (call.rtcProvider === "WEBRTC") {
+        const ice = await resolveCommsIceServers({ userId: actor.sub });
+        return ack?.({
+          ok: true,
+          data: {
+            callId: call.callId,
+            rtcProvider: "WEBRTC",
+            meetingId: "",
+            authToken: "",
+            iceServers: ice.iceServers,
+          },
+        });
+      }
+
       let authToken = call.participantTokens[actor.sub] ?? "";
       if (!authToken) {
         const rtkConfig = resolveRealtimeKitConfig();
@@ -1780,7 +1885,7 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
         peerUserId: actor.sub,
         reason: parsed.data.reason,
       });
-      if (call.targetUserIds.length <= 1) {
+      if (call.targetUserIds.length <= 1 && call.scope !== "GROUP" && call.scope !== "CLASS") {
         finalizeCall(call, "DECLINED", actor.sub, parsed.data.reason || "DECLINED");
       }
     });
@@ -1804,6 +1909,41 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
       }
     });
 
+    socket.on("call:signal", (raw) => {
+      const parsed = socketCallSignalSchema.safeParse(raw);
+      if (!parsed.success) return;
+      const call = activeCalls.get(parsed.data.callId);
+      if (!call || call.schoolId !== actor.schoolId) return;
+      const allParticipants = new Set<string>([call.callerUserId, ...call.targetUserIds]);
+      if (!allParticipants.has(actor.sub)) return;
+
+      const recipients: string[] = [];
+      if (
+        parsed.data.targetUserId &&
+        parsed.data.targetUserId !== actor.sub &&
+        allParticipants.has(parsed.data.targetUserId)
+      ) {
+        recipients.push(parsed.data.targetUserId);
+      } else {
+        for (const uid of allParticipants) {
+          if (uid !== actor.sub) recipients.push(uid);
+        }
+      }
+
+      for (const uid of recipients) {
+        const destRoom =
+          call.surface === "school" && call.schoolId
+            ? buildTenantUserRoom(call.schoolId, uid)
+            : buildPlatformAdminRoom(uid);
+        io.to(destRoom).emit("call:signal", {
+          callId: call.callId,
+          roomId: call.roomId,
+          fromUserId: actor.sub,
+          signal: parsed.data.signal,
+        });
+      }
+    });
+
     socket.on("call:sync", async (_raw, ack) => {
       const now = Date.now();
       const calls = [];
@@ -1812,6 +1952,34 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
         if (call.status !== "RINGING") continue;
         if (call.surface !== actor.surface || call.schoolId !== actor.schoolId) continue;
         if (!call.targetUserIds.includes(actor.sub)) continue;
+        const elapsedSec = Math.floor((now - call.startedAtMs) / 1000);
+        const remainingSec = Math.max(1, config.ringTimeoutSeconds - elapsedSec);
+
+        if (call.rtcProvider === "WEBRTC") {
+          const ice = await resolveCommsIceServers({ userId: actor.sub });
+          const access = await verifyRoomAccess(actor, call.roomId);
+          calls.push({
+            callId: call.callId,
+            roomId: call.roomId,
+            roomTitle: access.roomTitle || "Conversation",
+            callType: call.callType,
+            scope: call.scope,
+            tripId: call.tripId,
+            caller: {
+              userId: call.callerUserId,
+              name: call.callerName,
+              role: call.callerRole,
+            },
+            rtcProvider: "WEBRTC" as const,
+            meetingId: "",
+            authToken: "",
+            iceServers: ice.iceServers,
+            ringTimeoutSeconds: remainingSec,
+            startedAt: new Date(call.startedAtMs).toISOString(),
+          });
+          continue;
+        }
+
         let authToken = call.participantTokens[actor.sub] ?? "";
         if (!authToken && rtkConfig && call.meetingId) {
           try {
@@ -1828,8 +1996,6 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
           }
         }
         if (!authToken || !call.meetingId) continue;
-        const elapsedSec = Math.floor((now - call.startedAtMs) / 1000);
-        const remainingSec = Math.max(1, config.ringTimeoutSeconds - elapsedSec);
         const access = await verifyRoomAccess(actor, call.roomId);
         calls.push({
           callId: call.callId,
@@ -1859,6 +2025,10 @@ export function createRealtimeServer(overrides?: Partial<RealtimeConfig>): Realt
       const call = activeCalls.get(parsed.data.callId);
       if (!call || call.schoolId !== actor.schoolId) return;
       if (call.callerUserId !== actor.sub && !call.targetUserIds.includes(actor.sub)) return;
+      if ((call.scope === "GROUP" || call.scope === "CLASS") && call.callerUserId !== actor.sub) {
+        call.acceptedUserIds.delete(actor.sub);
+        return;
+      }
       const reason = parsed.data.reason?.trim() || "";
       const isTechnicalFailure =
         Boolean(reason) &&
