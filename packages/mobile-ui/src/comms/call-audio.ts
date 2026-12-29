@@ -1,4 +1,4 @@
-import { NativeModules, Platform } from "react-native";
+import { DeviceEventEmitter, NativeModules, Platform } from "react-native";
 import { installNativeCallBridge, setBridgePreferredSpeaker } from "./rn-call-bridge";
 
 /**
@@ -17,6 +17,9 @@ import { installNativeCallBridge, setBridgePreferredSpeaker } from "./rn-call-br
 interface ScholoNixCallAudioLike {
   start?: (preferSpeaker: boolean) => void;
   setSpeakerOn?: (speakerOn: boolean) => void;
+  setCallForegroundInfo?: (title: string, isVideo: boolean) => void;
+  clearCallForegroundInfo?: () => void;
+  enterPictureInPicture?: (isVideo: boolean) => void;
   stop?: () => void;
 }
 
@@ -153,6 +156,7 @@ export async function resetCallAudioMode(): Promise<void> {
   const snx = getNativeCallAudio();
   if (snx) {
     try {
+      snx.clearCallForegroundInfo?.();
       snx.stop?.();
     } catch {
       // Ignore cleanup errors
@@ -170,4 +174,58 @@ export async function resetCallAudioMode(): Promise<void> {
   } catch {
     // Ignore cleanup errors
   }
+}
+
+/**
+ * Updates the Android foreground service notification & auto-PiP state so calls
+ * keep running seamlessly (WhatsApp-style) when the user switches to another app.
+ */
+export function setNativeCallForegroundInfo(params: {
+  active: boolean;
+  isVideo: boolean;
+  title?: string;
+}): void {
+  if (Platform.OS !== "android") return;
+  const snx = getNativeCallAudio();
+  if (!snx) return;
+  try {
+    if (params.active) {
+      snx.setCallForegroundInfo?.(params.title || "ScholoNix Call", params.isVideo);
+    } else {
+      snx.clearCallForegroundInfo?.();
+    }
+  } catch {
+    // Ignore unsupported ROM states
+  }
+}
+
+/**
+ * Triggers Android Activity Picture-in-Picture (PiP) floating video window immediately.
+ */
+export function enterNativeCallPip(isVideo: boolean): boolean {
+  if (Platform.OS !== "android") return false;
+  const snx = getNativeCallAudio();
+  if (!snx?.enterPictureInPicture) return false;
+  try {
+    snx.enterPictureInPicture(isVideo);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Subscribes to Android Picture-in-Picture mode transitions emitted by `MainActivity`.
+ */
+export function subscribeNativePipMode(onChange: (active: boolean) => void): () => void {
+  if (Platform.OS !== "android") return () => {};
+  const sub = DeviceEventEmitter.addListener(
+    "ScholoNixPipModeChanged",
+    (event: { active?: boolean } | undefined) => {
+      onChange(Boolean(event?.active));
+    },
+  );
+  return () => {
+    sub.remove();
+  };
 }

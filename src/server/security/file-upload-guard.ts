@@ -18,8 +18,10 @@ export type SupportedUploadExtension =
   | "txt"
   | "md"
   | "docx"
+  | "xlsx"
   | "pptx"
   | "doc"
+  | "xls"
   | "ppt"
   | "mp4"
   | "webm"
@@ -38,15 +40,20 @@ function bufferContainsPatternCaseInsensitive(buf: Buffer, needle: string): bool
   return sample.includes(needle.toLowerCase());
 }
 
+const MAX_ZIP_UNCOMPRESSED_BYTES = 500 * 1024 * 1024;
+const MAX_ZIP_ENTRY_RATIO = 100;
+
 /**
- * Extracts filenames from ZIP Local File Headers (`PK\x03\x04`) and Central Directory Headers (`PK\x01\x02`)
- * without decompressing untrusted payloads (immune to zip bombs while inspecting real archive entries).
+ * Extracts filenames and sizes from ZIP Local File Headers (`PK\x03\x04`) and Central Directory
+ * Headers (`PK\x01\x02`) without decompressing untrusted payloads (immune to zip bombs while
+ * inspecting real archive entries for macros, Zip Slip, executables, and disguised Office files).
  */
 function inspectZipContainerEntries(buf: Buffer): {
   entries: string[];
   hasDangerousEntry: string | null;
 } {
   const entries: string[] = [];
+  let totalUncompressed = 0;
   let offset = 0;
 
   while (offset + 30 < buf.length) {
@@ -56,12 +63,27 @@ function inspectZipContainerEntries(buf: Buffer): {
       buf[offset + 2] === ZIP_LOCAL_HEADER_SIG[2] &&
       buf[offset + 3] === ZIP_LOCAL_HEADER_SIG[3]
     ) {
+      const compSize = buf.readUInt32LE(offset + 18);
+      const uncompSize = buf.readUInt32LE(offset + 22);
       const nameLen = buf.readUInt16LE(offset + 26);
       const extraLen = buf.readUInt16LE(offset + 28);
-      const compSize = buf.readUInt32LE(offset + 18);
       if (nameLen > 0 && nameLen < 512 && offset + 30 + nameLen <= buf.length) {
         const entryName = buf.toString("utf8", offset + 30, offset + 30 + nameLen);
         entries.push(entryName);
+        if (uncompSize > 0 && uncompSize !== 0xffffffff) {
+          totalUncompressed += uncompSize;
+          if (
+            uncompSize > 1024 * 1024 &&
+            compSize > 0 &&
+            compSize !== 0xffffffff &&
+            uncompSize / compSize > MAX_ZIP_ENTRY_RATIO
+          ) {
+            return {
+              entries,
+              hasDangerousEntry: `suspicious compression ratio (possible zip bomb) in '${entryName}'`,
+            };
+          }
+        }
       }
       const next = offset + 30 + nameLen + extraLen + compSize;
       offset = next > offset ? next : offset + 4;
@@ -75,18 +97,44 @@ function inspectZipContainerEntries(buf: Buffer): {
       buf[offset + 3] === ZIP_CENTRAL_DIR_SIG[3] &&
       offset + 46 < buf.length
     ) {
+      const compSize = buf.readUInt32LE(offset + 20);
+      const uncompSize = buf.readUInt32LE(offset + 24);
       const nameLen = buf.readUInt16LE(offset + 28);
       const extraLen = buf.readUInt16LE(offset + 30);
       const commentLen = buf.readUInt16LE(offset + 32);
       if (nameLen > 0 && nameLen < 512 && offset + 46 + nameLen <= buf.length) {
         const entryName = buf.toString("utf8", offset + 46, offset + 46 + nameLen);
         entries.push(entryName);
+        if (
+          uncompSize > 1024 * 1024 &&
+          compSize > 0 &&
+          compSize !== 0xffffffff &&
+          uncompSize / compSize > MAX_ZIP_ENTRY_RATIO
+        ) {
+          return {
+            entries,
+            hasDangerousEntry: `suspicious compression ratio (possible zip bomb) in '${entryName}'`,
+          };
+        }
+        if (uncompSize > 0 && uncompSize !== 0xffffffff && uncompSize > MAX_ZIP_UNCOMPRESSED_BYTES) {
+          return {
+            entries,
+            hasDangerousEntry: `archive entry exceeds maximum uncompressed limit ('${entryName}')`,
+          };
+        }
       }
       offset += 46 + nameLen + extraLen + commentLen;
       continue;
     }
 
     offset += 1;
+  }
+
+  if (totalUncompressed > MAX_ZIP_UNCOMPRESSED_BYTES) {
+    return {
+      entries,
+      hasDangerousEntry: "archive exceeds maximum safe uncompressed size (500 MB)",
+    };
   }
 
   for (const rawEntry of entries) {
@@ -101,13 +149,15 @@ function inspectZipContainerEntries(buf: Buffer): {
     const base = lowerEntry.split("/").pop() || "";
     const dotParts = base.split(".");
     if (dotParts.length > 1) {
-      const ext = dotParts[dotParts.length - 1]!;
-      // Allow benign OOXML `.xml` / `.rels` descriptors inside DOCX/PPTX, block executable/HTML/SVG payloads
-      if (
-        ext !== "xml" &&
-        DANGEROUS_SPOOFED_EXTENSIONS.has(ext)
-      ) {
-        return { entries, hasDangerousEntry: `embedded active/executable file '${cleanEntry}'` };
+      for (let i = 1; i < dotParts.length; i += 1) {
+        const partExt = dotParts[i]!;
+        // Allow benign OOXML `.xml` / `.rels` descriptors inside DOCX/XLSX/PPTX, block executable/HTML/SVG/macro payloads
+        if (partExt !== "xml" && DANGEROUS_SPOOFED_EXTENSIONS.has(partExt)) {
+          return {
+            entries,
+            hasDangerousEntry: `embedded active/executable file '${cleanEntry}'`,
+          };
+        }
       }
     }
   }
@@ -115,7 +165,7 @@ function inspectZipContainerEntries(buf: Buffer): {
   return { entries: Array.from(new Set(entries)), hasDangerousEntry: null };
 }
 
-function assertCleanPayloadForType(buf: Buffer, ext: string): void {
+function assertCleanPayloadForType(buf: Buffer, ext: string, tailBuf?: Buffer): void {
   const bytes = new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
 
   if (!matchesExtensionMagicHeader(bytes, ext)) {
@@ -129,9 +179,14 @@ function assertCleanPayloadForType(buf: Buffer, ext: string): void {
 
   if (ext === "png" || ext === "jpg" || ext === "jpeg" || ext === "webp") {
     // Reject polyglot web scripts hidden inside image metadata or trailing payload chunks
+    const tailSample = tailBuf
+      ? tailBuf.subarray(Math.max(0, tailBuf.length - 16_384))
+      : buf.length > 32_768
+        ? buf.subarray(Math.max(0, buf.length - 16_384))
+        : Buffer.alloc(0);
     const headTailScan = Buffer.concat([
       buf.subarray(0, Math.min(buf.length, 32_768)),
-      buf.length > 32_768 ? buf.subarray(Math.max(0, buf.length - 16_384)) : Buffer.alloc(0),
+      tailSample,
     ]);
     if (
       bufferContainsPatternCaseInsensitive(headTailScan, "<script") ||
@@ -149,9 +204,9 @@ function assertCleanPayloadForType(buf: Buffer, ext: string): void {
   if (ext === "pdf") {
     // Reject weaponized PDF active trigger dictionaries
     const scanSample = buf.subarray(0, Math.min(buf.length, 256 * 1024));
-    if (
-      /\/(?:JavaScript|JS|Launch|RichMedia)\b/i.test(scanSample.toString("latin1"))
-    ) {
+    const tailPdf = tailBuf ? tailBuf.subarray(Math.max(0, tailBuf.length - 128 * 1024)) : Buffer.alloc(0);
+    const combinedPdf = tailPdf.length > 0 ? Buffer.concat([scanSample, tailPdf]) : scanSample;
+    if (/\/(?:JavaScript|JS|Launch|RichMedia)\b/i.test(combinedPdf.toString("latin1"))) {
       throw new ValidationError(
         "PDF rejected: embedded JavaScript, Launch actions, or active RichMedia scripts are not permitted.",
       );
@@ -176,19 +231,31 @@ function assertCleanPayloadForType(buf: Buffer, ext: string): void {
     return;
   }
 
-  if (ext === "docx" || ext === "pptx" || ext === "zip") {
-    const { entries, hasDangerousEntry } = inspectZipContainerEntries(buf);
-    if (hasDangerousEntry) {
+  if (ext === "docx" || ext === "xlsx" || ext === "pptx" || ext === "zip") {
+    const headInspect = inspectZipContainerEntries(buf);
+    if (headInspect.hasDangerousEntry) {
       throw new ValidationError(
         ext === "zip"
-          ? `Archive rejected: ${hasDangerousEntry} is not permitted.`
-          : `Office document rejected: ${hasDangerousEntry} is not permitted.`,
+          ? `Archive rejected: ${headInspect.hasDangerousEntry} is not permitted.`
+          : `Office document rejected: ${headInspect.hasDangerousEntry} is not permitted.`,
       );
     }
-    if (ext === "docx" || ext === "pptx") {
+    const tailInspect =
+      tailBuf && tailBuf.length > 0
+        ? inspectZipContainerEntries(tailBuf)
+        : { entries: [] as string[], hasDangerousEntry: null as string | null };
+    if (tailInspect.hasDangerousEntry) {
+      throw new ValidationError(
+        ext === "zip"
+          ? `Archive rejected: ${tailInspect.hasDangerousEntry} is not permitted.`
+          : `Office document rejected: ${tailInspect.hasDangerousEntry} is not permitted.`,
+      );
+    }
+    const entries = Array.from(new Set([...headInspect.entries, ...tailInspect.entries]));
+    if (ext === "docx" || ext === "xlsx" || ext === "pptx") {
       const lowerEntries = entries.map((e) => e.toLowerCase());
       const hasContentTypes = lowerEntries.includes("[content_types].xml");
-      const expectedFolder = ext === "docx" ? "word/" : "ppt/";
+      const expectedFolder = ext === "docx" ? "word/" : ext === "xlsx" ? "xl/" : "ppt/";
       const hasOfficeTree = lowerEntries.some((e) => e.startsWith(expectedFolder));
       if (!hasContentTypes || !hasOfficeTree) {
         throw new ValidationError(
@@ -204,6 +271,70 @@ export interface ValidatedUploadPayload {
   extension: SupportedUploadExtension;
   canonicalMimeType: string;
   sizeBytes: number;
+}
+
+/**
+ * Validates an uploaded object using leading + trailing byte slices (ideal for large 100 MB
+ * direct-to-R2 uploads where Central Directory / trailing polyglot inspection avoids buffering
+ * the entire file inside server RAM).
+ */
+export function validateUploadedFileSlices(params: {
+  fileName: string;
+  mimeType?: string | null;
+  headBuffer: Buffer;
+  tailBuffer?: Buffer;
+  totalSizeBytes: number;
+  allowedExtensions: readonly SupportedUploadExtension[];
+  maxBytes: number;
+  fallbackName?: string;
+}): ValidatedUploadPayload {
+  const { headBuffer, tailBuffer, totalSizeBytes, allowedExtensions, maxBytes } = params;
+  if (!Number.isFinite(totalSizeBytes) || totalSizeBytes <= 0 || headBuffer.length <= 0) {
+    throw new ValidationError("Uploaded file cannot be empty.");
+  }
+  if (totalSizeBytes > maxBytes) {
+    const maxMb = Math.round((maxBytes / (1024 * 1024)) * 10) / 10;
+    throw new ValidationError(`Uploaded file exceeds the ${maxMb} MB maximum size limit.`);
+  }
+
+  const nameCheck = validateAndSanitizeFilename(params.fileName, params.fallbackName || "document");
+  if (!nameCheck.ok) {
+    throw new ValidationError(nameCheck.error);
+  }
+
+  const ext = nameCheck.extension as SupportedUploadExtension;
+  if (!allowedExtensions.includes(ext)) {
+    throw new ValidationError(
+      `Unsupported '.${ext}' file extension. Allowed formats: ${allowedExtensions
+        .map((e) => e.toUpperCase())
+        .join(", ")}.`,
+    );
+  }
+
+  const declaredMime = normalizeUploadedMime(params.mimeType);
+  const allowedMimesForExt = EXTENSION_CANONICAL_MIME[ext];
+  if (!allowedMimesForExt) {
+    throw new ValidationError(`Unsupported file extension '.${ext}'.`);
+  }
+
+  if (
+    declaredMime &&
+    declaredMime !== "application/octet-stream" &&
+    !allowedMimesForExt.includes(declaredMime)
+  ) {
+    throw new ValidationError(
+      `Declared MIME type '${declaredMime}' does not match file extension '.${ext}'.`,
+    );
+  }
+
+  assertCleanPayloadForType(headBuffer, ext, tailBuffer);
+
+  return {
+    safeFileName: nameCheck.safeFileName,
+    extension: ext,
+    canonicalMimeType: allowedMimesForExt[0]!,
+    sizeBytes: totalSizeBytes,
+  };
 }
 
 /**

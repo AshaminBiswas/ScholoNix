@@ -69,6 +69,8 @@ function applyBottomControlBarLayout(base?: UIConfig): UIConfig {
   } as UIConfig;
 }
 
+const BASE_BOTTOM_BAR_CONFIG = applyBottomControlBarLayout();
+
 const DEFAULT_BACKGROUND_IMAGES = [
   "https://assets.dyte.io/backgrounds/bg_0.jpg",
   "https://assets.dyte.io/backgrounds/bg_1.jpg",
@@ -162,7 +164,7 @@ export function RtkMeetingStage({
   onEndCall,
 }: RtkMeetingStageProps) {
   const [meeting, initMeeting] = useRealtimeKitClient();
-  const [customConfig, setCustomConfig] = useState<UIConfig>(() => applyBottomControlBarLayout());
+  const [customConfig, setCustomConfig] = useState<UIConfig>(BASE_BOTTOM_BAR_CONFIG);
   const [initError, setInitError] = useState<string | null>(null);
 
   const stageWrapperRef = useRef<HTMLDivElement | null>(null);
@@ -342,7 +344,7 @@ export function RtkMeetingStage({
   // Register video background blur / virtual backgrounds addon when VIDEO call is active
   useEffect(() => {
     if (!meeting || callType !== "VIDEO" || !isVideoBackgroundEnvSupported()) {
-      setCustomConfig(applyBottomControlBarLayout());
+      setCustomConfig((prev) => (prev === BASE_BOTTOM_BAR_CONFIG ? prev : BASE_BOTTOM_BAR_CONFIG));
       return;
     }
 
@@ -390,7 +392,7 @@ export function RtkMeetingStage({
 
     return () => {
       cancelled = true;
-      setCustomConfig(applyBottomControlBarLayout());
+      setCustomConfig((prev) => (prev === BASE_BOTTOM_BAR_CONFIG ? prev : BASE_BOTTOM_BAR_CONFIG));
       if (backgroundInstance && (backgroundInstance.middleware || backgroundInstance.transform)) {
         const cleanupFn =
           backgroundInstance.removeCurrentMiddleware ?? backgroundInstance.unregister;

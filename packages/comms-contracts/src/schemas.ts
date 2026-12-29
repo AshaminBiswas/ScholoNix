@@ -177,7 +177,7 @@ export const commsSettingsPatchSchema = z.object({
   parentDriverChatMode: z.enum(["DISABLED", "ACTIVE_TRIP_ONLY", "ASSIGNED_ROUTE"]).optional(),
   maxParticipantsPerCall: z.number().int().min(2).max(50).optional(),
   maxDailyCallMinutes: z.number().int().min(0).max(50000).optional(),
-  maxAttachmentMb: z.number().int().min(1).max(50).optional(),
+  maxAttachmentMb: z.number().int().min(1).max(100).optional(),
   messageRetentionDays: z.number().int().min(7).max(3650).optional(),
   quietHoursStart: z
     .string()

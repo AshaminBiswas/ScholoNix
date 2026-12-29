@@ -1,4 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  CHAT_AUDIO_EXTENSIONS,
+  classifyCommsMessageType,
+  getFileExtension,
+} from "@scholonix/comms-contracts";
 import { ValidationError, toErrorResponse } from "@/lib/errors";
 import { resolveCommsApiActor } from "@/server/school/resolve-comms-actor";
 import { commsRepository } from "@/server/school/comms-repository";
@@ -6,6 +11,8 @@ import { communicationHubRepository } from "@/server/school/communication-hub-re
 import {
   buildCommAssetDownloadUrl,
   communicationHubStorage,
+  resolveEffectiveMaxCommBytes,
+  validateCommUploadMetadata,
 } from "@/server/school/communication-hub-storage";
 
 export const dynamic = "force-dynamic";
@@ -19,17 +26,27 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData();
     const fileEntry = formData.get("file");
     if (!fileEntry || typeof fileEntry === "string") {
-      throw new ValidationError("Select an image, PDF, document, or voice note to upload.");
+      throw new ValidationError(
+        "Select an image, PDF, ZIP, Word, Excel, PowerPoint, or voice note to upload.",
+      );
     }
 
     const fileName = fileEntry.name || "attachment";
-    const ext = fileName.split(".").pop()?.toLowerCase() || "";
-    const isAudio = ["webm", "ogg", "m4a", "mp3", "wav", "aac"].includes(ext);
+    const ext = getFileExtension(fileName);
+    const isAudio = (CHAT_AUDIO_EXTENSIONS as readonly string[]).includes(ext);
     if (isAudio && !settings.voiceNotesEnabled) {
       throw new ValidationError("Voice notes are disabled by your school communication policy.");
     }
 
-    const maxBytes = Math.min(50, Math.max(1, settings.maxAttachmentMb)) * 1024 * 1024;
+    const maxBytes = resolveEffectiveMaxCommBytes(settings.maxAttachmentMb);
+    // Reject oversized or spoofed extensions BEFORE buffering the file into RAM
+    validateCommUploadMetadata({
+      fileName,
+      mimeType: fileEntry.type || "",
+      sizeBytes: fileEntry.size,
+      maxBytes,
+    });
+
     const arrayBuf = await fileEntry.arrayBuffer();
     const stored = await communicationHubStorage.uploadFile({
       schoolId: resolved.ctx.schoolId,
@@ -53,13 +70,7 @@ export async function POST(req: NextRequest) {
       uploadedByUserId: resolved.ctx.userId,
     });
 
-    const messageType = isAudio
-      ? "AUDIO"
-      : ext === "pdf"
-        ? "PDF"
-        : ["jpg", "jpeg", "png", "webp"].includes(ext)
-          ? "IMAGE"
-          : "DOC";
+    const messageType = classifyCommsMessageType(stored.fileName);
 
     return NextResponse.json(
       {

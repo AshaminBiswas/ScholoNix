@@ -1,18 +1,34 @@
 import React, { useEffect, useRef, useState } from "react";
 import { NativeModules, Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { Mic, MicOff, PhoneOff, RefreshCw, Video, VideoOff, Volume2, VolumeX } from "lucide-react-native";
+import {
+  ChevronDown,
+  MessageSquare,
+  Mic,
+  MicOff,
+  PhoneOff,
+  PictureInPicture2,
+  RefreshCw,
+  Video,
+  VideoOff,
+  Volume2,
+  VolumeX,
+} from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import type RTKClient from "@cloudflare/realtimekit";
 import type { MediaStream as CfMediaStream } from "@cloudflare/react-native-webrtc";
 import type {
   CommsIceServerDTO,
+  CommsMessageDTO,
   CommsRealtimeClient,
   CommsRtcProvider,
 } from "@scholonix/comms-contracts";
+import { InCallChatSheet, useLiveInCallMessages } from "./InCallChatSheet";
 import {
   boostRemoteAudioTracks,
+  enterNativeCallPip,
   resetCallAudioMode,
   setCallSpeakerMode,
+  setNativeCallForegroundInfo,
   startNativeCallAudioSession,
 } from "./call-audio";
 import { installNativeCallBridge } from "./rn-call-bridge";
@@ -43,6 +59,11 @@ export interface RealtimeKitCallViewProps {
   serverBaseUrl?: string;
   topInset?: number;
   bottomInset?: number;
+  inPipMode?: boolean;
+  messages?: ReadonlyArray<CommsMessageDTO>;
+  currentUserId?: string;
+  onSendInCallMessage?: (text: string) => void;
+  onMinimize?: () => void;
   onConnected?: () => void;
   onEndCall: (reason?: string) => void;
 }
@@ -124,6 +145,11 @@ export function RealtimeKitCallView(props: RealtimeKitCallViewProps) {
         startedAtMs={props.startedAtMs}
         topInset={props.topInset}
         bottomInset={props.bottomInset}
+        inPipMode={props.inPipMode}
+        messages={props.messages}
+        currentUserId={props.currentUserId}
+        onSendInCallMessage={props.onSendInCallMessage}
+        onMinimize={props.onMinimize}
         onConnected={props.onConnected}
         onEndCall={props.onEndCall}
       />
@@ -134,12 +160,19 @@ export function RealtimeKitCallView(props: RealtimeKitCallViewProps) {
 
 function RealtimeKitNativeGroupStage({
   authToken,
+  roomId,
+  socket = null,
   title,
   callType,
   phase,
   startedAtMs,
   topInset = 0,
   bottomInset = 0,
+  inPipMode = false,
+  messages = [],
+  currentUserId = "",
+  onSendInCallMessage,
+  onMinimize,
   onConnected,
   onEndCall,
 }: RealtimeKitCallViewProps) {
@@ -154,15 +187,43 @@ function RealtimeKitNativeGroupStage({
   const [muted, setMuted] = useState(false);
   const [micWarning, setMicWarning] = useState<string | null>(null);
   const [videoEnabled, setVideoEnabled] = useState(callType === "VIDEO");
-  const [speakerMuted, setSpeakerMuted] = useState(false);
+  // Default AUDIO calls to earpiece (kills acoustic echo), VIDEO calls to speakerphone
+  const [speakerOn, setSpeakerOn] = useState(callType === "VIDEO");
   const [localStreamUrl, setLocalStreamUrl] = useState<string | null>(null);
   const [remoteTiles, setRemoteTiles] = useState<NativePeerTile[]>([]);
   const [connectError, setConnectError] = useState<string | null>(null);
+  const [chatOpen, setChatOpen] = useState(false);
+  const {
+    messages: inCallMessages,
+    unreadCount: chatUnreadCount,
+    sendMessage: sendInCallChatMessage,
+  } = useLiveInCallMessages({
+    roomId,
+    initialMessages: messages,
+    socket,
+    currentUserId,
+    chatOpen,
+    onSendMessage: onSendInCallMessage,
+  });
 
   const endedRef = useRef(false);
   const manualMuteRef = useRef(false);
-  const speakerMutedRef = useRef(false);
-  speakerMutedRef.current = speakerMuted;
+  const speakerOnRef = useRef(callType === "VIDEO");
+  speakerOnRef.current = speakerOn;
+
+  useEffect(() => {
+    setNativeCallForegroundInfo({
+      active: true,
+      isVideo: callType === "VIDEO" && videoEnabled,
+      title,
+    });
+  }, [callType, title, videoEnabled]);
+
+  useEffect(() => {
+    return () => {
+      setNativeCallForegroundInfo({ active: false, isVideo: false });
+    };
+  }, []);
   const streamCacheRef = useRef<Map<string, { trackId: string; stream: CfMediaStream; url: string }>>(
     new Map(),
   );
@@ -285,29 +346,33 @@ function RealtimeKitNativeGroupStage({
             }
             const peerAudioTrack = peer.audioTrack;
             if (peerAudioTrack && peerAudioTrack !== rtk.self.audioTrack) {
-              const trackEnabled = Boolean(peer.audioEnabled);
+              // Treat undefined audioEnabled as enabled so remote voice is never silenced prematurely
+              const trackEnabled = peer.audioEnabled !== false;
               peerAudioTrack.enabled = trackEnabled;
               if (trackEnabled) {
                 const volFn = Reflect.get(peerAudioTrack, "_setVolume");
-                boostRemoteAudioTracks({
-                  getAudioTracks: () => [
-                    {
-                      get enabled() {
-                        return peerAudioTrack.enabled;
+                boostRemoteAudioTracks(
+                  {
+                    getAudioTracks: () => [
+                      {
+                        get enabled() {
+                          return peerAudioTrack.enabled;
+                        },
+                        set enabled(next: boolean) {
+                          peerAudioTrack.enabled = next;
+                        },
+                        ...(typeof volFn === "function"
+                          ? {
+                              _setVolume: (v: number) => {
+                                volFn.call(peerAudioTrack, v);
+                              },
+                            }
+                          : {}),
                       },
-                      set enabled(next: boolean) {
-                        peerAudioTrack.enabled = next;
-                      },
-                      ...(typeof volFn === "function"
-                        ? {
-                            _setVolume: (v: number) => {
-                              volFn.call(peerAudioTrack, v);
-                            },
-                          }
-                        : {}),
-                    },
-                  ],
-                });
+                    ],
+                  },
+                  0.85,
+                );
               }
             }
           }
@@ -368,24 +433,40 @@ function RealtimeKitNativeGroupStage({
           void Promise.resolve(rtk.leave("left")).catch(() => {});
           return;
         }
-        await setCallSpeakerMode(!speakerMutedRef.current);
+        // Re-apply ScholoNixCallAudio AFTER rtk.join() so InCallManager cannot hijack
+        // AudioManager into deprecated speakerphone / muted-mic state on Android 12+.
+        await startNativeCallAudioSession(callType);
+        await setCallSpeakerMode(speakerOnRef.current);
+
+        // CRITICAL SDK WORKAROUND: In @cloudflare/realtimekit-react-native, BOTH enableAudio()
+        // and disableAudio() blindly call toggleAudio(). Calling enableAudio() when audioEnabled
+        // is already true (even if audioTrack is missing!) MUTES the microphone instead!
+        const ensureMicLive = async (target: RTKClient) => {
+          if (manualMuteRef.current) return;
+          if (!target.self.audioEnabled) {
+            await target.self.enableAudio();
+          } else if (!target.self.audioTrack) {
+            // Reset toggled state safely once before re-enabling so toggleAudio() acquires mic
+            await target.self.disableAudio();
+            await target.self.enableAudio();
+          }
+          await setCallSpeakerMode(speakerOnRef.current);
+        };
 
         if ((!rtk.self.audioEnabled || !rtk.self.audioTrack) && !manualMuteRef.current) {
           try {
-            await rtk.self.enableAudio();
+            await ensureMicLive(rtk);
           } catch {
             // Retry shortly below if mic hardware is still settling
           }
-          await setCallSpeakerMode(!speakerMutedRef.current);
           if (!cancelled && (!rtk.self.audioEnabled || !rtk.self.audioTrack) && !manualMuteRef.current) {
             micRetryTimer = setTimeout(() => {
               if (cancelled || !activeClient || manualMuteRef.current) return;
               void (async () => {
                 try {
                   if (!activeClient.self.audioEnabled || !activeClient.self.audioTrack) {
-                    await activeClient.self.enableAudio();
+                    await ensureMicLive(activeClient);
                   }
-                  await setCallSpeakerMode(!speakerMutedRef.current);
                 } catch {
                   // Ignore
                 }
@@ -399,7 +480,7 @@ function RealtimeKitNativeGroupStage({
                 }
                 syncParticipants();
               })();
-            }, 450);
+            }, 500);
           }
         }
 
@@ -443,13 +524,16 @@ function RealtimeKitNativeGroupStage({
   const handleToggleMic = async () => {
     if (!client) return;
     try {
-      if (client.self.audioEnabled) {
+      if (client.self.audioEnabled && client.self.audioTrack) {
         manualMuteRef.current = true;
         await client.self.disableAudio();
       } else {
         manualMuteRef.current = false;
+        if (client.self.audioEnabled && !client.self.audioTrack) {
+          await client.self.disableAudio();
+        }
         await client.self.enableAudio();
-        await setCallSpeakerMode(!speakerMutedRef.current);
+        await setCallSpeakerMode(speakerOnRef.current);
         setMicWarning(null);
       }
     } catch {
@@ -488,9 +572,9 @@ function RealtimeKitNativeGroupStage({
   };
 
   const handleToggleSpeaker = async () => {
-    const nextMuted = !speakerMuted;
-    setSpeakerMuted(nextMuted);
-    await setCallSpeakerMode(!nextMuted);
+    const nextSpeakerOn = !speakerOn;
+    setSpeakerOn(nextSpeakerOn);
+    await setCallSpeakerMode(nextSpeakerOn);
   };
 
   const handleHangup = () => {
@@ -500,6 +584,30 @@ function RealtimeKitNativeGroupStage({
     void resetCallAudioMode();
     onEndCallRef.current("USER_HANGUP");
   };
+
+  if (inPipMode) {
+    const primaryTile = remoteTiles.find((t) => t.streamUrl) ?? remoteTiles[0];
+    return (
+      <View style={styles.pipWindowRoot}>
+        {primaryTile?.streamUrl && RTCViewComp ? (
+          <RTCViewComp
+            streamURL={primaryTile.streamUrl}
+            style={{ width: "100%", height: "100%" }}
+            objectFit="cover"
+          />
+        ) : (
+          <LinearGradient colors={["#070922", "#11153A", "#23104C"]} style={styles.pipWindowFallback}>
+            <LinearGradient colors={["#1535D9", "#6815F5"]} style={styles.pipAvatarCircle}>
+              <Text style={styles.pipAvatarInitials}>{initials(title)}</Text>
+            </LinearGradient>
+            <Text numberOfLines={1} style={styles.pipPeerTitle}>
+              {title}
+            </Text>
+          </LinearGradient>
+        )}
+      </View>
+    );
+  }
 
   return (
     <LinearGradient
@@ -512,23 +620,51 @@ function RealtimeKitNativeGroupStage({
         },
       ]}
     >
-      <View style={{ alignItems: "center", paddingHorizontal: 16 }}>
-        <Text style={styles.callBadge}>
-          {callType === "VIDEO" ? "VIDEO CALL" : "AUDIO CALL"} · {phase}
-        </Text>
-        <Text numberOfLines={1} style={styles.title}>
-          {title}
-        </Text>
-        {phase === "CONNECTED" ? (
-          <CallElapsedTimer startedAtMs={startedAtMs} style={styles.subText} />
+      <View style={styles.topHeaderRow}>
+        {onMinimize ? (
+          <Pressable
+            onPress={onMinimize}
+            accessibilityRole="button"
+            accessibilityLabel="Minimize call"
+            style={styles.headerIconBtn}
+          >
+            <ChevronDown size={20} color="#FFFFFF" />
+          </Pressable>
         ) : (
-          <Text style={styles.subText}>
-            {phase === "RINGING" ? "Ringing..." : "Connecting..."}
-          </Text>
+          <View style={styles.headerIconSpacer} />
         )}
-        {micWarning ? (
-          <Text style={styles.micWarningText}>{micWarning}</Text>
-        ) : null}
+
+        <View style={{ flex: 1, alignItems: "center", paddingHorizontal: 8 }}>
+          <Text style={styles.callBadge}>
+            {callType === "VIDEO" ? "VIDEO CALL" : "AUDIO CALL"} · {phase}
+          </Text>
+          <Text numberOfLines={1} style={styles.title}>
+            {title}
+          </Text>
+          {phase === "CONNECTED" ? (
+            <CallElapsedTimer startedAtMs={startedAtMs} style={styles.subText} />
+          ) : (
+            <Text style={styles.subText}>
+              {phase === "RINGING" ? "Ringing..." : "Connecting..."}
+            </Text>
+          )}
+          {micWarning ? (
+            <Text style={styles.micWarningText}>{micWarning}</Text>
+          ) : null}
+        </View>
+
+        {Platform.OS === "android" && callType === "VIDEO" ? (
+          <Pressable
+            onPress={() => enterNativeCallPip(videoEnabled)}
+            accessibilityRole="button"
+            accessibilityLabel="Floating video window"
+            style={styles.headerIconBtn}
+          >
+            <PictureInPicture2 size={18} color="#FFFFFF" />
+          </Pressable>
+        ) : (
+          <View style={styles.headerIconSpacer} />
+        )}
       </View>
 
       <View style={styles.stage}>
@@ -586,6 +722,16 @@ function RealtimeKitNativeGroupStage({
             />
           </View>
         ) : null}
+
+        {chatOpen ? (
+          <InCallChatSheet
+            title={title}
+            messages={inCallMessages}
+            currentUserId={currentUserId}
+            onSend={sendInCallChatMessage}
+            onClose={() => setChatOpen(false)}
+          />
+        ) : null}
       </View>
 
       {/* Bottom Menu Bar with Divider Line */}
@@ -622,14 +768,35 @@ function RealtimeKitNativeGroupStage({
 
         <Pressable
           onPress={() => void handleToggleSpeaker()}
-          accessibilityLabel={speakerMuted ? "Turn speaker on" : "Turn speaker off"}
+          accessibilityLabel={speakerOn ? "Switch to earpiece" : "Switch to speaker"}
           style={[
             styles.menuBtn,
-            { backgroundColor: speakerMuted ? "#F59E0B" : "rgba(255,255,255,0.16)" },
+            { backgroundColor: speakerOn ? "#6815F5" : "rgba(255,255,255,0.16)" },
           ]}
         >
-          {speakerMuted ? <VolumeX size={20} color="#FFFFFF" /> : <Volume2 size={20} color="#FFFFFF" />}
-          <Text style={styles.menuBtnText}>{speakerMuted ? "Spkr Off" : "Speaker"}</Text>
+          {speakerOn ? <Volume2 size={20} color="#FFFFFF" /> : <VolumeX size={20} color="#FFFFFF" />}
+          <Text style={styles.menuBtnText}>{speakerOn ? "Speaker" : "Earpiece"}</Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => setChatOpen((prev) => !prev)}
+          accessibilityLabel="Toggle in-call chat"
+          style={[
+            styles.menuBtn,
+            { backgroundColor: chatOpen ? "#6815F5" : "rgba(255,255,255,0.16)" },
+          ]}
+        >
+          <View style={{ position: "relative" }}>
+            <MessageSquare size={19} color="#FFFFFF" />
+            {chatUnreadCount > 0 && !chatOpen ? (
+              <View style={styles.chatUnreadBadge}>
+                <Text style={styles.chatUnreadBadgeText}>
+                  {chatUnreadCount > 9 ? "9+" : chatUnreadCount}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+          <Text style={styles.menuBtnText}>Chat</Text>
         </Pressable>
 
         <Pressable onPress={handleHangup} style={[styles.menuBtn, { backgroundColor: "#E11D48" }]}>
@@ -645,6 +812,54 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     justifyContent: "space-between",
+  },
+  pipWindowRoot: {
+    flex: 1,
+    width: "100%",
+    height: "100%",
+    backgroundColor: "#070922",
+  },
+  pipWindowFallback: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    padding: 8,
+  },
+  pipAvatarCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pipAvatarInitials: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "800",
+  },
+  pipPeerTitle: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  topHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+  },
+  headerIconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: "rgba(255,255,255,0.14)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  headerIconSpacer: {
+    width: 38,
+    height: 38,
   },
   callBadge: {
     color: "#22D3EE",
@@ -793,5 +1008,22 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 10.5,
     fontWeight: "700",
+  },
+  chatUnreadBadge: {
+    position: "absolute",
+    top: -5,
+    right: -8,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: "#EF4444",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 3,
+  },
+  chatUnreadBadgeText: {
+    color: "#FFFFFF",
+    fontSize: 9.5,
+    fontWeight: "800",
   },
 });

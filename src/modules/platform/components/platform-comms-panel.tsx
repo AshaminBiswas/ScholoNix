@@ -444,7 +444,7 @@ export function PlatformCommsPanel({
                   <input
                     type="number"
                     min={1}
-                    max={50}
+                    max={100}
                     value={tenantSettings.maxAttachmentMb}
                     onChange={(e) =>
                       void handlePatchTenant({ maxAttachmentMb: Number(e.target.value) })

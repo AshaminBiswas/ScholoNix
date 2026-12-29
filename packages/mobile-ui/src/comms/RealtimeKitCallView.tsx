@@ -1,14 +1,16 @@
 import React, { Suspense, useEffect, useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { MessageSquare, PhoneOff, Send, Volume2, VolumeX, X } from "lucide-react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { ChevronDown, MessageSquare, PhoneOff, Volume2, VolumeX } from "lucide-react-native";
 import {
   installWebAudioSelfPlaybackGuard,
   type CommsIceServerDTO,
+  type CommsMessageDTO,
   type CommsRealtimeClient,
   type CommsRtcProvider,
 } from "@scholonix/comms-contracts";
 import { ensureRtkMeetingCustomElementLoaded } from "./rtk-ui-loader";
 import { WebRtcP2PCallStage } from "./WebRtcP2PCallStage";
+import { InCallChatSheet, useLiveInCallMessages } from "./InCallChatSheet";
 
 export interface RealtimeKitCallViewProps {
   authToken: string;
@@ -27,6 +29,11 @@ export interface RealtimeKitCallViewProps {
   apiAuthToken?: string;
   topInset?: number;
   bottomInset?: number;
+  inPipMode?: boolean;
+  messages?: ReadonlyArray<CommsMessageDTO>;
+  currentUserId?: string;
+  onSendInCallMessage?: (text: string) => void;
+  onMinimize?: () => void;
   serverBaseUrl?: string;
   onConnected?: () => void;
   onEndCall: (reason?: string) => void;
@@ -113,34 +120,46 @@ export function RealtimeKitCallView({
   apiAuthToken,
   topInset = 0,
   bottomInset = 0,
+  messages = [],
+  currentUserId = "",
+  onSendInCallMessage,
+  onMinimize,
   serverBaseUrl,
   onConnected,
   onEndCall,
 }: RealtimeKitCallViewProps) {
   const [speakerMuted, setSpeakerMuted] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
-  const [chatDraft, setChatDraft] = useState("");
-  const [localSentNotes, setLocalSentNotes] = useState<Array<{ id: string; body: string }>>([]);
+  const {
+    messages: inCallMessages,
+    unreadCount: chatUnreadCount,
+    sendMessage: sendInCallChatMessage,
+  } = useLiveInCallMessages({
+    roomId,
+    initialMessages: messages,
+    socket,
+    currentUserId,
+    chatOpen,
+    onSendMessage: onSendInCallMessage,
+  });
   const useRealtimeKit =
     isGroup ||
     rtcProvider === "REALTIMEKIT" ||
     (!rtcProvider && authToken.trim().length > 0);
 
-  const handleSendInCallChat = () => {
-    const body = chatDraft.trim();
-    if (!body) return;
-    socket?.emit("message:send", {
-      roomId,
-      messageType: "TEXT",
-      body,
-    });
-    setLocalSentNotes((prev) => [...prev.slice(-19), { id: `${Date.now()}`, body }]);
-    setChatDraft("");
-  };
-
   return (
     <View style={[styles.root, { paddingTop: topInset, paddingBottom: bottomInset }]}>
       <View style={styles.header}>
+        {onMinimize ? (
+          <Pressable
+            onPress={onMinimize}
+            accessibilityRole="button"
+            accessibilityLabel="Minimize call"
+            style={styles.minimizeBtn}
+          >
+            <ChevronDown size={19} color="#FFFFFF" />
+          </Pressable>
+        ) : null}
         <View style={styles.headerTextWrap}>
           <Text numberOfLines={1} style={styles.title}>
             {title}
@@ -204,7 +223,16 @@ export function RealtimeKitCallView({
                   accessibilityRole="button"
                   accessibilityLabel="Toggle in-call chat"
                 >
-                  <MessageSquare size={16} color="#E2E8F0" />
+                  <View style={{ position: "relative" }}>
+                    <MessageSquare size={16} color="#E2E8F0" />
+                    {chatUnreadCount > 0 && !chatOpen ? (
+                      <View style={styles.chatUnreadBadge}>
+                        <Text style={styles.chatUnreadBadgeText}>
+                          {chatUnreadCount > 9 ? "9+" : chatUnreadCount}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
                   <Text style={styles.speakerBtnText}>Chat</Text>
                 </Pressable>
 
@@ -246,40 +274,13 @@ export function RealtimeKitCallView({
         )}
 
         {chatOpen ? (
-          <View style={styles.chatSheet}>
-            <View style={styles.chatHeader}>
-              <Text style={styles.chatTitle}>IN-CALL CHAT</Text>
-              <Pressable onPress={() => setChatOpen(false)}>
-                <X size={17} color="#CBD5E1" />
-              </Pressable>
-            </View>
-            <View style={styles.chatBody}>
-              {localSentNotes.length === 0 ? (
-                <Text style={styles.chatHint}>
-                  Send a quick chat message to {title} without leaving the call.
-                </Text>
-              ) : (
-                localSentNotes.map((n) => (
-                  <View key={n.id} style={styles.chatBubble}>
-                    <Text style={styles.chatBubbleText}>{n.body}</Text>
-                  </View>
-                ))
-              )}
-            </View>
-            <View style={styles.chatComposer}>
-              <TextInput
-                value={chatDraft}
-                onChangeText={setChatDraft}
-                placeholder="Type message..."
-                placeholderTextColor="#94A3B8"
-                onSubmitEditing={handleSendInCallChat}
-                style={styles.chatInput}
-              />
-              <Pressable onPress={handleSendInCallChat} style={styles.chatSendBtn}>
-                <Send size={15} color="#FFFFFF" />
-              </Pressable>
-            </View>
-          </View>
+          <InCallChatSheet
+            title={title}
+            messages={inCallMessages}
+            currentUserId={currentUserId}
+            onSend={sendInCallChatMessage}
+            onClose={() => setChatOpen(false)}
+          />
         ) : null}
       </View>
     </View>
@@ -310,6 +311,14 @@ const styles = StyleSheet.create({
   headerTextWrap: {
     flex: 1,
     minWidth: 0,
+  },
+  minimizeBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "rgba(255,255,255,0.14)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   headerActions: {
     flexDirection: "row",
@@ -397,82 +406,22 @@ const styles = StyleSheet.create({
     borderColor: "#8B5CF6",
     backgroundColor: "#2E1065",
   },
-  chatSheet: {
+  chatUnreadBadge: {
     position: "absolute",
-    right: 12,
-    bottom: 68,
-    width: 300,
-    maxWidth: "92%",
-    height: 320,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.18)",
-    backgroundColor: "#111536",
-    overflow: "hidden",
-    zIndex: 40,
-  },
-  chatHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(255,255,255,0.12)",
-  },
-  chatTitle: {
-    color: "#22D3EE",
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 0.6,
-  },
-  chatBody: {
-    flex: 1,
-    padding: 12,
-    gap: 6,
-    justifyContent: "flex-end",
-  },
-  chatHint: {
-    color: "#94A3B8",
-    fontSize: 12,
-    textAlign: "center",
-  },
-  chatBubble: {
-    alignSelf: "flex-end",
-    backgroundColor: "#6815F5",
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    maxWidth: "88%",
-  },
-  chatBubbleText: {
-    color: "#FFFFFF",
-    fontSize: 12,
-  },
-  chatComposer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    padding: 8,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.12)",
-  },
-  chatInput: {
-    flex: 1,
-    backgroundColor: "#090A1A",
-    color: "#FFFFFF",
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    fontSize: 12,
-  },
-  chatSendBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: "#6815F5",
+    top: -5,
+    right: -7,
+    minWidth: 15,
+    height: 15,
+    borderRadius: 8,
+    backgroundColor: "#EF4444",
     alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: 3,
+  },
+  chatUnreadBadgeText: {
+    color: "#FFFFFF",
+    fontSize: 9,
+    fontWeight: "800",
   },
   loadingWrap: {
     flex: 1,

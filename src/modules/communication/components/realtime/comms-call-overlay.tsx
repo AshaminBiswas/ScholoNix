@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { MessageSquare, Phone, PhoneIncoming, PhoneOff, Send, Users, Video, Volume2, VolumeX, X } from "lucide-react";
+import { ChevronDown, Maximize2, MessageSquare, Phone, PhoneIncoming, PhoneOff, Send, Users, Video, Volume2, VolumeX, X } from "lucide-react";
 import {
   installWebAudioSelfPlaybackGuard,
   type CommsCallIncomingPayload,
@@ -175,6 +175,63 @@ export function ActiveCallOverlay({
   const [speakerMuted, setSpeakerMuted] = useState(false);
   const [chatDrawerOpen, setChatDrawerOpen] = useState(false);
   const [chatDraft, setChatDraft] = useState("");
+  const [minimized, setMinimized] = useState(false);
+  const [liveExtraMessages, setLiveExtraMessages] = useState<CommsMessageDTO[]>([]);
+  const [chatUnreadCount, setChatUnreadCount] = useState(0);
+  const chatDrawerOpenRef = useRef(chatDrawerOpen);
+  chatDrawerOpenRef.current = chatDrawerOpen;
+  const chatEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (chatDrawerOpen) {
+      setChatUnreadCount(0);
+      chatEndRef.current?.scrollIntoView?.({ behavior: "smooth" });
+    }
+  }, [chatDrawerOpen]);
+
+  useEffect(() => {
+    setLiveExtraMessages([]);
+    setChatUnreadCount(0);
+  }, [call.roomId]);
+
+  useEffect(() => {
+    if (!socket || !call.roomId) return;
+    socket.emit("conversation:join", { roomId: call.roomId });
+    const handleNew = (payload: { roomId: string; message: CommsMessageDTO }) => {
+      if (payload.roomId !== call.roomId) return;
+      const msg = payload.message;
+      if (!msg || msg.messageType === "CALL_EVENT") return;
+      setLiveExtraMessages((prev) =>
+        prev.some((existing) => existing.id === msg.id) ? prev : [...prev.slice(-49), msg],
+      );
+      if (!chatDrawerOpenRef.current && (!currentUserId || msg.senderId !== currentUserId)) {
+        setChatUnreadCount((c) => Math.min(99, c + 1));
+      }
+    };
+    socket.on("message:new", handleNew);
+    return () => {
+      socket.off("message:new", handleNew);
+    };
+  }, [call.roomId, currentUserId, socket]);
+
+  const inCallMessages = useMemo(() => {
+    const byId = new Map<string, CommsMessageDTO>();
+    for (const m of messages) {
+      if (m.messageType !== "CALL_EVENT") byId.set(m.id, m);
+    }
+    for (const m of liveExtraMessages) {
+      if (m.messageType !== "CALL_EVENT") byId.set(m.id, m);
+    }
+    return Array.from(byId.values())
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .slice(-50);
+  }, [liveExtraMessages, messages]);
+
+  useEffect(() => {
+    if (chatDrawerOpen) {
+      chatEndRef.current?.scrollIntoView?.({ behavior: "smooth" });
+    }
+  }, [chatDrawerOpen, inCallMessages.length]);
   const isGroup =
     call.isGroup || call.peerRole === "CLASS" || call.peerRole === "GROUP" || call.callId.startsWith("group:");
   const useRealtimeKit =
@@ -199,16 +256,64 @@ export function ActiveCallOverlay({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Active ${call.callType.toLowerCase()} call`}
-      className="fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-hidden bg-[#FCFDFE] dark:bg-[#070922]"
-    >
-      {/* Clean Top Status Bar ONLY (No action buttons at the top — all controls live in the bottom menu bar!) */}
-      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[#D6DBF0] bg-white px-3 py-2 text-[#08093B] shadow-xs sm:px-4 sm:py-2.5 dark:border-[#272B4D] dark:bg-[#0D1036] dark:text-white">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1535D9] to-[#6815F5] text-white">
+    <>
+      {minimized && (
+        <div
+          role="region"
+          aria-label="Minimized active call"
+          className="fixed bottom-5 right-5 z-50 flex w-[320px] max-w-[calc(100vw-2rem)] items-center justify-between gap-2.5 rounded-2xl border border-emerald-500/50 bg-white px-3.5 py-2.5 text-[#08093B] shadow-2xl dark:bg-[#0D1036] dark:text-white"
+        >
+          <button
+            type="button"
+            onClick={() => setMinimized(false)}
+            className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+          >
+            <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-emerald-500" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-extrabold">{call.peerName}</p>
+              <div className="flex items-center gap-1.5 text-[11px] text-[#4D5072] dark:text-[#9EA4C8]">
+                <span>{call.callType === "VIDEO" ? "Video" : "Voice"}</span>
+                <span>•</span>
+                {call.phase === "CONNECTED" ? (
+                  <CallTimer startedAtMs={call.startedAtMs} />
+                ) : (
+                  <span>{call.phase === "RINGING" ? "Ringing..." : "Connecting..."}</span>
+                )}
+              </div>
+            </div>
+            <Maximize2 className="h-4 w-4 shrink-0 text-[#6815F5] dark:text-cyan-300" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onEndCall("USER_HANGUP")}
+            aria-label="End minimized call"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white hover:bg-rose-700"
+          >
+            <PhoneOff className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Active ${call.callType.toLowerCase()} call`}
+        className={`fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-hidden bg-[#FCFDFE] dark:bg-[#070922] ${
+          minimized ? "hidden" : ""
+        }`}
+      >
+        {/* Clean Top Status Bar ONLY (Minimize toggle + peer metadata; action buttons live in bottom menu bar!) */}
+        <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[#D6DBF0] bg-white px-3 py-2 text-[#08093B] shadow-xs sm:px-4 sm:py-2.5 dark:border-[#272B4D] dark:bg-[#0D1036] dark:text-white">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setMinimized(true)}
+              aria-label="Minimize call"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#D6DBF0] bg-[#F5F7FD] text-[#08093B] hover:bg-[#EAEEFA] dark:border-[#272B4D] dark:bg-[#141731] dark:text-white dark:hover:bg-[#1E2247]"
+            >
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1535D9] to-[#6815F5] text-white">
             {isGroup ? (
               <Users className="h-4 w-4" aria-hidden="true" />
             ) : call.callType === "VIDEO" ? (
@@ -284,10 +389,15 @@ export function ActiveCallOverlay({
                   onClick={() => setChatDrawerOpen((prev) => !prev)}
                   aria-pressed={chatDrawerOpen}
                   aria-label="Toggle in-call chat"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-[#F5F7FD] px-3.5 py-2 text-xs font-bold text-[#08093B] hover:bg-[#EAEEFA] dark:border-[#272B4D] dark:bg-[#141731] dark:text-slate-100"
+                  className="relative inline-flex items-center gap-1.5 rounded-xl border border-[#D6DBF0] bg-[#F5F7FD] px-3.5 py-2 text-xs font-bold text-[#08093B] hover:bg-[#EAEEFA] dark:border-[#272B4D] dark:bg-[#141731] dark:text-slate-100"
                 >
                   <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Room Chat</span>
+                  {chatUnreadCount > 0 && !chatDrawerOpen && (
+                    <span className="ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-extrabold text-white">
+                      {chatUnreadCount > 9 ? "9+" : chatUnreadCount}
+                    </span>
+                  )}
                 </button>
 
                 <button
@@ -342,12 +452,12 @@ export function ActiveCallOverlay({
               </button>
             </div>
             <div className="flex-1 space-y-2 overflow-y-auto p-3">
-              {messages.length === 0 ? (
+              {inCallMessages.length === 0 ? (
                 <p className="py-8 text-center text-xs text-[#4D5072] dark:text-[#9EA4C8]">
                   Send a message without leaving the call.
                 </p>
               ) : (
-                messages.slice(-30).map((m) => {
+                inCallMessages.map((m) => {
                   const mine = Boolean(currentUserId && m.senderId === currentUserId);
                   return (
                     <div
@@ -372,6 +482,7 @@ export function ActiveCallOverlay({
                   );
                 })
               )}
+              <div ref={chatEndRef} />
             </div>
             <form
               onSubmit={handleSubmitChat}
@@ -395,5 +506,6 @@ export function ActiveCallOverlay({
         )}
       </div>
     </div>
+    </>
   );
 }

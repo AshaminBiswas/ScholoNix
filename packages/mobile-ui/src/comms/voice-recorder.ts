@@ -122,7 +122,7 @@ export async function startVoiceNoteRecording(): Promise<StartVoiceRecorderResul
         });
       };
 
-      rec.start();
+      rec.start(250);
 
       return {
         ok: true,

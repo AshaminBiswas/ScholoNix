@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   BLUETOOTH_CONNECT_PERMISSION,
@@ -272,6 +273,81 @@ describe("Communication Audio, URL & Range Regression Guards", () => {
         kind: "unsatisfiable",
         total: 100,
       });
+    });
+  });
+
+  describe("webrtc-audio-plugin background call service and Android PiP", () => {
+    it("patches AndroidManifest, MainActivity, and generates permission-safe call service idempotently", () => {
+      const req = createRequire(import.meta.url);
+      const pluginMod = req("../../../packages/mobile-shared/webrtc-audio-plugin.js") as {
+        applyAndroidManifestPatch: (m: {
+          manifest: {
+            application: Array<{
+              activity?: Array<{ $: Record<string, string> }>;
+              service?: Array<{ $: Record<string, string> }>;
+            }>;
+          };
+        }) => {
+          manifest: {
+            application: Array<{
+              activity?: Array<{ $: Record<string, string> }>;
+              service?: Array<{ $: Record<string, string> }>;
+            }>;
+          };
+        };
+        applyMainActivityPatch: (kt: string) => string;
+        buildCallServiceKt: (pkg: string) => string;
+        buildCallAudioModuleKt: (pkg: string) => string;
+      };
+
+      const manifest = {
+        manifest: {
+          application: [
+            {
+              activity: [
+                {
+                  $: {
+                    "android:name": ".MainActivity",
+                    "android:configChanges": "keyboard|keyboardHidden",
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      const patchedOnce = pluginMod.applyAndroidManifestPatch(manifest);
+      const patchedTwice = pluginMod.applyAndroidManifestPatch(patchedOnce);
+      const app = patchedTwice.manifest.application[0]!;
+      expect(app.activity?.[0]?.$["android:supportsPictureInPicture"]).toBe("true");
+      expect(app.activity?.[0]?.$["android:configChanges"]).toContain("smallestScreenSize");
+      expect(app.activity?.[0]?.$["android:configChanges"]).toContain("screenLayout");
+      const services = app.service ?? [];
+      expect(services).toHaveLength(1);
+      expect(services[0]?.$["android:name"]).toBe(".ScholoNixCallService");
+      expect(services[0]?.$["android:foregroundServiceType"]).toBe(
+        "microphone|camera|mediaPlayback",
+      );
+
+      const rawKt = `package com.scholonix.campus\nclass MainActivity : ReactActivity() {\n}\n`;
+      const ktOnce = pluginMod.applyMainActivityPatch(rawKt);
+      const ktTwice = pluginMod.applyMainActivityPatch(ktOnce);
+      expect(ktOnce).toBe(ktTwice);
+      expect(ktOnce).toContain("override fun onUserLeaveHint()");
+      expect(ktOnce).toContain("override fun onPictureInPictureModeChanged");
+      expect(ktOnce).toContain("ScholoNixCallAudioModule.notifyPipChanged");
+
+      const serviceKt = pluginMod.buildCallServiceKt("com.scholonix.campus");
+      expect(serviceKt).toContain("Manifest.permission.RECORD_AUDIO");
+      expect(serviceKt).toContain("Manifest.permission.CAMERA");
+      expect(serviceKt).toContain("FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK");
+      expect(serviceKt).toContain("PARTIAL_WAKE_LOCK");
+
+      const moduleKt = pluginMod.buildCallAudioModuleKt("com.scholonix.campus");
+      expect(moduleKt).toContain("fun setCallForegroundInfo");
+      expect(moduleKt).toContain("fun enterPictureInPicture");
+      expect(moduleKt).toContain("ScholoNixPipModeChanged");
     });
   });
 });

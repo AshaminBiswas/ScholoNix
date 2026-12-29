@@ -20,23 +20,23 @@ vi.mock("@cloudflare/realtimekit-react-ui", () => ({
   registerAddons: () => ({}),
 }));
 
+const mockRtkMeeting = {
+  self: {
+    id: "u1",
+    roomJoined: true,
+    audioEnabled: true,
+    videoEnabled: true,
+    on: vi.fn(),
+    removeListener: vi.fn(),
+  },
+  participants: {
+    joined: { size: 1, toArray: () => [], on: vi.fn(), removeListener: vi.fn() },
+  },
+};
+const mockInitRtkMeeting = vi.fn();
+
 vi.mock("@cloudflare/realtimekit-react", () => ({
-  useRealtimeKitClient: () => [
-    {
-      self: {
-        id: "u1",
-        roomJoined: true,
-        audioEnabled: true,
-        videoEnabled: true,
-        on: vi.fn(),
-        removeListener: vi.fn(),
-      },
-      participants: {
-        joined: { size: 1, toArray: () => [], on: vi.fn(), removeListener: vi.fn() },
-      },
-    },
-    vi.fn(),
-  ],
+  useRealtimeKitClient: () => [mockRtkMeeting, mockInitRtkMeeting],
 }));
 
 class FakeMediaStreamTrack {
@@ -473,6 +473,14 @@ describe("Hybrid P2P WebRTC + TURN Calling & Single-PC Camera Fallback", () => {
 
     expect(await screen.findByTestId("webrtc-p2p-stage")).toBeInTheDocument();
 
+    // WhatsApp-style minimize keeps the live P2P stage mounted while showing floating mini-call bar
+    const minimizeBtn = screen.getByRole("button", { name: /Minimize call/i });
+    minimizeBtn.click();
+    await waitFor(() => {
+      expect(screen.getByRole("region", { name: /Minimized active call/i })).toBeInTheDocument();
+    });
+    expect(screen.getByTestId("webrtc-p2p-stage")).toBeInTheDocument();
+
     rerender(
       <ActiveCallOverlay
         call={{
@@ -496,5 +504,108 @@ describe("Hybrid P2P WebRTC + TURN Calling & Single-PC Camera Fallback", () => {
     );
 
     expect(await screen.findByTestId("rtk-group-stage")).toBeInTheDocument();
+  });
+
+  it("syncs two-way live room messages into ActiveCallOverlay in-call chat with unread badge and room isolation", async () => {
+    const handlers = new Map<string, Set<(p: unknown) => void>>();
+    const mockSocket = {
+      connected: true,
+      emit: vi.fn(),
+      on: vi.fn((event: string, fn: (p: unknown) => void) => {
+        let s = handlers.get(event);
+        if (!s) {
+          s = new Set();
+          handlers.set(event, s);
+        }
+        s.add(fn);
+      }),
+      off: vi.fn((event: string, fn: (p: unknown) => void) => {
+        handlers.get(event)?.delete(fn);
+      }),
+      disconnect: vi.fn(),
+    } as unknown as CommsRealtimeClient;
+
+    render(
+      <ActiveCallOverlay
+        call={{
+          callId: "group:r-chat-1",
+          roomId: "r-chat-1",
+          roomTitle: "Class 10A",
+          peerName: "Class 10A",
+          peerRole: "CLASS",
+          callType: "VIDEO",
+          direction: "OUTGOING",
+          phase: "CONNECTED",
+          rtcProvider: "REALTIMEKIT",
+          meetingId: "m-1",
+          authToken: "tok-1",
+          startedAtMs: Date.now(),
+          isGroup: true,
+        }}
+        socket={mockSocket}
+        currentUserId="teacher-1"
+        messages={[]}
+        onConnected={vi.fn()}
+        onEndCall={vi.fn()}
+      />,
+    );
+
+    expect(mockSocket.emit).toHaveBeenCalledWith("conversation:join", { roomId: "r-chat-1" });
+
+    // Deliver peer message for this room, another room (must be ignored), and a CALL_EVENT (must be filtered)
+    const deliver = (payload: unknown) => {
+      handlers.get("message:new")?.forEach((fn) => fn(payload));
+    };
+    const { act } = await import("@testing-library/react");
+    act(() => {
+      deliver({
+        roomId: "r-other-room",
+        message: {
+          id: "m-leak",
+          roomId: "r-other-room",
+          senderId: "parent-x",
+          senderName: "Other Parent",
+          body: "Should never leak",
+          messageType: "TEXT",
+          createdAt: "2026-12-29T10:00:00.000Z",
+        },
+      });
+      deliver({
+        roomId: "r-chat-1",
+        message: {
+          id: "m-call",
+          roomId: "r-chat-1",
+          senderId: "parent-1",
+          senderName: "Parent A",
+          body: "Video Call • 10s",
+          messageType: "CALL_EVENT",
+          createdAt: "2026-12-29T10:00:01.000Z",
+        },
+      });
+      deliver({
+        roomId: "r-chat-1",
+        message: {
+          id: "m-live-1",
+          roomId: "r-chat-1",
+          senderId: "parent-1",
+          senderName: "Parent A",
+          body: "Hello from call chat!",
+          messageType: "TEXT",
+          createdAt: "2026-12-29T10:00:02.000Z",
+        },
+      });
+    });
+
+    const chatBtn = screen.getByRole("button", { name: /Toggle in-call chat/i });
+    expect(chatBtn).toHaveTextContent("1");
+
+    act(() => {
+      chatBtn.click();
+    });
+
+    expect(await screen.findByText("Hello from call chat!")).toBeInTheDocument();
+    expect(screen.queryByText("Should never leak")).not.toBeInTheDocument();
+    expect(screen.queryByText("Video Call • 10s")).not.toBeInTheDocument();
+    expect(chatBtn).not.toHaveTextContent("1");
   });
 });

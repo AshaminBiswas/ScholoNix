@@ -65,7 +65,7 @@ function encodeObjectPath(bucket: string, storageKey: string): string {
 
 export function buildR2SignedRequestHeaders(params: {
   config: R2StorageConfig;
-  method: "GET" | "PUT" | "DELETE";
+  method: "GET" | "HEAD" | "PUT" | "DELETE";
   storageKey: string;
   payloadHash: string;
   extraHeaders?: Record<string, string>;
@@ -179,6 +179,165 @@ export function generateR2PresignedUrl(params: {
   const signature = createHmac("sha256", signingKey).update(stringToSign, "utf8").digest("hex");
 
   return `${config.endpoint}${canonicalUri}?${canonicalQuery}&X-Amz-Signature=${signature}`;
+}
+
+export function generateR2PresignedPutUrl(params: {
+  config: R2StorageConfig;
+  storageKey: string;
+  expiresInSeconds?: number;
+  now?: Date;
+}): string {
+  const { config, storageKey } = params;
+  const parsedEndpoint = new URL(config.endpoint);
+  const canonicalUri = encodeObjectPath(config.bucket, storageKey);
+  const { amzDate, dateStamp } = formatAmzDate(params.now ?? new Date());
+  const expires = Math.min(Math.max(Math.round(params.expiresInSeconds ?? 900), 1), 3600);
+  const credentialScope = `${dateStamp}/${config.region}/s3/aws4_request`;
+
+  const queryParams: Record<string, string> = {
+    "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
+    "X-Amz-Credential": `${config.accessKeyId}/${credentialScope}`,
+    "X-Amz-Date": amzDate,
+    "X-Amz-Expires": String(expires),
+    "X-Amz-SignedHeaders": "host",
+  };
+
+  const canonicalQuery = Object.keys(queryParams)
+    .sort()
+    .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(queryParams[k]!)}`)
+    .join("&");
+
+  const canonicalRequest = [
+    "PUT",
+    canonicalUri,
+    canonicalQuery,
+    `host:${parsedEndpoint.host}\n`,
+    "host",
+    "UNSIGNED-PAYLOAD",
+  ].join("\n");
+
+  const stringToSign = [
+    "AWS4-HMAC-SHA256",
+    amzDate,
+    credentialScope,
+    sha256Hex(canonicalRequest),
+  ].join("\n");
+
+  const signingKey = deriveSigningKey(config.secretAccessKey, dateStamp, config.region);
+  const signature = createHmac("sha256", signingKey).update(stringToSign, "utf8").digest("hex");
+
+  return `${config.endpoint}${canonicalUri}?${canonicalQuery}&X-Amz-Signature=${signature}`;
+}
+
+export async function headR2Object(storageKey: string): Promise<{
+  contentLength: number;
+  mimeType: string;
+  fileName: string;
+} | null> {
+  const config = getR2StorageConfig();
+  if (!config) {
+    throw new ServiceUnavailableError("Cloudflare R2 storage is not configured.");
+  }
+  const { url, headers } = buildR2SignedRequestHeaders({
+    config,
+    method: "HEAD",
+    storageKey,
+    payloadHash: sha256Hex(""),
+  });
+  const response = await fetch(url, { method: "HEAD", headers });
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new AppError(`Cloudflare R2 metadata check failed (${response.status})`, 502, "R2_HEAD_FAILED");
+  }
+  const rawLen = Number(response.headers.get("content-length") || "0");
+  return {
+    contentLength: Number.isFinite(rawLen) && rawLen >= 0 ? rawLen : 0,
+    mimeType: response.headers.get("content-type")?.split(";")[0]?.trim() || "application/octet-stream",
+    fileName:
+      response.headers.get("x-amz-meta-filename") ||
+      storageKey.split("/").pop() ||
+      "document",
+  };
+}
+
+export async function getR2ObjectRange(
+  storageKey: string,
+  start: number,
+  end: number,
+): Promise<Buffer | null> {
+  const config = getR2StorageConfig();
+  if (!config) {
+    throw new ServiceUnavailableError("Cloudflare R2 storage is not configured.");
+  }
+  const { url, headers } = buildR2SignedRequestHeaders({
+    config,
+    method: "GET",
+    storageKey,
+    payloadHash: sha256Hex(""),
+    extraHeaders: {
+      range: `bytes=${Math.max(0, start)}-${Math.max(start, end)}`,
+    },
+  });
+  const response = await fetch(url, { method: "GET", headers });
+  if (response.status === 404) return null;
+  if (!response.ok && response.status !== 206) {
+    throw new AppError(`Cloudflare R2 range read failed (${response.status})`, 502, "R2_RANGE_FAILED");
+  }
+  return Buffer.from(await response.arrayBuffer());
+}
+
+export async function getR2ObjectStream(
+  storageKey: string,
+  rangeHeader?: string | null,
+): Promise<{
+  body: ReadableStream<Uint8Array>;
+  status: number;
+  contentLength: number | null;
+  contentRange: string | null;
+  mimeType: string;
+  fileName: string;
+} | null> {
+  const config = getR2StorageConfig();
+  if (!config) return null;
+  const extraHeaders: Record<string, string> = {};
+  if (rangeHeader && /^bytes=/i.test(rangeHeader.trim())) {
+    extraHeaders.range = rangeHeader.trim();
+  }
+  const { url, headers } = buildR2SignedRequestHeaders({
+    config,
+    method: "GET",
+    storageKey,
+    payloadHash: sha256Hex(""),
+    extraHeaders,
+  });
+  const response = await fetch(url, { method: "GET", headers });
+  if (response.status === 404) return null;
+  if (response.status === 416) {
+    return {
+      body: new ReadableStream({ start(c) { c.close(); } }),
+      status: 416,
+      contentLength: 0,
+      contentRange: response.headers.get("content-range"),
+      mimeType: response.headers.get("content-type") || "application/octet-stream",
+      fileName: storageKey.split("/").pop() || "document",
+    };
+  }
+  if (!response.ok || !response.body) {
+    throw new AppError(`Cloudflare R2 stream failed (${response.status})`, 502, "R2_STREAM_FAILED");
+  }
+  const lenHeader = response.headers.get("content-length");
+  const parsedLen = lenHeader !== null ? Number(lenHeader) : NaN;
+  return {
+    body: response.body,
+    status: response.status === 206 ? 206 : 200,
+    contentLength: Number.isFinite(parsedLen) ? parsedLen : null,
+    contentRange: response.headers.get("content-range"),
+    mimeType: response.headers.get("content-type")?.split(";")[0]?.trim() || "application/octet-stream",
+    fileName:
+      response.headers.get("x-amz-meta-filename") ||
+      storageKey.split("/").pop() ||
+      "document",
+  };
 }
 
 /**

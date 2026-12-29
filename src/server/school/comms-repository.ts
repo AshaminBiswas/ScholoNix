@@ -85,7 +85,7 @@ export function defaultTenantSettings(schoolId: string): TenantCommsSettingsDTO 
     parentDriverChatMode: "ACTIVE_TRIP_ONLY",
     maxParticipantsPerCall: 6,
     maxDailyCallMinutes: 600,
-    maxAttachmentMb: 10,
+    maxAttachmentMb: 100,
     messageRetentionDays: 365,
     quietHoursStart: "21:30",
     quietHoursEnd: "06:30",

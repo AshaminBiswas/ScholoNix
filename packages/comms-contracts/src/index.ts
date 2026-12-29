@@ -11,3 +11,5 @@ export * from "./ws-client";
 export * from "./web-audio-guard";
 export * from "./media-url";
 export * from "./rn-call-bridge-core";
+export * from "./call-permissions-core";
+export * from "./attachment-policy";

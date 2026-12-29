@@ -27,6 +27,25 @@ function isSafeInlineAssetMime(mimeType: string | null | undefined): boolean {
   return SAFE_INLINE_MIME_TYPES.has(normalized);
 }
 
+function buildAssetHeaders(params: {
+  mimeType: string;
+  fileName: string;
+  isDownload: boolean;
+}): Record<string, string> {
+  const dispositionType =
+    params.isDownload || !isSafeInlineAssetMime(params.mimeType) ? "attachment" : "inline";
+  return {
+    "Content-Type": params.mimeType,
+    "Content-Disposition": `${dispositionType}; filename="${params.fileName.replace(/["\\\r\n]/g, "_")}"`,
+    "Content-Security-Policy":
+      "sandbox; default-src 'none'; img-src 'self' data:; media-src 'self' blob:; style-src 'unsafe-inline'",
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "private, max-age=300",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+  };
+}
+
 export async function GET(req: NextRequest) {
   try {
     const url = new URL(req.url);
@@ -49,6 +68,36 @@ export async function GET(req: NextRequest) {
       throw new ValidationError("Missing attachment key.");
     }
 
+    const rangeHeader = req.headers.get("range");
+    // Stream Cloudflare R2 objects directly with Range passthrough so 100 MB downloads never buffer in RAM
+    const streamed = await communicationHubStorage.readFileStream({
+      schoolId: resolved.ctx.schoolId,
+      storageKey: key,
+      provider,
+      rangeHeader,
+    });
+    if (streamed) {
+      if (isDownload) {
+        await communicationHubRepository
+          .incrementCircularDownloadByKey(resolved.ctx.schoolId, key)
+          .catch(() => undefined);
+      }
+      const headers = buildAssetHeaders({
+        mimeType: streamed.mimeType || "application/octet-stream",
+        fileName: streamed.fileName,
+        isDownload,
+      });
+      if (streamed.contentRange) headers["Content-Range"] = streamed.contentRange;
+      if (streamed.contentLength !== null) headers["Content-Length"] = String(streamed.contentLength);
+      if (streamed.status === 416) {
+        return new NextResponse(null, { status: 416, headers });
+      }
+      return new NextResponse(streamed.body, {
+        status: streamed.status,
+        headers,
+      });
+    }
+
     const file = await communicationHubStorage.readFile({
       schoolId: resolved.ctx.schoolId,
       storageKey: key,
@@ -63,21 +112,13 @@ export async function GET(req: NextRequest) {
 
     const bytes = new Uint8Array(file.buffer);
     const totalLength = bytes.byteLength;
-    const resolvedMime = file.mimeType || "application/octet-stream";
-    const dispositionType =
-      isDownload || !isSafeInlineAssetMime(resolvedMime) ? "attachment" : "inline";
-    const commonHeaders: Record<string, string> = {
-      "Content-Type": resolvedMime,
-      "Content-Disposition": `${dispositionType}; filename="${file.fileName.replace(/["\\\r\n]/g, "_")}"`,
-      "Content-Security-Policy":
-        "sandbox; default-src 'none'; img-src 'self' data:; media-src 'self' blob:; style-src 'unsafe-inline'",
-      "Accept-Ranges": "bytes",
-      "Cache-Control": "private, max-age=300",
-      "X-Content-Type-Options": "nosniff",
-      "X-Frame-Options": "SAMEORIGIN",
-    };
+    const commonHeaders = buildAssetHeaders({
+      mimeType: file.mimeType || "application/octet-stream",
+      fileName: file.fileName,
+      isDownload,
+    });
 
-    const parsedRange = parseByteRangeHeader(req.headers.get("range"), totalLength);
+    const parsedRange = parseByteRangeHeader(rangeHeader, totalLength);
     if (parsedRange.kind === "unsatisfiable") {
       return new NextResponse(null, {
         status: 416,

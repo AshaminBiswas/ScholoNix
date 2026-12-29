@@ -36,13 +36,19 @@ import {
   X,
 } from "lucide-react";
 import {
+  CHAT_ALLOWED_ATTACHMENT_EXTENSIONS,
+  CHAT_DOCUMENT_ACCEPT_ATTR,
+  MAX_CHAT_ATTACHMENT_BYTES,
   assignUniqueUsernames,
   extractActiveMentionQuery,
   extractMentionedUsernames,
+  formatAttachmentMb,
+  guessCommsMimeType,
   insertMentionAtQuery,
   parseTextWithMentions,
   resolveChatKeyboardLanguage,
   toInlineCommsMediaUrl,
+  validateCommsFileClientMeta,
   type ChatKeyboardLangCode,
   type CommsCallIncomingPayload,
   type CommsCallLogDTO,
@@ -51,6 +57,7 @@ import {
   type CommsParticipantDTO,
   type TenantCommsSettingsDTO,
 } from "@scholonix/comms-contracts";
+import { inspectUploadFileClient } from "@/lib/validators/input-sanitizer";
 import { useCommsSocket } from "./use-comms-socket";
 import {
   ActiveCallOverlay,
@@ -150,6 +157,7 @@ export function CommsRealtimeWorkspace({
   const [typingUsers, setTypingUsers] = useState<Record<string, string>>({});
   const [recording, setRecording] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgressPct, setUploadProgressPct] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [editingMsgId, setEditingMsgId] = useState<string | null>(null);
   const [editingBody, setEditingBody] = useState("");
@@ -1380,13 +1388,35 @@ export function CommsRealtimeWorkspace({
 
   const handleFileUpload = async (file: File) => {
     if (!selectedRoomId) return;
-    setUploading(true);
     setShowAttachSheet(false);
+
+    // 1. Instant client-side size (100 MB), extension, double-extension & magic-byte check
+    const metaCheck = validateCommsFileClientMeta({
+      fileName: file.name,
+      sizeBytes: file.size,
+      maxBytes: MAX_CHAT_ATTACHMENT_BYTES,
+    });
+    if (!metaCheck.ok) {
+      setNotice(metaCheck.error);
+      return;
+    }
+
+    const clientScan = await inspectUploadFileClient(file, {
+      allowedExtensions: CHAT_ALLOWED_ATTACHMENT_EXTENSIONS,
+      maxBytes: MAX_CHAT_ATTACHMENT_BYTES,
+    });
+    if (!clientScan.ok) {
+      setNotice(clientScan.error);
+      return;
+    }
+
+    const resolvedMime = file.type || guessCommsMimeType(file.name);
+    setUploading(true);
+    setUploadProgressPct(0);
+    setNotice(null);
+
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/school/comms/uploads", { method: "POST", body: fd });
-      const data = (await res.json()) as {
+      type UploadDonePayload = {
         success?: boolean;
         messageType?: CommsMessageDTO["messageType"];
         attachment?: {
@@ -1399,18 +1429,100 @@ export function CommsRealtimeWorkspace({
         };
         error?: { message?: string };
       };
-      if (!res.ok || !data.attachment) {
-        setNotice(data.error?.message || "Upload failed.");
+
+      let data: UploadDonePayload | null = null;
+      let usedDirectR2 = false;
+
+      // 2. Try direct-to-R2 presigned PUT (supports full 100 MB without hitting serverless body caps)
+      try {
+        const presignRes = await fetch("/api/school/comms/uploads/presign", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fileName: file.name,
+            mimeType: resolvedMime,
+            sizeBytes: file.size,
+          }),
+        });
+        const presign = (await presignRes.json()) as {
+          directUpload?: boolean;
+          uploadUrl?: string;
+          headers?: Record<string, string>;
+          ticket?: string;
+          error?: { message?: string };
+        };
+        if (!presignRes.ok) {
+          setNotice(presign.error?.message || `Upload rejected (${presignRes.status}).`);
+          return;
+        }
+        if (presign.directUpload && presign.uploadUrl && presign.ticket) {
+          const putStatus = await new Promise<number>((resolve) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open("PUT", presign.uploadUrl!, true);
+            const hdrs = presign.headers ?? { "Content-Type": resolvedMime };
+            for (const [k, v] of Object.entries(hdrs)) {
+              xhr.setRequestHeader(k, v);
+            }
+            xhr.upload.onprogress = (ev) => {
+              if (ev.lengthComputable && ev.total > 0) {
+                setUploadProgressPct(Math.round((ev.loaded / ev.total) * 100));
+              }
+            };
+            xhr.onload = () => resolve(xhr.status);
+            xhr.onerror = () => resolve(0);
+            xhr.onabort = () => resolve(0);
+            xhr.timeout = 10 * 60 * 1000;
+            xhr.ontimeout = () => resolve(0);
+            xhr.send(file);
+          });
+
+          if (putStatus >= 200 && putStatus < 300) {
+            usedDirectR2 = true;
+            const completeRes = await fetch("/api/school/comms/uploads/complete", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ticket: presign.ticket }),
+            });
+            data = (await completeRes.json()) as UploadDonePayload;
+            if (!completeRes.ok || !data.attachment) {
+              setNotice(data.error?.message || "Security verification failed for uploaded file.");
+              return;
+            }
+          } else if (putStatus === 0 && file.size > 4 * 1024 * 1024) {
+            setNotice(
+              `Could not upload ${formatAttachmentMb(file.size)} directly to R2. Enable CORS on your R2 bucket for large files (> 4 MB).`,
+            );
+            return;
+          }
+        }
+      } catch {
+        // Fall through to multipart endpoint for small files / non-R2 dev mode
+      }
+
+      if (!usedDirectR2) {
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await fetch("/api/school/comms/uploads", { method: "POST", body: fd });
+        data = (await res.json()) as UploadDonePayload;
+        if (!res.ok || !data.attachment) {
+          setNotice(data.error?.message || "Upload failed.");
+          return;
+        }
+      }
+
+      if (!data?.attachment) {
+        setNotice("Upload failed.");
         return;
       }
+
       await handleSendMessage({
         attachmentId: data.attachment.id,
         attachmentSummary: {
           id: data.attachment.id,
           fileName: data.attachment.fileName,
-          mimeType: data.attachment.mimeType || file.type || "application/octet-stream",
+          mimeType: data.attachment.mimeType || resolvedMime,
           fileSizeBytes: data.attachment.fileSizeBytes ?? file.size,
-          storageProvider: data.attachment.storageProvider || "upload",
+          storageProvider: data.attachment.storageProvider || "r2",
           downloadUrl: data.attachment.downloadUrl || "",
         },
         messageType: data.messageType ?? "DOC",
@@ -1418,6 +1530,7 @@ export function CommsRealtimeWorkspace({
       });
     } finally {
       setUploading(false);
+      setUploadProgressPct(null);
     }
   };
 
@@ -1471,7 +1584,7 @@ export function CommsRealtimeWorkspace({
         void handleFileUpload(file);
       };
       recorderRef.current = rec;
-      rec.start();
+      rec.start(250);
       setRecording(true);
     } catch (err) {
       setNotice(
@@ -2505,28 +2618,35 @@ export function CommsRealtimeWorkspace({
                       )}
 
                       {showAttachSheet && (
-                        <div className="mb-2 grid grid-cols-2 gap-2 rounded-2xl border border-[#D6DBF0] bg-[#F5F7FD] p-3 dark:border-[#272B4D] dark:bg-[#10122A] sm:grid-cols-4">
-                          {[
-                            { label: "Photos", icon: ImageIcon, accept: "image/*" },
-                            { label: "PDF Files", icon: FileText, accept: "application/pdf" },
-                            { label: "Documents", icon: Paperclip, accept: ".doc,.docx,.txt" },
-                            { label: "Camera", icon: Camera, accept: "image/*" },
-                          ].map((opt) => (
-                            <button
-                              key={opt.label}
-                              type="button"
-                              onClick={() => {
-                                if (fileInputRef.current) {
-                                  fileInputRef.current.accept = opt.accept;
-                                  fileInputRef.current.click();
-                                }
-                              }}
-                              className="flex flex-col items-center gap-1 rounded-xl bg-white p-2.5 text-[11px] font-bold text-[#1B1D45] shadow-xs hover:bg-[#F0EBFE] dark:bg-[#141731] dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
-                            >
-                              <opt.icon className="h-4 w-4 text-[#6815F5] dark:text-cyan-300" />
-                              {opt.label}
-                            </button>
-                          ))}
+                        <div className="mb-2 space-y-2 rounded-2xl border border-[#D6DBF0] bg-[#F5F7FD] p-3 dark:border-[#272B4D] dark:bg-[#10122A]">
+                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6">
+                            {[
+                              { label: "Photos", icon: ImageIcon, accept: "image/jpeg,image/png,image/webp" },
+                              { label: "PDF Files", icon: FileText, accept: ".pdf,application/pdf" },
+                              { label: "Excel / PPT", icon: Paperclip, accept: ".xls,.xlsx,.ppt,.pptx" },
+                              { label: "Word / Docs", icon: FileText, accept: CHAT_DOCUMENT_ACCEPT_ATTR },
+                              { label: "ZIP Archive", icon: Paperclip, accept: ".zip,application/zip,application/x-zip-compressed" },
+                              { label: "Camera", icon: Camera, accept: "image/jpeg,image/png,image/webp" },
+                            ].map((opt) => (
+                              <button
+                                key={opt.label}
+                                type="button"
+                                onClick={() => {
+                                  if (fileInputRef.current) {
+                                    fileInputRef.current.accept = opt.accept;
+                                    fileInputRef.current.click();
+                                  }
+                                }}
+                                className="flex flex-col items-center gap-1 rounded-xl bg-white p-2.5 text-[11px] font-bold text-[#1B1D45] shadow-xs hover:bg-[#F0EBFE] dark:bg-[#141731] dark:text-[#DCE1F9] dark:hover:bg-[#1D183D]"
+                              >
+                                <opt.icon className="h-4 w-4 text-[#6815F5] dark:text-cyan-300" />
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                          <p className="text-center text-[10px] font-medium text-[#4D5072] dark:text-[#9EA4C8]">
+                            Max size: 100 MB • Supported: PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, ZIP, TXT, JPG/PNG/WEBP
+                          </p>
                         </div>
                       )}
 
@@ -2566,7 +2686,11 @@ export function CommsRealtimeWorkspace({
                               }
                             }}
                             placeholder={
-                              uploading ? "Uploading file..." : activeKeyboardLang.placeholder
+                              uploading
+                                ? uploadProgressPct !== null
+                                  ? `Uploading file... ${uploadProgressPct}%`
+                                  : "Uploading file..."
+                                : activeKeyboardLang.placeholder
                             }
                             disabled={uploading}
                             className="w-full bg-transparent text-xs font-medium text-[#1B1D45] placeholder:text-[#76799C] focus:outline-none dark:text-[#F3F5FF] dark:placeholder:text-[#7C83AA]"

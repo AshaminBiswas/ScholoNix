@@ -85,6 +85,26 @@ export const DANGEROUS_SPOOFED_EXTENSIONS = new Set([
   "elf",
   "so",
   "dylib",
+  "docm",
+  "dotm",
+  "xlsm",
+  "xltm",
+  "xlsb",
+  "xlam",
+  "pptm",
+  "potm",
+  "ppam",
+  "ppsm",
+  "sldm",
+  "iso",
+  "img",
+  "vhd",
+  "vhdx",
+  "dmg",
+  "chm",
+  "scf",
+  "url",
+  "app",
 ]);
 
 /**
@@ -313,13 +333,26 @@ export const EXTENSION_CANONICAL_MIME: Record<string, readonly string[]> = {
   docx: [
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "application/zip",
+    "application/x-zip-compressed",
+  ],
+  xlsx: [
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/zip",
+    "application/x-zip-compressed",
   ],
   pptx: [
     "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     "application/zip",
+    "application/x-zip-compressed",
   ],
   doc: ["application/msword"],
-  ppt: ["application/vnd.ms-powerpoint"],
+  xls: [
+    "application/vnd.ms-excel",
+    "application/msexcel",
+    "application/x-excel",
+    "application/x-msexcel",
+  ],
+  ppt: ["application/vnd.ms-powerpoint", "application/powerpoint", "application/mspowerpoint"],
   mp4: ["video/mp4", "application/mp4", "audio/mp4"],
   webm: ["audio/webm", "video/webm"],
   ogg: ["audio/ogg", "application/ogg"],
@@ -442,7 +475,7 @@ export function matchesExtensionMagicHeader(bytes: Uint8Array, ext: string): boo
     return true;
   }
 
-  if (ext === "docx" || ext === "pptx") {
+  if (ext === "docx" || ext === "xlsx" || ext === "pptx") {
     return (
       bytes.length >= 4 &&
       bytes[0] === 0x50 &&
@@ -451,7 +484,7 @@ export function matchesExtensionMagicHeader(bytes: Uint8Array, ext: string): boo
     );
   }
 
-  if (ext === "doc" || ext === "ppt") {
+  if (ext === "doc" || ext === "xls" || ext === "ppt") {
     const ole = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
     if (bytes.length < ole.length) return false;
     return ole.every((b, idx) => bytes[idx] === b);

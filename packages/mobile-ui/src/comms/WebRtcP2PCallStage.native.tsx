@@ -1,6 +1,18 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { NativeModules, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { MessageSquare, Mic, MicOff, PhoneOff, RefreshCw, Send, Video, VideoOff, Volume2, VolumeX, X } from "lucide-react-native";
+import { NativeModules, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  ChevronDown,
+  MessageSquare,
+  Mic,
+  MicOff,
+  PhoneOff,
+  PictureInPicture2,
+  RefreshCw,
+  Video,
+  VideoOff,
+  Volume2,
+  VolumeX,
+} from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   DEFAULT_STUN_URLS,
@@ -9,13 +21,17 @@ import {
   tuneOpusSdpForVoice,
   type CommsCallMediaStatePayload,
   type CommsIceServerDTO,
+  type CommsMessageDTO,
   type CommsRealtimeClient,
   type CommsWebRtcSignalData,
 } from "@scholonix/comms-contracts";
+import { InCallChatSheet, useLiveInCallMessages } from "./InCallChatSheet";
 import {
   boostRemoteAudioTracks,
+  enterNativeCallPip,
   resetCallAudioMode,
   setCallSpeakerMode,
+  setNativeCallForegroundInfo,
   startNativeCallAudioSession,
 } from "./call-audio";
 
@@ -34,6 +50,11 @@ export interface WebRtcP2PCallStageProps {
   startedAtMs?: number;
   topInset?: number;
   bottomInset?: number;
+  inPipMode?: boolean;
+  messages?: ReadonlyArray<CommsMessageDTO>;
+  currentUserId?: string;
+  onSendInCallMessage?: (text: string) => void;
+  onMinimize?: () => void;
   onConnected?: () => void;
   onEndCall: (reason?: string) => void;
 }
@@ -60,6 +81,11 @@ export function WebRtcP2PCallStage({
   startedAtMs = Date.now(),
   topInset = 0,
   bottomInset = 0,
+  inPipMode = false,
+  messages = [],
+  currentUserId = "",
+  onSendInCallMessage,
+  onMinimize,
   onConnected,
   onEndCall,
 }: WebRtcP2PCallStageProps) {
@@ -83,8 +109,18 @@ export function WebRtcP2PCallStage({
   const [connectError, setConnectError] = useState<string | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [chatOpen, setChatOpen] = useState(false);
-  const [chatDraft, setChatDraft] = useState("");
-  const [sentNotes, setSentNotes] = useState<Array<{ id: string; body: string }>>([]);
+  const {
+    messages: inCallMessages,
+    unreadCount: chatUnreadCount,
+    sendMessage: sendInCallChatMessage,
+  } = useLiveInCallMessages({
+    roomId,
+    initialMessages: messages,
+    socket,
+    currentUserId,
+    chatOpen,
+    onSendMessage: onSendInCallMessage,
+  });
 
   const pcRef = useRef<import("@cloudflare/react-native-webrtc").RTCPeerConnection | null>(null);
   const localStreamRef = useRef<import("@cloudflare/react-native-webrtc").MediaStream | null>(null);
@@ -101,6 +137,8 @@ export function WebRtcP2PCallStage({
   const socketRef = useRef(socket);
   const peerUserIdRef = useRef(peerUserId);
   const phaseRef = useRef(phase);
+  const speakerOnRef = useRef(callType === "VIDEO");
+  speakerOnRef.current = speakerOn;
   const onConnectedRef = useRef(onConnected);
   const onEndCallRef = useRef(onEndCall);
 
@@ -116,6 +154,20 @@ export function WebRtcP2PCallStage({
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
   }, [startedAtMs]);
+
+  useEffect(() => {
+    setNativeCallForegroundInfo({
+      active: true,
+      isVideo: callType === "VIDEO" && videoEnabled,
+      title,
+    });
+  }, [callType, title, videoEnabled]);
+
+  useEffect(() => {
+    return () => {
+      setNativeCallForegroundInfo({ active: false, isVideo: false });
+    };
+  }, []);
 
   const emitSignal = useCallback(
     (signal: CommsWebRtcSignalData) => {
@@ -401,6 +453,9 @@ export function WebRtcP2PCallStage({
         pc.addEventListener("iceconnectionstatechange", () => {
           if (cancelled) return;
           if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
+            // Re-assert unmuted mic & MODE_IN_COMMUNICATION route after ICE connects on OEM Android ROMs
+            void setCallSpeakerMode(speakerOnRef.current);
+            boostRemoteAudioTracks(remoteStream, REMOTE_AUDIO_SAFE_VOLUME);
             onConnectedRef.current?.();
           } else if (pc.iceConnectionState === "failed" && isCaller) {
             void sendOfferNow(true);
@@ -497,20 +552,33 @@ export function WebRtcP2PCallStage({
     onEndCallRef.current("USER_HANGUP");
   };
 
-  const handleSendInCallChat = () => {
-    const body = chatDraft.trim();
-    if (!body) return;
-    socketRef.current?.emit("message:send", {
-      roomId,
-      messageType: "TEXT",
-      body,
-    });
-    setSentNotes((prev) => [...prev.slice(-14), { id: `${Date.now()}`, body }]);
-    setChatDraft("");
-  };
-
   const mins = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
   const secs = String(elapsedSec % 60).padStart(2, "0");
+
+  // Full-bleed floating Picture-in-Picture layout when user switches to another app on Android
+  if (inPipMode) {
+    return (
+      <View style={styles.pipWindowRoot}>
+        {callType === "VIDEO" && remoteStreamUrl && peerMediaState.videoEnabled && RTCViewComp ? (
+          <RTCViewComp
+            streamURL={remoteStreamUrl}
+            style={{ width: "100%", height: "100%" }}
+            objectFit="cover"
+          />
+        ) : (
+          <LinearGradient colors={["#070922", "#11153A", "#23104C"]} style={styles.pipWindowFallback}>
+            <LinearGradient colors={["#1535D9", "#6815F5"]} style={styles.pipAvatarCircle}>
+              <Text style={styles.pipAvatarInitials}>{initials(title)}</Text>
+            </LinearGradient>
+            <Text numberOfLines={1} style={styles.pipPeerTitle}>
+              {title}
+            </Text>
+            <Text style={styles.pipTimerText}>{`${mins}:${secs}`}</Text>
+          </LinearGradient>
+        )}
+      </View>
+    );
+  }
 
   return (
     <LinearGradient
@@ -523,20 +591,48 @@ export function WebRtcP2PCallStage({
         },
       ]}
     >
-      <View style={{ alignItems: "center", paddingHorizontal: 16 }}>
-        <Text style={styles.callBadge}>
-          P2P {callType} CALL · {phase}
-        </Text>
-        <Text numberOfLines={1} style={styles.title}>
-          {title}
-        </Text>
-        <Text style={styles.subText}>
-          {phase === "CONNECTED"
-            ? `${mins}:${secs} · HD Encrypted WebRTC`
-            : phase === "RINGING"
-              ? "Ringing..."
-              : "Connecting..."}
-        </Text>
+      <View style={styles.topHeaderRow}>
+        {onMinimize ? (
+          <Pressable
+            onPress={onMinimize}
+            accessibilityRole="button"
+            accessibilityLabel="Minimize call"
+            style={styles.headerIconBtn}
+          >
+            <ChevronDown size={20} color="#FFFFFF" />
+          </Pressable>
+        ) : (
+          <View style={styles.headerIconSpacer} />
+        )}
+
+        <View style={{ flex: 1, alignItems: "center", paddingHorizontal: 8 }}>
+          <Text style={styles.callBadge}>
+            P2P {callType} CALL · {phase}
+          </Text>
+          <Text numberOfLines={1} style={styles.title}>
+            {title}
+          </Text>
+          <Text style={styles.subText}>
+            {phase === "CONNECTED"
+              ? `${mins}:${secs} · HD Encrypted WebRTC`
+              : phase === "RINGING"
+                ? "Ringing..."
+                : "Connecting..."}
+          </Text>
+        </View>
+
+        {Platform.OS === "android" && callType === "VIDEO" ? (
+          <Pressable
+            onPress={() => enterNativeCallPip(videoEnabled)}
+            accessibilityRole="button"
+            accessibilityLabel="Floating video window"
+            style={styles.headerIconBtn}
+          >
+            <PictureInPicture2 size={18} color="#FFFFFF" />
+          </Pressable>
+        ) : (
+          <View style={styles.headerIconSpacer} />
+        )}
       </View>
 
       <View style={styles.stage}>
@@ -572,38 +668,13 @@ export function WebRtcP2PCallStage({
         ) : null}
 
         {chatOpen ? (
-          <View style={styles.chatSheet}>
-            <View style={styles.chatHeader}>
-              <Text style={styles.chatTitle}>IN-CALL CHAT</Text>
-              <Pressable onPress={() => setChatOpen(false)}>
-                <X size={18} color="#CBD5E1" />
-              </Pressable>
-            </View>
-            <View style={styles.chatBody}>
-              {sentNotes.length === 0 ? (
-                <Text style={styles.chatHint}>Send a message without leaving the call.</Text>
-              ) : (
-                sentNotes.map((n) => (
-                  <View key={n.id} style={styles.chatBubble}>
-                    <Text style={styles.chatBubbleText}>{n.body}</Text>
-                  </View>
-                ))
-              )}
-            </View>
-            <View style={styles.chatComposer}>
-              <TextInput
-                value={chatDraft}
-                onChangeText={setChatDraft}
-                placeholder="Type message..."
-                placeholderTextColor="#94A3B8"
-                onSubmitEditing={handleSendInCallChat}
-                style={styles.chatInput}
-              />
-              <Pressable onPress={handleSendInCallChat} style={styles.chatSendBtn}>
-                <Send size={16} color="#FFFFFF" />
-              </Pressable>
-            </View>
-          </View>
+          <InCallChatSheet
+            title={title}
+            messages={inCallMessages}
+            currentUserId={currentUserId}
+            onSend={sendInCallChatMessage}
+            onClose={() => setChatOpen(false)}
+          />
         ) : null}
       </View>
 
@@ -651,7 +722,16 @@ export function WebRtcP2PCallStage({
           onPress={() => setChatOpen((prev) => !prev)}
           style={[styles.menuBtn, { backgroundColor: chatOpen ? "#6815F5" : "rgba(255,255,255,0.14)" }]}
         >
-          <MessageSquare size={19} color="#FFFFFF" />
+          <View style={{ position: "relative" }}>
+            <MessageSquare size={19} color="#FFFFFF" />
+            {chatUnreadCount > 0 && !chatOpen ? (
+              <View style={styles.chatUnreadBadge}>
+                <Text style={styles.chatUnreadBadgeText}>
+                  {chatUnreadCount > 9 ? "9+" : chatUnreadCount}
+                </Text>
+              </View>
+            ) : null}
+          </View>
           <Text style={styles.menuBtnLabel}>Chat</Text>
         </Pressable>
 
@@ -666,6 +746,39 @@ export function WebRtcP2PCallStage({
 
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: "space-between" },
+  pipWindowRoot: { flex: 1, width: "100%", height: "100%", backgroundColor: "#070922" },
+  pipWindowFallback: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    padding: 8,
+  },
+  pipAvatarCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pipAvatarInitials: { color: "#FFFFFF", fontSize: 16, fontWeight: "800" },
+  pipPeerTitle: { color: "#FFFFFF", fontSize: 11, fontWeight: "700" },
+  pipTimerText: { color: "#A5B4FC", fontSize: 10, fontWeight: "600" },
+  topHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+  },
+  headerIconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: "rgba(255,255,255,0.14)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  headerIconSpacer: { width: 38, height: 38 },
   callBadge: { color: "#22D3EE", fontSize: 11, fontWeight: "800", letterSpacing: 0.7 },
   title: { color: "#FFFFFF", fontSize: 22, fontWeight: "800", marginTop: 6 },
   subText: { color: "rgba(255,255,255,0.75)", fontSize: 13, fontWeight: "600", marginTop: 4 },
@@ -722,63 +835,21 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     fontWeight: "700",
   },
-  chatSheet: {
+  chatUnreadBadge: {
     position: "absolute",
-    left: 12,
-    right: 12,
-    bottom: 12,
-    height: 260,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.2)",
-    backgroundColor: "rgba(13,16,54,0.97)",
-    overflow: "hidden",
-    zIndex: 30,
-  },
-  chatHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(255,255,255,0.12)",
-  },
-  chatTitle: { color: "#22D3EE", fontSize: 11, fontWeight: "800", letterSpacing: 0.6 },
-  chatBody: { flex: 1, padding: 12, justifyContent: "flex-end", gap: 6 },
-  chatHint: { color: "#94A3B8", fontSize: 12, textAlign: "center" },
-  chatBubble: {
-    alignSelf: "flex-end",
-    backgroundColor: "#6815F5",
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    maxWidth: "85%",
-  },
-  chatBubbleText: { color: "#FFFFFF", fontSize: 12 },
-  chatComposer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    padding: 8,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.12)",
-  },
-  chatInput: {
-    flex: 1,
-    backgroundColor: "#090A1A",
-    color: "#FFFFFF",
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    fontSize: 12,
-  },
-  chatSendBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: "#6815F5",
+    top: -5,
+    right: -8,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: "#EF4444",
     alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: 3,
+  },
+  chatUnreadBadgeText: {
+    color: "#FFFFFF",
+    fontSize: 9.5,
+    fontWeight: "800",
   },
 });

@@ -17,6 +17,7 @@ import {
   BellOff,
   ChevronRight,
   MailOpen,
+  Maximize2,
   Palette,
   Phone,
   PhoneIncoming,
@@ -57,11 +58,13 @@ import {
   startOutgoingCallertune,
 } from "../call-ringtone";
 import {
+  CallElapsedTimer,
   isRealtimeKitCallSupported,
   preloadRealtimeKitSdk,
   RealtimeKitCallView,
   unlockWebAudioGesture,
 } from "../RealtimeKitCallView";
+import { subscribeNativePipMode } from "../call-audio";
 import {
   checkCallMediaPermissions,
   requestCallMediaPermissions,
@@ -243,6 +246,8 @@ export function MessagingScreen({
 
   const [incomingCall, setIncomingCall] = useState<CommsCallIncomingPayload | null>(null);
   const [activeCall, setActiveCall] = useState<ActiveCallState | null>(null);
+  const [callMinimized, setCallMinimized] = useState(false);
+  const [inPipMode, setInPipMode] = useState(false);
   const [consentPrompt, setConsentPrompt] = useState<{
     callType: "AUDIO" | "VIDEO";
     blocked: boolean;
@@ -310,6 +315,17 @@ export function MessagingScreen({
     acceptingCallIdRef.current = null;
     activeCallRef.current = null;
     setActiveCall(null);
+    setCallMinimized(false);
+    setInPipMode(false);
+  }, []);
+
+  useEffect(() => {
+    return subscribeNativePipMode((active) => {
+      setInPipMode(active);
+      if (active) {
+        setCallMinimized(false);
+      }
+    });
   }, []);
 
   const activeCallId = activeCall?.callId ?? null;
@@ -381,12 +397,11 @@ export function MessagingScreen({
       return true;
     }
     if (activeCall) {
-      socketRef.current?.emit("call:end", {
-        callId: activeCall.callId,
-        roomId: activeCall.roomId,
-      });
-      cleanupCall();
-      return true;
+      if (!callMinimized) {
+        // WhatsApp-style: Android Back minimizes the active call instead of hanging up!
+        setCallMinimized(true);
+        return true;
+      }
     }
     if (incomingCall) {
       socketRef.current?.emit("call:decline", {
@@ -1605,10 +1620,12 @@ export function MessagingScreen({
       return;
     }
     if (!res.ok || !res.attachmentId || !res.fileName) {
+      const errText = res.error || "Upload failed";
+      showToast(errText);
       setPendingAttachments((prev) =>
         prev.map((p) =>
           p.id === placeholderId
-            ? { ...p, uploading: false, error: res.error || "Upload failed" }
+            ? { ...p, uploading: false, error: errText }
             : p,
         ),
       );
@@ -3120,57 +3137,147 @@ export function MessagingScreen({
       </Modal>
       ) : null}
 
-      {/* Active Call Overlay */}
+      {/* Active Call Overlay — rendered inline (NOT <Modal>) so Android Activity PiP works seamlessly */}
       {activeCall ? (
-      <Modal visible transparent animationType="fade">
-        <View style={styles.activeCallBackdrop}>
-          <RealtimeKitCallView
-            authToken={activeCall.authToken}
-            callId={activeCall.callId}
-            roomId={activeCall.roomId}
-            title={activeCall.peerName}
-            callType={activeCall.callType}
-            phase={activeCall.phase}
-            startedAtMs={activeCall.startedAtMs}
-            rtcProvider={activeCall.rtcProvider}
-            isGroup={activeCall.isGroup}
-            isCaller={Boolean(activeCall.startedByCurrentUser)}
-            peerUserId={activeCall.peerUserId}
-            iceServers={activeCall.iceServers}
-            socket={socketRef.current}
-            apiAuthToken={authToken}
-            serverBaseUrl={cleanBaseUrl}
-            topInset={insets.top}
-            bottomInset={insets.bottom}
-            onConnected={() => {
-              setActiveCall((prev) =>
-                prev && prev.callId === activeCall.callId && prev.phase !== "CONNECTED"
-                  ? { ...prev, phase: "CONNECTED" }
-                  : prev,
-              );
-            }}
-            onEndCall={(reason) => {
-              if (activeCall.isGroup && activeCall.startedByCurrentUser) {
-                setConversations((prev) =>
-                  prev.map((c) => (c.id === activeCall.roomId ? { ...c, activeCall: null } : c)),
+        <>
+          <View
+            pointerEvents={callMinimized && !inPipMode ? "none" : "auto"}
+            style={
+              callMinimized && !inPipMode
+                ? styles.activeCallHiddenMounted
+                : styles.activeCallInlineFull
+            }
+          >
+            <RealtimeKitCallView
+              authToken={activeCall.authToken}
+              callId={activeCall.callId}
+              roomId={activeCall.roomId}
+              title={activeCall.peerName}
+              callType={activeCall.callType}
+              phase={activeCall.phase}
+              startedAtMs={activeCall.startedAtMs}
+              rtcProvider={activeCall.rtcProvider}
+              isGroup={activeCall.isGroup}
+              isCaller={Boolean(activeCall.startedByCurrentUser)}
+              peerUserId={activeCall.peerUserId}
+              iceServers={activeCall.iceServers}
+              socket={socketRef.current}
+              apiAuthToken={authToken}
+              serverBaseUrl={cleanBaseUrl}
+              topInset={insets.top}
+              bottomInset={insets.bottom}
+              inPipMode={inPipMode}
+              messages={
+                selectedRoomId === activeCall.roomId
+                  ? messages
+                  : getCachedRoom(cacheKey, activeCall.roomId)?.messages ?? []
+              }
+              currentUserId={currentUserId}
+              onSendInCallMessage={(text) => {
+                if (selectedRoomId === activeCall.roomId) {
+                  void dispatchSingleMessage({ body: text, messageType: "TEXT" });
+                } else {
+                  socketRef.current?.emit("message:send", {
+                    roomId: activeCall.roomId,
+                    messageType: "TEXT",
+                    body: text,
+                  });
+                }
+              }}
+              onMinimize={() => setCallMinimized(true)}
+              onConnected={() => {
+                setActiveCall((prev) =>
+                  prev && prev.callId === activeCall.callId && prev.phase !== "CONNECTED"
+                    ? { ...prev, phase: "CONNECTED" }
+                    : prev,
                 );
-                void fetch(
-                  `${cleanBaseUrl}/api/school/comms/calls/session?roomId=${encodeURIComponent(activeCall.roomId)}&callId=${encodeURIComponent(activeCall.callId)}`,
-                  { method: "DELETE", headers },
-                ).catch(() => {});
-              }
-              if (!activeCall.callId.startsWith("group:")) {
-                socketRef.current?.emit("call:end", {
-                  callId: activeCall.callId,
-                  roomId: activeCall.roomId,
-                  reason,
-                });
-              }
-              cleanupCall();
-            }}
-          />
-        </View>
-      </Modal>
+              }}
+              onEndCall={(reason) => {
+                if (activeCall.isGroup && activeCall.startedByCurrentUser) {
+                  setConversations((prev) =>
+                    prev.map((c) => (c.id === activeCall.roomId ? { ...c, activeCall: null } : c)),
+                  );
+                  void fetch(
+                    `${cleanBaseUrl}/api/school/comms/calls/session?roomId=${encodeURIComponent(activeCall.roomId)}&callId=${encodeURIComponent(activeCall.callId)}`,
+                    { method: "DELETE", headers },
+                  ).catch(() => {});
+                }
+                if (!activeCall.callId.startsWith("group:")) {
+                  socketRef.current?.emit("call:end", {
+                    callId: activeCall.callId,
+                    roomId: activeCall.roomId,
+                    reason,
+                  });
+                }
+                cleanupCall();
+              }}
+            />
+          </View>
+
+          {callMinimized && !inPipMode ? (
+            <View
+              style={[
+                styles.miniCallOuter,
+                { top: insets.top + 8 },
+              ]}
+            >
+              <View style={styles.miniCallPill}>
+                <Pressable
+                  onPress={() => setCallMinimized(false)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Return to active call"
+                  style={styles.miniCallInfo}
+                >
+                  <View style={styles.miniCallDot} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text numberOfLines={1} style={styles.miniCallTitle}>
+                      {activeCall.peerName}
+                    </Text>
+                    {activeCall.phase === "CONNECTED" ? (
+                      <CallElapsedTimer
+                        startedAtMs={activeCall.startedAtMs}
+                        style={styles.miniCallSub}
+                      />
+                    ) : (
+                      <Text style={styles.miniCallSub}>
+                        {activeCall.phase === "RINGING" ? "Ringing..." : "Connecting..."}
+                      </Text>
+                    )}
+                  </View>
+                  <Maximize2 size={15} color="#A5B4FC" />
+                </Pressable>
+                <Pressable
+                  onPress={() => {
+                    if (activeCall.isGroup && activeCall.startedByCurrentUser) {
+                      setConversations((prev) =>
+                        prev.map((c) =>
+                          c.id === activeCall.roomId ? { ...c, activeCall: null } : c,
+                        ),
+                      );
+                      void fetch(
+                        `${cleanBaseUrl}/api/school/comms/calls/session?roomId=${encodeURIComponent(activeCall.roomId)}&callId=${encodeURIComponent(activeCall.callId)}`,
+                        { method: "DELETE", headers },
+                      ).catch(() => {});
+                    }
+                    if (!activeCall.callId.startsWith("group:")) {
+                      socketRef.current?.emit("call:end", {
+                        callId: activeCall.callId,
+                        roomId: activeCall.roomId,
+                        reason: "USER_HANGUP",
+                      });
+                    }
+                    cleanupCall();
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel="End active call"
+                  style={styles.miniCallEndBtn}
+                >
+                  <PhoneOff size={15} color="#FFFFFF" />
+                </Pressable>
+              </View>
+            </View>
+          ) : null}
+        </>
       ) : null}
     </View>
   );
@@ -3178,6 +3285,83 @@ export function MessagingScreen({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  activeCallInlineFull: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 9999,
+    elevation: 30,
+    backgroundColor: "#070922",
+  },
+  activeCallHiddenMounted: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    width: 1,
+    height: 1,
+    opacity: 0,
+    overflow: "hidden",
+  },
+  miniCallOuter: {
+    position: "absolute",
+    left: 12,
+    right: 12,
+    zIndex: 10000,
+    elevation: 32,
+    alignItems: "center",
+  },
+  miniCallPill: {
+    width: "100%",
+    maxWidth: 420,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "rgba(16,185,129,0.55)",
+    backgroundColor: "#0D1036",
+    paddingVertical: 9,
+    paddingLeft: 14,
+    paddingRight: 10,
+    shadowColor: "#000000",
+    shadowOpacity: 0.28,
+    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 16,
+    elevation: 18,
+  },
+  miniCallInfo: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+    minWidth: 0,
+  },
+  miniCallDot: {
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: "#10B981",
+  },
+  miniCallTitle: {
+    color: "#FFFFFF",
+    fontSize: 13.5,
+    fontWeight: "700",
+  },
+  miniCallSub: {
+    color: "#A5B4FC",
+    fontSize: 11,
+    fontWeight: "600",
+  },
+  miniCallEndBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "#E11D48",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   toast: {
     position: "absolute",
     left: 20,

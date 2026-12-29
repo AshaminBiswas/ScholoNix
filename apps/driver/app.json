@@ -57,7 +57,6 @@
         "android.permission.FOREGROUND_SERVICE_MICROPHONE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.MICROPHONE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"
       ],
       "versionCode": 3
@@ -137,7 +136,7 @@
         }
       },
       "eas": {
-        "projectId": "8821c26b-a1dc-48a3-a72a-96c6e4dde599"
+        "projectId": "9ed658fc-4465-41b8-82b8-1c43d453cd97"
       }
     }
   }
