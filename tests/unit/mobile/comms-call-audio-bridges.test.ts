@@ -330,10 +330,14 @@ describe("Communication Audio, URL & Range Regression Guards", () => {
         "microphone|camera|mediaPlayback",
       );
 
-      const rawKt = `package com.scholonix.campus\nclass MainActivity : ReactActivity() {\n}\n`;
+      const rawKt = `package com.scholonix.driver\nimport android.os.Build\nclass MainActivity : ReactActivity() {\n}\n`;
       const ktOnce = pluginMod.applyMainActivityPatch(rawKt);
       const ktTwice = pluginMod.applyMainActivityPatch(ktOnce);
       expect(ktOnce).toBe(ktTwice);
+      expect(ktOnce.match(/import android\.os\.Build/g) ?? []).toHaveLength(1);
+      expect(ktOnce).not.toContain("import android.content.res.Configuration");
+      expect(ktOnce).toContain("newConfig: android.content.res.Configuration");
+      expect(ktOnce).toContain("android.os.Build.VERSION.SDK_INT");
       expect(ktOnce).toContain("override fun onUserLeaveHint()");
       expect(ktOnce).toContain("override fun onPictureInPictureModeChanged");
       expect(ktOnce).toContain("ScholoNixCallAudioModule.notifyPipChanged");

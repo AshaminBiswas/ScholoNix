@@ -506,18 +506,12 @@ function applyMainActivityPatch(contents) {
     return next;
   }
 
-  // Ensure Configuration import exists
-  if (!next.includes("import android.content.res.Configuration")) {
-    next = next.replace(
-      /(package\s+[^\r\n]+)/,
-      "$1\n\nimport android.content.res.Configuration\nimport android.os.Build",
-    );
-  }
-
+  // Use fully-qualified android.os.Build and android.content.res.Configuration so
+  // we never collide with imports already declared in Expo's MainActivity template.
   const pipOverrides = `
   override fun onUserLeaveHint() {
     super.onUserLeaveHint()
-    if (ScholoNixCallAudioModule.isVideoCallActive && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+    if (ScholoNixCallAudioModule.isVideoCallActive && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
       try {
         ScholoNixCallAudioModule.buildPipParams(true)?.let { params ->
           enterPictureInPictureMode(params)
@@ -530,7 +524,7 @@ function applyMainActivityPatch(contents) {
 
   override fun onPictureInPictureModeChanged(
     isInPictureInPictureMode: Boolean,
-    newConfig: Configuration
+    newConfig: android.content.res.Configuration
   ) {
     super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
     ScholoNixCallAudioModule.notifyPipChanged(isInPictureInPictureMode)
