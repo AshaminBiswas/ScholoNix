@@ -1,3 +1,5 @@
+import type { ReportCardCustomizationConfig } from "./report-card-themes";
+
 export type ExamStatus = "DRAFT" | "SCHEDULED" | "PUBLISHED";
 
 export type ExamType = "UNIT_TEST" | "TERM_EXAM" | "FINAL_EXAM" | "PRACTICAL";
@@ -96,6 +98,10 @@ export interface ExamSettingsExtendedConfig {
   examTimetableReminders: boolean;
   resultRules?: ExamResultRulesConfig;
   reportCardTemplates?: ExamReportCardTemplateRecord[];
+  activeReportCardTheme?: ReportCardCustomizationConfig;
+  customReportCardThemes?: ReportCardCustomizationConfig[];
+  reportCardThemeRevision?: number;
+  scheduledPublishAtMap?: Record<string, string>;
   examTypeMeta?: Record<
     string,
     { code?: string | null; category?: ExamTypeCategory; durationMinutes?: number | null }
@@ -158,6 +164,7 @@ export interface ExamRecord {
   endDate: string; // YYYY-MM-DD
   description: string | null;
   status: ExamStatus;
+  scheduledPublishAt?: string | null;
   publishedAt: string | null;
   publishedByName: string | null;
   createdByName: string;

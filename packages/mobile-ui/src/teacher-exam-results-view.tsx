@@ -79,6 +79,12 @@ export interface TeacherExamResultsViewProps {
   onPublishExam?: (examId: string) => Promise<void>;
   onReopenExam?: (examId: string, reason: string) => Promise<void>;
   onDownloadPdf?: (input: BuildExamResultPdfInput) => Promise<void> | void;
+  onDownloadBulkClassPdf?: (params: {
+    examId: string;
+    className: string;
+    sectionName: string;
+    isPublished: boolean;
+  }) => Promise<void> | void;
 }
 
 const PAGE_SIZE = 5;
@@ -202,6 +208,7 @@ export function TeacherExamResultsView({
   onPublishExam,
   onReopenExam,
   onDownloadPdf,
+  onDownloadBulkClassPdf,
 }: TeacherExamResultsViewProps) {
   const { t } = useTranslation();
   const palette = useMemo(() => getPalette(mode), [mode]);
@@ -1425,6 +1432,46 @@ export function TeacherExamResultsView({
                       {t("teacherExams.templateLabel")}
                     </Text>
                   </View>
+                  {onDownloadBulkClassPdf && selectedExam && classOptions.length > 0 ? (
+                    <Pressable
+                      onPress={() => {
+                        const targetClass =
+                          filterClass !== "all"
+                            ? filterClass.split(/\s+[–-]\s+/)[0] || filterClass
+                            : examResults[0]?.className || "";
+                        const targetSection =
+                          filterClass !== "all"
+                            ? filterClass.split(/\s+[–-]\s+/)[1] || "ALL"
+                            : "ALL";
+                        if (!targetClass) return;
+                        void onDownloadBulkClassPdf({
+                          examId: selectedExam.id,
+                          className: targetClass,
+                          sectionName: targetSection,
+                          isPublished: selectedExam.status === "PUBLISHED",
+                        });
+                      }}
+                      style={[
+                        styles.viewCardBtn,
+                        {
+                          backgroundColor: palette.primary,
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: 6,
+                          paddingVertical: 10,
+                          marginBottom: 8,
+                        },
+                      ]}
+                    >
+                      <Download size={14} color="#FFFFFF" />
+                      <Text style={[styles.viewCardText, { color: "#FFFFFF" }]}>
+                        {filterClass !== "all"
+                          ? `Download Bulk PDF (${filterClass})`
+                          : "Download Whole Class Bulk PDF"}
+                      </Text>
+                    </Pressable>
+                  ) : null}
                   {examResults.slice(0, 20).map((r) => (
                     <View
                       key={r.studentId}

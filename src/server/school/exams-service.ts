@@ -20,6 +20,13 @@ import {
   calculateExamResultsForExam,
   validateGradingBands,
 } from "@/modules/exams/calculator";
+import {
+  REPORT_CARD_THEME_PRESETS,
+  computeReportCardRevisionHash,
+  isExamPublishedAndLive,
+  resolveEffectiveReportCardTheme,
+  type ReportCardCustomizationConfig,
+} from "@/modules/exams/report-card-themes";
 import type {
   CalculatedStudentExamResult,
   ExamAuditChangeRecord,
@@ -32,7 +39,10 @@ import type {
   GradingScaleConfig,
   StudentPublishedHistoryItem,
 } from "@/modules/exams/types";
-import type { ExamActionInput } from "@/modules/exams/schemas";
+import type {
+  ExamActionInput,
+  ReportCardThemeMutationInput,
+} from "@/modules/exams/schemas";
 
 export interface ExamsActorContext {
   userId: string;
@@ -155,13 +165,105 @@ function buildClassOptions(params: {
     }));
 }
 
+function enrichExamWithSchedule(
+  exam: ExamRecord,
+  state: TenantExamsModuleState,
+): ExamRecord {
+  const map = state.examSettings.extended?.scheduledPublishAtMap;
+  const scheduled = map && typeof map[exam.id] === "string" ? map[exam.id]! : exam.scheduledPublishAt ?? null;
+  return { ...exam, scheduledPublishAt: scheduled };
+}
+
+function resolveActiveThemeFromState(
+  state: TenantExamsModuleState,
+): ReportCardCustomizationConfig {
+  return resolveEffectiveReportCardTheme(state.examSettings.extended?.activeReportCardTheme ?? null);
+}
+
+function computeClassAveragePct(
+  rows: CalculatedStudentExamResult[],
+  className: string,
+  sectionName?: string | null,
+): number | null {
+  const targetCls = className.trim().toLowerCase();
+  const targetSec = sectionName && sectionName !== "ALL" ? sectionName.trim().toLowerCase() : null;
+  const matching = rows.filter(
+    (r) =>
+      r.evaluatedCount > 0 &&
+      r.className.trim().toLowerCase() === targetCls &&
+      (!targetSec || r.sectionName.trim().toLowerCase() === targetSec),
+  );
+  if (matching.length === 0) return null;
+  const sum = matching.reduce((acc, r) => acc + r.percentage, 0);
+  return Math.round((sum / matching.length) * 10) / 10;
+}
+
+async function queueReportCardPdfJobs(params: {
+  actor: ExamsActorContext;
+  examId: string;
+  studentIds: string[];
+  classSections?: Array<{ className: string; sectionName: string }>;
+  trigger: "MARKS_ENTRY" | "EXAM_PUBLISHED" | "THEME_CHANGED";
+  versionSeed: string;
+}): Promise<void> {
+  try {
+    const { schoolJobsService } = await import("@/server/jobs/school-jobs");
+    const jobActor = {
+      userId: params.actor.userId,
+      userName: params.actor.userName,
+      role: params.actor.role,
+      schoolId: params.actor.schoolId,
+      schoolSlug: params.actor.schoolSlug,
+      schoolName: params.actor.schoolName,
+    };
+
+    // Cap per-call enqueue burst to stay fast & bounded; any uncached student renders lazily on first hit
+    const limitedStudents = Array.from(new Set(params.studentIds)).slice(0, 60);
+    await Promise.allSettled(
+      limitedStudents.map((studentId) =>
+        schoolJobsService.enqueue(jobActor, {
+          jobType: "REPORT_CARD_PDF_GENERATE",
+          idempotencyKey: `rc:${params.examId}:${studentId}:${params.versionSeed}`,
+          payload: {
+            examId: params.examId,
+            studentId,
+            trigger: params.trigger,
+          },
+        }),
+      ),
+    );
+
+    const uniqueClasses = params.classSections ?? [];
+    await Promise.allSettled(
+      uniqueClasses.slice(0, 20).map((cs) =>
+        schoolJobsService.enqueue(jobActor, {
+          jobType: "CLASS_REPORT_CARDS_BULK_PDF_GENERATE",
+          idempotencyKey: `rc-bulk:${params.examId}:${cs.className}:${cs.sectionName}:${params.versionSeed}`,
+          payload: {
+            examId: params.examId,
+            className: cs.className,
+            sectionName: cs.sectionName,
+            trigger: params.trigger,
+          },
+        }),
+      ),
+    );
+  } catch (err) {
+    logger.warn(
+      { err, schoolId: params.actor.schoolId, examId: params.examId, trigger: params.trigger },
+      "[ExamsService] Background report card PDF enqueue warning",
+    );
+  }
+}
+
 function buildStudentHistory(params: {
   state: TenantExamsModuleState;
   studentId: string | null;
 }): StudentPublishedHistoryItem[] {
   if (!params.studentId) return [];
   const publishedExams = params.state.exams
-    .filter((ex) => ex.status === "PUBLISHED")
+    .map((ex) => enrichExamWithSchedule(ex, params.state))
+    .filter((ex) => isExamPublishedAndLive(ex))
     .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
 
   const history: StudentPublishedHistoryItem[] = [];
@@ -216,9 +318,10 @@ export const examsService = {
       }))
       .sort((a, b) => a.studentName.localeCompare(b.studentName));
 
+    const enrichedExams = state.exams.map((ex) => enrichExamWithSchedule(ex, state));
     const visibleExams = ownedIds
-      ? state.exams.filter((ex) => ex.status === "PUBLISHED")
-      : state.exams;
+      ? enrichedExams.filter((ex) => isExamPublishedAndLive(ex))
+      : enrichedExams;
     const visibleExamIds = new Set(visibleExams.map((e) => e.id));
 
     const visiblePapers = state.papers.filter((p) => visibleExamIds.has(p.examId));
@@ -355,6 +458,7 @@ export const examsService = {
           classScope: input.classScope || "ALL",
           startDate: input.startDate,
           endDate: input.endDate,
+          scheduledPublishAt: input.scheduledPublishAt ?? null,
           description: input.description ?? null,
           status: "DRAFT",
           publishedAt: null,
@@ -363,7 +467,21 @@ export const examsService = {
           createdAt: nowIso,
           updatedAt: nowIso,
         };
-        return { ...state, exams: [exam, ...state.exams] };
+        const prevExtended = state.examSettings.extended ?? ({} as NonNullable<typeof state.examSettings.extended>);
+        const nextScheduleMap = { ...(prevExtended.scheduledPublishAtMap ?? {}) };
+        if (input.scheduledPublishAt) {
+          nextScheduleMap[id] = input.scheduledPublishAt;
+        }
+        return {
+          ...state,
+          exams: [exam, ...state.exams],
+          examSettings: input.scheduledPublishAt
+            ? {
+                ...state.examSettings,
+                extended: { ...prevExtended, scheduledPublishAtMap: nextScheduleMap },
+              }
+            : state.examSettings,
+        };
       });
 
       await logAuditEvent({
@@ -414,6 +532,12 @@ export const examsService = {
             `An exam titled "${input.title}" already exists for ${input.academicYear}.`,
           );
         }
+        const prevExtended = state.examSettings.extended ?? ({} as NonNullable<typeof state.examSettings.extended>);
+        const nextScheduleMap = { ...(prevExtended.scheduledPublishAtMap ?? {}) };
+        if (input.scheduledPublishAt !== undefined) {
+          if (input.scheduledPublishAt) nextScheduleMap[input.examId] = input.scheduledPublishAt;
+          else delete nextScheduleMap[input.examId];
+        }
         return {
           ...state,
           exams: state.exams.map((ex) =>
@@ -427,11 +551,22 @@ export const examsService = {
                   classScope: input.classScope || "ALL",
                   startDate: input.startDate,
                   endDate: input.endDate,
+                  scheduledPublishAt:
+                    input.scheduledPublishAt !== undefined
+                      ? input.scheduledPublishAt
+                      : ex.scheduledPublishAt ?? null,
                   description: input.description ?? null,
                   updatedAt: nowIso,
                 }
               : ex,
           ),
+          examSettings:
+            input.scheduledPublishAt !== undefined
+              ? {
+                  ...state.examSettings,
+                  extended: { ...prevExtended, scheduledPublishAtMap: nextScheduleMap },
+                }
+              : state.examSettings,
         };
       });
 
@@ -777,6 +912,23 @@ export const examsService = {
         ipAddress: actor.ipAddress,
         userAgent: actor.userAgent,
       });
+
+      // Auto-generate updated draft report cards in the background so marksheets stay warm
+      const touchedStudentIds = input.entries.map((e) => e.studentId);
+      const revSeed = computeReportCardRevisionHash({
+        examId: input.examId,
+        paperId: input.paperId,
+        at: nowIso,
+        count: savedMarksCount,
+      });
+      void queueReportCardPdfJobs({
+        actor,
+        examId: input.examId,
+        studentIds: touchedStudentIds,
+        trigger: "MARKS_ENTRY",
+        versionSeed: revSeed,
+      });
+
       return { examId: input.examId, savedMarksCount };
     }
 
@@ -919,11 +1071,23 @@ export const examsService = {
         publishedAcademicYear = exam.academicYear;
         publishedTerm = `${exam.term} · ${exam.title}`;
 
+        const prevExtended = state.examSettings.extended ?? ({} as NonNullable<typeof state.examSettings.extended>);
+        const nextScheduleMap = { ...(prevExtended.scheduledPublishAtMap ?? {}) };
+        if (input.scheduledPublishAt !== undefined) {
+          if (input.scheduledPublishAt) nextScheduleMap[exam.id] = input.scheduledPublishAt;
+          else delete nextScheduleMap[exam.id];
+        }
+        const effectiveScheduledPublishAt =
+          input.scheduledPublishAt !== undefined
+            ? input.scheduledPublishAt
+            : nextScheduleMap[exam.id] ?? null;
+
         const nextExams = state.exams.map((ex) =>
           ex.id === exam.id
             ? {
                 ...ex,
                 status: "PUBLISHED" as const,
+                scheduledPublishAt: effectiveScheduledPublishAt,
                 publishedAt: nowIso,
                 publishedByName: actor.userName,
                 updatedAt: nowIso,
@@ -934,6 +1098,10 @@ export const examsService = {
         return {
           ...state,
           exams: nextExams,
+          examSettings: {
+            ...state.examSettings,
+            extended: { ...prevExtended, scheduledPublishAtMap: nextScheduleMap },
+          },
           publishedSnapshots: {
             ...state.publishedSnapshots,
             [exam.id]: snapshotRows,
@@ -974,9 +1142,41 @@ export const examsService = {
         action: "school.exams.published",
         entityType: "exam",
         entityId: input.examId,
-        details: { actorRole: actor.role, title: publishedExamTitle, publishedStudents: snapshotRows.length },
+        details: {
+          actorRole: actor.role,
+          title: publishedExamTitle,
+          publishedStudents: snapshotRows.length,
+          scheduledPublishAt: input.scheduledPublishAt ?? null,
+        },
         ipAddress: actor.ipAddress,
         userAgent: actor.userAgent,
+      });
+
+      // Pre-generate every student's published PDF + bulk class packets into private R2/CDN
+      const classSet = new Map<string, { className: string; sectionName: string }>();
+      for (const row of snapshotRows) {
+        const clsKey = `${row.className.toLowerCase()}::${row.sectionName.toLowerCase()}`;
+        if (!classSet.has(clsKey)) {
+          classSet.set(clsKey, { className: row.className, sectionName: row.sectionName });
+        }
+        const allKey = `${row.className.toLowerCase()}::ALL`;
+        if (!classSet.has(allKey)) {
+          classSet.set(allKey, { className: row.className, sectionName: "ALL" });
+        }
+      }
+      const pubRevSeed = computeReportCardRevisionHash({
+        examId: input.examId,
+        status: "PUBLISHED",
+        at: nowIso,
+        count: snapshotRows.length,
+      });
+      await queueReportCardPdfJobs({
+        actor,
+        examId: input.examId,
+        studentIds: snapshotRows.map((r) => r.studentId),
+        classSections: Array.from(classSet.values()),
+        trigger: "EXAM_PUBLISHED",
+        versionSeed: pubRevSeed,
       });
 
       return { examId: input.examId, publishedCount: snapshotRows.length };
@@ -1135,6 +1335,9 @@ export const examsService = {
     exam: ExamRecord;
     result: CalculatedStudentExamResult;
     gradingScale: GradingScaleConfig;
+    themeConfig: ReportCardCustomizationConfig;
+    themeRevision: number;
+    classAveragePct: number | null;
   }> {
     authorize(
       { id: params.actor.userId, role: params.actor.role, schoolId: params.actor.schoolId },
@@ -1156,13 +1359,14 @@ export const examsService = {
       }),
     ]);
 
+    const enrichedExams = state.exams.map((ex) => enrichExamWithSchedule(ex, state));
     let exam: ExamRecord | undefined;
     if (params.examId) {
-      exam = state.exams.find((e) => e.id === params.examId);
+      exam = enrichedExams.find((e) => e.id === params.examId);
     } else if (params.term) {
       const normalizedTerm = params.term.trim().toLowerCase();
-      exam = state.exams
-        .filter((e) => e.status === "PUBLISHED")
+      exam = enrichedExams
+        .filter((e) => isExamPublishedAndLive(e))
         .find(
           (e) =>
             normalizedTerm.includes(e.title.toLowerCase()) ||
@@ -1170,21 +1374,47 @@ export const examsService = {
         );
     }
     if (!exam) {
-      exam = state.exams.find((e) => e.status === "PUBLISHED");
+      exam = enrichedExams.find((e) => isExamPublishedAndLive(e));
     }
     if (!exam) {
       throw new NotFoundError("Examination record not found.");
     }
 
-    if (exam.status !== "PUBLISHED" && (ownedIds !== null || !params.allowDraftPreview)) {
+    if (ownedIds !== null) {
+      if (!isExamPublishedAndLive(exam)) {
+        throw new AuthorizationError(
+          exam.status === "PUBLISHED" && exam.scheduledPublishAt
+            ? `Results for "${exam.title}" will be available for download on ${exam.scheduledPublishAt}.`
+            : "Report card download is only available after exam results are published.",
+        );
+      }
+    } else if (exam.status !== "PUBLISHED" && !params.allowDraftPreview) {
       throw new AuthorizationError("Report card download is only available after exam results are published.");
     }
 
-    let result: CalculatedStudentExamResult | undefined;
+    const rosterStudents: ExamsRosterStudentOption[] = studentSnap.students.map((s) => ({
+      id: s.id,
+      studentName: s.studentName,
+      admissionNumber: s.admissionNumber,
+      className: s.currentGrade,
+      sectionName: s.currentSection || "A",
+      academicYear: s.currentAcademicYear,
+    }));
+
+    let examResultsPool: CalculatedStudentExamResult[];
     if (exam.status === "PUBLISHED" && state.publishedSnapshots[exam.id]) {
-      result = state.publishedSnapshots[exam.id]!.find((r) => r.studentId === params.studentId);
+      examResultsPool = state.publishedSnapshots[exam.id]!;
+    } else {
+      examResultsPool = calculateExamResultsForExam({
+        examId: exam.id,
+        papers: state.papers,
+        marks: state.marks,
+        students: rosterStudents,
+        gradingScale: state.gradingScale,
+      });
     }
 
+    let result = examResultsPool.find((r) => r.studentId === params.studentId);
     if (!result) {
       const student = studentSnap.students.find((s) => s.id === params.studentId);
       if (!student) throw new NotFoundError("Student not found in school tenant.");
@@ -1211,11 +1441,280 @@ export const examsService = {
       throw new NotFoundError("No scheduled papers or marks found for this student in this exam.");
     }
 
+    const themeConfig = resolveActiveThemeFromState(state);
+    const themeRevision = state.examSettings.extended?.reportCardThemeRevision ?? 1;
+    const classAveragePct = computeClassAveragePct(
+      examResultsPool,
+      result.className,
+      result.sectionName,
+    );
+
     return {
       schoolName: params.actor.schoolName,
       exam,
       result,
       gradingScale: state.gradingScale,
+      themeConfig,
+      themeRevision,
+      classAveragePct,
+    };
+  },
+
+  async getClassReportCardsForBulkPdf(params: {
+    actor: ExamsActorContext;
+    examId: string;
+    className: string;
+    sectionName?: string | null;
+    allowDraftPreview?: boolean;
+  }): Promise<{
+    schoolName: string;
+    exam: ExamRecord;
+    className: string;
+    sectionName: string;
+    results: CalculatedStudentExamResult[];
+    gradingScale: GradingScaleConfig;
+    themeConfig: ReportCardCustomizationConfig;
+    themeRevision: number;
+    classAveragePct: number | null;
+  }> {
+    authorize(
+      { id: params.actor.userId, role: params.actor.role, schoolId: params.actor.schoolId },
+      "exams:read",
+    );
+    if (isStudentOrGuardianRole(params.actor.role)) {
+      throw new AuthorizationError("Forbidden: Bulk class report card download is restricted to staff and admins.");
+    }
+
+    const [state, studentSnap] = await Promise.all([
+      examsRepository.getState(params.actor.schoolId),
+      studentRepository.getSnapshot(params.actor.schoolId, {
+        asPlatformAdmin: isPlatformRole(params.actor.role),
+      }),
+    ]);
+
+    const rawExam = state.exams.find((e) => e.id === params.examId);
+    if (!rawExam) throw new NotFoundError("Examination record not found.");
+    const exam = enrichExamWithSchedule(rawExam, state);
+
+    if (exam.status !== "PUBLISHED" && !params.allowDraftPreview) {
+      throw new AuthorizationError("Pass preview=draft to export unpublished class report cards.");
+    }
+
+    const rosterStudents: ExamsRosterStudentOption[] = studentSnap.students.map((s) => ({
+      id: s.id,
+      studentName: s.studentName,
+      admissionNumber: s.admissionNumber,
+      className: s.currentGrade,
+      sectionName: s.currentSection || "A",
+      academicYear: s.currentAcademicYear,
+    }));
+
+    const fullPool =
+      exam.status === "PUBLISHED" && state.publishedSnapshots[exam.id]
+        ? state.publishedSnapshots[exam.id]!
+        : calculateExamResultsForExam({
+            examId: exam.id,
+            papers: state.papers,
+            marks: state.marks,
+            students: rosterStudents,
+            gradingScale: state.gradingScale,
+          });
+
+    const targetClass = params.className.trim();
+    const targetSection = (params.sectionName || "ALL").trim() || "ALL";
+    const results = fullPool.filter((r) => {
+      if (r.className.trim().toLowerCase() !== targetClass.toLowerCase()) return false;
+      if (
+        targetSection.toUpperCase() !== "ALL" &&
+        r.sectionName.trim().toLowerCase() !== targetSection.toLowerCase()
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    if (results.length === 0) {
+      throw new NotFoundError(`No student report cards found for ${targetClass}${targetSection !== "ALL" ? ` - ${targetSection}` : ""}.`);
+    }
+
+    return {
+      schoolName: params.actor.schoolName,
+      exam,
+      className: targetClass,
+      sectionName: targetSection,
+      results,
+      gradingScale: state.gradingScale,
+      themeConfig: resolveActiveThemeFromState(state),
+      themeRevision: state.examSettings.extended?.reportCardThemeRevision ?? 1,
+      classAveragePct: computeClassAveragePct(fullPool, targetClass, targetSection),
+    };
+  },
+
+  async getReportCardThemeStudio(actor: ExamsActorContext): Promise<{
+    presets: typeof REPORT_CARD_THEME_PRESETS;
+    activeTheme: ReportCardCustomizationConfig;
+    customThemes: ReportCardCustomizationConfig[];
+    themeRevision: number;
+    canActivateSchoolTheme: boolean;
+    gradingScale: GradingScaleConfig;
+  }> {
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "exams:read");
+    if (isStudentOrGuardianRole(actor.role)) {
+      throw new AuthorizationError("Forbidden: Theme studio is restricted to teachers and school administrators.");
+    }
+    const state = await examsRepository.getState(actor.schoolId);
+    return {
+      presets: REPORT_CARD_THEME_PRESETS,
+      activeTheme: resolveActiveThemeFromState(state),
+      customThemes: state.examSettings.extended?.customReportCardThemes ?? [],
+      themeRevision: state.examSettings.extended?.reportCardThemeRevision ?? 1,
+      canActivateSchoolTheme: isLeadershipRole(actor.role),
+      gradingScale: state.gradingScale,
+    };
+  },
+
+  async saveReportCardTheme(
+    actor: ExamsActorContext,
+    input: ReportCardThemeMutationInput,
+  ): Promise<{
+    activeTheme: ReportCardCustomizationConfig;
+    customThemes: ReportCardCustomizationConfig[];
+    themeRevision: number;
+  }> {
+    authorize({ id: actor.userId, role: actor.role, schoolId: actor.schoolId }, "exams:write");
+    if (isStudentOrGuardianRole(actor.role)) {
+      throw new AuthorizationError("Forbidden: Only teachers and school administrators can customize report card themes.");
+    }
+    if (input.mode === "ACTIVATE_SCHOOL_THEME" && !isLeadershipRole(actor.role)) {
+      throw new AuthorizationError("Only School Administrators or Principals can set the active school report card theme.");
+    }
+
+    const nowIso = new Date().toISOString();
+    let savedActive!: ReportCardCustomizationConfig;
+    let savedCustom: ReportCardCustomizationConfig[] = [];
+    let nextRevision = 1;
+    let publishedExamIds: string[] = [];
+
+    await examsRepository.saveState(actor.schoolId, (state) => {
+      const prevExt = state.examSettings.extended ?? ({} as NonNullable<typeof state.examSettings.extended>);
+      const existingCustom = Array.isArray(prevExt.customReportCardThemes)
+        ? [...prevExt.customReportCardThemes]
+        : [];
+      const prevRev = typeof prevExt.reportCardThemeRevision === "number" ? prevExt.reportCardThemeRevision : 1;
+
+      if (input.mode === "ACTIVATE_SCHOOL_THEME") {
+        nextRevision = prevRev + 1;
+        savedActive = resolveEffectiveReportCardTheme({
+          ...input.config,
+          updatedByName: actor.userName,
+          updatedAt: nowIso,
+        });
+        savedCustom = existingCustom;
+        publishedExamIds = input.regeneratePublished
+          ? state.exams.filter((e) => e.status === "PUBLISHED").map((e) => e.id)
+          : [];
+        return {
+          ...state,
+          examSettings: {
+            ...state.examSettings,
+            showRankOnReportCard: savedActive.showRank,
+            showClassAverage: savedActive.showClassAverage,
+            extended: {
+              ...prevExt,
+              activeReportCardTheme: savedActive,
+              reportCardThemeRevision: nextRevision,
+              updatedAt: nowIso,
+            },
+          },
+        };
+      }
+
+      if (input.mode === "SAVE_TEACHER_PRESET") {
+        const presetId = input.config.presetId?.trim() || `custom-${randomUUID().slice(0, 8)}`;
+        const entry = resolveEffectiveReportCardTheme({
+          ...input.config,
+          presetId,
+          presetName: input.config.presetName,
+          updatedByName: actor.userName,
+          updatedAt: nowIso,
+        });
+        const idx = existingCustom.findIndex((p) => p.presetId === presetId);
+        if (idx >= 0) existingCustom[idx] = entry;
+        else existingCustom.unshift(entry);
+        savedCustom = existingCustom.slice(0, 24);
+        savedActive = resolveActiveThemeFromState(state);
+        nextRevision = prevRev;
+        return {
+          ...state,
+          examSettings: {
+            ...state.examSettings,
+            extended: {
+              ...prevExt,
+              customReportCardThemes: savedCustom,
+              updatedAt: nowIso,
+            },
+          },
+        };
+      }
+
+      // DELETE_CUSTOM_PRESET
+      savedCustom = existingCustom.filter((p) => p.presetId !== input.presetId);
+      savedActive = resolveActiveThemeFromState(state);
+      nextRevision = prevRev;
+      return {
+        ...state,
+        examSettings: {
+          ...state.examSettings,
+          extended: {
+            ...prevExt,
+            customReportCardThemes: savedCustom,
+            updatedAt: nowIso,
+          },
+        },
+      };
+    });
+
+    await logAuditEvent({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action:
+        input.mode === "ACTIVATE_SCHOOL_THEME"
+          ? "school.exams.report_card_theme_activated"
+          : input.mode === "SAVE_TEACHER_PRESET"
+            ? "school.exams.report_card_preset_saved"
+            : "school.exams.report_card_preset_deleted",
+      entityType: "exam_settings",
+      entityId: actor.schoolId,
+      details: {
+        actorRole: actor.role,
+        mode: input.mode,
+        themeId: input.mode === "DELETE_CUSTOM_PRESET" ? null : input.config.themeId,
+        themeRevision: nextRevision,
+      },
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+    });
+
+    // When Admin switches active theme, pre-warm latest published exam report cards on R2
+    if (input.mode === "ACTIVATE_SCHOOL_THEME" && publishedExamIds.length > 0) {
+      const state = await examsRepository.getState(actor.schoolId);
+      for (const examId of publishedExamIds.slice(0, 3)) {
+        const snap = state.publishedSnapshots[examId] ?? [];
+        if (snap.length === 0) continue;
+        void queueReportCardPdfJobs({
+          actor,
+          examId,
+          studentIds: snap.map((s) => s.studentId),
+          trigger: "THEME_CHANGED",
+          versionSeed: `rev${nextRevision}`,
+        });
+      }
+    }
+
+    return {
+      activeTheme: savedActive,
+      customThemes: savedCustom,
+      themeRevision: nextRevision,
     };
   },
 };

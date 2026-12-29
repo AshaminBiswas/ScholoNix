@@ -25,6 +25,7 @@ export default function TeacherExamResultsScreen() {
   const { mode } = useAppTheme();
   const params = useLocalSearchParams<{ examId?: string }>();
 
+  const baseUrl = useDriverStore((s) => s.baseUrl);
   const token = useDriverStore((s) => s.token);
   const user = useDriverStore((s) => s.user);
   const school = useDriverStore((s) => s.school);
@@ -62,6 +63,65 @@ export default function TeacherExamResultsScreen() {
 
   const handleDownloadPdf = useCallback(
     async (input: BuildExamResultPdfInput) => {
+      const workspace = examsQuery.data;
+      const matchingExam = workspace?.exams.find((e) => e.title === input.examTitle);
+      const matchingStudent = workspace?.students.find(
+        (s) => s.studentName === input.studentName,
+      );
+
+      // Prefer official themed R2/CDN PDF from backend
+      if (matchingExam && matchingStudent && token && baseUrl) {
+        try {
+          const cleanBase = baseUrl.replace(/\/+$/, "");
+          const meta = await getClient().getReportCardPdfMeta({
+            examId: matchingExam.id,
+            studentId: matchingStudent.id,
+            disposition: "attachment",
+            preview: matchingExam.status !== "PUBLISHED" ? "draft" : undefined,
+          });
+          const targetUrl =
+            meta.signedUrl ||
+            (meta.downloadUrl
+              ? `${cleanBase}${meta.downloadUrl.startsWith("/") ? "" : "/"}${meta.downloadUrl}`
+              : "");
+          if (targetUrl) {
+            if (Platform.OS === "web" && typeof document !== "undefined") {
+              if (meta.signedUrl) {
+                const a = document.createElement("a");
+                a.href = meta.signedUrl;
+                a.download = meta.filename || safePdfFileName(input.studentName, input.examTitle);
+                a.rel = "noopener noreferrer";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                return;
+              }
+              const resPdf = await fetch(targetUrl, {
+                headers: { Authorization: `Bearer ${token}` },
+              });
+              if (resPdf.ok) {
+                const blob = await resPdf.blob();
+                const objUrl = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = objUrl;
+                a.download = meta.filename || safePdfFileName(input.studentName, input.examTitle);
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
+                return;
+              }
+            }
+            if (meta.signedUrl && (await Linking.canOpenURL(meta.signedUrl).catch(() => false))) {
+              await Linking.openURL(meta.signedUrl);
+              return;
+            }
+          }
+        } catch {
+          // Offline fallback below
+        }
+      }
+
       const pdfContent = buildExamResultPdf(input);
       const filename = safePdfFileName(input.studentName, input.examTitle);
 
@@ -78,29 +138,68 @@ export default function TeacherExamResultsScreen() {
         return;
       }
 
-      const workspace = examsQuery.data;
-      const matchingExam = workspace?.exams.find((e) => e.title === input.examTitle);
-      const matchingStudent = workspace?.students.find(
-        (s) => s.studentName === input.studentName,
-      );
-      if (matchingExam && matchingStudent) {
-        const pdfUrl = getClient().getReportCardPdfUrl({
-          examId: matchingExam.id,
-          studentId: matchingStudent.id,
-        });
-        const supported = await Linking.canOpenURL(pdfUrl).catch(() => false);
-        if (supported) {
-          await Linking.openURL(pdfUrl);
-          return;
-        }
-      }
-
       await Share.share({
         title: `${input.studentName} — ${input.examTitle}`,
         message: `${input.schoolName || "ScholoNix"} | ${input.studentName} (${input.examTitle}): ${input.obtainedMarks}/${input.maxMarks} (${input.percentage}%, Grade ${input.grade})`,
       }).catch(() => {});
     },
-    [examsQuery.data, getClient],
+    [baseUrl, examsQuery.data, getClient, token],
+  );
+
+  const handleDownloadBulkClassPdf = useCallback(
+    async (input: {
+      examId: string;
+      className: string;
+      sectionName: string;
+      isPublished: boolean;
+    }) => {
+      if (!token || !baseUrl) return;
+      const cleanBase = baseUrl.replace(/\/+$/, "");
+      const meta = await getClient().getBulkClassReportCardsMeta({
+        examId: input.examId,
+        className: input.className,
+        sectionName: input.sectionName,
+        preview: input.isPublished ? undefined : "draft",
+        disposition: "attachment",
+      });
+      const targetUrl =
+        meta.signedUrl ||
+        (meta.downloadUrl
+          ? `${cleanBase}${meta.downloadUrl.startsWith("/") ? "" : "/"}${meta.downloadUrl}`
+          : "");
+      if (!targetUrl) return;
+      if (Platform.OS === "web" && typeof document !== "undefined") {
+        if (meta.signedUrl) {
+          const a = document.createElement("a");
+          a.href = meta.signedUrl;
+          a.download = meta.filename || `bulk-${input.className}.pdf`;
+          a.rel = "noopener noreferrer";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          return;
+        }
+        const resPdf = await fetch(targetUrl, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (resPdf.ok) {
+          const blob = await resPdf.blob();
+          const objUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = objUrl;
+          a.download = meta.filename || `bulk-${input.className}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
+        }
+        return;
+      }
+      if (meta.signedUrl) {
+        await Linking.openURL(meta.signedUrl).catch(() => {});
+      }
+    },
+    [baseUrl, getClient, token],
   );
 
   if (staffMode !== "TEACHER") return null;
@@ -146,6 +245,7 @@ export default function TeacherExamResultsScreen() {
         await refreshAll();
       }}
       onDownloadPdf={handleDownloadPdf}
+      onDownloadBulkClassPdf={handleDownloadBulkClassPdf}
     />
   );
 }

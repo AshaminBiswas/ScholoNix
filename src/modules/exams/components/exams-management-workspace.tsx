@@ -161,6 +161,7 @@ export function ExamsManagementWorkspace({
   const [selectedStudentId, setSelectedStudentId] = useState<string>(
     initialWorkspace.selectedStudentId ?? initialWorkspace.students[0]?.id ?? "",
   );
+  const [publishDateInput, setPublishDateInput] = useState<string>("");
 
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<{ kind: "success" | "error"; text: string } | null>(null);
@@ -411,21 +412,37 @@ export function ExamsManagementWorkspace({
 
           <div className="flex flex-wrap items-center gap-2">
             {canManageStructure && selectedExam && selectedExam.status !== "PUBLISHED" && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() =>
-                  void postAction(
-                    { action: "PUBLISH_EXAM", examId: selectedExam.id },
-                    `Published results for "${selectedExam.title}". Student & Parent portals synced.`,
-                    selectedExam.id,
-                  )
-                }
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 dark:bg-emerald-500 dark:hover:bg-emerald-600"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Publish Results</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <input
+                  type="date"
+                  aria-label="Scheduled publish date (optional)"
+                  title="Optional publish date — PDFs pre-generate in background on R2 and unlock automatically on this date"
+                  value={publishDateInput}
+                  onChange={(e) => setPublishDateInput(e.target.value)}
+                  className="rounded-xl border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                />
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    void postAction(
+                      {
+                        action: "PUBLISH_EXAM",
+                        examId: selectedExam.id,
+                        ...(publishDateInput ? { scheduledPublishAt: publishDateInput } : {}),
+                      },
+                      publishDateInput
+                        ? `Scheduled results for "${selectedExam.title}" (unlocks ${publishDateInput}). PDFs pre-generating on CDN.`
+                        : `Published results for "${selectedExam.title}". Student & Parent portals synced & PDFs generating on CDN.`,
+                      selectedExam.id,
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 dark:bg-emerald-500 dark:hover:bg-emerald-600"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{publishDateInput ? "Schedule Publish" : "Publish Results"}</span>
+                </button>
+              </div>
             )}
 
             {canManageStructure && selectedExam && selectedExam.status === "PUBLISHED" && (
@@ -771,11 +788,13 @@ export function ExamsManagementWorkspace({
       {activeTab === "report-cards" && (
         <ReportCardsPanel
           workspace={workspace}
+          actorRole={actorRole}
           selectedExamId={selectedExam?.id ?? ""}
           onSelectExamId={(id) => setSelectedExamId(id)}
           selectedStudentId={selectedStudentId}
           onSelectStudentId={(id) => setSelectedStudentId(id)}
           onGenerateFeedback={(text) => setBanner({ kind: "success", text })}
+          onWorkspaceRefresh={() => void refreshWorkspace()}
         />
       )}
       {/* TAB 7: RESULT HISTORY */}

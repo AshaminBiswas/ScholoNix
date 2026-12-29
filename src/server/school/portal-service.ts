@@ -882,6 +882,7 @@ async function buildPortalEnrichment(params: {
         .filter((s) => s.status !== "PENDING")
         .map((s) => ({
           id: `${hist.examId}-${s.paperId}`,
+          examId: hist.examId,
           term: hist.term,
           examTitle: hist.examTitle,
           academicYear: hist.academicYear,

@@ -13,7 +13,7 @@ import {
   FileDown,
   FileText,
   Layers,
-  Pencil,
+  Palette,
   Printer,
   Star,
   Users,
@@ -23,14 +23,17 @@ import type {
   ExamRecord,
   ExamsWorkspaceSnapshot,
 } from "@/modules/exams/types";
+import { ReportCardThemeStudio } from "./report-card-theme-studio";
 
 interface ReportCardsPanelProps {
   workspace: ExamsWorkspaceSnapshot;
+  actorRole?: string;
   selectedExamId: string;
   onSelectExamId: (examId: string) => void;
   selectedStudentId: string;
   onSelectStudentId: (studentId: string) => void;
   onGenerateFeedback: (message: string) => void;
+  onWorkspaceRefresh?: () => void;
 }
 
 const CARD_SURFACE =
@@ -40,19 +43,31 @@ const INPUT_CLASS =
 const LABEL_CLASS =
   "mb-1 block text-[11px] font-bold uppercase tracking-wide text-[#475569] dark:text-[#94A3B8]";
 
-function buildPdfUrl(exam: ExamRecord, studentId: string): string {
-  return `/api/school/exams/report-card/pdf?examId=${encodeURIComponent(exam.id)}&studentId=${encodeURIComponent(studentId)}${exam.status !== "PUBLISHED" ? "&preview=draft" : ""}`;
+function buildPdfUrl(exam: ExamRecord, studentId: string, disposition: "attachment" | "inline" = "attachment"): string {
+  return `/api/school/exams/report-card/pdf?examId=${encodeURIComponent(exam.id)}&studentId=${encodeURIComponent(studentId)}&disposition=${disposition}${exam.status !== "PUBLISHED" ? "&preview=draft" : ""}`;
+}
+
+function buildBulkPdfUrl(
+  exam: ExamRecord,
+  className: string,
+  sectionName: string,
+  disposition: "attachment" | "inline" = "attachment",
+): string {
+  return `/api/school/exams/report-card/bulk?examId=${encodeURIComponent(exam.id)}&className=${encodeURIComponent(className)}&sectionName=${encodeURIComponent(sectionName)}&disposition=${disposition}${exam.status !== "PUBLISHED" ? "&preview=draft" : ""}`;
 }
 
 export function ReportCardsPanel({
   workspace,
+  actorRole = "",
   selectedExamId,
   onSelectExamId,
   selectedStudentId,
   onSelectStudentId,
   onGenerateFeedback,
+  onWorkspaceRefresh,
 }: ReportCardsPanelProps) {
   const firstClass = workspace.classes[0];
+  const [subView, setSubView] = useState<"cards" | "themes">("cards");
   const [academicYearFilter, setAcademicYearFilter] = useState(
     workspace.currentAcademicYear || "ALL",
   );
@@ -63,7 +78,11 @@ export function ReportCardsPanel({
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [page, setPage] = useState(1);
 
-  // Edit Template options
+  const canActivateSchoolTheme = ["PLATFORM_SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL", "SUPER_ADMIN"].includes(
+    actorRole.toUpperCase(),
+  );
+
+  // Edit Template quick toggles
   const [showTemplateEditor, setShowTemplateEditor] = useState(false);
   const [tplShowHeader, setTplShowHeader] = useState(true);
   const [tplShowRank, setTplShowRank] = useState(
@@ -190,6 +209,54 @@ export function ReportCardsPanel({
 
   return (
     <div className="space-y-4">
+      {/* Mode Switcher: Student Report Cards | Theme Studio (12 Themes) */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex rounded-xl border border-[#DCE0F4] bg-white p-1 shadow-2xs dark:border-[#1E293B] dark:bg-[#0F172A]">
+          <button
+            type="button"
+            onClick={() => setSubView("cards")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-extrabold transition ${
+              subView === "cards"
+                ? "bg-[#7A38E5] text-white shadow-xs"
+                : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
+            }`}
+          >
+            <FileText className="h-3.5 w-3.5" />
+            <span>Student Report Cards &amp; Bulk Print</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubView("themes")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-extrabold transition ${
+              subView === "themes"
+                ? "bg-[#7A38E5] text-white shadow-xs"
+                : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
+            }`}
+          >
+            <Palette className="h-3.5 w-3.5" />
+            <span>Theme Studio (12 Themes)</span>
+          </button>
+        </div>
+
+        {activeExam?.scheduledPublishAt && (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-[11px] font-bold text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200">
+            <Clock className="h-3 w-3" />
+            <span>Publish Date: {activeExam.scheduledPublishAt}</span>
+          </span>
+        )}
+      </div>
+
+      {subView === "themes" ? (
+        <ReportCardThemeStudio
+          schoolName={workspace.schoolName}
+          canActivateSchoolTheme={canActivateSchoolTheme}
+          previewExam={activeExam}
+          previewResult={previewResult}
+          onFeedback={(_kind, text) => onGenerateFeedback(text)}
+          onActiveThemeChanged={() => onWorkspaceRefresh?.()}
+        />
+      ) : (
+        <>
       {/* 6 KPI Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         <div className={CARD_SURFACE}>
@@ -373,25 +440,39 @@ export function ReportCardsPanel({
                 <span>Generate</span>
               </button>
 
+              {activeExam && classResults.length > 0 && (
+                <>
+                  <a
+                    href={buildBulkPdfUrl(activeExam, selectedClass, selectedSection, "attachment")}
+                    aria-label="Download Whole Class Bulk PDF"
+                    className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#4666E5] px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:opacity-95"
+                  >
+                    <FileDown className="h-3.5 w-3.5" />
+                    <span>Bulk Class PDF ({classResults.length})</span>
+                  </a>
+                  <a
+                    href={buildBulkPdfUrl(activeExam, selectedClass, selectedSection, "inline")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Print Whole Class Report Cards"
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
+                  >
+                    <Printer className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                    <span>Print Class</span>
+                  </a>
+                </>
+              )}
+
               {activeExam && previewResult && (
                 <a
-                  href={buildPdfUrl(activeExam, previewResult.studentId)}
+                  href={buildPdfUrl(activeExam, previewResult.studentId, "attachment")}
                   aria-label="Download Report Card PDF"
                   className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
                 >
-                  <FileDown className="h-3.5 w-3.5 text-rose-600" />
-                  <span>Download PDF</span>
+                  <Download className="h-3.5 w-3.5 text-sky-600" />
+                  <span>Single PDF</span>
                 </a>
               )}
-
-              <button
-                type="button"
-                onClick={() => typeof window !== "undefined" && window.print()}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
-              >
-                <Printer className="h-3.5 w-3.5 text-indigo-600" />
-                <span>Print</span>
-              </button>
             </div>
           </div>
 
@@ -504,13 +585,24 @@ export function ReportCardsPanel({
                               <Eye className="h-3.5 w-3.5" />
                             </button>
                             {activeExam && (
-                              <a
-                                href={buildPdfUrl(activeExam, r.studentId)}
-                                title="Download PDF"
-                                className="rounded-lg p-1.5 text-sky-600 hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-950/60"
-                              >
-                                <Download className="h-3.5 w-3.5" />
-                              </a>
+                              <>
+                                <a
+                                  href={buildPdfUrl(activeExam, r.studentId, "inline")}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title="Print Report Card"
+                                  className="rounded-lg p-1.5 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/60"
+                                >
+                                  <Printer className="h-3.5 w-3.5" />
+                                </a>
+                                <a
+                                  href={buildPdfUrl(activeExam, r.studentId, "attachment")}
+                                  title="Download Official PDF"
+                                  className="rounded-lg p-1.5 text-sky-600 hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-950/60"
+                                >
+                                  <Download className="h-3.5 w-3.5" />
+                                </a>
+                              </>
                             )}
                           </div>
                         </td>
@@ -582,11 +674,18 @@ export function ReportCardsPanel({
 
             <button
               type="button"
-              onClick={() => setShowTemplateEditor((v) => !v)}
+              onClick={() => setSubView("themes")}
               className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
-              <Pencil className="h-3 w-3" />
-              <span>Edit Template</span>
+              <Palette className="h-3 w-3 text-[#7A38E5]" />
+              <span>Customize Theme</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowTemplateEditor((v) => !v)}
+              className="sr-only"
+            >
+              Toggle Quick Options
             </button>
           </div>
 
@@ -759,6 +858,8 @@ export function ReportCardsPanel({
           )}
         </section>
       </div>
+        </>
+      )}
     </div>
   );
 }

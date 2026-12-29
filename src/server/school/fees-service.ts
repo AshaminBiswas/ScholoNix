@@ -9,6 +9,8 @@ import { feesRepository } from "@/server/school/fees-repository";
 import { feeOrderRepository } from "@/server/school/fee-order-repository";
 import { checkUpiPayPspStatus, createUpiPayCheckout } from "@/server/payments/upipay-gateway";
 import { authorize } from "@/server/authorization/permissions";
+import { schoolJobsService } from "@/server/jobs/school-jobs";
+import { logger } from "@/lib/logger";
 import { logAuditEvent } from "@/server/security/audit-logger";
 import {
   AppError,
@@ -45,6 +47,48 @@ import type {
   StudentFeeLedgerSummary,
 } from "@/modules/fees/types";
 import type { FeeActionInput } from "@/modules/fees/schemas";
+
+async function queueFeeReceiptPdfGeneration(params: {
+  actor: FeesActorContext;
+  paymentId: string;
+  receiptNumber: string;
+  isReversed?: boolean;
+  trigger: "COUNTER_PAYMENT" | "PAYMENT_VERIFIED" | "PAYMENT_REVERSED";
+}): Promise<void> {
+  try {
+    const versionTag = params.isReversed ? "reversed" : "v1";
+    await schoolJobsService.enqueue(
+      {
+        userId: params.actor.userId,
+        userName: params.actor.userName,
+        role: params.actor.role,
+        schoolId: params.actor.schoolId,
+        schoolSlug: params.actor.schoolSlug,
+        schoolName: params.actor.schoolName,
+      },
+      {
+        jobType: "FEE_RECEIPT_PDF_GENERATE",
+        idempotencyKey: `auto-fee-receipt-pdf:${params.paymentId}:${versionTag}`,
+        payload: {
+          paymentId: params.paymentId,
+          receiptNumber: params.receiptNumber,
+          isReversed: Boolean(params.isReversed),
+          trigger: params.trigger,
+        },
+      },
+    );
+  } catch (err) {
+    logger.warn(
+      {
+        err,
+        schoolId: params.actor.schoolId,
+        paymentId: params.paymentId,
+        receiptNumber: params.receiptNumber,
+      },
+      "[FeesService] Auto fee receipt PDF enqueue skipped after non-fatal error",
+    );
+  }
+}
 
 export interface FeesActorContext {
   userId: string;
@@ -1159,6 +1203,14 @@ export const feesService = {
         userAgent: actor.userAgent,
       });
 
+      await queueFeeReceiptPdfGeneration({
+        actor,
+        paymentId: createdPayment.id,
+        receiptNumber: createdPayment.receiptNumber,
+        isReversed: false,
+        trigger: "COUNTER_PAYMENT",
+      });
+
       return { receiptNumber: createdPayment.receiptNumber, payment: createdPayment };
     }
 
@@ -1191,6 +1243,13 @@ export const feesService = {
         details: { actorRole: actor.role, receiptNumber: reversedReceipt, reason: input.reason },
         ipAddress: actor.ipAddress,
         userAgent: actor.userAgent,
+      });
+      await queueFeeReceiptPdfGeneration({
+        actor,
+        paymentId: input.paymentId,
+        receiptNumber: reversedReceipt,
+        isReversed: true,
+        trigger: "PAYMENT_REVERSED",
       });
       return { receiptNumber: reversedReceipt };
     }
@@ -2354,6 +2413,13 @@ export const feesService = {
         },
         ipAddress: actor.ipAddress,
         userAgent: actor.userAgent,
+      });
+      await queueFeeReceiptPdfGeneration({
+        actor,
+        paymentId: settledPayment.id,
+        receiptNumber: settledPayment.receiptNumber,
+        isReversed: false,
+        trigger: "PAYMENT_VERIFIED",
       });
     }
 

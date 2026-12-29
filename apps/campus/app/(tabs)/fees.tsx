@@ -41,6 +41,8 @@ export default function CampusFeesScreen() {
   const school = useCampusSessionStore((s) => s.school);
   const selectedChildId = useCampusSessionStore((s) => s.selectedChildId);
   const setSelectedChildId = useCampusSessionStore((s) => s.setSelectedChildId);
+  const baseUrl = useCampusSessionStore((s) => s.baseUrl);
+  const authToken = useCampusSessionStore((s) => s.token);
   const getClient = useCampusSessionStore((s) => s.getClient);
   const payAttemptNonceRef = useRef(0);
   const [trackedOrderId, setTrackedOrderId] = useState<string | null>(null);
@@ -297,8 +299,91 @@ export default function CampusFeesScreen() {
   }, [portalQuery]);
 
   const handleDownloadPdf = async (input: BuildFeePdfInput, suggestedFileName: string) => {
-    const pdfContent = buildFeePdf(input);
     const filename = suggestedFileName.replace(/[^a-zA-Z0-9._-]+/g, "_");
+    const receiptMatch = /Receipt:\s*([A-Za-z0-9_-]+)/i.exec(input.summaryRightTop || "");
+    const receiptNumber = receiptMatch?.[1]?.trim() || "";
+
+    // Prefer the authoritative pre-generated server/R2-cached Official Receipt PDF
+    if (receiptNumber && authToken && baseUrl) {
+      try {
+        const cleanBase = baseUrl.replace(/\/+$/, "");
+        const metaRes = await fetch(
+          `${cleanBase}/api/school/fees/receipt/pdf?receiptNumber=${encodeURIComponent(receiptNumber)}&format=json&disposition=attachment`,
+          {
+            headers: { Authorization: `Bearer ${authToken}` },
+          },
+        );
+        if (metaRes.ok) {
+          const meta = (await metaRes.json()) as {
+            signedUrl?: string | null;
+            downloadUrl?: string;
+            filename?: string;
+          };
+          const targetUrl =
+            meta.signedUrl ||
+            (meta.downloadUrl
+              ? `${cleanBase}${meta.downloadUrl.startsWith("/") ? "" : "/"}${meta.downloadUrl}`
+              : "");
+          const safeFile = (meta.filename || filename).replace(/[^a-zA-Z0-9._-]+/g, "_");
+
+          if (targetUrl) {
+            if (Platform.OS === "web" && typeof document !== "undefined") {
+              if (meta.signedUrl) {
+                const anchor = document.createElement("a");
+                anchor.href = meta.signedUrl;
+                anchor.download = safeFile;
+                anchor.rel = "noopener noreferrer";
+                document.body.appendChild(anchor);
+                anchor.click();
+                document.body.removeChild(anchor);
+                return;
+              }
+              const pdfRes = await fetch(targetUrl, {
+                headers: { Authorization: `Bearer ${authToken}` },
+              });
+              if (pdfRes.ok) {
+                const blob = await pdfRes.blob();
+                const objUrl = URL.createObjectURL(blob);
+                const anchor = document.createElement("a");
+                anchor.href = objUrl;
+                anchor.download = safeFile;
+                document.body.appendChild(anchor);
+                anchor.click();
+                document.body.removeChild(anchor);
+                setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
+                return;
+              }
+            } else {
+              const pdfRes = await fetch(
+                targetUrl,
+                meta.signedUrl ? undefined : { headers: { Authorization: `Bearer ${authToken}` } },
+              );
+              if (pdfRes.ok) {
+                const bytes = new Uint8Array(await pdfRes.arrayBuffer());
+                const file = new File(Paths.cache, safeFile);
+                if (!file.exists) {
+                  file.create({ intermediates: true, overwrite: true });
+                }
+                file.writeSync(bytes);
+                const canShare = await Sharing.isAvailableAsync();
+                if (canShare) {
+                  await Sharing.shareAsync(file.uri, {
+                    mimeType: "application/pdf",
+                    dialogTitle: safeFile,
+                    UTI: "com.adobe.pdf",
+                  });
+                  return;
+                }
+              }
+            }
+          }
+        }
+      } catch {
+        // Offline or transient network error — fall back cleanly to local PDF below
+      }
+    }
+
+    const pdfContent = buildFeePdf(input);
 
     if (Platform.OS === "web" && typeof document !== "undefined") {
       const blob = new Blob([pdfContent], { type: "application/pdf" });

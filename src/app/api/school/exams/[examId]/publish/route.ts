@@ -23,6 +23,7 @@ export async function POST(
       action?: string;
       reopen?: boolean;
       reason?: string;
+      scheduledPublishAt?: string | null;
     };
 
     const isReopen = body.action === "REOPEN_EXAM" || body.reopen === true;
@@ -36,6 +37,9 @@ export async function POST(
         : {
             action: "PUBLISH_EXAM",
             examId,
+            ...(body.scheduledPublishAt !== undefined
+              ? { scheduledPublishAt: body.scheduledPublishAt }
+              : {}),
           },
     );
 

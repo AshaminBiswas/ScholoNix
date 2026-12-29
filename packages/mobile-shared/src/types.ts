@@ -2,7 +2,7 @@ export type SaaSPlanValue = "ESSENTIAL" | "PROFESSIONAL" | "ENTERPRISE" | "CUSTO
 
 export type AuthorizedCampusRole = "STUDENT" | "PARENT" | "TEACHER";
 export type MobileAppSurface = "campus" | "driver";
-export type MobileLocale = "en" | "hi" | "ar";
+export type MobileLocale = "en" | "hi" | "bn" | "ar";
 export type ThemePreference = "light" | "dark" | "system";
 
 export type FeatureModuleKey =
@@ -314,6 +314,7 @@ export interface PortalHomeworkItem {
 
 export interface PortalExamResultItem {
   id: string;
+  examId?: string;
   term: string;
   examTitle?: string;
   academicYear?: string;
@@ -3999,7 +4000,7 @@ export interface HelpSupportWorkspaceDTO {
 // =============================================================================
 
 export type AppSettingsThemeMode = "light" | "dark" | "system";
-export type AppSettingsLocaleCode = "en" | "hi" | "ar";
+export type AppSettingsLocaleCode = "en" | "hi" | "bn" | "ar";
 export type AppSettingsTextSize = "small" | "medium" | "large";
 export type AppSettingsTwoFactorMethod = "SMS OTP" | "Email OTP" | "Authenticator App";
 

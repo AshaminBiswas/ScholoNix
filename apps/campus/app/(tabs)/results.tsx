@@ -31,6 +31,7 @@ export default function CampusResultsScreen() {
   const { mode } = useAppTheme();
   const tokens = useMemo(() => getTeacherAppThemeTokens(mode), [mode]);
 
+  const baseUrl = useCampusSessionStore((s) => s.baseUrl);
   const token = useCampusSessionStore((s) => s.token);
   const locale = useCampusSessionStore((s) => s.locale);
   const school = useCampusSessionStore((s) => s.school);
@@ -84,8 +85,76 @@ export default function CampusResultsScreen() {
   const childrenList = res?.role === "PARENT" ? res.payload.children : [];
 
   const handleDownloadPdf = async (input: BuildExamResultPdfInput) => {
-    const pdfContent = buildExamResultPdf(input);
     const filename = safePdfFileName(input.studentName, input.examTitle);
+    const activeStudentId = selectedChild?.id || selectedChildId || undefined;
+
+    // Prefer the authoritative themed R2/CDN PDF from backend before falling back offline
+    if (token && baseUrl && activeStudentId) {
+      try {
+        const cleanBase = baseUrl.replace(/\/+$/, "");
+        const meta = await getClient().getReportCardPdfMeta({
+          studentId: activeStudentId,
+          term: input.examTitle,
+          disposition: "attachment",
+        });
+        const targetUrl =
+          meta.signedUrl ||
+          (meta.downloadUrl
+            ? `${cleanBase}${meta.downloadUrl.startsWith("/") ? "" : "/"}${meta.downloadUrl}`
+            : "");
+        const safeName = (meta.filename || filename).replace(/[^a-zA-Z0-9._-]+/g, "_");
+        if (targetUrl) {
+          if (Platform.OS === "web" && typeof document !== "undefined") {
+            if (meta.signedUrl) {
+              const a = document.createElement("a");
+              a.href = meta.signedUrl;
+              a.download = safeName;
+              a.rel = "noopener noreferrer";
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              return;
+            }
+            const resPdf = await fetch(targetUrl, { headers: { Authorization: `Bearer ${token}` } });
+            if (resPdf.ok) {
+              const blob = await resPdf.blob();
+              const objUrl = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = objUrl;
+              a.download = safeName;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
+              return;
+            }
+          } else {
+            const resPdf = await fetch(
+              targetUrl,
+              meta.signedUrl ? undefined : { headers: { Authorization: `Bearer ${token}` } },
+            );
+            if (resPdf.ok) {
+              const bytes = new Uint8Array(await resPdf.arrayBuffer());
+              const file = new File(Paths.cache, safeName);
+              if (!file.exists) file.create({ intermediates: true, overwrite: true });
+              file.writeSync(bytes);
+              if (await Sharing.isAvailableAsync()) {
+                await Sharing.shareAsync(file.uri, {
+                  mimeType: "application/pdf",
+                  dialogTitle: safeName,
+                  UTI: "com.adobe.pdf",
+                });
+                return;
+              }
+            }
+          }
+        }
+      } catch {
+        // Offline or transient error — fall back cleanly to local PDF builder below
+      }
+    }
+
+    const pdfContent = buildExamResultPdf(input);
 
     if (Platform.OS === "web" && typeof document !== "undefined") {
       const blob = new Blob([pdfContent], { type: "application/pdf" });

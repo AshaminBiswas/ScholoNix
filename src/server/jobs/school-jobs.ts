@@ -33,7 +33,10 @@ export type SchoolJobType =
   | "NOTIFICATION_DISPATCH"
   | "COMMS_PUSH_DISPATCH"
   | "ARCHIVE_EXPIRED_TELEMETRY"
-  | "STUDENT_ID_CARD_GENERATE";
+  | "STUDENT_ID_CARD_GENERATE"
+  | "FEE_RECEIPT_PDF_GENERATE"
+  | "REPORT_CARD_PDF_GENERATE"
+  | "CLASS_REPORT_CARDS_BULK_PDF_GENERATE";
 
 export type SchoolJobStatusValue = "QUEUED" | "ACTIVE" | "COMPLETED" | "FAILED" | "DEAD_LETTER";
 
@@ -87,6 +90,9 @@ const REQUIRED_PERMISSION_BY_JOB: Record<SchoolJobType, Permission> = {
   COMMS_PUSH_DISPATCH: "notices:read",
   ARCHIVE_EXPIRED_TELEMETRY: "audit:view",
   STUDENT_ID_CARD_GENERATE: "students:read",
+  FEE_RECEIPT_PDF_GENERATE: "fees:read",
+  REPORT_CARD_PDF_GENERATE: "exams:read",
+  CLASS_REPORT_CARDS_BULK_PDF_GENERATE: "exams:read",
 };
 
 interface InternalJobStore {
@@ -487,6 +493,271 @@ export async function processSchoolJobPayload(
           filename: pdfResult.filename,
           pageCount: pdfResult.pageCount,
           sizeBytes: pdfResult.buffer.byteLength,
+        };
+        break;
+      }
+
+      case "FEE_RECEIPT_PDF_GENERATE": {
+        const paymentId = String(data.paymentId || "").trim();
+        const receiptNumber = String(data.receiptNumber || "").trim();
+        if (!paymentId && !receiptNumber) {
+          throw new ValidationError("paymentId or receiptNumber is required.");
+        }
+
+        const [
+          { feesService },
+          { resolveSchoolBrand },
+          { buildFeeReceiptPdf },
+          { pdfArtifactStore },
+        ] = await Promise.all([
+          import("@/server/school/fees-service"),
+          import("@/server/pdf/core"),
+          import("@/server/pdf/builders/finance-pdf"),
+          import("@/server/pdf/artifact-store"),
+        ]);
+
+        const receiptData = await feesService.getReceiptForPdf({
+          actor: {
+            userId: actor.userId,
+            userName: actor.userName,
+            role: "SCHOOL_ADMIN",
+            schoolId,
+            schoolSlug: actor.schoolSlug,
+            schoolName: actor.schoolName,
+          },
+          paymentId: paymentId || null,
+          receiptNumber: receiptNumber || null,
+        });
+
+        const versionTag = receiptData.payment.isReversed ? "reversed" : "v1";
+        const schoolBrand = await resolveSchoolBrand({
+          schoolId,
+          fallbackName: receiptData.schoolName || actor.schoolName,
+          fallbackSlug: actor.schoolSlug,
+        });
+
+        const pdfResult = await buildFeeReceiptPdf({
+          schoolId,
+          schoolName: receiptData.schoolName,
+          schoolSlug: actor.schoolSlug,
+          schoolBrand,
+          payment: receiptData.payment,
+          ledger: receiptData.ledger,
+        });
+
+        const stored = await pdfArtifactStore.putArtifact({
+          schoolId,
+          documentType: "FEE_RECEIPT",
+          entityKey: receiptData.payment.receiptNumber,
+          versionTag,
+          result: pdfResult,
+        });
+
+        await logAuditEvent({
+          schoolId,
+          actorId: actor.userId,
+          action: "FEE_RECEIPT_PDF_AUTO_GENERATED",
+          entityType: "FeePayment",
+          entityId: receiptData.payment.id,
+          details: {
+            jobId,
+            receiptNumber: receiptData.payment.receiptNumber,
+            versionTag,
+            storageKey: stored.storageKey,
+            provider: stored.provider,
+            sizeBytes: stored.sizeBytes,
+            sha256: stored.sha256,
+            trigger: String(data.trigger || "PAYMENT_VERIFIED"),
+          },
+        });
+
+        resultSummary = {
+          generated: true,
+          paymentId: receiptData.payment.id,
+          receiptNumber: receiptData.payment.receiptNumber,
+          versionTag,
+          storageKey: stored.storageKey,
+          provider: stored.provider,
+          filename: stored.filename,
+          pageCount: stored.pageCount,
+          sizeBytes: stored.sizeBytes,
+          sha256: stored.sha256,
+        };
+        break;
+      }
+
+      case "REPORT_CARD_PDF_GENERATE": {
+        const examId = String(data.examId || "").trim();
+        const studentId = String(data.studentId || "").trim();
+        if (!examId || !studentId) {
+          throw new ValidationError("examId and studentId are required.");
+        }
+
+        const [
+          { examsService },
+          { resolveSchoolBrand },
+          { buildReportCardPdf },
+          { pdfArtifactStore },
+          { computeReportCardRevisionHash },
+        ] = await Promise.all([
+          import("@/server/school/exams-service"),
+          import("@/server/pdf/core"),
+          import("@/server/pdf/builders/student-pdf"),
+          import("@/server/pdf/artifact-store"),
+          import("@/modules/exams/report-card-themes"),
+        ]);
+
+        const cardData = await examsService.getReportCardData({
+          actor: {
+            userId: actor.userId,
+            userName: actor.userName,
+            role: "SCHOOL_ADMIN",
+            schoolId,
+            schoolSlug: actor.schoolSlug,
+            schoolName: actor.schoolName,
+          },
+          examId,
+          studentId,
+          allowDraftPreview: true,
+        });
+
+        const revisionHash = computeReportCardRevisionHash({
+          status: cardData.exam.status,
+          updatedAt: cardData.exam.updatedAt,
+          marks: cardData.result.subjects.map((s) => [s.paperId, s.marksObtained, s.isAbsent, s.grade]),
+          themeRevision: cardData.themeRevision,
+          themeId: cardData.themeConfig.themeId,
+          themePrimary: cardData.themeConfig.primaryHex,
+        });
+        const versionTag = `${cardData.exam.status.toLowerCase()}-${revisionHash}`;
+
+        const schoolBrand = await resolveSchoolBrand({
+          schoolId,
+          fallbackName: cardData.schoolName || actor.schoolName,
+          fallbackSlug: actor.schoolSlug,
+        });
+
+        const pdfResult = await buildReportCardPdf({
+          schoolId,
+          schoolName: cardData.schoolName,
+          schoolSlug: actor.schoolSlug,
+          schoolBrand,
+          exam: cardData.exam,
+          result: cardData.result,
+          gradingScale: cardData.gradingScale,
+          themeConfig: cardData.themeConfig,
+          classAveragePct: cardData.classAveragePct,
+        });
+
+        const stored = await pdfArtifactStore.putArtifact({
+          schoolId,
+          documentType: "REPORT_CARD",
+          entityKey: `${cardData.exam.id}_${cardData.result.studentId}`,
+          versionTag,
+          result: pdfResult,
+        });
+
+        resultSummary = {
+          generated: true,
+          examId: cardData.exam.id,
+          studentId: cardData.result.studentId,
+          versionTag,
+          storageKey: stored.storageKey,
+          provider: stored.provider,
+          sizeBytes: stored.sizeBytes,
+          sha256: stored.sha256,
+        };
+        break;
+      }
+
+      case "CLASS_REPORT_CARDS_BULK_PDF_GENERATE": {
+        const examId = String(data.examId || "").trim();
+        const className = String(data.className || "").trim();
+        const sectionName = String(data.sectionName || "ALL").trim() || "ALL";
+        if (!examId || !className) {
+          throw new ValidationError("examId and className are required.");
+        }
+
+        const [
+          { examsService },
+          { resolveSchoolBrand },
+          { buildBulkClassReportCardsPdf },
+          { pdfArtifactStore },
+          { computeReportCardRevisionHash },
+        ] = await Promise.all([
+          import("@/server/school/exams-service"),
+          import("@/server/pdf/core"),
+          import("@/server/pdf/builders/student-pdf"),
+          import("@/server/pdf/artifact-store"),
+          import("@/modules/exams/report-card-themes"),
+        ]);
+
+        const bulkData = await examsService.getClassReportCardsForBulkPdf({
+          actor: {
+            userId: actor.userId,
+            userName: actor.userName,
+            role: "SCHOOL_ADMIN",
+            schoolId,
+            schoolSlug: actor.schoolSlug,
+            schoolName: actor.schoolName,
+          },
+          examId,
+          className,
+          sectionName,
+          allowDraftPreview: true,
+        });
+
+        const revisionHash = computeReportCardRevisionHash({
+          status: bulkData.exam.status,
+          updatedAt: bulkData.exam.updatedAt,
+          students: bulkData.results.map((r) => [r.studentId, r.totalObtainedMarks, r.grade]),
+          themeRevision: bulkData.themeRevision,
+          themeId: bulkData.themeConfig.themeId,
+          themePrimary: bulkData.themeConfig.primaryHex,
+        });
+        const versionTag = `${bulkData.exam.status.toLowerCase()}-${revisionHash}`;
+        const classKey = `bulk_${bulkData.exam.id}_${bulkData.className}_${bulkData.sectionName}`;
+
+        const schoolBrand = await resolveSchoolBrand({
+          schoolId,
+          fallbackName: bulkData.schoolName || actor.schoolName,
+          fallbackSlug: actor.schoolSlug,
+        });
+
+        const pdfResult = await buildBulkClassReportCardsPdf({
+          schoolId,
+          schoolName: bulkData.schoolName,
+          schoolSlug: actor.schoolSlug,
+          schoolBrand,
+          exam: bulkData.exam,
+          className: bulkData.className,
+          sectionName: bulkData.sectionName,
+          results: bulkData.results,
+          gradingScale: bulkData.gradingScale,
+          themeConfig: bulkData.themeConfig,
+          classAveragePct: bulkData.classAveragePct,
+        });
+
+        const stored = await pdfArtifactStore.putArtifact({
+          schoolId,
+          documentType: "REPORT_CARD",
+          entityKey: classKey,
+          versionTag,
+          result: pdfResult,
+        });
+
+        resultSummary = {
+          generated: true,
+          examId: bulkData.exam.id,
+          className: bulkData.className,
+          sectionName: bulkData.sectionName,
+          studentCount: bulkData.results.length,
+          pageCount: stored.pageCount,
+          versionTag,
+          storageKey: stored.storageKey,
+          provider: stored.provider,
+          sizeBytes: stored.sizeBytes,
+          sha256: stored.sha256,
         };
         break;
       }

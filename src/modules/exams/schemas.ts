@@ -1,7 +1,75 @@
 import { z } from "zod";
+import { REPORT_CARD_THEME_IDS } from "./report-card-themes";
 
 const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
 const timeRegex = /^\d{2}:\d{2}$/;
+const hexColorRegex = /^#[0-9A-Fa-f]{6}$/;
+const scheduledPublishRegex = /^\d{4}-\d{2}-\d{2}(T[\d:.+-]+Z?)?$/;
+
+export const reportCardCustomizationSchema = z.object({
+  presetId: z.string().trim().min(1).max(64).optional(),
+  presetName: z.string().trim().min(1).max(80).optional(),
+  themeId: z.enum(REPORT_CARD_THEME_IDS),
+  primaryHex: z.string().regex(hexColorRegex, "Primary color must be a valid #RRGGBB hex code."),
+  secondaryHex: z.string().regex(hexColorRegex, "Secondary color must be a valid #RRGGBB hex code."),
+  accentHex: z.string().regex(hexColorRegex, "Accent color must be a valid #RRGGBB hex code."),
+  borderStyle: z.enum([
+    "double-frame",
+    "ornate",
+    "minimal",
+    "left-stripe",
+    "bold-frame",
+    "corner-accent",
+    "hairline",
+    "none",
+  ]),
+  headerStyle: z.enum([
+    "banner",
+    "centered-crest",
+    "split-modern",
+    "editorial",
+    "ribbon",
+    "certificate",
+  ]),
+  fontStyle: z.enum(["sans", "serif"]),
+  motto: z.string().trim().max(140).default(""),
+  watermarkText: z.string().trim().max(32).default(""),
+  footerNote: z.string().trim().max(180).default("This is a computer-generated official academic report card."),
+  signatureLeftLabel: z.string().trim().min(1).max(40).default("Class Teacher"),
+  signatureCenterLabel: z.string().trim().min(1).max(40).default("Controller of Exams"),
+  signatureRightLabel: z.string().trim().min(1).max(40).default("Principal"),
+  showSchoolLogo: z.boolean().default(true),
+  showSchoolAddress: z.boolean().default(true),
+  showSchoolContact: z.boolean().default(true),
+  showRank: z.boolean().default(true),
+  showAttendance: z.boolean().default(true),
+  showGradeScale: z.boolean().default(true),
+  showRemarks: z.boolean().default(true),
+  showClassAverage: z.boolean().default(true),
+  showQrVerification: z.boolean().default(true),
+  showSignatures: z.boolean().default(true),
+  compactSinglePage: z.boolean().default(true),
+});
+
+export const reportCardThemeMutationSchema = z.discriminatedUnion("mode", [
+  z.object({
+    mode: z.literal("ACTIVATE_SCHOOL_THEME"),
+    config: reportCardCustomizationSchema,
+    regeneratePublished: z.boolean().optional().default(true),
+  }),
+  z.object({
+    mode: z.literal("SAVE_TEACHER_PRESET"),
+    config: reportCardCustomizationSchema.extend({
+      presetName: z.string().trim().min(2, "Give your custom preset a name.").max(80),
+    }),
+  }),
+  z.object({
+    mode: z.literal("DELETE_CUSTOM_PRESET"),
+    presetId: z.string().trim().min(1).max(64),
+  }),
+]);
+
+export type ReportCardThemeMutationInput = z.infer<typeof reportCardThemeMutationSchema>;
 
 const createExamBaseSchema = z.object({
   action: z.literal("CREATE_EXAM"),
@@ -12,6 +80,7 @@ const createExamBaseSchema = z.object({
   classScope: z.string().trim().min(1).max(64).default("ALL"),
   startDate: z.string().regex(dateRegex, "Start date must be YYYY-MM-DD."),
   endDate: z.string().regex(dateRegex, "End date must be YYYY-MM-DD."),
+  scheduledPublishAt: z.string().regex(scheduledPublishRegex, "Publish date must be YYYY-MM-DD or ISO date-time.").optional().nullable(),
   description: z.string().trim().max(400).optional().nullable(),
 });
 
@@ -158,6 +227,11 @@ export const updateGradingScaleSchema = updateGradingScaleBaseSchema.superRefine
 export const publishExamSchema = z.object({
   action: z.literal("PUBLISH_EXAM"),
   examId: z.string().trim().min(1),
+  scheduledPublishAt: z
+    .string()
+    .regex(scheduledPublishRegex, "Publish date must be YYYY-MM-DD or ISO date-time.")
+    .optional()
+    .nullable(),
 });
 
 export const reopenExamSchema = z.object({
@@ -290,6 +364,7 @@ export const updateExamBaseSchema = z.object({
   classScope: z.string().trim().min(1).max(64).default("ALL"),
   startDate: z.string().regex(dateRegex, "Start date must be YYYY-MM-DD."),
   endDate: z.string().regex(dateRegex, "End date must be YYYY-MM-DD."),
+  scheduledPublishAt: z.string().regex(scheduledPublishRegex, "Publish date must be YYYY-MM-DD or ISO date-time.").optional().nullable(),
   description: z.string().trim().max(400).optional().nullable(),
 });
 

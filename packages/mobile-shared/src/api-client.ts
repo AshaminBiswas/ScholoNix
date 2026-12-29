@@ -1229,10 +1229,72 @@ export class ScholoNixMobileClient {
     });
   }
 
-  getReportCardPdfUrl(params: { studentId: string; examId?: string | null }): string {
+  getReportCardPdfUrl(params: {
+    studentId: string;
+    examId?: string | null;
+    disposition?: "attachment" | "inline";
+  }): string {
     const query = new URLSearchParams({ studentId: params.studentId });
     if (params.examId) query.set("examId", params.examId);
+    if (params.disposition) query.set("disposition", params.disposition);
     return `${this.baseUrl}/api/school/exams/report-card/pdf?${query.toString()}`;
+  }
+
+  getReportCardPdfMeta(params: {
+    studentId?: string;
+    examId?: string | null;
+    term?: string | null;
+    disposition?: "attachment" | "inline";
+    preview?: "draft";
+  }): Promise<{
+    success: true;
+    examId: string;
+    studentId: string;
+    themeId: string;
+    provider: string;
+    cacheStatus: "HIT" | "MISS";
+    filename: string;
+    pageCount: number;
+    signedUrl: string | null;
+    downloadUrl: string;
+  }> {
+    const query = new URLSearchParams({ format: "json" });
+    if (params.studentId) query.set("studentId", params.studentId);
+    if (params.examId) query.set("examId", params.examId);
+    if (params.term) query.set("term", params.term);
+    if (params.disposition) query.set("disposition", params.disposition);
+    if (params.preview) query.set("preview", params.preview);
+    return this.request(`/api/school/exams/report-card/pdf?${query.toString()}`);
+  }
+
+  getBulkClassReportCardsMeta(params: {
+    examId: string;
+    className: string;
+    sectionName?: string;
+    preview?: "draft";
+    disposition?: "attachment" | "inline";
+  }): Promise<{
+    success: true;
+    examId: string;
+    className: string;
+    sectionName: string;
+    studentCount: number;
+    pageCount: number;
+    filename: string;
+    provider: string;
+    cacheStatus: "HIT" | "MISS";
+    signedUrl: string | null;
+    downloadUrl: string;
+  }> {
+    const query = new URLSearchParams({
+      examId: params.examId,
+      className: params.className,
+      sectionName: params.sectionName || "ALL",
+      format: "json",
+      disposition: params.disposition || "attachment",
+    });
+    if (params.preview) query.set("preview", params.preview);
+    return this.request(`/api/school/exams/report-card/bulk?${query.toString()}`);
   }
 
   getExamSettings(): Promise<MobileExamSettingsResponse> {
