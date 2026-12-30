@@ -43,6 +43,14 @@ import { PlatformFinancialAnalyticsView } from "./platform-financial-analytics-v
 import { PlatformSalesAnalyticsView } from "./platform-sales-analytics-view";
 import { PlatformMarketingAnalyticsView } from "./platform-marketing-analytics-view";
 import { PlatformProductAnalyticsView } from "./platform-product-analytics-view";
+import { PlatformGeographicAnalyticsView } from "./platform-geographic-analytics-view";
+import { PlatformRetentionAnalyticsView } from "./platform-retention-analytics-view";
+import { PlatformUnitEconomicsView } from "./platform-unit-economics-view";
+import { PlatformEmployeePerformanceView } from "./platform-employee-performance-view";
+import { PlatformSupportAnalyticsView } from "./platform-support-analytics-view";
+import { PlatformCustomReportsView } from "./platform-custom-reports-view";
+import { PlatformForecastingView } from "./platform-forecasting-view";
+import { PlatformInfrastructureCostsView } from "./platform-infrastructure-costs-view";
 
 interface PlatformBusinessAnalyticsTabProps {
   activeSection: BusinessAnalyticsSection;
@@ -136,7 +144,15 @@ export function PlatformBusinessAnalyticsTab({
       activeSection === "finance" ||
       activeSection === "sales" ||
       activeSection === "marketing" ||
-      activeSection === "product"
+      activeSection === "product" ||
+      activeSection === "geography" ||
+      activeSection === "retention" ||
+      activeSection === "unit-economics" ||
+      activeSection === "employees" ||
+      activeSection === "support" ||
+      activeSection === "reports" ||
+      activeSection === "forecasting" ||
+      activeSection === "infrastructure"
     ) {
       return;
     }
@@ -227,6 +243,30 @@ export function PlatformBusinessAnalyticsTab({
   }
   if (activeSection === "product") {
     return <PlatformProductAnalyticsView />;
+  }
+  if (activeSection === "geography") {
+    return <PlatformGeographicAnalyticsView />;
+  }
+  if (activeSection === "retention") {
+    return <PlatformRetentionAnalyticsView onSelectSchool={onSelectSchool} />;
+  }
+  if (activeSection === "unit-economics") {
+    return <PlatformUnitEconomicsView />;
+  }
+  if (activeSection === "employees") {
+    return <PlatformEmployeePerformanceView />;
+  }
+  if (activeSection === "support") {
+    return <PlatformSupportAnalyticsView />;
+  }
+  if (activeSection === "reports") {
+    return <PlatformCustomReportsView />;
+  }
+  if (activeSection === "forecasting") {
+    return <PlatformForecastingView />;
+  }
+  if (activeSection === "infrastructure") {
+    return <PlatformInfrastructureCostsView />;
   }
 
   return (

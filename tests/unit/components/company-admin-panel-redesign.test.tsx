@@ -556,7 +556,29 @@ describe("CompanyAdminPanel Command Center Redesign", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
-        if (String(input).includes("/api/platform/analytics")) {
+        const url = String(input);
+        if (url.includes("/api/platform/analytics/infrastructure")) {
+          return new Response(
+            JSON.stringify({
+              success: true,
+              data: {
+                generatedAtIso: "2026-12-30T12:30:00.000Z",
+                timezone: "Asia/Kolkata",
+                window: { label: "Last 30 Days", startIso: "2026-12-01T00:00:00.000Z", endIso: "2026-12-30T23:59:59.000Z" },
+                filters: { range: "30", category: "ALL", status: "ALL", q: "" },
+                dataFlags: { hasInfraVouchers: false, hasMonthlyBudget: false, hasExternalCloudApi: false },
+                kpis: { totalCloudSpendPaise: 0, monthlyBudgetPaise: null, costPerSchoolPaise: null, activeSchoolsCount: 1, infraPctOfRevenue: null, computeSpendPaise: 0, messagingSpendPaise: 0, finopsSavingsAppliedCount: 0 },
+                telemetry: { databaseConnected: true, dbLatencyMs: 12, redisConfigured: false, redisLatencyMs: null, commsCallsTotal: 0, commsCallDurationMinutes: 0, commsMessagesTotal: 0, usageCounters: [], outboxCount: 0, webhooksCount: 0 },
+                monthlySeries: [],
+                layers: [],
+                finopsQueue: [],
+                services: { totalInScope: 0, matchingCount: 0, rows: [] },
+              },
+            }),
+            { status: 200 },
+          );
+        }
+        if (url.includes("/api/platform/analytics")) {
           return new Response(JSON.stringify({ success: true, data: analyticsPayload }), { status: 200 });
         }
         return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
@@ -603,10 +625,10 @@ describe("CompanyAdminPanel Command Center Redesign", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear All Filters" }));
     expect(screen.queryByText("State: Maharashtra")).toBeNull();
 
-    // Switch to Custom Reports submenu item
-    fireEvent.click(screen.getByRole("button", { name: "Custom Reports" }));
-    expect(window.location.pathname).toBe("/admin/analytics/reports");
-    expect(await screen.findByText("Executive KPI Summary", {}, { timeout: 10000 })).toBeTruthy();
+    // Switch to Infrastructure Costs submenu item (16th dedicated sub-panel)
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure Costs" }));
+    expect(window.location.pathname).toBe("/admin/analytics/infrastructure");
+    expect(await screen.findByText("Infrastructure Costs Analytics", { selector: "h2" }, { timeout: 10000 })).toBeTruthy();
   });
 
   it("renders Revenue Analytics with Waterfall/Trend switch, Invoice Receipt modal, and Send Reminder action", async () => {
@@ -1510,5 +1532,1027 @@ describe("CompanyAdminPanel Command Center Redesign", () => {
     expect(screen.getByRole("dialog", { name: "Feature Telemetry Details" })).toBeTruthy();
     expect(screen.getByText("1,240 live records processed")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Close feature modal" }));
+  });
+
+  it("renders Geographic Analytics with Zone/Tier switch and Market Inspect modal", async () => {
+    const geoPayload = {
+      generatedAtIso: "2026-12-30T11:30:00.000Z",
+      timezone: "Asia/Kolkata",
+      window: { label: "All Active Footprint", startIso: "1970-01-01T00:00:00.000Z", endIso: "2026-12-30T23:59:59.000Z" },
+      filters: { range: "all", zone: "ALL", tier: "ALL", plan: "ALL", q: "" },
+      kpis: {
+        statesCount: 2,
+        internationalCount: 1,
+        citiesCount: 3,
+        topStateName: "Maharashtra",
+        topStateArrPaise: 9598800,
+        topStateSharePct: 66.7,
+        fastestZoneName: "West India",
+        fastestZoneNewSchools: 2,
+        tier23SharePct: 33.3,
+        tier23SchoolsCount: 1,
+        avgRegionalArpaPaise: 7199400,
+        totalArrPaise: 14398800,
+        totalSchoolsCount: 3,
+      },
+      zones: [
+        { zone: "West India", arrPaise: 9598800, mrrPaise: 799900, schoolsCount: 1, activePayingCount: 1, trialCount: 0, studentCount: 400, sharePct: 66.7, avgArpaPaise: 9598800 },
+        { zone: "International", arrPaise: 4800000, mrrPaise: 400000, schoolsCount: 1, activePayingCount: 1, trialCount: 0, studentCount: 250, sharePct: 33.3, avgArpaPaise: 4800000 },
+      ],
+      tiers: [
+        { tier: "TIER_1", label: "Tier-1 Metro", schoolsCount: 2, arrPaise: 14398800, sharePct: 66.7 },
+        { tier: "TIER_2", label: "Tier-2 Hub", schoolsCount: 1, arrPaise: 0, sharePct: 33.3 },
+      ],
+      hotspots: [
+        { key: "hs-north", label: "North India", zone: "North India", pipelinePaise: 6000000, trialsCount: 1, openDealsCount: 1 },
+      ],
+      economics: {
+        bestRetentionZone: "West India",
+        bestRetentionPct: 100,
+        topArpaZone: "West India",
+        topArpaPaise: 9598800,
+        supportedCurrencies: ["INR"],
+      },
+      markets: {
+        totalInScope: 1,
+        matchingCount: 1,
+        rows: [
+          {
+            id: "mkt-mh",
+            marketCode: "GEO-MA-01",
+            state: "Maharashtra",
+            citiesLabel: "Mumbai & Pune",
+            cityCount: 2,
+            zone: "West India",
+            tier: "TIER_1",
+            tierLabel: "Tier-1 Metro",
+            dominantPlan: "ENTERPRISE",
+            schoolsCount: 1,
+            activePayingCount: 1,
+            trialCount: 0,
+            studentCount: 400,
+            mrrPaise: 799900,
+            arrPaise: 9598800,
+            sharePct: 66.7,
+            collectedPaise: 1000000,
+            sampleSchoolNames: ["Mumbai High"],
+            notes: "1 paying • 0 trial • ENTERPRISE dominant",
+          },
+        ],
+      },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input).includes("/api/platform/analytics/geography")) {
+          return new Response(JSON.stringify({ success: true, data: geoPayload }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{ id: "pa-1", name: "Founder Admin", email: "f@example.com", platformRole: "SUPER_ADMIN", twoFactorEnabled: true }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+          initialRoute={{ tab: "analytics", schoolId: null, schoolSubTab: "all", studentId: null, analyticsSection: "geography" }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByText("Regional ARR Performance & City Tier Mix", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("Top Zones & States")).toBeTruthy();
+    expect(screen.getByText("Expansion Hotspots")).toBeTruthy();
+    expect(screen.getByText("GEO-MA-01")).toBeTruthy();
+
+    // Switch ARR by Zone -> City Tier Mix
+    fireEvent.click(screen.getByRole("button", { name: "City Tier Mix" }));
+    expect(screen.getByText(/2 Schools • 66.7%/i)).toBeTruthy();
+
+    // Open Inspect modal & close
+    fireEvent.click(screen.getByRole("button", { name: "Inspect" }));
+    expect(screen.getByRole("dialog", { name: "Regional Market Details" })).toBeTruthy();
+    expect(screen.getByText("1 paying • 0 trial • ENTERPRISE dominant")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close market modal" }));
+  });
+
+  it("renders Churn & Retention with NRR/Cohort switch and Save-Play modal", async () => {
+    const retPayload = {
+      generatedAtIso: "2026-12-30T11:45:00.000Z",
+      timezone: "Asia/Kolkata",
+      window: { label: "Last 30 Days", startIso: "2026-12-01T00:00:00.000Z", endIso: "2026-12-30T23:59:59.000Z" },
+      filters: { range: "30", plan: "ALL", csm: "ALL", reason: "ALL", status: "ALL", q: "" },
+      availableCsms: ["Unassigned"],
+      availableDrivers: ["Dunning"],
+      kpis: {
+        nrrPct: 66.7,
+        grrPct: 66.7,
+        logoChurnPct: 50,
+        churnedSchoolsCount: 1,
+        churnedMrrPaise: 199900,
+        expansionMrrPaise: 0,
+        hasExpansionLedger: false,
+        atRiskArrPaise: 4798800,
+        atRiskSchoolsCount: 1,
+      },
+      opsStrip: {
+        avgTenantLifespanMonths: 4.5,
+        renewalRatePct: 66.7,
+        savePlaySuccessPct: null,
+        savedCount: 0,
+        totalSavePlaysCount: 0,
+        involuntaryChurnPct: 0,
+        savedArrTotalPaise: 0,
+      },
+      monthlySeries: [
+        { key: "2026-12", label: "Dec 2026", shortLabel: "Dec", grrPct: 66.7, nrrPct: 66.7 },
+      ],
+      sixMonthAvgGrrPct: 66.7,
+      cohorts: [
+        { key: "2026-Q4", label: "Q4 2026 Cohort (2 Schools)", totalSchools: 2, retainedSchools: 1, retainedPct: 50 },
+      ],
+      riskDrivers: [
+        { driver: "Dunning", count: 1, arrAtStakePaise: 4798800, sharePct: 100 },
+      ],
+      savePlays: [
+        { play: "Auto-Dunning Retry", totalCount: 0, savedCount: 0, savedArrPaise: 0, successPct: null },
+      ],
+      earlyWarnings: {
+        totalAlerts: 1,
+        incompleteOnboardingCount: 1,
+        openEscalationsCount: 1,
+        overdueInvoicesCount: 1,
+      },
+      accounts: {
+        totalInScope: 1,
+        matchingCount: 1,
+        rows: [
+          {
+            id: "s-risk",
+            schoolId: "s-risk",
+            schoolCode: "SNX-R",
+            schoolName: "At Risk School",
+            plan: "PROFESSIONAL",
+            planLabel: "Professional",
+            csmOwner: "Unassigned",
+            riskDriver: "Dunning",
+            status: "CRITICAL_RISK",
+            healthScore: 35,
+            arrAtStakePaise: 4798800,
+            mrrAtStakePaise: 399900,
+            savePlay: null,
+            actionNotes: "Health: 35/100 • Immediate CSM outreach",
+            updatedAt: "2026-12-30T00:00:00.000Z",
+          },
+        ],
+      },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/api/platform/retention/actions")) {
+          return new Response(JSON.stringify({ success: true, data: { status: "SAVED" } }), { status: 201 });
+        }
+        if (url.includes("/api/platform/analytics/retention")) {
+          return new Response(JSON.stringify({ success: true, data: retPayload }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{ id: "pa-1", name: "Founder Admin", email: "f@example.com", platformRole: "SUPER_ADMIN", twoFactorEnabled: true }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+          initialRoute={{ tab: "analytics", schoolId: null, schoolSubTab: "all", studentId: null, analyticsSection: "retention" }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByText("Retention Trend & Cohort Survival", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("CSM Save-Play Outcomes")).toBeTruthy();
+    expect(screen.getByText("Early-Warning Health Signals")).toBeTruthy();
+    expect(screen.getByText("SNX-R")).toBeTruthy();
+
+    // Switch NRR vs GRR -> Cohort Survival
+    fireEvent.click(screen.getByRole("button", { name: "Cohort Survival" }));
+    expect(screen.getByText(/Q4 2026 Cohort/i)).toBeTruthy();
+
+    // Inspect modal & Save Play action
+    fireEvent.click(screen.getByRole("button", { name: "Inspect" }));
+    expect(screen.getByRole("dialog", { name: "Account Retention Details" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("CSM Owner *"), { target: { value: "CSM Lead" } });
+    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "SAVED" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save Play" }));
+    expect(await screen.findByText(/Updated retention play for At Risk School/i, {}, { timeout: 10000 })).toBeTruthy();
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      "/api/platform/retention/actions",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
+  it("renders Unit Economics with Ratio/Payback switch, What-If simulator & Cohort modal", async () => {
+    const uePayload = {
+      generatedAtIso: "2026-12-30T11:55:00.000Z",
+      timezone: "Asia/Kolkata",
+      window: { label: "Last 30 Days", startIso: "2026-12-01T00:00:00.000Z", endIso: "2026-12-30T23:59:59.000Z" },
+      filters: { range: "30", plan: "ALL", channel: "ALL", region: "ALL", status: "ALL", q: "" },
+      availableChannels: ["Paid Search", "Blended Portfolio"],
+      availableRegions: ["West India", "All Regions"],
+      dataFlags: { hasMarketingSpend: true, hasCogsVouchers: true, hasChurnHistory: true },
+      kpis: {
+        blendedCacPaise: 2500000,
+        avgSchoolLtvPaise: 15000000,
+        ltvToCacRatio: 6,
+        cacPaybackMonths: 3.1,
+        magicNumber: 1.4,
+        monthlyArpuPaise: 1000000,
+        activePayingSchools: 4,
+      },
+      efficiencyStrip: {
+        smSpendPaise: 5000000,
+        newSchoolsInWindow: 2,
+        grossMarginPct: 80,
+        cogsSharePct: 20,
+        monthlyLogoChurnPct: 2,
+        annualContractValuePaise: 12000000,
+      },
+      monthlySeries: [
+        { key: "2026-11", label: "Nov 2026", shortLabel: "Nov", ltvToCac: 5.2, paybackMonths: 3.8 },
+        { key: "2026-12", label: "Dec 2026", shortLabel: "Dec", ltvToCac: 6, paybackMonths: 3.1 },
+      ],
+      costComposition: [
+        { channel: "Paid Search", spendPaise: 5000000, sharePct: 100, avgPerSchoolPaise: 2500000 },
+      ],
+      planTiers: [
+        {
+          plan: "PROFESSIONAL",
+          label: "Professional",
+          schoolsCount: 4,
+          payingCount: 4,
+          arpuPaise: 1000000,
+          cacPaise: 2500000,
+          ltvPaise: 15000000,
+          ltvToCac: 6,
+          paybackMonths: 3.1,
+          status: "OPTIMAL",
+        },
+      ],
+      cohorts: {
+        totalInScope: 1,
+        matchingCount: 1,
+        rows: [
+          {
+            id: "cmp-ue-1",
+            channel: "Paid Search",
+            plan: "ALL",
+            planLabel: "K-12",
+            region: "All Regions",
+            schoolsCount: 2,
+            cacPaise: 2500000,
+            ltvPaise: 15000000,
+            ltvToCac: 6,
+            paybackMonths: 3.1,
+            status: "OPTIMAL",
+            note: "Tracked campaign UE-1: Winter Search Push",
+          },
+        ],
+      },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input).includes("/api/platform/analytics/unit-economics")) {
+          return new Response(JSON.stringify({ success: true, data: uePayload }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{ id: "pa-1", name: "Founder Admin", email: "f@example.com", platformRole: "SUPER_ADMIN", twoFactorEnabled: true }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+          initialRoute={{ tab: "analytics", schoolId: null, schoolSubTab: "all", studentId: null, analyticsSection: "unit-economics" }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByText("LTV:CAC & Payback Trajectory", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("CAC Cost Composition")).toBeTruthy();
+    expect(screen.getByText("Unit Economics by Plan Tier")).toBeTruthy();
+    expect(screen.getByText("Interactive Unit Economics Simulator")).toBeTruthy();
+    expect(screen.getByText("K-12")).toBeTruthy();
+
+    // Switch Ratio -> Payback (Mos)
+    fireEvent.click(screen.getByRole("button", { name: "Payback (Mos)" }));
+    expect(screen.getByRole("img", { name: /6-month CAC payback months chart/i })).toBeTruthy();
+
+    // Adjust What-If Simulator slider & verify output updates
+    const arpuSlider = screen.getByLabelText("Monthly ARPU (₹)");
+    fireEvent.change(arpuSlider, { target: { value: "20000" } });
+    // LTV = (20,000 * 0.8) / 0.02 = 800,000
+    expect(screen.getByTestId("sim-out-ltv").textContent).toContain("8,00,000");
+
+    // Inspect Cohort Breakdown Modal & close
+    fireEvent.click(screen.getByRole("button", { name: "Inspect" }));
+    expect(screen.getByRole("dialog", { name: "Cohort Breakdown" })).toBeTruthy();
+    expect(screen.getByText(/Winter Search Push/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close modal" }));
+    expect(screen.queryByRole("dialog", { name: "Cohort Breakdown" })).toBeNull();
+  });
+
+  it("renders Employee Performance with Quota/Rev-FTE toggle, 1:1 coaching & Scorecard modal", async () => {
+    const empPayload = {
+      generatedAtIso: "2026-12-30T12:00:00.000Z",
+      timezone: "Asia/Kolkata",
+      window: { label: "Last 30 Days", startIso: "2026-12-01T00:00:00.000Z", endIso: "2026-12-30T23:59:59.000Z" },
+      filters: { range: "30", department: "ALL", region: "ALL", tier: "ALL", q: "" },
+      availableDepartments: ["Enterprise Sales"],
+      availableRegions: ["East & NE"],
+      dataFlags: {
+        hasHrEmployees: true,
+        hasMonthlyQuota: true,
+        hasCrmDeals: true,
+        hasTicketRatings: true,
+        hasEnpsSurvey: false,
+      },
+      kpis: {
+        revenuePerFtePaise: 12000000,
+        totalArrPaise: 12000000,
+        activeFteCount: 1,
+        teamQuotaAttainmentPct: 75,
+        repsAtTargetCount: 0,
+        salesRepsTotal: 1,
+        avgCsmRetentionPct: null,
+        managedSchoolsTotal: 0,
+        supportSlaPct: 96,
+        avgResolutionHours: 4.2,
+        onboardingCompletionPct: 100,
+        totalSchoolsCount: 1,
+        employeeEnps: null,
+      },
+      efficiencyStrip: {
+        totalHeadcount: 1,
+        onLeaveCount: 0,
+        mfaAdoptedAdmins: 1,
+        totalAdmins: 1,
+        avgDealCycleDays: 12,
+        ticketsInWindow: 5,
+        ticketsResolvedInWindow: 5,
+        avgTicketRating: 4.8,
+      },
+      monthlySeries: [
+        { key: "2026-11", label: "Nov 2026", shortLabel: "Nov", quotaAttainmentPct: 68, revenuePerFtePaise: 10000000 },
+        { key: "2026-12", label: "Dec 2026", shortLabel: "Dec", quotaAttainmentPct: 75, revenuePerFtePaise: 12000000 },
+      ],
+      departments: [
+        {
+          department: "Enterprise Sales",
+          totalCount: 1,
+          activeCount: 1,
+          onLeaveCount: 0,
+          sharePct: 100,
+          goalLabel: "75% Quota",
+          barPct: 100,
+        },
+      ],
+      topPerformers: [
+        {
+          id: "emp-1",
+          employeeCode: "EMP001",
+          name: "Riya Synthetic",
+          initials: "RS",
+          role: "Account Executive",
+          department: "Enterprise Sales",
+          region: "East & NE",
+          status: "ACTIVE",
+          source: "EMPLOYEE",
+          primaryOutputLabel: "₹75,000 ARR",
+          attainmentLabel: "75%",
+          attainmentPct: 75,
+          qualityLabel: "50% Win Rate",
+          tier: "COACHING",
+          wonArrPaise: 7500000,
+          wonDealsCount: 1,
+          managedSchoolsCount: 0,
+          savedSchoolsCount: 0,
+          mfaEnabled: true,
+          reviewNote: "1/2 deals won in Last 30 Days.",
+          coachingStatus: null,
+        },
+      ],
+      coachingQueue: [
+        {
+          id: "rec-emp-1",
+          employeeId: "emp-1",
+          employeeName: "Riya Synthetic",
+          topic: "Discovery Conversion",
+          reason: "1/2 deals won in Last 30 Days.",
+          status: "RECOMMENDED",
+          notes: "",
+          updatedAt: null,
+        },
+      ],
+      employees: {
+        totalInScope: 1,
+        matchingCount: 1,
+        rows: [
+          {
+            id: "emp-1",
+            employeeCode: "EMP001",
+            name: "Riya Synthetic",
+            initials: "RS",
+            role: "Account Executive",
+            department: "Enterprise Sales",
+            region: "East & NE",
+            status: "ACTIVE",
+            source: "EMPLOYEE",
+            primaryOutputLabel: "₹75,000 ARR",
+            attainmentLabel: "75%",
+            attainmentPct: 75,
+            qualityLabel: "50% Win Rate",
+            tier: "COACHING",
+            wonArrPaise: 7500000,
+            wonDealsCount: 1,
+            managedSchoolsCount: 0,
+            savedSchoolsCount: 0,
+            mfaEnabled: true,
+            reviewNote: "1/2 deals won in Last 30 Days.",
+            coachingStatus: null,
+          },
+        ],
+      },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/api/platform/employees/coaching")) {
+          return new Response(JSON.stringify({ success: true, data: { status: "SCHEDULED" } }), { status: 201 });
+        }
+        if (url.includes("/api/platform/analytics/employees")) {
+          return new Response(JSON.stringify({ success: true, data: empPayload }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{ id: "pa-1", name: "Founder Admin", email: "f@example.com", platformRole: "SUPER_ADMIN", twoFactorEnabled: true }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+          initialRoute={{ tab: "analytics", schoolId: null, schoolSubTab: "all", studentId: null, analyticsSection: "employees" }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByText("Team Attainment & Productivity", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("Department Performance Index")).toBeTruthy();
+    expect(screen.getByText("Top Performers Spotlight")).toBeTruthy();
+    expect(screen.getByText("Coaching & Enablement Focus")).toBeTruthy();
+    expect(screen.getByText(/EMP001/i)).toBeTruthy();
+
+    // Switch Quota (%) -> Rev / FTE
+    fireEvent.click(screen.getByRole("button", { name: "Rev / FTE" }));
+    expect(screen.getByRole("img", { name: /6-month revenue per FTE trend chart/i })).toBeTruthy();
+
+    // Schedule 1:1 hits POST /api/platform/employees/coaching
+    fireEvent.click(screen.getByRole("button", { name: "Schedule 1:1" }));
+    expect(await screen.findByText(/1:1 coaching scheduled for Riya Synthetic/i, {}, { timeout: 10000 })).toBeTruthy();
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      "/api/platform/employees/coaching",
+      expect.objectContaining({ method: "POST" }),
+    );
+
+    // Inspect Scorecard Modal & save coaching plan
+    fireEvent.click(screen.getByRole("button", { name: "Inspect" }));
+    expect(screen.getByRole("dialog", { name: "Employee Scorecard" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Save 1:1 Plan" }));
+    expect(await screen.findByText(/Saved coaching plan for Riya Synthetic/i, {}, { timeout: 10000 })).toBeTruthy();
+  });
+
+  it("renders Support Analytics with Volume/SLA switch, Acknowledge & Ticket update modal", async () => {
+    const supPayload = {
+      generatedAtIso: "2026-12-30T12:10:00.000Z",
+      timezone: "Asia/Kolkata",
+      window: { label: "Last 30 Days", startIso: "2026-12-01T00:00:00.000Z", endIso: "2026-12-30T23:59:59.000Z" },
+      filters: { range: "30", module: "ALL", priority: "ALL", source: "ALL", status: "ALL", q: "" },
+      availableModules: ["Fees"],
+      dataFlags: {
+        hasResolvedTimestamps: true,
+        hasRatings: true,
+        hasFirstResponseTelemetry: false,
+        hasBotDeflectionTelemetry: false,
+      },
+      kpis: {
+        totalTickets: 2,
+        resolvedCount: 1,
+        openBacklogCount: 1,
+        slaCompliancePct: 100,
+        firstResponseMinutes: null,
+        avgResolutionHours: 2,
+        fcrRatePct: null,
+        csatPct: 100,
+        avgRating: 5,
+        ratedCount: 1,
+      },
+      opsStrip: {
+        activeSchoolsCount: 2,
+        activeUrgentHighCount: 1,
+        botDeflectionPct: null,
+        reopenRatePct: null,
+        costPerTicketPaise: null,
+      },
+      monthlySeries: [
+        { key: "2026-11", label: "Nov 2026", shortLabel: "Nov", totalTickets: 3, resolvedTickets: 3, slaCompliancePct: 90, csatPct: 95 },
+        { key: "2026-12", label: "Dec 2026", shortLabel: "Dec", totalTickets: 2, resolvedTickets: 1, slaCompliancePct: 100, csatPct: 100 },
+      ],
+      modules: [{ module: "Fees", count: 2, openCount: 1, sharePct: 100 }],
+      channels: [
+        { source: "PORTAL_SUPPORT", label: "In-App Portal", count: 2, sharePct: 100, avgResolutionHours: 2, csatPct: 100 },
+        { source: "CONTACT_FORM", label: "Website Contact", count: 0, sharePct: 0, avgResolutionHours: null, csatPct: null },
+        { source: "FEEDBACK_FORM", label: "Feedback Form", count: 0, sharePct: 0, avgResolutionHours: null, csatPct: null },
+      ],
+      escalations: [
+        {
+          id: "11111111-1111-4111-8111-111111111111",
+          referenceCode: "TKT-901",
+          schoolId: "s-1",
+          schoolName: "Delta Public School",
+          subject: "Payment webhook lag",
+          message: "Delay in receipts",
+          module: "Fees",
+          category: "BILLING",
+          priority: "URGENT",
+          source: "PORTAL_SUPPORT",
+          channelLabel: "In-App Portal",
+          status: "OPEN",
+          rating: null,
+          sentiment: "NEGATIVE",
+          slaTargetHours: 4,
+          ageHours: 3.5,
+          isSlaRisk: true,
+          isSlaBreached: false,
+          slaRemainingMinutes: 30,
+          resolutionNotes: null,
+          resolvedAt: null,
+          createdAt: "2026-12-30T08:00:00.000Z",
+        },
+      ],
+      tickets: {
+        totalInScope: 1,
+        matchingCount: 1,
+        rows: [
+          {
+            id: "11111111-1111-4111-8111-111111111111",
+            referenceCode: "TKT-901",
+            schoolId: "s-1",
+            schoolName: "Delta Public School",
+            subject: "Payment webhook lag",
+            message: "Delay in receipts",
+            module: "Fees",
+            category: "BILLING",
+            priority: "URGENT",
+            source: "PORTAL_SUPPORT",
+            channelLabel: "In-App Portal",
+            status: "OPEN",
+            rating: null,
+            sentiment: "NEGATIVE",
+            slaTargetHours: 4,
+            ageHours: 3.5,
+            isSlaRisk: true,
+            isSlaBreached: false,
+            slaRemainingMinutes: 30,
+            resolutionNotes: null,
+            resolvedAt: null,
+            createdAt: "2026-12-30T08:00:00.000Z",
+          },
+        ],
+      },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url === "/api/platform/support") {
+          return new Response(JSON.stringify({ success: true, ticket: { id: "11111111-1111-4111-8111-111111111111" } }), { status: 200 });
+        }
+        if (url.includes("/api/platform/analytics/support")) {
+          return new Response(JSON.stringify({ success: true, data: supPayload }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{ id: "pa-1", name: "Founder Admin", email: "f@example.com", platformRole: "SUPER_ADMIN", twoFactorEnabled: true }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+          initialRoute={{ tab: "analytics", schoolId: null, schoolSubTab: "all", studentId: null, analyticsSection: "support" }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByText("Ticket Volume & SLA Trend", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("Support Hotspots by Module")).toBeTruthy();
+    expect(screen.getByText("Active Priority Escalation Watch")).toBeTruthy();
+    expect(screen.getByText("TKT-901")).toBeTruthy();
+
+    // Switch Volume -> SLA & CSAT
+    fireEvent.click(screen.getByRole("button", { name: "SLA & CSAT" }));
+    expect(screen.getByRole("img", { name: /6-month SLA compliance and CSAT trend chart/i })).toBeTruthy();
+
+    // Acknowledge calls PATCH /api/platform/support
+    fireEvent.click(screen.getByRole("button", { name: "Acknowledge" }));
+    expect(await screen.findByText(/Acknowledged TKT-901/i, {}, { timeout: 10000 })).toBeTruthy();
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      "/api/platform/support",
+      expect.objectContaining({ method: "PATCH" }),
+    );
+
+    // Inspect modal & update ticket
+    fireEvent.click(screen.getByRole("button", { name: "Inspect" }));
+    expect(screen.getByRole("dialog", { name: /Ticket Detail — TKT-901/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Update Ticket" }));
+    expect(await screen.findByText(/Updated ticket TKT-901/i, {}, { timeout: 10000 })).toBeTruthy();
+  });
+
+  it("renders Custom Reports Studio with Preview/Chart switch, Save, Run Now, Pause & Inspect modal", async () => {
+    const previewPayload = {
+      domain: "REVENUE_BILLING",
+      domainLabel: "Revenue & Billing",
+      groupBy: "region",
+      metrics: ["schools", "mrr", "nrr", "growth"],
+      executionMs: 12,
+      stats: { totalRowsLabel: "2", primaryValueLabel: "₹8.0K MRR", rateLabel: "100% Paid" },
+      headers: ["Segment", "Count", "Value (INR)", "Rate / SLA", "Share / Win"],
+      csvRows: [["West India", "2", "₹8,000", "100% Paid", "100%"]],
+      segments: [
+        {
+          segment: "West India",
+          schools: "2",
+          mrr: "₹8,000",
+          nrr: "100% Paid",
+          growth: "100%",
+          health: "100% Live",
+          chartValue: 800000,
+          chartDisplay: "₹8,000",
+          pctOfMax: 100,
+        },
+      ],
+    };
+
+    const crPayload = {
+      generatedAtIso: "2026-12-30T12:20:00.000Z",
+      timezone: "Asia/Kolkata",
+      window: { label: "Last 30 Days", startIso: "2026-12-01T00:00:00.000Z", endIso: "2026-12-30T23:59:59.000Z" },
+      filters: { range: "30", domain: "ALL", format: "ALL", status: "ALL", q: "" },
+      kpis: {
+        savedReportsCount: 1,
+        scheduledCount: 1,
+        exportsInWindow: 2,
+        avgRunMs: 15,
+        uniqueRecipientsCount: 1,
+        hasScheduledWorker: false,
+      },
+      defaultPreview: previewPayload,
+      reports: {
+        totalInScope: 1,
+        matchingCount: 1,
+        rows: [
+          {
+            id: "rep-1",
+            reportCode: "REP-1001",
+            name: "Monthly Board Pack",
+            domain: "REVENUE_BILLING",
+            domainLabel: "Revenue & Billing",
+            groupBy: "region",
+            metrics: ["schools", "mrr", "nrr", "growth"],
+            schedule: "MONTHLY_1ST",
+            scheduleLabel: "Monthly (1st 09:00 IST)",
+            format: "CSV",
+            status: "SCHEDULED",
+            ownerName: "Founder Admin",
+            recipients: "board@scholonix.example",
+            querySummary: "Dataset: Revenue & Billing • Group by: Region / Segment",
+            lastRunAt: "2026-12-30T10:00:00.000Z",
+            runCount: 2,
+            createdAt: "2026-12-01T00:00:00.000Z",
+          },
+        ],
+      },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        const method = init?.method ?? "GET";
+        if (url.includes("/api/platform/reports/rep-1") && method === "PATCH") {
+          const parsedBody = JSON.parse(String(init?.body ?? "{}")) as { action?: string };
+          if (parsedBody.action === "RUN_NOW") {
+            return new Response(
+              JSON.stringify({ success: true, data: { report: crPayload.reports.rows[0], preview: { ...previewPayload, csvRows: [] } } }),
+              { status: 200 },
+            );
+          }
+          return new Response(JSON.stringify({ success: true, data: { ...crPayload.reports.rows[0], status: "PAUSED" } }), { status: 200 });
+        }
+        if (url === "/api/platform/reports" && method === "PUT") {
+          return new Response(JSON.stringify({ success: true, data: previewPayload }), { status: 200 });
+        }
+        if (url === "/api/platform/reports" && method === "POST") {
+          return new Response(JSON.stringify({ success: true, data: { ...crPayload.reports.rows[0], name: "Q4 Revenue Pack" } }), { status: 201 });
+        }
+        if (url.includes("/api/platform/analytics/reports")) {
+          return new Response(JSON.stringify({ success: true, data: crPayload }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{ id: "pa-1", name: "Founder Admin", email: "f@example.com", platformRole: "SUPER_ADMIN", twoFactorEnabled: true }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+          initialRoute={{ tab: "analytics", schoolId: null, schoolSubTab: "all", studentId: null, analyticsSection: "reports" }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByText("Report Builder Studio", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("Saved & Scheduled Reports Library")).toBeTruthy();
+    expect(screen.getByText("Monthly Board Pack")).toBeTruthy();
+
+    // Toggle Table -> Chart
+    fireEvent.click(screen.getByRole("button", { name: "Chart" }));
+    expect(screen.getByRole("img", { name: "Custom report preview bar chart" })).toBeTruthy();
+
+    // Run Preview & Save Report
+    fireEvent.click(screen.getByRole("button", { name: "Run Preview" }));
+    expect(await screen.findByText(/Preview refreshed/i, {}, { timeout: 10000 })).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Report Title"), { target: { value: "Q4 Revenue Pack" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save Report" }));
+    expect(await screen.findByText(/Saved "Q4 Revenue Pack"/i, {}, { timeout: 10000 })).toBeTruthy();
+
+    // Run Now & Pause
+    fireEvent.click(screen.getByRole("button", { name: "Run Now" }));
+    expect(await screen.findByText(/Executed "Monthly Board Pack"/i, {}, { timeout: 10000 })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    expect(await screen.findByText(/marked PAUSED/i, {}, { timeout: 10000 })).toBeTruthy();
+
+    // Inspect Modal
+    fireEvent.click(screen.getByRole("button", { name: "Inspect" }));
+    expect(screen.getByRole("dialog", { name: "Monthly Board Pack" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close modal" }));
+    expect(screen.queryByRole("dialog", { name: "Monthly Board Pack" })).toBeNull();
+  });
+
+  it("renders Forecasting with ARR/Schools toggle, Scenario cards, Driver simulator & Quarter modal", async () => {
+    const fcPayload = {
+      generatedAtIso: "2026-12-30T12:25:00.000Z",
+      timezone: "Asia/Kolkata",
+      filters: { horizon: "12m", scenario: "base", plan: "ALL", status: "ALL", q: "" },
+      horizonMonths: 12,
+      horizonLabel: "Next 12 Months",
+      dataFlags: {
+        hasPayingSchools: true,
+        hasObservedNewRate: true,
+        hasObservedChurn: false,
+        hasOpenPipeline: true,
+        hasCashBalance: false,
+        hasGrossMargin: false,
+      },
+      currentBaseline: {
+        currentArrPaise: 12000000,
+        currentMrrPaise: 1000000,
+        currentSchools: 2,
+        avgAcvPaise: 6000000,
+        observedNewPerMonth: 1,
+        observedMonthlyChurnPct: 0,
+        weightedPipelinePaise: 5000000,
+        openPipelineDealsCount: 2,
+        grossMarginPct: null,
+      },
+      kpis: {
+        projectedArrPaise: 84000000,
+        projectedGrowthPct: 600,
+        projectedSchools: 14,
+        netNewSchools: 12,
+        expectedBookingsPaise: 5000000,
+        runwayMonths: null,
+        confidenceLabel: "Low Sample Size",
+        projectedNrrPct: 100,
+      },
+      assumptionsStrip: {
+        weightedPipelinePaise: 5000000,
+        openDealsCount: 2,
+        grossMarginPct: null,
+        monthlyBurnPaise: null,
+      },
+      projectionSeries: [
+        { key: "actual", label: "Dec 26 Actual", shortLabel: "Dec", arrPaise: 12000000, schools: 2, isActual: true },
+        { key: "m-12", label: "Dec 2027", shortLabel: "Dec 27", arrPaise: 84000000, schools: 14, isActual: false },
+      ],
+      scenarios: [
+        { scenario: "bull", label: "Bull Case", projectedArrPaise: 102000000, projectedSchools: 17, yoyGrowthPct: 750, assumptionsLabel: "+25% new rate", expectedBookingsPaise: 6000000 },
+        { scenario: "base", label: "Base Case", projectedArrPaise: 84000000, projectedSchools: 14, yoyGrowthPct: 600, assumptionsLabel: "Observed pace", expectedBookingsPaise: 5000000 },
+        { scenario: "bear", label: "Bear Case", projectedArrPaise: 66000000, projectedSchools: 11, yoyGrowthPct: 450, assumptionsLabel: "-25% new rate", expectedBookingsPaise: 4000000 },
+      ],
+      quarters: {
+        totalInScope: 1,
+        matchingCount: 1,
+        rows: [
+          {
+            id: "q-2027-1",
+            quarter: "Q1 2027 (Jan–Mar)",
+            planFocus: "All Plans",
+            startingArrPaise: 12000000,
+            newAndExpansionPaise: 18000000,
+            churnedArrPaise: 0,
+            endingArrPaise: 30000000,
+            status: "HIGH_CONFIDENCE",
+            note: "Near-term baseline projection.",
+          },
+        ],
+      },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input).includes("/api/platform/analytics/forecasting")) {
+          return new Response(JSON.stringify({ success: true, data: fcPayload }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{ id: "pa-1", name: "Founder Admin", email: "f@example.com", platformRole: "SUPER_ADMIN", twoFactorEnabled: true }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+          initialRoute={{ tab: "analytics", schoolId: null, schoolSubTab: "all", studentId: null, analyticsSection: "forecasting" }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByText("Scenario Comparison", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("Interactive Forecast Driver Simulator")).toBeTruthy();
+    expect(screen.getByText("Q1 2027 (Jan–Mar)")).toBeTruthy();
+
+    // Switch ARR -> Schools (use pressed:false to distinguish from sidebar "Schools" nav item)
+    fireEvent.click(screen.getByRole("button", { name: "Schools", pressed: false }));
+    expect(screen.getByRole("img", { name: "Projected active schools trend chart" })).toBeTruthy();
+
+    // Adjust simulator slider
+    fireEvent.change(screen.getByLabelText("New Schools / Mo"), { target: { value: "5" } });
+    expect(screen.getByTestId("fc-sim-out-schools").textContent).toBe("62");
+
+    // Inspect Quarter modal & close
+    fireEvent.click(screen.getByRole("button", { name: "Inspect" }));
+    expect(screen.getByRole("dialog", { name: "Q1 2027 (Jan–Mar)" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close modal" }));
+    expect(screen.queryByRole("dialog", { name: "Q1 2027 (Jan–Mar)" })).toBeNull();
+  });
+
+  it("renders Infrastructure Costs with Spend/Unit toggle, Set Budget, FinOps queue & Service modal", async () => {
+    const infPayload = {
+      generatedAtIso: "2026-12-30T12:30:00.000Z",
+      timezone: "Asia/Kolkata",
+      window: { label: "Last 30 Days", startIso: "2026-12-01T00:00:00.000Z", endIso: "2026-12-30T23:59:59.000Z" },
+      filters: { range: "30", category: "ALL", status: "ALL", q: "" },
+      dataFlags: { hasInfraVouchers: true, hasMonthlyBudget: true, hasExternalCloudApi: false },
+      kpis: {
+        totalCloudSpendPaise: 800000,
+        monthlyBudgetPaise: 1000000,
+        costPerSchoolPaise: 800000,
+        activeSchoolsCount: 1,
+        infraPctOfRevenue: 8,
+        computeSpendPaise: 0,
+        messagingSpendPaise: 300000,
+        finopsSavingsAppliedCount: 0,
+      },
+      telemetry: {
+        databaseConnected: true,
+        dbLatencyMs: 14,
+        redisConfigured: true,
+        redisLatencyMs: 3,
+        commsCallsTotal: 12,
+        commsCallDurationMinutes: 45.2,
+        commsMessagesTotal: 200,
+        usageCounters: [],
+        outboxCount: 1,
+        webhooksCount: 2,
+      },
+      monthlySeries: [
+        { key: "2026-12", label: "Dec 2026", shortLabel: "Dec", spendPaise: 800000, costPerSchoolPaise: 800000 },
+      ],
+      layers: [
+        { category: "Database & Cache", spendPaise: 500000, sharePct: 62.5, voucherCount: 1 },
+        { category: "Messaging Gateways", spendPaise: 300000, sharePct: 37.5, voucherCount: 1 },
+      ],
+      finopsQueue: [
+        {
+          id: "rightsize-staging",
+          actionKey: "rightsize-staging",
+          title: "Rightsize Idle Staging Compute",
+          description: "Auto-pause outside business hours.",
+          status: "AVAILABLE",
+          updatedAt: null,
+        },
+      ],
+      services: {
+        totalInScope: 1,
+        matchingCount: 1,
+        rows: [
+          {
+            id: "v-1",
+            voucherCode: "VCH-INF-1",
+            name: "Neon Postgres Cloud",
+            category: "Database & Cache",
+            postingDate: "2026-12-28T00:00:00.000Z",
+            costPaise: 500000,
+            shareOfTotalPct: 62.5,
+            status: "NEAR_BUDGET",
+            note: "Logged from voucher VCH-INF-1",
+          },
+        ],
+      },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url === "/api/platform/infrastructure/finops") {
+          return new Response(JSON.stringify({ success: true, data: { ok: true } }), { status: 201 });
+        }
+        if (url.includes("/api/platform/analytics/infrastructure")) {
+          return new Response(JSON.stringify({ success: true, data: infPayload }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{ id: "pa-1", name: "Founder Admin", email: "f@example.com", platformRole: "SUPER_ADMIN", twoFactorEnabled: true }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+          initialRoute={{ tab: "analytics", schoolId: null, schoolSubTab: "all", studentId: null, analyticsSection: "infrastructure" }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByText("Cloud Spend & Unit Cost Trajectory", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("Spend by Infrastructure Layer")).toBeTruthy();
+    expect(screen.getByText("FinOps Optimization Queue")).toBeTruthy();
+    expect(screen.getByText("Neon Postgres Cloud")).toBeTruthy();
+
+    // Switch Total Spend -> Cost / School
+    fireEvent.click(screen.getByRole("button", { name: "Cost / School" }));
+    expect(screen.getByRole("img", { name: "6-month infrastructure cost per school chart" })).toBeTruthy();
+
+    // Apply FinOps action
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(await screen.findByText(/updated to QUEUED/i, {}, { timeout: 10000 })).toBeTruthy();
+
+    // Set Budget modal
+    fireEvent.click(screen.getByRole("button", { name: "Set Budget" }));
+    expect(screen.getByRole("dialog", { name: "Set Monthly Infra Budget" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Monthly Budget Cap (INR) *"), { target: { value: "25000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save Budget" }));
+    expect(await screen.findByText(/budget set to ₹25,000/i, {}, { timeout: 10000 })).toBeTruthy();
+
+    // Inspect Service Modal
+    fireEvent.click(screen.getByRole("button", { name: "Inspect" }));
+    expect(screen.getByRole("dialog", { name: "Neon Postgres Cloud" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close modal" }));
+    expect(screen.queryByRole("dialog", { name: "Neon Postgres Cloud" })).toBeNull();
   });
 });
