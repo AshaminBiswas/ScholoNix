@@ -902,4 +902,613 @@ describe("CompanyAdminPanel Command Center Redesign", () => {
       expect.objectContaining({ method: "POST" }),
     );
   });
+
+  it("renders Subscription Analytics with chart toggle, Manage modal, and Send Renewal Link action", async () => {
+    const subPayload = {
+      generatedAtIso: "2026-12-30T08:40:00.000Z",
+      timezone: "Asia/Kolkata",
+      window: { label: "Last 30 Days", startIso: "2026-12-01T00:00:00.000Z", endIso: "2026-12-30T23:59:59.000Z" },
+      filters: { range: "30", plan: "ALL", cycle: "ALL", renewal: "ALL", status: "ALL", q: "" },
+      kpis: {
+        activeSubscriptions: 1,
+        newPayingInWindow: 1,
+        cancelledCount: 0,
+        netDelta: 1,
+        activeTrials: 1,
+        trialConversionPct: 50,
+        renewalRatePct: 100,
+        renewalsDue7d: 1,
+        planUpgradeEvents: 0,
+        planDowngradeEvents: 0,
+        hasPlanMigrationLedger: false,
+        churnedMrrPaise: 0,
+        churnRatePct: 0,
+        annualBillingSharePct: 100,
+        annualSchoolsCount: 1,
+        monthlySchoolsCount: 0,
+        addonAttachRatePct: 0,
+        addonAttachedSchools: 0,
+        couponDiscountPaise: 120000,
+        discountPctOfMrr: 37.5,
+        avgTenureMonths: 4.5,
+        autoRenewCount: 1,
+        autoRenewPct: 100,
+        manualRenewCount: 0,
+        manualRenewPct: 0,
+        totalMrrPaise: 319900,
+      },
+      velocitySeries: [
+        { key: "2026-12", label: "Dec 2026", shortLabel: "Dec", newPaying: 1, trialSignups: 1, cancelled: 0, trialConversionPct: 50 },
+      ],
+      planCards: [
+        { plan: "PROFESSIONAL", label: "Professional", schools: 1, mrrPaise: 319900, churnPct: 0 },
+      ],
+      topCoupons: [{ id: "c1", code: "ANNUAL15", title: "Annual 15%", redemptions: 5, discountPaise: 120000 }],
+      addonAttach: [],
+      hasAddonData: true,
+      ledger: {
+        totalInScope: 1,
+        matchingCount: 1,
+        rows: [
+          {
+            id: "s-1",
+            subId: "SNX-2026-ABCD",
+            schoolId: "s-1",
+            schoolName: "Green Valley Synthetic School",
+            plan: "PROFESSIONAL",
+            planLabel: "Professional",
+            billingCycle: "YEARLY",
+            renewalMode: "AUTO_RENEW",
+            addonsLabel: "None",
+            mrrPaise: 319900,
+            lifecycleStatus: "RENEWAL_DUE",
+            nextBillingOrEndIso: "2027-01-03T00:00:00.000Z",
+            note: "Paid term renewing within 7 days",
+            renewalLinkSentAt: null,
+          },
+        ],
+      },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/api/platform/subscriptions/renewal-link")) {
+          return new Response(
+            JSON.stringify({ success: true, data: { schoolId: "s-1", schoolName: "Green Valley Synthetic School", sentAt: "2026-12-30T08:45:00.000Z" } }),
+            { status: 200 },
+          );
+        }
+        if (url.includes("/api/platform/analytics/subscriptions")) {
+          return new Response(JSON.stringify({ success: true, data: subPayload }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{ id: "pa-1", name: "Founder Admin", email: "f@example.com", platformRole: "SUPER_ADMIN", twoFactorEnabled: true }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+          initialRoute={{ tab: "analytics", schoolId: null, schoolSubTab: "all", studentId: null, analyticsSection: "subscriptions" }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByText("Plan Migrations & Conversion Velocity", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("Billing Cycle & Auto-Renew")).toBeTruthy();
+    expect(screen.getByText("ANNUAL15")).toBeTruthy();
+    expect(screen.getByText("SNX-2026-ABCD")).toBeTruthy();
+
+    // Switch Signups vs. Churn -> Trial Conversion
+    fireEvent.click(screen.getByRole("button", { name: "Trial Conversion" }));
+    expect(screen.getByText(/Overall active conversion rate/i)).toBeTruthy();
+
+    // Manage modal & Send Renewal Link
+    fireEvent.click(screen.getByRole("button", { name: "Manage" }));
+    expect(screen.getByRole("dialog", { name: "Subscription Details" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Send Renewal Link" }));
+    expect(await screen.findByRole("button", { name: "Renewal Link Sent" }, { timeout: 10000 })).toBeTruthy();
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      "/api/platform/subscriptions/renewal-link",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
+  it("renders Financial Analytics with P&L/Cash Flow switch, Voucher inspect & Record Voucher modal", async () => {
+    const finPayload = {
+      generatedAtIso: "2026-12-30T08:50:00.000Z",
+      timezone: "Asia/Kolkata",
+      window: { label: "Last 30 Days", startIso: "2026-12-01T00:00:00.000Z", endIso: "2026-12-30T23:59:59.000Z" },
+      filters: { range: "30", basis: "ACCRUAL", costCenter: "ALL", account: "ALL", type: "ALL", q: "" },
+      availableAccounts: ["Razorpay / UPI"],
+      gstTaxPercent: 18,
+      hasManualExpenseVouchers: false,
+      kpis: {
+        totalIncomePaise: 1180000,
+        operatingExpensePaise: 0,
+        netProfitPaise: 1180000,
+        profitMarginPct: 100,
+        grossMarginPct: 100,
+        directCogsPaise: 0,
+        netCashFlowPaise: 1180000,
+        receivablesArPaise: 0,
+        receivablesInvoiceCount: 0,
+        overdueOver30dPaise: 0,
+        taxOutflowPaise: 0,
+        outputGstPaise: 180000,
+        inputTaxCreditPaise: 0,
+        netGstPayablePaise: 180000,
+        payrollPaise: 0,
+        payrollSharePct: 0,
+        couponDiscountsPaise: 0,
+      },
+      monthlySeries: [
+        { key: "2026-12", label: "Dec 2026", shortLabel: "Dec", incomePaise: 1180000, expensePaise: 0, taxPaise: 0, netProfitPaise: 1180000, cashInPaise: 1180000, cashOutPaise: 0 },
+      ],
+      sixMonthNetProfitPaise: 1180000,
+      expenseBreakdown: [
+        { costCenter: "Payroll & HR", amountPaise: 0, sharePct: 0 },
+        { costCenter: "Cloud & Infra", amountPaise: 0, sharePct: 0 },
+      ],
+      accountFlows: [{ account: "Razorpay / UPI", inflowPaise: 1180000, outflowPaise: 0, netPaise: 1180000, entryCount: 1 }],
+      ledger: {
+        totalInScope: 1,
+        matchingCount: 1,
+        rows: [
+          {
+            id: "inv-f1",
+            voucherCode: "INV-2026-4001",
+            party: "Green Valley Synthetic School (PROFESSIONAL)",
+            costCenter: "SaaS Revenue",
+            account: "Razorpay / UPI",
+            entryType: "INCOME",
+            amountPaise: 1180000,
+            signedAmountPaise: 1180000,
+            gstPaise: 180000,
+            postingDate: "2026-12-28T00:00:00.000Z",
+            statusLabel: "Settled & Reconciled",
+            source: "INVOICE",
+          },
+        ],
+      },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/api/platform/finance/vouchers")) {
+          return new Response(
+            JSON.stringify({ success: true, data: { voucherCode: "VCH-2026-ABCD" } }),
+            { status: 201 },
+          );
+        }
+        if (url.includes("/api/platform/analytics/finance")) {
+          return new Response(JSON.stringify({ success: true, data: finPayload }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{ id: "pa-1", name: "Founder Admin", email: "f@example.com", platformRole: "SUPER_ADMIN", twoFactorEnabled: true }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+          initialRoute={{ tab: "analytics", schoolId: null, schoolSubTab: "all", studentId: null, analyticsSection: "finance" }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByText("Profit & Loss Statement Trend", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("Operating Expense Breakdown")).toBeTruthy();
+    expect(screen.getByText("GST & Tax Compliance Summary")).toBeTruthy();
+    expect(screen.getByText("INV-2026-4001")).toBeTruthy();
+
+    // Switch P&L View -> Cash Flow
+    fireEvent.click(screen.getByRole("button", { name: "Cash Flow" }));
+    expect(screen.getByText(/Net Operating Cash Flow/i)).toBeTruthy();
+
+    // Open Inspect modal
+    fireEvent.click(screen.getByRole("button", { name: "Inspect" }));
+    expect(screen.getByRole("dialog", { name: "Ledger Voucher Details" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close voucher modal" }));
+
+    // Record a new expense voucher
+    fireEvent.click(screen.getByRole("button", { name: /Record Voucher/i }));
+    expect(screen.getByRole("dialog", { name: "Record Financial Voucher" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Description / Vendor *"), { target: { value: "Cloudflare Workers" } });
+    fireEvent.change(screen.getByLabelText("Amount (INR) *"), { target: { value: "4500" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save Voucher" }));
+    expect(await screen.findByText(/VCH-2026-ABCD/i, {}, { timeout: 10000 })).toBeTruthy();
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      "/api/platform/finance/vouchers",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
+  it("renders Sales Analytics with Bookings/Funnel switch, Deal inspect & New Deal + Set Quota modals", async () => {
+    const salesPayload = {
+      generatedAtIso: "2026-12-30T10:30:00.000Z",
+      timezone: "Asia/Kolkata",
+      window: { label: "Last 30 Days", startIso: "2026-12-01T00:00:00.000Z", endIso: "2026-12-30T23:59:59.000Z" },
+      filters: { range: "30", rep: "ALL", source: "ALL", region: "ALL", stage: "ALL", q: "" },
+      availableReps: ["Karan Mehta"],
+      availableSources: ["Inbound Demo"],
+      availableRegions: ["North India"],
+      monthlyQuotaPaise: 20000000,
+      hasCrmDeals: true,
+      kpis: {
+        totalPipelinePaise: 9600000,
+        activeDealsCount: 1,
+        closedWonArrPaise: 18000000,
+        closedWonCount: 1,
+        winRatePct: 100,
+        closedDealsCount: 1,
+        avgDealSizePaise: 18000000,
+        avgSalesCycleDays: 12,
+        quotaAttainmentPct: 90,
+      },
+      opsStrip: {
+        inboundLeadsCount: 2,
+        demoDealsCount: 1,
+        openProposalsCount: 1,
+        openProposalsPaise: 9600000,
+        trialSchoolsCount: 1,
+      },
+      monthlySeries: [
+        { key: "2026-12", label: "Dec 2026", shortLabel: "Dec", wonArrPaise: 18000000, quotaPaise: 20000000, wonCount: 1 },
+      ],
+      sixMonthTotalWonPaise: 18000000,
+      funnel: [
+        { key: "all", label: "1. Total Inquiries & Deals", count: 2, pctOfTop: 100, conversionLabel: "100%" },
+        { key: "won", label: "4. Closed-Won Schools", count: 1, pctOfTop: 50, conversionLabel: "50% close rate" },
+      ],
+      stageBreakdown: [
+        { stage: "CLOSED_WON", label: "Closed Won", count: 1, amountPaise: 18000000, sharePct: 65.2 },
+        { stage: "NEGOTIATION", label: "Negotiation", count: 1, amountPaise: 9600000, sharePct: 34.8 },
+      ],
+      repLeaderboard: [
+        { repName: "Karan Mehta", primaryRegion: "North India", wonCount: 1, openCount: 1, wonArrPaise: 18000000, quotaAttainmentPct: 90 },
+      ],
+      winDrivers: [{ label: "Multi-Campus ERP", count: 1, sharePct: 100 }],
+      lossDrivers: [],
+      deals: {
+        totalInScope: 1,
+        matchingCount: 1,
+        rows: [
+          {
+            id: "deal-s1",
+            dealCode: "DL-2026-S1",
+            schoolId: null,
+            linkedTicketId: null,
+            schoolName: "Sunrise Academy Trust",
+            repName: "Karan Mehta",
+            leadSource: "Inbound Demo",
+            region: "North India",
+            stage: "NEGOTIATION",
+            amountPaise: 9600000,
+            targetDate: "2026-12-31",
+            statusNote: "Negotiation • Proposal & terms",
+            driverTag: null,
+            contactEmail: "trust@sunrise.example",
+            createdAt: "2026-12-20T00:00:00.000Z",
+            closedAt: null,
+            origin: "CRM_DEAL",
+            revision: 1,
+          },
+        ],
+      },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/api/platform/sales/quota")) {
+          return new Response(JSON.stringify({ success: true, data: { monthlyQuotaPaise: 30000000 } }), { status: 200 });
+        }
+        if (url.includes("/api/platform/sales/deals")) {
+          return new Response(JSON.stringify({ success: true, data: { dealCode: "DL-2026-NEW9" } }), { status: 201 });
+        }
+        if (url.includes("/api/platform/analytics/sales")) {
+          return new Response(JSON.stringify({ success: true, data: salesPayload }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{ id: "pa-1", name: "Founder Admin", email: "f@example.com", platformRole: "SUPER_ADMIN", twoFactorEnabled: true }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+          initialRoute={{ tab: "analytics", schoolId: null, schoolSubTab: "all", studentId: null, analyticsSection: "sales" }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByText("Bookings vs Quota & Conversion Funnel", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("Pipeline by Deal Stage")).toBeTruthy();
+    expect(screen.getByText("Sales Rep Leaderboard")).toBeTruthy();
+    expect(screen.getByText("Win & Loss Drivers")).toBeTruthy();
+    expect(screen.getByText("DL-2026-S1")).toBeTruthy();
+
+    // Switch Bookings Trend -> Lead Funnel
+    fireEvent.click(screen.getByRole("button", { name: "Lead Funnel" }));
+    expect(screen.getByText("1. Total Inquiries & Deals")).toBeTruthy();
+
+    // Inspect modal opens & closes
+    fireEvent.click(screen.getByRole("button", { name: "Inspect" }));
+    expect(screen.getByRole("dialog", { name: "Sales Deal Details" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close deal modal" }));
+
+    // Set Quota modal submits PUT /api/platform/sales/quota
+    fireEvent.click(screen.getByRole("button", { name: /Set Quota/i }));
+    expect(screen.getByRole("dialog", { name: "Set Monthly Sales Quota" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Monthly Closed-Won Target (INR)"), { target: { value: "300000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save Quota" }));
+    expect(await screen.findByText(/Monthly sales quota updated/i, {}, { timeout: 10000 })).toBeTruthy();
+
+    // New Deal modal submits POST /api/platform/sales/deals
+    fireEvent.click(screen.getByRole("button", { name: /New Deal/i }));
+    expect(screen.getByRole("dialog", { name: "Add Sales Deal" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("School / Trust Name *"), { target: { value: "Apex Public School" } });
+    fireEvent.change(screen.getByLabelText("Sales Rep *"), { target: { value: "Karan Mehta" } });
+    fireEvent.change(screen.getByLabelText("Annual Value (INR) *"), { target: { value: "120000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save Deal" }));
+    expect(await screen.findByText(/DL-2026-NEW9/i, {}, { timeout: 10000 })).toBeTruthy();
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      "/api/platform/sales/deals",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
+  it("renders Marketing Analytics with Spend/CAC switch, Campaign inspect & Log Campaign modal", async () => {
+    const mktPayload = {
+      generatedAtIso: "2026-12-30T10:40:00.000Z",
+      timezone: "Asia/Kolkata",
+      window: { label: "Last 30 Days", startIso: "2026-12-01T00:00:00.000Z", endIso: "2026-12-30T23:59:59.000Z" },
+      filters: { range: "30", channel: "ALL", attribution: "MULTI_TOUCH", segment: "ALL", status: "ALL", q: "" },
+      availableChannels: ["Google Ads"],
+      availableSegments: ["CBSE / ICSE"],
+      hasAdTrackedCampaigns: true,
+      telemetryConnected: { webAnalytics: false, emailEsp: false },
+      kpis: {
+        totalSpendPaise: 5000000,
+        totalBudgetPaise: 10000000,
+        budgetUsedPct: 50,
+        totalMqls: 120,
+        contactFormLeads: 5,
+        blendedCacPaise: 250000,
+        channelRoas: 4.2,
+        attributedArrPaise: 21000000,
+        demosBooked: 20,
+        demoConvRatePct: 16.7,
+        costPerDemoPaise: 250000,
+      },
+      opsStrip: {
+        couponRedemptionsCount: 3,
+        totalDiscountPaise: 150000,
+        organicMqlSharePct: 4.2,
+        avgSpeedToLeadMinutes: 12,
+      },
+      monthlySeries: [
+        { key: "2026-12", label: "Dec 2026", shortLabel: "Dec", spendPaise: 5000000, attributedArrPaise: 21000000 },
+      ],
+      sixMonthBlendedRoas: 4.2,
+      channelBreakdown: [
+        { channel: "Google Ads", mqlCount: 115, sharePct: 95.8, spendPaise: 5000000, attributedArrPaise: 21000000, demosBooked: 20, cacPaise: 250000, roas: 4.2 },
+      ],
+      topPromos: [{ id: "cp-1", code: "BTS20", title: "Back to School 20%", redemptions: 3, revenuePaise: 900000, discountPaise: 150000 }],
+      landingPages: [{ path: "/pricing", leadsCount: 115, demosCount: 20, cvrPct: 17.4, channelHint: "Google Ads" }],
+      campaigns: {
+        totalInScope: 1,
+        matchingCount: 1,
+        rows: [
+          {
+            id: "cmp-1",
+            campaignCode: "CMP-2026-104",
+            name: "CBSE School ERP Search",
+            channel: "Google Ads",
+            segment: "CBSE / ICSE",
+            status: "ACTIVE",
+            spendPaise: 5000000,
+            budgetPaise: 10000000,
+            mqlCount: 115,
+            demosBooked: 20,
+            attributedArrPaise: 21000000,
+            roas: 4.2,
+            cacPaise: 250000,
+            landingPage: "/pricing",
+            promoCode: null,
+            origin: "AD_TRACKED",
+            createdAt: "2026-12-20T00:00:00.000Z",
+            revision: 1,
+          },
+        ],
+      },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/api/platform/marketing/campaigns")) {
+          return new Response(JSON.stringify({ success: true, data: { campaignCode: "CMP-2026-NEW7" } }), { status: 201 });
+        }
+        if (url.includes("/api/platform/analytics/marketing")) {
+          return new Response(JSON.stringify({ success: true, data: mktPayload }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{ id: "pa-1", name: "Founder Admin", email: "f@example.com", platformRole: "SUPER_ADMIN", twoFactorEnabled: true }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+          initialRoute={{ tab: "analytics", schoolId: null, schoolSubTab: "all", studentId: null, analyticsSection: "marketing" }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByText("Spend vs Attributed ARR & Channel CAC", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("MQLs by Channel")).toBeTruthy();
+    expect(screen.getByText("Top Landing Pages & Promo Codes")).toBeTruthy();
+    expect(screen.getByText("CMP-2026-104")).toBeTruthy();
+
+    // Switch Spend vs ARR -> CAC by Channel
+    fireEvent.click(screen.getByRole("button", { name: "CAC by Channel" }));
+    expect(screen.getByText(/4.2x ROAS/i)).toBeTruthy();
+
+    // Inspect modal opens & closes
+    fireEvent.click(screen.getByRole("button", { name: "Inspect" }));
+    expect(screen.getByRole("dialog", { name: "Campaign Performance Details" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close campaign modal" }));
+
+    // Log Campaign modal submits POST /api/platform/marketing/campaigns
+    fireEvent.click(screen.getByRole("button", { name: /Log Campaign/i }));
+    expect(screen.getByRole("dialog", { name: "Log Marketing Campaign" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Campaign Name *"), { target: { value: "Meta Lead Gen Q4" } });
+    fireEvent.change(screen.getByLabelText("Spend (INR) *"), { target: { value: "25000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save Campaign" }));
+    expect(await screen.findByText(/CMP-2026-NEW7/i, {}, { timeout: 10000 })).toBeTruthy();
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      "/api/platform/marketing/campaigns",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
+  it("renders Product Analytics with DAU/Persona switch and Feature Inspect modal", async () => {
+    const prdPayload = {
+      generatedAtIso: "2026-12-30T10:50:00.000Z",
+      timezone: "Asia/Kolkata",
+      window: { label: "Last 30 Days", startIso: "2026-12-01T00:00:00.000Z", endIso: "2026-12-30T23:59:59.000Z" },
+      filters: { range: "30", persona: "ALL", plan: "ALL", platform: "ALL", category: "ALL", q: "" },
+      telemetryConnected: { sessionsDb: true, pushTokensDb: true, usageCountersDb: true, clientSdkCrashTracking: false },
+      kpis: {
+        dau: 120,
+        mau: 240,
+        totalRegisteredUsers: 500,
+        stickinessPct: 50,
+        avgSessionDurationLabel: "—",
+        featureAdoptionPct: 80,
+        coreModuleCount: 5,
+        onboardingCompletionPct: 75,
+        onboardingCompletedCount: 3,
+        scopedSchoolCount: 4,
+      },
+      telemetryStrip: {
+        mobileSharePct: 60,
+        androidDevices: 40,
+        iosDevices: 20,
+        webDevices: 40,
+        dbLatencyMs: 14,
+        avgApiResponseMs: 28,
+        npsScore: 60,
+        avgRating: 4.6,
+        ratedTicketsCount: 5,
+        trackedUsageEvents: 12500,
+        usageReportingSchools: 4,
+      },
+      monthlySeries: [
+        { key: "2026-12", label: "Dec 2026", shortLabel: "Dec", dauEstimate: 120, mau: 240 },
+      ],
+      sixMonthDauGrowthPct: 20,
+      personaMix: [
+        { key: "PARENTS_STUDENTS", label: "Parents & Students", count: 300, sharePct: 60 },
+        { key: "TEACHERS", label: "Teachers & Faculty", count: 120, sharePct: 24 },
+      ],
+      coreModules: [
+        {
+          id: "attendance",
+          code: "MOD-ATT-01",
+          key: "attendance",
+          name: "Daily Attendance & Alerts",
+          primaryPersona: "Teachers",
+          personaKey: "TEACHERS",
+          planTierLabel: "Essential+",
+          platformLabel: "Mobile App",
+          platformKey: "MOBILE",
+          category: "CORE",
+          categoryLabel: "Core ERP",
+          enabledSchools: 4,
+          totalSchools: 4,
+          adoptionPct: 100,
+          usageNotes: "1,240 live records processed",
+        },
+      ],
+      onboardingMilestones: [
+        { key: "s1", label: "School Profile & Academic Year", completedCount: 4, totalSchools: 4, pct: 100 },
+      ],
+      modules: {
+        totalInScope: 1,
+        matchingCount: 1,
+        rows: [
+          {
+            id: "attendance",
+            code: "MOD-ATT-01",
+            key: "attendance",
+            name: "Daily Attendance & Alerts",
+            primaryPersona: "Teachers",
+            personaKey: "TEACHERS",
+            planTierLabel: "Essential+",
+            platformLabel: "Mobile App",
+            platformKey: "MOBILE",
+            category: "CORE",
+            categoryLabel: "Core ERP",
+            enabledSchools: 4,
+            totalSchools: 4,
+            adoptionPct: 100,
+            usageNotes: "1,240 live records processed",
+          },
+        ],
+      },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input).includes("/api/platform/analytics/product")) {
+          return new Response(JSON.stringify({ success: true, data: prdPayload }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{ id: "pa-1", name: "Founder Admin", email: "f@example.com", platformRole: "SUPER_ADMIN", twoFactorEnabled: true }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+          initialRoute={{ tab: "analytics", schoolId: null, schoolSubTab: "all", studentId: null, analyticsSection: "product" }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByText("Active User Engagement & Persona Mix", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("Core Module Adoption")).toBeTruthy();
+    expect(screen.getByText("Onboarding Milestones")).toBeTruthy();
+    expect(screen.getByText("MOD-ATT-01")).toBeTruthy();
+
+    // Switch DAU / MAU Trend -> By Persona
+    fireEvent.click(screen.getByRole("button", { name: "By Persona" }));
+    expect(screen.getByText(/300 users • 60%/i)).toBeTruthy();
+
+    // Open Inspect modal & close
+    fireEvent.click(screen.getByRole("button", { name: "Inspect" }));
+    expect(screen.getByRole("dialog", { name: "Feature Telemetry Details" })).toBeTruthy();
+    expect(screen.getByText("1,240 live records processed")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close feature modal" }));
+  });
 });

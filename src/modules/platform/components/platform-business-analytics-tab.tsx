@@ -38,6 +38,11 @@ import {
 import { PlatformAnalyticsSectionView } from "./platform-analytics-sections";
 import { PlatformRevenueAnalyticsView } from "./platform-revenue-analytics-view";
 import { PlatformCustomerAnalyticsView } from "./platform-customer-analytics-view";
+import { PlatformSubscriptionAnalyticsView } from "./platform-subscription-analytics-view";
+import { PlatformFinancialAnalyticsView } from "./platform-financial-analytics-view";
+import { PlatformSalesAnalyticsView } from "./platform-sales-analytics-view";
+import { PlatformMarketingAnalyticsView } from "./platform-marketing-analytics-view";
+import { PlatformProductAnalyticsView } from "./platform-product-analytics-view";
 
 interface PlatformBusinessAnalyticsTabProps {
   activeSection: BusinessAnalyticsSection;
@@ -124,7 +129,17 @@ export function PlatformBusinessAnalyticsTab({
   );
 
   useEffect(() => {
-    if (activeSection === "revenue" || activeSection === "customers") return;
+    if (
+      activeSection === "revenue" ||
+      activeSection === "customers" ||
+      activeSection === "subscriptions" ||
+      activeSection === "finance" ||
+      activeSection === "sales" ||
+      activeSection === "marketing" ||
+      activeSection === "product"
+    ) {
+      return;
+    }
     const ac = new AbortController();
     void fetchAnalytics(ac.signal, reloadNonce > 0 && snapshot !== null);
     return () => ac.abort();
@@ -197,6 +212,21 @@ export function PlatformBusinessAnalyticsTab({
   }
   if (activeSection === "customers") {
     return <PlatformCustomerAnalyticsView onSelectSchool={onSelectSchool} />;
+  }
+  if (activeSection === "subscriptions") {
+    return <PlatformSubscriptionAnalyticsView onSelectSchool={onSelectSchool} />;
+  }
+  if (activeSection === "finance") {
+    return <PlatformFinancialAnalyticsView />;
+  }
+  if (activeSection === "sales") {
+    return <PlatformSalesAnalyticsView onSelectSchool={onSelectSchool} />;
+  }
+  if (activeSection === "marketing") {
+    return <PlatformMarketingAnalyticsView />;
+  }
+  if (activeSection === "product") {
+    return <PlatformProductAnalyticsView />;
   }
 
   return (
