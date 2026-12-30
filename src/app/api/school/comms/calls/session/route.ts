@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { AuthorizationError, NotFoundError, toErrorResponse } from "@/lib/errors";
+import { logger } from "@/lib/logger";
 import { evaluateCommsCallPermission } from "@scholonix/comms-contracts";
 import { resolveCommsApiActor } from "@/server/school/resolve-comms-actor";
 import { commsRepository } from "@/server/school/comms-repository";
@@ -8,6 +9,7 @@ import { commsService } from "@/server/school/comms-service";
 import { publishCommsBridgeEvent } from "@/server/school/comms-bridge";
 import {
   clearActiveGroupRoomCall,
+  clearRoomMeetingCache,
   getActiveGroupRoomCall,
   issueRealtimeKitRoomSession,
   setActiveGroupRoomCall,
@@ -20,6 +22,7 @@ const sessionSchema = z.object({
   callType: z.enum(["AUDIO", "VIDEO"]).default("VIDEO"),
   action: z.enum(["START", "JOIN", "END"]).optional(),
   callId: z.string().min(1).max(120).optional(),
+  meetingId: z.string().min(1).max(200).optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -37,10 +40,11 @@ export async function POST(req: NextRequest) {
     if (!found) {
       throw new NotFoundError("Conversation not found.");
     }
+    const normalizedActorRole = String(ctx.commsRole || "").toUpperCase();
     const isAdmin =
-      ctx.commsRole === "ADMIN" ||
-      ctx.commsRole === "PRINCIPAL" ||
-      ctx.commsRole === "PLATFORM_SUPER_ADMIN";
+      normalizedActorRole === "ADMIN" ||
+      normalizedActorRole === "PRINCIPAL" ||
+      normalizedActorRole === "PLATFORM_SUPER_ADMIN";
     const myMem = found.members.find((m) => m.userId === ctx.userId);
     if (!myMem && !isAdmin) {
       throw new AuthorizationError("You are not a member of this conversation.");
@@ -55,7 +59,7 @@ export async function POST(req: NextRequest) {
       if (!isGroupOrClass) {
         return NextResponse.json({ success: true, ended: false });
       }
-      if (ctx.commsRole !== "TEACHER" && !isAdmin) {
+      if (normalizedActorRole !== "TEACHER" && !isAdmin) {
         throw new AuthorizationError("Only teachers can end a group call session.");
       }
       const endedCallId = parsed.callId || existingActiveCall?.callId || "";
@@ -114,36 +118,97 @@ export async function POST(req: NextRequest) {
         throw new AuthorizationError("Group/class calls are disabled by your school policy.");
       }
 
-      const wantsJoin = parsed.action === "JOIN" || (!parsed.action && Boolean(existingActiveCall));
-      if (ctx.commsRole !== "TEACHER") {
+      const isExplicitStart = parsed.action === "START";
+      let verifiedJoinMeetingId = existingActiveCall?.meetingId ?? null;
+
+      // Fallback when cache was cleared across hot-reloads or serverless cold starts:
+      // verify the supplied meetingId against a recent STARTED CALL_EVENT inside this room.
+      if (!verifiedJoinMeetingId && parsed.action === "JOIN" && parsed.meetingId) {
+        const recentResult = await commsRepository
+          .listMessages(ctx.schoolId, parsed.roomId, ctx.userId, { limit: 30 })
+          .catch(() => ({ messages: [], nextCursor: null }));
+        const matchStarted = recentResult.messages.find((m) => {
+          if (m.messageType !== "CALL_EVENT") return false;
+          const st = typeof m.metadata?.status === "string" ? m.metadata.status : "";
+          const mid = typeof m.metadata?.meetingId === "string" ? m.metadata.meetingId : "";
+          return st === "STARTED" && mid === parsed.meetingId;
+        });
+        const endedAfterStart = matchStarted
+          ? recentResult.messages.some((m) => {
+              if (m.messageType !== "CALL_EVENT") return false;
+              const st = typeof m.metadata?.status === "string" ? m.metadata.status : "";
+              return st === "ENDED" && m.createdAt >= matchStarted.createdAt;
+            })
+          : false;
+        if (matchStarted && !endedAfterStart) {
+          verifiedJoinMeetingId = parsed.meetingId;
+        }
+      }
+
+      const wantsJoin =
+        parsed.action === "JOIN" || (!parsed.action && Boolean(verifiedJoinMeetingId));
+
+      if (normalizedActorRole !== "TEACHER") {
         // Non-teachers can ONLY join an active Teacher-started call, never start a fresh one.
-        if (parsed.action === "START" || !existingActiveCall) {
+        if (isExplicitStart || !verifiedJoinMeetingId) {
           throw new AuthorizationError(
             "Only teachers can initiate calls in group or class conversations.",
           );
         }
       }
 
-      if (wantsJoin && existingActiveCall) {
-        const joinResult = await issueRealtimeKitRoomSession({
-          schoolId: ctx.schoolId,
-          roomId: parsed.roomId,
-          roomType: found.room.type,
-          roomTitle: found.room.title,
-          callType: existingActiveCall.callType,
-          userId: ctx.userId,
-          userName: ctx.userName,
-          role: ctx.commsRole,
-          meetingIdOverride: existingActiveCall.meetingId,
-        });
+      if (wantsJoin && verifiedJoinMeetingId) {
+        const joinCallType = existingActiveCall?.callType ?? parsed.callType;
+        let joinResult;
+        try {
+          joinResult = await issueRealtimeKitRoomSession({
+            schoolId: ctx.schoolId,
+            roomId: parsed.roomId,
+            roomType: found.room.type,
+            roomTitle: found.room.title,
+            callType: joinCallType,
+            userId: ctx.userId,
+            userName: ctx.userName,
+            role: normalizedActorRole,
+            meetingIdOverride: verifiedJoinMeetingId,
+          });
+        } catch (rtkErr) {
+          logger.error(
+            {
+              err: rtkErr,
+              schoolId: ctx.schoolId,
+              roomId: parsed.roomId,
+              action: "JOIN",
+            },
+            "[comms/calls/session] RealtimeKit join session failed",
+          );
+          return NextResponse.json(
+            {
+              success: false,
+              configured: true,
+              message:
+                rtkErr instanceof Error && rtkErr.message
+                  ? rtkErr.message
+                  : "Failed to join group call meeting.",
+            },
+            { status: 502 },
+          );
+        }
         if (!joinResult.configured) {
           return NextResponse.json({ success: false, ...joinResult }, { status: 501 });
         }
         return NextResponse.json({
           success: true,
           ...joinResult,
-          callId: existingActiveCall.callId,
-          activeCall: existingActiveCall,
+          callId: existingActiveCall?.callId ?? parsed.callId ?? `group:${parsed.roomId}`,
+          activeCall: existingActiveCall ?? {
+            callId: parsed.callId ?? `group:${parsed.roomId}`,
+            meetingId: verifiedJoinMeetingId,
+            callType: joinCallType,
+            startedByUserId: "",
+            startedByName: "Teacher",
+            startedAt: new Date().toISOString(),
+          },
         });
       }
 
@@ -152,6 +217,18 @@ export async function POST(req: NextRequest) {
           permission.restrictionReason ||
             "Only teachers can initiate calls in group or class conversations.",
         );
+      }
+
+      // If a teacher explicitly starts a fresh group call while a stale session lingered in cache,
+      // clear the old session AND cached meeting ID first so a brand-new meeting is created and rings everyone.
+      if (isExplicitStart) {
+        if (existingActiveCall) {
+          await commsRepository
+            .endCallLog(ctx.schoolId, existingActiveCall.callId, "REPLACED_BY_NEW_CALL")
+            .catch(() => {});
+          await clearActiveGroupRoomCall(ctx.schoolId, parsed.roomId);
+        }
+        await clearRoomMeetingCache(ctx.schoolId, parsed.roomId);
       }
     } else if (
       (parsed.callType === "AUDIO" && !permission.audio) ||
@@ -162,24 +239,53 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = await issueRealtimeKitRoomSession({
-      schoolId: ctx.schoolId,
-      roomId: parsed.roomId,
-      roomType: found.room.type,
-      roomTitle: found.room.title,
-      callType: parsed.callType,
-      userId: ctx.userId,
-      userName: ctx.userName,
-      role: ctx.commsRole,
-    });
+    let result;
+    try {
+      result = await issueRealtimeKitRoomSession({
+        schoolId: ctx.schoolId,
+        roomId: parsed.roomId,
+        roomType: found.room.type,
+        roomTitle: found.room.title,
+        callType: parsed.callType,
+        userId: ctx.userId,
+        userName: ctx.userName,
+        role: normalizedActorRole,
+        forceNewMeeting: isGroupOrClass && parsed.action === "START",
+      });
+    } catch (rtkErr) {
+      logger.error(
+        {
+          err: rtkErr,
+          schoolId: ctx.schoolId,
+          roomId: parsed.roomId,
+          action: parsed.action ?? "START",
+        },
+        "[comms/calls/session] RealtimeKit create/join failed",
+      );
+      return NextResponse.json(
+        {
+          success: false,
+          configured: true,
+          message:
+            rtkErr instanceof Error && rtkErr.message
+              ? rtkErr.message
+              : "Failed to initialize group call session.",
+        },
+        { status: 502 },
+      );
+    }
 
     if (!result.configured) {
       return NextResponse.json({ success: false, ...result }, { status: 501 });
     }
 
-    let callId: string | null = existingActiveCall?.callId ?? null;
-    let activeCall = existingActiveCall;
-    if (isGroupOrClass && !existingActiveCall) {
+    const shouldBroadcastNewGroupCall =
+      isGroupOrClass && (parsed.action === "START" || !existingActiveCall);
+    let callId: string | null = shouldBroadcastNewGroupCall
+      ? null
+      : (existingActiveCall?.callId ?? null);
+    let activeCall = shouldBroadcastNewGroupCall ? null : existingActiveCall;
+    if (shouldBroadcastNewGroupCall) {
       const targetUserIds = found.members
         .map((m) => m.userId)
         .filter((uid) => uid !== ctx.userId);

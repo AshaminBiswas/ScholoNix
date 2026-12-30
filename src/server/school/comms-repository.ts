@@ -16,6 +16,31 @@ import type {
 } from "@scholonix/comms-contracts";
 import { Prisma } from "@prisma/client";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
+import { communicationHubRepository } from "@/server/school/communication-hub-repository";
+
+function toCommsAttachmentSummary(att: {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  fileSizeBytes: number;
+  storageProvider: string;
+  storageKey: string;
+}) {
+  return {
+    id: att.id,
+    fileName: att.fileName,
+    mimeType: att.mimeType,
+    fileSizeBytes: Number(att.fileSizeBytes ?? 0),
+    storageProvider: att.storageProvider,
+    downloadUrl: `/api/school/communication-hub/asset?key=${encodeURIComponent(att.storageKey)}&provider=${encodeURIComponent(att.storageProvider)}&download=1`,
+  };
+}
+
+async function resolveMemoryAttachment(schoolId: string, attachmentId: string | null | undefined) {
+  if (!attachmentId) return null;
+  const att = await communicationHubRepository.findAttachmentById(schoolId, attachmentId);
+  return att ? toCommsAttachmentSummary(att) : null;
+}
 
 function shouldUseMemoryStore(): boolean {
   return process.env.NODE_ENV === "test" || !hasConfiguredDatabaseUrl();
@@ -936,35 +961,38 @@ export const commsRepository = {
       const sliced = opts?.after ? rows.slice(0, limit) : rows.slice(Math.max(0, rows.length - limit));
       const nextCursor = hasMore && sliced[0] ? sliced[0].createdAt : null;
 
-      const messages: CommsMessageDTO[] = sliced.map((m) => {
-        const reacts = store.reactions.filter((r) => r.messageId === m.id);
-        const rcpts = store.receipts.filter((r) => r.messageId === m.id);
-        const rec = computeReceiptStatus(m.senderId, rcpts);
-        return {
-          id: m.id,
-          roomId: m.roomId,
-          schoolId: m.schoolId,
-          senderId: m.senderId,
-          senderName: m.senderName,
-          senderRole: m.senderRole,
-          messageType: m.messageType,
-          body: m.deletedAt ? "This message was deleted." : m.body,
-          clientTempId: m.clientTempId,
-          replyToMessageId: m.replyToMessageId,
-          replyToSnippet: m.replyToSnippet,
-          attachmentId: m.attachmentId,
-          attachment: null,
-          metadata: m.metadataJson,
-          reactions: buildReactionsSummary(reacts, viewerUserId),
-          receiptStatus: rec.status,
-          deliveredCount: rec.deliveredCount,
-          readCount: rec.readCount,
-          editedAt: m.editedAt,
-          deletedAt: m.deletedAt,
-          createdAt: m.createdAt,
-          updatedAt: m.updatedAt,
-        };
-      });
+      const messages: CommsMessageDTO[] = await Promise.all(
+        sliced.map(async (m) => {
+          const reacts = store.reactions.filter((r) => r.messageId === m.id);
+          const rcpts = store.receipts.filter((r) => r.messageId === m.id);
+          const rec = computeReceiptStatus(m.senderId, rcpts);
+          const attachment = await resolveMemoryAttachment(schoolId, m.attachmentId);
+          return {
+            id: m.id,
+            roomId: m.roomId,
+            schoolId: m.schoolId,
+            senderId: m.senderId,
+            senderName: m.senderName,
+            senderRole: m.senderRole,
+            messageType: m.messageType,
+            body: m.deletedAt ? "This message was deleted." : m.body,
+            clientTempId: m.clientTempId,
+            replyToMessageId: m.replyToMessageId,
+            replyToSnippet: m.replyToSnippet,
+            attachmentId: m.attachmentId,
+            attachment,
+            metadata: m.metadataJson,
+            reactions: buildReactionsSummary(reacts, viewerUserId),
+            receiptStatus: rec.status,
+            deliveredCount: rec.deliveredCount,
+            readCount: rec.readCount,
+            editedAt: m.editedAt,
+            deletedAt: m.deletedAt,
+            createdAt: m.createdAt,
+            updatedAt: m.updatedAt,
+          };
+        }),
+      );
       return { messages, nextCursor };
     }
 
@@ -1076,6 +1104,7 @@ export const commsRepository = {
           (m) => m.senderId === input.senderId && m.clientTempId === input.clientTempId,
         );
         if (existing) {
+          const attachment = await resolveMemoryAttachment(schoolId, existing.attachmentId);
           return {
             duplicate: true,
             message: {
@@ -1091,7 +1120,7 @@ export const commsRepository = {
               replyToMessageId: existing.replyToMessageId,
               replyToSnippet: existing.replyToSnippet,
               attachmentId: existing.attachmentId,
-              attachment: null,
+              attachment,
               metadata: existing.metadataJson,
               reactions: [],
               receiptStatus: "SENT",
@@ -1137,6 +1166,7 @@ export const commsRepository = {
           m.unreadCount += 1;
         }
       }
+      const memAttachment = await resolveMemoryAttachment(schoolId, created.attachmentId);
       return {
         duplicate: false,
         message: {
@@ -1152,7 +1182,7 @@ export const commsRepository = {
           replyToMessageId: created.replyToMessageId,
           replyToSnippet: created.replyToSnippet,
           attachmentId: created.attachmentId,
-          attachment: null,
+          attachment: memAttachment,
           metadata: created.metadataJson,
           reactions: [],
           receiptStatus: "SENT",
@@ -1176,6 +1206,11 @@ export const commsRepository = {
           },
         });
         if (existing) {
+          const existingAtt = existing.attachmentId
+            ? await tx.communicationAttachment.findFirst({
+                where: { id: existing.attachmentId, schoolId },
+              })
+            : null;
           return {
             duplicate: true,
             message: {
@@ -1191,7 +1226,7 @@ export const commsRepository = {
               replyToMessageId: existing.replyToMessageId ?? null,
               replyToSnippet: null,
               attachmentId: existing.attachmentId ?? null,
-              attachment: null,
+              attachment: existingAtt ? toCommsAttachmentSummary(existingAtt) : null,
               metadata:
                 existing.metadataJson &&
                 typeof existing.metadataJson === "object" &&
@@ -1336,6 +1371,7 @@ export const commsRepository = {
       const reacts = store.reactions.filter((r) => r.messageId === m.id);
       const rcpts = store.receipts.filter((r) => r.messageId === m.id);
       const rec = computeReceiptStatus(m.senderId, rcpts);
+      const memDtoAtt = await resolveMemoryAttachment(schoolId, m.attachmentId);
       return {
         id: m.id,
         roomId: m.roomId,
@@ -1349,7 +1385,7 @@ export const commsRepository = {
         replyToMessageId: m.replyToMessageId,
         replyToSnippet: m.replyToSnippet,
         attachmentId: m.attachmentId,
-        attachment: null,
+        attachment: memDtoAtt,
         metadata: m.metadataJson,
         reactions: buildReactionsSummary(reacts, viewerUserId),
         receiptStatus: rec.status,

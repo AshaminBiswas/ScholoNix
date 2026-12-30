@@ -26,6 +26,9 @@ export interface PendingAttachment {
   messageType: CommsMessageDTO["messageType"];
   downloadUrl?: string;
   localPreviewUri?: string;
+  fileSizeBytes?: number;
+  mimeType?: string;
+  storageProvider?: string;
   uploading: boolean;
   error?: string;
 }

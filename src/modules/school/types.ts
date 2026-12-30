@@ -166,6 +166,43 @@ export interface DashboardNotificationItem {
   href?: string;
 }
 
+export interface RecentFeePaymentItem {
+  id: string;
+  receiptNumber: string;
+  studentName: string;
+  admissionNumber: string;
+  classLabel: string;
+  paymentDate: string;
+  paymentMode: string;
+  feeHead: string;
+  amountRupees: number;
+  status: "Paid" | "Partially Paid";
+}
+
+export interface CalendarDateMarker {
+  day: number;
+  eventType: string;
+  title: string;
+}
+
+export interface CurrentMonthCalendarData {
+  year: number;
+  monthIndex: number;
+  monthLabel: string;
+  daysInMonth: number;
+  firstDayWeekday: number;
+  todayDay: number;
+  markers: CalendarDateMarker[];
+}
+
+export interface TodayScheduleItem {
+  id: string;
+  timeLabel: string;
+  title: string;
+  locationLabel: string;
+  status: "Completed" | "Ongoing" | "Upcoming";
+}
+
 export interface SchoolDashboardData {
   school: {
     id: string;
@@ -220,4 +257,7 @@ export interface SchoolDashboardData {
   upcomingExaminations?: UpcomingExamWidgetItem[];
   pendingApprovals?: PendingApprovalItem[];
   unreadNotifications?: DashboardNotificationItem[];
+  recentFeePayments?: RecentFeePaymentItem[];
+  currentMonthCalendar?: CurrentMonthCalendarData;
+  todaySchedule?: TodayScheduleItem[];
 }

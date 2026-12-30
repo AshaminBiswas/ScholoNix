@@ -13,6 +13,7 @@ import {
   Eye,
   FileText,
   Megaphone,
+  Palette,
   PlayCircle,
   PlusCircle,
   SlidersHorizontal,
@@ -35,6 +36,7 @@ export type ExamsWorkspaceTab =
   | "grading"
   | "results"
   | "report-cards"
+  | "themes"
   | "history"
   | "settings";
 
@@ -545,7 +547,7 @@ export function ExamsDashboardPanel({
             </h2>
           </div>
 
-          <div className="mt-3.5 grid grid-cols-3 gap-2.5">
+          <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <button
               type="button"
               disabled={!canManageStructure}
@@ -562,7 +564,7 @@ export function ExamsDashboardPanel({
               className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-center text-[11px] font-bold text-[#0F172A] transition hover:border-[#7A38E5] hover:bg-violet-50/50 dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:hover:border-[#29D8F5]"
             >
               <CalendarClock className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-              <span>Set Timetable</span>
+              <span>Timetable</span>
             </button>
 
             <button
@@ -573,15 +575,6 @@ export function ExamsDashboardPanel({
             >
               <ClipboardEdit className="h-5 w-5 text-sky-600 dark:text-sky-400" />
               <span>Enter Marks</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigateTab("grading")}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-center text-[11px] font-bold text-[#0F172A] transition hover:border-[#7A38E5] hover:bg-violet-50/50 dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:hover:border-[#29D8F5]"
-            >
-              <SlidersHorizontal className="h-5 w-5 text-violet-600 dark:text-violet-400" />
-              <span>Configure Grading</span>
             </button>
 
             <button
@@ -599,7 +592,34 @@ export function ExamsDashboardPanel({
               className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-center text-[11px] font-bold text-[#0F172A] transition hover:border-[#7A38E5] hover:bg-violet-50/50 dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:hover:border-[#29D8F5]"
             >
               <FileText className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-              <span>Generate Report Card</span>
+              <span>Report Cards</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigateTab("themes")}
+              className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-[#7A38E5]/40 bg-violet-50/70 p-3 text-center text-[11px] font-extrabold text-[#5B21B6] transition hover:border-[#7A38E5] hover:bg-violet-100/70 dark:border-[#29D8F5]/40 dark:bg-violet-950/40 dark:text-[#C4B5FD] dark:hover:border-[#29D8F5]"
+            >
+              <Palette className="h-5 w-5 text-[#7A38E5] dark:text-[#29D8F5]" />
+              <span>Result Themes (12)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigateTab("grading")}
+              className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-center text-[11px] font-bold text-[#0F172A] transition hover:border-[#7A38E5] hover:bg-violet-50/50 dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:hover:border-[#29D8F5]"
+            >
+              <SlidersHorizontal className="h-5 w-5 text-violet-600 dark:text-violet-400" />
+              <span>Grading Scale</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigateTab("history")}
+              className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-center text-[11px] font-bold text-[#0F172A] transition hover:border-[#7A38E5] hover:bg-violet-50/50 dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC] dark:hover:border-[#29D8F5]"
+            >
+              <BarChart3 className="h-5 w-5 text-cyan-600 dark:text-cyan-400" />
+              <span>Result History</span>
             </button>
           </div>
         </section>

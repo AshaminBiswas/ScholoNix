@@ -318,6 +318,19 @@ export async function POST(req: NextRequest) {
             throw err;
           }
         }
+        if (evt.message.attachmentId && !hydratedAttachment) {
+          console.error(
+            JSON.stringify({
+              level: "error",
+              event: "comms_event_attachment_not_found",
+              schoolId: evt.schoolId,
+              roomId: evt.roomId,
+              messageId: evt.message.id,
+              attachmentId: evt.message.attachmentId,
+              duplicate,
+            }),
+          );
+        }
         if (!duplicate) {
           const preview =
             evt.message.messageType === "AUDIO"
@@ -633,6 +646,15 @@ export async function POST(req: NextRequest) {
       ...(hydratedAttachment ? { attachment: hydratedAttachment } : {}),
     });
   } catch (err) {
+    console.error(
+      JSON.stringify({
+        level: "error",
+        event: "comms_internal_event_failed",
+        kind: evt.kind,
+        schoolId: evt.schoolId,
+        error: err instanceof Error ? err.message : String(err),
+      }),
+    );
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Persistence failed." },
       { status: 500 },

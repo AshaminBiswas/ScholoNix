@@ -96,7 +96,7 @@ export function CallElapsedTimer({
   }, [startedAtMs]);
   const mins = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
   const secs = String(elapsedSec % 60).padStart(2, "0");
-  return <Text style={style}>{`${mins}:${secs} · HD Encrypted`}</Text>;
+  return <Text style={style}>{`${mins}:${secs} · HD`}</Text>;
 }
 
 /**
@@ -148,32 +148,7 @@ export function RealtimeKitCallView({
     (!rtcProvider && authToken.trim().length > 0);
 
   return (
-    <View style={[styles.root, { paddingTop: topInset, paddingBottom: bottomInset }]}>
-      <View style={styles.header}>
-        {onMinimize ? (
-          <Pressable
-            onPress={onMinimize}
-            accessibilityRole="button"
-            accessibilityLabel="Minimize call"
-            style={styles.minimizeBtn}
-          >
-            <ChevronDown size={19} color="#FFFFFF" />
-          </Pressable>
-        ) : null}
-        <View style={styles.headerTextWrap}>
-          <Text numberOfLines={1} style={styles.title}>
-            {title}
-          </Text>
-          {phase === "CONNECTED" ? (
-            <CallElapsedTimer startedAtMs={startedAtMs} style={styles.subTitle} />
-          ) : (
-            <Text style={styles.subTitle}>
-              {phase === "RINGING" ? "Ringing..." : "Connecting..."}
-            </Text>
-          )}
-        </View>
-      </View>
-
+    <View style={styles.root}>
       <View style={styles.stage}>
         {Platform.OS === "web" && typeof window !== "undefined" ? (
           useRealtimeKit ? (
@@ -182,7 +157,7 @@ export function RealtimeKitCallView({
                 <Suspense
                   fallback={
                     <View style={styles.loadingWrap}>
-                      <Text style={styles.loadingText}>Starting Cloudflare RealtimeKit...</Text>
+                      <Text style={styles.loadingText}>Starting group call...</Text>
                     </View>
                   }
                 >
@@ -200,7 +175,7 @@ export function RealtimeKitCallView({
                 </Suspense>
               </View>
 
-              <View style={styles.bottomBar}>
+              <View style={[styles.bottomBar, { bottom: Math.max(bottomInset, 14) }]}>
                 <Pressable
                   onPress={() => setSpeakerMuted((prev) => !prev)}
                   style={[styles.speakerBtn, speakerMuted && styles.speakerBtnMuted]}
@@ -242,7 +217,7 @@ export function RealtimeKitCallView({
                   accessibilityLabel="End call"
                 >
                   <PhoneOff size={16} color="#FFFFFF" />
-                  <Text style={styles.endBtnText}>End Call</Text>
+                  <Text style={styles.endBtnText}>End</Text>
                 </Pressable>
               </View>
             </View>
@@ -259,6 +234,8 @@ export function RealtimeKitCallView({
               socket={socket}
               serverBaseUrl={serverBaseUrl}
               apiAuthToken={apiAuthToken}
+              topInset={topInset}
+              bottomInset={bottomInset}
               speakerMuted={speakerMuted}
               onToggleSpeakerMute={() => setSpeakerMuted((prev) => !prev)}
               onOpenChat={() => setChatOpen((prev) => !prev)}
@@ -272,6 +249,38 @@ export function RealtimeKitCallView({
             <Text style={styles.loadingText}>Native call view required on mobile devices.</Text>
           </View>
         )}
+
+        {/* Translucent Floating Top Overlay Header */}
+        <View
+          pointerEvents="box-none"
+          style={[styles.header, { paddingTop: topInset + 10 }]}
+        >
+          {onMinimize ? (
+            <Pressable
+              onPress={onMinimize}
+              accessibilityRole="button"
+              accessibilityLabel="Minimize call"
+              style={styles.minimizeBtn}
+            >
+              <ChevronDown size={19} color="#FFFFFF" />
+            </Pressable>
+          ) : (
+            <View style={styles.headerSpacer} />
+          )}
+          <View style={styles.headerTextWrap}>
+            <Text numberOfLines={1} style={styles.title}>
+              {title}
+            </Text>
+            {phase === "CONNECTED" ? (
+              <CallElapsedTimer startedAtMs={startedAtMs} style={styles.subTitle} />
+            ) : (
+              <Text style={styles.subTitle}>
+                {phase === "RINGING" ? "Ringing..." : "Connecting..."}
+              </Text>
+            )}
+          </View>
+          <View style={styles.headerSpacer} />
+        </View>
 
         {chatOpen ? (
           <InCallChatSheet
@@ -295,28 +304,38 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     overflow: "hidden",
     backgroundColor: "#070922",
+    position: "relative",
   },
   header: {
-    minHeight: 56,
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 25,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(255,255,255,0.12)",
-    backgroundColor: "#0D1036",
+    paddingBottom: 14,
+    backgroundColor: "rgba(7,9,34,0.45)",
+  },
+  headerSpacer: {
+    width: 36,
+    height: 36,
   },
   headerTextWrap: {
     flex: 1,
     minWidth: 0,
+    alignItems: "center",
   },
   minimizeBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: "rgba(255,255,255,0.14)",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "rgba(7,9,34,0.58)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.2)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -330,19 +349,19 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    borderRadius: 10,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.18)",
-    backgroundColor: "#1B214A",
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    backgroundColor: "rgba(255,255,255,0.14)",
+    paddingHorizontal: 12,
+    paddingVertical: 9,
   },
   speakerBtnMuted: {
     borderColor: "#D97706",
     backgroundColor: "#3B2712",
   },
   speakerBtnText: {
-    color: "#E2E8F0",
+    color: "#FFFFFF",
     fontSize: 12,
     fontWeight: "700",
   },
@@ -351,23 +370,23 @@ const styles = StyleSheet.create({
   },
   title: {
     color: "#FFFFFF",
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: "800",
   },
   subTitle: {
-    color: "#A5B4FC",
-    fontSize: 11.5,
-    fontWeight: "600",
+    color: "rgba(255,255,255,0.92)",
+    fontSize: 12,
+    fontWeight: "700",
     marginTop: 1,
   },
   endBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    borderRadius: 10,
+    borderRadius: 16,
     backgroundColor: "#E11D48",
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
   },
   endBtnText: {
     color: "#FFFFFF",
@@ -377,30 +396,40 @@ const styles = StyleSheet.create({
   stage: {
     flex: 1,
     width: "100%",
+    height: "100%",
     minHeight: 0,
     position: "relative",
   },
   groupColumn: {
     flex: 1,
     width: "100%",
+    height: "100%",
     minHeight: 0,
+    position: "relative",
   },
   groupStageInner: {
-    flex: 1,
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     width: "100%",
-    minHeight: 0,
+    height: "100%",
   },
   bottomBar: {
+    position: "absolute",
+    alignSelf: "center",
+    zIndex: 24,
     flexDirection: "row",
-    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
     paddingHorizontal: 14,
-    paddingVertical: 11,
-    borderTopWidth: 2,
-    borderTopColor: "rgba(255,255,255,0.16)",
-    backgroundColor: "#0D1036",
+    paddingVertical: 10,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.18)",
+    backgroundColor: "rgba(7,9,34,0.72)",
   },
   chatBtnActive: {
     borderColor: "#8B5CF6",

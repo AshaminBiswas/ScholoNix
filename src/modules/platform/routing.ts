@@ -1,4 +1,8 @@
 import type { PlatformTab } from "./types";
+import {
+  BUSINESS_ANALYTICS_SECTION_IDS,
+  type BusinessAnalyticsSection,
+} from "./analytics-types";
 
 export type SchoolSubTab =
   | "all"
@@ -18,10 +22,14 @@ export interface PlatformRouteState {
   schoolId: string | null;
   schoolSubTab: SchoolSubTab;
   studentId: string | null;
+  analyticsSection?: BusinessAnalyticsSection;
 }
+
+const VALID_ANALYTICS_SECTIONS = new Set<string>(BUSINESS_ANALYTICS_SECTION_IDS);
 
 const VALID_DIRECT_TABS = new Set<PlatformTab>([
   "overview",
+  "analytics",
   "employees",
   "recruitment",
   "attendance",
@@ -127,6 +135,20 @@ export function parsePlatformSubSegments(segments?: string[]): PlatformRouteStat
     return { tab: "users", schoolId: null, schoolSubTab: "all", studentId: null };
   }
 
+  if (first === "analytics") {
+    const rawSub = (clean[1] || "overview").toLowerCase();
+    const analyticsSection: BusinessAnalyticsSection = VALID_ANALYTICS_SECTIONS.has(rawSub)
+      ? (rawSub as BusinessAnalyticsSection)
+      : "overview";
+    return {
+      tab: "analytics",
+      schoolId: null,
+      schoolSubTab: "all",
+      studentId: null,
+      analyticsSection,
+    };
+  }
+
   if (VALID_DIRECT_TABS.has(first as PlatformTab)) {
     return {
       tab: first as PlatformTab,
@@ -142,6 +164,12 @@ export function parsePlatformSubSegments(segments?: string[]): PlatformRouteStat
 export function buildPlatformRouteUrl(basePath: string, state: PlatformRouteState): string {
   const base = normalizePlatformBasePath(basePath);
   if (state.tab === "overview") return base;
+  if (state.tab === "analytics") {
+    const sub = state.analyticsSection && state.analyticsSection !== "overview"
+      ? `/${state.analyticsSection}`
+      : "";
+    return `${base}/analytics${sub}`;
+  }
   if (state.tab === "users") return `${base}/clients/users`;
   if (state.tab === "academics") return `${base}/clients/academics`;
   if (state.tab === "students") return `${base}/clients/students`;

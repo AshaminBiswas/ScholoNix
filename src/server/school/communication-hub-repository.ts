@@ -206,7 +206,11 @@ export const communicationHubRepository = {
   async createAttachment(
     input: Omit<StoredCommAttachment, "id" | "createdAt">,
   ): Promise<StoredCommAttachment> {
-    if (await canUseDb()) {
+    const forceDbForCommsMessage =
+      input.scope === "MESSAGE" &&
+      process.env.NODE_ENV !== "test" &&
+      hasConfiguredDatabaseUrl();
+    if (forceDbForCommsMessage || (await canUseDb())) {
       try {
         const created = await withTenantTx(input.schoolId, (tx) =>
           tx.communicationAttachment.create({ data: input }),
@@ -214,6 +218,14 @@ export const communicationHubRepository = {
         return mapAttachment(created);
       } catch (err) {
         if (!isMissingTableError(err)) throw err;
+        console.warn(
+          JSON.stringify({
+            level: "warn",
+            event: "comm_attachment_table_missing_fallback",
+            schoolId: input.schoolId,
+            scope: input.scope,
+          }),
+        );
       }
     }
     const row: StoredCommAttachment = {
@@ -229,12 +241,13 @@ export const communicationHubRepository = {
     schoolId: string,
     attachmentId: string,
   ): Promise<StoredCommAttachment | null> {
-    if (await canUseDb()) {
+    const forceDb = process.env.NODE_ENV !== "test" && hasConfiguredDatabaseUrl();
+    if (forceDb || (await canUseDb())) {
       try {
         const row = await withTenantTx(schoolId, (tx) =>
           tx.communicationAttachment.findFirst({ where: { id: attachmentId, schoolId } }),
         );
-        return row ? mapAttachment(row) : null;
+        if (row) return mapAttachment(row);
       } catch (err) {
         if (!isMissingTableError(err)) throw err;
       }

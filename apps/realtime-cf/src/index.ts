@@ -885,8 +885,8 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           if (!existing) {
             this.ctx.storage.sql.exec(
               `INSERT INTO active_calls
-                (call_id, room_id, school_id, surface, call_type, scope, trip_id, caller_user_id, caller_name, caller_role, target_user_ids, accepted_user_ids, status, started_at_ms, answered_at_ms, ring_expires_at_ms, meeting_id, participant_tokens)
-               VALUES (?, ?, ?, 'school', ?, ?, NULL, ?, ?, ?, ?, ?, 'RINGING', ?, ?, ?, ?, NULL)`,
+                (call_id, room_id, school_id, surface, call_type, scope, trip_id, caller_user_id, caller_name, caller_role, target_user_ids, accepted_user_ids, status, started_at_ms, answered_at_ms, ring_expires_at_ms, rtc_provider, meeting_id, participant_tokens)
+               VALUES (?, ?, ?, 'school', ?, ?, NULL, ?, ?, ?, ?, ?, 'RINGING', ?, ?, ?, 'REALTIMEKIT', ?, NULL)`,
               evt.callId,
               evt.roomId,
               evt.schoolId,
@@ -904,8 +904,11 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
             );
             this.broadcastCallStats();
           }
+          const onlineIds = this.getOnlineUserIds();
+          let onlineTargetCount = 0;
           for (const targetId of evt.targetUserIds) {
             if (targetId === evt.caller.userId) continue;
+            if (onlineIds.includes(targetId)) onlineTargetCount += 1;
             this.broadcastToUser(targetId, "call:incoming", {
               callId: evt.callId,
               roomId: evt.roomId,
@@ -921,6 +924,16 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
               startedAt: evt.startedAt,
             });
           }
+          console.log(
+            JSON.stringify({
+              level: onlineTargetCount > 0 ? "info" : "warn",
+              event: "group_call_ring_dispatched",
+              callId: evt.callId,
+              roomId: evt.roomId,
+              targetCount: evt.targetUserIds.length,
+              onlineTargetCount,
+            }),
+          );
           break;
         }
         case "GROUP_CALL_ENDED": {
@@ -1075,10 +1088,7 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
           Boolean(att.schoolId) &&
           Boolean(this.getBackendUrl() && this.getSecret());
         if (parsed.data.attachmentId && canPersistToBackend) {
-          const persisted = await this.postSignedBackend<{
-            ok?: boolean;
-            attachment?: CommsAttachmentSummary | null;
-          }>("/api/internal/comms/event", {
+          const eventPayload = {
             kind: "MESSAGE_SEND",
             schoolId: att.schoolId,
             roomId: parsed.data.roomId,
@@ -1089,9 +1099,31 @@ export class CommsHubDO extends DurableObject<RuntimeEnv> {
             senderRole: att.normalizedRole,
             message: msg,
             onlineUserIds: this.getOnlineUserIds(),
-          });
+          };
+          let persisted = await this.postSignedBackend<{
+            ok?: boolean;
+            attachment?: CommsAttachmentSummary | null;
+          }>("/api/internal/comms/event", eventPayload);
+          if (!persisted?.attachment) {
+            // Retry once on transient cold-start/replication lag so sender & receiver get hydrated media immediately.
+            persisted = await this.postSignedBackend<{
+              ok?: boolean;
+              attachment?: CommsAttachmentSummary | null;
+            }>("/api/internal/comms/event", eventPayload);
+          }
           if (persisted?.attachment) {
             msg.attachment = persisted.attachment;
+          } else {
+            console.error(
+              JSON.stringify({
+                level: "error",
+                event: "message_attachment_hydration_missing",
+                roomId: parsed.data.roomId,
+                messageId: msg.id,
+                attachmentId: parsed.data.attachmentId,
+                persistedOk: Boolean(persisted?.ok),
+              }),
+            );
           }
           this.broadcastToRoomAndMembers(
             parsed.data.roomId,

@@ -351,7 +351,25 @@ describe("Communication Audio, URL & Range Regression Guards", () => {
       const moduleKt = pluginMod.buildCallAudioModuleKt("com.scholonix.campus");
       expect(moduleKt).toContain("fun setCallForegroundInfo");
       expect(moduleKt).toContain("fun enterPictureInPicture");
+      expect(moduleKt).toContain("fun setAudioRoute");
+      expect(moduleKt).toContain("fun getAudioRouteState");
       expect(moduleKt).toContain("ScholoNixPipModeChanged");
+      expect(moduleKt).toContain("ScholoNixAudioRouteChanged");
+      expect(moduleKt).toContain("TYPE_BLE_HEADSET");
+      expect(moduleKt).toContain("TYPE_HEARING_AID");
+      expect(moduleKt).toContain("startBluetoothSco");
+      expect(moduleKt).toContain("stopBluetoothSco");
+      expect(moduleKt).toContain("AudioDeviceCallback");
+      expect(moduleKt).toContain("ACTION_CONNECTION_STATE_CHANGED");
+      expect(moduleKt).toContain("RECEIVER_NOT_EXPORTED");
+
+      const manifestObj = patchedTwice.manifest as {
+        "uses-permission"?: Array<{ $: Record<string, string> }>;
+      };
+      const permNames = (manifestObj["uses-permission"] ?? []).map((p) => p.$["android:name"]);
+      expect(permNames).toContain("android.permission.BLUETOOTH");
+      expect(permNames).toContain("android.permission.BLUETOOTH_CONNECT");
+      expect(permNames).toContain("android.permission.MODIFY_AUDIO_SETTINGS");
     });
   });
 });

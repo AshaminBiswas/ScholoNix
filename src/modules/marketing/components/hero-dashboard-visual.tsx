@@ -1,418 +1,555 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
-import { resolveStaticAssetUrl, STATIC_MEDIA_ASSETS } from "@/lib/media/static-assets";
 import {
-  GraduationCap,
-  Users,
-  Calendar,
-  CreditCard,
   BarChart3,
-  RotateCw,
+  BookOpen,
+  ClipboardCheck,
+  CreditCard,
+  FileText,
+  LayoutDashboard,
+  Megaphone,
+  PlaySquare,
+  Search,
+  UserPlus,
 } from "lucide-react";
+import { resolveStaticAssetUrl, STATIC_MEDIA_ASSETS } from "@/lib/media/static-assets";
 
-interface BarData {
-  month: string;
-  height: number;
-  amount: string;
-}
+type HeroTabId = "overview" | "attendance" | "fees" | "materials" | "communication";
 
-const BARS: BarData[] = [
-  { month: "Apr", height: 40, amount: "₹4.0L" },
-  { month: "May", height: 65, amount: "₹6.5L" },
-  { month: "Jun", height: 50, amount: "₹5.0L" },
-  { month: "Jul", height: 75, amount: "₹7.5L" },
-  { month: "Aug", height: 60, amount: "₹6.0L" },
-  { month: "Sep", height: 90, amount: "₹9.0L" },
-  { month: "Oct", height: 85, amount: "₹8.5L" },
-  { month: "Nov", height: 95, amount: "₹9.5L" },
-  { month: "Dec", height: 70, amount: "₹7.0L" },
-  { month: "Jan", height: 80, amount: "₹8.0L" },
-  { month: "Feb", height: 100, amount: "₹10.0L" },
+const HERO_TABS: Array<{ id: HeroTabId; label: string }> = [
+  { id: "overview", label: "Overview" },
+  { id: "attendance", label: "Attendance" },
+  { id: "fees", label: "Fees" },
+  { id: "materials", label: "Study Materials" },
+  { id: "communication", label: "Communication" },
+];
+
+const SIDEBAR_ITEMS: Array<{
+  id: HeroTabId | "reports";
+  label: string;
+  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+}> = [
+  { id: "overview", label: "Dashboard", icon: LayoutDashboard },
+  { id: "attendance", label: "Attendance", icon: ClipboardCheck },
+  { id: "fees", label: "Fees & Payments", icon: CreditCard },
+  { id: "materials", label: "Study Materials", icon: BookOpen },
+  { id: "communication", label: "Communication", icon: Megaphone },
+  { id: "reports", label: "Reports", icon: BarChart3 },
+];
+
+const BAR_DATA = [
+  { month: "Apr", h: 45, fill: "#5933FF" },
+  { month: "Jun", h: 58, fill: "#635BFF" },
+  { month: "Aug", h: 50, fill: "#7200FF" },
+  { month: "Oct", h: 68, fill: "#8B5CF6" },
+  { month: "Dec", h: 72, fill: "#A78BFA" },
+  { month: "Feb", h: 82, fill: "#22D3EE" },
 ];
 
 export function HeroDashboardVisual() {
-  const [isMounted, setIsMounted] = useState(false);
-  const [animationKey, setAnimationKey] = useState(0);
-  const [metrics, setMetrics] = useState({
-    students: 1248,
-    staff: 86,
-    admissions: 37,
-    fees: 548000,
-    attendance: 96.4,
-  });
-  const [barsAnimated, setBarsAnimated] = useState(false);
-  const [hoveredBar, setHoveredBar] = useState<number | null>(null);
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [activeTab, setActiveTab] = useState<HeroTabId>("overview");
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  // Silky smooth animation runner using requestAnimationFrame & hardware-accelerated transitions
-  const runAnimation = useCallback(() => {
-    // If prefers-reduced-motion is active, set final values immediately
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    const nextIndex =
+      event.key === "ArrowRight"
+        ? (index + 1) % HERO_TABS.length
+        : (index - 1 + HERO_TABS.length) % HERO_TABS.length;
+    const next = HERO_TABS[nextIndex];
+    if (!next) return;
+    setActiveTab(next.id);
+    tabRefs.current[nextIndex]?.focus();
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
     if (
       typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
     ) {
-      setMetrics({
-        students: 1248,
-        staff: 86,
-        admissions: 37,
-        fees: 548000,
-        attendance: 96.4,
-      });
-      setBarsAnimated(true);
       return;
     }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+    const py = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+    setTilt({ rx: -(py * 2.2), ry: px * 2.2 });
+  };
 
-    // Reset metrics for clean count-up
-    setMetrics({
-      students: 0,
-      staff: 0,
-      admissions: 0,
-      fees: 0,
-      attendance: 0,
-    });
-    setBarsAnimated(false);
-
-    // Trigger SVG gauge and fee bars growth via hardware-accelerated CSS transition
-    const barTimeout = setTimeout(() => {
-      setBarsAnimated(true);
-    }, 80);
-
-    // Animate numbers smoothly using requestAnimationFrame with quintic ease-out deceleration
-    let rafId: number;
-    const startTime = performance.now();
-    const duration = 1150;
-
-    const tick = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      // Quintic easeOut curve: ultra-smooth, organic deceleration
-      const ease = 1 - Math.pow(1 - progress, 4);
-
-      setMetrics({
-        students: Math.round(ease * 1248),
-        staff: Math.round(ease * 86),
-        admissions: Math.round(ease * 37),
-        fees: Math.round(ease * 548000),
-        attendance: Number((ease * 96.4).toFixed(1)),
-      });
-
-      if (progress < 1) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        setMetrics({
-          students: 1248,
-          staff: 86,
-          admissions: 37,
-          fees: 548000,
-          attendance: 96.4,
-        });
-        setIsRefreshing(false);
-      }
-    };
-
-    rafId = requestAnimationFrame(tick);
-
-    return () => {
-      clearTimeout(barTimeout);
-      cancelAnimationFrame(rafId);
-    };
-  }, []);
-
-  useEffect(() => {
-    setIsMounted(true);
-    const cleanup = runAnimation();
-    return () => {
-      if (cleanup) cleanup();
-    };
-  }, [runAnimation, animationKey]);
-
-  const handleRefresh = () => {
-    setIsRefreshing(true);
-    setAnimationKey((prev) => prev + 1);
+  const handlePointerLeave = () => {
+    setTilt({ rx: 0, ry: 0 });
   };
 
   return (
-    <div className="relative mx-auto w-full max-w-lg lg:col-span-6 lg:max-w-none">
-      {/* =========================================================================
-          1. 5 FLOATING AMBIENT PILL ICONS (Visible on sm+ screens)
-          Each chip features an independent organic floating keyframe & smooth hover
-          ========================================================================= */}
-      {/* 1. Cap Pill (Top-Left) */}
+    <div className="w-full">
+      {/* Interactive Dashboard Switcher Pills */}
       <div
-        className="hidden sm:flex absolute -top-5 -left-3 z-20 h-11 w-11 items-center justify-center rounded-[14px] bg-[#EFFAFF] text-[#1FA2FF] shadow-lg ring-1 ring-white/90 animate-float-chip-1 cursor-pointer transition-transform duration-300 hover:scale-125 hover:shadow-xl hover:ring-2 hover:ring-[#1FA2FF]/40 active:scale-95 dark:bg-[#133252] dark:text-[#7DD3FC] dark:ring-[#1E547A]"
-        title="Academics"
+        role="tablist"
+        aria-label="Hero Dashboard Views"
+        className="mb-7 inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-[16px] border border-[#E5E7F2] bg-[#F8F9FF] p-1.5 dark:border-[#29304D] dark:bg-[#0B0E23]"
       >
-        <GraduationCap className="h-5 w-5 transition-transform duration-300 hover:rotate-12" />
+        {HERO_TABS.map((tab, index) => {
+          const isSelected = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              ref={(el) => {
+                tabRefs.current[index] = el;
+              }}
+              id={`hero-tab-${tab.id}`}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              tabIndex={isSelected ? 0 : -1}
+              onClick={() => setActiveTab(tab.id)}
+              onKeyDown={(e) => handleTabKeyDown(e, index)}
+              className={`rounded-[10px] px-4 py-2 text-[13px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B3DFF] dark:focus-visible:ring-[#B6A1FF] ${
+                isSelected
+                  ? "bg-white text-[#0B1035] shadow-sm dark:bg-[#151933] dark:text-[#F8FAFF]"
+                  : "text-[#475569] hover:text-[#0B1035] dark:text-[#A5B0C8] dark:hover:text-[#F8FAFF]"
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* 2. Users Pill (Top-Right) */}
+      {/* Browser-Framed Product Showcase + Floating Metric Cards */}
       <div
-        className="hidden sm:flex absolute -top-3 right-12 z-20 h-11 w-11 items-center justify-center rounded-[14px] bg-[#F6F2FF] text-[#4666E5] shadow-lg ring-1 ring-white/90 animate-float-chip-2 cursor-pointer transition-transform duration-300 hover:scale-125 hover:shadow-xl hover:ring-2 hover:ring-[#4666E5]/40 active:scale-95 dark:bg-[#2A2056] dark:text-[#D8C8FE] dark:ring-[#4A3B8F]"
-        title="Students & Staff"
+        className="relative mx-auto w-full max-w-6xl"
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        style={{ perspective: "1400px" }}
       >
-        <Users className="h-5 w-5 transition-transform duration-300 hover:scale-110" />
-      </div>
+        {/* Ambient radial glow behind browser frame */}
+        <div
+          aria-hidden="true"
+          className="animate-aura-breath pointer-events-none absolute -inset-4 -z-10 rounded-[32px] bg-gradient-to-tr from-[#7200FF]/18 via-[#2400FF]/12 to-[#06B6D4]/15 blur-3xl dark:from-[#7200FF]/30 dark:via-[#2400FF]/20 dark:to-[#06B6D4]/20"
+        />
 
-      {/* 3. Calendar Pill (Middle-Left) */}
-      <div
-        className="hidden sm:flex absolute top-1/2 -left-5 z-20 h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[14px] bg-[#DCFCE7] text-[#15803D] shadow-lg ring-1 ring-white/90 animate-float-chip-3 cursor-pointer transition-transform duration-300 hover:scale-125 hover:shadow-xl hover:ring-2 hover:ring-[#15803D]/40 active:scale-95 dark:bg-[#102E20] dark:text-[#6EE7B7] dark:ring-[#1E603A]"
-        title="Attendance & Timetable"
-      >
-        <Calendar className="h-5 w-5 transition-transform duration-300 hover:-rotate-12" />
-      </div>
-
-      {/* 4. CreditCard Pill (Middle-Right) */}
-      <div
-        className="hidden sm:flex absolute top-1/3 -right-5 z-20 h-11 w-11 items-center justify-center rounded-[14px] bg-[#FFF0D5] text-[#B45309] shadow-lg ring-1 ring-white/90 animate-float-chip-4 cursor-pointer transition-transform duration-300 hover:scale-125 hover:shadow-xl hover:ring-2 hover:ring-[#B45309]/40 active:scale-95 dark:bg-[#2B1F0B] dark:text-[#FCD34D] dark:ring-[#784915]"
-        title="Fee Management"
-      >
-        <CreditCard className="h-5 w-5 transition-transform duration-300 hover:rotate-6" />
-      </div>
-
-      {/* 5. BarChart3 Pill (Bottom-Right) */}
-      <div
-        className="hidden sm:flex absolute -bottom-3 right-8 z-20 h-11 w-11 items-center justify-center rounded-[14px] bg-[#E0E7FF] text-[#4338CA] shadow-lg ring-1 ring-white/90 animate-float-chip-5 cursor-pointer transition-transform duration-300 hover:scale-125 hover:shadow-xl hover:ring-2 hover:ring-[#4338CA]/40 active:scale-95 dark:bg-[#1E2352] dark:text-[#A5B4FC] dark:ring-[#3B428F]"
-        title="Reports & Analytics"
-      >
-        <BarChart3 className="h-5 w-5 transition-transform duration-300 hover:scale-110" />
-      </div>
-
-      {/* =========================================================================
-          2. AMBIENT GLOWING AURORA HALO
-          ========================================================================= */}
-      <div className="absolute -inset-2 z-0 rounded-[24px] bg-gradient-to-tr from-[#DBF2FE]/70 via-[#EDE4FF]/60 to-[#F0E6FE]/50 blur-2xl sm:-inset-3 animate-aura-breath pointer-events-none dark:from-[#0EA5E9]/20 dark:via-[#7A38E5]/25 dark:to-[#4C1D95]/20" />
-
-      {/* =========================================================================
-          3. DASHBOARD WINDOW CONTAINER
-          ========================================================================= */}
-      <div className="relative z-10 overflow-hidden rounded-[20px] border border-[#D0D6F0] bg-white shadow-[0_20px_48px_rgba(79,39,232,0.16),0_4px_14px_rgba(8,9,59,0.08)] transition-all duration-300 hover:shadow-[0_24px_54px_rgba(79,39,232,0.22)] hover:-translate-y-0.5 dark:border-[#2C325B] dark:bg-[#0F172A] dark:shadow-[0_24px_56px_rgba(2,6,23,0.65)]">
-        {/* Window Header Bar */}
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F7F9FC] px-3.5 py-2.5 sm:px-4 dark:border-[#1E293B] dark:bg-[#0B1222]">
-          <div className="flex items-center gap-2">
-            <Image
-              src={resolveStaticAssetUrl(STATIC_MEDIA_ASSETS.logoIcon)}
-              alt="ScholoNix"
-              width={20}
-              height={20}
-              style={{ width: "auto", height: "auto" }}
-              className="h-5 w-5 object-contain"
-            />
-            <span className="truncate text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-              ScholoNix Dashboard
+        {/* Floating Card 1: Today's Attendance (Desktop Only) */}
+        <div className="animate-float-chip-1 sx-card-shadow absolute top-24 -left-7 z-20 hidden items-center gap-3.5 rounded-[16px] border border-[#E5E7F2] bg-white/95 p-3.5 text-left backdrop-blur-md dark:border-[#252C49] dark:bg-[#11152D]/95 xl:flex">
+          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center">
+            <svg className="h-12 w-12 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="20" className="stroke-[#E5E7F2] dark:stroke-[#29304D]" strokeWidth="5" fill="none" />
+              <circle
+                cx="24"
+                cy="24"
+                r="20"
+                className="stroke-[#0891B2] dark:stroke-[#22D3EE]"
+                strokeWidth="5"
+                fill="none"
+                strokeDasharray="125.6"
+                strokeDashoffset="4.5"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="absolute text-[11px] font-bold tabular-nums text-[#0B1035] dark:text-[#F8FAFF]">
+              96%
             </span>
           </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Interactive Refresh / Re-animate CTA */}
-            <button
-              type="button"
-              onClick={handleRefresh}
-              aria-label="Replay live dashboard animations"
-              title="Click to replay live metrics animation"
-              className="flex h-6 w-6 items-center justify-center rounded-full text-[#666987] hover:bg-[#EAEFFD] hover:text-[#4666E5] transition-all dark:text-[#94A3B8] dark:hover:bg-[#1F2447] dark:hover:text-[#C4B5FD]"
-            >
-              <RotateCw
-                className={`h-3 w-3 ${isRefreshing ? "animate-spin text-[#7A38E5] dark:text-[#29D8F5]" : "transition-transform hover:rotate-180"}`}
-              />
-            </button>
-
-            {/* Window control dots */}
-            <div className="flex items-center gap-1.5 pl-1">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1] transition-colors hover:bg-red-400 dark:bg-[#353C66]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1] transition-colors hover:bg-amber-400 dark:bg-[#353C66]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#CBD5E1] transition-colors hover:bg-emerald-400 dark:bg-[#353C66]" />
-            </div>
+          <div>
+            <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#A5B0C8]">
+              Today&apos;s Attendance
+            </p>
+            <p className="text-base font-extrabold tabular-nums text-[#0B1035] dark:text-[#F8FAFF]">
+              96.4%{" "}
+              <span className="text-[11px] font-bold text-[#15803D] dark:text-[#4ADE80]">
+                Present
+              </span>
+            </p>
           </div>
         </div>
 
-        {/* Dashboard Inner App Content */}
-        <div className="p-3.5 sm:p-4">
-          {/* Welcome Row with Live Radar Beacon */}
-          <div className="mb-3.5 flex items-center justify-between sm:mb-4">
-            <div>
-              <h3 className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                Good Morning, Principal 👋
-              </h3>
-              <p className="text-[10px] sm:text-[11px] text-[#475569] font-medium dark:text-[#94A3B8]">
-                Sunrise International School • 2026-27
-              </p>
-            </div>
+        {/* Floating Card 2: Fee Collection (Desktop Only) */}
+        <div className="animate-float-chip-2 sx-card-shadow absolute top-14 -right-7 z-20 hidden w-52 flex-col gap-2 rounded-[16px] border border-[#E5E7F2] bg-white/95 p-4 text-left backdrop-blur-md dark:border-[#252C49] dark:bg-[#11152D]/95 xl:flex">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#A5B0C8]">
+              Fee Collection
+            </span>
+            <span className="rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold text-[#15803D] dark:bg-[#0D2B24] dark:text-[#4ADE80]">
+              Demo
+            </span>
+          </div>
+          <p className="text-xl font-extrabold tabular-nums text-[#0B1035] dark:text-[#F8FAFF]">
+            ₹4,85,000
+          </p>
+          <svg viewBox="0 0 160 32" className="h-7 w-full" fill="none" aria-hidden="true">
+            <path
+              d="M2 26 C25 22, 42 14, 65 18 C88 22, 108 8, 132 10 C145 11, 152 4, 158 3"
+              className="stroke-[#0891B2] dark:stroke-[#22D3EE]"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M2 26 C25 22, 42 14, 65 18 C88 22, 108 8, 132 10 C145 11, 152 4, 158 3 L158 32 L2 32 Z"
+              className="fill-[#2400FF] dark:fill-[#635BFF]"
+              opacity="0.16"
+            />
+          </svg>
+        </div>
 
-            {/* Pulsing Live Campus Badge */}
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#86EFAC] bg-[#DCFCE7] px-2.5 py-0.5 text-[9px] sm:text-[10px] font-bold text-[#15803D] shadow-xs dark:border-[#1E603A] dark:bg-[#102E20] dark:text-[#6EE7B7]">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              </span>
-              <span>Live Campus</span>
+        {/* Floating Card 3: New Admissions (Desktop Only) */}
+        <div className="animate-float-chip-3 sx-card-shadow absolute -right-5 bottom-12 z-20 hidden items-center gap-3 rounded-[16px] border border-[#E5E7F2] bg-white/95 p-3.5 text-left backdrop-blur-md dark:border-[#252C49] dark:bg-[#11152D]/95 xl:flex">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#F0EDFF] text-[#4F46E5] dark:bg-[#151933] dark:text-[#B5A3FF]">
+            <UserPlus className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#A5B0C8]">
+              New Admissions
+            </p>
+            <p className="text-base font-extrabold tabular-nums text-[#0B1035] dark:text-[#F8FAFF]">
+              37 Applications
+            </p>
+          </div>
+        </div>
+
+        {/* Browser Mockup Frame */}
+        <div
+          className="sx-product-shadow overflow-hidden rounded-[22px] border border-[#E5E7F2] bg-white text-left transition-transform duration-300 ease-out dark:border-[#252C49] dark:bg-[#11152D]"
+          style={{
+            transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+          }}
+        >
+          {/* Browser Chrome */}
+          <div className="flex items-center justify-between gap-4 border-b border-[#E5E7F2] bg-[#F8F9FF] px-4 py-3 dark:border-[#29304D] dark:bg-[#0B0E23]">
+            <div className="flex items-center gap-2" aria-hidden="true">
+              <span className="h-3 w-3 rounded-full bg-rose-400/70" />
+              <span className="h-3 w-3 rounded-full bg-amber-400/70" />
+              <span className="h-3 w-3 rounded-full bg-emerald-400/70" />
+            </div>
+            <span className="rounded-full bg-[#F0EDFF] px-2.5 py-0.5 text-[11px] font-bold text-[#4F46E5] dark:bg-[#151933] dark:text-[#B5A3FF]">
+              Illustrative Demo
             </span>
           </div>
 
-          {/* =====================================================================
-              4 KPI METRIC CARDS (With Smooth Animated Count-Up & Color Accents)
-              ===================================================================== */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
-            {/* 1. Total Students */}
-            <div className="group rounded-[10px] border border-[#DDE2F4] bg-[#F7F9FC] p-2 sm:rounded-[12px] sm:p-2.5 transition-all duration-200 hover:bg-white hover:border-[#7A38E5]/50 hover:shadow-md hover:-translate-y-0.5 cursor-default dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:bg-[#191E3F] dark:hover:border-[#1FA2FF]">
-              <div className="text-[9px] sm:text-[10px] font-semibold text-[#475569] transition-colors group-hover:text-[#7A38E5] dark:text-[#94A3B8] dark:group-hover:text-[#C4B5FD]">
-                Total Students
-              </div>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="h-3.5 w-1 shrink-0 rounded bg-[#7A38E5] transition-transform duration-300 group-hover:scale-y-125" />
-                <span className="text-sm font-extrabold text-[#0F172A] sm:text-base tabular-nums dark:text-[#F8FAFC]">
-                  {isMounted ? metrics.students.toLocaleString("en-IN") : "1,248"}
-                </span>
-              </div>
-            </div>
-
-            {/* 2. Total Staff */}
-            <div className="group rounded-[10px] border border-[#DDE2F4] bg-[#F7F9FC] p-2 sm:rounded-[12px] sm:p-2.5 transition-all duration-200 hover:bg-white hover:border-[#1FA2FF]/50 hover:shadow-md hover:-translate-y-0.5 cursor-default dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:bg-[#191E3F] dark:hover:border-[#29D8F5]">
-              <div className="text-[9px] sm:text-[10px] font-semibold text-[#475569] transition-colors group-hover:text-[#1FA2FF] dark:text-[#94A3B8] dark:group-hover:text-[#7DD3FC]">
-                Total Staff
-              </div>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="h-3.5 w-1 shrink-0 rounded bg-[#1FA2FF] transition-transform duration-300 group-hover:scale-y-125" />
-                <span className="text-sm font-extrabold text-[#0F172A] sm:text-base tabular-nums dark:text-[#F8FAFC]">
-                  {isMounted ? metrics.staff : "86"}
-                </span>
-              </div>
-            </div>
-
-            {/* 3. Pending Admissions */}
-            <div className="group rounded-[10px] border border-[#DDE2F4] bg-[#F7F9FC] p-2 sm:rounded-[12px] sm:p-2.5 transition-all duration-200 hover:bg-white hover:border-[#DB2777]/50 hover:shadow-md hover:-translate-y-0.5 cursor-default dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:bg-[#191E3F] dark:hover:border-[#F472B6]">
-              <div className="text-[9px] sm:text-[10px] font-semibold text-[#475569] transition-colors group-hover:text-[#DB2777] dark:text-[#94A3B8] dark:group-hover:text-[#F9A8D4]">
-                Pending Adm.
-              </div>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="h-3.5 w-1 shrink-0 rounded bg-[#DB2777] transition-transform duration-300 group-hover:scale-y-125" />
-                <span className="text-sm font-extrabold text-[#0F172A] sm:text-base tabular-nums dark:text-[#F8FAFC]">
-                  {isMounted ? metrics.admissions : "37"}
-                </span>
-              </div>
-            </div>
-
-            {/* 4. Fees Dues */}
-            <div className="group rounded-[10px] border border-[#DDE2F4] bg-[#F7F9FC] p-2 sm:rounded-[12px] sm:p-2.5 transition-all duration-200 hover:bg-white hover:border-[#B45309]/50 hover:shadow-md hover:-translate-y-0.5 cursor-default dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:bg-[#191E3F] dark:hover:border-[#FBBF24]">
-              <div className="text-[9px] sm:text-[10px] font-semibold text-[#475569] transition-colors group-hover:text-[#B45309] dark:text-[#94A3B8] dark:group-hover:text-[#FCD34D]">
-                Fees Dues
-              </div>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="h-3.5 w-1 shrink-0 rounded bg-[#B45309] transition-transform duration-300 group-hover:scale-y-125" />
-                <span className="text-sm font-extrabold text-[#0F172A] sm:text-base tabular-nums dark:text-[#F8FAFC]">
-                  ₹{isMounted ? metrics.fees.toLocaleString("en-IN") : "5,48,000"}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* =====================================================================
-              CHARTS ROW: Circular Attendance Progress & Fee Collection Bars
-              ===================================================================== */}
-          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:mt-3.5 sm:grid-cols-12 sm:gap-3">
-            {/* Donut Attendance Chart with Smooth Animated Progress Ring */}
-            <div className="group flex flex-col items-center justify-center rounded-[10px] border border-[#DDE2F4] bg-[#F7F9FC] p-2.5 text-center sm:col-span-4 sm:rounded-[12px] sm:p-3 transition-all duration-200 hover:bg-white hover:border-emerald-300 hover:shadow-md cursor-default dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:bg-[#191E3F] dark:hover:border-emerald-600/60">
-              <div className="relative flex h-16 w-16 items-center justify-center sm:h-20 sm:w-20">
-                <svg className="h-full w-full -rotate-90" viewBox="0 0 36 36">
-                  {/* Track Circle */}
-                  <circle
-                    cx="18"
-                    cy="18"
-                    r="15"
-                    fill="none"
-                    className="stroke-[#E2E8F0] dark:stroke-[#1E293B]"
-                    strokeWidth="3.5"
+          {/* App Shell */}
+          <div className="grid min-h-[480px] grid-cols-1 bg-[#F8F9FF] dark:bg-[#0B0E23] lg:grid-cols-12">
+            {/* Sidebar */}
+            <aside className="hidden flex-col justify-between border-r border-[#E5E7F2] bg-white p-4 dark:border-[#29304D] dark:bg-[#11152D] lg:col-span-3 lg:flex">
+              <div>
+                <div className="mb-4 flex items-center gap-2.5 border-b border-[#E5E7F2] px-2 pb-4 dark:border-[#29304D]">
+                  <Image
+                    src={resolveStaticAssetUrl(STATIC_MEDIA_ASSETS.logoIcon)}
+                    alt="ScholoNix"
+                    width={30}
+                    height={30}
+                    className="h-7.5 w-7.5 shrink-0 rounded-lg object-contain"
                   />
-                  {/* Animated Progress Circle - Fills smoothly via GPU transition, never closing into a full loop */}
-                  <circle
-                    cx="18"
-                    cy="18"
-                    r="15"
-                    fill="none"
-                    stroke="#16B84E"
-                    strokeWidth="3.5"
-                    pathLength="100"
-                    strokeDasharray={`${barsAnimated ? 72.3 : 0} 100`}
-                    strokeDashoffset={0}
-                    strokeLinecap="round"
-                    style={{
-                      transition: "stroke-dasharray 1.15s cubic-bezier(0.16, 1, 0.3, 1)",
-                    }}
-                  />
-                </svg>
-                <div className="absolute text-center flex flex-col items-center justify-center">
-                  <span className="text-[11px] sm:text-xs font-black text-[#0F172A] tabular-nums dark:text-[#F8FAFC]">
-                    {isMounted ? `${metrics.attendance.toFixed(1)}%` : "96.4%"}
-                  </span>
-                  <span className="block text-[7px] sm:text-[8px] font-bold text-[#15803D] uppercase tracking-wide dark:text-emerald-400">
-                    Present
-                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-extrabold leading-tight text-[#0B1035] dark:text-[#F8FAFF]">
+                      ScholoNix
+                    </p>
+                    <p className="truncate text-[11px] font-semibold text-[#64748B] dark:text-[#929DB8]">
+                      Sample Campus
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-1">
+                  {SIDEBAR_ITEMS.map((item) => {
+                    const Icon = item.icon;
+                    const isCurrent = item.id === activeTab;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          if (item.id !== "reports") setActiveTab(item.id);
+                        }}
+                        className={`flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13px] font-semibold transition-colors ${
+                          isCurrent
+                            ? "bg-[#F0EDFF] text-[#4F46E5] dark:bg-[#151933] dark:text-[#B5A3FF]"
+                            : "text-[#475569] hover:bg-[#F8F9FF] dark:text-[#A5B0C8] dark:hover:bg-[#181D3A]"
+                        }`}
+                      >
+                        <Icon
+                          className={`h-4 w-4 ${
+                            isCurrent
+                              ? "text-[#4F46E5] dark:text-[#B5A3FF]"
+                              : "text-[#4F46E5]/80 dark:text-[#A5B0C8]"
+                          }`}
+                          aria-hidden={true}
+                        />
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-              <span className="mt-1.5 text-[9px] sm:text-[10px] font-semibold text-[#475569] group-hover:text-[#0F172A] transition-colors dark:text-[#94A3B8] dark:group-hover:text-[#F8FAFC]">
-                Today&apos;s Attendance
-              </span>
-            </div>
 
-            {/* Fee Collection Trend Bars with Staggered Growth & Interactive Tooltips */}
-            <div className="flex flex-col justify-between rounded-[10px] border border-[#DDE2F4] bg-[#F7F9FC] p-2.5 sm:col-span-8 sm:rounded-[12px] sm:p-3 transition-all duration-200 hover:bg-white hover:border-purple-300 hover:shadow-md dark:border-[#1E293B] dark:bg-[#0B1222] dark:hover:bg-[#191E3F] dark:hover:border-[#1FA2FF]/60">
-              <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#4666E5] to-[#1FA2FF]" />
-                  <span>Fee Collection Trend</span>
-                </span>
-                <span className="rounded-md bg-[#F6F2FF] px-1.5 py-0.5 text-[8px] sm:text-[9px] font-bold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
-                  Monthly
-                </span>
+              <div className="rounded-[12px] border border-[#DDD6FE] bg-[#F5F3FF] p-3 dark:border-[#252C49] dark:bg-[#151933]">
+                <p className="text-[11px] font-bold text-[#0B1035] dark:text-[#F8FAFF]">
+                  Session 2026–27
+                </p>
+                <p className="text-[11px] text-[#475569] dark:text-[#A5B0C8]">
+                  Academic Term Active
+                </p>
+              </div>
+            </aside>
+
+            {/* Main Panel Area */}
+            <div className="flex flex-col gap-5 p-5 sm:p-6 lg:col-span-9">
+              {/* Top App Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E7F2] pb-4 dark:border-[#29304D]">
+                <div>
+                  <h2 className="text-lg font-bold text-[#0B1035] dark:text-[#F8FAFF]">
+                    Good Morning, Principal
+                  </h2>
+                  <p className="text-xs text-[#64748B] dark:text-[#929DB8]">
+                    Sample School Workspace • Academic Year 2026–27
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="hidden items-center gap-2 rounded-[10px] border border-[#E5E7F2] bg-white px-3 py-1.5 text-xs text-[#64748B] dark:border-[#29304D] dark:bg-[#11152D] dark:text-[#A5B0C8] sm:flex">
+                    <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Search students, staff...</span>
+                  </div>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#DDD6FE] bg-[#F5F3FF] text-xs font-extrabold text-[#1700BC] dark:border-[#51458A] dark:bg-[#151933] dark:text-[#B5A3FF]">
+                    PR
+                  </div>
+                </div>
               </div>
 
-              {/* Bar graph visual with staggered animated entry and hover tooltips */}
-              <div className="relative flex h-16 sm:h-20 items-end justify-between gap-1 sm:gap-1.5 pt-2">
-                {BARS.map((bar, i) => {
-                  const isHovered = hoveredBar === i;
-                  return (
-                    <div
-                      key={bar.month}
-                      className="group/bar relative flex flex-1 flex-col items-center justify-end h-full cursor-pointer"
-                      onMouseEnter={() => setHoveredBar(i)}
-                      onMouseLeave={() => setHoveredBar(null)}
-                    >
-                      {/* Floating Micro-Tooltip */}
-                      {isHovered && (
-                        <div className="absolute -top-7 z-30 flex items-center gap-0.5 rounded-md bg-[#0F172A] px-1.5 py-0.5 text-[8px] font-bold text-white shadow-md animate-in fade-in zoom-in-95 duration-150 whitespace-nowrap dark:bg-[#1D1538]">
-                          <span>{bar.month}:</span>
-                          <span className="text-[#29D8F5]">{bar.amount}</span>
-                        </div>
-                      )}
-
-                      {/* Bar Fill with Staggered Transition */}
+              {/* Panel: Overview */}
+              {activeTab === "overview" && (
+                <div role="tabpanel" aria-labelledby="hero-tab-overview" className="flex flex-col gap-5">
+                  <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+                    {[
+                      { label: "Total Students", value: "1,248", sub: "+4.2% this term", cls: "text-[#16A34A] dark:text-[#4ADE80]" },
+                      { label: "Total Staff", value: "86", sub: "All departments", cls: "text-[#475569] dark:text-[#A5B0C8]" },
+                      { label: "Pending Admissions", value: "37", sub: "12 under review", cls: "text-[#7200FF] dark:text-[#B5A3FF]" },
+                      { label: "Fee Dues", value: "₹5,48,000", sub: "Term 2 reminders", cls: "text-[#0B1035] dark:text-[#CBD5E1]" },
+                    ].map((kpi) => (
                       <div
-                        className={`w-full rounded-t-sm transition-all ${
-                          isHovered
-                            ? "bg-gradient-to-t from-[#7A38E5] to-[#29D8F5] shadow-[0_0_8px_rgba(122,56,229,0.5)] scale-x-105"
-                            : "bg-gradient-to-t from-[#4666E5] to-[#1FA2FF] hover:brightness-110"
-                        }`}
-                        style={{
-                          height: barsAnimated ? `${bar.height}%` : "0%",
-                          transition: "height 0.85s cubic-bezier(0.16, 1, 0.3, 1)",
-                          transitionDelay: `${i * 35}ms`,
-                        }}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
+                        key={kpi.label}
+                        className="rounded-[14px] border border-[#E5E7F2] bg-white p-4 dark:border-[#252C49] dark:bg-[#11152D]"
+                      >
+                        <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#929DB8]">
+                          {kpi.label}
+                        </p>
+                        <p className="mt-1 text-xl font-extrabold tabular-nums text-[#0B1035] dark:text-[#F8FAFF]">
+                          {kpi.value}
+                        </p>
+                        <span className={`mt-1 inline-block text-[11px] font-semibold ${kpi.cls}`}>
+                          {kpi.sub}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
 
-              {/* Month Axis Labels */}
-              <div className="flex justify-between pt-1 text-[7px] sm:text-[8px] font-bold text-[#475569] dark:text-[#94A3B8]">
-                <span>Apr</span>
-                <span>Jun</span>
-                <span>Aug</span>
-                <span>Oct</span>
-                <span>Dec</span>
-                <span>Feb</span>
-              </div>
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+                    <div className="rounded-[14px] border border-[#E5E7F2] bg-white p-4 dark:border-[#252C49] dark:bg-[#11152D] md:col-span-7">
+                      <div className="mb-3 flex items-center justify-between">
+                        <p className="text-sm font-bold text-[#0B1035] dark:text-[#F8FAFF]">
+                          Fee Collection Trend (Monthly)
+                        </p>
+                        <span className="rounded-full bg-[#F5F3FF] px-2.5 py-0.5 text-[11px] font-bold text-[#1700BC] dark:bg-[#151933] dark:text-[#B5A3FF]">
+                          FY 2026–27
+                        </span>
+                      </div>
+                      <svg viewBox="0 0 360 112" className="h-28 w-full" fill="none" aria-hidden="true">
+                        <line x1="0" y1="25" x2="360" y2="25" stroke="currentColor" className="text-[#EEF0F7] dark:text-[#252C49]" strokeDasharray="4 4" />
+                        <line x1="0" y1="55" x2="360" y2="55" stroke="currentColor" className="text-[#EEF0F7] dark:text-[#252C49]" strokeDasharray="4 4" />
+                        <line x1="0" y1="85" x2="360" y2="85" stroke="currentColor" className="text-[#EEF0F7] dark:text-[#252C49]" strokeDasharray="4 4" />
+                        {BAR_DATA.map((b, i) => (
+                          <g key={b.month}>
+                            <rect
+                              x={20 + i * 54}
+                              y={92 - b.h}
+                              width="30"
+                              height={b.h}
+                              rx="6"
+                              fill={b.fill}
+                            />
+                            <text
+                              x={25 + i * 54}
+                              y="108"
+                              className="fill-[#64748B] dark:fill-[#929DB8]"
+                              fontSize="10"
+                              fontWeight="600"
+                            >
+                              {b.month}
+                            </text>
+                          </g>
+                        ))}
+                      </svg>
+                    </div>
+
+                    <div className="flex flex-col justify-between rounded-[14px] border border-[#E5E7F2] bg-white p-4 dark:border-[#252C49] dark:bg-[#11152D] md:col-span-5">
+                      <p className="mb-2 text-sm font-bold text-[#0B1035] dark:text-[#F8FAFF]">
+                        Recent Admissions
+                      </p>
+                      <div className="flex flex-col divide-y divide-[#EEF0F7] dark:divide-[#29304D]">
+                        {[
+                          { name: "Ananya Verma", meta: "Class 6 • Science", badge: "Approved", cls: "bg-[#ECFDF3] text-[#15803D] dark:bg-[#0D2B24] dark:text-[#4ADE80]" },
+                          { name: "Rohan Kulkarni", meta: "Class 9 • CBSE", badge: "Review", cls: "bg-[#EFF6FF] text-[#2563EB] dark:bg-[#102344] dark:text-[#60A5FA]" },
+                          { name: "Meera Nair", meta: "Class 4 • Primary", badge: "Docs Pending", cls: "bg-[#FFFBEB] text-[#B45309] dark:bg-[#302414] dark:text-[#FBBF24]" },
+                        ].map((row) => (
+                          <div key={row.name} className="flex items-center justify-between py-2.5">
+                            <div>
+                              <p className="text-[13px] font-bold text-[#0B1035] dark:text-[#F8FAFF]">
+                                {row.name}
+                              </p>
+                              <p className="text-[11px] text-[#64748B] dark:text-[#929DB8]">
+                                {row.meta}
+                              </p>
+                            </div>
+                            <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${row.cls}`}>
+                              {row.badge}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Panel: Attendance */}
+              {activeTab === "attendance" && (
+                <div role="tabpanel" aria-labelledby="hero-tab-attendance" className="rounded-[14px] border border-[#E5E7F2] bg-white p-5 dark:border-[#252C49] dark:bg-[#11152D]">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-base font-bold text-[#0B1035] dark:text-[#F8FAFF]">
+                        Daily Class-Wise Attendance
+                      </p>
+                      <p className="text-xs text-[#64748B] dark:text-[#929DB8]">
+                        Morning Roll Call • 1,203 of 1,248 Students Present
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-[#ECFDF3] px-3 py-1 text-xs font-bold tabular-nums text-[#15803D] dark:bg-[#0D2B24] dark:text-[#4ADE80]">
+                      96.4% Overall
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    {[
+                      { cls: "Class 10-A", count: "39 / 40", time: "Marked at 08:30 AM" },
+                      { cls: "Class 8-B", count: "36 / 38", time: "Marked at 08:35 AM" },
+                      { cls: "Class 5-C", count: "34 / 35", time: "Marked at 08:40 AM" },
+                    ].map((c) => (
+                      <div
+                        key={c.cls}
+                        className="rounded-[12px] border border-[#E5E7F2] bg-[#F8F9FF] p-4 dark:border-[#252C49] dark:bg-[#0B0E23]"
+                      >
+                        <p className="text-xs font-bold text-[#0B1035] dark:text-[#F8FAFF]">{c.cls}</p>
+                        <p className="mt-1 text-xl font-extrabold tabular-nums text-[#7200FF] dark:text-[#B5A3FF]">
+                          {c.count}
+                        </p>
+                        <p className="mt-1 text-[11px] font-medium text-[#16A34A] dark:text-[#4ADE80]">
+                          {c.time}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Panel: Fees */}
+              {activeTab === "fees" && (
+                <div role="tabpanel" aria-labelledby="hero-tab-fees" className="rounded-[14px] border border-[#E5E7F2] bg-white p-5 dark:border-[#252C49] dark:bg-[#11152D]">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-base font-bold text-[#0B1035] dark:text-[#F8FAFF]">
+                        Fees &amp; Online Payment Ledger
+                      </p>
+                      <p className="text-xs text-[#64748B] dark:text-[#929DB8]">
+                        Instant digital PDF receipts and automated due reminders
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-[#F5F3FF] px-3 py-1 text-xs font-bold tabular-nums text-[#1700BC] dark:bg-[#151933] dark:text-[#B5A3FF]">
+                      ₹4,85,000 Collected
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-2.5">
+                    {[
+                      { label: "Term 2 Tuition • Aarav Sharma (8-A)", val: "₹18,500 Paid", cls: "text-[#16A34A] dark:text-[#4ADE80]" },
+                      { label: "Transport Fee • Diya Patel (5-B)", val: "₹6,200 Paid", cls: "text-[#16A34A] dark:text-[#4ADE80]" },
+                      { label: "Annual Lab Fee • Kabir Singh (11-A)", val: "₹4,500 Due", cls: "text-[#D97706] dark:text-[#FBBF24]" },
+                    ].map((item) => (
+                      <div
+                        key={item.label}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[#E5E7F2] bg-[#F8F9FF] p-3.5 text-xs dark:border-[#252C49] dark:bg-[#0B0E23]"
+                      >
+                        <span className="font-bold text-[#0B1035] dark:text-[#F8FAFF]">{item.label}</span>
+                        <span className={`font-bold tabular-nums ${item.cls}`}>{item.val}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Panel: Study Materials */}
+              {activeTab === "materials" && (
+                <div role="tabpanel" aria-labelledby="hero-tab-materials" className="rounded-[14px] border border-[#E5E7F2] bg-white p-5 dark:border-[#252C49] dark:bg-[#11152D]">
+                  <div className="mb-4">
+                    <p className="text-base font-bold text-[#0B1035] dark:text-[#F8FAFF]">
+                      Class-Wise Study Materials &amp; Video Resources
+                    </p>
+                    <p className="text-xs text-[#64748B] dark:text-[#929DB8]">
+                      Share PDFs, worksheets, presentations, and curated YouTube lessons
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                    <div className="flex items-start gap-3 rounded-[12px] border border-[#DDD6FE] bg-[#F5F3FF]/70 p-4 dark:border-[#252C49] dark:bg-[#151933]">
+                      <FileText className="mt-0.5 h-5 w-5 shrink-0 text-[#7200FF] dark:text-[#A78BFA]" aria-hidden="true" />
+                      <div>
+                        <p className="text-xs font-bold text-[#0B1035] dark:text-[#F8FAFF]">
+                          Quadratic Equations Worksheet.pdf
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[#64748B] dark:text-[#929DB8]">
+                          Class 10 Mathematics • Uploaded by R. Iyer
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3 rounded-[12px] border border-[#E5E7F2] bg-[#F2F6FF] p-4 dark:border-[#252C49] dark:bg-[#0B0E23]">
+                      <PlaySquare className="mt-0.5 h-5 w-5 shrink-0 text-[#2400FF] dark:text-[#60A5FA]" aria-hidden="true" />
+                      <div>
+                        <p className="text-xs font-bold text-[#0B1035] dark:text-[#F8FAFF]">
+                          Photosynthesis Lab Walkthrough
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[#64748B] dark:text-[#929DB8]">
+                          Class 8 Biology • YouTube Learning Resource
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Panel: Communication */}
+              {activeTab === "communication" && (
+                <div role="tabpanel" aria-labelledby="hero-tab-communication" className="rounded-[14px] border border-[#E5E7F2] bg-white p-5 dark:border-[#252C49] dark:bg-[#11152D]">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-base font-bold text-[#0B1035] dark:text-[#F8FAFF]">
+                        Notices &amp; Acknowledgement Tracking
+                      </p>
+                      <p className="text-xs text-[#64748B] dark:text-[#929DB8]">
+                        Ensure every parent receives and acknowledges important school updates
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#2563EB] dark:bg-[#102344] dark:text-[#60A5FA]">
+                      92% Read
+                    </span>
+                  </div>
+                  <div className="rounded-[12px] border border-[#E5E7F2] bg-[#F8F9FF] p-4 dark:border-[#252C49] dark:bg-[#0B0E23]">
+                    <p className="text-xs font-bold text-[#0B1035] dark:text-[#F8FAFF]">
+                      Annual Parent-Teacher Meeting Schedule
+                    </p>
+                    <p className="mt-1 text-xs text-[#475569] dark:text-[#CBD5E1]">
+                      Sent to Classes 1–12 • 1,148 / 1,248 Parents Acknowledged
+                    </p>
+                    <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#E2E0F7] dark:bg-[#252C49]">
+                      <div className="h-full w-[92%] rounded-full bg-gradient-to-r from-[#2400FF] to-[#8B3DFF] dark:from-[#635BFF] dark:to-[#22D3EE]" />
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

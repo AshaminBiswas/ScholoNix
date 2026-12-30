@@ -575,6 +575,265 @@ dialog::backdrop {
   animation: card-gentle-float 6s ease-in-out infinite;
 }
 
+@keyframes orb-drift-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -22px, 0) scale(1.08);
+  }
+}
+
+@keyframes orb-drift-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 20px, 0) scale(1.06);
+  }
+}
+
+@keyframes badge-dot-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.45;
+  }
+}
+
+.animate-orb-a {
+  animation: orb-drift-a 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-orb-b {
+  animation: orb-drift-b 15s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-dot-pulse {
+  animation: badge-dot-pulse 2.4s ease-in-out infinite;
+}
+
+.snx-reveal {
+  opacity: 0;
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.snx-reveal-up {
+  transform: translate3d(0, 22px, 0);
+}
+
+.snx-reveal-left {
+  transform: translate3d(-22px, 0, 0);
+}
+
+.snx-reveal-right {
+  transform: translate3d(22px, 0, 0);
+}
+
+.snx-reveal-scale {
+  transform: translate3d(0, 14px, 0) scale(0.97);
+}
+
+.snx-reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* ============================================================================
+   ScholoNix Corporate Marketing Redesign Utilities (Scoped to .sx-* classes)
+   Zero impact on authenticated school dashboard styles.
+   ============================================================================ */
+.sx-btn-gradient {
+  background: linear-gradient(135deg, #873bff 0%, #6200ff 45%, #2300ff 100%);
+  box-shadow: 0 8px 24px rgba(98, 0, 255, 0.24);
+}
+.sx-btn-gradient:hover {
+  background: linear-gradient(135deg, #7326f5 0%, #4a00f5 50%, #1700d9 100%);
+  box-shadow: 0 12px 30px rgba(98, 0, 255, 0.34);
+}
+.dark .sx-btn-gradient {
+  background: linear-gradient(135deg, #7341e8 0%, #6035e8 45%, #4338ca 100%);
+  box-shadow: 0 6px 24px rgba(99, 91, 255, 0.28);
+}
+.dark .sx-btn-gradient:hover {
+  background: linear-gradient(135deg, #7945ed 0%, #6937e8 45%, #5042dd 100%);
+  box-shadow: 0 10px 32px rgba(139, 92, 246, 0.35);
+}
+
+.sx-hero-text-gradient {
+  background: linear-gradient(100deg, #2400ff 0%, #6200ff 50%, #8b3dff 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.dark .sx-hero-text-gradient {
+  background: linear-gradient(
+    100deg,
+    #93c5fd 0%,
+    #a5b4fc 25%,
+    #b49aff 50%,
+    #c4b5fd 75%,
+    #e9d5ff 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.sx-hero-bg {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(ellipse at 50% 30%, rgba(114, 0, 255, 0.08), transparent 60%),
+    radial-gradient(ellipse at 85% 20%, rgba(36, 0, 255, 0.06), transparent 50%),
+    radial-gradient(ellipse at 15% 75%, rgba(6, 182, 212, 0.05), transparent 55%);
+}
+.dark .sx-hero-bg {
+  background-color: #07091a;
+  background-image:
+    radial-gradient(ellipse at 50% 30%, rgba(99, 91, 255, 0.18), transparent 60%),
+    radial-gradient(ellipse at 85% 20%, rgba(139, 92, 246, 0.14), transparent 50%),
+    radial-gradient(ellipse at 15% 75%, rgba(37, 99, 235, 0.1), transparent 55%);
+}
+
+.sx-tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(99, 91, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 91, 255, 0.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.dark .sx-tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(196, 167, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(196, 167, 255, 0.045) 1px, transparent 1px);
+}
+
+.sx-dark-grid {
+  background-image:
+    linear-gradient(to right, rgba(196, 167, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(196, 167, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.sx-dark-section {
+  background: linear-gradient(135deg, #07091a 0%, #10142c 50%, #221b4a 100%);
+}
+
+.sx-cta-gradient {
+  background: linear-gradient(120deg, #1800cc 0%, #4600ff 45%, #812bff 100%);
+}
+.dark .sx-cta-gradient {
+  background: linear-gradient(120deg, #17134b 0%, #352087 40%, #4c28a8 70%, #21175a 100%);
+}
+
+.sx-product-shadow {
+  box-shadow: 0 30px 80px rgba(15, 23, 42, 0.12);
+}
+.dark .sx-product-shadow {
+  box-shadow:
+    0 40px 120px rgba(0, 0, 0, 0.45),
+    0 0 80px rgba(99, 91, 255, 0.12);
+}
+
+.sx-card-shadow {
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+}
+.dark .sx-card-shadow {
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* ============================================================================
+   ScholoNix School Admin Dashboard v1.0 Tokens (Scoped to .sx-dash-*)
+   Follows Global UI/UX Design & Development Rules v1.0 (Light + Dark parity).
+   ============================================================================ */
+.sx-dash-btn-gradient {
+  background: linear-gradient(135deg, #873bff 0%, #6200ff 45%, #2300ff 100%);
+  box-shadow: 0 4px 14px rgba(98, 0, 255, 0.18);
+}
+.sx-dash-btn-gradient:hover {
+  background: linear-gradient(135deg, #7326f5 0%, #4a00f5 50%, #1700d9 100%);
+}
+.dark .sx-dash-btn-gradient {
+  background: linear-gradient(135deg, #7341e8 0%, #6035e8 45%, #4338ca 100%);
+  box-shadow: 0 4px 16px rgba(99, 91, 255, 0.26);
+}
+.dark .sx-dash-btn-gradient:hover {
+  background: linear-gradient(135deg, #7945ed 0%, #6937e8 45%, #5042dd 100%);
+}
+
+.sx-dash-welcome {
+  background: linear-gradient(110deg, #f1edff 0%, #f7f5ff 45%, #eef4ff 100%);
+}
+.dark .sx-dash-welcome {
+  background: linear-gradient(110deg, #121530 0%, #17153a 50%, #0e1d38 100%);
+}
+
+.sx-dash-kpi-purple {
+  background: linear-gradient(135deg, #ffffff 0%, #f2edff 100%);
+}
+.dark .sx-dash-kpi-purple {
+  background: linear-gradient(135deg, #11152d 0%, #1b1740 100%);
+}
+
+.sx-dash-kpi-blue {
+  background: linear-gradient(135deg, #ffffff 0%, #edf4ff 100%);
+}
+.dark .sx-dash-kpi-blue {
+  background: linear-gradient(135deg, #11152d 0%, #10203d 100%);
+}
+
+.sx-dash-kpi-green {
+  background: linear-gradient(135deg, #ffffff 0%, #eafbf2 100%);
+}
+.dark .sx-dash-kpi-green {
+  background: linear-gradient(135deg, #11152d 0%, #0d2b24 100%);
+}
+
+.sx-dash-kpi-cyan {
+  background: linear-gradient(135deg, #ffffff 0%, #ecfeff 100%);
+}
+.dark .sx-dash-kpi-cyan {
+  background: linear-gradient(135deg, #11152d 0%, #0d2638 100%);
+}
+
+.sx-dash-kpi-emerald {
+  background: linear-gradient(135deg, #ffffff 0%, #eafbf2 100%);
+}
+.dark .sx-dash-kpi-emerald {
+  background: linear-gradient(135deg, #11152d 0%, #0f2c23 100%);
+}
+
+.sx-dash-kpi-orange {
+  background: linear-gradient(135deg, #ffffff 0%, #fff6e5 100%);
+}
+.dark .sx-dash-kpi-orange {
+  background: linear-gradient(135deg, #11152d 0%, #2e2214 100%);
+}
+
+.sx-dash-card-shadow {
+  box-shadow: 0 4px 16px rgba(39, 32, 89, 0.05);
+}
+.sx-dash-card-interactive:hover {
+  box-shadow: 0 8px 24px rgba(72, 46, 145, 0.09);
+}
+.dark .sx-dash-card-shadow {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+.dark .sx-dash-card-interactive:hover {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-chip-1,
   .animate-float-chip-2,
@@ -590,8 +849,17 @@ dialog::backdrop {
   .animate-hero-btn-secondary,
   .animate-hero-checklist,
   .animate-gradient-flow,
-  .animate-btn-shimmer {
+  .animate-btn-shimmer,
+  .animate-orb-a,
+  .animate-orb-b,
+  .animate-dot-pulse {
     animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .snx-reveal {
+    transition: none !important;
     opacity: 1 !important;
     transform: none !important;
   }

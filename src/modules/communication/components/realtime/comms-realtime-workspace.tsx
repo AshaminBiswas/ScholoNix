@@ -110,6 +110,142 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function WebCommsAttachmentCell({
+  msg,
+  isMine,
+  onRetryHydrate,
+}: {
+  msg: CommsMessageDTO;
+  isMine: boolean;
+  onRetryHydrate: () => void;
+}) {
+  const [audioFailed, setAudioFailed] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
+  const att = msg.attachment;
+  const isMediaType =
+    msg.messageType === "AUDIO" ||
+    msg.messageType === "IMAGE" ||
+    msg.messageType === "PDF" ||
+    msg.messageType === "DOC";
+
+  if (msg.deletedAt) return null;
+
+  if (!att || !att.downloadUrl?.trim()) {
+    if (!msg.attachmentId && !isMediaType) return null;
+    return (
+      <button
+        type="button"
+        onClick={onRetryHydrate}
+        className={`mb-1.5 flex w-full items-center gap-2.5 rounded-xl p-2.5 text-left transition hover:opacity-90 ${
+          isMine ? "bg-white/15 text-white" : "bg-[#F5F7FD] text-[#1B1D45] dark:bg-[#10122A] dark:text-[#DCE1F9]"
+        }`}
+      >
+        {msg.messageType === "AUDIO" ? (
+          <Mic className="h-4 w-4 shrink-0 text-[#00D9FF]" aria-hidden="true" />
+        ) : (
+          <FileText className="h-4 w-4 shrink-0 text-[#00D9FF]" aria-hidden="true" />
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-bold">
+            {msg.messageType === "AUDIO"
+              ? "Voice note"
+              : msg.messageType === "IMAGE"
+                ? "Photo attachment"
+                : att?.fileName || "Attachment"}
+          </p>
+          <p className="text-[10px] opacity-80">Loading media — click to refresh</p>
+        </div>
+      </button>
+    );
+  }
+
+  const inlineUrl = toInlineCommsMediaUrl(att.downloadUrl);
+  const isImage =
+    msg.messageType === "IMAGE" ||
+    (typeof att.mimeType === "string" && att.mimeType.startsWith("image/"));
+
+  if (msg.messageType === "AUDIO") {
+    return (
+      <div
+        className={`mb-1.5 flex flex-col gap-1.5 rounded-xl p-2.5 ${
+          isMine ? "bg-white/15" : "bg-[#F5F7FD] dark:bg-[#10122A]"
+        }`}
+      >
+        {!audioFailed ? (
+          <audio
+            controls
+            preload="metadata"
+            src={inlineUrl}
+            onError={() => setAudioFailed(true)}
+            className="h-8 max-w-[230px]"
+          />
+        ) : (
+          <div className="flex items-center gap-2">
+            <Mic className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+            <span className="text-[10.5px] font-semibold">
+              Unable to play inline — use download link
+            </span>
+          </div>
+        )}
+        <div className="flex items-center justify-between gap-2 text-[10px] opacity-85">
+          <span className="truncate">{att.fileName}</span>
+          <a
+            href={att.downloadUrl}
+            className="inline-flex shrink-0 items-center gap-1 underline"
+            aria-label={`Download ${att.fileName}`}
+          >
+            <Download className="h-3 w-3" aria-hidden="true" />
+            Download
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  if (isImage && !imgFailed) {
+    return (
+      <a
+        href={inlineUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mb-1.5 block overflow-hidden rounded-xl border border-white/15"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={inlineUrl}
+          alt={att.fileName}
+          loading="lazy"
+          onError={() => setImgFailed(true)}
+          className="max-h-60 w-full max-w-[260px] object-cover"
+        />
+      </a>
+    );
+  }
+
+  return (
+    <div
+      className={`mb-1.5 flex items-center gap-2.5 rounded-xl p-2.5 ${
+        isMine ? "bg-white/15" : "bg-[#F5F7FD] dark:bg-[#10122A]"
+      }`}
+    >
+      <FileText className="h-5 w-5 shrink-0 text-[#00D9FF]" aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-bold">{att.fileName}</p>
+        {att.fileSizeBytes > 0 ? (
+          <p className="text-[10px] opacity-80">{formatBytes(att.fileSizeBytes)}</p>
+        ) : null}
+      </div>
+      <a
+        href={att.downloadUrl}
+        className="rounded-full p-1 hover:bg-white/20"
+        aria-label={`Download ${att.fileName}`}
+      >
+        <Download className="h-4 w-4" aria-hidden="true" />
+      </a>
+    </div>
+  );
+}
+
 export function CommsRealtimeWorkspace({
   currentUserId,
   currentUserRole,
@@ -191,6 +327,8 @@ export function CommsRealtimeWorkspace({
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const activeFetchAbortRef = useRef<AbortController | null>(null);
   const prefetchedRoomsRef = useRef<Set<string>>(new Set());
+  const missingAttRetryRef = useRef<Set<string>>(new Set());
+  const loadMessagesRef = useRef<((roomId: string) => Promise<void>) | null>(null);
   const presenceMapRef = useRef<Map<string, { status: "online" | "away" | "offline"; lastSeenAt: string }>>(new Map());
   const typingExpireRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
@@ -412,17 +550,34 @@ export function CommsRealtimeWorkspace({
           }
         }
         const preservedAttachment =
-          message.attachment ??
-          (matchedPrev?.attachment &&
-          (!message.attachmentId ||
-            message.attachmentId === matchedPrev.attachmentId ||
-            message.attachmentId === matchedPrev.attachment.id)
-            ? matchedPrev.attachment
-            : null);
+          message.attachment && message.attachment.downloadUrl?.trim()
+            ? message.attachment
+            : matchedPrev?.attachment &&
+                matchedPrev.attachment.downloadUrl?.trim() &&
+                (!message.attachmentId ||
+                  message.attachmentId === matchedPrev.attachmentId ||
+                  message.attachmentId === matchedPrev.attachment.id)
+              ? matchedPrev.attachment
+              : message.attachment ?? null;
         byId.set(message.id, { ...message, attachment: preservedAttachment });
         const merged = Array.from(byId.values()).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
         messagesCacheRef.current.set(roomId, merged);
         writeWebCachedRoom(currentUserId, roomId, merged);
+
+        if (message.attachmentId && !preservedAttachment?.downloadUrl?.trim()) {
+          const retryKey = `${message.id}:${message.attachmentId}`;
+          if (!missingAttRetryRef.current.has(retryKey)) {
+            missingAttRetryRef.current.add(retryKey);
+            window.setTimeout(() => missingAttRetryRef.current.delete(retryKey), 15_000);
+            if (roomId === selectedRoomIdRef.current) {
+              window.setTimeout(() => {
+                if (selectedRoomIdRef.current === roomId) {
+                  void loadMessagesRef.current?.(roomId);
+                }
+              }, 350);
+            }
+          }
+        }
 
         if (message.messageType === "CALL_EVENT") {
           const metaStatus =
@@ -865,6 +1020,7 @@ export function CommsRealtimeWorkspace({
     },
     [currentUserId, snapWebToBottom, socketRef],
   );
+  loadMessagesRef.current = loadMessages;
 
   const handleLoadOlderMessages = useCallback(async () => {
     const roomId = selectedRoomIdRef.current;
@@ -1037,26 +1193,34 @@ export function CommsRealtimeWorkspace({
         setNotice("Only teachers can initiate calls in group or class conversations.");
         return;
       }
+      if (acceptingCallIdRef.current === `start:${selectedRoom.id}`) return;
+      acceptingCallIdRef.current = `start:${selectedRoom.id}`;
       try {
         const res = await fetch("/api/school/comms/calls/session", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ roomId: selectedRoom.id, callType, action: "START" }),
         });
-        const data = (await res.json()) as {
+        const rawText = await res.text().catch(() => "");
+        let data: {
           configured?: boolean;
           meetingId?: string;
           authToken?: string;
           callId?: string | null;
           activeCall?: CommsConversationDTO["activeCall"];
           message?: string;
-          error?: { message?: string };
-        };
+          error?: { message?: string } | string;
+        } = {};
+        try {
+          data = rawText ? (JSON.parse(rawText) as typeof data) : {};
+        } catch {
+          data = {};
+        }
         if (!res.ok || !data.configured || !data.meetingId || !data.authToken) {
           setNotice(
             data.message ||
-              data.error?.message ||
-              "Group/class calls require CF_ACCOUNT_ID, CF_REALTIME_APP_ID, and CF_API_TOKEN.",
+              (typeof data.error === "string" ? data.error : data.error?.message) ||
+              `Could not start group call (HTTP ${res.status}).`,
           );
           return;
         }
@@ -1092,6 +1256,10 @@ export function CommsRealtimeWorkspace({
         setActiveCall(nextCall);
       } catch {
         setNotice("Unable to reach call server.");
+      } finally {
+        if (acceptingCallIdRef.current === `start:${selectedRoom.id}`) {
+          acceptingCallIdRef.current = null;
+        }
       }
       return;
     }
@@ -1147,18 +1315,34 @@ export function CommsRealtimeWorkspace({
       const res = await fetch("/api/school/comms/calls/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roomId: room.id, callType, action: "JOIN" }),
+        body: JSON.stringify({
+          roomId: room.id,
+          callType,
+          action: "JOIN",
+          ...(room.activeCall?.callId ? { callId: room.activeCall.callId } : {}),
+          ...(room.activeCall?.meetingId ? { meetingId: room.activeCall.meetingId } : {}),
+        }),
       });
-      const data = (await res.json()) as {
+      const rawText = await res.text().catch(() => "");
+      let data: {
         configured?: boolean;
         meetingId?: string;
         authToken?: string;
         callId?: string | null;
         message?: string;
-        error?: { message?: string };
-      };
+        error?: { message?: string } | string;
+      } = {};
+      try {
+        data = rawText ? (JSON.parse(rawText) as typeof data) : {};
+      } catch {
+        data = {};
+      }
       if (!res.ok || !data.configured || !data.meetingId || !data.authToken) {
-        setNotice(data.message || data.error?.message || "Could not join group call.");
+        setNotice(
+          data.message ||
+            (typeof data.error === "string" ? data.error : data.error?.message) ||
+            `Could not join group call (HTTP ${res.status}).`,
+        );
         return;
       }
       const nextCall: ActiveCallUiState = {
@@ -2318,41 +2502,13 @@ export function CommsRealtimeWorkspace({
                             </div>
                           )}
 
-                          {msg.attachment && (
-                            <div
-                              className={`mb-1.5 flex items-center gap-2.5 rounded-xl p-2.5 ${
-                                isMine
-                                  ? "bg-white/15"
-                                  : "bg-[#F5F7FD] dark:bg-[#10122A]"
-                              }`}
-                            >
-                              {msg.messageType === "AUDIO" ? (
-                                <audio
-                                  controls
-                                  preload="metadata"
-                                  src={toInlineCommsMediaUrl(msg.attachment.downloadUrl)}
-                                  className="h-8 max-w-[210px]"
-                                />
-                              ) : (
-                                <>
-                                  <FileText className="h-5 w-5 shrink-0 text-[#00D9FF]" />
-                                  <div className="min-w-0 flex-1">
-                                    <p className="truncate font-bold">{msg.attachment.fileName}</p>
-                                    <p className="text-[10px] opacity-80">
-                                      {formatBytes(msg.attachment.fileSizeBytes)}
-                                    </p>
-                                  </div>
-                                  <a
-                                    href={msg.attachment.downloadUrl}
-                                    className="rounded-full p-1 hover:bg-white/20"
-                                    aria-label={`Download ${msg.attachment.fileName}`}
-                                  >
-                                    <Download className="h-4 w-4" />
-                                  </a>
-                                </>
-                              )}
-                            </div>
-                          )}
+                          <WebCommsAttachmentCell
+                            msg={msg}
+                            isMine={isMine}
+                            onRetryHydrate={() => {
+                              if (selectedRoomId) void loadMessages(selectedRoomId);
+                            }}
+                          />
 
                           {isEditing ? (
                             <div className="flex flex-col gap-1.5">

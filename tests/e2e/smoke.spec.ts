@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Platform Smoke & Landing Page Tests", () => {
+test.describe("Platform Smoke & Corporate Landing Page Tests", () => {
   test("health endpoint is responsive", async ({ request }) => {
     const response = await request.get("/api/health");
     expect(response.ok()).toBeTruthy();
@@ -9,85 +9,94 @@ test.describe("Platform Smoke & Landing Page Tests", () => {
     expect(data.service).toBe("school-management-saas");
   });
 
-  test("landing page renders all key sections from design mockup", async ({
+  test("corporate landing page renders all key sections without fake metrics", async ({
     page,
     isMobile,
   }) => {
     await page.goto("/");
 
     // 1. Title & Header
-    await expect(page).toHaveTitle(/School Management SaaS/);
+    await expect(page).toHaveTitle(/ScholoNix/);
     const header = page.locator("header").first();
-    await expect(header).toContainText("School Management SaaS");
     if (isMobile) {
       await expect(
         header.getByRole("button", { name: "Toggle Navigation Menu" }),
       ).toBeVisible();
     } else {
+      await expect(header.getByRole("link", { name: "Features" })).toBeVisible();
+      await expect(header.getByRole("link", { name: "For Schools" })).toBeVisible();
+      await expect(header.getByRole("link", { name: "Pricing" })).toBeVisible();
+      await expect(header.getByRole("link", { name: "Security" })).toBeVisible();
       await expect(header.getByRole("link", { name: "Sign In" })).toBeVisible();
-      await expect(header.getByRole("link", { name: "Register Now" })).toBeVisible();
+      await expect(header.getByRole("link", { name: "Start Free Trial" })).toBeVisible();
     }
 
     // 2. Hero Section
     const h1 = page.locator("h1");
     await expect(h1).toContainText("Run Your School");
-    await expect(h1).toContainText("Smarter, Simpler");
-    await expect(h1).toContainText("and More Efficiently");
+    await expect(h1).toContainText("Connected Platform");
+    await expect(page.locator("#hero-register-btn")).toBeVisible();
+    await expect(page.locator("#hero-demo-btn")).toBeVisible();
 
-    // Value checklist
-    await expect(page.getByText("Quick Setup")).toBeVisible();
-    await expect(page.getByText("No Coding Required")).toBeVisible();
-    await expect(page.getByText("Secure & Reliable")).toBeVisible();
+    // 3. Honest Board Readiness & Capability Strip
+    await expect(page.getByText("Curriculum & Board Ready")).toBeVisible();
+    await expect(page.getByText("CBSE", { exact: true })).toBeVisible();
+    await expect(page.getByText("Dedicated Portals")).toBeVisible();
+    await expect(page.getByText("Report Card Themes", { exact: true })).toBeVisible();
 
-    // Live dashboard preview
-    await expect(page.getByText("Good Morning, Principal 👋")).toBeVisible();
-    await expect(page.getByText("1,248")).toBeVisible(); // Total Students
-    await expect(page.getByText("₹5,48,000")).toBeVisible(); // Fees Dues
-    await expect(page.getByText("96.4%")).toBeVisible(); // Attendance
+    // 4. Problem vs Unified OS
+    await expect(
+      page.getByRole("heading", { name: "Replace 5 Disconnected Apps With One Unified System" }),
+    ).toBeVisible();
 
-    // 3. Trusted By 1,000+ Schools Section
-    await expect(page.getByText("Trusted by 1,000+ Schools")).toBeVisible();
-    await expect(page.getByText("Sunrise", { exact: true })).toBeVisible();
-    await expect(page.getByText("Green Valley", { exact: true })).toBeVisible();
-    await expect(page.getByText("Lotus", { exact: true })).toBeVisible();
-    await expect(page.getByText("Riverside", { exact: true })).toBeVisible();
+    // 5. Role-Based Showcase Tabs
+    await expect(
+      page.getByRole("heading", { name: "One Platform, Tailored for Every Role" }),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Teachers" }).click();
+    await expect(page.getByText("Teacher Exams & Class Hub")).toBeVisible();
 
-    // 4. Key Features Grid
+    // 6. Core Platform Modules Bento Grid
     await expect(
       page.getByRole("heading", { name: "Everything Your School Needs" }),
     ).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Admissions" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Academics" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Attendance" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Fees & Payments" })).toBeVisible();
-
-    // 5. Why Choose Us Section
     await expect(
-      page.getByRole("heading", { name: "A Modern, Reliable & Scalable Solution" }),
+      page.getByRole("heading", { name: "Examinations & 12-Theme Report Card Studio" }),
     ).toBeVisible();
-    await expect(page.getByText("98%")).toBeVisible();
-    await expect(page.getByText("Customer Satisfaction")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "P2P & Group Calling with 100 MB Secure Chat" }),
+    ).toBeVisible();
 
-    // 6. Pricing Section
+    // 7. Mobile Apps, ROI Calculator, Security, Pricing, Onboarding & FAQs
+    await expect(
+      page.getByRole("heading", { name: "Two Focused Mobile Apps. Four Built-In Languages." }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Estimate Your School's Annual Time Savings" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Built to Protect Every Student Record and Fee Ledger" }),
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Simple & Transparent Pricing" }),
     ).toBeVisible();
-    await expect(page.getByText("₹1,999")).toBeVisible();
-    await expect(page.getByText("/month")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "From Sign-Up to Live Campus in 4 Steps" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Frequently Asked Questions" }),
+    ).toBeVisible();
 
-    // 7. Footer & Newsletter
-    await expect(page.getByText("Made for Schools")).toBeVisible();
-    const newsletterInput = page.getByPlaceholder("Enter your email");
-    await expect(newsletterInput).toBeVisible();
-    await newsletterInput.fill(`newsletter.${Date.now()}@e2etest.example`);
-    await page.getByLabel("Submit newsletter").click();
-    await expect(page.getByText("Thank you for subscribing!")).toBeVisible();
+    // 8. Footer contains zero dead "#" links
+    const deadLinks = await page.locator('footer a[href^="#"]').count();
+    expect(deadLinks).toBe(0);
+    await expect(page.locator("footer").getByRole("link", { name: "Privacy Policy" })).toBeVisible();
+    await expect(page.locator("footer").getByRole("link", { name: "Terms of Service" })).toBeVisible();
   });
 
   test("landing page primary CTA navigates to registration wizard", async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    // Click Register Now from hero
     const heroCta = page.locator("#hero-register-btn");
     await heroCta.scrollIntoViewIfNeeded();
     await heroCta.click();
@@ -97,94 +106,58 @@ test.describe("Platform Smoke & Landing Page Tests", () => {
     ).toBeVisible();
   });
 
-  test("landing page hero pricing button navigates to /pricing page", async ({ page }) => {
+  test("landing page demo button navigates to /contact", async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    // Click View Pricing from hero
-    const heroPricingBtn = page.locator("#hero-pricing-btn");
-    await heroPricingBtn.scrollIntoViewIfNeeded();
-    await heroPricingBtn.click();
-    await expect(page).toHaveURL(/\/pricing/, { timeout: 15000 });
-    await expect(
-      page.getByRole("heading", { name: "Simple & Transparent Pricing" }),
-    ).toBeVisible();
+    const demoBtn = page.locator("#hero-demo-btn");
+    await demoBtn.scrollIntoViewIfNeeded();
+    await demoBtn.click();
+    await expect(page).toHaveURL(/\/contact/, { timeout: 15000 });
   });
 
-  test("landing page is fully responsive on mobile viewports", async ({ page }) => {
-    // Set mobile viewport (iPhone SE / small mobile: 375x667)
+  test("landing page is responsive on mobile with zero horizontal overflow", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/");
 
-    // 1. Desktop nav links should not be visible on mobile
-    const desktopNav = page.locator("nav.hidden.md\\:flex");
-    await expect(desktopNav).toBeHidden();
-
-    // 2. Mobile hamburger button should be visible
     const hamburger = page.getByRole("button", { name: "Toggle Navigation Menu" });
     await expect(hamburger).toBeVisible();
 
-    // 3. Page should not have horizontal overflow
     const hasHorizontalOverflow = await page.evaluate(() => {
       return document.documentElement.scrollWidth > document.documentElement.clientWidth;
     });
     expect(hasHorizontalOverflow).toBe(false);
 
-    // 4. Open mobile menu drawer
     await hamburger.click();
-    const mobileDrawer = page.locator("header").getByRole("navigation");
+    const mobileDrawer = page.locator("#marketing-mobile-nav");
     await expect(mobileDrawer.getByRole("link", { name: "Features" })).toBeVisible();
-    await expect(mobileDrawer.getByRole("link", { name: "Pricing" })).toBeVisible();
-    await expect(mobileDrawer.getByRole("link", { name: "For Schools" })).toBeVisible();
-    await expect(mobileDrawer.getByRole("link", { name: "Support" })).toBeVisible();
+    await expect(mobileDrawer.getByRole("link", { name: "Security" })).toBeVisible();
+    await expect(mobileDrawer.getByRole("link", { name: "Sign In" })).toBeVisible();
+    await expect(mobileDrawer.getByRole("link", { name: "Start Free Trial →" })).toBeVisible();
 
-    // Mobile CTA button in drawer
-    const mobileRegisterCta = page
-      .locator("header")
-      .getByRole("link", { name: "Register Now →" });
-    await expect(mobileRegisterCta).toBeVisible();
-
-    // 5. Close menu by clicking hamburger again
     await hamburger.click();
     await expect(mobileDrawer).toBeHidden();
-
-    // 6. Verify hero section wraps cleanly
-    const h1 = page.locator("h1");
-    await expect(h1).toBeVisible();
-    const heroButton = page.getByRole("link", { name: "Register Now →" }).first();
-    await expect(heroButton).toBeVisible();
   });
 
-  test("hero dashboard visual animates numbers, percentages, donut chart, bars, and icons smoothly", async ({
-    page,
-  }) => {
+  test("hero dashboard preview switches tabs and replays animation cleanly", async ({ page }) => {
     await page.goto("/");
 
-    // Verify presence of hero visual container
     await expect(page.getByText("Good Morning, Principal 👋")).toBeVisible();
     await expect(page.getByText("Live Campus")).toBeVisible();
-
-    // Verify all animated numbers reach their targets
     await expect(page.getByText("1,248")).toBeVisible();
-    await expect(page.getByText("86")).toBeVisible();
-    await expect(page.getByText("37")).toBeVisible();
     await expect(page.getByText("₹5,48,000")).toBeVisible();
     await expect(page.getByText("96.4%")).toBeVisible();
 
-    // Verify circular donut progress ring is rendered
-    const progressCircle = page.locator("svg circle[stroke='#16B84E']");
-    await expect(progressCircle).toBeVisible();
-
-    // Verify fee collection bars are rendered
+    await expect(page.locator("svg circle[stroke='#16B84E']")).toBeVisible();
     await expect(page.getByText("Fee Collection Trend")).toBeVisible();
 
-    // Click refresh/replay button and verify smooth animation triggers
-    const replayBtn = page.getByRole("button", {
-      name: "Replay live dashboard animations",
-    });
-    await expect(replayBtn).toBeVisible();
-    await replayBtn.click();
+    // Switch preview tabs
+    await page.getByRole("tab", { name: "12 Report Themes" }).click();
+    await expect(page.getByText("Report Card Theme Studio")).toBeVisible();
+    await page.getByRole("tab", { name: "Live Comms" }).click();
+    await expect(page.getByText("Encrypted School Calling & Chat")).toBeVisible();
+    await page.getByRole("tab", { name: "Principal View" }).click();
 
-    // Replay completes and final numbers are verified again
+    await page.getByRole("button", { name: "Replay live dashboard animations" }).click();
     await expect(page.getByText("1,248")).toBeVisible({ timeout: 10000 });
     await expect(page.getByText("96.4%")).toBeVisible({ timeout: 10000 });
   });

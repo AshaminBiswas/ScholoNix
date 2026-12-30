@@ -154,11 +154,15 @@ function mergeMessages(existing: UiMessage[], incoming: UiMessage[]): UiMessage[
       if (oldId !== m.id) byId.delete(oldId);
     }
     const preservedAttachment =
-      m.attachment ??
-      (prev?.attachment &&
-      (!m.attachmentId || m.attachmentId === prev.attachmentId || m.attachmentId === prev.attachment.id)
-        ? prev.attachment
-        : null);
+      m.attachment && m.attachment.downloadUrl?.trim()
+        ? m.attachment
+        : prev?.attachment &&
+            prev.attachment.downloadUrl?.trim() &&
+            (!m.attachmentId ||
+              m.attachmentId === prev.attachmentId ||
+              m.attachmentId === prev.attachment.id)
+          ? prev.attachment
+          : m.attachment ?? null;
     const bestReceipt =
       prev && receiptStatusRank(prev.receiptStatus) > receiptStatusRank(m.receiptStatus)
         ? prev.receiptStatus
@@ -886,6 +890,22 @@ export function MessagingScreen({
           const existing = getCachedRoom(cacheKey, roomId)?.messages ?? [];
           const merged = mergeMessages(existing, [message]);
           setCachedRoom(cacheKey, roomId, merged);
+          if (message.attachmentId && !message.attachment?.downloadUrl?.trim()) {
+            const retryKey = `${message.id}:${message.attachmentId}`;
+            if (!earlyAcceptedCallIdsRef.current.has(`att:${retryKey}`)) {
+              earlyAcceptedCallIdsRef.current.add(`att:${retryKey}`);
+              setTimeout(() => {
+                earlyAcceptedCallIdsRef.current.delete(`att:${retryKey}`);
+              }, 15_000);
+              if (roomId === selectedRoomIdRef.current) {
+                setTimeout(() => {
+                  if (selectedRoomIdRef.current === roomId) {
+                    void syncRoomMessages(roomId);
+                  }
+                }, 350);
+              }
+            }
+          }
           const viewing = roomId === selectedRoomIdRef.current;
           if (message.messageType === "CALL_EVENT") {
             const metaStatus =
@@ -1583,9 +1603,9 @@ export function MessagingScreen({
           attachmentSummary: {
             id: att.attachmentId!,
             fileName: att.fileName,
-            mimeType: "application/octet-stream",
-            fileSizeBytes: 0,
-            storageProvider: "upload",
+            mimeType: att.mimeType || "application/octet-stream",
+            fileSizeBytes: att.fileSizeBytes ?? 0,
+            storageProvider: att.storageProvider || "r2",
             downloadUrl: att.downloadUrl ?? "",
           },
         });
@@ -1640,6 +1660,9 @@ export function MessagingScreen({
               fileName: res.fileName!,
               messageType: res.messageType ?? "DOC",
               downloadUrl: res.downloadUrl,
+              fileSizeBytes: res.fileSizeBytes,
+              mimeType: res.mimeType,
+              storageProvider: "r2",
               uploading: false,
             }
           : p,
@@ -1727,6 +1750,14 @@ export function MessagingScreen({
   };
 
   const handleOpenAttachment = async (url: string, fileName: string) => {
+    if (!url.trim()) {
+      const roomId = selectedRoomIdRef.current;
+      if (roomId) {
+        showToast("Refreshing attachment...");
+        void syncRoomMessages(roomId);
+      }
+      return;
+    }
     const absUrl = resolveCommsAssetUrl(cleanBaseUrl, url);
     if (Platform.OS === "web") {
       try {
@@ -1958,8 +1989,11 @@ export function MessagingScreen({
     const isGroup = selectedRoom.type === "GROUP" || selectedRoom.type === "CLASS";
     // Group / Class calls: only TEACHER can start
     if (isGroup) {
-      if (currentUserRole !== "TEACHER") {
+      if (String(currentUserRole || "").toUpperCase() !== "TEACHER") {
         showToast("Only teachers can initiate calls in group or class conversations.");
+        return;
+      }
+      if (acceptingCallIdRef.current === `start:${selectedRoom.id}`) {
         return;
       }
       const perm = await checkCallMediaPermissions(callType);
@@ -1974,6 +2008,8 @@ export function MessagingScreen({
           return;
         }
       }
+      acceptingCallIdRef.current = `start:${selectedRoom.id}`;
+      showToast(`Starting group ${callType === "VIDEO" ? "video" : "audio"} call...`);
       void (async () => {
         try {
           const res = await fetch(`${cleanBaseUrl}/api/school/comms/calls/session`, {
@@ -1981,21 +2017,27 @@ export function MessagingScreen({
             headers,
             body: JSON.stringify({ roomId: selectedRoom.id, callType, action: "START" }),
           });
-          const data = (await res.json()) as {
+          const rawText = await res.text().catch(() => "");
+          let data: {
             configured?: boolean;
             meetingId?: string;
             authToken?: string;
             callId?: string | null;
             activeCall?: CommsConversationDTO["activeCall"];
             message?: string;
-            error?: { message?: string };
-          };
+            error?: { message?: string } | string;
+          } = {};
+          try {
+            data = rawText ? (JSON.parse(rawText) as typeof data) : {};
+          } catch {
+            data = {};
+          }
           if (!res.ok || !data.configured || !data.meetingId || !data.authToken) {
-            showToast(
+            const errMsg =
               data.message ||
-                data.error?.message ||
-                "Group/class calls are not configured on the server.",
-            );
+              (typeof data.error === "string" ? data.error : data.error?.message) ||
+              `Could not start group call (HTTP ${res.status}).`;
+            showToast(errMsg);
             return;
           }
           const resolvedCallId = data.callId || `group:${selectedRoom.id}`;
@@ -2030,7 +2072,11 @@ export function MessagingScreen({
           activeCallRef.current = nextCall;
           setActiveCall(nextCall);
         } catch {
-          showToast("Could not connect to group call.");
+          showToast("Could not connect to group call. Check network and retry.");
+        } finally {
+          if (acceptingCallIdRef.current === `start:${selectedRoom.id}`) {
+            acceptingCallIdRef.current = null;
+          }
         }
       })();
       return;
@@ -2074,18 +2120,34 @@ export function MessagingScreen({
       const res = await fetch(`${cleanBaseUrl}/api/school/comms/calls/session`, {
         method: "POST",
         headers,
-        body: JSON.stringify({ roomId: selectedRoom.id, callType, action: "JOIN" }),
+        body: JSON.stringify({
+          roomId: selectedRoom.id,
+          callType,
+          action: "JOIN",
+          callId: selectedRoom.activeCall.callId,
+          meetingId: selectedRoom.activeCall.meetingId,
+        }),
       });
-      const data = (await res.json()) as {
+      const rawText = await res.text().catch(() => "");
+      let data: {
         configured?: boolean;
         meetingId?: string;
         authToken?: string;
         callId?: string | null;
         message?: string;
-        error?: { message?: string };
-      };
+        error?: { message?: string } | string;
+      } = {};
+      try {
+        data = rawText ? (JSON.parse(rawText) as typeof data) : {};
+      } catch {
+        data = {};
+      }
       if (!res.ok || !data.configured || !data.meetingId || !data.authToken) {
-        showToast(data.message || data.error?.message || "Could not join live group call.");
+        const errMsg =
+          data.message ||
+          (typeof data.error === "string" ? data.error : data.error?.message) ||
+          "Could not join live group call.";
+        showToast(errMsg);
         return;
       }
       const nextCall: ActiveCallState = {
@@ -2156,6 +2218,96 @@ export function MessagingScreen({
       socketRef.current?.emit("call:decline", { callId: payload.callId, roomId: payload.roomId });
       return;
     }
+    const joinGroupViaApi = async (): Promise<
+      | { ok: true; meetingId: string; authToken: string; callId: string }
+      | { ok: false; error: string }
+    > => {
+      try {
+        const res = await fetch(`${cleanBaseUrl}/api/school/comms/calls/session`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            roomId: payload.roomId,
+            callType: payload.callType,
+            action: "JOIN",
+            callId: payload.callId,
+            ...(payload.meetingId ? { meetingId: payload.meetingId } : {}),
+          }),
+        });
+        const rawText = await res.text().catch(() => "");
+        let data: {
+          configured?: boolean;
+          meetingId?: string;
+          authToken?: string;
+          callId?: string | null;
+          message?: string;
+          error?: { message?: string } | string;
+        } = {};
+        try {
+          data = rawText ? (JSON.parse(rawText) as typeof data) : {};
+        } catch {
+          data = {};
+        }
+        if (!res.ok || !data.configured || !data.meetingId || !data.authToken) {
+          const msg =
+            data.message ||
+            (typeof data.error === "string" ? data.error : data.error?.message) ||
+            `Could not join group call (HTTP ${res.status}).`;
+          return { ok: false, error: msg };
+        }
+        return {
+          ok: true,
+          meetingId: data.meetingId,
+          authToken: data.authToken,
+          callId: data.callId || payload.callId,
+        };
+      } catch {
+        return { ok: false, error: "Unable to reach group call server." };
+      }
+    };
+
+    if (isGroupIncoming) {
+      // Notify signaling hub while issuing a guaranteed fresh token from the Next.js backend
+      // so group calls connect even if the edge worker cannot mint a token directly.
+      socketRef.current?.emit("call:accept", {
+        callId: payload.callId,
+        roomId: payload.roomId,
+      });
+      const joined = await joinGroupViaApi();
+      if (
+        cancelledCallIdsRef.current.has(payload.callId) ||
+        acceptingCallIdRef.current !== payload.callId
+      ) {
+        cleanupCall();
+        return;
+      }
+      if (!joined.ok) {
+        showToast(joined.error || "Could not join group call session. Please tap Join in the chat.");
+        cleanupCall();
+        return;
+      }
+      const nextCall: ActiveCallState = {
+        callId: joined.callId,
+        roomId: payload.roomId,
+        peerUserId: payload.caller.userId,
+        peerName: payload.roomTitle,
+        callType: payload.callType,
+        phase: "CONNECTED",
+        rtcProvider: "REALTIMEKIT",
+        meetingId: joined.meetingId,
+        authToken: joined.authToken,
+        muted: false,
+        videoEnabled: payload.callType === "VIDEO",
+        speakerMuted: false,
+        startedAtMs: provisionalStartedAtMs,
+        isGroup: true,
+        startedByCurrentUser: false,
+      };
+      activeCallRef.current = nextCall;
+      setActiveCall(nextCall);
+      return;
+    }
+
     socketRef.current?.emit(
       "call:accept",
       { callId: payload.callId, roomId: payload.roomId },
@@ -2184,7 +2336,7 @@ export function MessagingScreen({
           callId: payload.callId,
           roomId: payload.roomId,
           peerUserId: payload.caller.userId,
-          peerName: isGroupIncoming ? payload.roomTitle : payload.caller.name,
+          peerName: payload.caller.name,
           callType: payload.callType,
           phase: "CONNECTED",
           rtcProvider: resolvedProvider,
@@ -2195,7 +2347,7 @@ export function MessagingScreen({
           videoEnabled: payload.callType === "VIDEO",
           speakerMuted: false,
           startedAtMs: provisionalStartedAtMs,
-          isGroup: isGroupIncoming,
+          isGroup: false,
           startedByCurrentUser: false,
         };
         activeCallRef.current = nextCall;

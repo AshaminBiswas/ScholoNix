@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { SchoolDashboard } from "@/modules/school/components/school-dashboard";
 import { resolveEffectiveTenantEntitlements } from "@/modules/platform/feature-engine";
 import type { SchoolDashboardData } from "@/modules/school/types";
@@ -176,7 +176,8 @@ describe("SchoolDashboard Role-Specific & Plan-Aware Micro-Structure", () => {
     expect(screen.queryByText("Role:")).toBeNull();
     expect(screen.getAllByText("2026 – 2027").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Total Students")).toBeTruthy();
-    expect(screen.getByText("30")).toBeTruthy();
+    const kpiMetrics = screen.getByLabelText("Key school metrics");
+    expect(within(kpiMetrics).getByText("30")).toBeTruthy();
     expect(screen.getByText("Today's Attendance")).toBeTruthy();
     expect(screen.getAllByText("94.5%").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole("heading", { name: "Student Strength" })).toBeTruthy();
@@ -184,14 +185,21 @@ describe("SchoolDashboard Role-Specific & Plan-Aware Micro-Structure", () => {
     expect(screen.getByText("Pending Fees")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Recent Admissions" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Upcoming Events" })).toBeTruthy();
-    expect(screen.getByText("Annual Sports Meet")).toBeTruthy();
+    expect(screen.getAllByText("Annual Sports Meet").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole("heading", { name: "Latest Notices" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Quick Actions" })).toBeTruthy();
 
-    // Verify compact grid & responsive KPI layout and dark-mode semantic tokens exist
+    // Verify compact grid & responsive 6-card KPI layout and dark-mode semantic tokens exist
     const kpiRegion = screen.getByLabelText("Key school metrics");
     expect(kpiRegion.className).toContain("grid-cols-1");
-    expect(kpiRegion.className).toContain("lg:grid-cols-5");
+    expect(kpiRegion.className).toContain("2xl:grid-cols-6");
+    expect(screen.getByRole("heading", { name: "Financial Overview" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Fee Collection Summary" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Attendance Overview" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Today's Schedule" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "School Calendar" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Recent Fee Payments" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "School Account Overview" })).toBeTruthy();
   });
 
   it("renders strictly role-scoped widgets for TEACHER and hides admin-only Fee Summary", () => {
@@ -222,6 +230,9 @@ describe("SchoolDashboard Role-Specific & Plan-Aware Micro-Structure", () => {
     expect(screen.getByRole("heading", { name: "Latest Notices" })).toBeTruthy();
     expect(screen.queryByText("Fee Collection")).toBeNull();
     expect(screen.queryByText("Pending Fees")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Financial Overview" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Recent Fee Payments" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "School Account Overview" })).toBeNull();
   });
 
   it("respects Feature Engine overrides by hiding disabled feeLedgers widget", () => {

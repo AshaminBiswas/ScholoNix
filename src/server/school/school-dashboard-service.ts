@@ -231,6 +231,8 @@ function buildEmptyDashboardData(
     upcomingExaminations: [],
     pendingApprovals: [],
     unreadNotifications: [],
+    recentFeePayments: [],
+    todaySchedule: [],
   };
 }
 
@@ -259,10 +261,21 @@ async function buildLiveDashboardData(
   const base = buildEmptyDashboardData(school, user);
 
   const shouldQueryDb = process.env.NODE_ENV !== "test" && hasConfiguredDatabaseUrl();
-  const todayStart = new Date();
-  todayStart.setUTCHours(0, 0, 0, 0);
-  const todayEnd = new Date(todayStart);
-  todayEnd.setUTCDate(todayEnd.getUTCDate() + 1);
+  const nowIstParts = new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: "Asia/Kolkata",
+  }).formatToParts(new Date());
+  const istYear = Number(nowIstParts.find((p) => p.type === "year")?.value || new Date().getUTCFullYear());
+  const istMonth = Number(nowIstParts.find((p) => p.type === "month")?.value || new Date().getUTCMonth() + 1) - 1;
+  const istDay = Number(nowIstParts.find((p) => p.type === "day")?.value || new Date().getUTCDate());
+
+  const todayStart = new Date(Date.UTC(istYear, istMonth, istDay));
+  const todayEnd = new Date(Date.UTC(istYear, istMonth, istDay + 1));
+  const monthStart = new Date(Date.UTC(istYear, istMonth, 1));
+  const monthEnd = new Date(Date.UTC(istYear, istMonth + 1, 1));
+  const nineMonthsAgo = new Date(Date.UTC(istYear, istMonth - 8, 1));
 
   const [summaryResult, aggResult] = await Promise.allSettled([
     withDashboardTimeout(
@@ -280,10 +293,14 @@ async function buildLiveDashboardData(
               teacherCount,
               staffCount,
               gradeGroups,
+              genderGroups,
               todayAttendance,
               feeLedgerAgg,
               feePaidAgg,
+              recentFeePayments,
+              paymentTrendRows,
               calendarEvents,
+              monthCalendarEvents,
               pendingLeavesCount,
               pendingCorrectionsCount,
             ] = await Promise.all([
@@ -295,6 +312,11 @@ async function buildLiveDashboardData(
               }),
               tx.student.groupBy({
                 by: ["currentGrade"],
+                where: { schoolId: school.id, status: "ACTIVE" },
+                _count: { _all: true },
+              }),
+              tx.student.groupBy({
+                by: ["gender"],
                 where: { schoolId: school.id, status: "ACTIVE" },
                 _count: { _all: true },
               }),
@@ -314,10 +336,55 @@ async function buildLiveDashboardData(
                 where: { schoolId: school.id },
                 _sum: { amountPaise: true },
               }),
+              tx.admissionFeePayment.findMany({
+                where: { schoolId: school.id },
+                orderBy: { paymentDate: "desc" },
+                take: 12,
+                select: {
+                  id: true,
+                  receiptNumber: true,
+                  feeHead: true,
+                  amountPaise: true,
+                  paymentDate: true,
+                  paymentMode: true,
+                  application: {
+                    select: {
+                      studentName: true,
+                      admissionNumber: true,
+                      applicationCode: true,
+                      gradeApplied: true,
+                    },
+                  },
+                },
+              }),
+              tx.admissionFeePayment.findMany({
+                where: { schoolId: school.id, paymentDate: { gte: nineMonthsAgo } },
+                select: { paymentDate: true, amountPaise: true },
+                take: 2500,
+              }),
               tx.schoolCalendarEvent.findMany({
                 where: { schoolId: school.id, startDate: { gte: todayStart } },
                 orderBy: { startDate: "asc" },
                 take: 12,
+              }),
+              tx.schoolCalendarEvent.findMany({
+                where: {
+                  schoolId: school.id,
+                  startDate: { lt: monthEnd },
+                  endDate: { gte: monthStart },
+                },
+                orderBy: { startDate: "asc" },
+                take: 60,
+                select: {
+                  id: true,
+                  title: true,
+                  eventType: true,
+                  startDate: true,
+                  endDate: true,
+                  isAllDay: true,
+                  startTime: true,
+                  classScope: true,
+                },
               }),
               tx.staffLeaveRequest.count({
                 where: { schoolId: school.id, status: "PENDING" },
@@ -333,10 +400,14 @@ async function buildLiveDashboardData(
               teacherCount,
               staffCount,
               gradeGroups,
+              genderGroups,
               todayAttendance,
               feeLedgerAgg,
               feePaidAgg,
+              recentFeePayments,
+              paymentTrendRows,
               calendarEvents,
+              monthCalendarEvents,
               pendingLeavesCount,
               pendingCorrectionsCount,
             };
@@ -457,6 +528,26 @@ async function buildLiveDashboardData(
           .sort((a, b) => b.count - a.count)
           .slice(0, 8);
 
+        // Gender breakdown from real Student.gender rows
+        let boys = 0;
+        let girls = 0;
+        for (const g of agg.genderGroups) {
+          const val = String(g.gender || "").trim().toLowerCase();
+          if (val === "male" || val === "boy" || val === "boys" || val === "m") {
+            boys += g._count._all;
+          } else if (val === "female" || val === "girl" || val === "girls" || val === "f") {
+            girls += g._count._all;
+          }
+        }
+        const genderTotal = boys + girls;
+        base.genderBreakdown = {
+          total: effectiveStudents,
+          boys,
+          boysPercentage: genderTotal > 0 ? Math.round((boys / genderTotal) * 100) : 0,
+          girls,
+          girlsPercentage: genderTotal > 0 ? Math.round((girls / genderTotal) * 100) : 0,
+        };
+
         // Today's student attendance
         const present =
           agg.todayAttendance.find((a) => a.status === "PRESENT")?._count._all ?? 0;
@@ -482,6 +573,29 @@ async function buildLiveDashboardData(
         );
         const collectedRupees = Math.round((agg.feePaidAgg._sum.amountPaise ?? 0) / 100);
         const pendingRupees = Math.max(0, totalFeeRupees - collectedRupees);
+
+        // Monthly trends aggregated strictly from real AdmissionFeePayment rows
+        const monthlyBuckets = new Map<string, number>();
+        for (const p of agg.paymentTrendRows) {
+          const dt = new Date(p.paymentDate);
+          if (Number.isNaN(dt.getTime())) continue;
+          const key = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}`;
+          monthlyBuckets.set(key, (monthlyBuckets.get(key) ?? 0) + p.amountPaise);
+        }
+        const monthlyTrends: SchoolDashboardData["feeCollection"]["monthlyTrends"] = [];
+        if (monthlyBuckets.size > 0) {
+          for (let offset = 8; offset >= 0; offset -= 1) {
+            const slot = new Date(Date.UTC(istYear, istMonth - offset, 1));
+            const key = `${slot.getUTCFullYear()}-${String(slot.getUTCMonth() + 1).padStart(2, "0")}`;
+            const label = slot.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+            monthlyTrends.push({
+              month: label,
+              collected: Math.round((monthlyBuckets.get(key) ?? 0) / 100),
+              due: 0,
+            });
+          }
+        }
+
         base.feeCollection = {
           totalFee: totalFeeRupees,
           collectedAmount: collectedRupees,
@@ -489,9 +603,64 @@ async function buildLiveDashboardData(
           overdueFee: 0,
           collectionRate:
             totalFeeRupees > 0 ? roundToOneDecimal((collectedRupees / totalFeeRupees) * 100) : 0,
-          monthlyTrends: [],
+          monthlyTrends,
         };
         base.kpis.feeDues.value = pendingRupees;
+        base.studentOverview.total = effectiveStudents;
+
+        base.recentFeePayments = agg.recentFeePayments.map((p) => ({
+          id: p.id,
+          receiptNumber: p.receiptNumber,
+          studentName: p.application.studentName,
+          admissionNumber: p.application.admissionNumber || p.application.applicationCode,
+          classLabel: p.application.gradeApplied,
+          paymentDate: formatSafeIstDate(p.paymentDate.toISOString(), false),
+          paymentMode: p.paymentMode || "Online",
+          feeHead: p.feeHead,
+          amountRupees: Math.round(p.amountPaise / 100),
+          status: "Paid",
+        }));
+
+        // Current IST month calendar markers & Today's Schedule
+        const daysInMonth = new Date(Date.UTC(istYear, istMonth + 1, 0)).getUTCDate();
+        const firstDayWeekday = new Date(Date.UTC(istYear, istMonth, 1)).getUTCDay();
+        const monthLabel = new Date(Date.UTC(istYear, istMonth, 1)).toLocaleString("en-US", {
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC",
+        });
+        const markers: NonNullable<SchoolDashboardData["currentMonthCalendar"]>["markers"] = [];
+        const todaySchedule: NonNullable<SchoolDashboardData["todaySchedule"]> = [];
+        for (const ev of agg.monthCalendarEvents) {
+          const evStart = ev.startDate;
+          const evEnd = ev.endDate;
+          if (evStart.getUTCFullYear() === istYear && evStart.getUTCMonth() === istMonth) {
+            markers.push({
+              day: evStart.getUTCDate(),
+              eventType: ev.eventType,
+              title: ev.title,
+            });
+          }
+          if (evStart < todayEnd && evEnd >= todayStart) {
+            todaySchedule.push({
+              id: ev.id,
+              timeLabel: ev.isAllDay ? "All Day" : ev.startTime || "Scheduled",
+              title: ev.title,
+              locationLabel: ev.classScope || ev.eventType,
+              status: "Ongoing",
+            });
+          }
+        }
+        base.currentMonthCalendar = {
+          year: istYear,
+          monthIndex: istMonth,
+          monthLabel,
+          daysInMonth,
+          firstDayWeekday,
+          todayDay: istDay,
+          markers,
+        };
+        base.todaySchedule = todaySchedule.slice(0, 6);
 
         // Upcoming examinations & school calendar events / notices
         const examEvents = agg.calendarEvents.filter((e) => e.eventType === "EXAM");
@@ -658,7 +827,7 @@ export const schoolDashboardService = {
       throw new TenantMismatchError("Access denied: requested school belongs to another tenant.");
     }
 
-    const cacheKey = `dashboard:v1:${user.id}`;
+    const cacheKey = `dashboard:v2:${user.id}`;
     const cached = await tenantCache.get<SchoolDashboardData>(school.id, cacheKey);
     if (isValidCachedDashboardData(cached, school.id)) {
       return { data: cached, cacheHit: true };
@@ -691,7 +860,7 @@ export const schoolDashboardService = {
       throw new TenantMismatchError("Access denied: requested school belongs to another tenant.");
     }
 
-    const cacheKey = user ? `dashboard:v1:${user.id}` : "dashboard:v1:anon";
+    const cacheKey = user ? `dashboard:v2:${user.id}` : "dashboard:v2:anon";
     const cached = await tenantCache.get<SchoolDashboardData>(school.id, cacheKey);
     if (isValidCachedDashboardData(cached, school.id)) {
       return cached;

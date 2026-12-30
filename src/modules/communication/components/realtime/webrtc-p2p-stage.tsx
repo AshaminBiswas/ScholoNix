@@ -1180,6 +1180,31 @@ export function WebRtcP2PStage({
 
   const showRemoteVideo =
     callType === "VIDEO" && remoteVideoAvailable && peerMediaState.videoEnabled;
+  const [controlsHidden, setControlsHidden] = useState(false);
+  const lastHiddenTapRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (callType !== "VIDEO" || chatOpen || settingsOpen) {
+      setControlsHidden(false);
+    }
+  }, [callType, chatOpen, settingsOpen]);
+
+  const handleVideoStageTap = useCallback(() => {
+    if (callType !== "VIDEO" || chatOpen || settingsOpen) return;
+    if (!controlsHidden) {
+      lastHiddenTapRef.current = 0;
+      setControlsHidden(true);
+      return;
+    }
+    const now = Date.now();
+    if (now - lastHiddenTapRef.current <= 350) {
+      lastHiddenTapRef.current = 0;
+      setControlsHidden(false);
+    } else {
+      lastHiddenTapRef.current = now;
+    }
+  }, [callType, chatOpen, settingsOpen, controlsHidden]);
+  const showControls = callType !== "VIDEO" || !controlsHidden;
 
   return (
     <div
@@ -1205,14 +1230,20 @@ export function WebRtcP2PStage({
             autoPlay
             playsInline
             muted={speakerMuted}
-            className={`h-full w-full object-cover transition-opacity duration-200 ${
+            onClick={handleVideoStageTap}
+            className={`h-full w-full cursor-pointer object-cover transition-opacity duration-200 ${
               showRemoteVideo ? "opacity-100" : "opacity-0"
             }`}
           />
         )}
 
         {(!showRemoteVideo || phase !== "CONNECTED" || connectionLabel !== "connected") && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-b from-[#F5F7FD] via-[#F0EBFE]/70 to-[#FCFDFE] p-6 text-center dark:from-[#090A1A] dark:via-[#141731] dark:to-[#090A1A]">
+          <div
+            onClick={callType === "VIDEO" ? handleVideoStageTap : undefined}
+            className={`absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-b from-[#F5F7FD] via-[#F0EBFE]/70 to-[#FCFDFE] p-6 text-center dark:from-[#090A1A] dark:via-[#141731] dark:to-[#090A1A] ${
+              callType === "VIDEO" ? "cursor-pointer" : ""
+            }`}
+          >
             <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-[#1535D9] to-[#6815F5] text-2xl font-extrabold text-white shadow-xl">
               {peerName.slice(0, 2).toUpperCase()}
               {phase === "RINGING" && (
@@ -1224,7 +1255,7 @@ export function WebRtcP2PStage({
                 {peerName}
               </p>
               <p className="mt-0.5 text-xs font-semibold uppercase tracking-wider text-[#6815F5] dark:text-cyan-300">
-                {peerRole} • P2P Direct WebRTC
+                {peerRole}
               </p>
             </div>
             <div className="inline-flex items-center gap-2 rounded-full border border-[#D6DBF0] bg-white/90 px-4 py-1.5 text-xs font-bold text-[#1B1D45] shadow-xs dark:border-[#272B4D] dark:bg-[#141731]/90 dark:text-[#DCE1F9]">
@@ -1233,10 +1264,10 @@ export function WebRtcP2PStage({
                   <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                   <span>
                     {callType === "AUDIO"
-                      ? "HD Encrypted Voice Active"
+                      ? "HD"
                       : peerMediaState.videoEnabled
-                        ? "Connected • Waiting for peer video frame"
-                        : "Connected • Peer camera is turned off"}
+                        ? "Connected · Waiting for peer video"
+                        : "Connected · Peer camera off"}
                   </span>
                 </>
               ) : phase === "RINGING" ? (
@@ -1249,8 +1280,8 @@ export function WebRtcP2PStage({
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-[#6815F5] dark:text-cyan-300" aria-hidden="true" />
                   <span>
                     {connectionLabel === "reconnecting"
-                      ? "Reconnecting P2P ICE / TURN path..."
-                      : "Establishing direct encrypted P2P connection..."}
+                      ? "Reconnecting..."
+                      : "Connecting..."}
                   </span>
                 </>
               )}
@@ -1462,6 +1493,7 @@ export function WebRtcP2PStage({
       </div>
 
       {/* Unified Bottom Menu Bar (All Call Controls at Bottom Line) */}
+      {showControls && (
       <nav
         aria-label="Call controls bottom menu bar"
         className="flex shrink-0 flex-wrap items-center justify-center gap-2 border-t-2 border-[#D6DBF0] bg-white/95 px-3 py-3 shadow-[0_-4px_20px_rgba(8,9,59,0.06)] backdrop-blur-xs sm:gap-3 sm:px-6 dark:border-[#272B4D] dark:bg-[#0D1036]/95"
@@ -1578,6 +1610,7 @@ export function WebRtcP2PStage({
           <span>End Call</span>
         </button>
       </nav>
+      )}
     </div>
   );
 }

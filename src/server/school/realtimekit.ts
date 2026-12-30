@@ -136,6 +136,7 @@ export async function issueRealtimeKitRoomSession(params: {
   userName: string;
   role: string;
   meetingIdOverride?: string | null;
+  forceNewMeeting?: boolean;
   fetchImpl?: typeof fetch;
 }): Promise<
   | (RealtimeKitCallSessionGrant & { isNewMeeting: boolean })
@@ -151,23 +152,29 @@ export async function issueRealtimeKitRoomSession(params: {
     };
   }
 
+  const normalizedRole = String(params.role || "").toUpperCase();
   const isGroupOrClass = params.roomType === "GROUP" || params.roomType === "CLASS";
   // In Group / Class calls only TEACHER holds host privileges; all other members join as participants.
   const isHostRole = isGroupOrClass
-    ? params.role === "TEACHER"
-    : params.role === "TEACHER" ||
-      params.role === "ADMIN" ||
-      params.role === "PRINCIPAL" ||
-      params.role === "STAFF" ||
-      params.role === "PLATFORM_SUPER_ADMIN" ||
-      params.role === "COMPANY_ADMIN";
+    ? normalizedRole === "TEACHER"
+    : normalizedRole === "TEACHER" ||
+      normalizedRole === "ADMIN" ||
+      normalizedRole === "PRINCIPAL" ||
+      normalizedRole === "STAFF" ||
+      normalizedRole === "PLATFORM_SUPER_ADMIN" ||
+      normalizedRole === "COMPANY_ADMIN";
   const presetName = isHostRole
     ? config.hostPreset || DEFAULT_REALTIMEKIT_HOST_PRESET
     : config.participantPreset || DEFAULT_REALTIMEKIT_PARTICIPANT_PRESET;
 
-  let meetingId =
-    params.meetingIdOverride?.trim() ||
-    (await resolveCachedRoomMeetingId(params.schoolId, params.roomId));
+  if (params.forceNewMeeting) {
+    await clearRoomMeetingCache(params.schoolId, params.roomId);
+  }
+
+  let meetingId = params.forceNewMeeting
+    ? null
+    : params.meetingIdOverride?.trim() ||
+      (await resolveCachedRoomMeetingId(params.schoolId, params.roomId));
   let isNewMeeting = false;
 
   if (meetingId) {

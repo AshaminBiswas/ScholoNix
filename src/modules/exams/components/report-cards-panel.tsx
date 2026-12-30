@@ -34,6 +34,7 @@ interface ReportCardsPanelProps {
   onSelectStudentId: (studentId: string) => void;
   onGenerateFeedback: (message: string) => void;
   onWorkspaceRefresh?: () => void;
+  onOpenThemeStudio?: () => void;
 }
 
 const CARD_SURFACE =
@@ -65,6 +66,7 @@ export function ReportCardsPanel({
   onSelectStudentId,
   onGenerateFeedback,
   onWorkspaceRefresh,
+  onOpenThemeStudio,
 }: ReportCardsPanelProps) {
   const firstClass = workspace.classes[0];
   const [subView, setSubView] = useState<"cards" | "themes">("cards");
@@ -226,7 +228,7 @@ export function ReportCardsPanel({
           </button>
           <button
             type="button"
-            onClick={() => setSubView("themes")}
+            onClick={() => (onOpenThemeStudio ? onOpenThemeStudio() : setSubView("themes"))}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-extrabold transition ${
               subView === "themes"
                 ? "bg-[#7A38E5] text-white shadow-xs"
@@ -674,7 +676,7 @@ export function ReportCardsPanel({
 
             <button
               type="button"
-              onClick={() => setSubView("themes")}
+              onClick={() => (onOpenThemeStudio ? onOpenThemeStudio() : setSubView("themes"))}
               className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] hover:border-[#7A38E5] dark:border-[#1E293B] dark:bg-[#0B1222] dark:text-[#F8FAFC]"
             >
               <Palette className="h-3 w-3 text-[#7A38E5]" />

@@ -890,21 +890,30 @@ export function ExamSettingsPanel({
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-12">
             <div className="space-y-3 text-xs sm:col-span-6">
-              <div className="grid grid-cols-2 items-center gap-2">
-                <label htmlFor="es-rc-template" className="font-semibold text-[#334155] dark:text-[#CBD5E1]">
-                  Report Card Template
-                </label>
-                <select
-                  id="es-rc-template"
-                  disabled={!canManageStructure}
-                  value={ext.reportCardTemplate}
-                  onChange={(e) => setExt((p) => ({ ...p, reportCardTemplate: e.target.value }))}
-                  className={INPUT_CLASS}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#7A38E5]/25 bg-violet-50/60 px-3 py-2.5 dark:border-[#29D8F5]/30 dark:bg-violet-950/30">
+                <div>
+                  <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                    Active Theme: {ext.reportCardTemplate || "Modern Indigo"}
+                  </p>
+                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                    Choose &amp; customize from 12 live print themes in Result Themes Studio.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (typeof window !== "undefined") {
+                      window.dispatchEvent(
+                        new CustomEvent("scholonix:workspace-tab", {
+                          detail: { nav: "exams", value: "themes" },
+                        }),
+                      );
+                    }
+                  }}
+                  className="shrink-0 rounded-xl bg-[#7A38E5] px-3 py-1.5 text-[11px] font-bold text-white hover:opacity-95 dark:bg-[#6D28D9]"
                 >
-                  <option value="Default Template">Default Template</option>
-                  <option value="Compact Template">Compact Template</option>
-                  <option value="Detailed CBSE">Detailed CBSE</option>
-                </select>
+                  Open Theme Studio &rarr;
+                </button>
               </div>
 
               <div className="flex items-center justify-between gap-2">

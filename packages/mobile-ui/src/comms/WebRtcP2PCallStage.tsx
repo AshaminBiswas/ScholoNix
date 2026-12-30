@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import {
   Camera,
+  ChevronUp,
   Headphones,
   MessageSquare,
   Mic,
@@ -47,6 +48,8 @@ export interface WebRtcP2PCallStageProps {
   socket?: CommsRealtimeClient | null;
   serverBaseUrl?: string;
   apiAuthToken?: string;
+  topInset?: number;
+  bottomInset?: number;
   speakerMuted?: boolean;
   onToggleSpeakerMute?: () => void;
   onOpenChat?: () => void;
@@ -142,6 +145,8 @@ export function WebRtcP2PCallStage({
   socket = null,
   serverBaseUrl,
   apiAuthToken,
+  topInset = 0,
+  bottomInset = 0,
   speakerMuted: externalSpeakerMuted,
   onToggleSpeakerMute,
   onOpenChat,
@@ -203,9 +208,12 @@ export function WebRtcP2PCallStage({
   } | null>(null);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [cameraMenuOpen, setCameraMenuOpen] = useState(false);
   const [audioInputs, setAudioInputs] = useState<MediaDeviceInfo[]>([]);
+  const [audioOutputs, setAudioOutputs] = useState<MediaDeviceInfo[]>([]);
   const [videoInputs, setVideoInputs] = useState<MediaDeviceInfo[]>([]);
   const [selectedAudioIn, setSelectedAudioIn] = useState("");
+  const [selectedAudioOut, setSelectedAudioOut] = useState("");
   const [selectedVideoIn, setSelectedVideoIn] = useState("");
 
   const speakerMuted = externalSpeakerMuted ?? internalSpeakerMuted;
@@ -297,6 +305,7 @@ export function WebRtcP2PCallStage({
     try {
       const devices = await navigator.mediaDevices.enumerateDevices();
       setAudioInputs(devices.filter((d) => d.kind === "audioinput"));
+      setAudioOutputs(devices.filter((d) => d.kind === "audiooutput"));
       setVideoInputs(devices.filter((d) => d.kind === "videoinput"));
     } catch {
       // Ignore
@@ -1084,6 +1093,20 @@ export function WebRtcP2PCallStage({
     [attachOrReplaceOutboundVideoTrack, facingMode],
   );
 
+  const handleSelectAudioOutput = useCallback(async (deviceId: string) => {
+    setSelectedAudioOut(deviceId);
+    const sink = (callType === "VIDEO" ? remoteVideoRef.current : remoteAudioRef.current) as
+      | (HTMLMediaElement & { setSinkId?: (id: string) => Promise<void> })
+      | null;
+    if (sink && typeof sink.setSinkId === "function") {
+      try {
+        await sink.setSinkId(deviceId || "default");
+      } catch {
+        // Browser may disallow sink switching on restricted origins
+      }
+    }
+  }, [callType]);
+
   const handleSelectAudioInput = useCallback(async (deviceId: string) => {
     setSelectedAudioIn(deviceId);
     if (!deviceId || typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) return;
@@ -1145,8 +1168,46 @@ export function WebRtcP2PCallStage({
     await handleRetryRealCamera(nextFacing);
   }, [facingMode, handleRetryRealCamera]);
 
+  const handleSelectCameraFacing = useCallback(
+    async (target: "user" | "environment") => {
+      setCameraMenuOpen(false);
+      setFacingMode(target);
+      await handleRetryRealCamera(target);
+    },
+    [handleRetryRealCamera],
+  );
+
   const showRemoteVideo =
     callType === "VIDEO" && remoteVideoAvailable && peerMediaState.videoEnabled;
+  const [controlsHidden, setControlsHidden] = useState(false);
+  const lastHiddenTapRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (callType !== "VIDEO" || chatOpen || settingsOpen) {
+      setControlsHidden(false);
+    }
+  }, [callType, chatOpen, settingsOpen]);
+
+  const handleVideoStageTap = useCallback(() => {
+    if (callType !== "VIDEO" || chatOpen || settingsOpen) return;
+    if (!controlsHidden) {
+      setCameraMenuOpen(false);
+      lastHiddenTapRef.current = 0;
+      setControlsHidden(true);
+      return;
+    }
+    const now = Date.now();
+    if (now - lastHiddenTapRef.current <= 350) {
+      lastHiddenTapRef.current = 0;
+      setControlsHidden(false);
+    } else {
+      lastHiddenTapRef.current = now;
+    }
+  }, [callType, chatOpen, settingsOpen, controlsHidden]);
+
+  const showControls = callType !== "VIDEO" || !controlsHidden;
+  const dockBottomOffset = Math.max(bottomInset, 14);
+  const pipBottomOffset = showControls ? dockBottomOffset + 82 : dockBottomOffset + 8;
 
   return (
     <View style={[styles.root, { backgroundColor: palette.bg }]}>
@@ -1173,17 +1234,23 @@ export function WebRtcP2PCallStage({
             autoPlay
             playsInline
             muted={speakerMuted}
+            onClick={handleVideoStageTap}
             style={{
               width: "100%",
               height: "100%",
               objectFit: "cover",
               opacity: showRemoteVideo ? 1 : 0,
+              cursor: "pointer",
             }}
           />
         )}
 
         {(!showRemoteVideo || phase !== "CONNECTED" || connState !== "connected") && (
-          <View style={[styles.avatarOverlay, { backgroundColor: palette.bg }]}>
+          <Pressable
+            onPress={callType === "VIDEO" ? handleVideoStageTap : undefined}
+            disabled={callType !== "VIDEO"}
+            style={[styles.avatarOverlay, { backgroundColor: palette.bg }]}
+          >
             <View style={[styles.avatarCircle, { backgroundColor: palette.accent }]}>
               <Text style={styles.avatarText}>{getInitials(title)}</Text>
             </View>
@@ -1200,22 +1267,38 @@ export function WebRtcP2PCallStage({
               <Text style={[styles.statusText, { color: palette.muted }]}>
                 {connState === "connected"
                   ? callType === "AUDIO"
-                    ? "HD Encrypted P2P Voice Active"
+                    ? "HD"
                     : peerMediaState.videoEnabled
-                      ? "Connected • Waiting for peer video"
-                      : "Connected • Peer camera is off"
+                      ? "Connected · Waiting for video"
+                      : "Connected · Camera off"
                   : phase === "RINGING"
                     ? `Ringing ${title}...`
                     : connState === "reconnecting"
-                      ? "Reconnecting P2P ICE / TURN..."
-                      : "Connecting direct P2P WebRTC..."}
+                      ? "Reconnecting..."
+                      : "Connecting..."}
               </Text>
             </View>
             {peerMediaState.audioMuted && connState === "connected" ? (
               <Text style={styles.mutedBadge}>{title} is muted</Text>
             ) : null}
-          </View>
+          </Pressable>
         )}
+
+        {/* Top-Right Compact Settings Icon (keeps Bottom Bar strictly 5 buttons) */}
+        {showControls ? (
+          <Pressable
+            onPress={() => {
+              setCameraMenuOpen(false);
+              void refreshDevices();
+              setSettingsOpen((prev) => !prev);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Call settings"
+            style={[styles.topRightSettingsBtn, { top: topInset + 10 }]}
+          >
+            <Settings size={17} color="#FFFFFF" />
+          </Pressable>
+        ) : null}
 
         {samePcEchoGuardActive && speakerMuted ? (
           <View style={styles.echoGuardBanner}>
@@ -1285,7 +1368,11 @@ export function WebRtcP2PCallStage({
           <View
             style={[
               styles.settingsPopover,
-              { backgroundColor: palette.surface, borderColor: palette.border },
+              {
+                bottom: pipBottomOffset,
+                backgroundColor: palette.surface,
+                borderColor: palette.border,
+              },
             ]}
           >
             <View style={styles.settingsHeader}>
@@ -1316,6 +1403,33 @@ export function WebRtcP2PCallStage({
                 audioInputs.map((d, idx) => (
                   <option key={d.deviceId || idx} value={d.deviceId}>
                     {d.label || `Microphone ${idx + 1}`}
+                  </option>
+                ))
+              )}
+            </select>
+
+            <Text style={[styles.settingsLabel, { color: palette.muted, marginTop: 8 }]}>
+              Speaker / Bluetooth Output
+            </Text>
+            <select
+              value={selectedAudioOut}
+              onChange={(e) => void handleSelectAudioOutput(e.target.value)}
+              style={{
+                width: "100%",
+                padding: 8,
+                borderRadius: 10,
+                border: `1px solid ${palette.border}`,
+                backgroundColor: palette.bg,
+                color: palette.text,
+                fontSize: 12,
+              }}
+            >
+              {audioOutputs.length === 0 ? (
+                <option value="">System Default (Bluetooth / Speaker)</option>
+              ) : (
+                audioOutputs.map((d, idx) => (
+                  <option key={d.deviceId || idx} value={d.deviceId}>
+                    {d.label || `Audio Output ${idx + 1}`}
                   </option>
                 ))
               )}
@@ -1377,7 +1491,7 @@ export function WebRtcP2PCallStage({
         ) : null}
 
         {callType === "VIDEO" ? (
-          <View style={[styles.pipBox, { borderColor: palette.border }]}>
+          <View style={[styles.pipBox, { bottom: pipBottomOffset, borderColor: "rgba(255,255,255,0.3)" }]}>
             <video
               ref={localVideoRef}
               autoPlay
@@ -1387,7 +1501,7 @@ export function WebRtcP2PCallStage({
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
-                transform: usingSyntheticCam ? undefined : "scaleX(-1)",
+                transform: usingSyntheticCam || facingMode === "environment" ? undefined : "scaleX(-1)",
                 opacity: cameraEnabled ? 1 : 0,
               }}
             />
@@ -1396,7 +1510,16 @@ export function WebRtcP2PCallStage({
                 <VideoOff size={18} color="#FB7185" />
                 <Text style={styles.pipOffText}>Cam Off</Text>
               </View>
-            ) : null}
+            ) : (
+              <Pressable
+                onPress={() => void handleSwitchCamera()}
+                accessibilityRole="button"
+                accessibilityLabel="Flip camera"
+                style={styles.pipFlipBtn}
+              >
+                <RefreshCw size={13} color="#FFFFFF" />
+              </Pressable>
+            )}
             <View style={styles.pipLabelWrap}>
               <Text style={styles.pipLabelText}>
                 {usingSyntheticCam ? "You (Virtual Cam)" : "You"}
@@ -1404,79 +1527,94 @@ export function WebRtcP2PCallStage({
             </View>
           </View>
         ) : null}
+
+        {callType === "VIDEO" && cameraMenuOpen ? (
+          <View style={[styles.cameraMenuPopover, { bottom: pipBottomOffset }]}>
+            <Pressable
+              onPress={() => void handleSelectCameraFacing("user")}
+              style={[
+                styles.cameraMenuItem,
+                facingMode === "user" && cameraEnabled ? styles.cameraMenuItemActive : null,
+              ]}
+            >
+              <Text style={styles.cameraMenuItemText}>Front Camera</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => void handleSelectCameraFacing("environment")}
+              style={[
+                styles.cameraMenuItem,
+                facingMode === "environment" && cameraEnabled ? styles.cameraMenuItemActive : null,
+              ]}
+            >
+              <Text style={styles.cameraMenuItemText}>Back Camera</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => {
+                setCameraMenuOpen(false);
+                void handleToggleCamera();
+              }}
+              style={styles.cameraMenuItem}
+            >
+              <Text
+                style={[
+                  styles.cameraMenuItemText,
+                  { color: cameraEnabled ? "#FCA5A5" : "#6EE7B7" },
+                ]}
+              >
+                {cameraEnabled ? "Turn Off Camera" : "Turn On Camera"}
+              </Text>
+            </Pressable>
+          </View>
+        ) : null}
       </View>
 
-      {/* Unified Bottom Menu Bar */}
-      <View
-        style={[
-          styles.dock,
-          { backgroundColor: palette.dock, borderTopColor: palette.border },
-        ]}
-      >
+      {/* Floating Translucent 5-Button Overlay Bar (Mute, Camera, Speaker, Chat, End) */}
+      {showControls ? (
+      <View style={[styles.dock, { bottom: dockBottomOffset }]}>
         <Pressable
           onPress={handleToggleMic}
           accessibilityRole="button"
           accessibilityLabel={micMuted ? "Unmute microphone" : "Mute microphone"}
           style={[
             styles.ctrlBtn,
-            {
-              backgroundColor: micMuted ? "#E11D48" : palette.pillBg,
-              borderColor: micMuted ? "#E11D48" : palette.border,
-            },
+            { backgroundColor: micMuted ? "#E11D48" : "rgba(255,255,255,0.16)" },
           ]}
         >
-          {micMuted ? (
-            <MicOff size={17} color="#FFFFFF" />
-          ) : (
-            <Mic size={17} color={palette.text} />
-          )}
-          <Text style={[styles.ctrlLabel, { color: micMuted ? "#FFFFFF" : palette.text }]}>
-            {micMuted ? "Unmute" : "Mute"}
-          </Text>
+          {micMuted ? <MicOff size={18} color="#FFFFFF" /> : <Mic size={18} color="#FFFFFF" />}
+          <Text style={styles.ctrlLabel}>{micMuted ? "Unmute" : "Mute"}</Text>
         </Pressable>
 
         {callType === "VIDEO" ? (
-          <>
+          <View style={styles.cameraBtnWrap}>
             <Pressable
-              onPress={() => void handleToggleCamera()}
+              onPress={() => {
+                setCameraMenuOpen(false);
+                void handleToggleCamera();
+              }}
+              onLongPress={() => setCameraMenuOpen((prev) => !prev)}
               accessibilityRole="button"
               accessibilityLabel={cameraEnabled ? "Turn camera off" : "Turn camera on"}
               style={[
                 styles.ctrlBtn,
-                {
-                  backgroundColor: !cameraEnabled ? "#D97706" : palette.pillBg,
-                  borderColor: !cameraEnabled ? "#D97706" : palette.border,
-                },
+                { backgroundColor: !cameraEnabled ? "#D97706" : "rgba(255,255,255,0.16)" },
               ]}
             >
               {cameraEnabled ? (
-                <Video size={17} color={palette.text} />
+                <Video size={18} color="#FFFFFF" />
               ) : (
-                <VideoOff size={17} color="#FFFFFF" />
+                <VideoOff size={18} color="#FFFFFF" />
               )}
-              <Text
-                style={[
-                  styles.ctrlLabel,
-                  { color: !cameraEnabled ? "#FFFFFF" : palette.text },
-                ]}
-              >
-                {cameraEnabled ? "Camera" : "Cam Off"}
-              </Text>
+              <Text style={styles.ctrlLabel}>{cameraEnabled ? "Camera" : "Cam Off"}</Text>
             </Pressable>
-
             <Pressable
-              onPress={() => void handleSwitchCamera()}
+              onPress={() => setCameraMenuOpen((prev) => !prev)}
               accessibilityRole="button"
-              accessibilityLabel="Switch camera"
-              style={[
-                styles.ctrlBtn,
-                { backgroundColor: palette.pillBg, borderColor: palette.border },
-              ]}
+              accessibilityLabel="Camera options: front or back"
+              style={styles.cameraCaretBtn}
             >
-              <RefreshCw size={16} color={palette.text} />
-              <Text style={[styles.ctrlLabel, { color: palette.text }]}>Flip</Text>
+              <ChevronUp size={11} color="#FFFFFF" />
             </Pressable>
-          </>
+          </View>
         ) : null}
 
         <Pressable
@@ -1486,19 +1624,18 @@ export function WebRtcP2PCallStage({
           style={[
             styles.ctrlBtn,
             {
-              backgroundColor: speakerMuted ? "#D97706" : palette.pillBg,
-              borderColor: speakerMuted ? "#D97706" : palette.border,
+              backgroundColor: speakerMuted
+                ? "#D97706"
+                : "rgba(255,255,255,0.16)",
             },
           ]}
         >
           {speakerMuted ? (
-            <VolumeX size={17} color="#FFFFFF" />
+            <VolumeX size={18} color="#FFFFFF" />
           ) : (
-            <Volume2 size={17} color={palette.text} />
+            <Volume2 size={18} color="#FFFFFF" />
           )}
-          <Text style={[styles.ctrlLabel, { color: speakerMuted ? "#FFFFFF" : palette.text }]}>
-            {speakerMuted ? "Speaker Off" : "Speaker"}
-          </Text>
+          <Text style={styles.ctrlLabel}>{speakerMuted ? "Muted" : "Speaker"}</Text>
         </Pressable>
 
         {onOpenChat ? (
@@ -1509,49 +1646,26 @@ export function WebRtcP2PCallStage({
             style={[
               styles.ctrlBtn,
               {
-                backgroundColor: chatOpen ? "#6815F5" : palette.pillBg,
-                borderColor: chatOpen ? "#6815F5" : palette.border,
+                backgroundColor: chatOpen ? "#6815F5" : "rgba(255,255,255,0.16)",
               },
             ]}
           >
-            <MessageSquare size={16} color={chatOpen ? "#FFFFFF" : palette.text} />
-            <Text style={[styles.ctrlLabel, { color: chatOpen ? "#FFFFFF" : palette.text }]}>
-              Chat
-            </Text>
+            <MessageSquare size={17} color="#FFFFFF" />
+            <Text style={styles.ctrlLabel}>Chat</Text>
           </Pressable>
         ) : null}
-
-        <Pressable
-          onPress={() => {
-            void refreshDevices();
-            setSettingsOpen((prev) => !prev);
-          }}
-          accessibilityRole="button"
-          accessibilityLabel="Call settings"
-          style={[
-            styles.ctrlBtn,
-            {
-              backgroundColor: settingsOpen ? "#6815F5" : palette.pillBg,
-              borderColor: settingsOpen ? "#6815F5" : palette.border,
-            },
-          ]}
-        >
-          <Settings size={16} color={settingsOpen ? "#FFFFFF" : palette.text} />
-          <Text style={[styles.ctrlLabel, { color: settingsOpen ? "#FFFFFF" : palette.text }]}>
-            Settings
-          </Text>
-        </Pressable>
 
         <Pressable
           onPress={() => onEndCallRef.current("USER_HANGUP")}
           accessibilityRole="button"
           accessibilityLabel="End call"
-          style={[styles.ctrlBtn, { backgroundColor: "#E11D48", borderColor: "#E11D48" }]}
+          style={[styles.ctrlBtn, { backgroundColor: "#E11D48" }]}
         >
-          <PhoneOff size={17} color="#FFFFFF" />
-          <Text style={[styles.ctrlLabel, { color: "#FFFFFF" }]}>End</Text>
+          <PhoneOff size={18} color="#FFFFFF" />
+          <Text style={styles.ctrlLabel}>End</Text>
         </Pressable>
       </View>
+      ) : null}
     </View>
   );
 }
@@ -1754,10 +1868,22 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     fontWeight: "700",
   },
+  topRightSettingsBtn: {
+    position: "absolute",
+    right: 14,
+    zIndex: 30,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: "rgba(7,9,34,0.58)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.22)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   pipBox: {
     position: "absolute",
     right: 14,
-    bottom: 14,
     zIndex: 18,
     width: 156,
     height: 112,
@@ -1765,6 +1891,45 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     overflow: "hidden",
     backgroundColor: "#141731",
+  },
+  pipFlipBtn: {
+    position: "absolute",
+    top: 6,
+    right: 6,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: "rgba(7,9,34,0.7)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.28)",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 4,
+  },
+  cameraMenuPopover: {
+    position: "absolute",
+    alignSelf: "center",
+    zIndex: 28,
+    minWidth: 184,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.2)",
+    backgroundColor: "rgba(11,15,36,0.92)",
+    padding: 6,
+    gap: 4,
+  },
+  cameraMenuItem: {
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 10,
+  },
+  cameraMenuItemActive: {
+    backgroundColor: "rgba(139,92,246,0.38)",
+  },
+  cameraMenuItemText: {
+    color: "#FFFFFF",
+    fontSize: 12.5,
+    fontWeight: "700",
   },
   pipOffOverlay: {
     position: "absolute",
@@ -1797,26 +1962,53 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   dock: {
+    position: "absolute",
+    left: 14,
+    right: 14,
+    zIndex: 24,
     flexDirection: "row",
-    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.18)",
+    backgroundColor: "rgba(7,9,34,0.72)",
+  },
+  cameraBtnWrap: {
+    position: "relative",
+    flex: 1,
+    maxWidth: 72,
+  },
+  cameraCaretBtn: {
+    position: "absolute",
+    top: -4,
+    right: 2,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: "rgba(15,23,42,0.92)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.32)",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    borderTopWidth: 2,
   },
   ctrlBtn: {
-    flexDirection: "row",
+    flex: 1,
+    maxWidth: 72,
+    minWidth: 50,
+    flexDirection: "column",
     alignItems: "center",
-    gap: 6,
-    borderWidth: 1,
-    borderRadius: 14,
-    paddingHorizontal: 13,
+    justifyContent: "center",
+    gap: 3,
+    borderRadius: 16,
+    paddingHorizontal: 6,
     paddingVertical: 9,
   },
   ctrlLabel: {
-    fontSize: 12,
+    color: "#FFFFFF",
+    fontSize: 10,
     fontWeight: "700",
   },
 });

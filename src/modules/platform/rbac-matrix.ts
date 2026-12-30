@@ -22,6 +22,7 @@ export const PLATFORM_ROLE_MATRIX = {
   EMPLOYEES_MANAGE: ["SUPER_ADMIN", "OPERATIONS"],
   SUPPORT_RESPOND: ["SUPER_ADMIN", "OPERATIONS", "BILLING_MANAGER", "SUPPORT_AGENT"],
   AUDIT_VIEW: ["SUPER_ADMIN", "OPERATIONS", "BILLING_MANAGER"],
+  ANALYTICS_VIEW: ["SUPER_ADMIN", "OPERATIONS", "BILLING_MANAGER"],
 } as const satisfies Record<string, readonly PlatformAdminRoleValue[]>;
 
 export type PlatformRbacAction = keyof typeof PLATFORM_ROLE_MATRIX;
@@ -39,6 +40,7 @@ export function canPlatformRole(
 }
 
 const TAB_ALLOWED_ROLES: Partial<Record<PlatformTab, readonly PlatformAdminRoleValue[]>> = {
+  analytics: ["SUPER_ADMIN", "OPERATIONS", "BILLING_MANAGER"],
   admins: ["SUPER_ADMIN"],
   audit: ["SUPER_ADMIN", "OPERATIONS", "BILLING_MANAGER"],
   employees: ["SUPER_ADMIN", "OPERATIONS"],

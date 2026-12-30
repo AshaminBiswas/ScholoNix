@@ -1,5 +1,16 @@
-import { DeviceEventEmitter, NativeModules, Platform } from "react-native";
+import { DeviceEventEmitter, NativeModules, PermissionsAndroid, Platform } from "react-native";
 import { installNativeCallBridge, setBridgePreferredSpeaker } from "./rn-call-bridge";
+
+export type CallAudioRoute = "bluetooth" | "speaker" | "earpiece" | "wired";
+export type CallAudioRouteRequest = "auto" | "bluetooth" | "speaker" | "earpiece";
+
+export interface CallAudioRouteState {
+  route: CallAudioRoute;
+  bluetoothAvailable: boolean;
+  bluetoothName: string | null;
+  wiredAvailable: boolean;
+  bluetoothPermissionGranted: boolean;
+}
 
 /**
  * Configures native call audio routing without hijacking Android `AudioManager` into `MODE_NORMAL`.
@@ -10,13 +21,15 @@ import { installNativeCallBridge, setBridgePreferredSpeaker } from "./rn-call-br
  * buzzing/static feedback loops.
  *
  * Primary path: `NativeModules.ScholoNixCallAudio` (installed by `webrtc-audio-plugin.js`), which
- * holds `MODE_IN_COMMUNICATION`, acquires transient voice focus, and switches speaker vs earpiece
- * while respecting connected Bluetooth/wired headsets.
+ * holds `MODE_IN_COMMUNICATION`, acquires transient voice focus, handles Bluetooth SCO/BLE & wired
+ * headsets live, and switches speaker vs earpiece while respecting connected headsets.
  * Fallback path: `react-native-incall-manager` if present in a custom native build.
  */
 interface ScholoNixCallAudioLike {
   start?: (preferSpeaker: boolean) => void;
   setSpeakerOn?: (speakerOn: boolean) => void;
+  setAudioRoute?: (route: CallAudioRouteRequest) => void;
+  getAudioRouteState?: () => Promise<Partial<CallAudioRouteState>>;
   setCallForegroundInfo?: (title: string, isVideo: boolean) => void;
   clearCallForegroundInfo?: () => void;
   enterPictureInPicture?: (isVideo: boolean) => void;
@@ -110,7 +123,11 @@ export async function setCallSpeakerMode(speakerOn: boolean): Promise<void> {
   const snx = getNativeCallAudio();
   if (snx) {
     try {
-      snx.setSpeakerOn?.(speakerOn);
+      if (typeof snx.setAudioRoute === "function") {
+        snx.setAudioRoute(speakerOn ? "speaker" : "auto");
+      } else {
+        snx.setSpeakerOn?.(speakerOn);
+      }
     } catch {
       // Ignore routing errors
     }
@@ -126,6 +143,115 @@ export async function setCallSpeakerMode(speakerOn: boolean): Promise<void> {
   } catch {
     // Ignore when native call manager isn't linked
   }
+}
+
+/**
+ * Requests Android 12+ (API 31+) runtime BLUETOOTH_CONNECT permission on demand
+ * when a user taps the Bluetooth audio button during a call.
+ */
+export async function ensureBluetoothConnectPermission(): Promise<boolean> {
+  if (Platform.OS !== "android") return true;
+  const sdk = typeof Platform.Version === "number" ? Platform.Version : Number(Platform.Version) || 0;
+  if (sdk < 31) return true;
+  const perm = "android.permission.BLUETOOTH_CONNECT" as Parameters<
+    typeof PermissionsAndroid.check
+  >[0];
+  try {
+    const already = await PermissionsAndroid.check(perm);
+    if (already) return true;
+    const res = await PermissionsAndroid.request(perm, {
+      title: "Bluetooth Call Audio",
+      message: "Allow Nearby Devices access so call audio can route to your Bluetooth headset or earbuds.",
+      buttonPositive: "Allow",
+      buttonNegative: "Not Now",
+    });
+    return res === PermissionsAndroid.RESULTS.GRANTED;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Explicitly routes active call audio (`bluetooth`, `speaker`, `earpiece`, or `auto`).
+ * In `auto` mode connected Bluetooth wins over wired headsets, speaker, and earpiece.
+ */
+export async function setCallAudioRoute(route: CallAudioRouteRequest): Promise<void> {
+  if (Platform.OS === "web") return;
+  if (route === "speaker") setBridgePreferredSpeaker(true);
+  else if (route === "earpiece" || route === "bluetooth") setBridgePreferredSpeaker(false);
+
+  const snx = getNativeCallAudio();
+  if (snx) {
+    try {
+      if (typeof snx.setAudioRoute === "function") {
+        snx.setAudioRoute(route);
+      } else {
+        snx.setSpeakerOn?.(route === "speaker");
+      }
+    } catch {
+      // Ignore routing errors
+    }
+    return;
+  }
+
+  const found = getInCallManager();
+  if (!found) return;
+  const { mgr, numericForceFlag } = found;
+  try {
+    const useSpeaker = route === "speaker";
+    mgr.setSpeakerphoneOn?.(useSpeaker);
+    mgr.setForceSpeakerphoneOn?.(numericForceFlag ? (useSpeaker ? 1 : -1) : useSpeaker);
+  } catch {
+    // Ignore when native call manager isn't linked
+  }
+}
+
+function normalizeAudioRouteState(
+  raw?: Partial<CallAudioRouteState> | null,
+): CallAudioRouteState {
+  const validRoute: CallAudioRoute =
+    raw?.route === "bluetooth" ||
+    raw?.route === "speaker" ||
+    raw?.route === "wired" ||
+    raw?.route === "earpiece"
+      ? raw.route
+      : "earpiece";
+  return {
+    route: validRoute,
+    bluetoothAvailable: Boolean(raw?.bluetoothAvailable),
+    bluetoothName: typeof raw?.bluetoothName === "string" && raw.bluetoothName.trim()
+      ? raw.bluetoothName.trim()
+      : null,
+    wiredAvailable: Boolean(raw?.wiredAvailable),
+    bluetoothPermissionGranted: raw?.bluetoothPermissionGranted !== false,
+  };
+}
+
+export async function getCallAudioRouteState(): Promise<CallAudioRouteState | null> {
+  if (Platform.OS !== "android") return null;
+  const snx = getNativeCallAudio();
+  if (!snx?.getAudioRouteState) return null;
+  try {
+    const raw = await snx.getAudioRouteState();
+    return normalizeAudioRouteState(raw);
+  } catch {
+    return null;
+  }
+}
+
+export function subscribeCallAudioRoute(
+  onChange: (state: CallAudioRouteState) => void,
+): () => void {
+  if (Platform.OS !== "android") return () => {};
+  const sub = DeviceEventEmitter.addListener(
+    "ScholoNixAudioRouteChanged",
+    (raw: Partial<CallAudioRouteState> | undefined) => {
+      onChange(normalizeAudioRouteState(raw));
+    },
+  );
+  return () => {
+    sub.remove();
+  };
 }
 
 /**

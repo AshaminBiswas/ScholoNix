@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Activity,
@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   CheckSquare,
   ChevronDown,
+  ChevronRight,
   ChevronsLeft,
   ChevronsRight,
   CreditCard,
@@ -29,6 +30,7 @@ import {
   LogOut,
   Megaphone,
   Menu,
+  Plus,
   Receipt,
   Search,
   Settings,
@@ -41,7 +43,6 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import type {
   PlatformAdminRoleValue,
   PlatformOverviewData,
@@ -57,9 +58,14 @@ import {
   type SchoolSubTab,
 } from "@/modules/platform/routing";
 import { canAccessPlatformTab } from "@/modules/platform/rbac-matrix";
+import {
+  BUSINESS_ANALYTICS_SECTIONS,
+  type BusinessAnalyticsSection,
+} from "@/modules/platform/analytics-types";
 import type { PlansSubView } from "./platform-plans-management-tab";
 import type { EmployeesSubView } from "./platform-employees-tab";
 import { PlatformTabErrorBoundary } from "./platform-tab-error-boundary";
+import { PlatformOverviewTab } from "./platform-overview-tab";
 import { formatDateShort } from "./platform-shared";
 
 function PlatformTabSkeleton() {
@@ -67,23 +73,19 @@ function PlatformTabSkeleton() {
     <div
       role="status"
       aria-label="Loading module"
-      className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white/80 p-6 dark:border-[#1E293B] dark:bg-[#0F172A]/70"
+      className="space-y-4 rounded-[16px] border border-[#E5E7F2] bg-white p-6 dark:border-[#29304D] dark:bg-[#11152D]"
     >
-      <div className="h-5 w-48 animate-pulse rounded-lg bg-[#E2E8F0] dark:bg-[#1E293B]" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="h-24 animate-pulse rounded-xl bg-[#F1F5F9] dark:bg-[#1E293B]/70" />
-        <div className="h-24 animate-pulse rounded-xl bg-[#F1F5F9] dark:bg-[#1E293B]/70" />
-        <div className="h-24 animate-pulse rounded-xl bg-[#F1F5F9] dark:bg-[#1E293B]/70" />
+      <div className="h-5 w-48 animate-pulse rounded-[8px] bg-[#E5E7F2] dark:bg-[#151933]" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="h-24 animate-pulse rounded-[12px] bg-[#F5F6FC] dark:bg-[#151933]" />
+        <div className="h-24 animate-pulse rounded-[12px] bg-[#F5F6FC] dark:bg-[#151933]" />
+        <div className="h-24 animate-pulse rounded-[12px] bg-[#F5F6FC] dark:bg-[#151933]" />
       </div>
-      <div className="h-44 animate-pulse rounded-xl bg-[#F1F5F9] dark:bg-[#1E293B]/60" />
+      <div className="h-44 animate-pulse rounded-[12px] bg-[#F5F6FC] dark:bg-[#151933]" />
     </div>
   );
 }
 
-const PlatformOverviewTab = dynamic(
-  () => import("./platform-overview-tab").then((m) => m.PlatformOverviewTab),
-  { loading: () => <PlatformTabSkeleton /> },
-);
 const PlatformSchoolsTab = dynamic(
   () => import("./platform-schools-tab").then((m) => m.PlatformSchoolsTab),
   { loading: () => <PlatformTabSkeleton /> },
@@ -152,6 +154,13 @@ const PlatformCommsPanel = dynamic(
   () => import("./platform-comms-panel").then((m) => m.PlatformCommsPanel),
   { loading: () => <PlatformTabSkeleton /> },
 );
+const PlatformBusinessAnalyticsTab = dynamic(
+  () =>
+    import("./platform-business-analytics-tab").then(
+      (m) => m.PlatformBusinessAnalyticsTab,
+    ),
+  { loading: () => <PlatformTabSkeleton /> },
+);
 
 interface CompanyAdminPanelProps {
   adminUser: {
@@ -169,6 +178,36 @@ interface CompanyAdminPanelProps {
 }
 
 const SIDEBAR_STORAGE_KEY = "snx_platform_sidebar_collapsed";
+
+const TAB_BREADCRUMB: Record<PlatformTab, { section: string; label: string }> = {
+  overview: { section: "Overview", label: "Company Master Dashboard" },
+  analytics: { section: "Overview", label: "Business Analytics" },
+  employees: { section: "Company Operations", label: "Employees" },
+  recruitment: { section: "Company Operations", label: "Recruitment" },
+  attendance: { section: "Company Operations", label: "Attendance" },
+  leaves: { section: "Company Operations", label: "Leave & Holidays" },
+  payroll: { section: "Company Operations", label: "Payroll" },
+  expenses: { section: "Company Operations", label: "Expenses" },
+  projects: { section: "Overview", label: "Projects" },
+  tasks: { section: "Overview", label: "Tasks" },
+  schools: { section: "Customer Management", label: "Schools" },
+  academics: { section: "Customer Management", label: "Academics & Tree" },
+  students: { section: "Customer Management", label: "Students" },
+  parents: { section: "Customer Management", label: "Parents & Guardians" },
+  promotions: { section: "Customer Management", label: "Promotions" },
+  users: { section: "Customer Management", label: "Global Users" },
+  sales: { section: "Subscriptions & Billing", label: "Sales & Invoicing" },
+  billing: { section: "Subscriptions & Billing", label: "Plans & Billing" },
+  documents: { section: "Company Operations", label: "Documents" },
+  reports: { section: "Company Operations", label: "Reports" },
+  comms: { section: "Sales & Support", label: "Comms & Live Calls" },
+  support: { section: "Sales & Support", label: "Support & Feedback" },
+  announcements: { section: "Sales & Support", label: "Announcements" },
+  admins: { section: "Platform & Security", label: "Company Admins" },
+  audit: { section: "Platform & Security", label: "Audit & Health" },
+  fleet: { section: "Platform & Security", label: "Live Fleet Monitor" },
+  settings: { section: "Platform & Security", label: "System Settings" },
+};
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -188,13 +227,20 @@ export function CompanyAdminPanel({
   const basePath = normalizePlatformBasePath(adminBasePath);
   const [activeTab, setActiveTab] = useState<PlatformTab>(initialRoute?.tab ?? "overview");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarFilter, setSidebarFilter] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [clientsMenuOpen, setClientsMenuOpen] = useState(true);
-  const [billingMenuOpen, setBillingMenuOpen] = useState(
-    initialRoute?.tab === "billing",
+  const [analyticsMenuOpen, setAnalyticsMenuOpen] = useState(
+    initialRoute?.tab === "analytics",
   );
+  const [analyticsSection, setAnalyticsSection] = useState<BusinessAnalyticsSection>(
+    initialRoute?.analyticsSection ?? "overview",
+  );
+  const [billingMenuOpen, setBillingMenuOpen] = useState(initialRoute?.tab === "billing");
   const [securityMenuOpen, setSecurityMenuOpen] = useState(
-    initialRoute?.tab === "admins" || initialRoute?.tab === "audit",
+    initialRoute?.tab === "admins" ||
+      initialRoute?.tab === "audit" ||
+      initialRoute?.tab === "fleet",
   );
 
   const [periodDays, setPeriodDays] = useState<PlatformOverviewPeriodDays>(
@@ -215,12 +261,15 @@ export function CompanyAdminPanel({
   const [toast, setToast] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const [quickSearchOpen, setQuickSearchOpen] = useState(false);
+  const [quickCreateOpen, setQuickCreateOpen] = useState(false);
   const [quickQuery, setQuickQuery] = useState("");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [provisionModalOpen, setProvisionModalOpen] = useState(false);
   const [employeesSubView, setEmployeesSubView] = useState<EmployeesSubView>("all");
   const [plansSubView, setPlansSubView] = useState<PlansSubView>("plans");
+
+  const headerMenusRef = useRef<HTMLDivElement>(null);
 
   const showToast = (type: "success" | "error", text: string) => {
     setToast({ type, text });
@@ -254,12 +303,25 @@ export function CompanyAdminPanel({
         setQuickSearchOpen((prev) => !prev);
       } else if (e.key === "Escape") {
         setQuickSearchOpen(false);
+        setQuickCreateOpen(false);
+        setNotificationsOpen(false);
+        setProfileMenuOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (headerMenusRef.current && !headerMenusRef.current.contains(e.target as Node)) {
+        setQuickCreateOpen(false);
         setNotificationsOpen(false);
         setProfileMenuOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
   }, []);
 
   const refreshOverview = async (targetDays: PlatformOverviewPeriodDays = periodDays) => {
@@ -347,8 +409,14 @@ export function CompanyAdminPanel({
       setSchoolSubTab(parsed.schoolSubTab);
       setSelectedStudentId(parsed.studentId);
       if (parsed.tab === "schools" || parsed.tab === "users") setClientsMenuOpen(true);
+      if (parsed.tab === "analytics") {
+        setAnalyticsMenuOpen(true);
+        setAnalyticsSection(parsed.analyticsSection ?? "overview");
+      }
       if (parsed.tab === "billing") setBillingMenuOpen(true);
-      if (parsed.tab === "admins" || parsed.tab === "audit") setSecurityMenuOpen(true);
+      if (parsed.tab === "admins" || parsed.tab === "audit" || parsed.tab === "fleet") {
+        setSecurityMenuOpen(true);
+      }
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
@@ -418,16 +486,33 @@ export function CompanyAdminPanel({
     } else if (tab === "users") {
       setClientsMenuOpen(true);
     }
+    if (tab === "analytics") setAnalyticsMenuOpen(true);
     if (tab === "billing") setBillingMenuOpen(true);
-    if (tab === "admins" || tab === "audit") setSecurityMenuOpen(true);
+    if (tab === "admins" || tab === "audit" || tab === "fleet") setSecurityMenuOpen(true);
     setMobileMenuOpen(false);
     setNotificationsOpen(false);
     setProfileMenuOpen(false);
+    setQuickCreateOpen(false);
     syncBrowserRoute({
       tab,
       schoolId: tab === "schools" ? clearedSchool : null,
       schoolSubTab: "all",
       studentId: null,
+      analyticsSection: tab === "analytics" ? analyticsSection : undefined,
+    });
+  };
+
+  const navigateAnalyticsSection = (section: BusinessAnalyticsSection) => {
+    setActiveTab("analytics");
+    setAnalyticsSection(section);
+    setAnalyticsMenuOpen(true);
+    setMobileMenuOpen(false);
+    syncBrowserRoute({
+      tab: "analytics",
+      schoolId: null,
+      schoolSubTab: "all",
+      studentId: null,
+      analyticsSection: section,
     });
   };
 
@@ -435,383 +520,348 @@ export function CompanyAdminPanel({
     (overview.kpis.trialsExpiringNext7Days ?? overview.expiringTrials.length) +
     overview.kpis.openSupportTickets;
 
-  const navBtnCls = (isActive: boolean) =>
-    `w-full flex items-center justify-between gap-2.5 rounded-[12px] px-3 py-2 text-xs font-bold transition cursor-pointer ${
+  const filterNorm = sidebarFilter.trim().toLowerCase();
+  const matchesFilter = (label: string) => !filterNorm || label.toLowerCase().includes(filterNorm);
+
+  const navBtnCls = (isActive: boolean, collapsed?: boolean) =>
+    `w-full flex items-center ${
+      collapsed ? "justify-center px-2" : "justify-between px-3"
+    } gap-2.5 h-10 rounded-[10px] text-[13px] font-medium transition-colors duration-[120ms] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2400FF] dark:focus-visible:ring-[#635BFF] ${
       isActive
-        ? "bg-gradient-to-r from-[#1FA2FF] via-[#7A38E5] to-[#4666E5] text-white shadow-[0_6px_16px_rgba(122,56,229,0.28)]"
-        : "text-[#383A63] hover:bg-white/80 hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#162036] dark:hover:text-[#F8FAFC]"
+        ? "bg-[#E1DFFF] text-[#08006B] font-semibold dark:bg-[#1400A8] dark:text-[#E1DFFF]"
+        : "text-[#475569] hover:bg-[#F8F9FD] hover:text-[#0B1035] dark:text-[#CBD5E1] dark:hover:bg-[#151933] dark:hover:text-[#F8FAFF]"
     }`;
 
   const subBtnCls = (isActive: boolean) =>
-    `w-full flex items-center gap-2 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold transition cursor-pointer ${
+    `w-full flex items-center gap-2 text-left rounded-[8px] px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
       isActive
-        ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
-        : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
+        ? "bg-[#F2EFFF] text-[#2400FF] font-semibold dark:bg-[#151933] dark:text-[#A78BFA]"
+        : "text-[#627188] hover:bg-[#F8F9FD] hover:text-[#0B1035] dark:text-[#94A3B8] dark:hover:bg-[#151933] dark:hover:text-[#F8FAFF]"
     }`;
 
+  const groupLabelCls =
+    "px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#627188] dark:text-[#94A3B8]";
+
+  const isClientsActive =
+    activeTab === "schools" ||
+    activeTab === "academics" ||
+    activeTab === "users" ||
+    activeTab === "students" ||
+    activeTab === "parents" ||
+    activeTab === "promotions";
+
+  const breadcrumbMeta =
+    activeTab === "analytics"
+      ? {
+          section: "Business Analytics",
+          label:
+            BUSINESS_ANALYTICS_SECTIONS.find((s) => s.id === analyticsSection)?.label ??
+            "Overview",
+        }
+      : TAB_BREADCRUMB[activeTab] ?? {
+          section: "Overview",
+          label: "Company Master Dashboard",
+        };
+
   const renderSidebarContent = (collapsed: boolean) => (
-    <div className="flex h-full flex-col justify-between p-3.5 overflow-y-auto no-scrollbar">
-      <div className="space-y-3.5">
-        {/* Brand Header & Collapse Toggle */}
-        <div
-          className={`flex items-center gap-2 px-1 pt-0.5 ${
-            collapsed ? "flex-col justify-center" : "justify-between"
-          }`}
+    <div className="flex h-full flex-col justify-between">
+      {/* Brand Header (68px) */}
+      <div
+        className={`h-[68px] shrink-0 border-b border-[#E5E7F2] px-4 flex items-center dark:border-[#29304D] ${
+          collapsed ? "justify-center" : "justify-between"
+        }`}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#2400FF] text-white dark:bg-[#635BFF]">
+            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+          </div>
+          {!collapsed && (
+            <div className="flex flex-col min-w-0">
+              <span className="truncate text-[16px] leading-tight font-semibold text-[#0B1035] dark:text-[#F8FAFF]">
+                ScholoNix
+              </span>
+              <span className="truncate text-xs font-medium text-[#627188] dark:text-[#94A3B8]">
+                Company Console
+              </span>
+            </div>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(false)}
+          className="lg:hidden shrink-0 inline-flex h-8 w-8 items-center justify-center rounded-[10px] text-[#627188] hover:bg-[#F8F9FD] hover:text-[#0B1035] dark:text-[#94A3B8] dark:hover:bg-[#151933] dark:hover:text-[#F8FAFF]"
+          aria-label="Close navigation menu"
         >
-          <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
-            <BrandLogo
-              className="max-w-full shrink"
-              imgClassName={collapsed ? "h-8 w-8" : "h-7 w-auto max-w-[144px]"}
-              asLink={false}
-              variant={collapsed ? "icon" : "full"}
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Filter Menu Search Input */}
+      {!collapsed && (
+        <div className="p-3 pb-2 shrink-0">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#627188] dark:text-[#94A3B8]"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={sidebarFilter}
+              onChange={(e) => setSidebarFilter(e.target.value)}
+              placeholder="Filter menu..."
+              aria-label="Filter navigation menu"
+              className="h-10 w-full rounded-[10px] border border-[#E5E7F2] bg-[#F5F6FC] pl-9 pr-3 text-[13px] text-[#0B1035] placeholder:text-[#627188] focus:border-[#2400FF] focus:outline-none focus:ring-2 focus:ring-[#2400FF]/20 dark:border-[#29304D] dark:bg-[#07091A] dark:text-[#F8FAFF] dark:placeholder:text-[#94A3B8] dark:focus:border-[#635BFF]"
             />
           </div>
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(false)}
-            className="lg:hidden shrink-0 rounded-lg p-1.5 text-[#475569] hover:bg-white/60 dark:text-[#E2E8F0] dark:hover:bg-[#162036]"
-            aria-label="Close navigation menu"
-          >
-            <X className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            onClick={toggleSidebarCollapsed}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="hidden lg:inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#E2E8F0] bg-white/90 text-[#7A38E5] shadow-xs hover:border-[#7A38E5] cursor-pointer dark:border-[#334155] dark:bg-[#162036] dark:text-[#C4B5FD] dark:hover:border-[#1FA2FF]"
-          >
-            {collapsed ? (
-              <ChevronsRight className="h-3.5 w-3.5" />
-            ) : (
-              <ChevronsLeft className="h-3.5 w-3.5" />
+        </div>
+      )}
+
+      {/* Scrollable Navigation Groups */}
+      <nav
+        aria-label="Company Admin Navigation"
+        className="flex-1 overflow-y-auto px-2.5 py-2 space-y-5 no-scrollbar"
+      >
+        {/* GROUP 1: OVERVIEW */}
+        <div className="space-y-1">
+          {!collapsed && <p className={groupLabelCls}>Overview</p>}
+          {matchesFilter("Platform Overview") && (
+            <button
+              type="button"
+              title="Platform Overview"
+              aria-current={activeTab === "overview" ? "page" : undefined}
+              onClick={() => navigateTab("overview")}
+              className={navBtnCls(activeTab === "overview", collapsed)}
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <LayoutDashboard className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                {!collapsed && <span className="truncate">Platform Overview</span>}
+              </span>
+            </button>
+          )}
+          {canAccessPlatformTab(adminUser.platformRole, "analytics") &&
+            (matchesFilter("Business Analytics") ||
+              BUSINESS_ANALYTICS_SECTIONS.some((s) => matchesFilter(s.label))) && (
+              <div>
+                <button
+                  type="button"
+                  title="Business Analytics"
+                  aria-expanded={!collapsed && analyticsMenuOpen}
+                  onClick={() => {
+                    if (collapsed) {
+                      navigateAnalyticsSection("overview");
+                    } else if (activeTab === "analytics") {
+                      setAnalyticsMenuOpen((v) => !v);
+                    } else {
+                      navigateAnalyticsSection(analyticsSection);
+                    }
+                  }}
+                  className={navBtnCls(activeTab === "analytics", collapsed)}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <BarChart3 className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                    {!collapsed && <span className="truncate">Business Analytics</span>}
+                  </span>
+                  {!collapsed && (
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 transition-transform ${
+                        analyticsMenuOpen ? "rotate-180" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+
+                {!collapsed && (analyticsMenuOpen || Boolean(filterNorm)) && (
+                  <div className="mt-1 ml-4 space-y-0.5 border-l border-[#E5E7F2] pl-2.5 dark:border-[#29304D]">
+                    {BUSINESS_ANALYTICS_SECTIONS.filter(
+                      (s) => matchesFilter(s.label) || matchesFilter("Business Analytics"),
+                    ).map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        aria-current={
+                          activeTab === "analytics" && analyticsSection === s.id
+                            ? "page"
+                            : undefined
+                        }
+                        onClick={() => navigateAnalyticsSection(s.id)}
+                        className={subBtnCls(
+                          activeTab === "analytics" && analyticsSection === s.id,
+                        )}
+                      >
+                        <span className="truncate">{s.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             )}
-          </button>
+          {matchesFilter("Tasks") && (
+            <button
+              type="button"
+              title="Tasks"
+              aria-current={activeTab === "tasks" ? "page" : undefined}
+              onClick={() => navigateTab("tasks")}
+              className={navBtnCls(activeTab === "tasks", collapsed)}
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <CheckSquare className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                {!collapsed && <span className="truncate">Tasks</span>}
+              </span>
+            </button>
+          )}
+          {matchesFilter("Projects") && (
+            <button
+              type="button"
+              title="Projects"
+              aria-current={activeTab === "projects" ? "page" : undefined}
+              onClick={() => navigateTab("projects")}
+              className={navBtnCls(activeTab === "projects", collapsed)}
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <FolderKanban className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                {!collapsed && <span className="truncate">Projects</span>}
+              </span>
+            </button>
+          )}
         </div>
 
-        {/* Workspace Subtitle Badge */}
-        {!collapsed && (
-          <div className="rounded-[10px] border border-[#E4DDFC] bg-white/70 px-3 py-1.5 dark:border-[#342B63] dark:bg-[#181538]">
-            <p className="flex items-center gap-2 text-[11px] font-extrabold text-[#4666E5] truncate dark:text-[#D8C8FE]">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">Company Admin Panel</span>
-            </p>
-          </div>
-        )}
-
-        {/* Primary Grouped Navigation */}
-        <nav aria-label="Company Admin Navigation" className="space-y-1">
-          <button
-            type="button"
-            title="Platform Overview"
-            aria-current={activeTab === "overview" ? "page" : undefined}
-            onClick={() => navigateTab("overview")}
-            className={navBtnCls(activeTab === "overview")}
-          >
-            <span className="flex items-center gap-2.5 min-w-0">
-              <LayoutDashboard className="h-4 w-4 shrink-0" />
-              {!collapsed && <span className="truncate">Platform Overview</span>}
-            </span>
-          </button>
-
-          {(
-            [
-              { tab: "employees", label: "Employees", icon: <Users className="h-4 w-4 shrink-0" /> },
-              { tab: "recruitment", label: "Recruitment", icon: <UserPlus className="h-4 w-4 shrink-0" /> },
-              { tab: "attendance", label: "Attendance", icon: <CalendarCheck className="h-4 w-4 shrink-0" /> },
-              { tab: "leaves", label: "Leave & Holidays", icon: <CalendarClock className="h-4 w-4 shrink-0" /> },
-              { tab: "payroll", label: "Payroll", icon: <IndianRupee className="h-4 w-4 shrink-0" /> },
-              { tab: "expenses", label: "Expenses", icon: <Receipt className="h-4 w-4 shrink-0" /> },
-              { tab: "projects", label: "Projects", icon: <FolderKanban className="h-4 w-4 shrink-0" /> },
-              { tab: "tasks", label: "Tasks", icon: <CheckSquare className="h-4 w-4 shrink-0" /> },
-            ] as const
-          ).map((item) => (
-            <div key={item.tab}>
+        {/* GROUP 2: CUSTOMER MANAGEMENT */}
+        <div className="space-y-1">
+          {!collapsed && <p className={groupLabelCls}>Customer Management</p>}
+          {(matchesFilter("Clients") ||
+            matchesFilter("Schools") ||
+            matchesFilter("Academics & Tree") ||
+            matchesFilter("Students") ||
+            matchesFilter("Parents & Guardians") ||
+            matchesFilter("Promotions") ||
+            matchesFilter("Global Users")) && (
+            <div>
               <button
                 type="button"
-                title={item.label}
-                aria-current={activeTab === item.tab ? "page" : undefined}
+                title="Clients"
+                aria-expanded={!collapsed && clientsMenuOpen}
                 onClick={() => {
-                  if (item.tab === "employees") {
-                    setEmployeesSubView("all");
+                  if (collapsed) {
+                    navigateTab("schools");
+                  } else {
+                    setClientsMenuOpen((v) => !v);
                   }
-                  navigateTab(item.tab);
                 }}
-                className={navBtnCls(activeTab === item.tab)}
+                className={navBtnCls(isClientsActive, collapsed)}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
-                  {item.icon}
-                  {!collapsed && <span className="truncate">{item.label}</span>}
+                  <Briefcase className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                  {!collapsed && <span className="truncate">Clients</span>}
                 </span>
+                {!collapsed && (
+                  <span className="flex items-center gap-1.5 shrink-0">
+                    {schools.length > 0 && (
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                          isClientsActive
+                            ? "bg-[#2400FF] text-white dark:bg-[#635BFF]"
+                            : "bg-[#F2EFFF] text-[#2400FF] dark:bg-[#151933] dark:text-[#A78BFA]"
+                        }`}
+                      >
+                        {schools.length}
+                      </span>
+                    )}
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${
+                        clientsMenuOpen ? "rotate-180" : ""
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </span>
+                )}
               </button>
 
-              {item.tab === "employees" && activeTab === "employees" && !collapsed && (
-                <div className="ml-4 mt-1 space-y-0.5 border-l border-[#E4D8FD] pl-2.5 dark:border-[#322960]">
-                  <button
-                    type="button"
-                    onClick={() => setEmployeesSubView("all")}
-                    className={subBtnCls(employeesSubView === "all")}
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0" />
-                    <span className="truncate">All Employees</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEmployeesSubView("add")}
-                    className={subBtnCls(employeesSubView === "add")}
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0 opacity-60" />
-                    <span className="truncate">Add Employee</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEmployeesSubView("departments")}
-                    className={subBtnCls(employeesSubView === "departments")}
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0 opacity-60" />
-                    <span className="truncate">Departments</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEmployeesSubView("designations")}
-                    className={subBtnCls(employeesSubView === "designations")}
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0 opacity-60" />
-                    <span className="truncate">Designations</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEmployeesSubView("org-chart")}
-                    className={subBtnCls(employeesSubView === "org-chart")}
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0 opacity-60" />
-                    <span className="truncate">Organization Chart</span>
-                  </button>
+              {!collapsed && (clientsMenuOpen || Boolean(filterNorm)) && (
+                <div className="mt-1 ml-4 space-y-0.5 border-l border-[#E5E7F2] pl-2.5 dark:border-[#29304D]">
+                  {(
+                    [
+                      { tab: "schools", label: "Schools", title: "Schools", icon: Building2 },
+                      { tab: "academics", label: "Academics & Tree", title: "Academics & Tree", icon: BookOpen },
+                      { tab: "students", label: "Students", title: "Students", icon: GraduationCap },
+                      { tab: "parents", label: "Parents & Guardians", title: "Parents & Guardians", icon: Users },
+                      { tab: "promotions", label: "Promotions", title: "Promotions", icon: TrendingUp },
+                      { tab: "users", label: "Global Users", title: "Global Users", icon: Users },
+                    ] as const
+                  )
+                    .filter((item) => matchesFilter(item.label))
+                    .map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <button
+                          key={item.tab}
+                          type="button"
+                          title={item.title}
+                          aria-current={activeTab === item.tab ? "page" : undefined}
+                          onClick={() => navigateTab(item.tab)}
+                          className={subBtnCls(activeTab === item.tab)}
+                        >
+                          <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{item.label}</span>
+                        </button>
+                      );
+                    })}
                 </div>
               )}
             </div>
-          ))}
+          )}
+        </div>
 
-          {/* Clients Accordion (Schools & Global Users) */}
-          <div>
-            <button
-              type="button"
-              title="Clients"
-              aria-expanded={!collapsed && clientsMenuOpen}
-              onClick={() => {
-                if (collapsed) {
-                  navigateTab("schools");
-                } else {
-                  setClientsMenuOpen((v) => !v);
-                }
-              }}
-              className={navBtnCls(
-                activeTab === "schools" ||
-                  activeTab === "academics" ||
-                  activeTab === "users" ||
-                  activeTab === "students" ||
-                  activeTab === "parents" ||
-                  activeTab === "promotions",
-              )}
-            >
-              <span className="flex items-center gap-2.5 min-w-0">
-                <Briefcase className="h-4 w-4 shrink-0" />
-                {!collapsed && <span className="truncate">Clients</span>}
-              </span>
-              {!collapsed && (
-                <span className="flex items-center gap-1.5 shrink-0">
-                  {schools.length > 0 && (
-                    <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
-                        activeTab === "schools" ||
-                        activeTab === "academics" ||
-                        activeTab === "users" ||
-                        activeTab === "students" ||
-                        activeTab === "parents" ||
-                        activeTab === "promotions"
-                          ? "bg-white/20 text-white"
-                          : "bg-[#F6F2FF] text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]"
-                      }`}
-                    >
-                      {schools.length}
-                    </span>
-                  )}
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform ${
-                      clientsMenuOpen ? "rotate-180" : ""
-                    }`}
-                  />
+        {/* GROUP 3: SUBSCRIPTIONS & BILLING */}
+        <div className="space-y-1">
+          {!collapsed && <p className={groupLabelCls}>Subscriptions &amp; Billing</p>}
+          {(matchesFilter("Plans & Billing") ||
+            matchesFilter("Subscription Plans") ||
+            matchesFilter("Feature Engine") ||
+            matchesFilter("Active Subscriptions") ||
+            matchesFilter("Coupons & Offers")) && (
+            <div>
+              <button
+                type="button"
+                title="Plans & Billing"
+                aria-expanded={!collapsed && billingMenuOpen}
+                onClick={() => {
+                  if (collapsed) {
+                    navigateTab("billing");
+                  } else if (activeTab === "billing") {
+                    setBillingMenuOpen((v) => !v);
+                  } else {
+                    navigateTab("billing");
+                  }
+                }}
+                className={navBtnCls(activeTab === "billing", collapsed)}
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <CreditCard className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                  {!collapsed && <span className="truncate">Plans &amp; Billing</span>}
                 </span>
-              )}
-            </button>
-            {!collapsed && clientsMenuOpen && (
-              <div className="mt-1 ml-4 space-y-0.5 border-l border-[#E2E8F0] pl-2.5 dark:border-[#1E293B]">
-                <button
-                  type="button"
-                  title="Schools"
-                  aria-current={activeTab === "schools" ? "page" : undefined}
-                  onClick={() => navigateTab("schools")}
-                  className={`w-full flex items-center justify-between gap-2 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
-                    activeTab === "schools"
-                      ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
-                      : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5 min-w-0">
-                    <Building2 className="h-3 w-3 shrink-0" />
-                    <span className="truncate">Schools</span>
-                  </span>
-                  {schools.length > 0 && (
-                    <span className="rounded-full bg-[#F6F2FF] px-1.5 py-0.5 text-[10px] font-extrabold text-[#7A38E5] dark:bg-[#1D1538] dark:text-[#D8C8FE]">
-                      {schools.length}
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  title="Academics & Tree"
-                  aria-current={activeTab === "academics" ? "page" : undefined}
-                  onClick={() => navigateTab("academics")}
-                  className={`w-full flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
-                    activeTab === "academics"
-                      ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
-                      : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
-                  }`}
-                >
-                  <BookOpen className="h-3 w-3 shrink-0" />
-                  <span className="truncate">Academics &amp; Tree</span>
-                </button>
-
-                <button
-                  type="button"
-                  title="Students"
-                  aria-current={activeTab === "students" ? "page" : undefined}
-                  onClick={() => navigateTab("students")}
-                  className={`w-full flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
-                    activeTab === "students"
-                      ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
-                      : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
-                  }`}
-                >
-                  <GraduationCap className="h-3 w-3 shrink-0" />
-                  <span className="truncate">Students</span>
-                </button>
-
-                <button
-                  type="button"
-                  title="Parents & Guardians"
-                  aria-current={activeTab === "parents" ? "page" : undefined}
-                  onClick={() => navigateTab("parents")}
-                  className={`w-full flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
-                    activeTab === "parents"
-                      ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
-                      : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
-                  }`}
-                >
-                  <Users className="h-3 w-3 shrink-0" />
-                  <span className="truncate">Parents &amp; Guardians</span>
-                </button>
-
-                <button
-                  type="button"
-                  title="Promotions"
-                  aria-current={activeTab === "promotions" ? "page" : undefined}
-                  onClick={() => navigateTab("promotions")}
-                  className={`w-full flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
-                    activeTab === "promotions"
-                      ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
-                      : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
-                  }`}
-                >
-                  <TrendingUp className="h-3 w-3 shrink-0" />
-                  <span className="truncate">Promotions</span>
-                </button>
-
-                <button
-                  type="button"
-                  title="Global Users"
-                  aria-current={activeTab === "users" ? "page" : undefined}
-                  onClick={() => navigateTab("users")}
-                  className={`w-full flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
-                    activeTab === "users"
-                      ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
-                      : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
-                  }`}
-                >
-                  <Users className="h-3 w-3 shrink-0" />
-                  <span className="truncate">Global Users</span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          {(
-            [
-              { tab: "sales", label: "Sales & Invoicing", icon: <TrendingUp className="h-4 w-4 shrink-0" /> },
-              { tab: "documents", label: "Documents", icon: <FileText className="h-4 w-4 shrink-0" /> },
-              { tab: "reports", label: "Reports", icon: <BarChart3 className="h-4 w-4 shrink-0" /> },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.tab}
-              type="button"
-              title={item.label}
-              aria-current={activeTab === item.tab ? "page" : undefined}
-              onClick={() => navigateTab(item.tab)}
-              className={navBtnCls(activeTab === item.tab)}
-            >
-              <span className="flex items-center gap-2.5 min-w-0">
-                {item.icon}
-                {!collapsed && <span className="truncate">{item.label}</span>}
-              </span>
-            </button>
-          ))}
-
-          {/* Plans & Billing Accordion */}
-          <div>
-            <button
-              type="button"
-              title="Plans & Billing"
-              aria-expanded={!collapsed && billingMenuOpen}
-              onClick={() => {
-                if (collapsed) {
-                  navigateTab("billing");
-                } else if (activeTab === "billing") {
-                  setBillingMenuOpen((v) => !v);
-                } else {
-                  navigateTab("billing");
-                }
-              }}
-              className={navBtnCls(activeTab === "billing")}
-            >
-              <span className="flex items-center gap-2.5 min-w-0">
-                <CreditCard className="h-4 w-4 shrink-0" />
-                {!collapsed && <span className="truncate">Plans &amp; Billing</span>}
-              </span>
-              {!collapsed && (
-                <ChevronDown
-                  className={`h-3.5 w-3.5 shrink-0 transition-transform ${
-                    billingMenuOpen ? "rotate-180" : ""
-                  }`}
-                />
-              )}
-            </button>
-            {!collapsed && billingMenuOpen && (
-              <div className="mt-1 ml-4 space-y-0.5 border-l border-[#E2E8F0] pl-2.5 dark:border-[#1E293B]">
-                {(
-                  [
-                    { id: "plans", label: "Subscription Plans" },
-                    { id: "features", label: "Feature Engine" },
-                    { id: "subscriptions", label: "Active Subscriptions" },
-                    { id: "invoices", label: "Billing & Invoices" },
-                    { id: "payments", label: "Payment History" },
-                    { id: "coupons", label: "Coupons & Offers" },
-                    { id: "settings", label: "Plan Settings" },
-                  ] as const
-                ).map((item) => {
-                  const activeItem = activeTab === "billing" && plansSubView === item.id;
-                  return (
+                {!collapsed && (
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 transition-transform ${
+                      billingMenuOpen ? "rotate-180" : ""
+                    }`}
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+              {!collapsed && billingMenuOpen && (
+                <div className="mt-1 ml-4 space-y-0.5 border-l border-[#E5E7F2] pl-2.5 dark:border-[#29304D]">
+                  {(
+                    [
+                      { id: "plans", label: "Subscription Plans" },
+                      { id: "features", label: "Feature Engine" },
+                      { id: "subscriptions", label: "Active Subscriptions" },
+                      { id: "invoices", label: "Billing & Invoices" },
+                      { id: "payments", label: "Payment History" },
+                      { id: "coupons", label: "Coupons & Offers" },
+                      { id: "settings", label: "Plan Settings" },
+                    ] as const
+                  ).map((item) => (
                     <button
                       key={item.id}
                       type="button"
@@ -819,186 +869,272 @@ export function CompanyAdminPanel({
                         setPlansSubView(item.id);
                         navigateTab("billing");
                       }}
-                      className={`w-full flex items-center gap-2 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
-                        activeItem
-                          ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
-                          : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
-                      }`}
+                      className={subBtnCls(activeTab === "billing" && plansSubView === item.id)}
                     >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full bg-current shrink-0 ${
-                          activeItem ? "" : "opacity-60"
-                        }`}
-                      />
+                      <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0" aria-hidden="true" />
                       <span className="truncate">{item.label}</span>
                     </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <button
-            type="button"
-            title="Comms & Live Calls"
-            aria-current={activeTab === "comms" ? "page" : undefined}
-            onClick={() => navigateTab("comms")}
-            className={navBtnCls(activeTab === "comms")}
-          >
-            <span className="flex items-center gap-2.5 min-w-0">
-              <Megaphone className="h-4 w-4 shrink-0" />
-              {!collapsed && <span className="truncate">Comms &amp; Live Calls</span>}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            title="Support & Feedback"
-            aria-current={activeTab === "support" ? "page" : undefined}
-            onClick={() => navigateTab("support")}
-            className={navBtnCls(activeTab === "support")}
-          >
-            <span className="flex items-center gap-2.5 min-w-0">
-              <Headphones className="h-4 w-4 shrink-0" />
-              {!collapsed && <span className="truncate">Support &amp; Feedback</span>}
-            </span>
-            {!collapsed && overview.kpis.openSupportTickets > 0 && (
-              <span
-                className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
-                  activeTab === "support"
-                    ? "bg-white/20 text-white"
-                    : "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
-                }`}
-              >
-                {overview.kpis.openSupportTickets}
-              </span>
-            )}
-          </button>
-
-          {/* Security & Health Accordion */}
-          <div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+          {matchesFilter("Sales & Invoicing") && (
             <button
               type="button"
-              title="Security & Health"
-              aria-expanded={!collapsed && securityMenuOpen}
-              onClick={() => {
-                if (collapsed) {
-                  navigateTab("admins");
-                } else {
-                  setSecurityMenuOpen((v) => !v);
-                }
-              }}
-              className={navBtnCls(activeTab === "audit" || activeTab === "admins")}
+              title="Sales & Invoicing"
+              aria-current={activeTab === "sales" ? "page" : undefined}
+              onClick={() => navigateTab("sales")}
+              className={navBtnCls(activeTab === "sales", collapsed)}
             >
               <span className="flex items-center gap-2.5 min-w-0">
-                <ShieldCheck className="h-4 w-4 shrink-0" />
-                {!collapsed && <span className="truncate">Security &amp; Health</span>}
+                <TrendingUp className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                {!collapsed && <span className="truncate">Sales &amp; Invoicing</span>}
               </span>
-              {!collapsed && (
-                <ChevronDown
-                  className={`h-3.5 w-3.5 shrink-0 transition-transform ${
-                    securityMenuOpen ? "rotate-180" : ""
-                  }`}
-                />
+            </button>
+          )}
+        </div>
+
+        {/* GROUP 4: SALES & SUPPORT */}
+        <div className="space-y-1">
+          {!collapsed && <p className={groupLabelCls}>Sales &amp; Support</p>}
+          {matchesFilter("Comms & Live Calls") && (
+            <button
+              type="button"
+              title="Comms & Live Calls"
+              aria-current={activeTab === "comms" ? "page" : undefined}
+              onClick={() => navigateTab("comms")}
+              className={navBtnCls(activeTab === "comms", collapsed)}
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <Megaphone className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                {!collapsed && <span className="truncate">Comms &amp; Live Calls</span>}
+              </span>
+            </button>
+          )}
+          {matchesFilter("Support & Feedback") && (
+            <button
+              type="button"
+              title="Support & Feedback"
+              aria-current={activeTab === "support" ? "page" : undefined}
+              onClick={() => navigateTab("support")}
+              className={navBtnCls(activeTab === "support", collapsed)}
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <Headphones className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                {!collapsed && <span className="truncate">Support &amp; Feedback</span>}
+              </span>
+              {!collapsed && overview.kpis.openSupportTickets > 0 && (
+                <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#FFFBEB] px-1.5 text-[11px] font-semibold tabular-nums text-[#92400E] dark:bg-[#78350F] dark:text-[#FDE68A]">
+                  {overview.kpis.openSupportTickets}
+                </span>
               )}
             </button>
-            {!collapsed && securityMenuOpen && (
-                <div className="mt-1 ml-4 space-y-0.5 border-l border-[#E2E8F0] pl-2.5 dark:border-[#1E293B]">
+          )}
+          {matchesFilter("Announcements") && (
+            <button
+              type="button"
+              title="Announcements"
+              aria-current={activeTab === "announcements" ? "page" : undefined}
+              onClick={() => navigateTab("announcements")}
+              className={navBtnCls(activeTab === "announcements", collapsed)}
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <Bell className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                {!collapsed && <span className="truncate">Announcements</span>}
+              </span>
+            </button>
+          )}
+        </div>
+
+        {/* GROUP 5: COMPANY OPERATIONS */}
+        <div className="space-y-1">
+          {!collapsed && <p className={groupLabelCls}>Company Operations</p>}
+          {(
+            [
+              { tab: "employees", label: "Employees", icon: Users },
+              { tab: "recruitment", label: "Recruitment", icon: UserPlus },
+              { tab: "attendance", label: "Attendance", icon: CalendarCheck },
+              { tab: "leaves", label: "Leave & Holidays", icon: CalendarClock },
+              { tab: "payroll", label: "Payroll", icon: IndianRupee },
+              { tab: "expenses", label: "Expenses", icon: Receipt },
+              { tab: "documents", label: "Documents", icon: FileText },
+              { tab: "reports", label: "Reports", icon: BarChart3 },
+            ] as const
+          )
+            .filter((item) => matchesFilter(item.label))
+            .map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.tab}>
+                  <button
+                    type="button"
+                    title={item.label}
+                    aria-current={activeTab === item.tab ? "page" : undefined}
+                    onClick={() => {
+                      if (item.tab === "employees") setEmployeesSubView("all");
+                      navigateTab(item.tab);
+                    }}
+                    className={navBtnCls(activeTab === item.tab, collapsed)}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                      {!collapsed && <span className="truncate">{item.label}</span>}
+                    </span>
+                  </button>
+
+                  {item.tab === "employees" && activeTab === "employees" && !collapsed && (
+                    <div className="ml-4 mt-1 space-y-0.5 border-l border-[#E5E7F2] pl-2.5 dark:border-[#29304D]">
+                      {(
+                        [
+                          { id: "all", label: "All Employees" },
+                          { id: "add", label: "Add Employee" },
+                          { id: "departments", label: "Departments" },
+                          { id: "designations", label: "Designations" },
+                          { id: "org-chart", label: "Organization Chart" },
+                        ] as const
+                      ).map((sub) => (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          onClick={() => setEmployeesSubView(sub.id)}
+                          className={subBtnCls(employeesSubView === sub.id)}
+                        >
+                          <span className="h-1.5 w-1.5 rounded-full bg-current shrink-0" aria-hidden="true" />
+                          <span className="truncate">{sub.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+        </div>
+
+        {/* GROUP 6: PLATFORM & SECURITY */}
+        <div className="space-y-1 pb-4">
+          {!collapsed && <p className={groupLabelCls}>Platform &amp; Security</p>}
+          {(matchesFilter("Security & Health") ||
+            matchesFilter("Company Admins") ||
+            matchesFilter("Audit & Health") ||
+            matchesFilter("Live Fleet Monitor")) && (
+            <div>
+              <button
+                type="button"
+                title="Security & Health"
+                aria-expanded={!collapsed && securityMenuOpen}
+                onClick={() => {
+                  if (collapsed) {
+                    navigateTab("admins");
+                  } else {
+                    setSecurityMenuOpen((v) => !v);
+                  }
+                }}
+                className={navBtnCls(
+                  activeTab === "audit" || activeTab === "admins" || activeTab === "fleet",
+                  collapsed,
+                )}
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <ShieldCheck className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                  {!collapsed && <span className="truncate">Security &amp; Health</span>}
+                </span>
+                {!collapsed && (
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 transition-transform ${
+                      securityMenuOpen ? "rotate-180" : ""
+                    }`}
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+              {!collapsed && securityMenuOpen && (
+                <div className="mt-1 ml-4 space-y-0.5 border-l border-[#E5E7F2] pl-2.5 dark:border-[#29304D]">
                   <button
                     type="button"
                     onClick={() => navigateTab("admins")}
-                    className={`w-full flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
-                      activeTab === "admins"
-                        ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
-                        : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
-                    }`}
+                    className={subBtnCls(activeTab === "admins")}
                   >
-                    <UserCog className="h-3 w-3 shrink-0" />
+                    <UserCog className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Company Admins</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => navigateTab("audit")}
-                    className={`w-full flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
-                      activeTab === "audit"
-                        ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
-                        : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
-                    }`}
+                    className={subBtnCls(activeTab === "audit")}
                   >
-                    <Activity className="h-3 w-3 shrink-0" />
+                    <Activity className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Audit &amp; Health</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => navigateTab("fleet")}
-                    className={`w-full flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-[11px] font-bold cursor-pointer ${
-                      activeTab === "fleet"
-                        ? "text-[#7A38E5] bg-[#F6F2FF]/75 dark:text-[#D8C8FE] dark:bg-[#1D1538]"
-                        : "text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
-                    }`}
+                    className={subBtnCls(activeTab === "fleet")}
                   >
-                    <Activity className="h-3 w-3 shrink-0" />
+                    <Activity className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Live Fleet Monitor</span>
                   </button>
                 </div>
               )}
-          </div>
+            </div>
+          )}
 
-          <button
-            type="button"
-            title="Announcements"
-            aria-current={activeTab === "announcements" ? "page" : undefined}
-            onClick={() => navigateTab("announcements")}
-            className={navBtnCls(activeTab === "announcements")}
-          >
-            <span className="flex items-center gap-2.5 min-w-0">
-              <Megaphone className="h-4 w-4 shrink-0" />
-              {!collapsed && <span className="truncate">Announcements</span>}
-            </span>
-          </button>
+          {matchesFilter("Settings") && (
+            <button
+              type="button"
+              title="Settings"
+              aria-current={activeTab === "settings" ? "page" : undefined}
+              onClick={() => navigateTab("settings")}
+              className={navBtnCls(activeTab === "settings", collapsed)}
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <Settings className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                {!collapsed && <span className="truncate">System Settings</span>}
+              </span>
+            </button>
+          )}
+        </div>
+      </nav>
 
-          <button
-            type="button"
-            title="Settings"
-            aria-current={activeTab === "settings" ? "page" : undefined}
-            onClick={() => navigateTab("settings")}
-            className={navBtnCls(activeTab === "settings")}
-          >
-            <span className="flex items-center gap-2.5 min-w-0">
-              <Settings className="h-4 w-4 shrink-0" />
-              {!collapsed && <span className="truncate">Company Settings</span>}
-            </span>
-          </button>
-        </nav>
-      </div>
-
-      {/* Bottom Footer */}
-      <div className="space-y-2.5 pt-3">
+      {/* Sidebar Footer: Environment Badge */}
+      <div className="shrink-0 border-t border-[#E5E7F2] p-3.5 dark:border-[#29304D]">
         {collapsed ? (
           <button
             type="button"
             title="Sign Out"
+            aria-label="Sign Out"
             onClick={handleLogout}
-            className="w-full flex items-center justify-center rounded-xl border border-[#E2E8F0] bg-white p-2 text-rose-600 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A]"
+            className="flex h-9 w-full items-center justify-center rounded-[10px] border border-[#E5E7F2] text-[#DC2626] hover:bg-[#FEF2F2] dark:border-[#29304D] dark:text-[#EF4444] dark:hover:bg-[#7F1D1D]/40"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-4 w-4" aria-hidden="true" />
           </button>
         ) : (
-          <p className="text-center text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
-            v1.0.0 &nbsp;|&nbsp; © 2026 ScholoNix
-          </p>
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="flex items-center gap-2 font-medium text-[#0B1035] dark:text-[#F8FAFF]">
+              <span
+                role="status"
+                aria-label="Operational status"
+                className={`h-2.5 w-2.5 rounded-full ${
+                  overview.health.databaseConnected
+                    ? "bg-[#059669] dark:bg-[#10B981]"
+                    : "bg-[#D97706] dark:bg-[#F59E0B]"
+                }`}
+              />
+              <span>Company Console</span>
+            </span>
+            <span className="text-[#627188] dark:text-[#94A3B8]">v2.4</span>
+          </div>
         )}
       </div>
     </div>
   );
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-transparent text-[#1E293B] flex dark:text-[#E2E8F0]">
-      <AtmosphericBackground />
-      {/* Desktop Frosted Lavender Sidebar */}
+    <div className="flex min-h-screen overflow-x-clip bg-[#F5F6FC] text-[#475569] dark:bg-[#07091A] dark:text-[#CBD5E1]">
+      {/* Desktop Collapsible Sidebar (248px / 72px) */}
       <aside
-        className={`hidden lg:block shrink-0 border-r border-[#E2E8F0]/85 surface-glass-chrome sticky top-0 h-screen transition-all duration-200 dark:border-[#334155]/85 ${
-          sidebarCollapsed ? "w-[78px]" : "w-64"
+        className={`hidden lg:flex lg:flex-col shrink-0 sticky top-0 h-screen border-r border-[#E5E7F2] bg-white transition-all duration-[220ms] dark:border-[#29304D] dark:bg-[#090C20] ${
+          sidebarCollapsed ? "w-[72px]" : "w-[248px]"
         }`}
       >
         {renderSidebarContent(sidebarCollapsed)}
@@ -1008,53 +1144,158 @@ export function CompanyAdminPanel({
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#0B1035]/40 backdrop-blur-[2px] dark:bg-[#07091A]/75"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative w-72 max-w-[85vw] bg-gradient-to-b from-[#F4F0FC] via-[#EFEAFD] to-[#EAE3FC] h-full shadow-2xl dark:from-[#0E1026] dark:via-[#0B1222] dark:to-[#111430]">
+          <aside className="relative flex h-full w-[248px] max-w-[85vw] flex-col border-r border-[#E5E7F2] bg-white shadow-2xl dark:border-[#29304D] dark:bg-[#090C20]">
             {renderSidebarContent(false)}
           </aside>
         </div>
       )}
 
-      {/* Main Content */}
-      <div className="flex-1 min-w-0 flex flex-col">
-        {/* Sticky Frosted Top Utility Bar */}
-        <header className="sticky top-0 z-30 h-16 border-b border-[#E2E8F0]/85 surface-glass-chrome px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-3 dark:border-[#334155]/85">
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+      {/* Main Workspace Column */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Sticky Top Navbar (68px) */}
+        <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between gap-3 border-b border-[#E5E7F2] bg-white px-4 sm:px-6 dark:border-[#29304D] dark:bg-[#0D1026]">
+          <div className="flex min-w-0 items-center gap-3">
+            {/* Mobile Menu Button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden shrink-0 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F6F2FF] dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#E2E8F0] dark:hover:bg-[#162036]"
+              className="lg:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[#E5E7F2] bg-white text-[#475569] hover:bg-[#F8F9FD] hover:text-[#0B1035] dark:border-[#29304D] dark:bg-[#11152D] dark:text-[#CBD5E1] dark:hover:bg-[#151933]"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
+
+            {/* Desktop Sidebar Collapse Toggle (preserves Collapse/Expand aria-label contract) */}
+            <button
+              type="button"
+              onClick={toggleSidebarCollapsed}
+              aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className="hidden lg:inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[#E5E7F2] bg-white text-[#475569] hover:bg-[#F8F9FD] hover:text-[#0B1035] cursor-pointer dark:border-[#29304D] dark:bg-[#11152D] dark:text-[#CBD5E1] dark:hover:bg-[#151933] dark:hover:text-[#F8FAFF]"
+            >
+              {sidebarCollapsed ? (
+                <ChevronsRight className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <ChevronsLeft className="h-5 w-5" aria-hidden="true" />
+              )}
+            </button>
+
             <BrandLogo
               variant="icon"
               className="lg:hidden shrink-0"
               imgClassName="h-7 w-7"
               asLink={false}
             />
+
             <h1 className="sr-only">Company Admin Panel</h1>
+
+            {/* Breadcrumb Navigation */}
+            <nav
+              aria-label="Breadcrumb"
+              className="hidden sm:flex min-w-0 items-center gap-1.5 text-[13px] text-[#627188] dark:text-[#94A3B8]"
+            >
+              <span className="truncate">ScholoNix Console</span>
+              <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate hidden xl:inline">{breadcrumbMeta.section}</span>
+              <ChevronRight className="h-4 w-4 shrink-0 hidden xl:inline" aria-hidden="true" />
+              <span className="truncate font-semibold text-[#0B1035] dark:text-[#F8FAFF]">
+                {breadcrumbMeta.label}
+              </span>
+            </nav>
+          </div>
+
+          {/* Right Navbar Controls */}
+          <div ref={headerMenusRef} className="flex shrink-0 items-center gap-2">
+            {/* Global Search Trigger */}
             <button
               type="button"
               onClick={() => setQuickSearchOpen(true)}
-              className="inline-flex items-center justify-between gap-2 sm:gap-3 rounded-full border border-[#E2E8F0] bg-white/85 px-3 sm:px-4 py-2 text-xs font-semibold text-[#64748B] shadow-2xs hover:border-[#7A38E5] w-full max-w-[190px] sm:max-w-xs md:max-w-md min-w-0 cursor-pointer dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8] dark:hover:border-[#1FA2FF]"
+              aria-label="Search schools, invoices, tickets"
+              className="inline-flex h-10 w-10 md:w-56 items-center justify-center md:justify-between gap-2 rounded-[10px] border border-[#E5E7F2] bg-[#F5F6FC] md:px-3 text-[13px] text-[#627188] hover:border-[#2400FF] cursor-pointer dark:border-[#29304D] dark:bg-[#07091A] dark:text-[#94A3B8] dark:hover:border-[#635BFF]"
             >
-              <span className="flex items-center gap-2 truncate min-w-0">
-                <Search className="h-3.5 w-3.5 shrink-0 text-[#7A38E5] dark:text-[#29D8F5]" />
-                <span className="truncate hidden sm:inline">Search schools, users, invoices, tickets...</span>
-                <span className="truncate sm:hidden">Search...</span>
+              <span className="flex items-center gap-2 truncate">
+                <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="hidden md:inline truncate">Search schools...</span>
               </span>
-              <kbd className="hidden md:inline-block shrink-0 rounded-md border border-[#E2E8F0] bg-[#F6F2FF] px-1.5 py-0.5 text-[10px] font-bold text-[#475569] dark:border-[#334155] dark:bg-[#0B1222] dark:text-[#94A3B8]">
-                Ctrl + K
+              <kbd className="hidden lg:inline-block rounded-[6px] border border-[#E5E7F2] bg-white px-1.5 py-0.5 text-[11px] font-medium text-[#627188] dark:border-[#29304D] dark:bg-[#11152D] dark:text-[#94A3B8]">
+                Ctrl+K
               </kbd>
             </button>
-          </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
-            {/* Notification Bell */}
+            {/* Quick Create Dropdown */}
+            <div className="relative hidden sm:block">
+              <button
+                type="button"
+                aria-expanded={quickCreateOpen}
+                aria-haspopup="menu"
+                onClick={() => {
+                  setQuickCreateOpen((v) => !v);
+                  setNotificationsOpen(false);
+                  setProfileMenuOpen(false);
+                }}
+                className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[#2400FF] px-3.5 text-sm font-medium text-white hover:opacity-90 cursor-pointer dark:bg-[#635BFF]"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>Quick Create</span>
+              </button>
+
+              {quickCreateOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-52 rounded-[12px] border border-[#E5E7F2] bg-white p-1.5 shadow-xl space-y-0.5 z-50 dark:border-[#29304D] dark:bg-[#11152D]"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setQuickCreateOpen(false);
+                      setProvisionModalOpen(true);
+                    }}
+                    className="w-full flex items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[13px] font-medium text-[#0B1035] hover:bg-[#F8F9FD] cursor-pointer dark:text-[#F8FAFF] dark:hover:bg-[#151933]"
+                  >
+                    <Building2 className="h-4 w-4 text-[#2400FF] dark:text-[#A78BFA]" aria-hidden="true" />
+                    <span>New School</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => navigateTab("announcements")}
+                    className="w-full flex items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[13px] font-medium text-[#0B1035] hover:bg-[#F8F9FD] cursor-pointer dark:text-[#F8FAFF] dark:hover:bg-[#151933]"
+                  >
+                    <Megaphone className="h-4 w-4 text-[#7200FF] dark:text-[#A78BFA]" aria-hidden="true" />
+                    <span>Post Notice</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => navigateTab("billing")}
+                    className="w-full flex items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[13px] font-medium text-[#0B1035] hover:bg-[#F8F9FD] cursor-pointer dark:text-[#F8FAFF] dark:hover:bg-[#151933]"
+                  >
+                    <CreditCard className="h-4 w-4 text-[#059669] dark:text-[#10B981]" aria-hidden="true" />
+                    <span>Manage Billing</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setEmployeesSubView("add");
+                      navigateTab("employees");
+                    }}
+                    className="w-full flex items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[13px] font-medium text-[#0B1035] hover:bg-[#F8F9FD] cursor-pointer dark:text-[#F8FAFF] dark:hover:bg-[#151933]"
+                  >
+                    <UserPlus className="h-4 w-4 text-[#0284C7] dark:text-[#38BDF8]" aria-hidden="true" />
+                    <span>Add Employee</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <ThemeToggle />
+
+            {/* Notifications */}
             <div className="relative">
               <button
                 type="button"
@@ -1062,32 +1303,33 @@ export function CompanyAdminPanel({
                 aria-expanded={notificationsOpen}
                 onClick={() => {
                   setNotificationsOpen((v) => !v);
+                  setQuickCreateOpen(false);
                   setProfileMenuOpen(false);
                 }}
-                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8F0] bg-white/90 text-[#475569] shadow-2xs hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
+                className="relative inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#E5E7F2] bg-white text-[#475569] hover:bg-[#F8F9FD] hover:text-[#0B1035] cursor-pointer dark:border-[#29304D] dark:bg-[#11152D] dark:text-[#CBD5E1] dark:hover:bg-[#151933]"
               >
-                <Bell className="h-4 w-4" />
+                <Bell className="h-5 w-5" aria-hidden="true" />
                 {alertCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#0F172A]" />
+                  <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#DC2626] dark:bg-[#EF4444]" />
                 )}
               </button>
 
               {notificationsOpen && (
-                <div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-[16px] border border-[#E2E8F0] bg-white p-3.5 shadow-xl space-y-2.5 z-50 dark:border-[#1E293B] dark:bg-[#0F172A]">
+                <div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-[14px] border border-[#E5E7F2] bg-white p-3.5 shadow-xl space-y-2.5 z-50 dark:border-[#29304D] dark:bg-[#11152D]">
                   <div className="flex items-center justify-between">
-                    <p className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                    <p className="text-xs font-semibold text-[#0B1035] dark:text-[#F8FAFF]">
                       Platform Alerts ({alertCount})
                     </p>
                     <button
                       type="button"
                       onClick={() => setNotificationsOpen(false)}
-                      className="text-[11px] font-bold text-[#64748B] hover:text-[#0F172A] cursor-pointer dark:text-[#94A3B8] dark:hover:text-[#F8FAFC]"
+                      className="text-xs font-medium text-[#627188] hover:text-[#0B1035] cursor-pointer dark:text-[#94A3B8] dark:hover:text-[#F8FAFF]"
                     >
                       Close
                     </button>
                   </div>
                   {overview.expiringTrials.length === 0 && overview.kpis.openSupportTickets === 0 ? (
-                    <p className="py-3 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+                    <p className="py-3 text-center text-xs text-[#627188] dark:text-[#94A3B8]">
                       No pending trial expirations or open tickets.
                     </p>
                   ) : (
@@ -1096,7 +1338,7 @@ export function CompanyAdminPanel({
                         <button
                           type="button"
                           onClick={() => navigateTab("support")}
-                          className="w-full text-left rounded-xl border border-rose-200 bg-rose-50/70 px-3 py-2 text-xs font-bold text-rose-700 cursor-pointer dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
+                          className="w-full text-left rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#991B1B] cursor-pointer dark:border-[#991B1B] dark:bg-[#7F1D1D]/50 dark:text-[#FECACA]"
                         >
                           {overview.kpis.openSupportTickets} open support &amp; feedback tickets →
                         </button>
@@ -1106,9 +1348,9 @@ export function CompanyAdminPanel({
                           key={s.id}
                           type="button"
                           onClick={() => handleSelectSchoolFromAnywhere(s.id)}
-                          className="w-full text-left rounded-xl border border-[#F7F9FC] bg-[#F6F2FF] px-3 py-2 text-xs hover:border-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#0B1222]"
+                          className="w-full text-left rounded-[10px] border border-[#E5E7F2] bg-[#F8F9FD] px-3 py-2 text-xs hover:border-[#2400FF] cursor-pointer dark:border-[#29304D] dark:bg-[#151933]"
                         >
-                          <p className="font-bold text-[#0F172A] truncate dark:text-[#F8FAFC]">
+                          <p className="font-semibold text-[#0B1035] truncate dark:text-[#F8FAFF]">
                             {s.name} trial ends {formatDateShort(s.trialEndsAt)}
                           </p>
                         </button>
@@ -1124,70 +1366,68 @@ export function CompanyAdminPanel({
               aria-label="Help & Support Queue"
               title="Open Support Queue"
               onClick={() => navigateTab("support")}
-              className="hidden sm:flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8F0] bg-white/90 text-[#475569] shadow-2xs hover:border-[#7A38E5] hover:text-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#E2E8F0]"
+              className="hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#E5E7F2] bg-white text-[#475569] hover:bg-[#F8F9FD] hover:text-[#0B1035] cursor-pointer dark:border-[#29304D] dark:bg-[#11152D] dark:text-[#CBD5E1] dark:hover:bg-[#151933]"
             >
-              <HelpCircle className="h-4 w-4" />
+              <HelpCircle className="h-5 w-5" aria-hidden="true" />
             </button>
 
-            <ThemeToggle />
-
-            {/* User Profile Pill Dropdown */}
-            <div className="relative">
+            {/* Admin Profile Dropdown */}
+            <div className="relative pl-2 border-l border-[#E5E7F2] dark:border-[#29304D]">
               <button
                 type="button"
                 aria-expanded={profileMenuOpen}
                 onClick={() => {
                   setProfileMenuOpen((v) => !v);
+                  setQuickCreateOpen(false);
                   setNotificationsOpen(false);
                 }}
-                className="flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white/90 pl-1.5 pr-2.5 sm:pr-3 py-1 shadow-2xs hover:border-[#7A38E5] cursor-pointer dark:border-[#1E293B] dark:bg-[#0F172A]"
+                className="flex items-center gap-2 rounded-[10px] p-1 hover:bg-[#F8F9FD] cursor-pointer dark:hover:bg-[#151933]"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#1FA2FF] to-[#4666E5] text-[11px] font-black text-white">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E1DFFF] text-[13px] font-semibold text-[#08006B] dark:bg-[#1400A8] dark:text-[#E1DFFF]">
                   {getInitials(adminUser.name)}
                 </span>
-                <span className="hidden md:block text-left leading-tight">
-                  <span className="block text-xs font-extrabold text-[#0F172A] max-w-[140px] truncate dark:text-[#F8FAFC]">
+                <span className="hidden xl:block text-left leading-tight">
+                  <span className="block max-w-[120px] truncate text-[13px] font-semibold text-[#0B1035] dark:text-[#F8FAFF]">
                     {adminUser.name}
                   </span>
-                  <span className="block text-[10px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                  <span className="block text-[11px] text-[#627188] dark:text-[#94A3B8]">
                     {adminUser.platformRole || "SUPER_ADMIN"}
                   </span>
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
               </button>
 
               {profileMenuOpen && (
-                <div className="absolute right-0 mt-2 w-56 rounded-[16px] border border-[#E2E8F0] bg-white p-2 shadow-xl space-y-1 z-50 dark:border-[#1E293B] dark:bg-[#0F172A]">
-                  <div className="px-2.5 py-2 border-b border-[#F7F9FC] dark:border-[#1E293B]">
-                    <p className="text-xs font-extrabold text-[#0F172A] truncate dark:text-[#F8FAFC]">
+                <div className="absolute right-0 mt-2 w-56 rounded-[12px] border border-[#E5E7F2] bg-white p-1.5 shadow-xl space-y-0.5 z-50 dark:border-[#29304D] dark:bg-[#11152D]">
+                  <div className="px-3 py-2 border-b border-[#E5E7F2] dark:border-[#29304D]">
+                    <p className="text-xs font-semibold text-[#0B1035] truncate dark:text-[#F8FAFF]">
                       {adminUser.name}
                     </p>
-                    <p className="text-[10px] text-[#64748B] truncate dark:text-[#94A3B8]">
+                    <p className="text-xs text-[#627188] truncate dark:text-[#94A3B8]">
                       {adminUser.email || "Company Super Admin"}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => navigateTab("settings")}
-                    className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold text-[#1E293B] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#E2E8F0] dark:hover:bg-[#162036]"
+                    className="w-full flex items-center gap-2 rounded-[8px] px-3 py-2 text-[13px] font-medium text-[#0B1035] hover:bg-[#F8F9FD] cursor-pointer dark:text-[#F8FAFF] dark:hover:bg-[#151933]"
                   >
-                    <Settings className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
+                    <Settings className="h-4 w-4 text-[#2400FF] dark:text-[#A78BFA]" aria-hidden="true" />
                     <span>Settings &amp; Passkeys</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => navigateTab("admins")}
-                    className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold text-[#1E293B] hover:bg-[#F6F2FF] cursor-pointer dark:text-[#E2E8F0] dark:hover:bg-[#162036]"
+                    className="w-full flex items-center gap-2 rounded-[8px] px-3 py-2 text-[13px] font-medium text-[#0B1035] hover:bg-[#F8F9FD] cursor-pointer dark:text-[#F8FAFF] dark:hover:bg-[#151933]"
                   >
-                    <UserCog className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#29D8F5]" />
+                    <UserCog className="h-4 w-4 text-[#2400FF] dark:text-[#A78BFA]" aria-hidden="true" />
                     <span>Team &amp; 2FA Controls</span>
                   </button>
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 cursor-pointer dark:text-rose-400 dark:hover:bg-rose-950/40"
+                    className="w-full flex items-center gap-2 rounded-[8px] px-3 py-2 text-[13px] font-medium text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer dark:text-[#EF4444] dark:hover:bg-[#7F1D1D]/40"
                   >
-                    <LogOut className="h-3.5 w-3.5" />
+                    <LogOut className="h-4 w-4" aria-hidden="true" />
                     <span>Sign Out</span>
                   </button>
                 </div>
@@ -1196,21 +1436,22 @@ export function CompanyAdminPanel({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-4 max-w-[1440px] w-full mx-auto space-y-4">
+        {/* Main Dashboard Workspace */}
+        <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-6 p-4 sm:p-6">
           {toast && (
             <div
               role={toast.type === "error" ? "alert" : "status"}
-              className={`flex items-center justify-between gap-3 rounded-[14px] border px-4 py-3 text-xs font-bold ${
+              className={`flex items-center justify-between gap-3 rounded-[12px] border px-4 py-3 text-xs font-semibold ${
                 toast.type === "success"
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
-                  : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
+                  ? "border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46] dark:border-[#047857] dark:bg-[#064E3B] dark:text-[#A7F3D0]"
+                  : "border-[#FECACA] bg-[#FEF2F2] text-[#991B1B] dark:border-[#991B1B] dark:bg-[#7F1D1D] dark:text-[#FECACA]"
               }`}
             >
               <span className="flex items-center gap-2">
                 {toast.type === "success" ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 ) : (
-                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 )}
                 <span>{toast.text}</span>
               </span>
@@ -1225,201 +1466,209 @@ export function CompanyAdminPanel({
           )}
 
           <PlatformTabErrorBoundary resetKey={activeTab}>
-          {!canAccessPlatformTab(adminUser.platformRole, activeTab) ? (
-            <div
-              role="alert"
-              className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm font-semibold text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200"
-            >
-              Your role ({adminUser.platformRole || "ADMIN"}) does not have permission to access the{" "}
-              <span className="font-extrabold uppercase">{activeTab}</span> module.
-            </div>
-          ) : (
-          <>
-          {activeTab === "overview" && (
-            <PlatformOverviewTab
-              overview={overview}
-              schools={schools}
-              periodDays={periodDays}
-              loadingPeriod={loadingPeriod}
-              onChangePeriod={handleChangePeriod}
-              onRefreshOverview={() => void refreshOverview(periodDays)}
-              onSelectSchool={handleSelectSchoolFromAnywhere}
-              onNavigateTab={navigateTab}
-              onOpenProvision={() => setProvisionModalOpen(true)}
-            />
-          )}
+            {!canAccessPlatformTab(adminUser.platformRole, activeTab) ? (
+              <div
+                role="alert"
+                className="rounded-[16px] border border-[#FDE68A] bg-[#FFFBEB] p-6 text-sm font-semibold text-[#92400E] dark:border-[#92400E] dark:bg-[#78350F]/40 dark:text-[#FDE68A]"
+              >
+                Your role ({adminUser.platformRole || "ADMIN"}) does not have permission to access
+                the <span className="font-bold uppercase">{activeTab}</span> module.
+              </div>
+            ) : (
+              <>
+                {activeTab === "overview" && (
+                  <PlatformOverviewTab
+                    overview={overview}
+                    schools={schools}
+                    periodDays={periodDays}
+                    loadingPeriod={loadingPeriod}
+                    onChangePeriod={handleChangePeriod}
+                    onRefreshOverview={() => void refreshOverview(periodDays)}
+                    onSelectSchool={handleSelectSchoolFromAnywhere}
+                    onNavigateTab={navigateTab}
+                    onOpenProvision={() => setProvisionModalOpen(true)}
+                  />
+                )}
 
-          {activeTab === "employees" && (
-            <PlatformEmployeesTab
-              currentPlatformRole={adminUser.platformRole ?? "SUPER_ADMIN"}
-              activeSubView={employeesSubView}
-              onChangeSubView={setEmployeesSubView}
-              onNavigateTab={navigateTab}
-              onToast={showToast}
-            />
-          )}
+                {activeTab === "analytics" && (
+                  <PlatformBusinessAnalyticsTab
+                    activeSection={analyticsSection}
+                    onChangeSection={navigateAnalyticsSection}
+                    onSelectSchool={handleSelectSchoolFromAnywhere}
+                  />
+                )}
 
-          {(activeTab === "recruitment" ||
-            activeTab === "attendance" ||
-            activeTab === "leaves" ||
-            activeTab === "payroll" ||
-            activeTab === "expenses" ||
-            activeTab === "projects" ||
-            activeTab === "tasks" ||
-            activeTab === "sales" ||
-            activeTab === "documents" ||
-            activeTab === "reports") && (
-            <PlatformCompanyOpsTab
-              tab={activeTab}
-              overview={overview}
-              schools={schools}
-              onNavigateTab={navigateTab}
-              onToast={showToast}
-            />
-          )}
+                {activeTab === "employees" && (
+                  <PlatformEmployeesTab
+                    currentPlatformRole={adminUser.platformRole ?? "SUPER_ADMIN"}
+                    activeSubView={employeesSubView}
+                    onChangeSubView={setEmployeesSubView}
+                    onNavigateTab={navigateTab}
+                    onToast={showToast}
+                  />
+                )}
 
-          {activeTab === "schools" && (
-            <PlatformSchoolsTab
-              schools={schools}
-              selectedSchoolId={selectedSchoolId}
-              onSelectSchoolId={handleSelectSchoolId}
-              selectedSubTab={schoolSubTab}
-              onSelectSubTab={handleSelectSchoolSubTab}
-              selectedStudentId={selectedStudentId}
-              onSelectStudentId={handleSelectStudentId}
-              onRefreshSchools={refreshSchools}
-              onToast={showToast}
-            />
-          )}
+                {(activeTab === "recruitment" ||
+                  activeTab === "attendance" ||
+                  activeTab === "leaves" ||
+                  activeTab === "payroll" ||
+                  activeTab === "expenses" ||
+                  activeTab === "projects" ||
+                  activeTab === "tasks" ||
+                  activeTab === "sales" ||
+                  activeTab === "documents" ||
+                  activeTab === "reports") && (
+                  <PlatformCompanyOpsTab
+                    tab={activeTab}
+                    overview={overview}
+                    schools={schools}
+                    onNavigateTab={navigateTab}
+                    onToast={showToast}
+                  />
+                )}
 
-          {activeTab === "admins" && (
-            <PlatformAdminsTab
-              currentAdminId={adminUser.id}
-              currentPlatformRole={adminUser.platformRole ?? "SUPER_ADMIN"}
-              currentTwoFactorEnabled={adminUser.twoFactorEnabled}
-              onToast={showToast}
-            />
-          )}
+                {activeTab === "schools" && (
+                  <PlatformSchoolsTab
+                    schools={schools}
+                    selectedSchoolId={selectedSchoolId}
+                    onSelectSchoolId={handleSelectSchoolId}
+                    selectedSubTab={schoolSubTab}
+                    onSelectSubTab={handleSelectSchoolSubTab}
+                    selectedStudentId={selectedStudentId}
+                    onSelectStudentId={handleSelectStudentId}
+                    onRefreshSchools={refreshSchools}
+                    onToast={showToast}
+                  />
+                )}
 
-          {activeTab === "users" && <PlatformUsersTab onToast={showToast} />}
+                {activeTab === "admins" && (
+                  <PlatformAdminsTab
+                    currentAdminId={adminUser.id}
+                    currentPlatformRole={adminUser.platformRole ?? "SUPER_ADMIN"}
+                    currentTwoFactorEnabled={adminUser.twoFactorEnabled}
+                    onToast={showToast}
+                  />
+                )}
 
-          {activeTab === "students" && (
-            <PlatformStudentsGlobalTab
-              onToast={showToast}
-              onSelectSchoolStudent={(targetSchoolId, targetStudentId) => {
-                setActiveTab("schools");
-                setSelectedSchoolId(targetSchoolId);
-                setSchoolSubTab("students");
-                setSelectedStudentId(targetStudentId ?? null);
-                setClientsMenuOpen(true);
-                syncBrowserRoute({
-                  tab: "schools",
-                  schoolId: targetSchoolId,
-                  schoolSubTab: "students",
-                  studentId: targetStudentId ?? null,
-                });
-              }}
-            />
-          )}
+                {activeTab === "users" && <PlatformUsersTab onToast={showToast} />}
 
-          {activeTab === "academics" && (
-            <PlatformAcademicsGlobalTab
-              onToast={showToast}
-              onOpenSchoolAcademics={(targetSchoolId) => {
-                setActiveTab("schools");
-                setSelectedSchoolId(targetSchoolId);
-                setSchoolSubTab("academics");
-                setSelectedStudentId(null);
-                setClientsMenuOpen(true);
-                syncBrowserRoute({
-                  tab: "schools",
-                  schoolId: targetSchoolId,
-                  schoolSubTab: "academics",
-                  studentId: null,
-                });
-              }}
-            />
-          )}
+                {activeTab === "students" && (
+                  <PlatformStudentsGlobalTab
+                    onToast={showToast}
+                    onSelectSchoolStudent={(targetSchoolId, targetStudentId) => {
+                      setActiveTab("schools");
+                      setSelectedSchoolId(targetSchoolId);
+                      setSchoolSubTab("students");
+                      setSelectedStudentId(targetStudentId ?? null);
+                      setClientsMenuOpen(true);
+                      syncBrowserRoute({
+                        tab: "schools",
+                        schoolId: targetSchoolId,
+                        schoolSubTab: "students",
+                        studentId: targetStudentId ?? null,
+                      });
+                    }}
+                  />
+                )}
 
-          {activeTab === "parents" && (
-            <PlatformParentsGlobalTab
-              onToast={showToast}
-              onOpenSchoolParents={(targetSchoolId) => {
-                setActiveTab("schools");
-                setSelectedSchoolId(targetSchoolId);
-                setSchoolSubTab("parents");
-                setSelectedStudentId(null);
-                setClientsMenuOpen(true);
-                syncBrowserRoute({
-                  tab: "schools",
-                  schoolId: targetSchoolId,
-                  schoolSubTab: "parents",
-                  studentId: null,
-                });
-              }}
-            />
-          )}
+                {activeTab === "academics" && (
+                  <PlatformAcademicsGlobalTab
+                    onToast={showToast}
+                    onOpenSchoolAcademics={(targetSchoolId) => {
+                      setActiveTab("schools");
+                      setSelectedSchoolId(targetSchoolId);
+                      setSchoolSubTab("academics");
+                      setSelectedStudentId(null);
+                      setClientsMenuOpen(true);
+                      syncBrowserRoute({
+                        tab: "schools",
+                        schoolId: targetSchoolId,
+                        schoolSubTab: "academics",
+                        studentId: null,
+                      });
+                    }}
+                  />
+                )}
 
-          {activeTab === "promotions" && (
-            <PlatformPromotionsGlobalTab
-              onOpenSchoolPromotions={(targetSchoolId) => {
-                setActiveTab("schools");
-                setSelectedSchoolId(targetSchoolId);
-                setSchoolSubTab("promotions");
-                setSelectedStudentId(null);
-                setClientsMenuOpen(true);
-                syncBrowserRoute({
-                  tab: "schools",
-                  schoolId: targetSchoolId,
-                  schoolSubTab: "promotions",
-                  studentId: null,
-                });
-              }}
-            />
-          )}
+                {activeTab === "parents" && (
+                  <PlatformParentsGlobalTab
+                    onToast={showToast}
+                    onOpenSchoolParents={(targetSchoolId) => {
+                      setActiveTab("schools");
+                      setSelectedSchoolId(targetSchoolId);
+                      setSchoolSubTab("parents");
+                      setSelectedStudentId(null);
+                      setClientsMenuOpen(true);
+                      syncBrowserRoute({
+                        tab: "schools",
+                        schoolId: targetSchoolId,
+                        schoolSubTab: "parents",
+                        studentId: null,
+                      });
+                    }}
+                  />
+                )}
 
-          {activeTab === "billing" && (
-            <PlatformPlansManagementTab
-              schools={schools}
-              overview={overview}
-              activeSubView={plansSubView}
-              onChangeSubView={setPlansSubView}
-              onSelectSchool={handleSelectSchoolFromAnywhere}
-              onRefreshSchools={refreshSchools}
-              onNavigateTab={navigateTab}
-              onToast={showToast}
-            />
-          )}
+                {activeTab === "promotions" && (
+                  <PlatformPromotionsGlobalTab
+                    onOpenSchoolPromotions={(targetSchoolId) => {
+                      setActiveTab("schools");
+                      setSelectedSchoolId(targetSchoolId);
+                      setSchoolSubTab("promotions");
+                      setSelectedStudentId(null);
+                      setClientsMenuOpen(true);
+                      syncBrowserRoute({
+                        tab: "schools",
+                        schoolId: targetSchoolId,
+                        schoolSubTab: "promotions",
+                        studentId: null,
+                      });
+                    }}
+                  />
+                )}
 
-          {activeTab === "support" && <PlatformSupportTab onToast={showToast} />}
+                {activeTab === "billing" && (
+                  <PlatformPlansManagementTab
+                    schools={schools}
+                    overview={overview}
+                    activeSubView={plansSubView}
+                    onChangeSubView={setPlansSubView}
+                    onSelectSchool={handleSelectSchoolFromAnywhere}
+                    onRefreshSchools={refreshSchools}
+                    onNavigateTab={navigateTab}
+                    onToast={showToast}
+                  />
+                )}
 
-          {activeTab === "comms" && <PlatformCommsPanel schools={schools} />}
+                {activeTab === "support" && <PlatformSupportTab onToast={showToast} />}
 
-          {activeTab === "audit" && <PlatformAuditHealthTab />}
+                {activeTab === "comms" && <PlatformCommsPanel schools={schools} />}
 
-          {activeTab === "fleet" && (
-            <PlatformFleetTab onSelectSchool={handleSelectSchoolFromAnywhere} />
-          )}
+                {activeTab === "audit" && <PlatformAuditHealthTab />}
 
-          {activeTab === "announcements" && (
-            <PlatformAnnouncementsTab schools={schools} onToast={showToast} />
-          )}
+                {activeTab === "fleet" && (
+                  <PlatformFleetTab onSelectSchool={handleSelectSchoolFromAnywhere} />
+                )}
 
-          {activeTab === "settings" && (
-            <PlatformSettingsTab
-              adminUser={adminUser}
-              overview={overview}
-              onNavigateTab={navigateTab}
-              onToast={showToast}
-            />
-          )}
-          </>
-          )}
+                {activeTab === "announcements" && (
+                  <PlatformAnnouncementsTab schools={schools} onToast={showToast} />
+                )}
+
+                {activeTab === "settings" && (
+                  <PlatformSettingsTab
+                    adminUser={adminUser}
+                    overview={overview}
+                    onNavigateTab={navigateTab}
+                    onToast={showToast}
+                  />
+                )}
+              </>
+            )}
           </PlatformTabErrorBoundary>
         </main>
       </div>
 
-      {/* Shared Provision Modal for Overview CTA */}
+      {/* Shared Provision Modal */}
       <PlatformProvisionSchoolModal
         open={provisionModalOpen}
         onClose={() => setProvisionModalOpen(false)}
@@ -1436,30 +1685,33 @@ export function CompanyAdminPanel({
           role="dialog"
           aria-modal="true"
           aria-label="Quick search registered schools"
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 pt-4 p-4 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setQuickSearchOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-start justify-center bg-[#0B1035]/45 p-4 pt-12 backdrop-blur-[4px] dark:bg-[#07091A]/75"
         >
-          <div className="w-full max-w-lg rounded-[20px] border border-[#E2E8F0]/95 surface-glass-chrome p-4 shadow-[0_24px_64px_rgba(15,23,42,0.22)] dark:border-[#334155] space-y-3">
-            <div className="flex items-center gap-2 border-b border-[#F7F9FC] pb-2.5 dark:border-[#1E293B]">
-              <Search className="h-4 w-4 text-[#7A38E5] dark:text-[#29D8F5]" />
+          <div className="w-full max-w-lg space-y-3 rounded-[16px] border border-[#E5E7F2] bg-white p-4 shadow-2xl dark:border-[#29304D] dark:bg-[#11152D]">
+            <div className="flex items-center gap-2 border-b border-[#E5E7F2] pb-2.5 dark:border-[#29304D]">
+              <Search className="h-4 w-4 text-[#2400FF] dark:text-[#A78BFA]" aria-hidden="true" />
               <input
                 type="text"
                 autoFocus
                 value={quickQuery}
                 onChange={(e) => setQuickQuery(e.target.value)}
                 placeholder="Type School Name, SNX Unique ID, city, or email..."
-                className="flex-1 bg-transparent text-xs font-semibold text-[#0F172A] focus:outline-none dark:text-[#F8FAFC]"
+                className="flex-1 bg-transparent text-sm text-[#0B1035] placeholder:text-[#627188] focus:outline-none dark:text-[#F8FAFF] dark:placeholder:text-[#94A3B8]"
               />
               <button
                 type="button"
                 onClick={() => setQuickSearchOpen(false)}
-                className="text-xs font-bold text-[#64748B] cursor-pointer dark:text-[#94A3B8]"
+                className="rounded-[6px] border border-[#E5E7F2] px-2 py-0.5 text-xs font-medium text-[#627188] cursor-pointer dark:border-[#29304D] dark:text-[#94A3B8]"
               >
                 Esc
               </button>
             </div>
             <div className="max-h-72 overflow-y-auto space-y-1">
               {quickResults.length === 0 ? (
-                <p className="py-4 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+                <p className="py-4 text-center text-xs text-[#627188] dark:text-[#94A3B8]">
                   No matching schools
                 </p>
               ) : (
@@ -1468,17 +1720,17 @@ export function CompanyAdminPanel({
                     key={e.school.id}
                     type="button"
                     onClick={() => handleSelectSchoolFromAnywhere(e.school.id)}
-                    className="w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs hover:bg-[#F6F2FF] cursor-pointer dark:hover:bg-[#162036]"
+                    className="w-full flex items-center justify-between gap-2 rounded-[10px] px-3 py-2 text-left text-xs hover:bg-[#F8F9FD] cursor-pointer dark:hover:bg-[#151933]"
                   >
                     <div>
-                      <p className="font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
+                      <p className="font-semibold text-[#0B1035] dark:text-[#F8FAFF]">
                         {e.school.name}
                       </p>
-                      <p className="font-mono text-[10px] text-[#7A38E5] dark:text-[#29D8F5]">
+                      <p className="font-mono text-xs text-[#2400FF] dark:text-[#A78BFA]">
                         {e.school.uniqueId || e.school.slug} · {e.school.city || "—"}
                       </p>
                     </div>
-                    <span className="text-[10px] font-bold text-[#64748B] dark:text-[#94A3B8]">
+                    <span className="text-xs font-medium text-[#627188] dark:text-[#94A3B8]">
                       {e.school.status}
                     </span>
                   </button>

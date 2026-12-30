@@ -155,13 +155,13 @@ describe("CompanyAdminPanel UI", () => {
 
     // Switch to Schools -> opens All Schools List first
     await actor.click(screen.getByTitle("Schools"));
-    expect(screen.getByText(/All Schools List/i)).toBeTruthy();
+    expect(await screen.findByText(/All Schools List/i, {}, { timeout: 15000 })).toBeTruthy();
     expect(screen.getAllByText("Horizon Synthetic Academy").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("SNX-2026-7K4M9P").length).toBeGreaterThanOrEqual(1);
 
     // Open Provision New School modal from All Schools List
     await actor.click(screen.getByRole("button", { name: /Provision New School/i }));
-    expect(screen.getByRole("dialog", { name: "Provision New School" })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "Provision New School" }, { timeout: 10000 })).toBeTruthy();
     await actor.click(screen.getByRole("button", { name: "Close provision modal" }));
 
     // Click on Horizon Synthetic Academy -> opens full School Details ("All Details" view)
@@ -176,19 +176,19 @@ describe("CompanyAdminPanel UI", () => {
 
     // Switch to Plans & Billing, Support, Security & Health (Audit + Company Admins), Announcements
     await actor.click(screen.getByTitle("Plans & Billing"));
-    expect(screen.getByText(/Subscription Plan Management/i)).toBeTruthy();
+    expect(await screen.findByText(/Subscription Plan Management/i, {}, { timeout: 10000 })).toBeTruthy();
 
     await actor.click(screen.getByTitle("Support & Feedback"));
-    expect(screen.getByText(/Support, Contact & Feedback Inbox/i)).toBeTruthy();
+    expect(await screen.findByText(/Support, Contact & Feedback Inbox/i, {}, { timeout: 10000 })).toBeTruthy();
 
     await actor.click(screen.getByTitle("Security & Health"));
     await actor.click(screen.getByRole("button", { name: /Audit & Health/i }));
-    expect(screen.getByText(/Immutable Security & Governance Audit Logs/i)).toBeTruthy();
+    expect(await screen.findByText(/Immutable Security & Governance Audit Logs/i, {}, { timeout: 10000 })).toBeTruthy();
 
     await actor.click(screen.getByRole("button", { name: /Company Admins/i }));
-    expect(screen.getByText(/Company Admins & Management Team/i)).toBeTruthy();
+    expect(await screen.findByText(/Company Admins & Management Team/i, {}, { timeout: 10000 })).toBeTruthy();
 
     await actor.click(screen.getByTitle("Announcements"));
-    expect(screen.getByText(/Platform Announcements & Maintenance Notices/i)).toBeTruthy();
+    expect(await screen.findByText(/Platform Announcements & Maintenance Notices/i, {}, { timeout: 10000 })).toBeTruthy();
   });
 });

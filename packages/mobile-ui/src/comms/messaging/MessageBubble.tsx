@@ -1,5 +1,6 @@
-import React, { useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Animated,
   Image,
   PanResponder,
@@ -10,12 +11,119 @@ import {
   Vibration,
   View,
 } from "react-native";
-import { Download, FileText, PhoneCall, PhoneMissed, Reply } from "lucide-react-native";
-import { parseTextWithMentions } from "@scholonix/comms-contracts";
+import { Download, FileText, Mic, PhoneCall, PhoneMissed, Reply } from "lucide-react-native";
+import { parseTextWithMentions, toInlineCommsMediaUrl } from "@scholonix/comms-contracts";
 import { MessageStatus } from "./MessageStatus";
 import { VoiceNotePlayer } from "./VoiceNotePlayer";
 import type { MessagingPalette } from "./theme";
 import { formatTimeShort, getInitials, type UiMessage } from "./types";
+
+function AuthenticatedCommsImage({
+  url,
+  fileName,
+  authToken,
+  isMine,
+  palette,
+}: {
+  url: string;
+  fileName: string;
+  authToken?: string;
+  isMine: boolean;
+  palette: MessagingPalette;
+}) {
+  const inlineUrl = useMemo(() => toInlineCommsMediaUrl(url), [url]);
+  const [webBlobUrl, setWebBlobUrl] = useState<string | null>(
+    Platform.OS === "web" && !authToken ? inlineUrl : null,
+  );
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+    if (Platform.OS !== "web" || !inlineUrl) return;
+    if (!authToken) {
+      setWebBlobUrl(inlineUrl);
+      return;
+    }
+    let active = true;
+    let createdObjUrl: string | null = null;
+    void fetch(inlineUrl, { headers: { Authorization: `Bearer ${authToken}` } })
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => {
+        if (!active) return;
+        if (blob) {
+          createdObjUrl = URL.createObjectURL(blob);
+          setWebBlobUrl(createdObjUrl);
+        } else {
+          setFailed(true);
+        }
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+      if (createdObjUrl) URL.revokeObjectURL(createdObjUrl);
+    };
+  }, [authToken, inlineUrl]);
+
+  if (failed) {
+    return (
+      <View
+        style={[
+          styles.imageFallback,
+          { backgroundColor: isMine ? "rgba(255,255,255,0.14)" : palette.surface },
+        ]}
+      >
+        <FileText size={20} color={isMine ? "#FFFFFF" : palette.accent} />
+        <Text
+          style={[
+            styles.fileMeta,
+            { color: isMine ? palette.sentMeta : palette.receivedMeta },
+          ]}
+        >
+          Unable to load photo — tap to open
+        </Text>
+      </View>
+    );
+  }
+
+  if (Platform.OS === "web") {
+    if (!webBlobUrl) {
+      return (
+        <View
+          style={[
+            styles.imageFallback,
+            { backgroundColor: isMine ? "rgba(255,255,255,0.14)" : palette.surface },
+          ]}
+        >
+          <ActivityIndicator size="small" color={isMine ? "#FFFFFF" : palette.accent} />
+        </View>
+      );
+    }
+    return (
+      <Image
+        source={{ uri: webBlobUrl }}
+        alt={fileName}
+        accessibilityLabel={fileName}
+        style={styles.msgImage}
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+
+  return (
+    <Image
+      source={{
+        uri: inlineUrl,
+        ...(authToken ? { headers: { Authorization: `Bearer ${authToken}` } } : {}),
+      }}
+      alt={fileName}
+      accessibilityLabel={fileName}
+      style={styles.msgImage}
+      onError={() => setFailed(true)}
+    />
+  );
+}
 
 function formatFileSize(bytes: number): string {
   if (!bytes || bytes <= 0) return "";
@@ -160,9 +268,21 @@ export const MessageBubble = React.memo(function MessageBubble({
   }
 
   const isDeleted = Boolean(message.deletedAt);
-  const isImage = message.messageType === "IMAGE" && Boolean(resolvedAttachmentUrl);
-  const isAudio = message.messageType === "AUDIO" && Boolean(resolvedAttachmentUrl);
+  const cleanResolvedUrl = resolvedAttachmentUrl?.trim() || "";
+  const isImage = message.messageType === "IMAGE" && Boolean(cleanResolvedUrl);
+  const isAudio = message.messageType === "AUDIO" && Boolean(cleanResolvedUrl);
   const hasFileAtt = Boolean(message.attachment && !isImage && !isAudio && !isDeleted);
+  const isMediaType =
+    message.messageType === "IMAGE" ||
+    message.messageType === "AUDIO" ||
+    message.messageType === "PDF" ||
+    message.messageType === "DOC";
+  const hasMissingAttachment =
+    !isDeleted &&
+    !isImage &&
+    !isAudio &&
+    !hasFileAtt &&
+    (Boolean(message.attachmentId) || isMediaType);
   const bodyMatchesFileName =
     Boolean(message.attachment?.fileName) && message.body === message.attachment?.fileName;
 
@@ -268,24 +388,30 @@ export const MessageBubble = React.memo(function MessageBubble({
             </View>
           ) : null}
 
-          {isImage && resolvedAttachmentUrl && !isDeleted ? (
+          {isImage && cleanResolvedUrl && !isDeleted ? (
             <Pressable
               onPress={() =>
-                onOpenAttachment(resolvedAttachmentUrl, message.attachment?.fileName || "image.jpg")
+                onOpenAttachment(cleanResolvedUrl, message.attachment?.fileName || "image.jpg")
               }
             >
-              <Image source={{ uri: resolvedAttachmentUrl }} style={styles.msgImage} />
+              <AuthenticatedCommsImage
+                url={cleanResolvedUrl}
+                fileName={message.attachment?.fileName || "Photo attachment"}
+                authToken={authToken}
+                isMine={isMine}
+                palette={palette}
+              />
             </Pressable>
           ) : null}
 
-          {isAudio && resolvedAttachmentUrl && !isDeleted ? (
+          {isAudio && cleanResolvedUrl && !isDeleted ? (
             <VoiceNotePlayer
-              url={resolvedAttachmentUrl}
+              url={cleanResolvedUrl}
               authToken={authToken}
               isMine={isMine}
               palette={palette}
               onFallbackOpen={() =>
-                onOpenAttachment(resolvedAttachmentUrl, message.attachment?.fileName || "voice.m4a")
+                onOpenAttachment(cleanResolvedUrl, message.attachment?.fileName || "voice.m4a")
               }
             />
           ) : null}
@@ -293,9 +419,7 @@ export const MessageBubble = React.memo(function MessageBubble({
           {hasFileAtt && message.attachment ? (
             <Pressable
               onPress={() => {
-                if (resolvedAttachmentUrl) {
-                  onOpenAttachment(resolvedAttachmentUrl, message.attachment!.fileName);
-                }
+                onOpenAttachment(cleanResolvedUrl, message.attachment!.fileName);
               }}
               style={[
                 styles.fileRow,
@@ -327,11 +451,63 @@ export const MessageBubble = React.memo(function MessageBubble({
                   >
                     {formatFileSize(message.attachment.fileSizeBytes)}
                   </Text>
-                ) : null}
+                ) : (
+                  <Text
+                    style={[styles.fileMeta, { color: isMine ? palette.sentMeta : palette.receivedMeta }]}
+                  >
+                    {cleanResolvedUrl ? "Tap to download" : "Tap to refresh"}
+                  </Text>
+                )}
               </View>
-              {resolvedAttachmentUrl ? (
+              {cleanResolvedUrl ? (
                 <Download size={15} color={isMine ? "#FFFFFF" : palette.textMuted} />
               ) : null}
+            </Pressable>
+          ) : null}
+
+          {hasMissingAttachment ? (
+            <Pressable
+              onPress={() =>
+                onOpenAttachment("", message.attachment?.fileName || message.body || "attachment")
+              }
+              style={[
+                styles.fileRow,
+                {
+                  backgroundColor: isMine ? "rgba(255,255,255,0.14)" : palette.surface,
+                  borderRadius: 12,
+                  padding: 8,
+                },
+              ]}
+            >
+              <View
+                style={[
+                  styles.fileIcon,
+                  { backgroundColor: isMine ? "rgba(255,255,255,0.2)" : palette.avatarBg },
+                ]}
+              >
+                {message.messageType === "AUDIO" ? (
+                  <Mic size={16} color={isMine ? "#FFFFFF" : palette.accent} />
+                ) : (
+                  <FileText size={16} color={isMine ? "#FFFFFF" : palette.accent} />
+                )}
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.fileName, { color: isMine ? palette.sentText : palette.receivedText }]}
+                >
+                  {message.messageType === "AUDIO"
+                    ? "Voice note"
+                    : message.messageType === "IMAGE"
+                      ? "Photo attachment"
+                      : message.attachment?.fileName || "Attachment"}
+                </Text>
+                <Text
+                  style={[styles.fileMeta, { color: isMine ? palette.sentMeta : palette.receivedMeta }]}
+                >
+                  Loading media — tap to retry
+                </Text>
+              </View>
             </Pressable>
           ) : null}
 
@@ -502,6 +678,15 @@ const styles = StyleSheet.create({
     width: 220,
     height: 180,
     borderRadius: 16,
+  },
+  imageFallback: {
+    width: 220,
+    height: 92,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingHorizontal: 10,
   },
   audioWebWrap: {
     paddingVertical: 2,

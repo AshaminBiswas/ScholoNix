@@ -463,4 +463,79 @@ describe("Cloudflare RealtimeKit P2P / P2C & Teacher-only Group Calling RBAC", (
       await rt.close();
     }
   });
+
+  it("forces a fresh RealtimeKit meeting on explicit group START after stale session and returns 502 with error details on upstream failure", async () => {
+    const teacher = makeActor(schoolA, "TEACHER", "TEACHER", "Ms. Kavita");
+    const student = makeActor(schoolA, "STUDENT", "STUDENT", "Rohan");
+    const { roomId } = await commsService.createConversation(teacher, {
+      kind: "GROUP",
+      title: "Class 10 Chemistry",
+      subtype: "CLASS_GROUP",
+      memberUserIds: [student.userId],
+      broadcastOnly: false,
+    });
+    const bridgeSpy = vi.spyOn(commsBridgeMod, "publishCommsBridgeEvent").mockResolvedValue(true);
+    const mockActor = (ctx: CommsActorContext) =>
+      vi.spyOn(resolveCommsActorMod, "resolveCommsApiActor").mockResolvedValue({ ctx });
+
+    mockActor(teacher);
+    const first = await callSessionRoute(
+      new NextRequest("http://localhost:3000/api/school/comms/calls/session", {
+        method: "POST",
+        body: JSON.stringify({ roomId, callType: "VIDEO", action: "START" }),
+      }),
+    );
+    expect(first.status).toBe(200);
+    const firstJson = (await first.json()) as { meetingId: string };
+    expect(firstJson.meetingId).toBe("mtg-rtk-1");
+
+    // Second explicit START without DELETE must clear stale cache, mint fresh meeting, and ring again
+    const second = await callSessionRoute(
+      new NextRequest("http://localhost:3000/api/school/comms/calls/session", {
+        method: "POST",
+        body: JSON.stringify({ roomId, callType: "AUDIO", action: "START" }),
+      }),
+    );
+    expect(second.status).toBe(200);
+    const secondJson = (await second.json()) as { meetingId: string };
+    expect(secondJson.meetingId).toBe("mtg-rtk-2");
+    expect(bridgeSpy).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        kind: "GROUP_CALL_RING",
+        roomId,
+        meetingId: "mtg-rtk-2",
+        callType: "AUDIO",
+      }),
+    );
+
+    // Student JOIN gets the fresh meeting ID
+    mockActor(student);
+    const joinRes = await callSessionRoute(
+      new NextRequest("http://localhost:3000/api/school/comms/calls/session", {
+        method: "POST",
+        body: JSON.stringify({ roomId, callType: "AUDIO", action: "JOIN" }),
+      }),
+    );
+    expect(joinRes.status).toBe(200);
+    expect(((await joinRes.json()) as { meetingId: string }).meetingId).toBe("mtg-rtk-2");
+
+    // Upstream Cloudflare RealtimeKit error surfaces clearly as 502
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: false, errors: [{ message: "Preset missing" }] }), {
+        status: 400,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    mockActor(teacher);
+    const failRes = await callSessionRoute(
+      new NextRequest("http://localhost:3000/api/school/comms/calls/session", {
+        method: "POST",
+        body: JSON.stringify({ roomId, callType: "VIDEO", action: "START" }),
+      }),
+    );
+    expect(failRes.status).toBe(502);
+    const failJson = (await failRes.json()) as { success: boolean; message: string };
+    expect(failJson.success).toBe(false);
+    expect(failJson.message).toMatch(/Preset missing/i);
+  });
 });

@@ -324,16 +324,16 @@ export function ActiveCallOverlay({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="shrink-0 rounded-md bg-[#F0EBFE] px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-[#5B21B6] dark:bg-[#1D183D] dark:text-cyan-300">
-                {isGroup ? "P2C Group Call" : "P2P Direct"}
-              </span>
               <span className="truncate text-sm font-extrabold">{call.peerName}</span>
             </div>
             <div className="flex items-center gap-2 text-xs text-[#4D5072] dark:text-[#9EA4C8]">
               <span className="truncate">{call.roomTitle}</span>
               <span>•</span>
               {call.phase === "CONNECTED" ? (
-                <CallTimer startedAtMs={call.startedAtMs} />
+                <>
+                  <CallTimer startedAtMs={call.startedAtMs} />
+                  <span>· HD</span>
+                </>
               ) : (
                 <span className="font-semibold text-emerald-600 dark:text-emerald-300">
                   {call.phase === "RINGING" ? "Ringing..." : "Connecting..."}

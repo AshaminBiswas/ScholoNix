@@ -1169,7 +1169,7 @@ export function MobileCommsView({
     }
     const isGroupRoom = selectedRoom.type === "GROUP" || selectedRoom.type === "CLASS";
     if (isGroupRoom) {
-      if (currentUserRole !== "TEACHER") {
+      if (String(currentUserRole || "").toUpperCase() !== "TEACHER") {
         setStatusBanner("Only teachers can initiate calls in group or class conversations.");
         return;
       }
@@ -1179,20 +1179,26 @@ export function MobileCommsView({
           headers,
           body: JSON.stringify({ roomId: selectedRoom.id, callType, action: "START" }),
         });
-        const data = (await res.json()) as {
+        const rawText = await res.text().catch(() => "");
+        let data: {
           configured?: boolean;
           meetingId?: string;
           authToken?: string;
           callId?: string | null;
           activeCall?: CommsConversationDTO["activeCall"];
           message?: string;
-          error?: { message?: string };
-        };
+          error?: { message?: string } | string;
+        } = {};
+        try {
+          data = rawText ? (JSON.parse(rawText) as typeof data) : {};
+        } catch {
+          data = {};
+        }
         if (!res.ok || !data.configured || !data.meetingId || !data.authToken) {
           setStatusBanner(
             data.message ||
-              data.error?.message ||
-              "Group calls require CF_ACCOUNT_ID, CF_REALTIME_APP_ID, and CF_API_TOKEN.",
+              (typeof data.error === "string" ? data.error : data.error?.message) ||
+              `Could not start group call (HTTP ${res.status}).`,
           );
           return;
         }
@@ -1300,7 +1306,13 @@ export function MobileCommsView({
       const res = await fetch(`${cleanBaseUrl}/api/school/comms/calls/session`, {
         method: "POST",
         headers,
-        body: JSON.stringify({ roomId: selectedRoom.id, callType, action: "JOIN" }),
+        body: JSON.stringify({
+          roomId: selectedRoom.id,
+          callType,
+          action: "JOIN",
+          callId: selectedRoom.activeCall.callId,
+          meetingId: selectedRoom.activeCall.meetingId,
+        }),
       });
       const data = (await res.json()) as {
         configured?: boolean;
@@ -1382,6 +1394,67 @@ export function MobileCommsView({
     };
     activeCallRef.current = provisionalCall;
     setActiveCall(provisionalCall);
+    if (isGroupIncoming) {
+      socketRef.current?.emit("call:accept", {
+        callId: payload.callId,
+        roomId: payload.roomId,
+      });
+      try {
+        const res = await fetch(`${cleanBaseUrl}/api/school/comms/calls/session`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            roomId: payload.roomId,
+            callType: payload.callType,
+            action: "JOIN",
+            callId: payload.callId,
+            ...(payload.meetingId ? { meetingId: payload.meetingId } : {}),
+          }),
+        });
+        const data = (await res.json()) as {
+          configured?: boolean;
+          meetingId?: string;
+          authToken?: string;
+          callId?: string | null;
+        };
+        if (
+          cancelledCallIdsRef.current.has(payload.callId) ||
+          acceptingCallIdRef.current !== payload.callId
+        ) {
+          cleanupCall();
+          return;
+        }
+        if (!res.ok || !data.configured || !data.meetingId || !data.authToken) {
+          setStatusBanner("Could not join group call session. Tap Join in the chat.");
+          cleanupCall();
+          return;
+        }
+        const nextCall: ActiveMobileCallState = {
+          callId: data.callId || payload.callId,
+          roomId: payload.roomId,
+          peerUserId: payload.caller.userId,
+          peerName: payload.roomTitle,
+          callType: payload.callType,
+          phase: "CONNECTED",
+          rtcProvider: "REALTIMEKIT",
+          meetingId: data.meetingId,
+          authToken: data.authToken,
+          muted: false,
+          videoEnabled: payload.callType === "VIDEO",
+          speakerMuted: false,
+          startedAtMs: provisionalStartedAtMs,
+          isGroup: true,
+          startedByCurrentUser: false,
+        };
+        activeCallRef.current = nextCall;
+        setActiveCall(nextCall);
+      } catch {
+        setStatusBanner("Unable to join live group call.");
+        cleanupCall();
+      }
+      return;
+    }
+
     socketRef.current?.emit(
       "call:accept",
       { callId: payload.callId, roomId: payload.roomId },

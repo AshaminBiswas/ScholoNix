@@ -322,7 +322,7 @@ describe("CompanyAdminPanel Command Center Redesign", () => {
 
     // Provision Modal opens directly from Overview button
     fireEvent.click(screen.getByRole("button", { name: /Provision New School/i }));
-    expect(screen.getByRole("dialog", { name: "Provision New School" })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "Provision New School" }, { timeout: 10000 })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Close provision modal" }));
 
     // Light -> Dark toggle updates html class cleanly
@@ -342,7 +342,7 @@ describe("CompanyAdminPanel Command Center Redesign", () => {
     expect(window.location.pathname).toBe("/admin/clients/schools");
     expect(screen.getByTitle("Clients").getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByTitle("Schools").getAttribute("aria-expanded")).toBeNull();
-    expect(screen.getByText(/All Schools List/i)).toBeTruthy();
+    expect(await screen.findByText(/All Schools List/i, {}, { timeout: 15000 })).toBeTruthy();
     expect(screen.getAllByText(/Green Valley Synthetic School/i).length).toBeGreaterThanOrEqual(1);
 
     // Clicking a school opens the full-page All Details view and updates URL
@@ -407,12 +407,12 @@ describe("CompanyAdminPanel Command Center Redesign", () => {
     }
 
     fireEvent.click(screen.getByTitle("Reports"));
-    expect(screen.getByText(/Platform Reports & Exports/i)).toBeTruthy();
+    expect(await screen.findByText(/Platform Reports & Exports/i, {}, { timeout: 10000 })).toBeTruthy();
 
     // Navigate to Settings tab
     fireEvent.click(screen.getByTitle("Settings"));
     expect(window.location.pathname).toBe("/admin/settings");
-    expect(screen.getByText(/Company Portal & Account Settings/i)).toBeTruthy();
+    expect(await screen.findByText(/Company Portal & Account Settings/i, {}, { timeout: 10000 })).toBeTruthy();
 
     // Verify nested URL parser supports both canonical and singular/short route segments
     expect(parsePlatformSubSegments(["clint", "school", "school-1", "student", "app-1"])).toEqual({
@@ -450,5 +450,456 @@ describe("CompanyAdminPanel Command Center Redesign", () => {
         studentId: null,
       }),
     ).toBe("/admin/clients/schools/school-1/academics");
+
+    expect(parsePlatformSubSegments(["analytics", "revenue"])).toEqual({
+      tab: "analytics",
+      schoolId: null,
+      schoolSubTab: "all",
+      studentId: null,
+      analyticsSection: "revenue",
+    });
+    expect(
+      buildPlatformRouteUrl("/admin", {
+        tab: "analytics",
+        schoolId: null,
+        schoolSubTab: "all",
+        studentId: null,
+        analyticsSection: "geography",
+      }),
+    ).toBe("/admin/analytics/geography");
+  });
+
+  it("opens expandable Business Analytics submenu, fetches /api/platform/analytics, and switches sub-views with filter chips", async () => {
+    const analyticsPayload = {
+      generatedAtIso: "2026-12-30T08:00:00.000Z",
+      timezone: "Asia/Kolkata",
+      filters: { range: "30", granularity: "monthly", compare: "prev_period", state: "ALL", plan: "ALL" },
+      window: {
+        startIso: "2026-12-01T00:00:00.000Z",
+        endIso: "2026-12-30T23:59:59.000Z",
+        label: "Last 30 Days",
+        days: 30,
+        compareLabel: "vs previous period",
+      },
+      availableStates: ["Karnataka", "Maharashtra"],
+      availability: {
+        hasExpenseLedger: false,
+        hasWebsiteTraffic: false,
+        hasInfraCostBilling: false,
+        hasUsageCounters: false,
+        hasWebhookTelemetry: false,
+        hasOutboxTelemetry: false,
+        hasCallTelemetry: false,
+        databaseConnected: true,
+      },
+      executiveKpis: {
+        mrrPaise: 399900,
+        mrrGrowthPct: 12.5,
+        arrPaise: 4798800,
+        potentialTrialMrrPaise: 799900,
+        activePayingSchools: 1,
+        netPayingDelta: 1,
+        newRegistrations: 2,
+        registrationsGrowthPct: 100,
+        churnRatePct: 0,
+        churnDeltaPct: 0,
+        netCashflowPaise: 399900,
+        collectedInWindowPaise: 399900,
+        collectedMarginPct: null,
+        totalRegisteredSchools: 2,
+        activeTrialSchools: 1,
+        trialConversionRatePct: 50,
+        totalActiveStudents: 200,
+        totalStaffUsers: 15,
+        arpaPaise: 399900,
+        outstandingPaise: 0,
+        overdueInvoiceCount: 0,
+        unpaidInvoiceCount: 0,
+        overdueOver30DaysCount: 0,
+        discountGivenPaise: 0,
+        estimatedLtvPaise: null,
+      },
+      series: [
+        { key: "2026-11", label: "Nov 26", revenuePaise: 200000, expensesPaise: null, netProfitPaise: null, newRegistrations: 1, newPaying: 1, cancelled: 0, netGrowth: 1 },
+        { key: "2026-12", label: "Dec 26", revenuePaise: 399900, expensesPaise: null, netProfitPaise: null, newRegistrations: 1, newPaying: 1, cancelled: 0, netGrowth: 1 },
+      ],
+      sparklines: { mrr: [200000, 399900], registrations: [1, 1], paying: [1, 1], churn: [0, 0] },
+      planDistribution: [
+        { plan: "PROFESSIONAL", label: "Professional", schools: 1, activePaying: 1, trialing: 0, cancelled: 0, mrrPaise: 399900, sharePct: 100, churnPct: 0, monthlyPricePaise: 399900 },
+        { plan: "ENTERPRISE", label: "Enterprise", schools: 1, activePaying: 0, trialing: 1, cancelled: 0, mrrPaise: 0, sharePct: 0, churnPct: 0, monthlyPricePaise: 799900 },
+      ],
+      billingCycleMix: [{ key: "MONTHLY", label: "Monthly Billing", count: 1, percentage: 100, mrrPaise: 399900 }],
+      subscriptionStatusMix: [{ status: "ACTIVE", label: "Active", count: 1, percentage: 50 }],
+      funnel: [
+        { key: "registered", label: "Registered Schools", count: 2, pctOfTop: 100, conversionLabel: "100% baseline" },
+        { key: "paid", label: "Paid Customers", count: 1, pctOfTop: 50, conversionLabel: "50% active conversion" },
+      ],
+      funnelBasisLabel: "Derived from registered school lifecycle.",
+      geoBreakdown: [
+        { state: "Maharashtra", totalSchools: 1, activePaying: 1, trialSchools: 0, studentCount: 200, mrrPaise: 399900, collectedPaise: 399900, sharePct: 100 },
+      ],
+      upcomingRenewals: { count7Days: 1, count30Days: 1, potentialRenewalPaise7d: 799900, schools: [] },
+      atRiskCustomers: { count: 0, mrrAtRiskPaise: 0, schools: [] },
+      outstandingPayments: { totalPaise: 0, unpaidCount: 0, overdueCount: 0, overdue30PlusCount: 0, agingBuckets: [] },
+      alerts: [],
+      marketing: { activeCampaigns: 0, totalCampaigns: 0, activeCoupons: 0, totalCoupons: 0, totalRedemptions: 0, totalDiscountPaise: 0, totalOrderRevenuePaise: 0, campaigns: [], coupons: [] },
+      product: { enabledModuleCounts: [], onboardingCompletedCount: 1, onboardingCompletionPct: 50, totalEnquiries: 10, totalApplications: 18, totalAdmitted: 12, studentFeeVolumePaise: 5000000, avgStudentsPerActiveSchool: 200, usageCounters: [] },
+      employees: { totalEmployees: 0, activeEmployees: 0, onLeaveEmployees: 0, inactiveEmployees: 0, totalPlatformAdmins: 1, activePlatformAdmins: 1, mfaAdoptedAdmins: 1, departments: [], adminRoles: [{ role: "SUPER_ADMIN", count: 1 }] },
+      support: { totalTickets: 0, openTickets: 0, inProgressTickets: 0, resolvedTickets: 0, avgResolutionHours: null, avgRating: null, byPriority: [], byCategory: [], bySentiment: [], byModule: [] },
+      infrastructure: { databaseConnected: true, dbLatencyMs: 12, redisConfigured: false, redisLatencyMs: null, blockedRequests24h: 0, outboxByStatus: [], webhooksByStatus: [], commsCallsTotal: 0, commsCallDurationMinutes: 0, commsMessagesTotal: 0 },
+      forecast: { methodLabel: "Linear projection", mrrSlopePaisePerPeriod: 199900, projectedPoints: [] },
+      reportDatasets: [
+        { id: "executive-summary", title: "Executive KPI Summary", description: "KPI summary", rowCount: 2, headers: ["Metric", "Value"], rows: [["MRR", "3999.00"]] },
+      ],
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input).includes("/api/platform/analytics")) {
+          return new Response(JSON.stringify({ success: true, data: analyticsPayload }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{
+            id: "pa-1",
+            name: "Founder Admin",
+            email: "founder@scholonix.example",
+            platformRole: "SUPER_ADMIN",
+            twoFactorEnabled: true,
+          }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+        />
+      </ThemeProvider>,
+    );
+
+    fireEvent.click(screen.getByTitle("Business Analytics"));
+    expect(window.location.pathname).toBe("/admin/analytics");
+    expect(await screen.findByText("Executive SaaS Performance", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("Revenue & Business Growth")).toBeTruthy();
+    expect(screen.getByText("Subscription Distribution")).toBeTruthy();
+    expect(screen.getByText("School Growth Analytics")).toBeTruthy();
+    expect(screen.getByText("Customer Acquisition Funnel")).toBeTruthy();
+    expect(screen.getByText("Revenue by Geographic Region")).toBeTruthy();
+    expect(screen.getByText("Top Performing Subscription Plans")).toBeTruthy();
+    expect(screen.getAllByText("Maharashtra").length).toBeGreaterThanOrEqual(2);
+
+    // State filter creates removable active chip and refetches API
+    fireEvent.change(screen.getByLabelText("State"), { target: { value: "Maharashtra" } });
+    expect(screen.getByText("State: Maharashtra")).toBeTruthy();
+    await waitFor(() => {
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        expect.stringContaining("state=Maharashtra"),
+        expect.any(Object),
+      );
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear All Filters" }));
+    expect(screen.queryByText("State: Maharashtra")).toBeNull();
+
+    // Switch to Custom Reports submenu item
+    fireEvent.click(screen.getByRole("button", { name: "Custom Reports" }));
+    expect(window.location.pathname).toBe("/admin/analytics/reports");
+    expect(await screen.findByText("Executive KPI Summary", {}, { timeout: 10000 })).toBeTruthy();
+  });
+
+  it("renders Revenue Analytics with Waterfall/Trend switch, Invoice Receipt modal, and Send Reminder action", async () => {
+    const revPayload = {
+      generatedAtIso: "2026-12-30T08:00:00.000Z",
+      timezone: "Asia/Kolkata",
+      window: { label: "Last 30 Days", startIso: "2026-12-01T00:00:00.000Z", endIso: "2026-12-30T23:59:59.000Z" },
+      filters: { range: "30", granularity: "monthly", plan: "ALL", cycle: "ALL", state: "ALL", status: "ALL", aging: "ALL", q: "" },
+      availableStates: ["Maharashtra"],
+      gstTaxPercent: 18,
+      kpis: {
+        mrrPaise: 399900,
+        mrrGrowthPct: 12.5,
+        activePayingSchools: 1,
+        arrPaise: 4798800,
+        arrGrowthPct: 12.5,
+        netNewMrrPaise: 399900,
+        netNewGrowthPct: 12.5,
+        nrrPct: 100,
+        grossCollectedPaise: 1180000,
+        collectionRatePct: 75,
+        overduePaise: 399900,
+        overdueCount: 1,
+        overdue30PlusCount: 1,
+        arpaPaise: 399900,
+        ltvPaise: null,
+        ltvToCacAvailable: false,
+        deferredRevenuePaise: 500000,
+        gstCollectedPaise: 180000,
+      },
+      waterfall: {
+        startMrrPaise: 200000,
+        newBizMrrPaise: 199900,
+        expansionMrrPaise: 0,
+        reactivationMrrPaise: 0,
+        contractionMrrPaise: 0,
+        churnMrrPaise: 0,
+        endMrrPaise: 399900,
+        netNewMrrPaise: 199900,
+        logoChurnPct: 0,
+        hasUpgradeEventLedger: false,
+      },
+      trend: [
+        { key: "2026-11", label: "Nov 2026", recognizedMrrPaise: 200000, cashCollectedPaise: 200000 },
+        { key: "2026-12", label: "Dec 2026", recognizedMrrPaise: 399900, cashCollectedPaise: 1180000 },
+      ],
+      planMix: [{ plan: "PROFESSIONAL", label: "Professional", schools: 1, mrrPaise: 399900, sharePct: 100 }],
+      paymentRails: [{ key: "UPI_RAZORPAY", label: "UPI / Razorpay", count: 1, amountPaise: 1180000, sharePct: 100 }],
+      aging: {
+        dunningRecoveryPct: 75,
+        buckets: [
+          { key: "0_15", label: "0–15 Days", filterStatus: "PENDING", count: 0, amountPaise: 0 },
+          { key: "16_30", label: "16–30 Days", filterStatus: "PENDING", count: 0, amountPaise: 0 },
+          { key: "31_60", label: "31–60 Days", filterStatus: "OVERDUE", count: 1, amountPaise: 399900 },
+          { key: "60_PLUS", label: "60+ Days", filterStatus: "OVERDUE", count: 0, amountPaise: 0 },
+        ],
+      },
+      addons: { hasAddonData: true, totalMonthlyPaise: 0, pctOfMrr: 0, items: [] },
+      ledger: {
+        totalInvoicesInScope: 2,
+        matchingCount: 2,
+        rows: [
+          {
+            id: "inv-p1",
+            schoolId: "s-1",
+            invoiceNumber: "INV-2026-9001",
+            schoolName: "Green Valley Synthetic School",
+            plan: "PROFESSIONAL",
+            planLabel: "Professional",
+            billingCycle: "YEARLY",
+            state: "Maharashtra",
+            subtotalPaise: 1000000,
+            gstPaise: 180000,
+            totalPaise: 1180000,
+            status: "PAID",
+            paymentMode: "UPI",
+            paymentReference: "utr-9001",
+            paidAt: "2026-12-28T00:00:00.000Z",
+            periodStart: "2026-12-01T00:00:00.000Z",
+            periodEnd: "2027-12-01T00:00:00.000Z",
+            createdAt: "2026-12-01T00:00:00.000Z",
+            agingBucketKey: null,
+            remindedAt: null,
+          },
+          {
+            id: "inv-o1",
+            schoolId: "s-1",
+            invoiceNumber: "INV-2026-9002",
+            schoolName: "Green Valley Synthetic School",
+            plan: "PROFESSIONAL",
+            planLabel: "Professional",
+            billingCycle: "MONTHLY",
+            state: "Maharashtra",
+            subtotalPaise: 338898,
+            gstPaise: 61002,
+            totalPaise: 399900,
+            status: "OVERDUE",
+            paymentMode: null,
+            paymentReference: null,
+            paidAt: null,
+            periodStart: "2026-10-01T00:00:00.000Z",
+            periodEnd: "2026-11-01T00:00:00.000Z",
+            createdAt: "2026-10-01T00:00:00.000Z",
+            agingBucketKey: "31_60",
+            remindedAt: null,
+          },
+        ],
+      },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/api/platform/billing/remind")) {
+          return new Response(
+            JSON.stringify({ success: true, data: { invoiceId: "inv-o1", invoiceNumber: "INV-2026-9002", remindedAt: "2026-12-30T08:05:00.000Z" } }),
+            { status: 200 },
+          );
+        }
+        if (url.includes("/api/platform/analytics/revenue")) {
+          return new Response(JSON.stringify({ success: true, data: revPayload }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{ id: "pa-1", name: "Founder Admin", email: "f@example.com", platformRole: "SUPER_ADMIN", twoFactorEnabled: true }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+          initialRoute={{ tab: "analytics", schoolId: null, schoolSubTab: "all", studentId: null, analyticsSection: "revenue" }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByText("MRR Movement Waterfall", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("Revenue Mix & Channels")).toBeTruthy();
+    expect(screen.getByText("Invoice Aging & Collection Health")).toBeTruthy();
+    expect(screen.getByText("INV-2026-9001")).toBeTruthy();
+    expect(screen.getByText("INV-2026-9002")).toBeTruthy();
+
+    // Switch Waterfall -> 6-Mo Trend
+    fireEvent.click(screen.getByRole("button", { name: "6-Mo Trend" }));
+    expect(screen.getByText("Recognized MRR (Accrual)")).toBeTruthy();
+
+    // Compare toggle On -> Off
+    fireEvent.click(screen.getByRole("button", { name: /Compare: On/i }));
+    expect(screen.getByRole("button", { name: /Compare: Off/i })).toBeTruthy();
+
+    // View Receipt modal opens & closes
+    fireEvent.click(screen.getByRole("button", { name: "View Receipt" }));
+    expect(screen.getByRole("dialog", { name: "Invoice Details" })).toBeTruthy();
+    expect(screen.getByText("utr-9001")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close invoice details" }));
+
+    // Send Reminder hits POST /api/platform/billing/remind and updates state
+    fireEvent.click(screen.getByRole("button", { name: /Send payment reminder to Green Valley Synthetic School/i }));
+    expect(await screen.findByText("Reminder Sent", {}, { timeout: 10000 })).toBeTruthy();
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      "/api/platform/billing/remind",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
+  it("renders Customer Analytics with Growth/Funnel toggle, Health inspection modal, and CSM check-in action", async () => {
+    const custPayload = {
+      generatedAtIso: "2026-12-30T08:30:00.000Z",
+      timezone: "Asia/Kolkata",
+      window: { label: "Last 30 Days", startIso: "2026-12-01T00:00:00.000Z", endIso: "2026-12-30T23:59:59.000Z" },
+      filters: { range: "30", segment: "ALL", plan: "ALL", state: "ALL", health: "ALL", q: "" },
+      availableStates: ["Maharashtra"],
+      kpis: {
+        registeredSchools: 2,
+        newInWindow: 1,
+        stateCount: 1,
+        activePayingSchools: 1,
+        netPayingDelta: 1,
+        payingSharePct: 50,
+        activeTrials: 1,
+        trialConversionPct: 50,
+        activeStudents: 200,
+        avgStudentsPerSchool: 200,
+        avgHealthScore: 82,
+        healthySharePct: 50,
+        atRiskCount: 1,
+        atRiskMrrPaise: 399900,
+        onboardingCompletionPct: 50,
+        onboardingCompletedCount: 1,
+        multiBranchGroups: 0,
+        totalBranches: 0,
+        npsScore: 100,
+        promoterPct: 100,
+        ratedFeedbackCount: 1,
+      },
+      growthSeries: [
+        { key: "2026-12", label: "Dec 2026", shortLabel: "Dec", newSignups: 2, paidConversions: 1, churned: 0 },
+      ],
+      growthTotals: { signupsInWindow: 2, conversionsInWindow: 1, churnedTotal: 0, netPayingDelta: 1 },
+      funnel: [
+        { key: "registered", label: "1. School Registration Completed", count: 2, pct: 100 },
+        { key: "paying", label: "4. Active Paying Subscription", count: 1, pct: 50 },
+      ],
+      healthDistribution: [
+        { tier: "HEALTHY", label: "Healthy", rangeLabel: "80–100", count: 1, sharePct: 50, mrrPaise: 399900, description: "Normal" },
+        { tier: "WATCH", label: "Watch", rangeLabel: "60–79", count: 0, sharePct: 0, mrrPaise: 0, description: "Needs follow-up" },
+        { tier: "AT_RISK", label: "At-Risk", rangeLabel: "< 60", count: 1, sharePct: 50, mrrPaise: 0, description: "Overdue" },
+      ],
+      segments: [
+        { key: "CBSE_ICSE", label: "K-12 CBSE / ICSE", schools: 2, mrrPaise: 399900, sharePct: 100 },
+      ],
+      moduleAdoption: [
+        { key: "admittedStudents", label: "Student Information & Attendance", schools: 1, adoptionPct: 100 },
+      ],
+      directory: {
+        totalInScope: 1,
+        matchingCount: 1,
+        rows: [
+          {
+            id: "s-1",
+            name: "Green Valley Synthetic School",
+            uniqueId: "SNX-2026-ABCD",
+            city: "Pune",
+            state: "Maharashtra",
+            segment: "CBSE_ICSE",
+            segmentLabel: "K-12 CBSE / ICSE",
+            affiliationBoard: "CBSE",
+            plan: "PROFESSIONAL",
+            planLabel: "Professional",
+            status: "ACTIVE",
+            subscriptionStatus: "ACTIVE",
+            studentCount: 200,
+            branchCount: 1,
+            mrrPaise: 399900,
+            healthScore: 92,
+            healthTier: "HEALTHY",
+            openTicketCount: 0,
+            overdueInvoiceCount: 0,
+            onboardingDone: true,
+            notes: "Active: Attendance, Fees",
+            checkinScheduledAt: null,
+          },
+        ],
+      },
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/api/platform/customers/checkin")) {
+          return new Response(
+            JSON.stringify({ success: true, data: { schoolId: "s-1", schoolName: "Green Valley Synthetic School", scheduledAt: "2026-12-30T08:35:00.000Z" } }),
+            { status: 200 },
+          );
+        }
+        if (url.includes("/api/platform/analytics/customers")) {
+          return new Response(JSON.stringify({ success: true, data: custPayload }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{ id: "pa-1", name: "Founder Admin", email: "f@example.com", platformRole: "SUPER_ADMIN", twoFactorEnabled: true }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+          initialRoute={{ tab: "analytics", schoolId: null, schoolSubTab: "all", studentId: null, analyticsSection: "customers" }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByText("School Acquisition & Lifecycle Movement", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("Account Health Distribution")).toBeTruthy();
+    expect(screen.getByText("Customer Segments & Board Mix")).toBeTruthy();
+    expect(screen.getByText("School Customer Directory & Health Scores")).toBeTruthy();
+
+    // Switch Monthly Growth -> Activation Funnel
+    fireEvent.click(screen.getByRole("button", { name: "Activation Funnel" }));
+    expect(screen.getByText("1. School Registration Completed")).toBeTruthy();
+
+    // Open Inspect modal & schedule CSM check-in
+    fireEvent.click(screen.getByRole("button", { name: "Inspect" }));
+    expect(screen.getByRole("dialog", { name: "School Account Health" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Schedule CSM Check-in" }));
+    expect(await screen.findByRole("button", { name: "Check-in Scheduled" }, { timeout: 10000 })).toBeTruthy();
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      "/api/platform/customers/checkin",
+      expect.objectContaining({ method: "POST" }),
+    );
   });
 });

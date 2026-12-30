@@ -32,6 +32,7 @@ export {
 
 export type PlatformTab =
   | "overview"
+  | "analytics"
   | "employees"
   | "recruitment"
   | "attendance"

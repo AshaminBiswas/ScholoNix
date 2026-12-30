@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { NativeModules, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import {
+  Bluetooth,
   ChevronDown,
+  ChevronUp,
   MessageSquare,
   Mic,
   MicOff,
@@ -25,11 +27,15 @@ import type {
 import { InCallChatSheet, useLiveInCallMessages } from "./InCallChatSheet";
 import {
   boostRemoteAudioTracks,
+  ensureBluetoothConnectPermission,
   enterNativeCallPip,
+  getCallAudioRouteState,
   resetCallAudioMode,
-  setCallSpeakerMode,
+  setCallAudioRoute,
   setNativeCallForegroundInfo,
   startNativeCallAudioSession,
+  subscribeCallAudioRoute,
+  type CallAudioRouteState,
 } from "./call-audio";
 import { installNativeCallBridge } from "./rn-call-bridge";
 import { WebRtcP2PCallStage } from "./WebRtcP2PCallStage.native";
@@ -113,7 +119,7 @@ export function CallElapsedTimer({
 
   const mins = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
   const secs = String(elapsedSec % 60).padStart(2, "0");
-  return <Text style={style}>{`${mins}:${secs} · HD Encrypted Call`}</Text>;
+  return <Text style={style}>{`${mins}:${secs} · HD`}</Text>;
 }
 
 function initials(name: string): string {
@@ -188,11 +194,48 @@ function RealtimeKitNativeGroupStage({
   const [micWarning, setMicWarning] = useState<string | null>(null);
   const [videoEnabled, setVideoEnabled] = useState(callType === "VIDEO");
   // Default AUDIO calls to earpiece (kills acoustic echo), VIDEO calls to speakerphone
+  // while letting connected Bluetooth/wired headsets take automatic priority.
   const [speakerOn, setSpeakerOn] = useState(callType === "VIDEO");
+  const [audioRoute, setAudioRoute] = useState<CallAudioRouteState>({
+    route: callType === "VIDEO" ? "speaker" : "earpiece",
+    bluetoothAvailable: false,
+    bluetoothName: null,
+    wiredAvailable: false,
+    bluetoothPermissionGranted: true,
+  });
   const [localStreamUrl, setLocalStreamUrl] = useState<string | null>(null);
   const [remoteTiles, setRemoteTiles] = useState<NativePeerTile[]>([]);
   const [connectError, setConnectError] = useState<string | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const [cameraMenuOpen, setCameraMenuOpen] = useState(false);
+  const [audioMenuOpen, setAudioMenuOpen] = useState(false);
+  const [cameraFacing, setCameraFacing] = useState<"user" | "environment">("user");
+  const [controlsHidden, setControlsHidden] = useState(false);
+  const lastHiddenTapRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (callType !== "VIDEO" || chatOpen || connectError) {
+      setControlsHidden(false);
+    }
+  }, [callType, chatOpen, connectError]);
+
+  const handleVideoStageTap = () => {
+    if (callType !== "VIDEO" || chatOpen || connectError) return;
+    if (!controlsHidden) {
+      setCameraMenuOpen(false);
+      setAudioMenuOpen(false);
+      lastHiddenTapRef.current = 0;
+      setControlsHidden(true);
+      return;
+    }
+    const now = Date.now();
+    if (now - lastHiddenTapRef.current <= 350) {
+      lastHiddenTapRef.current = 0;
+      setControlsHidden(false);
+    } else {
+      lastHiddenTapRef.current = now;
+    }
+  };
   const {
     messages: inCallMessages,
     unreadCount: chatUnreadCount,
@@ -210,6 +253,20 @@ function RealtimeKitNativeGroupStage({
   const manualMuteRef = useRef(false);
   const speakerOnRef = useRef(callType === "VIDEO");
   speakerOnRef.current = speakerOn;
+
+  useEffect(() => {
+    const unsub = subscribeCallAudioRoute((next) => {
+      setAudioRoute(next);
+      setSpeakerOn(next.route === "speaker");
+    });
+    void getCallAudioRouteState().then((initial) => {
+      if (initial) {
+        setAudioRoute(initial);
+        setSpeakerOn(initial.route === "speaker");
+      }
+    });
+    return unsub;
+  }, []);
 
   useEffect(() => {
     setNativeCallForegroundInfo({
@@ -433,10 +490,10 @@ function RealtimeKitNativeGroupStage({
           void Promise.resolve(rtk.leave("left")).catch(() => {});
           return;
         }
-        // Re-apply ScholoNixCallAudio AFTER rtk.join() so InCallManager cannot hijack
-        // AudioManager into deprecated speakerphone / muted-mic state on Android 12+.
+        // Re-apply ScholoNixCallAudio in auto mode AFTER rtk.join() so connected Bluetooth
+        // stays locked on Bluetooth (never overridden by SDK speakerphone defaults).
         await startNativeCallAudioSession(callType);
-        await setCallSpeakerMode(speakerOnRef.current);
+        await setCallAudioRoute("auto");
 
         // CRITICAL SDK WORKAROUND: In @cloudflare/realtimekit-react-native, BOTH enableAudio()
         // and disableAudio() blindly call toggleAudio(). Calling enableAudio() when audioEnabled
@@ -450,7 +507,7 @@ function RealtimeKitNativeGroupStage({
             await target.self.disableAudio();
             await target.self.enableAudio();
           }
-          await setCallSpeakerMode(speakerOnRef.current);
+          await setCallAudioRoute("auto");
         };
 
         if ((!rtk.self.audioEnabled || !rtk.self.audioTrack) && !manualMuteRef.current) {
@@ -533,7 +590,7 @@ function RealtimeKitNativeGroupStage({
           await client.self.disableAudio();
         }
         await client.self.enableAudio();
-        await setCallSpeakerMode(speakerOnRef.current);
+        await setCallAudioRoute("auto");
         setMicWarning(null);
       }
     } catch {
@@ -559,22 +616,64 @@ function RealtimeKitNativeGroupStage({
     const rawTrack = client.self.videoTrack as unknown as { _switchCamera?: () => void } | undefined;
     if (typeof rawTrack?._switchCamera === "function") {
       rawTrack._switchCamera();
+      setCameraFacing((prev) => (prev === "user" ? "environment" : "user"));
       return;
     }
     try {
       const cams = await client.self.getVideoDevices();
       const cur = client.self.getCurrentDevices()?.video;
       const alt = cams.find((d) => d.deviceId !== cur?.deviceId);
-      if (alt) await client.self.setDevice(alt);
+      if (alt) {
+        await client.self.setDevice(alt);
+        setCameraFacing((prev) => (prev === "user" ? "environment" : "user"));
+      }
     } catch {
       // Ignore single-camera devices
     }
   };
 
+  const handleSelectCameraFacing = async (target: "user" | "environment") => {
+    setCameraMenuOpen(false);
+    if (!client || callType !== "VIDEO") return;
+    if (!client.self.videoEnabled) {
+      await client.self.enableVideo().catch(() => {});
+    }
+    if (cameraFacing !== target) {
+      await handleSwitchCamera();
+    }
+  };
+
   const handleToggleSpeaker = async () => {
-    const nextSpeakerOn = !speakerOn;
+    setCameraMenuOpen(false);
+    if (
+      Platform.OS === "android" &&
+      (audioRoute.bluetoothAvailable || !audioRoute.bluetoothPermissionGranted)
+    ) {
+      setAudioMenuOpen((prev) => !prev);
+      return;
+    }
+    const nextSpeakerOn = audioRoute.route !== "speaker";
     setSpeakerOn(nextSpeakerOn);
-    await setCallSpeakerMode(nextSpeakerOn);
+    await setCallAudioRoute(nextSpeakerOn ? "speaker" : "auto");
+  };
+
+  const handleSelectAudioRouteOption = async (target: "bluetooth" | "speaker" | "earpiece") => {
+    setAudioMenuOpen(false);
+    if (target === "bluetooth") {
+      if (!audioRoute.bluetoothPermissionGranted) {
+        const granted = await ensureBluetoothConnectPermission();
+        if (!granted) return;
+      }
+      await setCallAudioRoute("bluetooth");
+      const fresh = await getCallAudioRouteState();
+      if (fresh) {
+        setAudioRoute(fresh);
+        setSpeakerOn(fresh.route === "speaker");
+      }
+      return;
+    }
+    setSpeakerOn(target === "speaker");
+    await setCallAudioRoute(target);
   };
 
   const handleHangup = () => {
@@ -609,65 +708,18 @@ function RealtimeKitNativeGroupStage({
     );
   }
 
+  const showControls = callType !== "VIDEO" || !controlsHidden;
+  const dockBottomOffset = Math.max(bottomInset, 14);
+  const pipBottomOffset = showControls ? dockBottomOffset + 86 : dockBottomOffset + 8;
+
   return (
-    <LinearGradient
-      colors={["#070922", "#11153A", "#23104C"]}
-      style={[
-        styles.root,
-        {
-          paddingTop: topInset + 16,
-          paddingBottom: Math.max(bottomInset, 24),
-        },
-      ]}
-    >
-      <View style={styles.topHeaderRow}>
-        {onMinimize ? (
-          <Pressable
-            onPress={onMinimize}
-            accessibilityRole="button"
-            accessibilityLabel="Minimize call"
-            style={styles.headerIconBtn}
-          >
-            <ChevronDown size={20} color="#FFFFFF" />
-          </Pressable>
-        ) : (
-          <View style={styles.headerIconSpacer} />
-        )}
-
-        <View style={{ flex: 1, alignItems: "center", paddingHorizontal: 8 }}>
-          <Text style={styles.callBadge}>
-            {callType === "VIDEO" ? "VIDEO CALL" : "AUDIO CALL"} · {phase}
-          </Text>
-          <Text numberOfLines={1} style={styles.title}>
-            {title}
-          </Text>
-          {phase === "CONNECTED" ? (
-            <CallElapsedTimer startedAtMs={startedAtMs} style={styles.subText} />
-          ) : (
-            <Text style={styles.subText}>
-              {phase === "RINGING" ? "Ringing..." : "Connecting..."}
-            </Text>
-          )}
-          {micWarning ? (
-            <Text style={styles.micWarningText}>{micWarning}</Text>
-          ) : null}
-        </View>
-
-        {Platform.OS === "android" && callType === "VIDEO" ? (
-          <Pressable
-            onPress={() => enterNativeCallPip(videoEnabled)}
-            accessibilityRole="button"
-            accessibilityLabel="Floating video window"
-            style={styles.headerIconBtn}
-          >
-            <PictureInPicture2 size={18} color="#FFFFFF" />
-          </Pressable>
-        ) : (
-          <View style={styles.headerIconSpacer} />
-        )}
-      </View>
-
-      <View style={styles.stage}>
+    <LinearGradient colors={["#070922", "#11153A", "#23104C"]} style={styles.root}>
+      {/* Full-Screen Edge-to-Edge Group Stage (Video-only tap to hide, double-tap to show controls) */}
+      <Pressable
+        onPress={callType === "VIDEO" ? handleVideoStageTap : undefined}
+        disabled={callType !== "VIDEO"}
+        style={styles.stage}
+      >
         {connectError ? (
           <Text style={styles.errorText}>{connectError}</Text>
         ) : remoteTiles.length === 0 ? (
@@ -676,7 +728,7 @@ function RealtimeKitNativeGroupStage({
               <Text style={styles.avatarInitials}>{initials(title)}</Text>
             </LinearGradient>
             <Text style={styles.waitingText}>
-              {phase === "CONNECTED" ? "Waiting for peer audio..." : "Ringing..."}
+              {phase === "CONNECTED" ? "Waiting for others to join..." : "Connecting..."}
             </Text>
           </View>
         ) : (
@@ -710,20 +762,157 @@ function RealtimeKitNativeGroupStage({
             ))}
           </View>
         )}
+      </Pressable>
 
-        {callType === "VIDEO" && videoEnabled && localStreamUrl && RTCViewComp ? (
-          <View style={styles.localPip}>
-            <RTCViewComp
-              streamURL={localStreamUrl}
-              style={{ width: "100%", height: "100%" }}
-              objectFit="cover"
-              mirror
-              zOrder={1}
-            />
+      {/* Floating Translucent Top Overlay Header */}
+      {showControls ? (
+      <LinearGradient
+        colors={["rgba(7,9,34,0.78)", "rgba(7,9,34,0.28)", "rgba(7,9,34,0)"]}
+        pointerEvents="box-none"
+        style={[styles.topOverlay, { paddingTop: topInset + 10 }]}
+      >
+        <View style={styles.topHeaderRow}>
+          {onMinimize ? (
+            <Pressable
+              onPress={onMinimize}
+              accessibilityRole="button"
+              accessibilityLabel="Minimize call"
+              style={styles.headerIconBtn}
+            >
+              <ChevronDown size={20} color="#FFFFFF" />
+            </Pressable>
+          ) : (
+            <View style={styles.headerIconSpacer} />
+          )}
+
+          <View style={{ flex: 1, alignItems: "center", paddingHorizontal: 8 }}>
+            <Text numberOfLines={1} style={styles.title}>
+              {title}
+            </Text>
+            {phase === "CONNECTED" ? (
+              <CallElapsedTimer startedAtMs={startedAtMs} style={styles.subText} />
+            ) : (
+              <Text style={styles.subText}>
+                {phase === "RINGING" ? "Ringing..." : "Connecting..."}
+              </Text>
+            )}
+            {micWarning ? (
+              <Text style={styles.micWarningText}>{micWarning}</Text>
+            ) : null}
           </View>
-        ) : null}
 
-        {chatOpen ? (
+          {Platform.OS === "android" && callType === "VIDEO" ? (
+            <Pressable
+              onPress={() => enterNativeCallPip(videoEnabled)}
+              accessibilityRole="button"
+              accessibilityLabel="Floating video window"
+              style={styles.headerIconBtn}
+            >
+              <PictureInPicture2 size={18} color="#FFFFFF" />
+            </Pressable>
+          ) : (
+            <View style={styles.headerIconSpacer} />
+          )}
+        </View>
+      </LinearGradient>
+      ) : null}
+
+      {/* Floating Self-View PiP with Top-Right Flip Shortcut */}
+      {callType === "VIDEO" && videoEnabled && localStreamUrl && RTCViewComp ? (
+        <View style={[styles.localPip, { bottom: pipBottomOffset }]}>
+          <RTCViewComp
+            streamURL={localStreamUrl}
+            style={{ width: "100%", height: "100%" }}
+            objectFit="cover"
+            mirror={cameraFacing === "user"}
+            zOrder={1}
+          />
+          <Pressable
+            onPress={() => void handleSwitchCamera()}
+            accessibilityRole="button"
+            accessibilityLabel="Flip camera"
+            style={styles.pipFlipBtn}
+          >
+            <RefreshCw size={13} color="#FFFFFF" />
+          </Pressable>
+        </View>
+      ) : null}
+
+      {/* Floating Camera Options Menu (Front / Back / Off) */}
+      {callType === "VIDEO" && cameraMenuOpen ? (
+        <View style={[styles.optionMenu, { bottom: pipBottomOffset }]}>
+          <Pressable
+            onPress={() => void handleSelectCameraFacing("user")}
+            style={[
+              styles.optionRow,
+              cameraFacing === "user" && videoEnabled ? styles.optionRowActive : null,
+            ]}
+          >
+            <Text style={styles.optionText}>Front Camera</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => void handleSelectCameraFacing("environment")}
+            style={[
+              styles.optionRow,
+              cameraFacing === "environment" && videoEnabled ? styles.optionRowActive : null,
+            ]}
+          >
+            <Text style={styles.optionText}>Back Camera</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              setCameraMenuOpen(false);
+              void handleToggleVideo();
+            }}
+            style={styles.optionRow}
+          >
+            <Text style={[styles.optionText, { color: videoEnabled ? "#FCA5A5" : "#6EE7B7" }]}>
+              {videoEnabled ? "Turn Off Camera" : "Turn On Camera"}
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
+
+      {/* Floating Audio Route Menu (Bluetooth / Speaker / Earpiece) */}
+      {audioMenuOpen ? (
+        <View style={[styles.optionMenu, { bottom: pipBottomOffset }]}>
+          <Pressable
+            onPress={() => void handleSelectAudioRouteOption("bluetooth")}
+            style={[
+              styles.optionRow,
+              audioRoute.route === "bluetooth" ? styles.optionRowActive : null,
+            ]}
+          >
+            <Bluetooth size={14} color="#7DD3FC" />
+            <Text style={styles.optionText}>
+              {audioRoute.bluetoothName ? `Bluetooth (${audioRoute.bluetoothName})` : "Bluetooth"}
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => void handleSelectAudioRouteOption("speaker")}
+            style={[
+              styles.optionRow,
+              audioRoute.route === "speaker" ? styles.optionRowActive : null,
+            ]}
+          >
+            <Volume2 size={14} color="#FFFFFF" />
+            <Text style={styles.optionText}>Speaker</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => void handleSelectAudioRouteOption("earpiece")}
+            style={[
+              styles.optionRow,
+              audioRoute.route === "earpiece" ? styles.optionRowActive : null,
+            ]}
+          >
+            <VolumeX size={14} color="#FFFFFF" />
+            <Text style={styles.optionText}>Earpiece</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
+      {chatOpen ? (
+        <View style={[styles.chatOverlayWrap, { bottom: pipBottomOffset }]}>
           <InCallChatSheet
             title={title}
             messages={inCallMessages}
@@ -731,13 +920,16 @@ function RealtimeKitNativeGroupStage({
             onSend={sendInCallChatMessage}
             onClose={() => setChatOpen(false)}
           />
-        ) : null}
-      </View>
+        </View>
+      ) : null}
 
-      {/* Bottom Menu Bar with Divider Line */}
-      <View style={styles.controls}>
+      {/* Floating Translucent 5-Button Bottom Overlay Bar (Mute, Camera, Speaker, Chat, End) */}
+      {showControls ? (
+      <View style={[styles.controls, { bottom: dockBottomOffset }]}>
         <Pressable
           onPress={() => void handleToggleMic()}
+          accessibilityRole="button"
+          accessibilityLabel={muted ? "Unmute microphone" : "Mute microphone"}
           style={[styles.menuBtn, { backgroundColor: muted ? "#EF4444" : "rgba(255,255,255,0.16)" }]}
         >
           {muted ? <MicOff size={20} color="#FFFFFF" /> : <Mic size={20} color="#FFFFFF" />}
@@ -745,9 +937,19 @@ function RealtimeKitNativeGroupStage({
         </Pressable>
 
         {callType === "VIDEO" ? (
-          <>
+          <View style={styles.cameraBtnWrap}>
             <Pressable
-              onPress={() => void handleToggleVideo()}
+              onPress={() => {
+                setAudioMenuOpen(false);
+                setCameraMenuOpen(false);
+                void handleToggleVideo();
+              }}
+              onLongPress={() => {
+                setAudioMenuOpen(false);
+                setCameraMenuOpen((prev) => !prev);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={videoEnabled ? "Turn camera off or hold for camera options" : "Turn camera on"}
               style={[
                 styles.menuBtn,
                 { backgroundColor: !videoEnabled ? "#D97706" : "rgba(255,255,255,0.16)" },
@@ -757,29 +959,59 @@ function RealtimeKitNativeGroupStage({
               <Text style={styles.menuBtnText}>{videoEnabled ? "Camera" : "Cam Off"}</Text>
             </Pressable>
             <Pressable
-              onPress={() => void handleSwitchCamera()}
-              style={[styles.menuBtn, { backgroundColor: "rgba(255,255,255,0.16)" }]}
+              onPress={() => {
+                setAudioMenuOpen(false);
+                setCameraMenuOpen((prev) => !prev);
+              }}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Camera options: front or back"
+              style={styles.cameraCaretBtn}
             >
-              <RefreshCw size={19} color="#FFFFFF" />
-              <Text style={styles.menuBtnText}>Flip</Text>
+              <ChevronUp size={11} color="#FFFFFF" />
             </Pressable>
-          </>
+          </View>
         ) : null}
 
         <Pressable
           onPress={() => void handleToggleSpeaker()}
-          accessibilityLabel={speakerOn ? "Switch to earpiece" : "Switch to speaker"}
+          accessibilityLabel={audioRoute.route === "speaker" ? "Switch off speaker" : "Switch to speaker"}
           style={[
             styles.menuBtn,
-            { backgroundColor: speakerOn ? "#6815F5" : "rgba(255,255,255,0.16)" },
+            {
+              backgroundColor:
+                audioRoute.route === "bluetooth"
+                  ? "#0284C7"
+                  : audioRoute.route === "speaker"
+                    ? "#6815F5"
+                    : "rgba(255,255,255,0.16)",
+            },
           ]}
         >
-          {speakerOn ? <Volume2 size={20} color="#FFFFFF" /> : <VolumeX size={20} color="#FFFFFF" />}
-          <Text style={styles.menuBtnText}>{speakerOn ? "Speaker" : "Earpiece"}</Text>
+          {audioRoute.route === "bluetooth" ? (
+            <Bluetooth size={20} color="#FFFFFF" />
+          ) : audioRoute.route === "speaker" ? (
+            <Volume2 size={20} color="#FFFFFF" />
+          ) : (
+            <VolumeX size={20} color="#FFFFFF" />
+          )}
+          <Text style={styles.menuBtnText}>
+            {audioRoute.route === "bluetooth"
+              ? "BT On"
+              : audioRoute.route === "speaker"
+                ? "Speaker"
+                : audioRoute.route === "wired"
+                  ? "Headset"
+                  : "Earpiece"}
+          </Text>
         </Pressable>
 
         <Pressable
-          onPress={() => setChatOpen((prev) => !prev)}
+          onPress={() => {
+            setCameraMenuOpen(false);
+            setAudioMenuOpen(false);
+            setChatOpen((prev) => !prev);
+          }}
           accessibilityLabel="Toggle in-call chat"
           style={[
             styles.menuBtn,
@@ -799,11 +1031,17 @@ function RealtimeKitNativeGroupStage({
           <Text style={styles.menuBtnText}>Chat</Text>
         </Pressable>
 
-        <Pressable onPress={handleHangup} style={[styles.menuBtn, { backgroundColor: "#E11D48" }]}>
+        <Pressable
+          onPress={handleHangup}
+          accessibilityRole="button"
+          accessibilityLabel="End call"
+          style={[styles.menuBtn, { backgroundColor: "#E11D48" }]}
+        >
           <PhoneOff size={20} color="#FFFFFF" />
           <Text style={styles.menuBtnText}>End</Text>
         </Pressable>
       </View>
+      ) : null}
     </LinearGradient>
   );
 }
@@ -811,7 +1049,10 @@ function RealtimeKitNativeGroupStage({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    justifyContent: "space-between",
+    width: "100%",
+    height: "100%",
+    position: "relative",
+    overflow: "hidden",
   },
   pipWindowRoot: {
     flex: 1,
@@ -843,17 +1084,27 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
   },
+  topOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 20,
+    paddingBottom: 22,
+  },
   topHeaderRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
   },
   headerIconBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: "rgba(255,255,255,0.14)",
+    backgroundColor: "rgba(7,9,34,0.52)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.18)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -861,49 +1112,48 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
   },
-  callBadge: {
-    color: "#22D3EE",
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 0.7,
-  },
   title: {
     color: "#FFFFFF",
-    fontSize: 22,
+    fontSize: 19,
     fontWeight: "800",
-    marginTop: 6,
+    textShadowColor: "rgba(0,0,0,0.45)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
   },
   subText: {
-    color: "rgba(255,255,255,0.75)",
-    fontSize: 13,
-    fontWeight: "600",
-    marginTop: 4,
+    color: "rgba(255,255,255,0.92)",
+    fontSize: 12.5,
+    fontWeight: "700",
+    marginTop: 2,
+    textShadowColor: "rgba(0,0,0,0.45)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
   },
   micWarningText: {
     color: "#FDE68A",
-    backgroundColor: "rgba(245, 158, 11, 0.22)",
+    backgroundColor: "rgba(245, 158, 11, 0.25)",
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 5,
     borderRadius: 10,
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: "600",
-    marginTop: 8,
+    marginTop: 6,
     textAlign: "center",
   },
   stage: {
-    flex: 1,
-    marginVertical: 18,
-    marginHorizontal: 14,
-    borderRadius: 24,
-    overflow: "hidden",
-    backgroundColor: "rgba(0,0,0,0.3)",
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "#070922",
     alignItems: "center",
     justifyContent: "center",
-    position: "relative",
   },
   grid: {
     flex: 1,
     width: "100%",
+    height: "100%",
     flexDirection: "row",
     flexWrap: "wrap",
   },
@@ -944,15 +1194,15 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   avatarCircle: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
+    width: 104,
+    height: 104,
+    borderRadius: 52,
     alignItems: "center",
     justifyContent: "center",
   },
   avatarInitials: {
     color: "#FFFFFF",
-    fontSize: 30,
+    fontSize: 32,
     fontWeight: "800",
   },
   peerTileName: {
@@ -961,8 +1211,8 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   waitingText: {
-    color: "rgba(255,255,255,0.75)",
-    fontSize: 13,
+    color: "rgba(255,255,255,0.8)",
+    fontSize: 13.5,
     fontWeight: "600",
   },
   errorText: {
@@ -970,43 +1220,116 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "600",
     textAlign: "center",
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
   },
   localPip: {
     position: "absolute",
     right: 14,
-    bottom: 14,
-    width: 110,
-    height: 152,
+    zIndex: 18,
+    width: 112,
+    height: 158,
     borderRadius: 16,
     overflow: "hidden",
     borderWidth: 2,
-    borderColor: "rgba(255,255,255,0.3)",
+    borderColor: "rgba(255,255,255,0.35)",
+    backgroundColor: "#0F1233",
+  },
+  pipFlipBtn: {
+    position: "absolute",
+    top: 6,
+    right: 6,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "rgba(7,9,34,0.68)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.28)",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 2,
+  },
+  optionMenu: {
+    position: "absolute",
+    alignSelf: "center",
+    zIndex: 26,
+    minWidth: 190,
+    borderRadius: 16,
+    backgroundColor: "rgba(11,15,36,0.92)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.2)",
+    padding: 6,
+    gap: 4,
+  },
+  optionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  optionRowActive: {
+    backgroundColor: "rgba(139,92,246,0.38)",
+  },
+  optionText: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  chatOverlayWrap: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 84,
+    zIndex: 24,
   },
   controls: {
+    position: "absolute",
+    left: 14,
+    right: 14,
+    zIndex: 22,
     flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
+    justifyContent: "space-between",
     alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 14,
-    paddingTop: 12,
-    borderTopWidth: 1.5,
-    borderTopColor: "rgba(255,255,255,0.18)",
-    backgroundColor: "rgba(13,16,54,0.92)",
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.18)",
+    backgroundColor: "rgba(7,9,34,0.72)",
+  },
+  cameraBtnWrap: {
+    position: "relative",
+    flex: 1,
+    maxWidth: 68,
+  },
+  cameraCaretBtn: {
+    position: "absolute",
+    top: -4,
+    right: 2,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: "rgba(15,23,42,0.9)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.32)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   menuBtn: {
-    minWidth: 60,
-    paddingHorizontal: 11,
-    paddingVertical: 8,
-    borderRadius: 14,
+    flex: 1,
+    maxWidth: 68,
+    minWidth: 52,
+    paddingHorizontal: 6,
+    paddingVertical: 9,
+    borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
     gap: 3,
   },
   menuBtnText: {
     color: "#FFFFFF",
-    fontSize: 10.5,
+    fontSize: 10,
     fontWeight: "700",
   },
   chatUnreadBadge: {

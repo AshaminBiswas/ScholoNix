@@ -180,17 +180,26 @@ class ScholoNixCallService : Service() {
 function buildCallAudioModuleKt(packageName) {
   return `package ${packageName}
 
+import android.Manifest
 import android.app.PictureInPictureParams
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothHeadset
+import android.bluetooth.BluetoothProfile
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
+import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
 import android.util.Rational
+import androidx.core.content.ContextCompat
 import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
@@ -198,8 +207,10 @@ import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.modules.core.DeviceEventManagerModule
 
 /**
- * Lightweight zero-dependency Android call audio, foreground service, and PiP manager.
+ * Zero-dependency Android call audio, Bluetooth SCO/BLE routing, foreground service, and PiP manager.
  * - Keeps AudioManager strictly inside MODE_IN_COMMUNICATION during WebRTC calls
+ * - Supports Bluetooth SCO, BLE Audio Headsets, Hearing Aids, Wired/USB headsets, Speaker & Earpiece
+ * - Listens live for Bluetooth/headset connect & disconnect events mid-call
  * - Runs ScholoNixCallService so audio/video stays alive when switching apps
  * - Drives native Android Picture-in-Picture (PiP) for floating video calls
  */
@@ -244,6 +255,16 @@ class ScholoNixCallAudioModule(
   private var previousMode: Int? = null
   private var focusRequest: AudioFocusRequest? = null
   private var active = false
+  private var defaultSpeakerOn = false
+  // "auto" | "bluetooth" | "speaker" | "earpiece"
+  private var desiredRoute: String = "auto"
+  private var scoRequested = false
+  private var deviceCallback: AudioDeviceCallback? = null
+  private var audioReceiver: BroadcastReceiver? = null
+  private var currentActiveRoute: String = "earpiece"
+  private var currentBtAvailable: Boolean = false
+  private var currentBtName: String? = null
+  private var currentWiredAvailable: Boolean = false
 
   init {
     activeReactContext = reactContext
@@ -253,6 +274,14 @@ class ScholoNixCallAudioModule(
 
   private fun audioManager(): AudioManager =
     reactContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+  private fun hasBluetoothConnectPermission(): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
+    return ContextCompat.checkSelfPermission(
+      reactContext,
+      Manifest.permission.BLUETOOTH_CONNECT
+    ) == PackageManager.PERMISSION_GRANTED
+  }
 
   private fun supportsPip(): Boolean {
     return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
@@ -295,12 +324,185 @@ class ScholoNixCallAudioModule(
     }
   }
 
+  private fun emitAudioRouteState() {
+    try {
+      if (!reactContext.hasActiveReactInstance()) return
+      val map = Arguments.createMap().apply {
+        putString("route", currentActiveRoute)
+        putBoolean("bluetoothAvailable", currentBtAvailable)
+        if (currentBtName != null) putString("bluetoothName", currentBtName) else putNull("bluetoothName")
+        putBoolean("wiredAvailable", currentWiredAvailable)
+        putBoolean("bluetoothPermissionGranted", hasBluetoothConnectPermission())
+      }
+      reactContext
+        .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+        .emit("ScholoNixAudioRouteChanged", map)
+    } catch (_: Throwable) {
+      // Ignore JS teardown races
+    }
+  }
+
+  @Suppress("DEPRECATION")
+  private fun isLegacyBluetoothHeadsetConnected(am: AudioManager): Boolean {
+    return try {
+      val adapter = BluetoothAdapter.getDefaultAdapter()
+      val profileState = adapter?.getProfileConnectionState(BluetoothProfile.HEADSET)
+      if (profileState == BluetoothProfile.STATE_CONNECTED) {
+        true
+      } else {
+        val outputs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+          am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        } else {
+          emptyArray()
+        }
+        outputs.any {
+          it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+            it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && it.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
+        }
+      }
+    } catch (_: SecurityException) {
+      false
+    } catch (_: Throwable) {
+      false
+    }
+  }
+
+  private fun isBluetoothType(type: Int): Boolean {
+    if (type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO) return true
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && type == AudioDeviceInfo.TYPE_HEARING_AID) return true
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && type == AudioDeviceInfo.TYPE_BLE_HEADSET) return true
+    return false
+  }
+
+  private fun isWiredType(type: Int): Boolean {
+    return type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
+      type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
+      type == AudioDeviceInfo.TYPE_USB_HEADSET
+  }
+
+  private fun stopLegacyScoIfNeeded(am: AudioManager) {
+    if (!scoRequested) return
+    try {
+      @Suppress("DEPRECATION")
+      am.isBluetoothScoOn = false
+      @Suppress("DEPRECATION")
+      am.stopBluetoothSco()
+    } catch (_: Throwable) {
+      // Ignore SCO stop errors
+    } finally {
+      scoRequested = false
+    }
+  }
+
+  private fun registerAudioListeners(am: AudioManager) {
+    if (deviceCallback == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+      val cb = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) {
+          if (!active) return
+          if (addedDevices?.any { isBluetoothType(it.type) || isWiredType(it.type) } == true) {
+            if (desiredRoute != "speaker") {
+              desiredRoute = "auto"
+            }
+          }
+          applyOutputRoute(am)
+        }
+
+        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) {
+          if (!active) return
+          applyOutputRoute(am)
+        }
+      }
+      deviceCallback = cb
+      try {
+        am.registerAudioDeviceCallback(cb, null)
+      } catch (_: Throwable) {
+        deviceCallback = null
+      }
+    }
+
+    if (audioReceiver == null) {
+      val filter = IntentFilter().apply {
+        addAction(AudioManager.ACTION_SCO_AUDIO_STATE_UPDATED)
+        addAction(AudioManager.ACTION_HEADSET_PLUG)
+        addAction(BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED)
+      }
+      val receiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+          if (!active || intent == null) return
+          when (intent.action) {
+            BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED -> {
+              val state = intent.getIntExtra(BluetoothProfile.EXTRA_STATE, BluetoothProfile.STATE_DISCONNECTED)
+              if (state == BluetoothProfile.STATE_CONNECTED && desiredRoute != "speaker") {
+                desiredRoute = "auto"
+              }
+              applyOutputRoute(am)
+            }
+            AudioManager.ACTION_SCO_AUDIO_STATE_UPDATED -> {
+              val scoState = intent.getIntExtra(AudioManager.EXTRA_SCO_AUDIO_STATE, AudioManager.SCO_AUDIO_STATE_DISCONNECTED)
+              if (scoState == AudioManager.SCO_AUDIO_STATE_CONNECTED && desiredRoute != "speaker" && desiredRoute != "earpiece") {
+                currentActiveRoute = "bluetooth"
+                currentBtAvailable = true
+                emitAudioRouteState()
+              } else if (scoState == AudioManager.SCO_AUDIO_STATE_DISCONNECTED) {
+                emitAudioRouteState()
+              }
+            }
+            AudioManager.ACTION_HEADSET_PLUG -> {
+              val plugged = intent.getIntExtra("state", 0) == 1
+              if (plugged && desiredRoute != "speaker") {
+                desiredRoute = "auto"
+              }
+              applyOutputRoute(am)
+            }
+          }
+        }
+      }
+      audioReceiver = receiver
+      try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+          reactContext.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+          reactContext.registerReceiver(receiver, filter)
+        }
+      } catch (_: Throwable) {
+        audioReceiver = null
+      }
+    }
+  }
+
+  private fun unregisterAudioListeners(am: AudioManager) {
+    deviceCallback?.let {
+      try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+          am.unregisterAudioDeviceCallback(it)
+        }
+      } catch (_: Throwable) {
+        // Ignore
+      }
+    }
+    deviceCallback = null
+
+    audioReceiver?.let {
+      try {
+        reactContext.unregisterReceiver(it)
+      } catch (_: Throwable) {
+        // Ignore
+      }
+    }
+    audioReceiver = null
+  }
+
   @Suppress("DEPRECATION")
   @ReactMethod
   fun start(preferSpeaker: Boolean) {
     try {
       isCallActive = true
       isVideoCallActive = preferSpeaker
+      defaultSpeakerOn = preferSpeaker
+      if (!active) {
+        desiredRoute = "auto"
+      }
       activeReactContext = reactContext
 
       val am = audioManager()
@@ -331,7 +533,8 @@ class ScholoNixCallAudioModule(
 
       am.mode = AudioManager.MODE_IN_COMMUNICATION
       am.isMicrophoneMute = false
-      applyOutputRoute(am, preferSpeaker, true)
+      registerAudioListeners(am)
+      applyOutputRoute(am)
       startCallService(activeTitle, preferSpeaker)
     } catch (_: Throwable) {
       // Never crash on restricted OEM audio ROMs
@@ -377,6 +580,50 @@ class ScholoNixCallAudioModule(
     }
   }
 
+  @ReactMethod
+  fun setAudioRoute(route: String) {
+    try {
+      val normalized = route.trim().lowercase()
+      desiredRoute = when (normalized) {
+        "bluetooth", "speaker", "earpiece", "auto" -> normalized
+        else -> "auto"
+      }
+      val am = audioManager()
+      if (am.mode != AudioManager.MODE_IN_COMMUNICATION) {
+        am.mode = AudioManager.MODE_IN_COMMUNICATION
+      }
+      am.isMicrophoneMute = false
+      applyOutputRoute(am)
+    } catch (_: Throwable) {
+      // Ignore routing failure on unsupported devices
+    }
+  }
+
+  @ReactMethod
+  fun getAudioRouteState(promise: Promise) {
+    try {
+      val am = audioManager()
+      refreshDeviceAvailability(am)
+      val map = Arguments.createMap().apply {
+        putString("route", currentActiveRoute)
+        putBoolean("bluetoothAvailable", currentBtAvailable)
+        if (currentBtName != null) putString("bluetoothName", currentBtName) else putNull("bluetoothName")
+        putBoolean("wiredAvailable", currentWiredAvailable)
+        putBoolean("bluetoothPermissionGranted", hasBluetoothConnectPermission())
+      }
+      promise.resolve(map)
+    } catch (_: Throwable) {
+      val map = Arguments.createMap().apply {
+        putString("route", currentActiveRoute)
+        putBoolean("bluetoothAvailable", false)
+        putNull("bluetoothName")
+        putBoolean("wiredAvailable", false)
+        putBoolean("bluetoothPermissionGranted", hasBluetoothConnectPermission())
+      }
+      promise.resolve(map)
+    }
+  }
+
   @Suppress("DEPRECATION")
   @ReactMethod
   fun setSpeakerOn(speakerOn: Boolean) {
@@ -386,7 +633,10 @@ class ScholoNixCallAudioModule(
         am.mode = AudioManager.MODE_IN_COMMUNICATION
       }
       am.isMicrophoneMute = false
-      applyOutputRoute(am, speakerOn, false)
+      // When speaker is turned OFF, switch back to "auto" so connected Bluetooth/wired headset wins.
+      // When speaker is turned ON explicitly, route to speakerphone.
+      desiredRoute = if (speakerOn) "speaker" else "auto"
+      applyOutputRoute(am)
     } catch (_: Throwable) {
       // Ignore routing failure on unsupported devices
     }
@@ -402,12 +652,16 @@ class ScholoNixCallAudioModule(
       stopCallService()
 
       val am = audioManager()
+      unregisterAudioListeners(am)
+      stopLegacyScoIfNeeded(am)
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         am.clearCommunicationDevice()
       }
       am.isSpeakerphoneOn = false
       previousMode?.let { am.mode = it }
       previousMode = null
+      desiredRoute = "auto"
+      currentActiveRoute = "earpiece"
       active = false
 
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -421,42 +675,146 @@ class ScholoNixCallAudioModule(
     }
   }
 
-  @Suppress("DEPRECATION")
-  private fun applyOutputRoute(
-    am: AudioManager,
-    preferSpeaker: Boolean,
-    preferConnectedHeadset: Boolean
-  ) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-      val devices = am.availableCommunicationDevices
-      if (preferConnectedHeadset || !preferSpeaker) {
-        val headset = devices.firstOrNull {
-          it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
-            it.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
-            it.type == AudioDeviceInfo.TYPE_USB_HEADSET ||
-            it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
-            it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
-        }
-        if (headset != null) {
-          am.setCommunicationDevice(headset)
-          am.isSpeakerphoneOn = false
-          return
-        }
+  override fun invalidate() {
+    try {
+      if (active) {
+        stop()
       }
-      val desiredType = if (preferSpeaker) {
-        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+    } catch (_: Throwable) {
+      // Ignore
+    }
+    super.invalidate()
+  }
+
+  private fun refreshDeviceAvailability(am: AudioManager) {
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val devices = am.availableCommunicationDevices
+        val bt = devices.firstOrNull { isBluetoothType(it.type) }
+        val wired = devices.firstOrNull { isWiredType(it.type) }
+        currentBtAvailable = bt != null || (hasBluetoothConnectPermission() && isLegacyBluetoothHeadsetConnected(am))
+        currentBtName = bt?.productName?.toString()?.takeIf { it.isNotBlank() }
+        currentWiredAvailable = wired != null
       } else {
-        AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
+        val outputs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+          am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        } else {
+          emptyArray()
+        }
+        val btOut = outputs.firstOrNull {
+          it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO || it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
+        }
+        currentBtAvailable = btOut != null || isLegacyBluetoothHeadsetConnected(am)
+        currentBtName = btOut?.productName?.toString()?.takeIf { it.isNotBlank() }
+        currentWiredAvailable = outputs.any { isWiredType(it.type) }
       }
-      val target = devices.firstOrNull { it.type == desiredType }
-      if (target != null) {
-        am.setCommunicationDevice(target)
+    } catch (_: SecurityException) {
+      currentBtAvailable = false
+      currentBtName = null
+    } catch (_: Throwable) {
+      // Keep last known flags
+    }
+  }
+
+  @Suppress("DEPRECATION")
+  private fun applyOutputRoute(am: AudioManager) {
+    refreshDeviceAvailability(am)
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      val devices = try {
+        am.availableCommunicationDevices
+      } catch (_: SecurityException) {
+        emptyList()
       }
-      am.isSpeakerphoneOn = preferSpeaker
+      val btDevice = devices.firstOrNull { isBluetoothType(it.type) }
+      val wiredDevice = devices.firstOrNull { isWiredType(it.type) }
+      val speakerDevice = devices.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+      val earpieceDevice = devices.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE }
+
+      val wantBluetooth = desiredRoute == "bluetooth" || (desiredRoute == "auto" && btDevice != null)
+      val wantWired = desiredRoute == "auto" && btDevice == null && wiredDevice != null
+      val wantSpeaker = desiredRoute == "speaker" || (desiredRoute == "auto" && btDevice == null && wiredDevice == null && defaultSpeakerOn)
+
+      if (wantBluetooth && btDevice != null) {
+        try {
+          val ok = am.setCommunicationDevice(btDevice)
+          if (ok) {
+            am.isSpeakerphoneOn = false
+            // Also keep SCO active on older vendor stacks that mirror SCO state
+            if (btDevice.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO && !scoRequested) {
+              try {
+                am.startBluetoothSco()
+                am.isBluetoothScoOn = true
+                scoRequested = true
+              } catch (_: Throwable) {
+                // CommunicationDevice alone is sufficient on standard API 31+ devices
+              }
+            }
+            currentActiveRoute = "bluetooth"
+            emitAudioRouteState()
+            return
+          }
+        } catch (_: SecurityException) {
+          // Fall through gracefully when BLUETOOTH_CONNECT isn't granted
+        }
+      }
+
+      stopLegacyScoIfNeeded(am)
+
+      if (wantWired && wiredDevice != null) {
+        am.setCommunicationDevice(wiredDevice)
+        am.isSpeakerphoneOn = false
+        currentActiveRoute = "wired"
+        emitAudioRouteState()
+        return
+      }
+
+      if (wantSpeaker) {
+        if (speakerDevice != null) am.setCommunicationDevice(speakerDevice)
+        am.isSpeakerphoneOn = true
+        currentActiveRoute = "speaker"
+      } else {
+        if (earpieceDevice != null) am.setCommunicationDevice(earpieceDevice)
+        am.isSpeakerphoneOn = false
+        currentActiveRoute = "earpiece"
+      }
+      emitAudioRouteState()
       return
     }
 
-    am.isSpeakerphoneOn = preferSpeaker
+    // Android 8 - 11 (API 26 - 30): Legacy Bluetooth SCO routing
+    val wantBtLegacy =
+      desiredRoute == "bluetooth" || (desiredRoute == "auto" && currentBtAvailable)
+    if (wantBtLegacy && currentBtAvailable) {
+      try {
+        am.isSpeakerphoneOn = false
+        if (!scoRequested) {
+          am.startBluetoothSco()
+          scoRequested = true
+        }
+        am.isBluetoothScoOn = true
+        currentActiveRoute = "bluetooth"
+        emitAudioRouteState()
+        return
+      } catch (_: Throwable) {
+        stopLegacyScoIfNeeded(am)
+      }
+    } else {
+      stopLegacyScoIfNeeded(am)
+    }
+
+    if (desiredRoute == "auto" && currentWiredAvailable) {
+      am.isSpeakerphoneOn = false
+      currentActiveRoute = "wired"
+      emitAudioRouteState()
+      return
+    }
+
+    val useSpeaker =
+      desiredRoute == "speaker" || (desiredRoute == "auto" && !currentWiredAvailable && defaultSpeakerOn)
+    am.isSpeakerphoneOn = useSpeaker
+    currentActiveRoute = if (useSpeaker) "speaker" else "earpiece"
+    emitAudioRouteState()
   }
 }
 `;
@@ -539,8 +897,37 @@ function applyMainActivityPatch(contents) {
 }
 
 function applyAndroidManifestPatch(manifest) {
-  const app = manifest?.manifest?.application?.[0];
+  const root = manifest?.manifest;
+  const app = root?.application?.[0];
   if (!app) return manifest;
+
+  if (!Array.isArray(root["uses-permission"])) {
+    root["uses-permission"] = [];
+  }
+  const perms = root["uses-permission"];
+  const hasPerm = (name) => perms.some((p) => p?.$?.["android:name"] === name);
+  if (!hasPerm("android.permission.BLUETOOTH")) {
+    perms.push({
+      $: {
+        "android:name": "android.permission.BLUETOOTH",
+        "android:maxSdkVersion": "30",
+      },
+    });
+  }
+  if (!hasPerm("android.permission.BLUETOOTH_CONNECT")) {
+    perms.push({
+      $: {
+        "android:name": "android.permission.BLUETOOTH_CONNECT",
+      },
+    });
+  }
+  if (!hasPerm("android.permission.MODIFY_AUDIO_SETTINGS")) {
+    perms.push({
+      $: {
+        "android:name": "android.permission.MODIFY_AUDIO_SETTINGS",
+      },
+    });
+  }
 
   const activities = Array.isArray(app.activity) ? app.activity : [];
   for (const act of activities) {
