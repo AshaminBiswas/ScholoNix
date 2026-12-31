@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { ContactPage } from "@/modules/marketing/components/contact-page";
 
 export const metadata: Metadata = {
@@ -16,12 +17,12 @@ export const metadata: Metadata = {
     title: "Contact Us & Schedule a Demo | ScholoNix",
     description:
       "Get in touch with our education specialists. Request a live demonstration or talk to our school onboarding team.",
-    url: "https://schoolmanagementsaas.in/contact",
+    url: `${siteConfig.url}/contact`,
     siteName: "ScholoNix",
     type: "website",
   },
   alternates: {
-    canonical: "/contact",
+    canonical: `${siteConfig.url}/contact`,
   },
 };
 
@@ -33,7 +34,7 @@ const jsonLd = {
   mainEntity: {
     "@type": "Organization",
     name: "ScholoNix",
-    url: "https://schoolmanagementsaas.in",
+    url: siteConfig.url,
     telephone: "+91-98765-43210",
     email: "support@scholonix.com",
     contactPoint: [

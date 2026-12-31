@@ -1,69 +1,109 @@
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Building2, Cloud, Lock, ShieldCheck } from "lucide-react";
-import { SECURITY_PILLARS } from "../../data/landing-data";
+import { Check } from "lucide-react";
 
-const ICONS = [ShieldCheck, Lock, Building2, Cloud];
+const SECURITY_CHECKLIST = [
+  "India DPDP Act 2023-ready controls, IT Act 2000 & CERT-In practices",
+  "PostgreSQL Row-Level Security (RLS) isolates every school tenant",
+  "Private Cloudflare R2 storage with signed URLs & magic-byte scans",
+  "TLS 1.3 in transit, distributed rate limits & automatic IP blocking",
+];
+
+const TRUST_HIGHLIGHTS = [
+  { value: "4", label: "Protected Portals" },
+  { value: "RLS", label: "Tenant Isolation" },
+  { value: "100 MB", label: "Scanned R2 Vault" },
+];
 
 export function SecurityTrustSection() {
   return (
     <section
       id="security"
-      className="border-y border-[#E5E7F2] bg-[#F2F6FF] py-16 dark:border-[#29304D] dark:bg-[#0B0E23] sm:py-20 lg:py-24"
+      aria-labelledby="security-band-heading"
+      className="bg-[#f5f5f8] py-4 dark:bg-[#0B0E23] sm:py-8 lg:py-12"
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <div className="lg:col-span-5">
-          <h2 className="text-3xl font-extrabold tracking-[-0.025em] text-[#0B1035] dark:text-[#F8FAFF] sm:text-4xl lg:text-[48px] lg:leading-[1.12]">
-            Your School Data Deserves Protection
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
-            Built with structured access controls and isolated school workspaces so student
-            records, fee ledgers, and staff files stay organized and protected.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-5">
-            <Link
-              href="/privacy"
-              className="group inline-flex items-center gap-1.5 text-sm font-bold text-[#1700BC] transition-colors hover:text-[#7200FF] dark:text-[#B5A3FF] dark:hover:text-[#DDD6FE]"
-            >
-              <span>Read our Privacy Policy</span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-            </Link>
-            <Link
-              href="/security"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-[#475569] hover:text-[#0B1035] dark:text-[#A5B0C8] dark:hover:text-[#F8FAFF]"
-            >
-              Security Overview
-            </Link>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
-          {SECURITY_PILLARS.map((pillar, idx) => {
-            const Icon = ICONS[idx] ?? ShieldCheck;
-            const iconTone =
-              idx % 2 === 0
-                ? "text-[#7200FF] dark:text-[#A78BFA]"
-                : "text-[#2400FF] dark:text-[#60A5FA]";
-            return (
-              <div
-                key={pillar.id}
-                className="rounded-[20px] border border-[#E5E7F2] bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#DDD6FE] dark:border-[#252C49] dark:bg-[#11152D] dark:hover:border-[#51458A] dark:hover:bg-[#181D3A]"
+      <div className="mx-auto max-w-[1400px] px-2 sm:px-6 lg:px-8">
+        {/* Inner Royal Purple #2f1c6a Rounded Container */}
+        <div
+          data-spotlight
+          className="relative overflow-hidden rounded-[22px] bg-[#2f1c6a] px-4 py-7 text-white shadow-[0_28px_70px_rgba(47,28,106,0.28)] dark:border dark:border-[#4C3599]/60 dark:bg-[#1E1348] sm:rounded-[28px] sm:px-8 sm:py-10 lg:px-14 lg:py-12"
+        >
+          <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            {/* CONTENT COLUMN (Right on desktop, First on mobile) */}
+            <div className="space-y-5 lg:order-2 lg:col-span-6">
+              <h2
+                id="security-band-heading"
+                className="text-[clamp(1.65rem,2.9vw,2.55rem)] font-bold leading-[1.12] tracking-[-0.025em] text-white"
               >
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <Icon className={`h-6 w-6 ${iconTone}`} aria-hidden="true" />
-                  <span className="rounded-full bg-[#F5F3FF] px-2.5 py-0.5 text-[10px] font-bold text-[#1700BC] dark:bg-[#151933] dark:text-[#B5A3FF]">
-                    {pillar.badge}
-                  </span>
-                </div>
-                <h3 className="text-[18px] font-bold text-[#0B1035] dark:text-[#F8FAFF]">
-                  {pillar.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
-                  {pillar.description}
-                </p>
+                Why ScholoNix Stands Out
+              </h2>
+
+              <p className="max-w-lg text-sm leading-[1.65] text-[#D1CAE8] sm:text-base">
+                Engineered for Indian K-12 schools, CBSE/ICSE/State Board institutions,
+                and multi-campus trusts—with DPDP Act 2023-ready safeguards, tenant-level
+                PostgreSQL RLS, and signed private cloud storage.
+              </p>
+
+              <ul className="space-y-2.5 pt-1">
+                {SECURITY_CHECKLIST.map((item) => (
+                  <li
+                    key={item}
+                    className="snx-micro-row group flex items-start gap-2.5 text-sm font-medium text-white sm:text-[15px]"
+                  >
+                    <Check
+                      className="mt-0.5 h-4 w-4 shrink-0 text-white transition-transform duration-200 group-hover:scale-125 group-hover:text-[#6EE7B7]"
+                      strokeWidth={2.8}
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <Link
+                  href="/register?step=1"
+                  className="snx-btn-shine inline-flex h-[48px] items-center justify-center rounded-full bg-[#673de6] px-8 text-sm font-bold text-white shadow-[0_12px_28px_rgba(103,61,230,0.45)] hover:-translate-y-0.5 hover:bg-[#5025d1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+                >
+                  Sign Up Now
+                </Link>
+                <Link
+                  href="/security"
+                  className="snx-link-underline text-sm font-semibold text-[#DDD6FE] transition-colors hover:text-white"
+                >
+                  Security Details
+                </Link>
               </div>
-            );
-          })}
+
+              {/* Honest Architecture Highlights (replaces fabricated user/review counts) */}
+              <div className="flex flex-wrap items-center gap-5 border-t border-white/15 pt-5">
+                {TRUST_HIGHLIGHTS.map((stat) => (
+                  <div key={stat.label}>
+                    <p className="text-xl font-extrabold tracking-tight text-white tabular-nums sm:text-2xl">
+                      {stat.value}
+                    </p>
+                    <p className="text-[11px] font-medium text-[#CFC8EC]">
+                      {stat.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* CLEAN PHOTO COLUMN (Left on desktop, Second on mobile — zero overlays/cards/diagram) */}
+            <div className="relative mx-auto flex w-full max-w-[520px] items-end justify-center lg:order-1 lg:col-span-6">
+              <Image
+                src="/images/security-educator.webp"
+                alt="Smiling educator working on a laptop representing ScholoNix data protection"
+                width={840}
+                height={840}
+                priority={false}
+                sizes="(max-width: 639px) 90vw, (max-width: 1023px) 480px, 520px"
+                className="h-auto w-full select-none object-contain object-bottom"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </section>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { ForSchoolsPage } from "@/modules/marketing/components/for-schools-page";
 
 export const metadata: Metadata = {
@@ -17,12 +18,12 @@ export const metadata: Metadata = {
     title: "Built for Schools, Trusted by Educators | ScholoNix",
     description:
       "A complete school management platform that helps schools streamline operations, improve collaboration and deliver a better learning experience.",
-    url: "https://schoolmanagementsaas.in/for-schools",
+    url: `${siteConfig.url}/for-schools`,
     siteName: "ScholoNix",
     type: "website",
   },
   alternates: {
-    canonical: "/for-schools",
+    canonical: `${siteConfig.url}/for-schools`,
   },
 };
 

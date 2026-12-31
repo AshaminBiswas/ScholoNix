@@ -621,30 +621,348 @@ dialog::backdrop {
 .snx-reveal {
   opacity: 0;
   transition:
-    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
 }
 
 .snx-reveal-up {
-  transform: translate3d(0, 22px, 0);
+  transform: translate3d(0, 18px, 0);
 }
 
 .snx-reveal-left {
-  transform: translate3d(-22px, 0, 0);
+  transform: translate3d(-18px, 0, 0);
 }
 
 .snx-reveal-right {
-  transform: translate3d(22px, 0, 0);
+  transform: translate3d(18px, 0, 0);
 }
 
 .snx-reveal-scale {
-  transform: translate3d(0, 14px, 0) scale(0.97);
+  transform: translate3d(0, 12px, 0) scale(0.985);
 }
 
 .snx-reveal-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+/* Global smooth anchor scroll & micro-interaction system (compositor-friendly, zero wheel hijack) */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+  }
+}
+
+.snx-auto-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.snx-auto-reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+/* Specular shimmer sweep on primary CTAs + crisp tactile press */
+.snx-btn-shine {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    box-shadow 220ms ease;
+}
+
+.snx-btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 80%
+  );
+  transform: translate3d(-120%, 0, 0);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.snx-btn-shine:hover::after {
+  transform: translate3d(120%, 0, 0);
+}
+
+.snx-btn-shine:active {
+  transform: scale(0.975);
+}
+
+/* Animated left-to-right underline micro-interaction for inline & footer links */
+.snx-link-underline {
+  position: relative;
+  display: inline-block;
+}
+
+.snx-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.72;
+}
+
+.snx-link-underline:hover::after,
+.snx-link-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Interactive cursor spotlight glow on dark hero & purple showcase bands */
+[data-spotlight] {
+  position: relative;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-spotlight]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      460px circle at var(--snx-mx, 50%) var(--snx-my, 35%),
+      rgba(167, 139, 250, 0.16),
+      transparent 62%
+    );
+    opacity: 0;
+    transition: opacity 320ms ease;
+    z-index: 1;
+  }
+
+  [data-spotlight]:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Hero subtle scroll-linked parallax drift (transform updated directly on cached nodes) */
+.snx-parallax-orb {
+  will-change: transform;
+}
+
+/* Hero entrance choreography (animation-fill-mode: backwards keeps SSR LCP crisp) */
+@keyframes snx-enter-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes snx-enter-scale {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.snx-enter-1 {
+  animation: snx-enter-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s backwards;
+}
+.snx-enter-2 {
+  animation: snx-enter-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards;
+}
+.snx-enter-3 {
+  animation: snx-enter-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
+}
+.snx-enter-4 {
+  animation: snx-enter-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.28s backwards;
+}
+.snx-enter-media {
+  animation: snx-enter-scale 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.14s backwards;
+}
+
+/* Crisp crossfade on tab/filter panel swaps */
+@keyframes snx-panel-swap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.snx-panel-swap {
+  animation: snx-panel-swap 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Subtle icon lift on interactive row hover */
+.snx-micro-row {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.snx-micro-row:hover {
+  transform: translate3d(4px, 0, 0);
+}
+
+/* Progressive smooth <details> accordion animation */
+@media (prefers-reduced-motion: no-preference) {
+  details::details-content {
+    transition: opacity 260ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  details:not([open])::details-content {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  details[open]::details-content {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Tactile active press utility for pills and icon buttons (desktop + mobile touch) */
+.snx-tap {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 200ms ease;
+}
+.snx-tap:active {
+  transform: scale(0.96);
+}
+
+/* Hover lift strictly on pointer devices + crisp press feedback on mobile touch */
+.snx-card-interactive {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .snx-card-interactive:hover {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+.snx-card-interactive:active {
+  transform: scale(0.985);
+}
+
+/* Staggered GPU entrance for grids/lists on both desktop and mobile */
+.snx-reveal-visible .snx-stagger-grid > *,
+.snx-auto-reveal-visible .snx-stagger-grid > * {
+  animation: snx-enter-up 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.snx-reveal-visible .snx-stagger-grid > *:nth-child(2),
+.snx-auto-reveal-visible .snx-stagger-grid > *:nth-child(2) {
+  animation-delay: 60ms;
+}
+.snx-reveal-visible .snx-stagger-grid > *:nth-child(3),
+.snx-auto-reveal-visible .snx-stagger-grid > *:nth-child(3) {
+  animation-delay: 120ms;
+}
+.snx-reveal-visible .snx-stagger-grid > *:nth-child(4),
+.snx-auto-reveal-visible .snx-stagger-grid > *:nth-child(4) {
+  animation-delay: 180ms;
+}
+.snx-reveal-visible .snx-stagger-grid > *:nth-child(5),
+.snx-auto-reveal-visible .snx-stagger-grid > *:nth-child(5) {
+  animation-delay: 240ms;
+}
+.snx-reveal-visible .snx-stagger-grid > *:nth-child(6),
+.snx-auto-reveal-visible .snx-stagger-grid > *:nth-child(6) {
+  animation-delay: 300ms;
+}
+
+/* Subtle diagonal shine sweep across featured pill badges (compositor-only) */
+@keyframes snx-badge-sweep {
+  0%,
+  72% {
+    transform: translate3d(-160%, 0, 0) skewX(-20deg);
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-20deg);
+  }
+}
+
+.snx-badge-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.snx-badge-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.52),
+    transparent
+  );
+  animation: snx-badge-sweep 5.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.dark .snx-badge-shimmer::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(196, 181, 253, 0.24),
+    transparent
+  );
+}
+
+/* Gentle breathing float for showcase mockups on desktop & mobile */
+@keyframes snx-float-subtle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+.snx-float-subtle {
+  animation: snx-float-subtle 5.2s ease-in-out infinite;
+}
+
+/* Traveling beacon pulse along #connected-campus continuous vertical spine */
+@keyframes snx-spine-beacon {
+  0% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+  75%,
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+.snx-spine-beacon {
+  animation: snx-spine-beacon 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 /* ============================================================================
@@ -858,10 +1176,182 @@ dialog::backdrop {
     transform: none !important;
   }
 
-  .snx-reveal {
+  .snx-reveal,
+  .snx-auto-reveal {
     transition: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  .snx-enter-1,
+  .snx-enter-2,
+  .snx-enter-3,
+  .snx-enter-4,
+  .snx-enter-media,
+  .snx-panel-swap {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .snx-btn-shine::after,
+  .snx-link-underline::after {
+    transition: none !important;
+    display: none !important;
+  }
+
+  .snx-parallax-orb,
+  .snx-micro-row,
+  .snx-tap,
+  .snx-card-interactive,
+  .snx-float-subtle {
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .snx-badge-shimmer::after {
+    animation: none !important;
+    display: none;
+  }
+
+  .snx-reveal-visible .snx-stagger-grid > *,
+  .snx-auto-reveal-visible .snx-stagger-grid > * {
+    animation: none !important;
+  }
+
+  .snx-spine-beacon {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
+
+/* ============================================================================
+   ScholoNix Homepage — Eskooly-Inspired Design Utilities (.ek-* scoped)
+   Zero impact on authenticated dashboards or existing subpages.
+   Supports full Light & Dark mode parity + prefers-reduced-motion.
+   ============================================================================ */
+@keyframes ek-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ek-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes ek-glow-shift {
+  0%, 100% {
+    opacity: 0.72;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate3d(-12px, 10px, 0) scale(1.06);
+  }
+}
+
+.ek-hero-bg {
+  background-color: #090612;
+  background-image:
+    radial-gradient(ellipse 60% 70% at 78% 44%, rgba(103, 61, 230, 0.34) 0%, rgba(47, 28, 106, 0.22) 48%, transparent 74%),
+    radial-gradient(ellipse 46% 52% at 14% 78%, rgba(80, 37, 209, 0.22) 0%, transparent 70%),
+    repeating-linear-gradient(
+      110deg,
+      rgba(255, 255, 255, 0.032) 0px,
+      rgba(255, 255, 255, 0.032) 1px,
+      transparent 1px,
+      transparent 118px
+    ),
+    repeating-linear-gradient(
+      -20deg,
+      rgba(167, 139, 250, 0.025) 0px,
+      rgba(167, 139, 250, 0.025) 1px,
+      transparent 1px,
+      transparent 150px
+    );
+}
+
+.ek-hero-ring {
+  background: conic-gradient(
+    from 200deg,
+    #38bdf8 0deg,
+    #673de6 110deg,
+    #c026d3 220deg,
+    #fb923c 310deg,
+    #38bdf8 360deg
+  );
+}
+
+.ek-hero-glow {
+  animation: ek-glow-shift 10s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.ek-spin-ring {
+  background: conic-gradient(
+    from 45deg,
+    #673de6,
+    #a855f7,
+    #ec4899,
+    #38bdf8,
+    #673de6
+  );
+  animation: ek-spin-slow 20s linear infinite;
+  will-change: transform;
+}
+
+.ek-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: ek-marquee 34s linear infinite;
+  will-change: transform;
+}
+
+.ek-marquee-viewport:hover .ek-marquee-track {
+  animation-play-state: paused;
+}
+
+.ek-why-tint {
+  background: linear-gradient(180deg, rgba(19, 81, 216, 0.07) 0%, rgba(245, 245, 248, 0.65) 100%);
+}
+.dark .ek-why-tint {
+  background: linear-gradient(180deg, rgba(99, 91, 255, 0.14) 0%, rgba(17, 21, 45, 0.9) 100%);
+}
+
+.ek-showcase-grid {
+  background-image:
+    linear-gradient(to right, rgba(103, 61, 230, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(103, 61, 230, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+.dark .ek-showcase-grid {
+  background-image:
+    linear-gradient(to right, rgba(167, 139, 250, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(167, 139, 250, 0.08) 1px, transparent 1px);
+}
+
+.ek-shadow-soft {
+  box-shadow: 0 20px 50px rgba(47, 28, 106, 0.08), 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+.dark .ek-shadow-soft {
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ek-hero-glow,
+  .ek-spin-ring,
+  .ek-marquee-track {
+    animation: none !important;
   }
 }
 

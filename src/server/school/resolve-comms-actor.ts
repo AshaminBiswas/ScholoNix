@@ -4,6 +4,12 @@ import { authRepository } from "@/server/auth/auth-repository";
 import { sessionService } from "@/server/auth/session-service";
 import { entitlementService } from "@/server/authorization/entitlement-service";
 import { checkRateLimit } from "@/server/integrations/redis/rate-limit";
+import {
+  buildIpBlockedResponse,
+  getTrustedClientIp,
+  isIpBlocked,
+  recordSuspiciousIpEvent,
+} from "@/server/security/traffic-guard";
 import { normalizeToCommsRole } from "@/server/school/comms-ticket";
 import type { CommsRole } from "@scholonix/comms-contracts";
 import { resolvePrimaryPortalForRole } from "@/modules/school/portals";
@@ -127,6 +133,12 @@ export async function resolveCommsApiActor(
     };
   }
 
+  const ipAddress = getTrustedClientIp(req);
+  const ipBlock = await isIpBlocked(ipAddress);
+  if (ipBlock.blocked) {
+    return { response: buildIpBlockedResponse(ipBlock.retryAfterSeconds) };
+  }
+
   const bucket = options?.rateLimitBucket ?? (req.method === "GET" ? "read" : "write");
   const limit = bucket === "heavy" ? 40 : bucket === "write" ? 120 : 300;
   const [rl, entitlements] = await Promise.all([
@@ -137,6 +149,7 @@ export async function resolveCommsApiActor(
   ]);
 
   if (!rl.allowed) {
+    void recordSuspiciousIpEvent(ipAddress, "RATE_LIMIT_ABUSE");
     return {
       response: NextResponse.json(
         { error: { code: "RATE_LIMITED", message: "Too many requests. Please slow down." } },
@@ -159,11 +172,6 @@ export async function resolveCommsApiActor(
       ),
     };
   }
-
-  const ipAddress =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip")?.trim() ||
-    "unknown";
 
   return {
     ctx: {

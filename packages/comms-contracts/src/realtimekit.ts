@@ -48,23 +48,32 @@ function readRuntimeEnv(envLike?: Record<string, string | undefined>): Record<st
   return g.process?.env ?? {};
 }
 
+function sanitizeEnvValue(raw: string | undefined): string {
+  if (!raw) return "";
+  return raw.replace(/["']/g, "").trim();
+}
+
 export function resolveRealtimeKitConfig(
   envLike?: Record<string, string | undefined>,
 ): CloudflareRealtimeKitConfig | null {
   const env = readRuntimeEnv(envLike);
-  const accountId = (env.CF_ACCOUNT_ID || env.CLOUDFLARE_ACCOUNT_ID || "").trim();
-  const appId = (env.CF_REALTIME_APP_ID || env.CF_REALTIMEKIT_APP_ID || "").trim();
-  const apiToken = (env.CF_API_TOKEN || env.CF_REALTIME_API_TOKEN || "").trim();
+  const accountId = sanitizeEnvValue(env.CF_ACCOUNT_ID || env.CLOUDFLARE_ACCOUNT_ID);
+  const appId = sanitizeEnvValue(env.CF_REALTIME_APP_ID || env.CF_REALTIMEKIT_APP_ID);
+  const apiToken = sanitizeEnvValue(env.CF_API_TOKEN || env.CF_REALTIME_API_TOKEN).replace(
+    /^Bearer\s+/i,
+    "",
+  );
   if (!accountId || !appId || !apiToken) return null;
 
   return {
     accountId,
     appId,
     apiToken,
-    hostPreset: (env.CF_REALTIME_PRESET_HOST || DEFAULT_REALTIMEKIT_HOST_PRESET).trim(),
-    participantPreset: (
-      env.CF_REALTIME_PRESET_PARTICIPANT || DEFAULT_REALTIMEKIT_PARTICIPANT_PRESET
-    ).trim(),
+    hostPreset:
+      sanitizeEnvValue(env.CF_REALTIME_PRESET_HOST) || DEFAULT_REALTIMEKIT_HOST_PRESET,
+    participantPreset:
+      sanitizeEnvValue(env.CF_REALTIME_PRESET_PARTICIPANT) ||
+      DEFAULT_REALTIMEKIT_PARTICIPANT_PRESET,
   };
 }
 

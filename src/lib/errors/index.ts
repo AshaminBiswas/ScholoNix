@@ -113,8 +113,14 @@ export class ConflictError extends AppError {
 }
 
 export class RateLimitExceededError extends AppError {
-  constructor(message: string = "Too many requests. Please try again later.") {
+  public readonly retryAfterSeconds?: number;
+
+  constructor(
+    message: string = "Too many requests. Please try again later.",
+    retryAfterSeconds?: number,
+  ) {
     super(message, 429, "RATE_LIMIT_EXCEEDED");
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
@@ -132,6 +138,10 @@ export class ServiceUnavailableError extends AppError {
  */
 export function toErrorResponse(error: unknown): NextResponse {
   if (error instanceof AppError) {
+    const headers: Record<string, string> = {};
+    if (error instanceof RateLimitExceededError && error.retryAfterSeconds) {
+      headers["Retry-After"] = String(Math.max(1, Math.ceil(error.retryAfterSeconds)));
+    }
     return NextResponse.json(
       {
         error: {
@@ -140,7 +150,7 @@ export function toErrorResponse(error: unknown): NextResponse {
           ...(error.details ? { details: error.details } : {}),
         },
       },
-      { status: error.statusCode },
+      { status: error.statusCode, headers },
     );
   }
 

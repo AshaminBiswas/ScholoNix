@@ -17,12 +17,37 @@ export interface R2StorageConfig {
   region: string;
 }
 
+function sanitizeEnvField(raw: string | undefined): string {
+  return (raw || "").replace(/["']/g, "").trim();
+}
+
+function normalizeR2Endpoint(raw: string): string {
+  const cleaned = sanitizeEnvField(raw).replace(/\/+$/, "");
+  if (!cleaned) return "";
+  try {
+    // Strip accidental trailing bucket path (e.g. https://<acc>.r2.cloudflarestorage.com/<bucket>)
+    return new URL(cleaned).origin;
+  } catch {
+    return cleaned;
+  }
+}
+
+function normalizeR2Region(raw: string): string {
+  const cleaned = sanitizeEnvField(raw);
+  if (!cleaned) return "auto";
+  // Dashboard display labels like "United States (US)" break AWS SigV4 credential scopes.
+  if (!/^[a-z0-9-]+$/i.test(cleaned)) {
+    return "auto";
+  }
+  return cleaned;
+}
+
 export function getR2StorageConfig(): R2StorageConfig | null {
-  const endpoint = process.env.OBJECT_STORAGE_ENDPOINT?.trim().replace(/\/+$/, "");
-  const bucket = process.env.OBJECT_STORAGE_BUCKET?.trim();
-  const accessKeyId = process.env.OBJECT_STORAGE_ACCESS_KEY?.trim();
-  const secretAccessKey = process.env.OBJECT_STORAGE_SECRET_KEY?.trim();
-  const region = process.env.OBJECT_STORAGE_REGION?.trim() || "auto";
+  const endpoint = normalizeR2Endpoint(process.env.OBJECT_STORAGE_ENDPOINT || "");
+  const bucket = sanitizeEnvField(process.env.OBJECT_STORAGE_BUCKET);
+  const accessKeyId = sanitizeEnvField(process.env.OBJECT_STORAGE_ACCESS_KEY);
+  const secretAccessKey = sanitizeEnvField(process.env.OBJECT_STORAGE_SECRET_KEY);
+  const region = normalizeR2Region(process.env.OBJECT_STORAGE_REGION || "auto");
 
   if (!endpoint || !bucket || !accessKeyId || !secretAccessKey) {
     return null;

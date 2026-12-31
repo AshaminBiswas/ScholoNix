@@ -211,7 +211,6 @@ function RealtimeKitNativeGroupStage({
   const [audioMenuOpen, setAudioMenuOpen] = useState(false);
   const [cameraFacing, setCameraFacing] = useState<"user" | "environment">("user");
   const [controlsHidden, setControlsHidden] = useState(false);
-  const lastHiddenTapRef = useRef<number>(0);
 
   useEffect(() => {
     if (callType !== "VIDEO" || chatOpen || connectError) {
@@ -221,20 +220,9 @@ function RealtimeKitNativeGroupStage({
 
   const handleVideoStageTap = () => {
     if (callType !== "VIDEO" || chatOpen || connectError) return;
-    if (!controlsHidden) {
-      setCameraMenuOpen(false);
-      setAudioMenuOpen(false);
-      lastHiddenTapRef.current = 0;
-      setControlsHidden(true);
-      return;
-    }
-    const now = Date.now();
-    if (now - lastHiddenTapRef.current <= 350) {
-      lastHiddenTapRef.current = 0;
-      setControlsHidden(false);
-    } else {
-      lastHiddenTapRef.current = now;
-    }
+    setCameraMenuOpen(false);
+    setAudioMenuOpen(false);
+    setControlsHidden((prev) => !prev);
   };
   const {
     messages: inCallMessages,
@@ -933,7 +921,9 @@ function RealtimeKitNativeGroupStage({
           style={[styles.menuBtn, { backgroundColor: muted ? "#EF4444" : "rgba(255,255,255,0.16)" }]}
         >
           {muted ? <MicOff size={20} color="#FFFFFF" /> : <Mic size={20} color="#FFFFFF" />}
-          <Text style={styles.menuBtnText}>{muted ? "Unmute" : "Mute"}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={styles.menuBtnText}>
+            {muted ? "Unmute" : "Mute"}
+          </Text>
         </Pressable>
 
         {callType === "VIDEO" ? (
@@ -951,12 +941,14 @@ function RealtimeKitNativeGroupStage({
               accessibilityRole="button"
               accessibilityLabel={videoEnabled ? "Turn camera off or hold for camera options" : "Turn camera on"}
               style={[
-                styles.menuBtn,
+                styles.menuBtnInner,
                 { backgroundColor: !videoEnabled ? "#D97706" : "rgba(255,255,255,0.16)" },
               ]}
             >
               {videoEnabled ? <Video size={20} color="#FFFFFF" /> : <VideoOff size={20} color="#FFFFFF" />}
-              <Text style={styles.menuBtnText}>{videoEnabled ? "Camera" : "Cam Off"}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={styles.menuBtnText}>
+                {videoEnabled ? "Camera" : "Cam Off"}
+              </Text>
             </Pressable>
             <Pressable
               onPress={() => {
@@ -968,13 +960,14 @@ function RealtimeKitNativeGroupStage({
               accessibilityLabel="Camera options: front or back"
               style={styles.cameraCaretBtn}
             >
-              <ChevronUp size={11} color="#FFFFFF" />
+              <ChevronUp size={10} color="#FFFFFF" />
             </Pressable>
           </View>
         ) : null}
 
         <Pressable
           onPress={() => void handleToggleSpeaker()}
+          accessibilityRole="button"
           accessibilityLabel={audioRoute.route === "speaker" ? "Switch off speaker" : "Switch to speaker"}
           style={[
             styles.menuBtn,
@@ -995,7 +988,7 @@ function RealtimeKitNativeGroupStage({
           ) : (
             <VolumeX size={20} color="#FFFFFF" />
           )}
-          <Text style={styles.menuBtnText}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={styles.menuBtnText}>
             {audioRoute.route === "bluetooth"
               ? "BT On"
               : audioRoute.route === "speaker"
@@ -1012,6 +1005,7 @@ function RealtimeKitNativeGroupStage({
             setAudioMenuOpen(false);
             setChatOpen((prev) => !prev);
           }}
+          accessibilityRole="button"
           accessibilityLabel="Toggle in-call chat"
           style={[
             styles.menuBtn,
@@ -1028,7 +1022,9 @@ function RealtimeKitNativeGroupStage({
               </View>
             ) : null}
           </View>
-          <Text style={styles.menuBtnText}>Chat</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={styles.menuBtnText}>
+            Chat
+          </Text>
         </Pressable>
 
         <Pressable
@@ -1038,7 +1034,9 @@ function RealtimeKitNativeGroupStage({
           style={[styles.menuBtn, { backgroundColor: "#E11D48" }]}
         >
           <PhoneOff size={20} color="#FFFFFF" />
-          <Text style={styles.menuBtnText}>End</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78} style={styles.menuBtnText}>
+            End
+          </Text>
         </Pressable>
       </View>
       ) : null}
@@ -1285,32 +1283,33 @@ const styles = StyleSheet.create({
   },
   controls: {
     position: "absolute",
-    left: 14,
-    right: 14,
+    left: 12,
+    right: 12,
     zIndex: 22,
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    borderRadius: 24,
+    alignItems: "stretch",
+    gap: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    borderRadius: 22,
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.18)",
-    backgroundColor: "rgba(7,9,34,0.72)",
+    backgroundColor: "rgba(7,9,34,0.78)",
   },
   cameraBtnWrap: {
     position: "relative",
     flex: 1,
-    maxWidth: 68,
+    minWidth: 0,
   },
   cameraCaretBtn: {
     position: "absolute",
-    top: -4,
+    top: 2,
     right: 2,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: "rgba(15,23,42,0.9)",
+    zIndex: 2,
+    width: 17,
+    height: 17,
+    borderRadius: 8.5,
+    backgroundColor: "rgba(15,23,42,0.88)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.32)",
     alignItems: "center",
@@ -1318,19 +1317,33 @@ const styles = StyleSheet.create({
   },
   menuBtn: {
     flex: 1,
-    maxWidth: 68,
-    minWidth: 52,
-    paddingHorizontal: 6,
+    minWidth: 0,
+    minHeight: 54,
+    paddingHorizontal: 3,
     paddingVertical: 9,
-    borderRadius: 16,
+    borderRadius: 15,
     alignItems: "center",
     justifyContent: "center",
     gap: 3,
+    overflow: "hidden",
+  },
+  menuBtnInner: {
+    width: "100%",
+    minHeight: 54,
+    paddingHorizontal: 3,
+    paddingVertical: 9,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 3,
+    overflow: "hidden",
   },
   menuBtnText: {
     color: "#FFFFFF",
     fontSize: 10,
     fontWeight: "700",
+    maxWidth: "100%",
+    textAlign: "center",
   },
   chatUnreadBadge: {
     position: "absolute",

@@ -1,0 +1,150 @@
+.gridBackdrop {
+  background-image:
+    linear-gradient(to right, rgba(100, 116, 139, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 116, 139, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(circle at center, #000 38%, rgba(0, 0, 0, 0.45) 66%, transparent 94%);
+  mask-image: radial-gradient(circle at center, #000 38%, rgba(0, 0, 0, 0.45) 66%, transparent 94%);
+}
+
+:global(.dark) .gridBackdrop {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.1) 1px, transparent 1px);
+}
+
+.gradientRing {
+  background: conic-gradient(
+    from 0deg,
+    #f9d65c 0deg,
+    #ff8a45 42deg,
+    #ff5263 86deg,
+    #ec368d 136deg,
+    #c337ab 184deg,
+    #8844df 234deg,
+    #6255f6 286deg,
+    #3898fa 330deg,
+    #f9d65c 360deg
+  );
+  -webkit-mask-image: radial-gradient(
+    circle closest-side,
+    transparent 0%,
+    transparent 67%,
+    #000 67.6%,
+    #000 100%
+  );
+  mask-image: radial-gradient(
+    circle closest-side,
+    transparent 0%,
+    transparent 67%,
+    #000 67.6%,
+    #000 100%
+  );
+  animation: smsRingSpin 30s linear infinite;
+  will-change: transform;
+}
+
+.graduateFloat {
+  animation: smsGraduateFloat 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.cardFloat {
+  animation: smsCardFloat 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.fadeSlideUp {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.fadeSlideUpVisible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.lineDraw {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  transition: stroke-dashoffset 1300ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+}
+
+.lineDrawVisible {
+  stroke-dashoffset: 0;
+}
+
+.circleArc {
+  transition: stroke-dashoffset 1100ms cubic-bezier(0.22, 1, 0.36, 1) 240ms;
+}
+
+.progressFill {
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 950ms cubic-bezier(0.22, 1, 0.36, 1) 300ms;
+}
+
+.progressFillVisible {
+  transform: scaleX(1);
+}
+
+@keyframes smsRingSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes smsGraduateFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes smsCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradientRing,
+  .graduateFloat,
+  .cardFloat {
+    animation: none !important;
+  }
+
+  .fadeSlideUp,
+  .lineDraw,
+  .circleArc,
+  .progressFill {
+    transition: none !important;
+  }
+
+  .fadeSlideUp {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .lineDraw {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .progressFill {
+    transform: scaleX(1) !important;
+  }
+}

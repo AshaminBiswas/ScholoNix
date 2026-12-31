@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { BlogPage } from "@/modules/marketing/components/blog-page";
 
 export const metadata: Metadata = {
@@ -17,12 +18,12 @@ export const metadata: Metadata = {
     title: "School Management Insights & Resources | Blog",
     description:
       "Explore expert articles, tips and best practices on school management, digital transformation and education technology.",
-    url: "https://schoolmanagementsaas.in/blog",
+    url: `${siteConfig.url}/blog`,
     siteName: "ScholoNix",
     type: "website",
   },
   alternates: {
-    canonical: "/blog",
+    canonical: `${siteConfig.url}/blog`,
   },
 };
 
@@ -32,11 +33,11 @@ const jsonLd = {
   name: "ScholoNix Blog",
   description:
     "Explore expert articles, tips and best practices on school management, digital transformation and education technology.",
-  url: "https://schoolmanagementsaas.in/blog",
+  url: `${siteConfig.url}/blog`,
   publisher: {
     "@type": "Organization",
     name: "ScholoNix",
-    url: "https://schoolmanagementsaas.in",
+    url: siteConfig.url,
   },
 };
 

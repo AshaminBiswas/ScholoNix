@@ -1180,7 +1180,6 @@ export function WebRtcP2PCallStage({
   const showRemoteVideo =
     callType === "VIDEO" && remoteVideoAvailable && peerMediaState.videoEnabled;
   const [controlsHidden, setControlsHidden] = useState(false);
-  const lastHiddenTapRef = useRef<number>(0);
 
   useEffect(() => {
     if (callType !== "VIDEO" || chatOpen || settingsOpen) {
@@ -1190,20 +1189,9 @@ export function WebRtcP2PCallStage({
 
   const handleVideoStageTap = useCallback(() => {
     if (callType !== "VIDEO" || chatOpen || settingsOpen) return;
-    if (!controlsHidden) {
-      setCameraMenuOpen(false);
-      lastHiddenTapRef.current = 0;
-      setControlsHidden(true);
-      return;
-    }
-    const now = Date.now();
-    if (now - lastHiddenTapRef.current <= 350) {
-      lastHiddenTapRef.current = 0;
-      setControlsHidden(false);
-    } else {
-      lastHiddenTapRef.current = now;
-    }
-  }, [callType, chatOpen, settingsOpen, controlsHidden]);
+    setCameraMenuOpen(false);
+    setControlsHidden((prev) => !prev);
+  }, [callType, chatOpen, settingsOpen]);
 
   const showControls = callType !== "VIDEO" || !controlsHidden;
   const dockBottomOffset = Math.max(bottomInset, 14);

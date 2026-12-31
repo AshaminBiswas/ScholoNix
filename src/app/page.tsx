@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { HomePage } from "@/modules/marketing/components/landing-page";
-import { LANDING_FAQS } from "@/modules/marketing/data/landing-data";
 import { platformPlansService } from "@/server/platform/platform-plans-service";
 
 export const dynamic = "force-static";
@@ -35,7 +34,8 @@ export const metadata: Metadata = {
 
 export default async function RootHomePage() {
   const { plans, settings } = await platformPlansService.listPublicPlansAndSettings();
-  const pricedPlans = plans.filter((p) => !p.isCustomPricing && p.monthlyPaise > 0);
+  const publicPlans = plans.filter((p) => p.code !== "test-1-inr");
+  const pricedPlans = publicPlans.filter((p) => !p.isCustomPricing && p.monthlyPaise > 0);
   const minMonthlyPaise =
     pricedPlans.length > 0 ? Math.min(...pricedPlans.map((p) => p.monthlyPaise)) : 199_900;
 
@@ -49,9 +49,16 @@ export default async function RootHomePage() {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebSite",
+        name: "ScholoNix",
+        url: siteConfig.url,
+        description: siteConfig.description,
+      },
+      {
         "@type": "Organization",
         name: "ScholoNix",
         url: siteConfig.url,
+        logo: `${siteConfig.url}/icon.png`,
         description: siteConfig.description,
       },
       {
@@ -60,7 +67,7 @@ export default async function RootHomePage() {
         applicationCategory: "EducationalApplication",
         operatingSystem: "Web, Android, iOS",
         url: siteConfig.url,
-        offers: plans
+        offers: publicPlans
           .filter((p) => p.isActive && p.showOnWebsite && !p.isCustomPricing && p.monthlyPaise > 0)
           .map((p) => ({
             "@type": "Offer",
@@ -70,17 +77,6 @@ export default async function RootHomePage() {
             billingDuration: "P1M",
             description: p.tagline,
           })),
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: LANDING_FAQS.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer,
-          },
-        })),
       },
     ],
   };
@@ -92,7 +88,7 @@ export default async function RootHomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <HomePage
-        plans={plans}
+        plans={publicPlans}
         startingMonthlyPriceRupees={computedRupees}
         currencySymbol={settings.currencySymbol || "₹"}
         yearlyDiscountPercent={settings.yearlyDiscountPercent}

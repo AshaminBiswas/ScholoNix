@@ -6,6 +6,16 @@ import { otpService } from "@/server/auth/otp-service";
 import { entitlementService } from "@/server/authorization/entitlement-service";
 import { checkRateLimit } from "@/server/integrations/redis";
 import { logAuditEvent } from "@/server/security/audit-logger";
+import {
+  buildAccountThrottleResponse,
+  buildIpBlockedResponse,
+  checkAccountThrottle,
+  clearAccountAuthFailures,
+  getTrustedClientIp,
+  isIpBlocked,
+  recordAccountAuthFailure,
+  recordSuspiciousIpEvent,
+} from "@/server/security/traffic-guard";
 import { resolveAuthorizedCampusRoles } from "@/server/auth/mobile-roles";
 import {
   getDummyPasswordHash,
@@ -40,21 +50,30 @@ const mobileLoginSchema = z
 export async function POST(req: NextRequest) {
   const perfT0 = performance.now();
   try {
-    const ip =
-      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      req.headers.get("x-real-ip") ||
-      "unknown";
+    const ip = getTrustedClientIp(req);
+
+    const ipBlock = await isIpBlocked(ip);
+    if (ipBlock.blocked) {
+      return buildIpBlockedResponse(ipBlock.retryAfterSeconds);
+    }
 
     // Shared-IP burst shield: accommodates morning school-WiFi / bus-stop login rushes on NAT IPs.
     const ipBurst = await checkRateLimit(`mobile_login_ip_burst:${ip}`, 500, 300);
     if (!ipBurst.allowed) {
+      void recordSuspiciousIpEvent(ip, "RATE_LIMIT_ABUSE");
       throw new RateLimitExceededError(
         "Too many mobile login attempts from this network. Please try again later.",
+        ipBurst.resetInSeconds,
       );
     }
 
     const body = await req.json();
     const parsed = mobileLoginSchema.parse(body);
+
+    const acctThrottle = await checkAccountThrottle(parsed.identifier);
+    if (!acctThrottle.allowed) {
+      return buildAccountThrottleResponse(acctThrottle.retryAfterSeconds);
+    }
 
     const idHash = hashToken(parsed.identifier.trim().toLowerCase()).slice(0, 24);
     const [ipAccountRl, accountRl] = await Promise.all([
@@ -65,6 +84,7 @@ export async function POST(req: NextRequest) {
     if (!ipAccountRl.allowed || !accountRl.allowed) {
       throw new RateLimitExceededError(
         "Too many mobile login attempts for this account. Please try again later.",
+        Math.max(ipAccountRl.resetInSeconds, accountRl.resetInSeconds),
       );
     }
 
@@ -87,6 +107,10 @@ export async function POST(req: NextRequest) {
       if (parsed.password) {
         await verifyPassword(parsed.password, await getDummyPasswordHash());
       }
+      void Promise.all([
+        recordAccountAuthFailure(parsed.identifier),
+        recordSuspiciousIpEvent(ip, "AUTH_FAILURE"),
+      ]).catch(() => {});
       return NextResponse.json(
         { error: { code: "INVALID_CREDENTIALS", message: "Invalid credentials." } },
         { status: 401 },
@@ -150,6 +174,10 @@ export async function POST(req: NextRequest) {
     } else {
       const valid = await verifyPassword(parsed.password || "", user.passwordHash);
       if (!valid) {
+        void Promise.all([
+          recordAccountAuthFailure(parsed.identifier),
+          recordSuspiciousIpEvent(ip, "AUTH_FAILURE"),
+        ]).catch(() => {});
         return NextResponse.json(
           { error: { code: "INVALID_CREDENTIALS", message: "Invalid credentials." } },
           { status: 401 },
@@ -341,6 +369,7 @@ export async function POST(req: NextRequest) {
         .catch(() => {});
     }
 
+    void clearAccountAuthFailures(parsed.identifier).catch(() => {});
     void logAuditEvent({
       schoolId: school.id,
       actorId: user.id,

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { siteConfig } from "@/config/site";
 import { HelpArticlePage } from "@/modules/marketing/components/help-article-page";
 import {
   DETAILED_HELP_ARTICLES,
@@ -38,12 +39,12 @@ export async function generateMetadata({
     openGraph: {
       title: `${article.title} | ScholoNix`,
       description: article.subtitle,
-      url: `https://schoolmanagementsaas.in/help/${article.slug}`,
+      url: `${siteConfig.url}/help/${article.slug}`,
       siteName: "ScholoNix",
       type: "article",
     },
     alternates: {
-      canonical: `/help/${article.slug}`,
+      canonical: `${siteConfig.url}/help/${article.slug}`,
     },
   };
 }

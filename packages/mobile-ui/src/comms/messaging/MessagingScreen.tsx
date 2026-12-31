@@ -1778,7 +1778,48 @@ export function MessagingScreen({
       }
       return;
     }
-    void Linking.openURL(absUrl).catch(() => showToast("Cannot open file on this device."));
+
+    // Native Android/iOS: Linking.openURL cannot send Authorization headers, so mint
+    // a short-lived HMAC-signed URL bound to this tenant + attachment before opening.
+    let targetUrl = absUrl;
+    try {
+      const parsed = new URL(absUrl);
+      const assetKey = parsed.searchParams.get("key")?.trim() || "";
+      if (
+        assetKey &&
+        parsed.pathname.endsWith("/api/school/communication-hub/asset") &&
+        authToken
+      ) {
+        const provider = parsed.searchParams.get("provider")?.trim() || "r2";
+        const isDownload = parsed.searchParams.get("download") !== "0";
+        const signRes = await fetch(
+          `${cleanBaseUrl}/api/school/comms/attachments/signed-url`,
+          {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ key: assetKey, provider, download: isDownload }),
+          },
+        );
+        const signData = (await signRes.json().catch(() => null)) as {
+          url?: string;
+          error?: { message?: string };
+        } | null;
+        if (!signRes.ok || !signData?.url) {
+          showToast(
+            signData?.error?.message ||
+              `Unable to open file (HTTP ${signRes.status}).`,
+          );
+          return;
+        }
+        targetUrl = resolveCommsAssetUrl(cleanBaseUrl, signData.url);
+      }
+    } catch {
+      showToast("Could not prepare attachment link.");
+      return;
+    }
+    void Linking.openURL(targetUrl).catch(() =>
+      showToast("Cannot open file on this device."),
+    );
   };
 
   const handleToggleReaction = (msg: UiMessage, emoji: string) => {

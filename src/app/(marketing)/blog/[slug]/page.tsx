@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { siteConfig } from "@/config/site";
 import { BlogPostPage } from "@/modules/marketing/components/blog-post-page";
 import {
   ALL_BLOG_POSTS,
@@ -39,14 +40,14 @@ export async function generateMetadata({
     openGraph: {
       title: `${post.title} | ScholoNix`,
       description: post.subtitle,
-      url: `https://schoolmanagementsaas.in/blog/${post.slug}`,
+      url: `${siteConfig.url}/blog/${post.slug}`,
       siteName: "ScholoNix",
       type: "article",
       authors: [post.author.name],
       publishedTime: "2025-08-28T09:00:00.000Z",
     },
     alternates: {
-      canonical: `/blog/${post.slug}`,
+      canonical: `${siteConfig.url}/blog/${post.slug}`,
     },
   };
 }
@@ -75,12 +76,12 @@ export default async function BlogPostRoutePage({ params }: BlogPostRouteProps) 
     publisher: {
       "@type": "Organization",
       name: "ScholoNix",
-      url: "https://schoolmanagementsaas.in",
+      url: siteConfig.url,
     },
     datePublished: "2025-08-28T09:00:00.000Z",
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://schoolmanagementsaas.in/blog/${post.slug}`,
+      "@id": `${siteConfig.url}/blog/${post.slug}`,
     },
   };
 

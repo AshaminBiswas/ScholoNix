@@ -12,7 +12,8 @@ export interface RateLimitResult {
   resetInSeconds: number;
 }
 
-const MEMORY_WINDOWS_MAX_KEYS = 10_000;
+const MEMORY_WINDOWS_MAX_KEYS = 25_000;
+const MEMORY_FLAGS_MAX_KEYS = 10_000;
 const RATE_LIMIT_LUA = `
 local current = redis.call('INCR', KEYS[1])
 if current == 1 then
@@ -27,9 +28,27 @@ return { current, ttl }
 `;
 
 const memoryWindows = new Map<string, { count: number; expiresAt: number }>();
+const memoryFlags = new Map<string, { value: string; expiresAt: number }>();
 const globalForRateLimit = globalThis as unknown as {
   __scholonixRateLimitRedisDisabledUntil?: number;
 };
+
+function pruneMemoryFlags(now: number): void {
+  if (memoryFlags.size <= MEMORY_FLAGS_MAX_KEYS) return;
+  for (const [k, entry] of memoryFlags) {
+    if (entry.expiresAt <= now) memoryFlags.delete(k);
+  }
+  while (memoryFlags.size > MEMORY_FLAGS_MAX_KEYS) {
+    const oldestKey = memoryFlags.keys().next().value;
+    if (oldestKey === undefined) break;
+    memoryFlags.delete(oldestKey);
+  }
+}
+
+export function resetRateLimitMemoryForTests(): void {
+  memoryWindows.clear();
+  memoryFlags.clear();
+}
 
 function pruneMemoryWindows(now: number): void {
   if (memoryWindows.size <= MEMORY_WINDOWS_MAX_KEYS) {
@@ -155,5 +174,199 @@ export async function checkRateLimit(
       globalForRateLimit.__scholonixRateLimitRedisDisabledUntil = Date.now() + 60_000;
     }
     return checkMemoryRateLimit(redisKey, limit, safeWindow);
+  }
+}
+
+/**
+ * Increments an atomic fixed-window counter and returns the new count + remaining TTL.
+ * Reuses the exact same Lua script and Redis circuit-breaker as `checkRateLimit`.
+ */
+export async function incrementSecurityCounter(
+  key: string,
+  windowSeconds: number,
+): Promise<{ count: number; ttlSeconds: number }> {
+  const redisKey = `seccnt:${key}`;
+  const safeWindow = Math.max(1, Math.floor(windowSeconds));
+
+  const fallback = () => {
+    const res = checkMemoryRateLimit(redisKey, Number.MAX_SAFE_INTEGER, safeWindow);
+    return {
+      count: Number.MAX_SAFE_INTEGER - res.remaining,
+      ttlSeconds: res.resetInSeconds,
+    };
+  };
+
+  if (process.env.NODE_ENV === "test") {
+    return fallback();
+  }
+
+  const upstash = getUpstashRedis();
+  if (
+    !upstash &&
+    (isServerlessWithoutTcpRedis() ||
+      redis.status === "end" ||
+      (globalForRateLimit.__scholonixRateLimitRedisDisabledUntil ?? 0) > Date.now())
+  ) {
+    return fallback();
+  }
+
+  try {
+    const raw = upstash
+      ? await withTimeout(
+          upstash.eval<[number], [number, number]>(
+            RATE_LIMIT_LUA,
+            [redisKey],
+            [safeWindow],
+          ),
+        )
+      : await withTimeout(
+          redis.eval(RATE_LIMIT_LUA, 1, redisKey, String(safeWindow)),
+        );
+    const [current, ttl] = normalizeEvalPair(raw, safeWindow);
+    return { count: current, ttlSeconds: ttl };
+  } catch {
+    if (!upstash) {
+      globalForRateLimit.__scholonixRateLimitRedisDisabledUntil = Date.now() + 60_000;
+    }
+    return fallback();
+  }
+}
+
+export async function setSecurityValue(
+  key: string,
+  value: string,
+  ttlSeconds: number,
+): Promise<void> {
+  const redisKey = `secval:${key}`;
+  const safeTtl = Math.max(1, Math.floor(ttlSeconds));
+  const now = Date.now();
+  pruneMemoryFlags(now);
+  memoryFlags.set(redisKey, { value, expiresAt: now + safeTtl * 1000 });
+
+  if (process.env.NODE_ENV === "test") return;
+
+  const upstash = getUpstashRedis();
+  if (
+    !upstash &&
+    (isServerlessWithoutTcpRedis() ||
+      redis.status === "end" ||
+      (globalForRateLimit.__scholonixRateLimitRedisDisabledUntil ?? 0) > now)
+  ) {
+    return;
+  }
+
+  try {
+    if (upstash) {
+      await withTimeout(upstash.set(redisKey, value, { ex: safeTtl }));
+    } else {
+      await withTimeout(redis.set(redisKey, value, "EX", safeTtl));
+    }
+  } catch {
+    if (!upstash) {
+      globalForRateLimit.__scholonixRateLimitRedisDisabledUntil = Date.now() + 60_000;
+    }
+  }
+}
+
+export async function getSecurityValue(
+  key: string,
+): Promise<{ value: string; ttlSeconds: number } | null> {
+  const redisKey = `secval:${key}`;
+  const now = Date.now();
+
+  if (process.env.NODE_ENV === "test") {
+    const entry = memoryFlags.get(redisKey);
+    if (!entry || entry.expiresAt <= now) {
+      memoryFlags.delete(redisKey);
+      return null;
+    }
+    return {
+      value: entry.value,
+      ttlSeconds: Math.max(1, Math.ceil((entry.expiresAt - now) / 1000)),
+    };
+  }
+
+  const upstash = getUpstashRedis();
+  if (
+    !upstash &&
+    (isServerlessWithoutTcpRedis() ||
+      redis.status === "end" ||
+      (globalForRateLimit.__scholonixRateLimitRedisDisabledUntil ?? 0) > now)
+  ) {
+    const entry = memoryFlags.get(redisKey);
+    if (!entry || entry.expiresAt <= now) {
+      memoryFlags.delete(redisKey);
+      return null;
+    }
+    return {
+      value: entry.value,
+      ttlSeconds: Math.max(1, Math.ceil((entry.expiresAt - now) / 1000)),
+    };
+  }
+
+  try {
+    if (upstash) {
+      const [val, ttl] = await withTimeout(
+        Promise.all([upstash.get<string>(redisKey), upstash.ttl(redisKey)]),
+      );
+      if (val === null || val === undefined) return null;
+      const serialized = typeof val === "string" ? val : JSON.stringify(val);
+      return {
+        value: serialized,
+        ttlSeconds: Number.isFinite(Number(ttl)) && Number(ttl) > 0 ? Number(ttl) : 60,
+      };
+    }
+    const [val, ttl] = await withTimeout(
+      Promise.all([redis.get(redisKey), redis.ttl(redisKey)]),
+    );
+    if (val === null) return null;
+    return {
+      value: val,
+      ttlSeconds: ttl > 0 ? ttl : 60,
+    };
+  } catch {
+    if (!upstash) {
+      globalForRateLimit.__scholonixRateLimitRedisDisabledUntil = Date.now() + 60_000;
+    }
+    const entry = memoryFlags.get(redisKey);
+    if (!entry || entry.expiresAt <= now) {
+      memoryFlags.delete(redisKey);
+      return null;
+    }
+    return {
+      value: entry.value,
+      ttlSeconds: Math.max(1, Math.ceil((entry.expiresAt - now) / 1000)),
+    };
+  }
+}
+
+export async function deleteSecurityKey(key: string): Promise<void> {
+  const valKey = `secval:${key}`;
+  const cntKey = `seccnt:${key}`;
+  memoryFlags.delete(valKey);
+  memoryWindows.delete(cntKey);
+
+  if (process.env.NODE_ENV === "test") return;
+
+  const upstash = getUpstashRedis();
+  if (
+    !upstash &&
+    (isServerlessWithoutTcpRedis() ||
+      redis.status === "end" ||
+      (globalForRateLimit.__scholonixRateLimitRedisDisabledUntil ?? 0) > Date.now())
+  ) {
+    return;
+  }
+
+  try {
+    if (upstash) {
+      await withTimeout(upstash.del(valKey, cntKey));
+    } else {
+      await withTimeout(redis.del(valKey, cntKey));
+    }
+  } catch {
+    if (!upstash) {
+      globalForRateLimit.__scholonixRateLimitRedisDisabledUntil = Date.now() + 60_000;
+    }
   }
 }

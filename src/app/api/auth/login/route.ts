@@ -17,6 +17,16 @@ import {
   setVerificationChallengeCookie,
 } from "@/server/auth/verification-challenge";
 import { logAuditEvent } from "@/server/security/audit-logger";
+import {
+  buildAccountThrottleResponse,
+  buildIpBlockedResponse,
+  checkAccountThrottle,
+  clearAccountAuthFailures,
+  getTrustedClientIp,
+  isIpBlocked,
+  recordAccountAuthFailure,
+  recordSuspiciousIpEvent,
+} from "@/server/security/traffic-guard";
 import { buildPortalPath, resolvePrimaryPortalForRole } from "@/modules/school/portals";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 
@@ -190,14 +200,21 @@ async function buildVerificationPendingResponse(params: {
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
+    const ip = getTrustedClientIp(req);
     const userAgent = req.headers.get("user-agent") || undefined;
+
+    const ipBlock = await isIpBlocked(ip);
+    if (ipBlock.blocked) {
+      return buildIpBlockedResponse(ipBlock.retryAfterSeconds);
+    }
 
     // Shared-IP burst shield: allows school labs / office NAT WiFi while blocking raw floods.
     const ipBurstCheck = await checkRateLimit(`login_ip_burst:${ip}`, 300, 600);
     if (!ipBurstCheck.allowed) {
+      void recordSuspiciousIpEvent(ip, "RATE_LIMIT_ABUSE");
       throw new RateLimitExceededError(
         "Too many login attempts from this network. Please wait a few minutes before trying again.",
+        ipBurstCheck.resetInSeconds,
       );
     }
 
@@ -210,6 +227,10 @@ export async function POST(req: NextRequest) {
         ? (parsed.email || parsed.phone || "").trim().toLowerCase()
         : parsed.identifier.trim().toLowerCase();
     if (rawIdentifier) {
+      const acctThrottle = await checkAccountThrottle(rawIdentifier);
+      if (!acctThrottle.allowed) {
+        return buildAccountThrottleResponse(acctThrottle.retryAfterSeconds);
+      }
       const idHash = hashToken(rawIdentifier).slice(0, 24);
       const [ipAccountCheck, accountCheck] = await Promise.all([
         checkRateLimit(`login:${ip}:${idHash}`, 15, 600),
@@ -218,6 +239,7 @@ export async function POST(req: NextRequest) {
       if (!ipAccountCheck.allowed || !accountCheck.allowed) {
         throw new RateLimitExceededError(
           "Too many login attempts for this account. Please wait a few minutes before trying again.",
+          Math.max(ipAccountCheck.resetInSeconds, accountCheck.resetInSeconds),
         );
       }
     }
@@ -443,6 +465,10 @@ export async function POST(req: NextRequest) {
     if (!user) {
       // Run dummy compare to mitigate timing enumeration attacks
       await verifyPassword(parsed.password, await getDummyPasswordHash());
+      void Promise.all([
+        recordAccountAuthFailure(cleanIdentifier),
+        recordSuspiciousIpEvent(ip, "AUTH_FAILURE"),
+      ]).catch(() => {});
       return NextResponse.json(
         {
           success: false,
@@ -454,6 +480,10 @@ export async function POST(req: NextRequest) {
 
     const isValidPassword = await verifyPassword(parsed.password, user.passwordHash);
     if (!isValidPassword) {
+      await Promise.all([
+        recordAccountAuthFailure(cleanIdentifier),
+        recordSuspiciousIpEvent(ip, "AUTH_FAILURE"),
+      ]).catch(() => {});
       await logAuditEvent({
         action: "LOGIN_FAILED",
         entityType: "User",
@@ -602,6 +632,7 @@ export async function POST(req: NextRequest) {
         .catch(() => {});
     }
 
+    void clearAccountAuthFailures(cleanIdentifier).catch(() => {});
     await logAuditEvent({
       action: "LOGIN_SUCCESS",
       entityType: "User",

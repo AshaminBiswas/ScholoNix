@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import {
   Sparkles,
   Star,
@@ -9,22 +8,15 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
-  Menu,
-  X,
   Heart,
   Lightbulb,
   Bug,
   Layout,
   Briefcase,
-  Linkedin,
-  Youtube,
-  Facebook,
-  Instagram,
 } from "lucide-react";
 import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
-import { BrandLogo } from "@/components/ui/brand-logo";
-import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { ResourcesDropdown, MobileResourcesMenu } from "./resources-dropdown";
+import { MarketingHeader } from "./marketing-header";
+import { MarketingFooter } from "./marketing-footer";
 
 type FeedbackCategory =
   | "General Experience"
@@ -129,7 +121,6 @@ const COMMUNITY_CHANGELOG = [
 const DEFAULT_RATING_INFO = { text: "Outstanding & Essential!", emoji: "🌟", color: "text-emerald-600 dark:text-emerald-400" };
 
 export function FeedbackPage() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Form State
   const [category, setCategory] = useState<FeedbackCategory>("General Experience");
@@ -146,10 +137,6 @@ export function FeedbackPage() {
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [referenceId, setReferenceId] = useState("");
   const [serverError, setServerError] = useState("");
-
-  // Newsletter in footer
-  const [footerEmail, setFooterEmail] = useState("");
-  const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
 
   const validateForm = () => {
     const errors: Record<string, string> = {};
@@ -221,15 +208,6 @@ export function FeedbackPage() {
     setReferenceId("");
   };
 
-  const handleFooterSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (footerEmail.trim()) {
-      setNewsletterSubscribed(true);
-      setTimeout(() => setNewsletterSubscribed(false), 4000);
-      setFooterEmail("");
-    }
-  };
-
   const activeRating = hoverRating || rating;
   const currentRatingInfo = RATING_LABELS[activeRating] ?? DEFAULT_RATING_INFO;
 
@@ -241,92 +219,7 @@ export function FeedbackPage() {
       {/* =========================================================================
           1. HEADER / NAVBAR
           ========================================================================= */}
-      <header className="sticky top-0 z-50 border-b border-[#E2E8F0] dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-4 lg:px-4">
-          {/* Logo */}
-          <BrandLogo className="h-8 sm:h-9" />
-
-          {/* Desktop Nav */}
-          <nav className="hidden items-center gap-4 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
-            <Link href="/features" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-              Features
-            </Link>
-            <Link href="/pricing" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-              Pricing
-            </Link>
-            <Link href="/for-schools" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-              For Schools
-            </Link>
-            <ResourcesDropdown />
-          </nav>
-
-          {/* Action CTAs & Mobile Hamburger */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <ThemeToggle />
-            <Link
-              href="/register?step=1"
-              className="hidden sm:inline-flex items-center justify-center rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-1.5 text-xs font-bold text-white shadow-md transition hover:from-[#6528C8] hover:to-[#1E40AF]"
-            >
-              Get Started Free
-            </Link>
-
-            {/* Mobile Menu Button */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-[#F8FAFC] shadow-sm transition hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] md:hidden"
-              aria-label="Toggle navigation menu"
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Nav Drawer */}
-        {mobileMenuOpen && (
-          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-4 shadow-xl backdrop-blur-lg md:hidden">
-            <nav className="flex flex-col space-y-3 text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
-              <Link
-                href="/features"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-[10px] px-3 py-2 transition hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-              >
-                Features
-              </Link>
-              <Link
-                href="/pricing"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-[10px] px-3 py-2 transition hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-              >
-                Pricing
-              </Link>
-              <Link
-                href="/for-schools"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-[10px] px-3 py-2 transition hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-              >
-                For Schools
-              </Link>
-
-              {/* Mobile Resources Menu */}
-              <div className="rounded-[10px] bg-[#F6F2FF] dark:bg-[#0B1222] p-2">
-                <MobileResourcesMenu onItemClick={() => setMobileMenuOpen(false)} />
-              </div>
-
-              <div className="flex flex-col gap-2 pt-2">
-                <Link
-                  href="/register?step=1"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex h-11 w-full items-center justify-center rounded-[12px] bg-gradient-to-r from-[#7A38E5] to-[#4666E5] text-sm font-bold text-white shadow-md"
-                >
-                  Get Started Free
-                </Link>
-              </div>
-            </nav>
-          </div>
-        )}
-      </header>
+      <MarketingHeader />
 
       {/* =========================================================================
           2. HERO SECTION
@@ -729,183 +622,7 @@ export function FeedbackPage() {
       {/* =========================================================================
           6. FOOTER
           ========================================================================= */}
-      <footer
-        id="support"
-        className="border-t border-[#E2E8F0] dark:border-[#334155] bg-[#FAFBFF] dark:bg-[#0B1222] pt-4 pb-4 sm:pt-4 sm:pb-4"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-12 sm:gap-4">
-            {/* Brand column */}
-            <div className="space-y-4 sm:col-span-2 md:col-span-4">
-              <BrandLogo className="h-8 sm:h-9" />
-              <p className="max-w-sm text-xs leading-relaxed text-[#475569] dark:text-[#CBD5E1] font-medium">
-                A comprehensive, cloud-based school management platform to simplify and streamline
-                your school operations.
-              </p>
-              {/* Social icons */}
-              <div className="flex items-center gap-2.5 pt-1 text-[#475569] dark:text-[#CBD5E1]">
-                <a
-                  href="#linkedin"
-                  aria-label="LinkedIn"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D8CCFD] dark:border-[#3E3275] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#4666E5] dark:text-[#C4B5FD] transition hover:bg-[#7A38E5] hover:text-white"
-                >
-                  <Linkedin className="h-4 w-4" />
-                </a>
-                <a
-                  href="#youtube"
-                  aria-label="YouTube"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D8CCFD] dark:border-[#3E3275] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#4666E5] dark:text-[#C4B5FD] transition hover:bg-[#7A38E5] hover:text-white"
-                >
-                  <Youtube className="h-4 w-4" />
-                </a>
-                <a
-                  href="#facebook"
-                  aria-label="Facebook"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D8CCFD] dark:border-[#3E3275] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#4666E5] dark:text-[#C4B5FD] transition hover:bg-[#7A38E5] hover:text-white"
-                >
-                  <Facebook className="h-4 w-4" />
-                </a>
-                <a
-                  href="#instagram"
-                  aria-label="Instagram"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D8CCFD] dark:border-[#3E3275] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#4666E5] dark:text-[#C4B5FD] transition hover:bg-[#7A38E5] hover:text-white"
-                >
-                  <Instagram className="h-4 w-4" />
-                </a>
-              </div>
-            </div>
-
-            {/* Product Links */}
-            <div className="space-y-3 sm:col-span-1 md:col-span-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
-                Product
-              </h4>
-              <ul className="space-y-2 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
-                <li>
-                  <Link href="/features" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Features
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/pricing" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Pricing
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/for-schools" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    For Schools
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#integrations" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Integrations
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Resources Links */}
-            <div className="space-y-3 sm:col-span-1 md:col-span-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
-                Resources
-              </h4>
-              <ul className="space-y-2 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
-                <li>
-                  <Link href="/blog" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Blog
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/help" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Help Center
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/faqs" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    FAQs
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/guides" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Guides
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Company Links */}
-            <div className="space-y-3 sm:col-span-1 md:col-span-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
-                Company
-              </h4>
-              <ul className="space-y-2 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
-                <li>
-                  <Link href="#about" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    About Us
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/contact" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Contact Us
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/feedback" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] text-[#7A38E5] dark:text-[#C4B5FD] font-bold">
-                    Give Feedback
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#privacy" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Privacy Policy
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Stay Updated Column */}
-            <div className="space-y-3 sm:col-span-1 md:col-span-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
-                Stay Updated
-              </h4>
-              <p className="text-xs font-medium text-[#475569] dark:text-[#CBD5E1]">
-                Subscribe to get product updates, tips and school management insights.
-              </p>
-              <form onSubmit={handleFooterSubscribe} className="flex gap-1.5 pt-1">
-                <input
-                  type="email"
-                  required
-                  placeholder="Enter your email"
-                  value={footerEmail}
-                  onChange={(e) => setFooterEmail(e.target.value)}
-                  className="w-full rounded-[10px] border border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-3 py-2 text-xs text-[#1E293B] dark:text-[#F8FAFC] shadow-xs placeholder:text-[#64748B] dark:placeholder:text-[#7A81AC] focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20"
-                />
-                <button
-                  type="submit"
-                  aria-label="Submit newsletter"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#7A38E5] text-white shadow-sm transition hover:bg-[#4666E5]"
-                >
-                  <Send className="h-3.5 w-3.5" />
-                </button>
-              </form>
-              {newsletterSubscribed && (
-                <p className="text-[10px] font-bold text-[#15803D] dark:text-[#4ADE80]">
-                  Thank you for subscribing!
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Bottom Bar */}
-          <div className="mt-4 sm:mt-4 flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] dark:border-[#334155] pt-4 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
-            <p className="font-medium">
-              &copy; {new Date().getFullYear()} ScholoNix. All rights reserved.
-            </p>
-            <div className="flex items-center gap-1 font-bold text-[#1E293B] dark:text-[#F8FAFC]">
-              <span className="text-red-500 dark:text-rose-400">❤️</span> Made for Schools
-            </div>
-          </div>
-        </div>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

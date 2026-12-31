@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { HelpPage } from "@/modules/marketing/components/help-page";
 
 export const metadata: Metadata = {
@@ -17,12 +18,12 @@ export const metadata: Metadata = {
     title: "Help Center & Knowledge Base | ScholoNix",
     description:
       "Find answers, step-by-step guides, video tutorials, and documentation for ScholoNix.",
-    url: "https://schoolmanagementsaas.in/help",
+    url: `${siteConfig.url}/help`,
     siteName: "ScholoNix",
     type: "website",
   },
   alternates: {
-    canonical: "/help",
+    canonical: `${siteConfig.url}/help`,
   },
 };
 

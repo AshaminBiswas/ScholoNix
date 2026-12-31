@@ -3,6 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { authRepository } from "@/server/auth/auth-repository";
 import { sessionService } from "@/server/auth/session-service";
 import { checkRateLimit } from "@/server/integrations/redis/rate-limit";
+import {
+  buildIpBlockedResponse,
+  getTrustedClientIp,
+  isIpBlocked,
+  recordSuspiciousIpEvent,
+} from "@/server/security/traffic-guard";
 import type { AdmissionsActorContext } from "@/server/school/admissions-service";
 import { entitlementService } from "@/server/authorization/entitlement-service";
 import { hasPermission, type Permission } from "@/server/authorization/permissions";
@@ -58,6 +64,12 @@ export async function resolveApiTenantActor(
   options?: ResolveApiTenantOptions,
 ): Promise<{ ctx: AdmissionsActorContext } | { response: NextResponse }> {
   const perfT0 = performance.now();
+  const clientIp = getTrustedClientIp(req);
+  const ipBlock = await isIpBlocked(clientIp);
+  if (ipBlock.blocked) {
+    return { response: buildIpBlockedResponse(ipBlock.retryAfterSeconds) };
+  }
+
   const session = await sessionService.getSessionFromRequest(req);
   const perfSessionMs = Math.round(performance.now() - perfT0);
   if (!session || !session.user) {
@@ -249,6 +261,7 @@ export async function resolveApiTenantActor(
     }
 
     if (!rl.allowed) {
+      void recordSuspiciousIpEvent(clientIp, "RATE_LIMIT_ABUSE");
       return {
         response: NextResponse.json(
           {

@@ -78,7 +78,7 @@ export function ThemeToggle({
       title={accessibleLabel}
       data-testid="theme-toggle"
       className={cn(
-        "group relative inline-flex items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#475569] shadow-xs transition-all duration-200 cursor-pointer",
+        "snx-tap group relative inline-flex items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#475569] shadow-xs transition-all duration-200 cursor-pointer",
         "hover:border-[#7A38E5] hover:bg-[#F6F2FF] hover:text-[#7A38E5]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A38E5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white",
         "dark:border-[#334155] dark:bg-[#0F172A] dark:text-[#94A3B8] dark:hover:border-[#29D8F5] dark:hover:bg-[#0A2236] dark:hover:text-[#29D8F5] dark:focus-visible:ring-offset-[#070C18]",

@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { GuidesPage } from "@/modules/marketing/components/guides-page";
 import { ALL_GUIDES } from "@/modules/marketing/data/guides-data";
 
@@ -46,7 +47,7 @@ export default function Page() {
       position: index + 1,
       name: guide.title,
       description: guide.description,
-      url: `https://schoolmanagementsaas.com/guides/${guide.slug}`,
+      url: `${siteConfig.url}/guides/${guide.slug}`,
     })),
   };
 

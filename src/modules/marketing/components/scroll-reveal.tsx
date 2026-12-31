@@ -40,11 +40,20 @@ export function ScrollReveal({
           }
         }
       },
-      { threshold: 0.1, rootMargin: "0px 0px -40px 0px" },
+      { threshold: 0.02, rootMargin: "0px 0px -12px 0px" },
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+    const safety = window.setTimeout(() => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 1.1 && rect.bottom > -20) {
+        setVisible(true);
+      }
+    }, 650);
+    return () => {
+      window.clearTimeout(safety);
+      observer.disconnect();
+    };
   }, []);
 
   const dirClass =

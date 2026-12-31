@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { PricingPage } from "@/modules/marketing/components/pricing-page";
 import { platformPlansService } from "@/server/platform/platform-plans-service";
 
@@ -20,12 +21,12 @@ export const metadata: Metadata = {
     title: "Simple & Transparent Pricing | ScholoNix",
     description:
       "Choose a school management plan that fits your school's size and needs. Full feature access, secure & reliable, dedicated support.",
-    url: "https://schoolmanagementsaas.in/pricing",
+    url: `${siteConfig.url}/pricing`,
     siteName: "ScholoNix",
     type: "website",
   },
   alternates: {
-    canonical: "/pricing",
+    canonical: `${siteConfig.url}/pricing`,
   },
 };
 
@@ -34,11 +35,12 @@ const jsonLd = {
   "@type": "SoftwareApplication",
   name: "ScholoNix",
   applicationCategory: "EducationalApplication",
-  operatingSystem: "Web",
+  operatingSystem: "Web, Android, iOS",
+  url: `${siteConfig.url}/pricing`,
   offers: [
     {
       "@type": "Offer",
-      name: "Starter Plan",
+      name: "Essential Plan",
       price: "1999",
       priceCurrency: "INR",
       billingDuration: "P1M",
@@ -66,7 +68,8 @@ const jsonLd = {
 export default async function PricingRoutePage() {
   const { plans, settings, activeCampaigns } =
     await platformPlansService.listPublicPlansAndSettings();
-  const dynamicOffers = plans
+  const publicPlans = plans.filter((p) => p.code !== "test-1-inr");
+  const dynamicOffers = publicPlans
     .filter((p) => !p.isCustomPricing)
     .map((p) => ({
       "@type": "Offer",
@@ -89,7 +92,7 @@ export default async function PricingRoutePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(dynamicJsonLd) }}
       />
       <PricingPage
-        initialPlans={plans}
+        initialPlans={publicPlans}
         initialSettings={settings}
         initialCampaigns={activeCampaigns}
       />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { FeedbackPage } from "@/modules/marketing/components/feedback-page";
 
 export const metadata: Metadata = {
@@ -16,12 +17,12 @@ export const metadata: Metadata = {
     title: "Give Feedback & Suggest Features | ScholoNix",
     description:
       "Share your suggestions, feature requests, or report issues directly to the ScholoNix product engineering team.",
-    url: "https://schoolmanagementsaas.in/feedback",
+    url: `${siteConfig.url}/feedback`,
     siteName: "ScholoNix",
     type: "website",
   },
   alternates: {
-    canonical: "/feedback",
+    canonical: `${siteConfig.url}/feedback`,
   },
 };
 
@@ -34,7 +35,7 @@ const jsonLd = {
   publisher: {
     "@type": "Organization",
     name: "ScholoNix",
-    url: "https://schoolmanagementsaas.in",
+    url: siteConfig.url,
   },
 };
 

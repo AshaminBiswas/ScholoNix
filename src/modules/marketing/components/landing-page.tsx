@@ -8,18 +8,15 @@ import {
 } from "@/modules/platform/types";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
-import { LandingScrollProgress, ScrollReveal } from "./scroll-reveal";
+import { ScrollReveal } from "./scroll-reveal";
 import { HeroSection } from "./sections/hero-section";
 import { TrustStripSection } from "./sections/trust-strip-section";
-import { ModulesBentoSection } from "./sections/modules-bento-section";
-import { ProductTourSection } from "./sections/product-tour-section";
-import { RoleShowcaseSection } from "./sections/role-showcase-section";
 import { WhyScholoNixSection } from "./sections/why-scholonix-section";
-import { HowItWorksSection } from "./sections/how-it-works-section";
 import { SecurityTrustSection } from "./sections/security-trust-section";
+import { ProductTourSection } from "./sections/product-tour-section";
+import { FeaturesCarouselSection } from "./sections/features-carousel-section";
+import { ConnectedCampusSection } from "./sections/connected-campus-section";
 import { PricingPreviewSection } from "./sections/pricing-preview-section";
-import { WorkflowsSection } from "./sections/workflows-section";
-import { OnboardingFaqSection } from "./sections/onboarding-faq-section";
 import { FinalCtaSection } from "./sections/final-cta-section";
 
 export interface LandingPageProps {
@@ -46,53 +43,45 @@ export function LandingPage({
   landingPricing = DEFAULT_LANDING_PRICING_CONFIG,
 }: LandingPageProps = {}) {
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-white text-[#0B1035] transition-colors duration-200 dark:bg-[#07091A] dark:text-[#F8FAFF]">
-      <LandingScrollProgress />
+    <div className="relative min-h-screen overflow-x-clip bg-white text-[#2f1c6a] transition-colors duration-200 dark:bg-[#07091A] dark:text-[#F8FAFF]">
       <MarketingHeader activePath="/" />
 
       <main id="main-content">
-        {/* 02. Hero Section & Interactive Dashboard Showcase */}
+        {/* 1. Dark Asymmetric Split Hero */}
         <HeroSection
           allowTrialWithoutCard={allowTrialWithoutCard}
           defaultTrialDays={defaultTrialDays}
         />
 
-        {/* 03. Trust & Credibility (Verified Capabilities) */}
+        {/* 2. Board & Architecture Logo Marquee */}
         <ScrollReveal>
           <TrustStripSection />
         </ScrollReveal>
 
-        {/* 04. Product Features — Asymmetric Bento Grid */}
-        <ScrollReveal>
-          <ModulesBentoSection />
-        </ScrollReveal>
-
-        {/* 05. Interactive Product Tour */}
-        <ScrollReveal>
-          <ProductTourSection />
-        </ScrollReveal>
-
-        {/* 06. Solutions by User Role */}
-        <ScrollReveal>
-          <RoleShowcaseSection />
-        </ScrollReveal>
-
-        {/* 07. Why ScholoNix — Dark Navy Ecosystem */}
+        {/* 3. Composite Product Showcase + Why Choose Us */}
         <ScrollReveal>
           <WhyScholoNixSection />
         </ScrollReveal>
 
-        {/* 08. How It Works — 3-Step Journey */}
-        <ScrollReveal>
-          <HowItWorksSection />
-        </ScrollReveal>
-
-        {/* 09. Security & Reliability */}
+        {/* 4. Dark Royal-Purple Security Band */}
         <ScrollReveal>
           <SecurityTrustSection />
         </ScrollReveal>
 
-        {/* 10. Live Pricing Section */}
+        {/* 5. Dark Automation Studio Panel */}
+        <ScrollReveal>
+          <ProductTourSection />
+        </ScrollReveal>
+
+        {/* 6. Comprehensive Features — Horizontal Carousel */}
+        <ScrollReveal>
+          <FeaturesCarouselSection />
+        </ScrollReveal>
+
+        {/* 7. Connected Campus Zig-Zag Story Rows (5 cleaned visuals) */}
+        <ConnectedCampusSection />
+
+        {/* Live DB Pricing Section (hidden cleanly if disabled in Company Admin) */}
         <ScrollReveal>
           <PricingPreviewSection
             plans={plans}
@@ -107,23 +96,13 @@ export function LandingPage({
           />
         </ScrollReveal>
 
-        {/* 11. Real Schools. Real Workflows. */}
-        <ScrollReveal>
-          <WorkflowsSection />
-        </ScrollReveal>
-
-        {/* 12. Frequently Asked Questions (12-item accordion) */}
-        <ScrollReveal>
-          <OnboardingFaqSection />
-        </ScrollReveal>
-
-        {/* 13. Final Call to Action */}
+        {/* 9. Bottom Royal-Purple CTA Banner */}
         <ScrollReveal direction="scale">
           <FinalCtaSection />
         </ScrollReveal>
       </main>
 
-      {/* 14. Corporate Footer (Preserved untouched) */}
+      {/* 10. Soft Lavender 4-Column Footer */}
       <MarketingFooter />
     </div>
   );

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { LandingPage } from "@/modules/marketing/components/landing-page";
@@ -17,6 +17,15 @@ vi.mock("next/image", () => ({
     // eslint-disable-next-line @next/next/no-img-element
     return <img {...rest} alt={rest.alt ?? ""} />;
   },
+}));
+
+const pushMock = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: pushMock,
+    replace: vi.fn(),
+    prefetch: vi.fn(),
+  }),
 }));
 
 const essentialModules = { ...PLAN_TIER_ENTITLEMENTS.ESSENTIAL.modules };
@@ -77,8 +86,9 @@ const samplePlans: PlatformPlanRecord[] = [
   },
 ];
 
-describe("Corporate LandingPage Redesign", () => {
+describe("Eskooly-Style ScholoNix Homepage Redesign", () => {
   beforeEach(() => {
+    pushMock.mockClear();
     Object.defineProperty(window, "matchMedia", {
       writable: true,
       value: vi.fn().mockImplementation((query: string) => ({
@@ -98,7 +108,7 @@ describe("Corporate LandingPage Redesign", () => {
     cleanup();
   });
 
-  it("renders redesigned hero, 5-tab browser showcase, product tour modal, 6 role tabs, and zero fabricated claims", () => {
+  it("renders Eskooly-structured header, dark split hero, marquee, security, studio, bento, carousel, spotlight, and footer with honest ScholoNix data", () => {
     const { container } = render(
       <ThemeProvider>
         <LandingPage plans={samplePlans} />
@@ -107,61 +117,274 @@ describe("Corporate LandingPage Redesign", () => {
 
     expect(container.querySelector("header")).toBeTruthy();
     expect(container.querySelector("footer")).toBeTruthy();
-    expect(screen.getAllByRole("link", { name: "Sign In" }).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Run Your Entire School.");
+    expect(screen.getAllByRole("link", { name: "Login" }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(
+      "Run Your Entire School.",
+    );
 
-    // No fabricated claims or fake customer school names
-    expect(screen.queryByText(/Trusted by 1,000\+ Schools/i)).toBeNull();
-    expect(screen.queryByText(/Sunrise International/i)).toBeNull();
+    // ThemeToggle is present in header
+    expect(container.querySelector('header button[aria-label*="mode" i], header button[aria-label*="theme" i]')).toBeTruthy();
 
-    // Footer contains zero dead "#" anchors
-    const footerHashLinks = container.querySelectorAll('footer a[href^="#"]');
-    expect(footerHashLinks.length).toBe(0);
+    // Header 3 dropdowns open cleanly
+    fireEvent.click(screen.getByRole("button", { name: "Products" }));
+    expect(screen.getByText("Cloud Solutions")).toBeTruthy();
+    fireEvent.keyDown(document, { key: "Escape" });
 
-    // Hero preview tabs switch cleanly
-    fireEvent.click(screen.getByRole("tab", { name: "Fees" }));
-    expect(screen.getByText(/Fees & Online Payment Ledger/i)).toBeTruthy();
-    fireEvent.click(screen.getByRole("tab", { name: "Study Materials" }));
-    expect(screen.getByText(/Quadratic Equations Worksheet\.pdf/i)).toBeTruthy();
+    // ZERO fabricated metrics, competitor brands, or fake reviews
+    const text = container.textContent ?? "";
+    expect(text).not.toMatch(/eskooly/i);
+    expect(text).not.toMatch(/125,000\+/i);
+    expect(text).not.toMatch(/Adam AI/i);
+    expect(text).not.toMatch(/free for life/i);
+    expect(text).not.toMatch(/Sunrise International/i);
 
-    // Product tour tabs switch cleanly + expand dialog opens/closes
-    fireEvent.click(screen.getByRole("tab", { name: /Admissions/i }));
-    expect(screen.getByRole("heading", { name: "Admissions Pipeline" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Expand preview" }));
-    expect(screen.getByRole("dialog", { name: /Admissions Pipeline full preview/i })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Close full preview" }));
-    expect(screen.queryByRole("dialog", { name: /Admissions Pipeline full preview/i })).toBeNull();
+    // Zero dead "#" anchors in footer
+    expect(container.querySelectorAll('footer a[href^="#"]').length).toBe(0);
 
-    // 6 Role tabs switch cleanly
-    fireEvent.click(screen.getByRole("tab", { name: "Teachers" }));
-    expect(screen.getByText("Spend More Time Teaching, Less on Paperwork")).toBeTruthy();
-    fireEvent.click(screen.getByRole("tab", { name: "Parents" }));
-    expect(screen.getByText("Stay Connected to Your Child's School Journey")).toBeTruthy();
+    // Hero interactive Fee Collection window switcher (Daily / Weekly / Monthly)
+    expect(screen.getByTestId("hero-revenue-amount").textContent).toBe("₹48,500");
+    fireEvent.click(screen.getByRole("tab", { name: "weekly" }));
+    expect(screen.getByTestId("hero-revenue-amount").textContent).toBe("₹3,12,400");
+    fireEvent.click(screen.getByRole("tab", { name: "monthly" }));
+    expect(screen.getByTestId("hero-revenue-amount").textContent).toBe("₹12,85,000");
+
+    // Automation Studio — all 4 interactive workflows update diagram & output card + dark-mode hover parity
+    expect(screen.getByText("How it works")).toBeTruthy();
+    const studioTabs = screen
+      .getByRole("tablist", { name: "Automation Studio workflows" })
+      .querySelectorAll('button[role="tab"]');
+    expect(studioTabs).toHaveLength(4);
+    studioTabs.forEach((tab) => {
+      expect(tab.className).toMatch(/dark:hover:bg-/);
+    });
+    expect(screen.getByRole("heading", { name: "Report Card Studio" })).toBeTruthy();
+    expect(screen.getByText("Class ZIP ready")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: /Fee receipts/i }));
+    expect(screen.getByRole("heading", { name: "Fee Receipt Engine" })).toBeTruthy();
+    expect(screen.getByText("Receipt ready to download")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: /^Class calls$/i }));
+    expect(screen.getByRole("heading", { name: "Class Call Workspace" })).toBeTruthy();
+    expect(screen.getByText("Call preview ready")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: /File sharing/i }));
+    expect(screen.getByRole("heading", { name: "Private R2 Vault" })).toBeTruthy();
+    expect(screen.getByText("Shared securely")).toBeTruthy();
+    expect(screen.getByText(/100 MB max/i)).toBeTruthy();
+
+    // "Built For Every Role" section completely removed
+    expect(container.querySelector("#roles")).toBeNull();
+    expect(screen.queryByText("Built For Every Role")).toBeNull();
   });
 
-  it("toggles live Monthly/Annual pricing accurately and lists all 12 FAQs", () => {
-    render(
+  it("renders SchoolManagementShowcase with supplied female graduate image, floating KPI card, previews, and badges", () => {
+    const { container } = render(
       <ThemeProvider>
-        <LandingPage plans={samplePlans} yearlyDiscountPercent={20} />
+        <LandingPage plans={samplePlans} />
+      </ThemeProvider>,
+    );
+
+    const showcase = container.querySelector("#showcase");
+    expect(showcase).toBeTruthy();
+    expect(showcase?.textContent).toContain(
+      "ScholoNix makes school management",
+    );
+    expect(showcase?.textContent).toContain("fully customizable");
+    expect(showcase?.textContent).toContain("Intuitive & User-Friendly Design");
+    expect(showcase?.textContent).toContain("Fully Customizable Software");
+    expect(showcase?.textContent).toContain("New Admissions");
+    expect(showcase?.textContent).toContain("Student Admission Analytics");
+    expect(showcase?.textContent).toContain("Monthly Income Chart");
+    expect(showcase?.textContent).toContain("Attendance Overview");
+    expect(showcase?.textContent).not.toMatch(/eskooly/i);
+
+    const graduateImg = showcase?.querySelector('img[src="/images/graduate-showcase.webp"]');
+    expect(graduateImg).toBeTruthy();
+    expect(graduateImg?.getAttribute("alt")).toContain("graduate");
+    // No extra CTA buttons or links inside showcase
+    expect(showcase?.querySelectorAll("a, button").length).toBe(0);
+
+    // Verify Why Choose ScholoNix section (#why-scholonix)
+    const whyBand = container.querySelector("#why-scholonix");
+    expect(whyBand).toBeTruthy();
+    expect(whyBand?.querySelector('img[src="/images/why-student.webp"]')).toBeTruthy();
+    expect(whyBand?.textContent).toContain("Why Choose ScholoNix?");
+    expect(whyBand?.textContent).toContain("Automation at our core");
+    expect(whyBand?.textContent).toContain("Simplifying complexity");
+    expect(whyBand?.textContent).toContain("Built for institutional growth");
+    expect(whyBand?.textContent).not.toMatch(/99\.8%|100% Free Forever|eskooly/i);
+
+    // Verify Indian-standard Security & Infrastructure band (#security)
+    const securityBand = container.querySelector("#security");
+    expect(securityBand).toBeTruthy();
+    expect(securityBand?.querySelector('img[src="/images/security-educator.webp"]')).toBeTruthy();
+    expect(securityBand?.textContent).toContain("DPDP Act 2023");
+    expect(securityBand?.textContent).toContain("IT Act 2000");
+    expect(securityBand?.textContent).toContain("CERT-In");
+    expect(securityBand?.textContent).not.toMatch(/2\.3M\+|9300\+|GDPR|CCPA|UK Cyber Essentials/i);
+
+    // Verify strictly 17 UNIQUE Single Stop Solution carousel cards (ZERO clones/duplicates!)
+    const carousel = container.querySelector("#features-carousel");
+    expect(carousel).toBeTruthy();
+    expect(carousel?.querySelectorAll("article").length).toBe(17);
+    expect(carousel?.querySelectorAll('a[href^="/features/"]').length).toBe(17);
+    expect(carousel?.querySelectorAll('img[src^="/images/features/"]').length).toBe(17);
+    const cardHrefs = Array.from(
+      carousel?.querySelectorAll('a[href^="/features/"]') ?? [],
+    ).map((el) => el.getAttribute("href"));
+    expect(new Set(cardHrefs).size).toBe(17);
+    // Spacing between cards matches gap-6 (24px) with GPU transform track (no snap-mandatory fight)
+    const innerTrack = carousel?.querySelector("[data-active-index] > div");
+    expect(innerTrack?.className).toContain("gap-6");
+    expect(carousel?.querySelector("[data-active-index]")?.className).not.toContain(
+      "snap-mandatory",
+    );
+    // Left/right arrow buttons, numbering, and "Read details" button removed
+    expect(carousel?.querySelector('button[aria-label="Scroll features left"]')).toBeNull();
+    expect(carousel?.querySelector('button[aria-label="Scroll features right"]')).toBeNull();
+    expect(carousel?.textContent).not.toContain("Read details");
+    expect(carousel?.querySelectorAll('a[href^="/features/"] > div > span.tabular-nums').length).toBe(0);
+    // Cards stay completely still on hover (no translate/scale on card or image)
+    expect(carousel?.querySelectorAll(".group-hover\\:-translate-y-1").length).toBe(0);
+    expect(carousel?.querySelectorAll(".group-hover\\:scale-\\[1\\.03\\]").length).toBe(0);
+    // Hover-reveal round arrow present on every feature card
+    const arrowBadges = carousel?.querySelectorAll('a[href^="/features/"] span.rounded-full.opacity-0');
+    expect(arrowBadges?.length).toBe(17);
+    expect(carousel?.querySelectorAll('a[href^="/features/"] span.rounded-full.opacity-0 svg').length).toBe(17);
+    // 1-by-1 indicator dots for all 17 cards
+    expect(carousel?.querySelectorAll('div[aria-label="Feature cards"] button').length).toBe(17);
+    expect(carousel?.querySelector('[data-active-index="0"]')).toBeTruthy();
+
+    // Verify Connected Campus section (#connected-campus) sits right before Pricing (#pricing) — Built For Every Role deleted
+    const connectedCampus = container.querySelector("#connected-campus");
+    const pricingSection = container.querySelector("#pricing");
+    expect(connectedCampus).toBeTruthy();
+    expect(pricingSection).toBeTruthy();
+    expect(container.querySelector("#roles")).toBeNull();
+    expect(
+      Boolean(
+        connectedCampus &&
+          pricingSection &&
+          (connectedCampus.compareDocumentPosition(pricingSection) &
+            Node.DOCUMENT_POSITION_FOLLOWING),
+      ),
+    ).toBe(true);
+    expect(
+      connectedCampus?.querySelectorAll('img[src^="/images/connected-campus/"]').length,
+    ).toBe(5);
+    // All 5 alternating zig-zag story rows render directly with zero tabs and an animated single continuous connector line
+    expect(connectedCampus?.querySelectorAll("[data-story-id]").length).toBe(5);
+    expect(connectedCampus?.querySelectorAll('[data-story-connector="true"]').length).toBe(1);
+    expect(connectedCampus?.querySelectorAll('[data-story-fill="true"]').length).toBe(1);
+    expect(connectedCampus?.querySelectorAll('[data-story-pulse="true"]').length).toBe(1);
+    expect(connectedCampus?.querySelectorAll("[data-node-active]").length).toBe(7); // 5 nodes + Row 4 top/bottom plugs
+    expect(connectedCampus?.querySelectorAll('[role="tab"]').length).toBe(0);
+    expect(
+      screen.getByRole("heading", {
+        name: /Track Attendance, Exams & Co-Scholastic Growth Clearly/i,
+      }),
+    ).toBeTruthy();
+    expect(connectedCampus?.textContent).not.toMatch(/eskooly|eskoolians/i);
+  });
+
+  it("auto-slides the feature carousel one card at a time and pauses on hover", () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(
+        <ThemeProvider>
+          <LandingPage plans={samplePlans} />
+        </ThemeProvider>,
+      );
+
+      const track = container.querySelector("[data-active-index]");
+      expect(track?.getAttribute("data-active-index")).toBe("0");
+
+      act(() => {
+        vi.advanceTimersByTime(3200);
+      });
+      expect(track?.getAttribute("data-active-index")).toBe("1");
+
+      // Hover pauses auto-slide
+      if (track) fireEvent.mouseEnter(track);
+      act(() => {
+        vi.advanceTimersByTime(7000);
+      });
+      expect(track?.getAttribute("data-active-index")).toBe("1");
+
+      // Leaving hover resumes auto-slide one card forward
+      if (track) fireEvent.mouseLeave(track);
+      act(() => {
+        vi.advanceTimersByTime(3200);
+      });
+      expect(track?.getAttribute("data-active-index")).toBe("2");
+
+      // Manual keyboard arrow navigation moves strictly 1 card at a time
+      if (track) fireEvent.keyDown(track, { key: "ArrowRight" });
+      expect(track?.getAttribute("data-active-index")).toBe("3");
+      if (track) fireEvent.keyDown(track, { key: "ArrowLeft" });
+      expect(track?.getAttribute("data-active-index")).toBe("2");
+
+      // GPU-composited viewport clips overflow (no scroll-snap stutter)
+      expect(track?.className).toContain("overflow-hidden");
+      expect(track?.className).not.toContain("snap-x");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("toggles live Monthly/Annual pricing accurately, hides Test ₹1 Plan, enables mobile side-by-side swipe, and omits removed sections", () => {
+    const testOnePlan: PlatformPlanRecord = {
+      ...samplePlans[0]!,
+      id: "plan-test-1",
+      code: "test-1-inr",
+      name: "Test ₹1 Plan",
+      monthlyPaise: 100,
+      yearlyPaise: 100,
+      sortOrder: 9,
+      showOnWebsite: true,
+      isActive: true,
+    };
+
+    const { container } = render(
+      <ThemeProvider>
+        <LandingPage plans={[...samplePlans, testOnePlan]} yearlyDiscountPercent={20} />
       </ThemeProvider>,
     );
 
     expect(screen.getByText("₹1,599")).toBeTruthy();
     expect(screen.getByText("₹3,199")).toBeTruthy();
+    expect(screen.queryByText("Test ₹1 Plan")).toBeNull();
+    expect(container.querySelector("[data-pricing-track]")?.className).toContain("overflow-x-auto");
+    expect(container.querySelector("[data-pricing-track]")?.className).toContain("snap-x");
+    expect(container.querySelectorAll("[data-pricing-card]").length).toBe(2);
+
     fireEvent.click(screen.getByRole("button", { name: "Monthly" }));
     expect(screen.getByText("₹1,999")).toBeTruthy();
     expect(screen.getByText("₹3,999")).toBeTruthy();
 
-    expect(screen.getByText("1. What is ScholoNix?")).toBeTruthy();
-    expect(screen.getByText("12. How can I request a product demonstration?")).toBeTruthy();
+    expect(screen.queryByText("Built For Every Role")).toBeNull();
+    expect(screen.queryByText("Support & Answers")).toBeNull();
+    expect(screen.queryByText("Questions Schools Often Ask")).toBeNull();
   });
 
-  it("hides pricing section when showPricingOnWebsite is false", () => {
+  it("hides pricing section when showPricingOnWebsite is false and validates footer email form", () => {
     render(
       <ThemeProvider>
         <LandingPage plans={samplePlans} showPricingOnWebsite={false} />
       </ThemeProvider>,
     );
     expect(screen.queryByText("Simple Pricing. Clear Value.")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText("Enter a valid school email address.")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(/Get product updates/i), {
+      target: { value: "principal@demo.edu" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(pushMock).toHaveBeenCalledWith(
+      "/contact?intent=demo&email=principal%40demo.edu",
+    );
   });
 });

@@ -21,7 +21,6 @@ import {
   ChevronsRight,
   CreditCard,
   FileText,
-  FolderKanban,
   GraduationCap,
   Headphones,
   HelpCircle,
@@ -64,6 +63,11 @@ import {
 } from "@/modules/platform/analytics-types";
 import type { PlansSubView } from "./platform-plans-management-tab";
 import type { EmployeesSubView } from "./platform-employees-tab";
+import {
+  TASKS_SUBVIEWS,
+  type TasksBadgeCounts,
+  type TasksSubView,
+} from "@/modules/platform/tasks-types";
 import { PlatformTabErrorBoundary } from "./platform-tab-error-boundary";
 import { PlatformOverviewTab } from "./platform-overview-tab";
 import { formatDateShort } from "./platform-shared";
@@ -158,6 +162,13 @@ const PlatformBusinessAnalyticsTab = dynamic(
   () =>
     import("./platform-business-analytics-tab").then(
       (m) => m.PlatformBusinessAnalyticsTab,
+    ),
+  { loading: () => <PlatformTabSkeleton /> },
+);
+const PlatformTasksProjectsTab = dynamic(
+  () =>
+    import("./platform-tasks-projects-tab").then(
+      (m) => m.PlatformTasksProjectsTab,
     ),
   { loading: () => <PlatformTabSkeleton /> },
 );
@@ -268,6 +279,18 @@ export function CompanyAdminPanel({
   const [provisionModalOpen, setProvisionModalOpen] = useState(false);
   const [employeesSubView, setEmployeesSubView] = useState<EmployeesSubView>("all");
   const [plansSubView, setPlansSubView] = useState<PlansSubView>("plans");
+  const [tasksMenuOpen, setTasksMenuOpen] = useState(
+    initialRoute?.tab === "tasks" || initialRoute?.tab === "projects",
+  );
+  const [tasksSubView, setTasksSubView] = useState<TasksSubView>(
+    initialRoute?.tab === "projects" ? "projects" : "overview",
+  );
+  const [taskBadges, setTaskBadges] = useState<TasksBadgeCounts>({
+    myTasks: 0,
+    allTasks: 0,
+    pendingApprovals: 0,
+    overdueTasks: 0,
+  });
 
   const headerMenusRef = useRef<HTMLDivElement>(null);
 
@@ -696,33 +719,90 @@ export function CompanyAdminPanel({
                 )}
               </div>
             )}
-          {matchesFilter("Tasks") && (
-            <button
-              type="button"
-              title="Tasks"
-              aria-current={activeTab === "tasks" ? "page" : undefined}
-              onClick={() => navigateTab("tasks")}
-              className={navBtnCls(activeTab === "tasks", collapsed)}
-            >
-              <span className="flex items-center gap-2.5 min-w-0">
-                <CheckSquare className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-                {!collapsed && <span className="truncate">Tasks</span>}
-              </span>
-            </button>
-          )}
-          {matchesFilter("Projects") && (
-            <button
-              type="button"
-              title="Projects"
-              aria-current={activeTab === "projects" ? "page" : undefined}
-              onClick={() => navigateTab("projects")}
-              className={navBtnCls(activeTab === "projects", collapsed)}
-            >
-              <span className="flex items-center gap-2.5 min-w-0">
-                <FolderKanban className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-                {!collapsed && <span className="truncate">Projects</span>}
-              </span>
-            </button>
+          {(matchesFilter("Tasks & Projects") ||
+            matchesFilter("Tasks") ||
+            matchesFilter("Projects") ||
+            TASKS_SUBVIEWS.some((s) => matchesFilter(s.label))) && (
+            <div>
+              <button
+                type="button"
+                title="Tasks & Projects"
+                aria-expanded={!collapsed && tasksMenuOpen}
+                onClick={() => {
+                  if (collapsed) {
+                    setTasksSubView("overview");
+                    navigateTab("tasks");
+                  } else if (activeTab === "tasks" || activeTab === "projects") {
+                    setTasksMenuOpen((v) => !v);
+                  } else {
+                    setTasksMenuOpen(true);
+                    setTasksSubView("overview");
+                    navigateTab("tasks");
+                  }
+                }}
+                className={navBtnCls(
+                  activeTab === "tasks" || activeTab === "projects",
+                  collapsed,
+                )}
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <CheckSquare className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                  {!collapsed && <span className="truncate">Tasks &amp; Projects</span>}
+                </span>
+                {!collapsed && (
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 transition-transform ${
+                      tasksMenuOpen ? "rotate-180" : ""
+                    }`}
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+
+              {!collapsed && (tasksMenuOpen || Boolean(filterNorm)) && (
+                <div className="mt-1 ml-4 space-y-0.5 border-l border-[#E5E7F2] pl-2.5 dark:border-[#29304D]">
+                  {TASKS_SUBVIEWS.filter(
+                    (s) =>
+                      matchesFilter(s.label) ||
+                      matchesFilter("Tasks & Projects") ||
+                      matchesFilter("Tasks"),
+                  ).map((s) => {
+                    const isSubActive =
+                      (activeTab === "tasks" || activeTab === "projects") &&
+                      tasksSubView === s.id;
+                    const badge =
+                      s.id === "my-tasks" && taskBadges.myTasks > 0
+                        ? { count: taskBadges.myTasks, cls: "bg-[#E1DFFF] text-[#08006B] dark:bg-[#1400A8] dark:text-[#E1DFFF]" }
+                        : s.id === "approvals" && taskBadges.pendingApprovals > 0
+                          ? { count: taskBadges.pendingApprovals, cls: "bg-[#FFFBEB] text-[#92400E] dark:bg-[#78350F] dark:text-[#FDE68A]" }
+                          : s.id === "overdue" && taskBadges.overdueTasks > 0
+                            ? { count: taskBadges.overdueTasks, cls: "bg-[#FEF2F2] text-[#991B1B] dark:bg-[#7F1D1D] dark:text-[#FECACA]" }
+                            : null;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        aria-current={isSubActive ? "page" : undefined}
+                        onClick={() => {
+                          setTasksSubView(s.id);
+                          navigateTab(s.id === "projects" ? "projects" : "tasks");
+                        }}
+                        className={`${subBtnCls(isSubActive)} flex items-center justify-between gap-2`}
+                      >
+                        <span className="truncate">{s.label}</span>
+                        {badge && (
+                          <span
+                            className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${badge.cls}`}
+                          >
+                            {badge.count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           )}
         </div>
 
@@ -1508,13 +1588,30 @@ export function CompanyAdminPanel({
                   />
                 )}
 
+                {(activeTab === "tasks" || activeTab === "projects") && (
+                  <PlatformTasksProjectsTab
+                    currentAdminId={adminUser.id}
+                    currentAdminName={adminUser.name}
+                    currentPlatformRole={adminUser.platformRole ?? "SUPER_ADMIN"}
+                    activeView={tasksSubView}
+                    onChangeView={(view) => {
+                      setTasksSubView(view);
+                      if (view === "projects" && activeTab !== "projects") {
+                        navigateTab("projects");
+                      } else if (view !== "projects" && activeTab !== "tasks") {
+                        navigateTab("tasks");
+                      }
+                    }}
+                    onBadgesChange={setTaskBadges}
+                    onToast={showToast}
+                  />
+                )}
+
                 {(activeTab === "recruitment" ||
                   activeTab === "attendance" ||
                   activeTab === "leaves" ||
                   activeTab === "payroll" ||
                   activeTab === "expenses" ||
-                  activeTab === "projects" ||
-                  activeTab === "tasks" ||
                   activeTab === "sales" ||
                   activeTab === "documents" ||
                   activeTab === "reports") && (

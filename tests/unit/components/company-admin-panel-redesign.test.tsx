@@ -397,8 +397,7 @@ describe("CompanyAdminPanel Command Center Redesign", () => {
       "Leave & Holidays",
       "Payroll",
       "Expenses",
-      "Projects",
-      "Tasks",
+      "Tasks & Projects",
       "Sales & Invoicing",
       "Documents",
       "Reports",
@@ -2554,5 +2553,182 @@ describe("CompanyAdminPanel Command Center Redesign", () => {
     expect(screen.getByRole("dialog", { name: "Neon Postgres Cloud" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Close modal" }));
     expect(screen.queryByRole("dialog", { name: "Neon Postgres Cloud" })).toBeNull();
+  });
+
+  it("renders Tasks & Projects workspace with Quick Create drawer, Chart toggle, Approval workflow & Kanban Board", async () => {
+    const tasksSnap = {
+      generatedAtIso: "2026-12-31T04:00:00.000Z",
+      timezone: "Asia/Kolkata",
+      timeframe: "Weekly",
+      badges: { myTasks: 1, allTasks: 2, pendingApprovals: 1, overdueTasks: 0 },
+      kpis: {
+        totalTasks: 2,
+        recurringCount: 0,
+        toDoCount: 0,
+        inProgressCount: 0,
+        changesRequestedCount: 0,
+        underReviewCount: 1,
+        completedCount: 1,
+        onTimeRatePct: 100,
+        overdueCount: 0,
+        escalatedOverdueCount: 0,
+      },
+      chartSeries: [{ label: "W-Now", created: 2, completed: 1, overdue: 0 }],
+      statusDistribution: [
+        { status: "COMPLETED", label: "Completed", count: 1, pct: 50 },
+        { status: "UNDER_REVIEW", label: "Under Review", count: 1, pct: 50 },
+      ],
+      todaysTasks: [
+        {
+          id: "t-1",
+          code: "TSK-1001",
+          title: "Verify billing invoice queue",
+          description: "Check failed UPI mandates",
+          department: "Finance",
+          projectId: null,
+          projectName: null,
+          assigneeId: "pa-1",
+          assigneeName: "Founder Admin",
+          createdById: "pa-1",
+          createdByName: "Founder Admin",
+          priority: "HIGH",
+          status: "UNDER_REVIEW",
+          approvalRequired: true,
+          recurrence: "NONE",
+          estimatedHours: 4,
+          dueDate: "2026-12-31",
+          submittedAt: "2026-12-31T03:00:00.000Z",
+          completedAt: null,
+          lastReviewNote: null,
+          isOverdue: false,
+          createdAt: "2026-12-31T02:00:00.000Z",
+          updatedAt: "2026-12-31T03:00:00.000Z",
+        },
+      ],
+      upcomingDeadlines: [],
+      pendingApprovals: [
+        {
+          id: "t-1",
+          code: "TSK-1001",
+          title: "Verify billing invoice queue",
+          description: "Check failed UPI mandates",
+          department: "Finance",
+          projectId: null,
+          projectName: null,
+          assigneeId: "pa-1",
+          assigneeName: "Founder Admin",
+          createdById: "pa-1",
+          createdByName: "Founder Admin",
+          priority: "HIGH",
+          status: "UNDER_REVIEW",
+          approvalRequired: true,
+          recurrence: "NONE",
+          estimatedHours: 4,
+          dueDate: "2026-12-31",
+          submittedAt: "2026-12-31T03:00:00.000Z",
+          completedAt: null,
+          lastReviewNote: null,
+          isOverdue: false,
+          createdAt: "2026-12-31T02:00:00.000Z",
+          updatedAt: "2026-12-31T03:00:00.000Z",
+        },
+      ],
+      workload: [
+        {
+          assigneeId: "pa-1",
+          assigneeName: "Founder Admin",
+          department: "Finance",
+          activeTasks: 1,
+          assignedHours: 4,
+          capacityHours: 40,
+          utilizationPct: 10,
+          loadLabel: "Available",
+        },
+      ],
+      departmentPerformance: [
+        { department: "Finance", totalTasks: 2, completedTasks: 1, onTimeTasks: 1, onTimeRatePct: 100 },
+      ],
+      recentActivity: [],
+      tasks: [
+        {
+          id: "t-1",
+          code: "TSK-1001",
+          title: "Verify billing invoice queue",
+          description: "Check failed UPI mandates",
+          department: "Finance",
+          projectId: null,
+          projectName: null,
+          assigneeId: "pa-1",
+          assigneeName: "Founder Admin",
+          createdById: "pa-1",
+          createdByName: "Founder Admin",
+          priority: "HIGH",
+          status: "UNDER_REVIEW",
+          approvalRequired: true,
+          recurrence: "NONE",
+          estimatedHours: 4,
+          dueDate: "2026-12-31",
+          submittedAt: "2026-12-31T03:00:00.000Z",
+          completedAt: null,
+          lastReviewNote: null,
+          isOverdue: false,
+          createdAt: "2026-12-31T02:00:00.000Z",
+          updatedAt: "2026-12-31T03:00:00.000Z",
+        },
+      ],
+      projects: [],
+      assignees: [{ id: "pa-1", name: "Founder Admin", department: "Management", roleLabel: "Admin" }],
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.includes("/api/platform/tasks/t-1") && init?.method === "PATCH") {
+          return new Response(
+            JSON.stringify({ success: true, data: { ...tasksSnap.tasks[0], status: "COMPLETED" } }),
+            { status: 200 },
+          );
+        }
+        if (url.includes("/api/platform/tasks")) {
+          return new Response(JSON.stringify({ success: true, data: tasksSnap }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ success: true, data: mockOverview }), { status: 200 });
+      }),
+    );
+
+    render(
+      <ThemeProvider>
+        <CompanyAdminPanel
+          adminUser={{ id: "pa-1", name: "Founder Admin", email: "f@example.com", platformRole: "SUPER_ADMIN", twoFactorEnabled: true }}
+          initialOverview={mockOverview}
+          initialSchools={mockSchools}
+          initialRoute={{ tab: "tasks", schoolId: null, schoolSubTab: "all", studentId: null }}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByText("Task Completion Overview", {}, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("Task Status Distribution")).toBeTruthy();
+    expect(screen.getByText("Employee Workload")).toBeTruthy();
+    expect(screen.getByText("Department Performance")).toBeTruthy();
+
+    // Switch chart timeframe
+    fireEvent.click(screen.getByRole("button", { name: "Monthly" }));
+    expect(screen.getByText(/Monthly view/i)).toBeTruthy();
+
+    // Approve pending task
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    expect(await screen.findByText(/Updated TSK-1001 to Completed/i, {}, { timeout: 10000 })).toBeTruthy();
+
+    // Open Kanban Board tab
+    fireEvent.click(screen.getByRole("button", { name: "Board" }));
+    expect(screen.getByText("Verify billing invoice queue")).toBeTruthy();
+
+    // Open Quick Create drawer
+    const createBtns = screen.getAllByRole("button", { name: "Create Task" });
+    fireEvent.click(createBtns[createBtns.length - 1]!);
+    expect(screen.getByRole("dialog", { name: "Quick Create Task" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close drawer" }));
   });
 });

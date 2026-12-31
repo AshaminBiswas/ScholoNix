@@ -22,21 +22,13 @@ import {
   Sparkles,
   Star,
   ArrowRight,
-  Menu,
-  X,
-  Send,
-  Linkedin,
-  Youtube,
-  Facebook,
-  Instagram,
   HelpCircle,
   MessageSquare,
 } from "lucide-react";
 import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import { Button } from "@/components/ui/button";
-import { ResourcesDropdown, MobileResourcesMenu } from "./resources-dropdown";
-import { BrandLogo } from "@/components/ui/brand-logo";
-import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { MarketingHeader } from "./marketing-header";
+import { MarketingFooter } from "./marketing-footer";
 
 interface PricingTier {
   id: string;
@@ -323,9 +315,6 @@ export function PricingPage({
     initialCampaigns ?? [],
   );
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [emailInput, setEmailInput] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -351,7 +340,14 @@ export function PricingPage({
 
   const displayedTiers = useMemo(() => {
     if (livePlans && livePlans.length > 0) {
-      return livePlans.map((p, idx) => mapDbPlanToPricingTier(p, idx));
+      const publicOnly = livePlans.filter(
+        (p) =>
+          p.code.toLowerCase() !== "test-1-inr" &&
+          !/^test\s*₹?\s*1\s*plan$/i.test(p.name.trim()),
+      );
+      if (publicOnly.length > 0) {
+        return publicOnly.map((p, idx) => mapDbPlanToPricingTier(p, idx));
+      }
     }
     return PRICING_TIERS;
   }, [livePlans]);
@@ -364,15 +360,6 @@ export function PricingPage({
     setOpenFaqIndex(openFaqIndex === index ? null : index);
   };
 
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (emailInput.trim()) {
-      setSubscribed(true);
-      setTimeout(() => setSubscribed(false), 4000);
-      setEmailInput("");
-    }
-  };
-
   return (
     <div className="relative min-h-screen overflow-x-clip text-[#1E293B] dark:text-[#F8FAFC]">
       {/* Background Ambience */}
@@ -381,92 +368,7 @@ export function PricingPage({
       {/* =========================================================================
           1. HEADER / NAVBAR
           ========================================================================= */}
-      <header className="sticky top-0 z-50 border-b border-[#E2E8F0] dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-4 lg:px-4">
-          {/* Logo */}
-          <BrandLogo className="h-8 sm:h-9" />
-
-          {/* Desktop Nav */}
-          <nav className="hidden items-center gap-4 text-sm font-semibold text-[#475569] dark:text-[#CBD5E1] md:flex">
-            <Link href="/features" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-              Features
-            </Link>
-            {/* Active Pricing Pill matching design */}
-            <Link
-              href="/pricing"
-              className="rounded-full bg-[#1FA2FF] px-4 py-1 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#7A38E5]"
-            >
-              Pricing
-            </Link>
-            <Link href="/for-schools" className="transition-colors hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-              For Schools
-            </Link>
-            <ResourcesDropdown />
-          </nav>
-
-          {/* Action CTAs & Mobile Hamburger */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <ThemeToggle />
-            <Link
-              href="/register?step=1"
-              className="hidden sm:inline-flex items-center justify-center rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-1.5 text-xs font-bold text-white shadow-md transition hover:from-[#6528C8] hover:to-[#1E40AF]"
-            >
-              Register Now
-            </Link>
-
-            {/* Mobile Menu Button */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] text-[#0F172A] dark:text-[#F8FAFC] shadow-sm transition hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] md:hidden"
-              aria-label="Toggle navigation menu"
-              aria-expanded={mobileMenuOpen}
-            >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Nav Drawer */}
-        {mobileMenuOpen && (
-          <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-white/98 dark:bg-[#0F172A]/98 px-4 pt-3 pb-4 shadow-xl backdrop-blur-lg md:hidden">
-            <nav className="flex flex-col space-y-3 text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
-              <Link
-                href="/features"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-[10px] px-3 py-2 transition hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-              >
-                Features
-              </Link>
-              <Link
-                href="/pricing"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-[10px] bg-[#F6F2FF] dark:bg-[#1D1538] px-3 py-2 font-bold text-[#7A38E5] dark:text-[#C4B5FD]"
-              >
-                Pricing
-              </Link>
-              <Link
-                href="/for-schools"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-[10px] px-3 py-2 transition hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-              >
-                For Schools
-              </Link>
-              <MobileResourcesMenu onItemClick={() => setMobileMenuOpen(false)} />
-            </nav>
-
-            <div className="mt-4 flex flex-col gap-2.5 border-t border-[#E2E8F0] dark:border-[#334155] pt-4">
-              <Link
-                href="/register?step=1"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex w-full items-center justify-center rounded-[12px] bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] py-2.5 text-xs font-bold text-white shadow-md"
-              >
-                Register Now &rarr;
-              </Link>
-            </div>
-          </div>
-        )}
-      </header>
+      <MarketingHeader activePath="/pricing" />
 
       {/* =========================================================================
           2. HERO SECTION: SIMPLE & TRANSPARENT PRICING
@@ -623,7 +525,7 @@ export function PricingPage({
             </div>
           ) : (
             <div
-              className={`grid grid-cols-1 items-stretch gap-4 ${
+              className={`no-scrollbar -mx-4 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overscroll-x-contain px-4 pb-4 pt-5 md:mx-0 md:grid md:overflow-visible md:px-0 md:pb-0 md:pt-0 ${
                 displayedTiers.length >= 4 ? "md:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-3 lg:gap-4"
               }`}
             >
@@ -655,7 +557,7 @@ export function PricingPage({
                   <div
                     key={tier.id}
                     onClick={() => setSelectedPlan(tier.id)}
-                    className={`group relative flex flex-col justify-between rounded-[24px] ${tier.bgGradient} p-4 sm:p-4 cursor-pointer transition-all duration-400 ease-out will-change-transform ${
+                    className={`group relative flex w-[82vw] max-w-[320px] shrink-0 snap-center flex-col justify-between rounded-[24px] md:w-auto md:max-w-none md:shrink ${tier.bgGradient} p-4 sm:p-4 cursor-pointer transition-all duration-400 ease-out will-change-transform ${
                       isSelected
                         ? "border-[3.5px] border-[#7A38E5] dark:border-[#1FA2FF] shadow-[0_22px_50px_rgba(122,56,229,0.22)] ring-4 ring-[#F6F2FF] dark:ring-[#7A38E5]/35 scale-[1.02] -translate-y-1.5"
                         : `border ${tier.borderColor} ${tier.shadow} hover:border-[#7A38E5]/60 dark:hover:border-[#1FA2FF]/80 hover:shadow-[0_16px_36px_rgba(15,23,42,0.12)] hover:-translate-y-1.5 hover:scale-[1.01]`
@@ -1120,187 +1022,7 @@ export function PricingPage({
       {/* =========================================================================
           8. FOOTER
           ========================================================================= */}
-      <footer className="border-t border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-4 sm:py-4">
-        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-12">
-            {/* Brand and Description (4 cols on desktop) */}
-            <div className="space-y-4 sm:col-span-2 md:col-span-4">
-              <BrandLogo className="h-8 sm:h-9" />
-              <p className="max-w-sm text-xs font-medium leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
-                A comprehensive, cloud-based school management platform to simplify and
-                streamline your school operations.
-              </p>
-
-              {/* Social Icons */}
-              <div className="flex items-center gap-3 pt-2">
-                <a
-                  href="#linkedin"
-                  aria-label="LinkedIn"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D8CCFD] dark:border-[#3E3275] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#4666E5] dark:text-[#C4B5FD] transition hover:bg-[#7A38E5] hover:text-white"
-                >
-                  <Linkedin className="h-4 w-4" />
-                </a>
-                <a
-                  href="#youtube"
-                  aria-label="YouTube"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D8CCFD] dark:border-[#3E3275] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#4666E5] dark:text-[#C4B5FD] transition hover:bg-[#7A38E5] hover:text-white"
-                >
-                  <Youtube className="h-4 w-4" />
-                </a>
-                <a
-                  href="#facebook"
-                  aria-label="Facebook"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D8CCFD] dark:border-[#3E3275] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#4666E5] dark:text-[#C4B5FD] transition hover:bg-[#7A38E5] hover:text-white"
-                >
-                  <Facebook className="h-4 w-4" />
-                </a>
-                <a
-                  href="#instagram"
-                  aria-label="Instagram"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D8CCFD] dark:border-[#3E3275] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#4666E5] dark:text-[#C4B5FD] transition hover:bg-[#7A38E5] hover:text-white"
-                >
-                  <Instagram className="h-4 w-4" />
-                </a>
-              </div>
-            </div>
-
-            {/* Product Links */}
-            <div className="space-y-3 sm:col-span-1 md:col-span-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
-                Product
-              </h4>
-              <ul className="space-y-2 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
-                <li>
-                  <Link href="/features" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Features
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/pricing" className="text-[#7A38E5] dark:text-[#C4B5FD]">
-                    Pricing
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/for-schools" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    For Schools
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/#integrations" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Integrations
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Resources Links */}
-            <div className="space-y-3 sm:col-span-1 md:col-span-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
-                Resources
-              </h4>
-              <ul className="space-y-2 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
-                <li>
-                  <Link href="/#blog" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Blog
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/help" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Help Center
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/faqs" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    FAQs
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/guides" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Guides
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Company Links */}
-            <div className="space-y-3 sm:col-span-1 md:col-span-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
-                Company
-              </h4>
-              <ul className="space-y-2 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
-                <li>
-                  <Link href="/#about" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    About Us
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/contact" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Contact Us
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/feedback" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Give Feedback
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/#privacy" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Privacy Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/#terms" className="hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-                    Terms of Service
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Stay Updated */}
-            <div className="space-y-3 sm:col-span-1 md:col-span-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
-                Stay Updated
-              </h4>
-              <p className="text-xs font-medium text-[#475569] dark:text-[#CBD5E1]">
-                Subscribe to get product updates, tips and school management insights.
-              </p>
-              <form onSubmit={handleSubscribe} className="flex gap-1.5 pt-1">
-                <input
-                  type="email"
-                  required
-                  placeholder="Enter your email"
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  className="w-full rounded-[10px] border border-[#CBD5E1] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-3 py-2 text-xs text-[#1E293B] dark:text-[#F8FAFC] shadow-xs placeholder:text-[#64748B] dark:placeholder:text-[#7A81AC] focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:outline-none focus:ring-2 focus:ring-[#7A38E5]/20"
-                />
-                <button
-                  type="submit"
-                  aria-label="Submit newsletter"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#7A38E5] text-white shadow-sm transition hover:bg-[#4666E5]"
-                >
-                  <Send className="h-3.5 w-3.5" />
-                </button>
-              </form>
-              {subscribed && (
-                <p className="text-[10px] font-bold text-[#15803D] dark:text-[#4ADE80]">
-                  Thank you for subscribing!
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Bottom Bar */}
-          <div className="mt-4 sm:mt-4 flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] dark:border-[#334155] pt-4 text-xs text-[#475569] dark:text-[#CBD5E1] sm:flex-row">
-            <p className="font-medium">
-              &copy; {new Date().getFullYear()} ScholoNix. All rights
-              reserved.
-            </p>
-            <p className="flex items-center gap-1 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-              <span className="text-red-500 dark:text-rose-400">❤️</span> Made for Schools
-            </p>
-          </div>
-        </div>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

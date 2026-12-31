@@ -3,6 +3,7 @@ import { ValidationError, toErrorResponse } from "@/lib/errors";
 import { parseByteRangeHeader } from "@/lib/http/byte-range";
 import { communicationHubRepository } from "@/server/school/communication-hub-repository";
 import { communicationHubStorage } from "@/server/school/communication-hub-storage";
+import { verifyCommsAssetTicket } from "@/server/school/comms-asset-ticket";
 import { resolveApiTenantActor } from "@/server/school/resolve-api-tenant";
 import { resolveCommsApiActor } from "@/server/school/resolve-comms-actor";
 
@@ -52,17 +53,32 @@ export async function GET(req: NextRequest) {
     const key = url.searchParams.get("key")?.trim() || "";
     const provider = url.searchParams.get("provider")?.trim() || null;
     const isDownload = url.searchParams.get("download") === "1";
+    const ticket = url.searchParams.get("ticket")?.trim() || "";
 
     const isCommsMessageAsset = key.replace(/\\/g, "/").includes("/communication/message/");
-    const resolved = isCommsMessageAsset
-      ? await resolveCommsApiActor(req, { rateLimitBucket: "read" })
-      : await resolveApiTenantActor(req, {
-          rateLimitBucket: "read",
-          requiredModule: "communications",
-          requiredPermission: "notices:read",
-          allowedPortals: ["admin", "teacher", "student", "parent"],
-        });
-    if ("response" in resolved) return resolved.response;
+    let schoolId: string;
+    if (isCommsMessageAsset && ticket) {
+      if (!key) {
+        throw new ValidationError("Missing attachment key.");
+      }
+      const verified = verifyCommsAssetTicket(ticket, {
+        storageKey: key,
+        provider: provider || "r2",
+        isDownload,
+      });
+      schoolId = verified.schoolId;
+    } else {
+      const resolved = isCommsMessageAsset
+        ? await resolveCommsApiActor(req, { rateLimitBucket: "read" })
+        : await resolveApiTenantActor(req, {
+            rateLimitBucket: "read",
+            requiredModule: "communications",
+            requiredPermission: "notices:read",
+            allowedPortals: ["admin", "teacher", "student", "parent"],
+          });
+      if ("response" in resolved) return resolved.response;
+      schoolId = resolved.ctx.schoolId;
+    }
 
     if (!key) {
       throw new ValidationError("Missing attachment key.");
@@ -71,7 +87,7 @@ export async function GET(req: NextRequest) {
     const rangeHeader = req.headers.get("range");
     // Stream Cloudflare R2 objects directly with Range passthrough so 100 MB downloads never buffer in RAM
     const streamed = await communicationHubStorage.readFileStream({
-      schoolId: resolved.ctx.schoolId,
+      schoolId,
       storageKey: key,
       provider,
       rangeHeader,
@@ -79,7 +95,7 @@ export async function GET(req: NextRequest) {
     if (streamed) {
       if (isDownload) {
         await communicationHubRepository
-          .incrementCircularDownloadByKey(resolved.ctx.schoolId, key)
+          .incrementCircularDownloadByKey(schoolId, key)
           .catch(() => undefined);
       }
       const headers = buildAssetHeaders({
@@ -99,14 +115,14 @@ export async function GET(req: NextRequest) {
     }
 
     const file = await communicationHubStorage.readFile({
-      schoolId: resolved.ctx.schoolId,
+      schoolId,
       storageKey: key,
       provider,
     });
 
     if (isDownload) {
       await communicationHubRepository
-        .incrementCircularDownloadByKey(resolved.ctx.schoolId, key)
+        .incrementCircularDownloadByKey(schoolId, key)
         .catch(() => undefined);
     }
 

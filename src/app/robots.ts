@@ -36,6 +36,8 @@ export default function robots(): MetadataRoute.Robots {
         ],
         disallow: [
           "/api/",
+          "/admin",
+          "/admin/",
           "/dashboard",
           "/login",
           "/register",

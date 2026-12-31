@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
 import { siteConfig } from "@/config/site";
@@ -8,6 +8,7 @@ import { THEME_INIT_SCRIPT } from "@/components/theme/theme-config";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { LOCALE_INIT_SCRIPT } from "@/lib/i18n";
 import { AppImageKitProvider } from "@/components/media/imagekit-provider";
+import { SiteMotionShell } from "@/components/motion/site-motion-shell";
 import "./globals.css";
 
 const montserrat = localFont({
@@ -25,17 +26,61 @@ const montserrat = localFont({
   ],
   variable: "--font-montserrat",
   display: "swap",
-  preload: false,
+  preload: true,
   fallback: ["system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#07091a" },
+  ],
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: {
-    default: siteConfig.name,
+    default: `${siteConfig.name} | Connected School Management SaaS Platform`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  applicationName: siteConfig.name,
   manifest: "/manifest.webmanifest",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: siteConfig.name,
+    title: `${siteConfig.name} | Connected School Management SaaS Platform`,
+    description: siteConfig.description,
+    url: siteConfig.url,
+    images: [
+      {
+        url: "/images/og-scholonix.png",
+        width: 1200,
+        height: 630,
+        alt: "ScholoNix — Connected School Management SaaS Platform",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteConfig.name} | Connected School Management SaaS Platform`,
+    description: siteConfig.description,
+    images: ["/images/og-scholonix.png"],
+  },
   icons: {
     icon: [
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
@@ -75,7 +120,10 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <ConsoleCleaner />
         <ThemeProvider>
           <LocaleProvider>
-            <AppImageKitProvider>{children}</AppImageKitProvider>
+            <AppImageKitProvider>
+              <SiteMotionShell />
+              {children}
+            </AppImageKitProvider>
           </LocaleProvider>
         </ThemeProvider>
       </body>

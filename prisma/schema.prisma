@@ -362,6 +362,8 @@ model User {
   @@index([email])
   @@index([phone])
   @@index([schoolId])
+  @@index([schoolId, status])
+  @@index([schoolId, role, status])
   @@index([status])
   @@map("users")
 }
@@ -401,6 +403,7 @@ model OtpVerification {
 
   @@index([userId])
   @@index([identifier, purpose, channel])
+  @@index([identifier, channel, purpose, verifiedAt, expiresAt])
   @@index([expiresAt])
   @@map("otp_verifications")
 }
@@ -440,6 +443,7 @@ model UserSession {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([userId, revokedAt, expiresAt])
   @@index([tokenHash])
   @@index([expiresAt])
   @@map("user_sessions")
@@ -503,6 +507,8 @@ model AuditLog {
   user   User?   @relation(fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([schoolId, createdAt])
+  @@index([action, entityType, entityId, createdAt])
+  @@index([ipAddress, createdAt])
   @@index([actorId])
   @@map("audit_logs")
 }
@@ -2651,6 +2657,7 @@ model PlatformAdminSession {
   admin PlatformAdmin @relation(fields: [adminId], references: [id], onDelete: Cascade)
 
   @@index([adminId])
+  @@index([adminId, revokedAt, expiresAt])
   @@index([expiresAt])
   @@map("platform_admin_sessions")
 }
@@ -3183,6 +3190,7 @@ model BusTrip {
   geofenceEvents TransportGeofenceEvent[]
 
   @@index([schoolId, status])
+  @@index([schoolId, status, startedAt])
   @@index([schoolId, routeId, startedAt])
   @@map("bus_trips")
 }
@@ -3654,6 +3662,7 @@ model FeeReceiptPayment {
   @@index([schoolId, studentId])
   @@index([schoolId, paymentDate])
   @@index([schoolId, status])
+  @@index([schoolId, status, createdAt])
   @@map("fee_receipt_payments")
 }
 
@@ -3806,6 +3815,7 @@ model ChatRoomMember {
 
   @@unique([roomId, userId])
   @@index([schoolId, userId])
+  @@index([schoolId, userId, unreadCount])
   @@index([schoolId, roomId])
   @@map("chat_room_members")
 }
@@ -3837,6 +3847,7 @@ model ChatMessage {
 
   @@unique([schoolId, senderId, clientTempId])
   @@index([schoolId, roomId, createdAt])
+  @@index([schoolId, attachmentId])
   @@map("chat_messages")
 }
 
@@ -4001,6 +4012,8 @@ model CallLog {
   @@index([schoolId, startedAt])
   @@index([schoolId, status])
   @@index([schoolId, roomId])
+  @@index([schoolId, roomId, startedAt])
+  @@index([schoolId, callerUserId, startedAt])
   @@map("call_logs")
 }
 

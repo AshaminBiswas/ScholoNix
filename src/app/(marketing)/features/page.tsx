@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { FeaturesPage } from "@/modules/marketing/components/features-page";
 
 export const metadata: Metadata = {
@@ -17,12 +18,12 @@ export const metadata: Metadata = {
     title: "Powerful Features for Complete School Management | ScholoNix",
     description:
       "Everything you need to manage your school's admissions, academics, fees, communication and more — all in one easy-to-use platform.",
-    url: "https://schoolmanagementsaas.in/features",
+    url: `${siteConfig.url}/features`,
     siteName: "ScholoNix",
     type: "website",
   },
   alternates: {
-    canonical: "/features",
+    canonical: `${siteConfig.url}/features`,
   },
 };
 

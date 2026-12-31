@@ -24,6 +24,8 @@ const SESSION_COOKIE_NAMES = [
 ];
 
 const MUTATING_HTTP_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+const SUSPICIOUS_PROBE_PATH_RE =
+  /(?:^|\/)(?:\.env(?:\.[^/]*)?|\.git(?:\/|$)|wp-admin(?:\/|$)|wp-login\.php|xmlrpc\.php|phpmyadmin(?:\/|$)|server-status|actuator(?:\/|$)|cgi-bin(?:\/|$))|\.\.(?:\/|\\|%2f|%5c)/i;
 
 function isTrustedMobileOrAppOrigin(origin: string | null): boolean {
   if (!origin) return false;
@@ -227,7 +229,24 @@ function isCorsEnabledApiPath(pathname: string): boolean {
 }
 
 export async function middleware(request: NextRequest) {
-  const isMobileApi = isCorsEnabledApiPath(request.nextUrl.pathname);
+  const rawPathname = request.nextUrl.pathname;
+  let decodedPath = rawPathname;
+  try {
+    decodedPath = decodeURIComponent(rawPathname);
+  } catch {
+    return new NextResponse("Forbidden", { status: 403 });
+  }
+  if (SUSPICIOUS_PROBE_PATH_RE.test(decodedPath) || SUSPICIOUS_PROBE_PATH_RE.test(rawPathname)) {
+    return new NextResponse("Forbidden", {
+      status: 403,
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
+
+  const isMobileApi = isCorsEnabledApiPath(rawPathname);
   const requestOrigin = request.headers.get("origin");
 
   if (isMobileApi && request.method === "OPTIONS") {
