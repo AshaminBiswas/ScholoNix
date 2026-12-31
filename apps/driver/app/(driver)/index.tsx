@@ -12,7 +12,12 @@ import {
   TYPOGRAPHY,
   type LiveBusTripMode,
 } from "@scholonix/mobile-shared";
-import { AppPermissionsModal, MobileCommsView, type AppPermissionItem } from "@scholonix/mobile-ui";
+import {
+  AppPermissionsModal,
+  MobileCommsView,
+  SimpleProgressBar,
+  type AppPermissionItem,
+} from "@scholonix/mobile-ui";
 import {
   AppCard,
   ErrorBanner,
@@ -430,6 +435,21 @@ function DriverTripContent() {
           <Text style={[styles.caption, { color: colors.textMuted }]}>
             {activeTrip.tripMode} · {activeTrip.status} · {activeTrip.checkpoints.length} checkpoints
           </Text>
+          <SimpleProgressBar
+            ratio={
+              Math.max(
+                0,
+                Math.min(
+                  1,
+                  activeTrip.checkpoints.length /
+                    Math.max(1, (activeRoute?.stops?.length ?? 0) || activeTrip.checkpoints.length || 1),
+                ),
+              )
+            }
+            height={8}
+            fillColor={activeTrip.status === "SOS_ALERT" ? colors.dangerSolidBg : colors.successText}
+            trackColor={mode === "dark" ? "rgba(148,163,184,0.22)" : "rgba(15,23,42,0.10)"}
+          />
           {activeTrip.status === "PAUSED" && activeTrip.pauseReason ? (
             <Text style={[styles.caption, { color: colors.warningText }]}>
               Paused: {activeTrip.pauseReason}

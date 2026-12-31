@@ -28,6 +28,7 @@ import {
 import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
+import { WebsiteActionLink } from "./website-action-link";
 import {
   FAQ_CATEGORIES,
   type FAQItem,
@@ -782,13 +783,14 @@ export function FaqsPage() {
                 <Calendar className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
                 <span>Book a Demo</span>
               </button>
-              <Link
+              <WebsiteActionLink
+                action="register"
                 href="/register"
                 className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-sm transition-all hover:bg-white/20"
               >
                 <span>Get Started Free</span>
                 <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+              </WebsiteActionLink>
             </div>
           </div>
         </section>

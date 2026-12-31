@@ -6,29 +6,16 @@ import { useRouter } from "next/navigation";
 import {
   ChevronRight,
   Globe,
-  HardDrive,
-  Languages,
-  Layers,
-  Lock,
   Mail,
-  PhoneCall,
-  ShieldCheck,
   Smartphone,
   Tablet,
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
-
-const PLATFORM_STRIP_BADGES = [
-  { label: "PostgreSQL RLS", icon: ShieldCheck },
-  { label: "Private Cloudflare R2", icon: HardDrive },
-  { label: "RealtimeKit Calling", icon: PhoneCall },
-  { label: "4 Languages (RTL)", icon: Languages },
-  { label: "12 Report Themes", icon: Layers },
-  { label: "Tenant Isolated", icon: Lock },
-];
+import { useWebsiteConfig } from "@/components/marketing/website-config-provider";
 
 export function MarketingFooter() {
   const router = useRouter();
+  const { showLoginOnWebsite } = useWebsiteConfig();
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
 
@@ -155,11 +142,13 @@ export function MarketingFooter() {
                   Contact &amp; Demo
                 </Link>
               </li>
-              <li>
-                <Link href="/login" className="snx-link-underline transition-colors hover:text-[#673de6] dark:hover:text-[#C4B5FD]">
-                  Portal Login
-                </Link>
-              </li>
+              {showLoginOnWebsite && (
+                <li>
+                  <Link href="/login" className="snx-link-underline transition-colors hover:text-[#673de6] dark:hover:text-[#C4B5FD]">
+                    Portal Login
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 
@@ -260,16 +249,26 @@ export function MarketingFooter() {
                 Web Portals
               </h3>
               <div className="flex flex-wrap gap-2">
-                {["Admin", "Teacher", "Parent", "Student"].map((portal) => (
-                  <Link
-                    key={portal}
-                    href="/login"
-                    className="snx-tap inline-flex items-center gap-1.5 rounded-[8px] border border-[#C6D2F2] bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-[#2f1c6a] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#673de6] hover:text-[#673de6] dark:border-[#29304D] dark:bg-[#11152D] dark:text-[#CBD5E1] dark:hover:border-[#8B5CF6] dark:hover:text-white"
-                  >
-                    <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{portal}</span>
-                  </Link>
-                ))}
+                {["Admin", "Teacher", "Parent", "Student"].map((portal) =>
+                  showLoginOnWebsite ? (
+                    <Link
+                      key={portal}
+                      href="/login"
+                      className="snx-tap inline-flex items-center gap-1.5 rounded-[8px] border border-[#C6D2F2] bg-white/80 px-2.5 py-1.5 text-xs font-semibold text-[#2f1c6a] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#673de6] hover:text-[#673de6] dark:border-[#29304D] dark:bg-[#11152D] dark:text-[#CBD5E1] dark:hover:border-[#8B5CF6] dark:hover:text-white"
+                    >
+                      <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{portal}</span>
+                    </Link>
+                  ) : (
+                    <span
+                      key={portal}
+                      className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#C6D2F2] bg-white/70 px-2.5 py-1.5 text-xs font-semibold text-[#2f1c6a] dark:border-[#29304D] dark:bg-[#11152D] dark:text-[#CBD5E1]"
+                    >
+                      <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{portal}</span>
+                    </span>
+                  ),
+                )}
               </div>
             </div>
 
@@ -288,24 +287,8 @@ export function MarketingFooter() {
           </div>
         </div>
 
-        {/* Platform Capabilities Strip (Honest, Zero Fake Awards) */}
-        <div className="mt-12 grid grid-cols-2 gap-3 border-t border-[#C6D2F2]/80 pt-8 dark:border-[#222845] sm:grid-cols-3 lg:grid-cols-6">
-          {PLATFORM_STRIP_BADGES.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.label}
-                className="group flex items-center justify-center gap-2 rounded-[10px] border border-[#C6D2F2]/70 bg-white/60 px-3 py-2.5 text-xs font-semibold text-[#3F465E] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#673de6]/50 hover:bg-white/95 hover:shadow-sm dark:border-[#29304D] dark:bg-[#11152D]/80 dark:text-[#CBD5E1] dark:hover:border-[#8B5CF6]/60 dark:hover:bg-[#181D3A]"
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0 text-[#673de6] transition-transform duration-200 group-hover:scale-115 dark:text-[#A78BFA]" aria-hidden="true" />
-                <span className="truncate">{item.label}</span>
-              </div>
-            );
-          })}
-        </div>
-
         {/* Copyright Bottom Bar */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-[#C6D2F2]/80 pt-6 text-xs text-[#3F465E] dark:border-[#222845] dark:text-[#94A3B8] sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-[#C6D2F2]/80 pt-6 text-xs text-[#3F465E] dark:border-[#222845] dark:text-[#94A3B8] sm:flex-row">
           <p className="font-medium">
             Copyright &copy; {new Date().getFullYear()} ScholoNix. All rights reserved.
           </p>

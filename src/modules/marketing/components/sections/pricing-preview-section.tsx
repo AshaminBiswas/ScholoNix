@@ -3,6 +3,7 @@
 import React, { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
+import { useWebsiteConfig } from "@/components/marketing/website-config-provider";
 import {
   DEFAULT_LANDING_PRICING_CONFIG,
   type LandingPricingConfig,
@@ -41,6 +42,7 @@ export function PricingPreviewSection({
   startingMonthlyPriceRupees = 1999,
   landingPricing = DEFAULT_LANDING_PRICING_CONFIG,
 }: PricingPreviewSectionProps) {
+  const { showRegisterOnWebsite } = useWebsiteConfig();
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("yearly");
   const [activeCardIdx, setActiveCardIdx] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -234,9 +236,9 @@ export function PricingPreviewSection({
                     <div className="mt-6">
                       <Link
                         href={
-                          plan.isCustomPricing
+                          plan.isCustomPricing || !showRegisterOnWebsite
                             ? "/contact?intent=demo"
-                            : `/register?step=1&plan=${plan.code}` as never
+                            : (`/register?step=1&plan=${plan.code}` as never)
                         }
                         className={`group flex w-full items-center justify-center gap-1.5 rounded-[12px] py-3 text-sm font-bold transition-all ${
                           isHighlighted
@@ -244,7 +246,13 @@ export function PricingPreviewSection({
                             : "snx-tap border border-[#DDD6FE] bg-white text-[#0B1035] hover:border-[#7952FF] hover:bg-[#F5F3FF] dark:border-[#29304D] dark:bg-[#0B0E23] dark:text-[#F8FAFF] dark:hover:border-[#51458A] dark:hover:bg-[#181D3A]"
                         }`}
                       >
-                        <span>{plan.isCustomPricing ? "Contact Sales" : "Start Free Trial"}</span>
+                        <span>
+                          {plan.isCustomPricing
+                            ? "Contact Sales"
+                            : showRegisterOnWebsite
+                              ? "Start Free Trial"
+                              : "Book a Demo"}
+                        </span>
                         <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                       </Link>
                     </div>

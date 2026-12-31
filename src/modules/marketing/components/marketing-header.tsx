@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { useWebsiteConfig } from "@/components/marketing/website-config-provider";
 import headerStyles from "./marketing-header.module.css";
 
 interface MarketingHeaderProps {
@@ -128,6 +129,7 @@ const SUPPORT_ITEMS = [
 ];
 
 export function MarketingHeader({ activePath = "/" }: MarketingHeaderProps) {
+  const { showLoginOnWebsite, showRegisterOnWebsite } = useWebsiteConfig();
   const [openDropdown, setOpenDropdown] = useState<DropdownId>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<DropdownId>("products");
@@ -342,7 +344,7 @@ export function MarketingHeader({ activePath = "/" }: MarketingHeaderProps) {
                       </div>
 
                       <Link
-                        href="/register?step=1"
+                        href={showRegisterOnWebsite ? "/register?step=1" : "/contact?intent=demo"}
                         onClick={closeAll}
                         className="relative mt-3 block overflow-hidden rounded-[14px] border border-white/30 bg-gradient-to-br from-[#2f1c6a]/92 via-[#5025d1]/88 to-[#673de6]/86 p-3.5 text-white shadow-[0_14px_30px_rgba(47,28,106,0.3),inset_0_1px_1px_rgba(255,255,255,0.42)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_rgba(103,61,230,0.4),inset_0_1px_1px_rgba(255,255,255,0.55)]"
                       >
@@ -350,9 +352,13 @@ export function MarketingHeader({ activePath = "/" }: MarketingHeaderProps) {
                           aria-hidden="true"
                           className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/75 to-transparent"
                         />
-                        <p className="text-xs font-bold">Start 14-Day Free Trial</p>
+                        <p className="text-xs font-bold">
+                          {showRegisterOnWebsite ? "Start 14-Day Free Trial" : "Book a Live Demo"}
+                        </p>
                         <p className="mt-0.5 text-[11px] text-[#E6E0FA]">
-                          Launch all 4 portals in minutes.
+                          {showRegisterOnWebsite
+                            ? "Launch all 4 portals in minutes."
+                            : "See all 4 portals in a guided walkthrough."}
                         </p>
                       </Link>
                     </div>
@@ -542,24 +548,35 @@ export function MarketingHeader({ activePath = "/" }: MarketingHeaderProps) {
           </div>
         </nav>
 
-        {/* Right Actions: ThemeToggle + Outlined Login + Solid Get Started */}
+        {/* Right Actions: ThemeToggle + Admin-Gated Login / Sign Up Now */}
         <div className="flex items-center gap-2.5 sm:gap-3">
           <ThemeToggle />
 
-          <Link
-            href="/login"
-            className="snx-tap hidden h-[42px] items-center gap-2 rounded-[8px] border border-[#673de6] bg-transparent px-5 text-sm font-semibold text-[#673de6] transition-colors hover:bg-[#F4F5FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#673de6] dark:border-[#8B5CF6] dark:text-[#C4B5FD] dark:hover:bg-[#1D183D] sm:inline-flex"
-          >
-            <Lock className="h-4 w-4" aria-hidden="true" />
-            <span>Login</span>
-          </Link>
+          {showLoginOnWebsite && (
+            <Link
+              href="/login"
+              className="snx-tap hidden h-[42px] items-center gap-2 rounded-[8px] border border-[#673de6] bg-transparent px-5 text-sm font-semibold text-[#673de6] transition-colors hover:bg-[#F4F5FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#673de6] dark:border-[#8B5CF6] dark:text-[#C4B5FD] dark:hover:bg-[#1D183D] sm:inline-flex"
+            >
+              <Lock className="h-4 w-4" aria-hidden="true" />
+              <span>Login</span>
+            </Link>
+          )}
 
-          <Link
-            href="/register?step=1"
-            className="snx-btn-shine hidden h-[42px] items-center justify-center rounded-[8px] bg-[#673de6] px-5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(103,61,230,0.28)] hover:-translate-y-0.5 hover:bg-[#5025d1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#673de6] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#090C20] sm:inline-flex"
-          >
-            Sign Up Now
-          </Link>
+          {showRegisterOnWebsite ? (
+            <Link
+              href="/register?step=1"
+              className="snx-btn-shine hidden h-[42px] items-center justify-center rounded-[8px] bg-[#673de6] px-5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(103,61,230,0.28)] hover:-translate-y-0.5 hover:bg-[#5025d1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#673de6] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#090C20] sm:inline-flex"
+            >
+              Sign Up Now
+            </Link>
+          ) : (
+            <Link
+              href="/contact?intent=demo"
+              className="snx-btn-shine hidden h-[42px] items-center justify-center rounded-[8px] bg-[#673de6] px-5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(103,61,230,0.28)] hover:-translate-y-0.5 hover:bg-[#5025d1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#673de6] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#090C20] sm:inline-flex"
+            >
+              Book a Demo
+            </Link>
+          )}
 
           <button
             type="button"
@@ -677,21 +694,33 @@ export function MarketingHeader({ activePath = "/" }: MarketingHeaderProps) {
           </nav>
 
           <div className="mt-4 flex flex-col gap-2.5 border-t border-[#EEF0F7] pt-4 dark:border-[#29304D]">
-            <Link
-              href="/login"
-              onClick={closeAll}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-[#673de6] text-sm font-semibold text-[#673de6] dark:border-[#8B5CF6] dark:text-[#C4B5FD]"
-            >
-              <Lock className="h-4 w-4" aria-hidden="true" />
-              <span>Login</span>
-            </Link>
-            <Link
-              href="/register?step=1"
-              onClick={closeAll}
-              className="flex h-11 w-full items-center justify-center rounded-[8px] bg-[#673de6] text-sm font-semibold text-white hover:bg-[#5025d1]"
-            >
-              Sign Up Now
-            </Link>
+            {showLoginOnWebsite && (
+              <Link
+                href="/login"
+                onClick={closeAll}
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-[#673de6] text-sm font-semibold text-[#673de6] dark:border-[#8B5CF6] dark:text-[#C4B5FD]"
+              >
+                <Lock className="h-4 w-4" aria-hidden="true" />
+                <span>Login</span>
+              </Link>
+            )}
+            {showRegisterOnWebsite ? (
+              <Link
+                href="/register?step=1"
+                onClick={closeAll}
+                className="flex h-11 w-full items-center justify-center rounded-[8px] bg-[#673de6] text-sm font-semibold text-white hover:bg-[#5025d1]"
+              >
+                Sign Up Now
+              </Link>
+            ) : (
+              <Link
+                href="/contact?intent=demo"
+                onClick={closeAll}
+                className="flex h-11 w-full items-center justify-center rounded-[8px] bg-[#673de6] text-sm font-semibold text-white hover:bg-[#5025d1]"
+              >
+                Book a Demo
+              </Link>
+            )}
           </div>
         </div>
       )}

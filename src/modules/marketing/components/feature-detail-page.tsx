@@ -44,6 +44,7 @@ import { FeatureBlueprintShowcase } from "./feature-blueprint-showcase";
 import { ScrollReveal } from "./scroll-reveal";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
+import { WebsiteActionLink } from "./website-action-link";
 
 const FEATURE_ICON_MAP: Record<
   FeatureIconName,
@@ -144,13 +145,16 @@ export function FeatureDetailPage({ feature }: FeatureDetailPageProps) {
                 </p>
 
                 <div className="snx-enter-4 flex flex-wrap items-center gap-3.5 pt-2">
-                  <Link
+                  <WebsiteActionLink
+                    action="register"
                     href="/register?step=1"
+                    fallbackHref="/contact?intent=demo"
+                    fallbackLabel="Book a Live Demo"
                     className="snx-btn-shine snx-tap group inline-flex h-[48px] items-center justify-center gap-2 rounded-full bg-[#673de6] px-7 text-sm font-bold text-white shadow-[0_12px_28px_rgba(103,61,230,0.45)] hover:-translate-y-0.5 hover:bg-[#5025d1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
                   >
                     <span>Start Free Trial</span>
                     <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-                  </Link>
+                  </WebsiteActionLink>
                   <Link
                     href="/contact?intent=demo"
                     className="snx-tap inline-flex h-[48px] items-center justify-center rounded-full border border-white/25 bg-white/10 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/18 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
@@ -670,13 +674,16 @@ export function FeatureDetailPage({ feature }: FeatureDetailPageProps) {
               {blueprint.ctaSubtext}
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
-              <Link
+              <WebsiteActionLink
+                action="register"
                 href="/register?step=1"
+                fallbackHref="/contact?intent=demo"
+                fallbackLabel="Schedule Walkthrough"
                 className="snx-btn-shine snx-tap group inline-flex h-[50px] items-center justify-center gap-2 rounded-full bg-[#673de6] px-8 text-sm font-bold text-white shadow-[0_12px_28px_rgba(103,61,230,0.42)] hover:-translate-y-0.5 hover:bg-[#5025d1]"
               >
                 <span>Get Started Today</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-              </Link>
+              </WebsiteActionLink>
               <Link
                 href="/contact?intent=demo"
                 className="snx-tap inline-flex h-[50px] items-center justify-center rounded-full border border-white/25 bg-white/10 px-7 text-sm font-semibold text-white transition-colors hover:bg-white/18"

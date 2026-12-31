@@ -285,6 +285,7 @@ export class ScholoNixMobileClient {
       method?: "GET" | "POST" | "DELETE" | "PATCH";
       body?: unknown;
       skipAuth?: boolean;
+      skipOnUnauthorized?: boolean;
     } = {},
   ): Promise<TResponse> {
     const headers: Record<string, string> = {
@@ -343,7 +344,12 @@ export class ScholoNixMobileClient {
     }
 
     if (!res.ok) {
-      if (res.status === 401 && !init.skipAuth && this.onUnauthorized) {
+      if (
+        res.status === 401 &&
+        !init.skipAuth &&
+        !init.skipOnUnauthorized &&
+        this.onUnauthorized
+      ) {
         await this.onUnauthorized();
       }
       throw parseApiErrorPayload(res.status, json);
@@ -446,8 +452,10 @@ export class ScholoNixMobileClient {
     }
   }
 
-  me(): Promise<MobileMeResponse> {
-    return this.request<MobileMeResponse>("/api/mobile/auth/me");
+  me(options?: { skipOnUnauthorized?: boolean }): Promise<MobileMeResponse> {
+    return this.request<MobileMeResponse>("/api/mobile/auth/me", {
+      skipOnUnauthorized: options?.skipOnUnauthorized,
+    });
   }
 
   getContactVerification(): Promise<{ success: true; data: MobileContactVerificationState }> {

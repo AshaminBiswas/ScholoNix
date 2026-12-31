@@ -17,12 +17,10 @@ import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
   Check,
-  ChevronDown,
   Eye,
   EyeOff,
   Lock,
   Mail,
-  Phone,
   ShieldAlert,
   User,
   X,
@@ -30,7 +28,6 @@ import {
 import {
   BRAND_FONT_BOLD,
   BRAND_FONT_FAMILY,
-  LOGIN_COUNTRY_CODES,
   MobileApiError,
   RADII,
   SPACING,
@@ -126,9 +123,6 @@ export function LoginShowcase({
 
   const [userId, setUserId] = useState("");
   const [email, setEmail] = useState("");
-  const [countryCode, setCountryCode] = useState("+91");
-  const [countryModalOpen, setCountryModalOpen] = useState(false);
-  const [phone, setPhone] = useState("");
 
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -164,10 +158,6 @@ export function LoginShowcase({
       setTermsModalOpen(false);
       return true;
     }
-    if (countryModalOpen) {
-      setCountryModalOpen(false);
-      return true;
-    }
     if (forgotOpen) {
       setForgotOpen(false);
       return true;
@@ -187,7 +177,13 @@ export function LoginShowcase({
   };
 
   const resolveIdentifier = () =>
-    resolveLoginIdentifier({ method, userId, email, countryCode, phone });
+    resolveLoginIdentifier({
+      method: method === "phone" ? "userid" : method,
+      userId,
+      email,
+      countryCode: "+91",
+      phone: "",
+    });
 
   const handleSendOtp = async () => {
     clearStatus();
@@ -319,8 +315,6 @@ export function LoginShowcase({
     setResetConfirmPwd("");
     if (method === "email" && email.trim()) {
       setResetRecipient(email.trim());
-    } else if (method === "phone" && phone.trim()) {
-      setResetRecipient(`${countryCode}${phone.replace(/\D/g, "")}`);
     }
     setForgotOpen(true);
   };
@@ -407,7 +401,6 @@ export function LoginShowcase({
   const methodTabs: Array<{ id: LoginMethod; label: string; Icon: typeof User }> = [
     { id: "userid", label: t("auth.userIdTab"), Icon: User },
     { id: "email", label: t("auth.emailTab"), Icon: Mail },
-    { id: "phone", label: t("auth.phoneTab"), Icon: Phone },
   ];
 
   return (
@@ -570,52 +563,7 @@ export function LoginShowcase({
                   </View>
                 ) : null}
 
-                {method === "phone" ? (
-                  <View style={styles.phoneRow}>
-                    <Pressable
-                      onPress={() => setCountryModalOpen(true)}
-                      accessibilityRole="button"
-                      accessibilityLabel={t("auth.countryCodeLabel")}
-                      style={[
-                        styles.countryBtn,
-                        {
-                          backgroundColor: tokens.inputBg,
-                          borderColor: tokens.inputBorder,
-                        },
-                        webNoOutline,
-                      ]}
-                    >
-                      <Text style={[styles.countryText, { color: tokens.inputText }]}>
-                        {countryCode}
-                      </Text>
-                      <ChevronDown size={14} color={tokens.inputIcon} />
-                    </Pressable>
-
-                    <View
-                      style={[
-                        styles.inputWrap,
-                        styles.flex,
-                        {
-                          backgroundColor: tokens.inputBg,
-                          borderColor: tokens.inputBorder,
-                        },
-                      ]}
-                    >
-                      <Phone size={18} color={tokens.inputIcon} />
-                      <TextInput
-                        value={phone}
-                        onChangeText={(v) => {
-                          setPhone(v);
-                          clearStatus();
-                        }}
-                        keyboardType="phone-pad"
-                        placeholder={t("auth.phonePlaceholder")}
-                        placeholderTextColor={tokens.inputPlaceholder}
-                        style={[styles.inputField, { color: tokens.inputText }, webNoOutline]}
-                      />
-                    </View>
-                  </View>
-                ) : null}
+                {/* Mobile number login removed on both Campus & Driver apps per product requirement */}
 
                 {/* Password OR OTP Credential Field */}
                 {authMode === "password" ? (
@@ -972,56 +920,6 @@ export function LoginShowcase({
             </Pressable>
           </View>
         </View>
-      </Modal>
-
-      {/* Country Code Picker Modal */}
-      <Modal
-        visible={countryModalOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setCountryModalOpen(false)}
-      >
-        <Pressable
-          style={styles.modalBackdrop}
-          onPress={() => setCountryModalOpen(false)}
-        >
-          <View
-            style={[
-              styles.modalCard,
-              {
-                backgroundColor: mode === "dark" ? "#141731" : "#FFFFFF",
-                borderColor: tokens.glassCardBorder,
-              },
-            ]}
-          >
-            <Text style={[styles.modalTitle, { color: tokens.headlineText }]}>
-              {t("auth.countryCodeLabel")}
-            </Text>
-            {LOGIN_COUNTRY_CODES.map((cc) => {
-              const selected = cc.code === countryCode;
-              return (
-                <Pressable
-                  key={cc.code}
-                  onPress={() => {
-                    setCountryCode(cc.code);
-                    setCountryModalOpen(false);
-                  }}
-                  style={[
-                    styles.countryOption,
-                    {
-                      backgroundColor: selected ? tokens.glassRowBg : "transparent",
-                      borderColor: selected ? tokens.glassCardBorder : "transparent",
-                    },
-                  ]}
-                >
-                  <Text style={[styles.countryOptionText, { color: tokens.headlineText }]}>
-                    {cc.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </Pressable>
       </Modal>
 
       {/* Mandatory Temporary Password Update Modal */}

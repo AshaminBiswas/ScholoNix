@@ -27,6 +27,7 @@ import {
 import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
+import { WebsiteActionLink } from "./website-action-link";
 import type { GuideItem } from "../data/guides-data";
 
 interface GuideDetailPageProps {
@@ -799,13 +800,14 @@ export function GuideDetailPage({
               >
                 Book a Demo
               </button>
-              <Link
+              <WebsiteActionLink
+                action="register"
                 href="/register"
                 className="flex items-center gap-2 rounded-xl bg-white dark:bg-[#0F172A] px-4 py-3 text-sm font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-lg transition-all hover:bg-[#F6F2FF] dark:hover:bg-[#201C42]"
               >
                 Get Started Free
                 <ArrowRight className="h-4 w-4" />
-              </Link>
+              </WebsiteActionLink>
             </div>
           </div>
         </div>

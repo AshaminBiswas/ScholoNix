@@ -5,6 +5,11 @@ import { NotFoundError, ValidationError } from "@/lib/errors";
 import { db, hasConfiguredDatabaseUrl } from "@/server/database/client";
 import { singleFlightCache, systemCache, withCacheTtlJitter } from "@/server/integrations/redis";
 import {
+  DEFAULT_WEBSITE_CONFIG,
+  normalizeWebsiteConfig,
+  type WebsitePublicConfig,
+} from "@/config/website-themes";
+import {
   DEFAULT_LANDING_PRICING_CONFIG,
   type LandingPricingConfig,
   type PlatformCampaignRecord,
@@ -273,6 +278,7 @@ function defaultSeedSettings(nowIso = new Date().toISOString()): PlatformPlanSet
     showPricingOnWebsite: true,
     allowTrialWithoutCard: true,
     landingPricingConfig: { ...DEFAULT_LANDING_PRICING_CONFIG },
+    websiteConfig: { ...DEFAULT_WEBSITE_CONFIG },
     updatedAt: nowIso,
   };
 }
@@ -581,6 +587,11 @@ function isWithinCampaignWindow(campaign: {
   return true;
 }
 
+function extractStoredWebsiteConfig(raw: unknown): WebsitePublicConfig {
+  const src = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  return normalizeWebsiteConfig(src.websiteConfig);
+}
+
 function mapSettingsRow(row: {
   id: string;
   defaultTrialDays: number;
@@ -603,6 +614,7 @@ function mapSettingsRow(row: {
     showPricingOnWebsite: row.showPricingOnWebsite,
     allowTrialWithoutCard: row.allowTrialWithoutCard,
     landingPricingConfig: normalizeLandingPricingConfig(row.landingPricingConfig),
+    websiteConfig: extractStoredWebsiteConfig(row.landingPricingConfig),
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -1813,6 +1825,7 @@ export const platformPlansService = {
     showPricingOnWebsite?: boolean;
     allowTrialWithoutCard?: boolean;
     landingPricingConfig?: LandingPricingConfig;
+    websiteConfig?: WebsitePublicConfig;
   }): Promise<PlatformPlanSettingsRecord> {
     if (!canUsePrismaForPlans()) {
       const current = getMemSettings();
@@ -1828,6 +1841,9 @@ export const platformPlansService = {
         landingPricingConfig: input.landingPricingConfig
           ? normalizeLandingPricingConfig(input.landingPricingConfig)
           : current.landingPricingConfig ?? { ...DEFAULT_LANDING_PRICING_CONFIG },
+        websiteConfig: input.websiteConfig
+          ? normalizeWebsiteConfig(input.websiteConfig)
+          : current.websiteConfig ?? { ...DEFAULT_WEBSITE_CONFIG },
         updatedAt: new Date().toISOString(),
       };
       globalForPlans.__platformPlanSettingsMem = updated;
@@ -1835,8 +1851,32 @@ export const platformPlansService = {
     }
 
     await ensureSeededPlansInDb();
-    const row = await runPlanTx("admin", (tx) =>
-      tx.platformPlanSettings.update({
+    const row = await runPlanTx("admin", async (tx) => {
+      const existingRow =
+        input.landingPricingConfig !== undefined || input.websiteConfig !== undefined
+          ? await tx.platformPlanSettings.findUnique({
+              where: { id: "default" },
+              select: { landingPricingConfig: true },
+            })
+          : null;
+      const existingJson =
+        existingRow?.landingPricingConfig &&
+        typeof existingRow.landingPricingConfig === "object"
+          ? (existingRow.landingPricingConfig as Record<string, unknown>)
+          : {};
+      const nextLandingJson =
+        input.landingPricingConfig !== undefined || input.websiteConfig !== undefined
+          ? {
+              ...normalizeLandingPricingConfig(
+                input.landingPricingConfig ?? existingJson,
+              ),
+              websiteConfig: normalizeWebsiteConfig(
+                input.websiteConfig ?? existingJson.websiteConfig,
+              ),
+            }
+          : undefined;
+
+      return tx.platformPlanSettings.update({
         where: { id: "default" },
         data: {
           ...(input.defaultTrialDays !== undefined ? { defaultTrialDays: input.defaultTrialDays } : {}),
@@ -1856,16 +1896,14 @@ export const platformPlansService = {
           ...(input.allowTrialWithoutCard !== undefined
             ? { allowTrialWithoutCard: input.allowTrialWithoutCard }
             : {}),
-          ...(input.landingPricingConfig !== undefined
+          ...(nextLandingJson !== undefined
             ? {
-                landingPricingConfig: normalizeLandingPricingConfig(
-                  input.landingPricingConfig,
-                ) as unknown as Prisma.InputJsonValue,
+                landingPricingConfig: nextLandingJson as unknown as Prisma.InputJsonValue,
               }
             : {}),
         },
-      }),
-    );
+      });
+    });
 
     const mapped = mapSettingsRow(row);
     await invalidatePublicPlansCache();

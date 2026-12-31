@@ -1,7 +1,12 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { useWebsiteConfig } from "@/components/marketing/website-config-provider";
 
 export function FinalCtaSection() {
+  const { showRegisterOnWebsite } = useWebsiteConfig();
+
   return (
     <section
       aria-labelledby="final-cta-heading"
@@ -21,15 +26,21 @@ export function FinalCtaSection() {
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <Link
-            href="/register?step=1"
-            className="snx-btn-shine inline-flex h-[50px] items-center justify-center rounded-[8px] bg-[#673de6] px-8 text-sm font-bold text-white shadow-[0_12px_30px_rgba(103,61,230,0.42)] hover:-translate-y-0.5 hover:bg-[#5025d1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
-          >
-            Get Started Today
-          </Link>
+          {showRegisterOnWebsite && (
+            <Link
+              href="/register?step=1"
+              className="snx-btn-shine inline-flex h-[50px] items-center justify-center rounded-[8px] bg-[#673de6] px-8 text-sm font-bold text-white shadow-[0_12px_30px_rgba(103,61,230,0.42)] hover:-translate-y-0.5 hover:bg-[#5025d1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+            >
+              Get Started Today
+            </Link>
+          )}
           <Link
             href="/contact?intent=demo"
-            className="snx-tap inline-flex h-[50px] items-center justify-center rounded-[8px] border border-white/25 bg-white/8 px-8 text-sm font-semibold text-white transition-all hover:bg-white/15"
+            className={
+              showRegisterOnWebsite
+                ? "snx-tap inline-flex h-[50px] items-center justify-center rounded-[8px] border border-white/25 bg-white/8 px-8 text-sm font-semibold text-white transition-all hover:bg-white/15"
+                : "snx-btn-shine inline-flex h-[50px] items-center justify-center rounded-[8px] bg-[#673de6] px-8 text-sm font-bold text-white shadow-[0_12px_30px_rgba(103,61,230,0.42)] hover:-translate-y-0.5 hover:bg-[#5025d1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+            }
           >
             Book a Demo
           </Link>

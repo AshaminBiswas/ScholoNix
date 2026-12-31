@@ -2162,6 +2162,41 @@ export const authRepository = {
     saveStore(storeMemory);
   },
 
+  async extendSessionExpiry(tokenHash: string, newExpiresAt: Date): Promise<void> {
+    if (await isPrismaWorking()) {
+      try {
+        await runPrismaOp("extendSessionExpiry", () =>
+          (db as any).userSession.updateMany({
+            where: {
+              tokenHash,
+              revokedAt: null,
+              expiresAt: { gt: new Date(), lt: newExpiresAt },
+            },
+            data: { expiresAt: newExpiresAt },
+          }),
+        );
+        return;
+      } catch (err) {
+        handlePrismaRuntimeError("extendSessionExpiry", err);
+      }
+    }
+
+    let changed = false;
+    for (const s of Object.values(storeMemory.sessions)) {
+      if (
+        s.tokenHash === tokenHash &&
+        !s.revokedAt &&
+        new Date(s.expiresAt).getTime() < newExpiresAt.getTime()
+      ) {
+        s.expiresAt = newExpiresAt;
+        changed = true;
+      }
+    }
+    if (changed) {
+      saveStore(storeMemory);
+    }
+  },
+
   /**
    * Internal fallback state accessor used by `platform-repository.ts` in non-DB/test mode.
    */

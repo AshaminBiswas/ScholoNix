@@ -29,6 +29,7 @@ import {
 import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
+import { WebsiteActionLink } from "./website-action-link";
 import {
   DETAILED_HELP_ARTICLES,
   HELP_TOPICS,
@@ -917,12 +918,15 @@ export function HelpPage() {
             </div>
 
             <div className="mt-4 flex justify-end gap-2">
-              <Link
+              <WebsiteActionLink
+                action="register"
                 href="/register?step=1"
-                className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:scale-105"
+                fallbackHref="/contact?intent=demo"
+                fallbackLabel="Book a Walkthrough"
+                className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2.5 text-xs font-bold text-white shadow-md transition hover:scale-105 inline-flex items-center gap-1.5"
               >
                 Start Onboarding Now &rarr;
-              </Link>
+              </WebsiteActionLink>
             </div>
           </div>
         </div>

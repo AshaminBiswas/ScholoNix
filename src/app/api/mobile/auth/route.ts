@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authRepository } from "@/server/auth/auth-repository";
-import { sessionService } from "@/server/auth/session-service";
+import { MOBILE_SESSION_TTL_SECONDS, sessionService } from "@/server/auth/session-service";
 import { otpService } from "@/server/auth/otp-service";
 import { entitlementService } from "@/server/authorization/entitlement-service";
 import { checkRateLimit } from "@/server/integrations/redis";
@@ -326,7 +326,11 @@ export async function POST(req: NextRequest) {
     const [session, entitlements, authorizedRoles] = await Promise.all([
       sessionService.createSession(
         { ...user, school },
-        { ipAddress: ip, userAgent: req.headers.get("user-agent") || "mobile-app" },
+        {
+          ipAddress: ip,
+          userAgent: req.headers.get("user-agent") || "mobile-app",
+          ttlSeconds: MOBILE_SESSION_TTL_SECONDS,
+        },
       ),
       entitlementService.getEffectiveEntitlementsForSchool(school),
       Promise.resolve(parsed.appSurface === "campus" ? campusRoles : [user.role]),

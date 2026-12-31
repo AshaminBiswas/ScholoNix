@@ -1,7 +1,10 @@
+"use client";
+
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { useWebsiteConfig } from "@/components/marketing/website-config-provider";
 
 const SECURITY_CHECKLIST = [
   "India DPDP Act 2023-ready controls, IT Act 2000 & CERT-In practices",
@@ -17,6 +20,8 @@ const TRUST_HIGHLIGHTS = [
 ];
 
 export function SecurityTrustSection() {
+  const { showRegisterOnWebsite } = useWebsiteConfig();
+
   return (
     <section
       id="security"
@@ -63,10 +68,10 @@ export function SecurityTrustSection() {
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <Link
-                  href="/register?step=1"
+                  href={showRegisterOnWebsite ? "/register?step=1" : "/contact?intent=demo"}
                   className="snx-btn-shine inline-flex h-[48px] items-center justify-center rounded-full bg-[#673de6] px-8 text-sm font-bold text-white shadow-[0_12px_28px_rgba(103,61,230,0.45)] hover:-translate-y-0.5 hover:bg-[#5025d1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
                 >
-                  Sign Up Now
+                  {showRegisterOnWebsite ? "Sign Up Now" : "Book a Demo"}
                 </Link>
                 <Link
                   href="/security"

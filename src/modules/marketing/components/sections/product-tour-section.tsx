@@ -18,6 +18,7 @@ import {
 } from "../studio/studio-data";
 import { StudioWorkflowDiagram } from "../studio/StudioWorkflowDiagram";
 import { ScrollReveal } from "../scroll-reveal";
+import { useWebsiteConfig } from "@/components/marketing/website-config-provider";
 import styles from "../studio/studio.module.css";
 
 const BUTTON_ICON_MAP = {
@@ -28,6 +29,7 @@ const BUTTON_ICON_MAP = {
 } as const;
 
 export function ProductTourSection() {
+  const { showRegisterOnWebsite } = useWebsiteConfig();
   const [activeId, setActiveId] = useState<StudioWorkflowId>("report-cards");
   const activeWorkflow: StudioWorkflowConfig =
     STUDIO_WORKFLOWS.find((w) => w.id === activeId) ?? STUDIO_WORKFLOWS[0];
@@ -137,10 +139,10 @@ export function ProductTourSection() {
             className="flex justify-center lg:col-start-1 lg:row-start-2 lg:justify-start lg:self-start"
           >
             <Link
-              href="/register?step=1"
+              href={showRegisterOnWebsite ? "/register?step=1" : "/contact?intent=demo"}
               className="snx-btn-shine snx-tap group inline-flex h-[54px] items-center justify-center gap-2.5 rounded-full bg-[#653EE6] px-8 text-[15px] font-bold text-white shadow-[0_14px_30px_rgba(101,62,230,0.34)] hover:-translate-y-0.5 hover:bg-[#5025d1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#653EE6] focus-visible:ring-offset-2 dark:focus-visible:ring-[#A78BFA] dark:focus-visible:ring-offset-[#07091A]"
             >
-              <span>Try Automation Studio</span>
+              <span>{showRegisterOnWebsite ? "Try Automation Studio" : "Request Studio Demo"}</span>
               <ArrowRight
                 className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
                 aria-hidden="true"

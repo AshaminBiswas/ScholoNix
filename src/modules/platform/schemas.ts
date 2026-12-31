@@ -692,6 +692,25 @@ export const landingPricingConfigSchema = z.object({
   ctaHref: z.string().trim().min(1).max(120),
 });
 
+export const websiteConfigSchema = z.object({
+  showLoginOnWebsite: z.boolean().default(false),
+  showRegisterOnWebsite: z.boolean().default(false),
+  websiteTheme: z.enum([
+    "scholonix-royal",
+    "ocean-indigo",
+    "emerald-campus",
+    "crimson-heritage",
+    "sunset-amber",
+    "midnight-teal",
+    "rose-berry",
+    "graphite-slate",
+    "aurora-cobalt",
+    "forest-sage",
+    "plum-noir",
+    "saffron-india",
+  ]).default("scholonix-royal"),
+});
+
 export const updatePlatformPlanSettingsSchema = z.object({
   defaultTrialDays: z.coerce.number().int().min(0).max(365).optional(),
   yearlyDiscountPercent: z.coerce.number().int().min(0).max(80).optional(),
@@ -701,6 +720,7 @@ export const updatePlatformPlanSettingsSchema = z.object({
   showPricingOnWebsite: z.boolean().optional(),
   allowTrialWithoutCard: z.boolean().optional(),
   landingPricingConfig: landingPricingConfigSchema.optional(),
+  websiteConfig: websiteConfigSchema.optional(),
 });
 
 export const updatePlanFeatureEntitlementsSchema = z.object({

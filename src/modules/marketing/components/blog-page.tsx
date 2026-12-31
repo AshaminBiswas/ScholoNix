@@ -28,6 +28,7 @@ import {
 import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
+import { WebsiteActionLink } from "./website-action-link";
 import { SchoolIllustration } from "@/modules/schools/components/school-illustration";
 import { ALL_BLOG_POSTS, type BlogPostData } from "../data/blog-data";
 
@@ -875,13 +876,16 @@ export function BlogPage() {
               </p>
 
               <div className="mt-4">
-                <Link
+                <WebsiteActionLink
+                  action="register"
                   href="/register?step=1"
+                  fallbackHref="/contact?intent=demo"
+                  fallbackLabel="Book a Demo"
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] py-2.5 text-xs font-bold text-white shadow-md transition-all hover:scale-[1.02] active:scale-95"
                 >
                   <span>Get Started Free</span>
                   <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                </WebsiteActionLink>
               </div>
             </div>
           </aside>

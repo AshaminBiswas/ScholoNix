@@ -1,6 +1,9 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useWebsiteConfig } from "@/components/marketing/website-config-provider";
 
 const STEPS = [
   {
@@ -30,6 +33,8 @@ const STEPS = [
 ];
 
 export function HowItWorksSection() {
+  const { showRegisterOnWebsite } = useWebsiteConfig();
+
   return (
     <section className="bg-white py-16 dark:bg-[#07091A] sm:py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -89,10 +94,12 @@ export function HowItWorksSection() {
 
         <div className="mt-10 text-center">
           <Link
-            href="/register?step=1"
+            href={showRegisterOnWebsite ? "/register?step=1" : "/contact?intent=demo"}
             className="sx-btn-gradient group inline-flex items-center gap-2 rounded-[12px] px-6 py-3.5 text-sm font-bold text-white transition-transform duration-200 hover:-translate-y-0.5"
           >
-            <span>Create Your School Account</span>
+            <span>
+              {showRegisterOnWebsite ? "Create Your School Account" : "Request School Onboarding"}
+            </span>
             <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
         </div>

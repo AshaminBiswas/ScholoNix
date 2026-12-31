@@ -29,6 +29,8 @@ import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import { Button } from "@/components/ui/button";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
+import { WebsiteActionLink } from "./website-action-link";
+import { useWebsiteConfig } from "@/components/marketing/website-config-provider";
 
 interface PricingTier {
   id: string;
@@ -355,6 +357,7 @@ export function PricingPage({
   const currencySymbol = planSettings?.currencySymbol || "₹";
   const yearlySavePercent = planSettings?.yearlyDiscountPercent ?? 20;
   const showPricing = planSettings?.showPricingOnWebsite ?? true;
+  const { showRegisterOnWebsite } = useWebsiteConfig();
 
   const toggleFaq = (index: number) => {
     setOpenFaqIndex(openFaqIndex === index ? null : index);
@@ -489,13 +492,16 @@ export function PricingPage({
                         </span>
                       )}
                     </div>
-                    <Link
-                      href={`/register?step=1${targetPlanParam}${couponParam}` as Route}
+                    <WebsiteActionLink
+                      action="register"
+                      href={`/register?step=1${targetPlanParam}${couponParam}`}
+                      fallbackHref="/contact?intent=demo"
+                      fallbackLabel="Claim with Demo"
                       className="inline-flex items-center gap-1 rounded-xl bg-[#7A38E5] px-4 py-1.5 text-xs font-extrabold text-white hover:bg-[#572EE6] shrink-0"
                     >
                       <span>Claim Offer</span>
                       <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
+                    </WebsiteActionLink>
                   </div>
                 );
               })}
@@ -511,11 +517,11 @@ export function PricingPage({
                 Public pricing cards are currently disabled by the Company Administrator. Register your school for a {planSettings?.defaultTrialDays ?? 14}-day free trial or contact sales.
               </p>
               <div className="mt-4 flex justify-center gap-3">
-                <Link href={"/register?step=1" as Route}>
+                <WebsiteActionLink action="register" href="/register?step=1">
                   <Button variant="gradient" className="rounded-[12px] px-4 py-2.5 text-xs font-bold">
                     Register Now &rarr;
                   </Button>
-                </Link>
+                </WebsiteActionLink>
                 <Link href={"/contact" as Route}>
                   <Button variant="secondary" className="rounded-[12px] px-4 py-2.5 text-xs font-bold">
                     Contact Sales
@@ -548,8 +554,8 @@ export function PricingPage({
                   ? `&coupon=${encodeURIComponent(matchingCampaign.promoCode)}`
                   : "";
                 const registerUrl = (
-                  tier.isCustomPricing
-                    ? "/contact"
+                  tier.isCustomPricing || !showRegisterOnWebsite
+                    ? "/contact?intent=demo"
                     : `/register?step=1&plan=${encodeURIComponent(tier.id)}&billing=${billingCycle}${couponQuery}`
                 ) as Route;
 
@@ -674,7 +680,13 @@ export function PricingPage({
                                 : "shadow-md hover:opacity-95 hover:scale-[1.01]"
                             }`}
                           >
-                            <span>{tier.isCustomPricing ? "Contact Sales" : "Register Now"}</span>
+                            <span>
+                              {tier.isCustomPricing
+                                ? "Contact Sales"
+                                : showRegisterOnWebsite
+                                  ? "Register Now"
+                                  : "Book a Demo"}
+                            </span>
                             <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                           </Button>
                         </Link>
@@ -1007,13 +1019,18 @@ export function PricingPage({
                 </p>
               </div>
 
-              <Link href="/register?step=1">
+              <WebsiteActionLink
+                action="register"
+                href="/register?step=1"
+                fallbackHref="/contact?intent=demo"
+                fallbackLabel="Book a Demo →"
+              >
                 <Button
                   className="rounded-[12px] bg-white dark:bg-[#0F172A] px-4 py-3.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-md hover:bg-slate-50 dark:hover:bg-[#1D2145] transition-all duration-300 hover:scale-105 active:scale-[0.98]"
                 >
                   Register Now &rarr;
                 </Button>
-              </Link>
+              </WebsiteActionLink>
             </div>
           </div>
         </div>

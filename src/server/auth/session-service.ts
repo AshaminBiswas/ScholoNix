@@ -7,8 +7,17 @@ import { authRepository, UserRecord, SchoolRecord } from "./auth-repository";
 const parsedSessionTtl = Number.parseInt(process.env.AUTH_SESSION_TTL_SECONDS || "", 10);
 const SESSION_TTL_SECONDS =
   Number.isFinite(parsedSessionTtl) && parsedSessionTtl > 0 ? parsedSessionTtl : 2592000; // 30 days default
+const parsedMobileSessionTtl = Number.parseInt(
+  process.env.AUTH_MOBILE_SESSION_TTL_SECONDS || "",
+  10,
+);
+export const MOBILE_SESSION_TTL_SECONDS =
+  Number.isFinite(parsedMobileSessionTtl) && parsedMobileSessionTtl > 0
+    ? parsedMobileSessionTtl
+    : 7776000; // 90 days sliding for persistent mobile login
 const SESSION_CACHE_TTL_SECONDS = 900;
 const SESSION_L1_TTL_MS = 45_000;
+const SESSION_RENEW_THROTTLE_SECONDS = 86_400; // At most once per day per active session
 
 interface L1VerifiedSessionEntry {
   ctx: SessionContext;
@@ -46,6 +55,7 @@ interface CachedSessionPayload {
   sessionId: string;
   issuedAtMs?: number;
   expiresAtMs: number;
+  ttlSeconds?: number;
   user: Omit<UserRecord, "passwordHash">;
   school: SchoolRecord | null;
 }
@@ -93,11 +103,13 @@ export const sessionService = {
    */
   async createSession(
     user: UserRecord,
-    meta?: { ipAddress?: string | null; userAgent?: string | null },
+    meta?: { ipAddress?: string | null; userAgent?: string | null; ttlSeconds?: number },
   ): Promise<{ token: string; expiresAt: Date; cookieName: string }> {
     const rawToken = generateSecureToken(32);
     const tokenHash = hashToken(rawToken);
-    const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
+    const effectiveTtlSeconds =
+      meta?.ttlSeconds && meta.ttlSeconds > 0 ? meta.ttlSeconds : SESSION_TTL_SECONDS;
+    const expiresAt = new Date(Date.now() + effectiveTtlSeconds * 1000);
 
     const created = await authRepository.createSession({
       userId: user.id,
@@ -124,6 +136,7 @@ export const sessionService = {
         sessionId: created.id,
         issuedAtMs: Date.now(),
         expiresAtMs: expiresAt.getTime(),
+        ttlSeconds: effectiveTtlSeconds,
         user: safeUser,
         school: resolvedSchool,
       },
@@ -248,6 +261,18 @@ export const sessionService = {
             school: cached.school || null,
             sessionId: cached.sessionId,
           };
+          // Sliding renewal: keep active sessions alive without forcing unexpected logouts
+          const targetWindowSec = cached.ttlSeconds ?? SESSION_TTL_SECONDS;
+          const remainingMs = cached.expiresAtMs - Date.now();
+          const renewThresholdMs = Math.floor(targetWindowSec * 0.5) * 1000;
+          if (remainingMs > 0 && remainingMs < renewThresholdMs) {
+            void this.maybeExtendSession(
+              tokenHash,
+              cached.expiresAtMs,
+              cached,
+              targetWindowSec * 1000,
+            );
+          }
           setL1VerifiedSession(tokenHash, ctx, cached.expiresAtMs);
           return ctx;
         }
@@ -264,22 +289,33 @@ export const sessionService = {
 
       const { passwordHash: _omitted, ...safeUser } = session.user;
       void _omitted;
+      const payload: CachedSessionPayload = {
+        sessionId: session.id,
+        issuedAtMs: Date.now(),
+        expiresAtMs,
+        user: safeUser,
+        school: session.user.school || null,
+      };
       const ttl = Math.min(
         SESSION_CACHE_TTL_SECONDS,
         Math.max(5, Math.floor((expiresAtMs - Date.now()) / 1000)),
       );
       await systemCache.set<CachedSessionPayload>(
         sessionCacheKey(tokenHash),
-        {
-          sessionId: session.id,
-          issuedAtMs: Date.now(),
-          expiresAtMs,
-          user: safeUser,
-          school: session.user.school || null,
-        },
+        payload,
         ttl,
         { skipL1: true },
       );
+
+      // Sliding renewal on cache miss as well
+      const remainingMs = expiresAtMs - Date.now();
+      const targetWindowSec =
+        remainingMs > SESSION_TTL_SECONDS * 1000 ? MOBILE_SESSION_TTL_SECONDS : SESSION_TTL_SECONDS;
+      const targetWindowMs = targetWindowSec * 1000;
+      const payloadWithTtl: CachedSessionPayload = { ...payload, ttlSeconds: targetWindowSec };
+      if (remainingMs > 0 && remainingMs < Math.floor(targetWindowMs * 0.5)) {
+        void this.maybeExtendSession(tokenHash, expiresAtMs, payloadWithTtl, targetWindowMs);
+      }
 
       const ctx: SessionContext = {
         user: session.user,
@@ -289,6 +325,35 @@ export const sessionService = {
       setL1VerifiedSession(tokenHash, ctx, expiresAtMs);
       return ctx;
     });
+  },
+
+  async maybeExtendSession(
+    tokenHash: string,
+    currentExpiresAtMs: number,
+    payload: CachedSessionPayload,
+    windowMs = MOBILE_SESSION_TTL_SECONDS * 1000,
+  ): Promise<void> {
+    try {
+      const throttleKey = `session_renewed:${tokenHash}`;
+      const alreadyRenewed = await systemCache.get<number>(throttleKey, { skipL1: true });
+      if (alreadyRenewed) return;
+
+      const nextExpiresAtMs = Math.max(currentExpiresAtMs, Date.now() + windowMs);
+      if (nextExpiresAtMs <= currentExpiresAtMs + 3600_000) return;
+
+      await systemCache.set<number>(throttleKey, 1, SESSION_RENEW_THROTTLE_SECONDS, {
+        skipL1: true,
+      });
+      await authRepository.extendSessionExpiry(tokenHash, new Date(nextExpiresAtMs));
+      await systemCache.set<CachedSessionPayload>(
+        sessionCacheKey(tokenHash),
+        { ...payload, expiresAtMs: nextExpiresAtMs },
+        SESSION_CACHE_TTL_SECONDS,
+        { skipL1: true },
+      );
+    } catch {
+      // Non-fatal: active session remains valid until currentExpiresAtMs
+    }
   },
 
   /**

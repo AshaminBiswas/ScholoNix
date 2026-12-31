@@ -9,6 +9,9 @@ import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { LOCALE_INIT_SCRIPT } from "@/lib/i18n";
 import { AppImageKitProvider } from "@/components/media/imagekit-provider";
 import { SiteMotionShell } from "@/components/motion/site-motion-shell";
+import { WebsiteConfigProvider } from "@/components/marketing/website-config-provider";
+import { DEFAULT_WEBSITE_CONFIG } from "@/config/website-themes";
+import { platformPlansService } from "@/server/platform/platform-plans-service";
 import "./globals.css";
 
 const montserrat = localFont({
@@ -98,12 +101,23 @@ interface RootLayoutProps {
   children: ReactNode;
 }
 
-export default function RootLayout({ children }: RootLayoutProps) {
+export default async function RootLayout({ children }: RootLayoutProps) {
+  let websiteConfig = DEFAULT_WEBSITE_CONFIG;
+  try {
+    const { settings } = await platformPlansService.listPublicPlansAndSettings();
+    if (settings.websiteConfig) {
+      websiteConfig = settings.websiteConfig;
+    }
+  } catch {
+    websiteConfig = DEFAULT_WEBSITE_CONFIG;
+  }
+
   return (
     <html
       lang="en"
       className={`${montserrat.variable} light`}
       data-theme="light"
+      data-site-theme={websiteConfig.websiteTheme}
       suppressHydrationWarning
     >
       <head>
@@ -120,10 +134,12 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <ConsoleCleaner />
         <ThemeProvider>
           <LocaleProvider>
-            <AppImageKitProvider>
-              <SiteMotionShell />
-              {children}
-            </AppImageKitProvider>
+            <WebsiteConfigProvider config={websiteConfig}>
+              <AppImageKitProvider>
+                <SiteMotionShell />
+                {children}
+              </AppImageKitProvider>
+            </WebsiteConfigProvider>
           </LocaleProvider>
         </ThemeProvider>
       </body>

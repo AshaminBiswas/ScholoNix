@@ -66,6 +66,7 @@ import {
   useTabBarScrollVisibility,
 } from "./smooth-motion";
 import { StudentAvatar } from "./student-avatar";
+import { SimpleDonutChart, SimpleProgressBar } from "./simple-kpi-charts";
 import { useHardwareBack } from "./use-hardware-back";
 
 export type CampusRouteTarget =
@@ -577,6 +578,82 @@ export const ParentDashboardView = React.memo(function ParentDashboardView({
               </Text>
             </View>
           )}
+
+          {/* Clean 2-Column Bento Summary (Attendance Ring + Fees Progress — 1-tap shortcuts) */}
+          <View style={styles.bentoRow}>
+            <Pressable
+              onPress={() => onNavigate("attendance")}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.bentoCard,
+                {
+                  backgroundColor: tokens.cardBg,
+                  borderColor: tokens.cardBorder,
+                  opacity: pressed ? 0.88 : 1,
+                },
+              ]}
+            >
+              <SimpleDonutChart
+                percentage={data.attendanceSummary.attendancePct || 0}
+                size={60}
+                strokeWidth={6}
+                activeColor={tokens.presentText}
+                trackColor={mode === "dark" ? "rgba(148,163,184,0.2)" : "rgba(104,21,245,0.12)"}
+                textColor={tokens.textPrimary}
+              />
+              <View style={styles.bentoTextCol}>
+                <Text style={[styles.bentoTitle, { color: tokens.textPrimary }]} numberOfLines={1}>
+                  {t("campus.attendance")}
+                </Text>
+                <Text style={[styles.bentoSub, { color: tokens.textMuted }]} numberOfLines={1}>
+                  {attendanceLabel}
+                </Text>
+              </View>
+            </Pressable>
+
+            <Pressable
+              onPress={() => onNavigate("fees")}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.bentoCard,
+                styles.bentoCardStack,
+                {
+                  backgroundColor: tokens.cardBg,
+                  borderColor: tokens.cardBorder,
+                  opacity: pressed ? 0.88 : 1,
+                },
+              ]}
+            >
+              <View style={styles.bentoFeeHeader}>
+                <Text style={[styles.bentoTitle, { color: tokens.textPrimary }]} numberOfLines={1}>
+                  {t("tabs.fees")}
+                </Text>
+                <Text
+                  style={[
+                    styles.bentoStatusTag,
+                    {
+                      color:
+                        data.feeSummary.outstandingPaise > 0
+                          ? tokens.dueText
+                          : tokens.paidText,
+                    },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {data.feeSummary.outstandingPaise > 0 ? "Due" : "Paid"}
+                </Text>
+              </View>
+              <Text style={[styles.bentoBigValue, { color: tokens.textPrimary }]} numberOfLines={1}>
+                {formatInrFromPaise(data.feeSummary.paidPaise)}
+              </Text>
+              <SimpleProgressBar
+                ratio={feeTotalPaise > 0 ? data.feeSummary.paidPaise / feeTotalPaise : 1}
+                height={7}
+                fillColor={data.feeSummary.outstandingPaise > 0 ? accentBlue : tokens.paidText}
+                trackColor={mode === "dark" ? "rgba(148,163,184,0.2)" : "rgba(104,21,245,0.12)"}
+              />
+            </Pressable>
+          </View>
 
           {/* Quick Access 4x2 Grid */}
           <View style={styles.quickGrid}>
@@ -1301,5 +1378,42 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     paddingVertical: 10,
     gap: 4,
+  },
+  bentoRow: {
+    flexDirection: "row",
+    gap: SPACING.sm,
+    marginBottom: SPACING.md,
+  },
+  bentoCard: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.sm,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.md,
+    minHeight: 88,
+  },
+  bentoCardStack: {
+    flexDirection: "column",
+    alignItems: "stretch",
+    justifyContent: "space-between",
+    gap: 6,
+  },
+  bentoTextCol: { flex: 1, gap: 2 },
+  bentoFeeHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 6,
+  },
+  bentoTitle: { fontSize: 13, fontWeight: "800" },
+  bentoSub: { fontSize: 11.5, fontWeight: "600" },
+  bentoStatusTag: { fontSize: 11, fontWeight: "800" },
+  bentoBigValue: {
+    fontSize: 16,
+    fontWeight: "800",
+    fontVariant: ["tabular-nums"],
   },
 });

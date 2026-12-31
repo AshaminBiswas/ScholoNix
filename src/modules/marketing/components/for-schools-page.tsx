@@ -28,6 +28,7 @@ import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import { Button } from "@/components/ui/button";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
+import { WebsiteActionLink } from "./website-action-link";
 
 /* =========================================================================
    CUSTOM SCHOOL BUILDING SVG ILLUSTRATION
@@ -778,14 +779,14 @@ export function ForSchoolsPage() {
 
               {/* Action Buttons */}
               <div className="mt-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
-                <Link href="/register?step=1" className="w-full sm:w-auto">
+                <WebsiteActionLink action="register" href="/register?step=1" className="w-full sm:w-auto">
                   <Button
                     variant="gradient"
                     className="w-full sm:w-auto rounded-[12px] px-4 py-3.5 text-xs font-bold shadow-md hover:opacity-95"
                   >
                     Get Started Free &rarr;
                   </Button>
-                </Link>
+                </WebsiteActionLink>
 
                 <Button
                   id="book-demo-hero-btn"
@@ -1129,13 +1130,13 @@ export function ForSchoolsPage() {
                   Book a Demo
                 </Button>
 
-                <Link href="/register?step=1" className="w-full sm:w-auto">
+                <WebsiteActionLink action="register" href="/register?step=1" className="w-full sm:w-auto">
                   <Button
                     className="w-full sm:w-auto rounded-[12px] border border-white/30 bg-white/10 px-4 py-3.5 text-xs font-bold text-white shadow-md backdrop-blur-sm hover:bg-white/20 transition active:scale-[0.98]"
                   >
                     Get Started Free &rarr;
                   </Button>
-                </Link>
+                </WebsiteActionLink>
               </div>
             </div>
           </div>

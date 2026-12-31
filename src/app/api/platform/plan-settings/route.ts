@@ -32,9 +32,12 @@ export async function PATCH(req: NextRequest) {
     const settings = await platformPlansService.updatePlanSettings(parsed);
 
     try {
+      revalidatePath("/", "layout");
       revalidatePath("/");
       revalidatePath("/pricing");
+      revalidatePath("/features");
       revalidatePath("/register");
+      revalidatePath("/contact");
     } catch {
       // Ignore outside runtime
     }

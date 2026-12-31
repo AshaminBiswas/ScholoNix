@@ -32,6 +32,7 @@ import {
 import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
+import { WebsiteActionLink } from "./website-action-link";
 import { SchoolIllustration } from "@/modules/schools/components/school-illustration";
 import type { BlogPostData } from "../data/blog-data";
 
@@ -823,13 +824,16 @@ export function BlogPostPage({
               </p>
 
               <div className="mt-4">
-                <Link
+                <WebsiteActionLink
+                  action="register"
                   href="/register?step=1"
+                  fallbackHref="/contact?intent=demo"
+                  fallbackLabel="Book a Demo"
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-md transition-all hover:bg-[#F6F2FF] dark:hover:bg-[#241E4A] hover:scale-105"
                 >
                   <span>Book a Demo</span>
                   <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                </WebsiteActionLink>
               </div>
 
               {/* Laptop Graphic */}

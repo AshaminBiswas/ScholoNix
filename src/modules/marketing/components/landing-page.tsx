@@ -2,6 +2,11 @@
 
 import React from "react";
 import {
+  getWebsiteThemePreset,
+  type WebsiteSectionKey,
+} from "@/config/website-themes";
+import { useWebsiteConfig } from "@/components/marketing/website-config-provider";
+import {
   DEFAULT_LANDING_PRICING_CONFIG,
   type LandingPricingConfig,
   type PlatformPlanRecord,
@@ -42,67 +47,75 @@ export function LandingPage({
   showPricingOnWebsite = true,
   landingPricing = DEFAULT_LANDING_PRICING_CONFIG,
 }: LandingPageProps = {}) {
+  const { layoutTheme } = useWebsiteConfig();
+  const preset = getWebsiteThemePreset(layoutTheme);
+
+  const sectionRenderers: Record<WebsiteSectionKey, React.ReactNode> = {
+    trust: (
+      <ScrollReveal key="trust">
+        <TrustStripSection />
+      </ScrollReveal>
+    ),
+    why: (
+      <ScrollReveal key="why">
+        <WhyScholoNixSection />
+      </ScrollReveal>
+    ),
+    security: (
+      <ScrollReveal key="security">
+        <SecurityTrustSection />
+      </ScrollReveal>
+    ),
+    studio: (
+      <ScrollReveal key="studio">
+        <ProductTourSection />
+      </ScrollReveal>
+    ),
+    carousel: (
+      <ScrollReveal key="carousel">
+        <FeaturesCarouselSection />
+      </ScrollReveal>
+    ),
+    campus: <ConnectedCampusSection key="campus" />,
+    pricing: (
+      <ScrollReveal key="pricing">
+        <PricingPreviewSection
+          plans={plans}
+          currencySymbol={currencySymbol}
+          yearlyDiscountPercent={yearlyDiscountPercent}
+          gstTaxPercent={gstTaxPercent}
+          defaultTrialDays={defaultTrialDays}
+          allowTrialWithoutCard={allowTrialWithoutCard}
+          showPricingOnWebsite={showPricingOnWebsite}
+          startingMonthlyPriceRupees={startingMonthlyPriceRupees}
+          landingPricing={landingPricing}
+        />
+      </ScrollReveal>
+    ),
+    cta: (
+      <ScrollReveal key="cta" direction="scale">
+        <FinalCtaSection />
+      </ScrollReveal>
+    ),
+  };
+
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-white text-[#2f1c6a] transition-colors duration-200 dark:bg-[#07091A] dark:text-[#F8FAFF]">
+    <div
+      data-layout-variant={preset.heroLayout}
+      className="relative min-h-screen overflow-x-clip bg-white text-[#2f1c6a] transition-colors duration-200 dark:bg-[#07091A] dark:text-[#F8FAFF]"
+    >
       <MarketingHeader activePath="/" />
 
       <main id="main-content">
-        {/* 1. Dark Asymmetric Split Hero */}
         <HeroSection
           allowTrialWithoutCard={allowTrialWithoutCard}
           defaultTrialDays={defaultTrialDays}
+          layoutVariant={preset.heroLayout}
         />
 
-        {/* 2. Board & Architecture Logo Marquee */}
-        <ScrollReveal>
-          <TrustStripSection />
-        </ScrollReveal>
-
-        {/* 3. Composite Product Showcase + Why Choose Us */}
-        <ScrollReveal>
-          <WhyScholoNixSection />
-        </ScrollReveal>
-
-        {/* 4. Dark Royal-Purple Security Band */}
-        <ScrollReveal>
-          <SecurityTrustSection />
-        </ScrollReveal>
-
-        {/* 5. Dark Automation Studio Panel */}
-        <ScrollReveal>
-          <ProductTourSection />
-        </ScrollReveal>
-
-        {/* 6. Comprehensive Features — Horizontal Carousel */}
-        <ScrollReveal>
-          <FeaturesCarouselSection />
-        </ScrollReveal>
-
-        {/* 7. Connected Campus Zig-Zag Story Rows (5 cleaned visuals) */}
-        <ConnectedCampusSection />
-
-        {/* Live DB Pricing Section (hidden cleanly if disabled in Company Admin) */}
-        <ScrollReveal>
-          <PricingPreviewSection
-            plans={plans}
-            currencySymbol={currencySymbol}
-            yearlyDiscountPercent={yearlyDiscountPercent}
-            gstTaxPercent={gstTaxPercent}
-            defaultTrialDays={defaultTrialDays}
-            allowTrialWithoutCard={allowTrialWithoutCard}
-            showPricingOnWebsite={showPricingOnWebsite}
-            startingMonthlyPriceRupees={startingMonthlyPriceRupees}
-            landingPricing={landingPricing}
-          />
-        </ScrollReveal>
-
-        {/* 9. Bottom Royal-Purple CTA Banner */}
-        <ScrollReveal direction="scale">
-          <FinalCtaSection />
-        </ScrollReveal>
+        {preset.sectionOrder.map((key) => sectionRenderers[key])}
       </main>
 
-      {/* 10. Soft Lavender 4-Column Footer */}
       <MarketingFooter />
     </div>
   );

@@ -40,7 +40,7 @@ export function readCacheJsonSync<T>(key: string): T | null {
       parsedMemoryCache.set(key, parsed);
       return parsed;
     }
-    const file = new File(Paths.cache, sanitizeCacheFileName(key));
+    const file = new File(Paths.document, sanitizeCacheFileName(key));
     if (!file.exists) return null;
     const raw = file.textSync();
     if (!raw) return null;
@@ -85,7 +85,7 @@ export async function writeCacheJson(key: string, value: unknown): Promise<void>
         }
         return;
       }
-      const file = new File(Paths.cache, sanitizeCacheFileName(key));
+      const file = new File(Paths.document, sanitizeCacheFileName(key));
       if (!file.exists) {
         file.create({ intermediates: true, overwrite: true });
       }
@@ -127,7 +127,7 @@ export async function deleteCacheJson(key: string): Promise<void> {
       }
       return;
     }
-    const file = new File(Paths.cache, sanitizeCacheFileName(key));
+    const file = new File(Paths.document, sanitizeCacheFileName(key));
     if (file.exists) {
       file.delete();
     }

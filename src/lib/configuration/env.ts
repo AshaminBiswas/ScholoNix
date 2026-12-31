@@ -60,7 +60,8 @@ export const serverEnvSchema = z.object({
     .string()
     .min(32, "AUTH_SECRET must be at least 32 characters for secure session hashing"),
   AUTH_SECRET_PREVIOUS: z.string().optional(),
-  AUTH_SESSION_TTL_SECONDS: z.coerce.number().default(28800),
+  AUTH_SESSION_TTL_SECONDS: z.coerce.number().default(2592000), // 30 days
+  AUTH_MOBILE_SESSION_TTL_SECONDS: z.coerce.number().default(7776000), // 90 days sliding
   AUTH_COOKIE_NAME: z.string().default("__Host-school_session"),
   PLATFORM_ADMIN_SLUG: z
     .string()

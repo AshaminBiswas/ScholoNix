@@ -28,6 +28,7 @@ import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import { Button } from "@/components/ui/button";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
+import { WebsiteActionLink } from "./website-action-link";
 
 interface FeatureModule {
   id: string;
@@ -496,7 +497,7 @@ export function FeaturesPage() {
 
               {/* Action Buttons */}
               <div className="mt-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
-                <Link href="/register?step=1" className="w-full sm:w-auto">
+                <WebsiteActionLink action="register" href="/register?step=1" className="w-full sm:w-auto">
                   <Button
                     variant="gradient"
                     className="animate-hero-btn-primary group relative overflow-hidden w-full sm:w-auto rounded-[14px] px-4 py-3.5 text-xs font-bold shadow-[0_4px_16px_rgba(122,56,229,0.28)] hover:shadow-[0_8px_24px_rgba(122,56,229,0.36)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
@@ -507,7 +508,7 @@ export function FeaturesPage() {
                       <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                     </span>
                   </Button>
-                </Link>
+                </WebsiteActionLink>
 
                 <Button
                   id="book-demo-hero-btn"
@@ -938,13 +939,13 @@ export function FeaturesPage() {
                   Book a Demo
                 </Button>
 
-                <Link href="/register?step=1" className="w-full sm:w-auto">
+                <WebsiteActionLink action="register" href="/register?step=1" className="w-full sm:w-auto">
                   <Button
                     className="w-full sm:w-auto rounded-[12px] border border-white/30 bg-white/10 px-4 py-3.5 text-xs font-bold text-white shadow-md backdrop-blur-sm hover:bg-white/20 transition active:scale-[0.98]"
                   >
                     Register Now &rarr;
                   </Button>
-                </Link>
+                </WebsiteActionLink>
               </div>
             </div>
           </div>

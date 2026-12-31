@@ -1366,3 +1366,275 @@ dialog::backdrop {
   caret-color: #f8fafc;
   transition: background-color 9999s ease-in-out 0s;
 }
+
+/* ============================================================================
+   8 Switchable Company-Admin-Controlled Public Website Themes
+   Scoped cleanly to [data-site-theme="..."] so school/platform admin stay intact.
+   Supports both Light and Dark modes with WCAG AA contrast parity.
+   ============================================================================ */
+:root,
+:root[data-site-theme="scholonix-royal"] {
+  --snx-primary: #673de6;
+  --snx-primary-hover: #5025d1;
+  --snx-primary-rgb: 103 61 230;
+  --snx-dark-band: #2f1c6a;
+  --snx-dark-band-deep: #1e1348;
+  --snx-hero-base: #090612;
+  --snx-accent: #38bdf8;
+  --snx-soft-bg: #efeafe;
+  --snx-footer-bg: #e7edfc;
+  --snx-footer-border: #d6e0fa;
+}
+
+:root[data-site-theme="ocean-indigo"] {
+  --snx-primary: #2563eb;
+  --snx-primary-hover: #1d4ed8;
+  --snx-primary-rgb: 37 99 235;
+  --snx-dark-band: #102a5c;
+  --snx-dark-band-deep: #0b1f44;
+  --snx-hero-base: #061126;
+  --snx-accent: #06b6d4;
+  --snx-soft-bg: #e0f2fe;
+  --snx-footer-bg: #e8f1fd;
+  --snx-footer-border: #c9defb;
+}
+
+:root[data-site-theme="emerald-campus"] {
+  --snx-primary: #059669;
+  --snx-primary-hover: #047857;
+  --snx-primary-rgb: 5 150 105;
+  --snx-dark-band: #064e3b;
+  --snx-dark-band-deep: #04392b;
+  --snx-hero-base: #041c17;
+  --snx-accent: #14b8a6;
+  --snx-soft-bg: #d1fae5;
+  --snx-footer-bg: #e6f6f0;
+  --snx-footer-border: #c3eadc;
+}
+
+:root[data-site-theme="crimson-heritage"] {
+  --snx-primary: #dc2626;
+  --snx-primary-hover: #b91c1c;
+  --snx-primary-rgb: 220 38 38;
+  --snx-dark-band: #4c0d1d;
+  --snx-dark-band-deep: #320813;
+  --snx-hero-base: #1c070d;
+  --snx-accent: #f59e0b;
+  --snx-soft-bg: #fee2e2;
+  --snx-footer-bg: #fbf0f0;
+  --snx-footer-border: #f3d1d1;
+}
+
+:root[data-site-theme="sunset-amber"] {
+  --snx-primary: #ea580c;
+  --snx-primary-hover: #c2410c;
+  --snx-primary-rgb: 234 88 12;
+  --snx-dark-band: #4a1d0a;
+  --snx-dark-band-deep: #311306;
+  --snx-hero-base: #1c0d06;
+  --snx-accent: #f59e0b;
+  --snx-soft-bg: #ffedd5;
+  --snx-footer-bg: #fcf3eb;
+  --snx-footer-border: #f3d8c2;
+}
+
+:root[data-site-theme="midnight-teal"] {
+  --snx-primary: #0d9488;
+  --snx-primary-hover: #0f766e;
+  --snx-primary-rgb: 13 148 136;
+  --snx-dark-band: #0b2e36;
+  --snx-dark-band-deep: #072026;
+  --snx-hero-base: #06171c;
+  --snx-accent: #22d3ee;
+  --snx-soft-bg: #ccfbf1;
+  --snx-footer-bg: #e7f6f5;
+  --snx-footer-border: #c5e8e5;
+}
+
+:root[data-site-theme="rose-berry"] {
+  --snx-primary: #e11d48;
+  --snx-primary-hover: #be123c;
+  --snx-primary-rgb: 225 29 72;
+  --snx-dark-band: #3b0d2b;
+  --snx-dark-band-deep: #27081c;
+  --snx-hero-base: #1a0714;
+  --snx-accent: #ec4899;
+  --snx-soft-bg: #ffe4e6;
+  --snx-footer-bg: #fbf0f4;
+  --snx-footer-border: #f2cedc;
+}
+
+:root[data-site-theme="graphite-slate"] {
+  --snx-primary: #4f46e5;
+  --snx-primary-hover: #4338ca;
+  --snx-primary-rgb: 79 70 229;
+  --snx-dark-band: #0f172a;
+  --snx-dark-band-deep: #090f1d;
+  --snx-hero-base: #050914;
+  --snx-accent: #6366f1;
+  --snx-soft-bg: #e2e8f0;
+  --snx-footer-bg: #eef2f7;
+  --snx-footer-border: #d5dde8;
+}
+
+:root[data-site-theme="aurora-cobalt"] {
+  --snx-primary: #1d4ed8;
+  --snx-primary-hover: #1e40af;
+  --snx-primary-rgb: 29 78 216;
+  --snx-dark-band: #172554;
+  --snx-dark-band-deep: #0f172a;
+  --snx-hero-base: #050d21;
+  --snx-accent: #0891b2;
+  --snx-soft-bg: #dbeafe;
+  --snx-footer-bg: #e8f0fe;
+  --snx-footer-border: #c5d9fc;
+}
+
+:root[data-site-theme="forest-sage"] {
+  --snx-primary: #15803d;
+  --snx-primary-hover: #166534;
+  --snx-primary-rgb: 21 128 61;
+  --snx-dark-band: #14532d;
+  --snx-dark-band-deep: #0b331b;
+  --snx-hero-base: #061b0e;
+  --snx-accent: #0d9488;
+  --snx-soft-bg: #dcfce7;
+  --snx-footer-bg: #eaf6ee;
+  --snx-footer-border: #c7e6d1;
+}
+
+:root[data-site-theme="plum-noir"] {
+  --snx-primary: #7e22ce;
+  --snx-primary-hover: #6b21a8;
+  --snx-primary-rgb: 126 34 206;
+  --snx-dark-band: #2e1065;
+  --snx-dark-band-deep: #1e0a42;
+  --snx-hero-base: #10051f;
+  --snx-accent: #f472b6;
+  --snx-soft-bg: #f3e8ff;
+  --snx-footer-bg: #f2ebfc;
+  --snx-footer-border: #decbf8;
+}
+
+:root[data-site-theme="saffron-india"] {
+  --snx-primary: #d97706;
+  --snx-primary-hover: #b45309;
+  --snx-primary-rgb: 217 119 6;
+  --snx-dark-band: #1e3a8a;
+  --snx-dark-band-deep: #172554;
+  --snx-hero-base: #091533;
+  --snx-accent: #f59e0b;
+  --snx-soft-bg: #fef3c7;
+  --snx-footer-bg: #fdf5e4;
+  --snx-footer-border: #f3dfb0;
+}
+
+/* Live theme overrides for any selected non-default public website theme */
+html[data-site-theme]:not([data-site-theme="scholonix-royal"]) .ek-hero-bg {
+  background-color: var(--snx-hero-base);
+  background-image:
+    radial-gradient(ellipse 60% 70% at 78% 44%, rgb(var(--snx-primary-rgb) / 0.36) 0%, color-mix(in srgb, var(--snx-dark-band) 45%, transparent) 48%, transparent 74%),
+    radial-gradient(ellipse 46% 52% at 14% 78%, rgb(var(--snx-primary-rgb) / 0.22) 0%, transparent 70%),
+    repeating-linear-gradient(
+      110deg,
+      rgba(255, 255, 255, 0.032) 0px,
+      rgba(255, 255, 255, 0.032) 1px,
+      transparent 1px,
+      transparent 118px
+    );
+}
+
+html[data-site-theme]:not([data-site-theme="scholonix-royal"]) .bg-\[\#673de6\],
+html[data-site-theme]:not([data-site-theme="scholonix-royal"]) .bg-\[\#653EE6\] {
+  background-color: var(--snx-primary) !important;
+}
+
+html[data-site-theme]:not([data-site-theme="scholonix-royal"]) .hover\:bg-\[\#5025d1\]:hover {
+  background-color: var(--snx-primary-hover) !important;
+}
+
+html[data-site-theme]:not([data-site-theme="scholonix-royal"]) .bg-\[\#2f1c6a\] {
+  background-color: var(--snx-dark-band) !important;
+}
+
+html[data-site-theme]:not([data-site-theme="scholonix-royal"]) .from-\[\#2f1c6a\] {
+  --tw-gradient-from: var(--snx-dark-band) var(--tw-gradient-from-position) !important;
+}
+
+html[data-site-theme]:not([data-site-theme="scholonix-royal"]) .to-\[\#1E1348\] {
+  --tw-gradient-to: var(--snx-dark-band-deep) var(--tw-gradient-to-position) !important;
+}
+
+html[data-site-theme]:not([data-site-theme="scholonix-royal"]):not(.dark) .text-\[\#673de6\],
+html[data-site-theme]:not([data-site-theme="scholonix-royal"]):not(.dark) .text-\[\#653EE6\] {
+  color: var(--snx-primary) !important;
+}
+
+html[data-site-theme]:not([data-site-theme="scholonix-royal"]):not(.dark) .bg-\[\#EFEAFE\] {
+  background-color: var(--snx-soft-bg) !important;
+}
+
+html[data-site-theme]:not([data-site-theme="scholonix-royal"]):not(.dark) footer.bg-\[\#e7edfc\] {
+  background-color: var(--snx-footer-bg) !important;
+  border-top-color: var(--snx-footer-border) !important;
+}
+
+html[data-site-theme]:not([data-site-theme="scholonix-royal"]) .border-\[\#673de6\],
+html[data-site-theme]:not([data-site-theme="scholonix-royal"]) .border-\[\#653EE6\] {
+  border-color: var(--snx-primary) !important;
+}
+
+html[data-site-theme]:not([data-site-theme="scholonix-royal"]) .snx-progress-bar {
+  background: linear-gradient(90deg, var(--snx-primary), var(--snx-accent)) !important;
+}
+
+/* Smooth crossfade strictly when a live open tab transitions theme colors */
+@media (prefers-reduced-motion: no-preference) {
+  html.snx-theme-transition body,
+  html.snx-theme-transition header,
+  html.snx-theme-transition footer,
+  html.snx-theme-transition section,
+  html.snx-theme-transition a,
+  html.snx-theme-transition button {
+    transition:
+      background-color 320ms ease,
+      border-color 320ms ease,
+      color 320ms ease !important;
+  }
+}
+
+/* Lightweight GPU-only shimmer behind carousel card images until loaded */
+.snx-img-skeleton::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.16) 45%,
+    rgba(255, 255, 255, 0.04) 65%
+  );
+  background-size: 220% 100%;
+  opacity: 1;
+  transition: opacity 220ms ease-out;
+}
+
+.snx-img-skeleton[data-loaded="true"]::before {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .snx-img-skeleton:not([data-loaded="true"])::before {
+    animation: snx-skeleton-sweep 1.35s linear infinite;
+  }
+}
+
+@keyframes snx-skeleton-sweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}

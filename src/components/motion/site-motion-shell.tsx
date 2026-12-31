@@ -278,7 +278,7 @@ export function SiteMotionShell() {
       >
         <div
           ref={progressRef}
-          className="h-full w-full origin-left bg-gradient-to-r from-[#7C3AED] via-[#3B82F6] to-[#22D3EE]"
+          className="snx-progress-bar h-full w-full origin-left bg-gradient-to-r from-[#7C3AED] via-[#3B82F6] to-[#22D3EE]"
           style={{ transform: "scaleX(0)" }}
         />
       </div>

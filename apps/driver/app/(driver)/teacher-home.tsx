@@ -32,7 +32,12 @@ import {
   SPACING,
   type PortalTimetableSlotItem,
 } from "@scholonix/mobile-shared";
-import { AppPermissionsModal, TeacherDashboardSkeleton, type AppPermissionItem } from "@scholonix/mobile-ui";
+import {
+  AppPermissionsModal,
+  SimpleProgressBar,
+  TeacherDashboardSkeleton,
+  type AppPermissionItem,
+} from "@scholonix/mobile-ui";
 import { readCacheJsonSync, writeCacheJson } from "../../src/lib/storage";
 import {
   AnimatedScaleTile,
@@ -456,6 +461,46 @@ export default function TeacherHomeScreen() {
             </View>
           ))}
         </View>
+      </StaggeredSection>
+
+      {/* Simple 1-Tap Daily Action Card (keeps existing color theme, removes hunting) */}
+      <StaggeredSection index={1}>
+        <Pressable
+          onPress={() => router.push("/(driver)/teacher-attendance" as Href)}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.quickActionCard,
+            {
+              backgroundColor: tokens.surfaceCard,
+              borderColor: tokens.surfaceBorder,
+              opacity: pressed ? 0.9 : 1,
+            },
+          ]}
+        >
+          <View style={styles.quickActionTop}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.quickActionTitle, { color: tokens.textPrimary }]} numberOfLines={1}>
+                {t("campus.attendance")} · {attendanceStats.pct}%
+              </Text>
+              <Text style={[styles.quickActionSub, { color: tokens.textMuted }]} numberOfLines={1}>
+                {t("teacher.presentOutOf", {
+                  present: attendanceStats.present,
+                  total: attendanceStats.total,
+                })}
+              </Text>
+            </View>
+            <View style={[styles.quickActionBtn, { backgroundColor: tokens.primary }]}>
+              <Text style={styles.quickActionBtnText}>{t("teacher.markAttendance")}</Text>
+              <ArrowRight size={14} color="#FFFFFF" />
+            </View>
+          </View>
+          <SimpleProgressBar
+            ratio={attendanceStats.total > 0 ? attendanceStats.present / attendanceStats.total : 0}
+            height={7}
+            fillColor={tokens.success}
+            trackColor={mode === "dark" ? "rgba(148,163,184,0.2)" : "rgba(104,21,245,0.12)"}
+          />
+        </Pressable>
       </StaggeredSection>
 
       {/* Verification Reminder */}
@@ -974,4 +1019,28 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     borderTopWidth: 1,
   },
+  quickActionCard: {
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    padding: SPACING.md,
+    gap: SPACING.sm,
+  },
+  quickActionTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: SPACING.sm,
+  },
+  quickActionTitle: { fontSize: 15, fontWeight: "800" },
+  quickActionSub: { fontSize: 12, fontWeight: "600", marginTop: 2 },
+  quickActionBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderRadius: RADII.pill,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: 10,
+    minHeight: 40,
+  },
+  quickActionBtnText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
 });

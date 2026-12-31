@@ -800,6 +800,11 @@ export interface PlatformCouponRedemptionRecord {
   createdAt: string;
 }
 
+import {
+  DEFAULT_WEBSITE_CONFIG,
+  type WebsitePublicConfig,
+} from "@/config/website-themes";
+
 export interface LandingPricingConfig {
   badgeText: string;
   heading: string;
@@ -839,5 +844,8 @@ export interface PlatformPlanSettingsRecord {
   showPricingOnWebsite: boolean;
   allowTrialWithoutCard: boolean;
   landingPricingConfig?: LandingPricingConfig;
+  websiteConfig?: WebsitePublicConfig;
   updatedAt: string;
 }
+
+export { DEFAULT_WEBSITE_CONFIG };

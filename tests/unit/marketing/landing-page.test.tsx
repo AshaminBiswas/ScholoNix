@@ -3,6 +3,7 @@ import React from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "@/components/theme/theme-provider";
+import { WebsiteConfigProvider } from "@/components/marketing/website-config-provider";
 import { LandingPage } from "@/modules/marketing/components/landing-page";
 import {
   PLAN_TIER_ENTITLEMENTS,
@@ -11,9 +12,17 @@ import {
 import type { PlatformPlanRecord } from "@/modules/platform/types";
 
 vi.mock("next/image", () => ({
-  default: (props: React.ImgHTMLAttributes<HTMLImageElement> & { priority?: boolean }) => {
+  default: (
+    props: React.ImgHTMLAttributes<HTMLImageElement> & {
+      priority?: boolean;
+      quality?: number;
+      fetchPriority?: string;
+    },
+  ) => {
     const rest = { ...props };
     delete rest.priority;
+    delete rest.quality;
+    delete rest.fetchPriority;
     // eslint-disable-next-line @next/next/no-img-element
     return <img {...rest} alt={rest.alt ?? ""} />;
   },
@@ -111,7 +120,15 @@ describe("Eskooly-Style ScholoNix Homepage Redesign", () => {
   it("renders Eskooly-structured header, dark split hero, marquee, security, studio, bento, carousel, spotlight, and footer with honest ScholoNix data", () => {
     const { container } = render(
       <ThemeProvider>
-        <LandingPage plans={samplePlans} />
+        <WebsiteConfigProvider
+          config={{
+            showLoginOnWebsite: true,
+            showRegisterOnWebsite: true,
+            websiteTheme: "scholonix-royal",
+          }}
+        >
+          <LandingPage plans={samplePlans} />
+        </WebsiteConfigProvider>
       </ThemeProvider>,
     );
 
@@ -255,6 +272,28 @@ describe("Eskooly-Style ScholoNix Homepage Redesign", () => {
     // 1-by-1 indicator dots for all 17 cards
     expect(carousel?.querySelectorAll('div[aria-label="Feature cards"] button').length).toBe(17);
     expect(carousel?.querySelector('[data-active-index="0"]')).toBeTruthy();
+
+    // Footer removes bottom infrastructure/technology badge strip
+    const footer = container.querySelector("footer");
+    expect(footer).toBeTruthy();
+    expect(footer?.textContent).not.toMatch(
+      /PostgreSQL RLS|Private Cloudflare R2|RealtimeKit Calling|4 Languages \(RTL\)|12 Report Themes|Tenant Isolated/i,
+    );
+
+    // Carousel starts lazy before viewport entry, then warms ALL slides eagerly on interaction for instant mobile swipes
+    expect(carousel?.getAttribute("data-warm-mode")).toBe("idle");
+    const firstCardImg = carousel?.querySelector('img[src^="/images/features/"]');
+    expect(firstCardImg?.getAttribute("loading")).toBe("lazy");
+    expect(firstCardImg?.getAttribute("sizes")).toContain("calc(100vw - 32px)");
+    const carouselRegion = carousel?.querySelector('[data-active-index]');
+    if (carouselRegion) fireEvent.pointerDown(carouselRegion);
+    expect(carousel?.getAttribute("data-warm-mode")).toBe("all");
+    const warmedImgs = Array.from(
+      carousel?.querySelectorAll('img[src^="/images/features/"]') ?? [],
+    );
+    expect(warmedImgs.every((img) => img.getAttribute("loading") === "eager")).toBe(true);
+    expect(warmedImgs[0]?.getAttribute("decoding")).toBe("sync");
+    expect(warmedImgs[warmedImgs.length - 1]?.getAttribute("decoding")).toBe("sync");
 
     // Verify Connected Campus section (#connected-campus) sits right before Pricing (#pricing) — Built For Every Role deleted
     const connectedCampus = container.querySelector("#connected-campus");

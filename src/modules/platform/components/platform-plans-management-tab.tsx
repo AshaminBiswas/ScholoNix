@@ -40,6 +40,11 @@ import {
   XCircle,
 } from "lucide-react";
 import {
+  DEFAULT_WEBSITE_CONFIG,
+  WEBSITE_THEMES,
+  type WebsitePublicConfig,
+} from "@/config/website-themes";
+import {
   DEFAULT_LANDING_PRICING_CONFIG,
   type LandingPricingConfig,
   type PlatformCampaignRecord,
@@ -153,6 +158,7 @@ export function PlatformPlansManagementTab({
     showPricingOnWebsite: true,
     allowTrialWithoutCard: true,
     landingPricingConfig: { ...DEFAULT_LANDING_PRICING_CONFIG },
+    websiteConfig: { ...DEFAULT_WEBSITE_CONFIG },
     updatedAt: "",
   });
   const [invoices, setInvoices] = useState<PlatformInvoiceRecord[]>([]);
@@ -661,6 +667,7 @@ export function PlatformPlansManagementTab({
           allowTrialWithoutCard: settings.allowTrialWithoutCard,
           landingPricingConfig:
             settings.landingPricingConfig ?? DEFAULT_LANDING_PRICING_CONFIG,
+          websiteConfig: settings.websiteConfig ?? DEFAULT_WEBSITE_CONFIG,
         }),
       });
       const json = await res.json();
@@ -668,7 +675,16 @@ export function PlatformPlansManagementTab({
         throw new Error(json?.error?.message || "Failed to update plan settings.");
       }
       setSettings(json.settings);
-      onToast("success", "Global plan settings saved and synced to website pricing.");
+      if (typeof BroadcastChannel !== "undefined" && json.settings?.websiteConfig) {
+        try {
+          const ch = new BroadcastChannel("snx-website-config");
+          ch.postMessage({ type: "UPDATED", config: json.settings.websiteConfig });
+          ch.close();
+        } catch {
+          // Ignore BroadcastChannel unavailability
+        }
+      }
+      onToast("success", "Global plan settings saved and synced live to website.");
     } catch (err) {
       onToast("error", err instanceof Error ? err.message : "Failed to update settings.");
     } finally {
@@ -2412,6 +2428,161 @@ export function PlatformPlansManagementTab({
                 <span>Allow schools to start free trial on /register without upfront payment</span>
               </label>
             </div>
+
+            {/* Public Website Login, Register & 8-Theme Studio */}
+            {(() => {
+              const wc: WebsitePublicConfig =
+                settings.websiteConfig ?? DEFAULT_WEBSITE_CONFIG;
+              const patchWc = (patch: Partial<WebsitePublicConfig>) =>
+                setSettings((s) => ({
+                  ...s,
+                  websiteConfig: {
+                    ...(s.websiteConfig ?? DEFAULT_WEBSITE_CONFIG),
+                    ...patch,
+                  },
+                }));
+              return (
+                <div
+                  data-testid="website-controls-studio"
+                  className="mt-4 space-y-4 rounded-2xl border border-[#DDD6FE] bg-[#F8F6FF] p-4 dark:border-[#3D3170] dark:bg-[#14102E]"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h4 className="text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFF]">
+                        Website Access Controls &amp; Theme Studio (scholonix.com)
+                      </h4>
+                      <p className="text-[11px] text-[#475569] dark:text-[#A5B0C8]">
+                        Updates go live immediately with zero code push. Already-open tabs smoothly update colors &amp; button visibility without jumping layouts mid-read.
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF3] px-2.5 py-1 text-[10px] font-bold text-[#0F766E] dark:bg-[#0D2B24] dark:text-[#4ADE80]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
+                      Real-time · Zero-CLS Safe
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#E2E8F0] bg-white p-3 text-xs dark:border-[#29304D] dark:bg-[#11152D]">
+                      <input
+                        type="checkbox"
+                        checked={wc.showLoginOnWebsite}
+                        onChange={(e) => patchWc({ showLoginOnWebsite: e.target.checked })}
+                        className="mt-0.5 h-4 w-4 accent-[#673de6]"
+                      />
+                      <span>
+                        <span className="block font-bold text-[#0F172A] dark:text-[#F8FAFF]">
+                          Show Login Button on Website
+                        </span>
+                        <span className="block text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                          {wc.showLoginOnWebsite ? "Live in navbar & footer" : "Hidden / disabled publicly"}
+                        </span>
+                      </span>
+                    </label>
+
+                    <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#E2E8F0] bg-white p-3 text-xs dark:border-[#29304D] dark:bg-[#11152D]">
+                      <input
+                        type="checkbox"
+                        checked={wc.showRegisterOnWebsite}
+                        onChange={(e) => patchWc({ showRegisterOnWebsite: e.target.checked })}
+                        className="mt-0.5 h-4 w-4 accent-[#673de6]"
+                      />
+                      <span>
+                        <span className="block font-bold text-[#0F172A] dark:text-[#F8FAFF]">
+                          Show Register / Onboarding Buttons
+                        </span>
+                        <span className="block text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                          {wc.showRegisterOnWebsite ? "Sign Up & Free Trial CTAs live" : "Replaced cleanly by Book a Demo"}
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+
+                  <div>
+                    <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#CBD5E1]">
+                      Switch Public Website Theme &amp; Landing Structure (12 Themes)
+                    </p>
+                    <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+                      {WEBSITE_THEMES.map((theme) => {
+                        const active = wc.websiteTheme === theme.id;
+                        return (
+                          <button
+                            key={theme.id}
+                            type="button"
+                            onClick={() => patchWc({ websiteTheme: theme.id })}
+                            aria-pressed={active}
+                            className={`rounded-xl border p-2.5 text-left transition-all ${
+                              active
+                                ? "border-2 border-[#673de6] bg-white shadow-sm dark:border-[#A78BFA] dark:bg-[#1E1842]"
+                                : "border-[#E2E8F0] bg-white/80 hover:border-[#8B5CF6] dark:border-[#29304D] dark:bg-[#11152D] dark:hover:bg-[#1B2042]"
+                            }`}
+                          >
+                            {/* Mini Color + Structural Layout Wireframe Preview */}
+                            <div
+                              className="mb-2 flex h-11 flex-col justify-between overflow-hidden rounded-lg p-1.5"
+                              style={{
+                                background: `linear-gradient(115deg, ${theme.darkBand} 0%, ${theme.primary} 65%, ${theme.accent} 100%)`,
+                              }}
+                            >
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="h-1.5 w-8 rounded-full bg-white/85" />
+                                <span className="rounded bg-black/25 px-1 py-[1px] text-[8px] font-bold text-white">
+                                  {theme.layoutLabel}
+                                </span>
+                              </div>
+                              <div className="flex items-end gap-1">
+                                {theme.heroLayout === "centered-editorial" ? (
+                                  <span className="mx-auto h-3 w-12 rounded-sm bg-white/75" />
+                                ) : theme.heroLayout === "reverse-split" ? (
+                                  <>
+                                    <span className="h-4 w-5 rounded-sm bg-white/85" />
+                                    <span className="h-2.5 flex-1 rounded-sm bg-white/45" />
+                                  </>
+                                ) : theme.heroLayout === "bento-showcase" ? (
+                                  <>
+                                    <span className="h-3.5 flex-1 rounded-sm bg-white/80" />
+                                    <span className="h-3.5 w-4 rounded-sm bg-white/55" />
+                                    <span className="h-3.5 w-4 rounded-sm bg-white/55" />
+                                  </>
+                                ) : (
+                                  <>
+                                    <span className="h-2.5 flex-1 rounded-sm bg-white/55" />
+                                    <span className="h-4 w-5 rounded-sm bg-white/85" />
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="truncate text-xs font-extrabold text-[#0F172A] dark:text-[#F8FAFF]">
+                                {theme.name}
+                              </span>
+                              {active && (
+                                <span className="shrink-0 rounded-full bg-[#673de6] px-1.5 py-0.5 text-[9px] font-bold text-white">
+                                  Active
+                                </span>
+                              )}
+                            </div>
+                            <div className="mt-0.5 flex items-center justify-between gap-1">
+                              <span className="truncate text-[10px] text-[#64748B] dark:text-[#94A3B8]">
+                                {theme.tagline}
+                              </span>
+                              <a
+                                href={`/?previewTheme=${theme.id}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="shrink-0 text-[10px] font-bold text-[#673de6] hover:underline dark:text-[#C4B5FD]"
+                              >
+                                Preview
+                              </a>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Homepage Pricing Section Editor */}
             {(() => {

@@ -23,8 +23,11 @@ import {
   DriverQueueStorage,
   deleteCacheJson,
   deleteSecureValue,
+  readCacheJson,
+  readCacheJsonSync,
   readSecureValue,
   readSyncWebSecureValue,
+  writeCacheJson,
   writeSecureValue,
 } from "../lib/storage";
 
@@ -38,42 +41,23 @@ interface CachedDriverSnapshot {
   entitlements: EffectiveTenantEntitlements | null;
 }
 
+let cachedDriverClient: { baseUrl: string; client: ScholoNixMobileClient } | null = null;
+let driverConfirmLogoutPromise: Promise<void> | null = null;
+
+function isDriverAuthRevocation(err: unknown): boolean {
+  if (!(err instanceof MobileApiError)) return false;
+  if (err.status === 401) return true;
+  return (
+    err.status === 403 &&
+    (err.code === "ACCOUNT_SUSPENDED" ||
+      err.code === "TENANT_MISMATCH" ||
+      err.code === "PORTAL_ACCESS_DENIED")
+  );
+}
+
 async function persistDriverSnapshot(snapshot: CachedDriverSnapshot): Promise<void> {
-  try {
-    const serialized = JSON.stringify(snapshot);
-    if (Platform.OS === "web" || serialized.length <= 1800) {
-      await writeSecureValue(KEY_DRIVER_SNAPSHOT, serialized);
-      return;
-    }
-
-    // Native SecureStore enforces ~2KB per item: strip huge data-URI logos first.
-    const compactSchool = snapshot.school
-      ? {
-          ...snapshot.school,
-          logoUrl:
-            snapshot.school.logoUrl && snapshot.school.logoUrl.startsWith("data:")
-              ? null
-              : snapshot.school.logoUrl,
-        }
-      : null;
-    const withoutDataLogo = JSON.stringify({ ...snapshot, school: compactSchool });
-    if (withoutDataLogo.length <= 1800) {
-      await writeSecureValue(KEY_DRIVER_SNAPSHOT, withoutDataLogo);
-      return;
-    }
-
-    // Final compact fallback so user stays authenticated across reloads while .me() refreshes details.
-    const minimalSnapshot = JSON.stringify({
-      user: snapshot.user,
-      school: compactSchool,
-      entitlements: null,
-    });
-    if (minimalSnapshot.length <= 1800) {
-      await writeSecureValue(KEY_DRIVER_SNAPSHOT, minimalSnapshot);
-    }
-  } catch {
-    // Non-critical performance cache
-  }
+  // Store full snapshot in Paths.document JSON file (no 2KB SecureStore limit!)
+  await writeCacheJson(KEY_DRIVER_SNAPSHOT, snapshot);
 }
 export const KEY_DRIVER_ACTIVE_TRIP = "scholonix_driver_active_trip";
 const KEY_DRIVER_THEME = "scholonix_driver_theme";
@@ -260,26 +244,57 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
   contactVerificationDismissed: false,
   error: null,
 
-  getClient: () =>
-    new ScholoNixMobileClient({
-      baseUrl: get().baseUrl,
+  getClient: () => {
+    const baseUrl = get().baseUrl;
+    if (cachedDriverClient && cachedDriverClient.baseUrl === baseUrl) {
+      return cachedDriverClient.client;
+    }
+    const client = new ScholoNixMobileClient({
+      baseUrl,
       getToken: async () => get().token,
-      onUnauthorized: async () => {
-        await Promise.all([
-          deleteSecureValue(DRIVER_BEARER_KEY),
-          deleteSecureValue(KEY_DRIVER_SNAPSHOT),
-          deleteSecureValue(KEY_DRIVER_ACTIVE_TRIP),
-        ]);
-        set({
-          token: null,
-          user: null,
-          school: null,
-          entitlements: null,
-          activeTripId: null,
-          gpsTrackingActive: false,
-        });
+      onOnlineConfirmed: () => {
+        if (!get().isOnline) {
+          set({ isOnline: true });
+        }
       },
-    }),
+      onUnauthorized: async () => {
+        if (!get().token) return;
+        // Single-flight confirmation before ever logging a driver or teacher out
+        if (driverConfirmLogoutPromise) {
+          return driverConfirmLogoutPromise;
+        }
+        const tokenAtTrigger = get().token;
+        driverConfirmLogoutPromise = (async () => {
+          try {
+            await client.me({ skipOnUnauthorized: true });
+          } catch (err) {
+            if (get().token !== tokenAtTrigger) return;
+            if (isDriverAuthRevocation(err)) {
+              await Promise.all([
+                deleteSecureValue(DRIVER_BEARER_KEY),
+                deleteCacheJson(KEY_DRIVER_SNAPSHOT),
+                deleteSecureValue(KEY_DRIVER_SNAPSHOT),
+                deleteSecureValue(KEY_DRIVER_ACTIVE_TRIP),
+              ]);
+              set({
+                token: null,
+                user: null,
+                school: null,
+                entitlements: null,
+                activeTripId: null,
+                gpsTrackingActive: false,
+              });
+            }
+          } finally {
+            driverConfirmLogoutPromise = null;
+          }
+        })();
+        return driverConfirmLogoutPromise;
+      },
+    });
+    cachedDriverClient = { baseUrl, client };
+    return client;
+  },
 
   activeStaffMode: () => resolveActiveStaffAppMode(get().user, get().preferredStaffMode),
 
@@ -290,9 +305,11 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
 
   hydrate: async () => {
     try {
+      const syncFileSnap = readCacheJsonSync<CachedDriverSnapshot>(KEY_DRIVER_SNAPSHOT);
       const [
         storedToken,
-        storedSnapshotRaw,
+        fileSnapshot,
+        legacySnapshotRaw,
         storedUrl,
         storedTripId,
         storedTheme,
@@ -302,6 +319,9 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
         queueCount,
       ] = await Promise.all([
         readSecureValue(DRIVER_BEARER_KEY),
+        syncFileSnap
+          ? Promise.resolve(syncFileSnap)
+          : readCacheJson<CachedDriverSnapshot>(KEY_DRIVER_SNAPSHOT),
         readSecureValue(KEY_DRIVER_SNAPSHOT),
         readSecureValue(KEY_DRIVER_BASE_URL),
         readSecureValue(KEY_DRIVER_ACTIVE_TRIP),
@@ -312,10 +332,11 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
         driverOfflineQueue.size(),
       ]);
 
-      let cachedSnapshot: CachedDriverSnapshot | null = null;
-      if (storedToken && storedSnapshotRaw) {
+      let cachedSnapshot: CachedDriverSnapshot | null = storedToken ? fileSnapshot : null;
+      if (storedToken && !cachedSnapshot && legacySnapshotRaw) {
         try {
-          cachedSnapshot = JSON.parse(storedSnapshotRaw) as CachedDriverSnapshot;
+          cachedSnapshot = JSON.parse(legacySnapshotRaw) as CachedDriverSnapshot;
+          await writeCacheJson(KEY_DRIVER_SNAPSHOT, cachedSnapshot);
         } catch {
           cachedSnapshot = null;
         }
@@ -360,11 +381,12 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
       if (storedToken) {
         void get()
           .getClient()
-          .me()
+          .me({ skipOnUnauthorized: true })
           .then(async (me) => {
             if (!isDriverSurfaceAuthorized(me.user)) {
               await Promise.all([
                 deleteSecureValue(DRIVER_BEARER_KEY),
+                deleteCacheJson(KEY_DRIVER_SNAPSHOT),
                 deleteSecureValue(KEY_DRIVER_SNAPSHOT),
               ]);
               set({
@@ -390,12 +412,10 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
             }
           })
           .catch(async (err) => {
-            if (
-              err instanceof MobileApiError &&
-              (err.status === 401 || err.status === 403)
-            ) {
+            if (isDriverAuthRevocation(err)) {
               await Promise.all([
                 deleteSecureValue(DRIVER_BEARER_KEY),
+                deleteCacheJson(KEY_DRIVER_SNAPSHOT),
                 deleteSecureValue(KEY_DRIVER_SNAPSHOT),
               ]);
               set({
@@ -676,6 +696,7 @@ export const useDriverStore = create<DriverSessionState>((set, get) => ({
     const signingOutUserId = get().user?.id;
     await Promise.all([
       deleteSecureValue(DRIVER_BEARER_KEY),
+      deleteCacheJson(KEY_DRIVER_SNAPSHOT),
       deleteSecureValue(KEY_DRIVER_SNAPSHOT),
       deleteSecureValue(KEY_DRIVER_ACTIVE_TRIP),
       deleteSecureValue(KEY_DRIVER_STAFF_MODE),

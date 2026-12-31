@@ -56,6 +56,18 @@ export const campusOfflineQueue = new OfflineActionQueue<{
 });
 
 let cachedCampusClient: { baseUrl: string; client: ScholoNixMobileClient } | null = null;
+let campusConfirmLogoutPromise: Promise<void> | null = null;
+
+function isConfirmedAuthRevocation(err: unknown): boolean {
+  if (!(err instanceof MobileApiError)) return false;
+  if (err.status === 401) return true;
+  return (
+    err.status === 403 &&
+    (err.code === "ACCOUNT_SUSPENDED" ||
+      err.code === "TENANT_MISMATCH" ||
+      err.code === "PORTAL_ACCESS_DENIED")
+  );
+}
 
 interface CampusSessionState {
   hydrated: boolean;
@@ -133,17 +145,37 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
         }
       },
       onUnauthorized: async () => {
-        await Promise.all([
-          deleteSecureValue(CAMPUS_BEARER_KEY),
-          deleteCacheJson(CAMPUS_SESSION_SNAPSHOT_KEY),
-        ]);
-        set({
-          token: null,
-          user: null,
-          school: null,
-          entitlements: null,
-          selectedChildId: null,
-        });
+        if (!get().token) return;
+        // Single-flight verification: never auto-logout on a transient single-endpoint 401.
+        // Only clear credentials if /api/mobile/auth/me explicitly confirms revocation.
+        if (campusConfirmLogoutPromise) {
+          return campusConfirmLogoutPromise;
+        }
+        const tokenAtTrigger = get().token;
+        campusConfirmLogoutPromise = (async () => {
+          try {
+            await client.me({ skipOnUnauthorized: true });
+            // Session is still valid — ignore the isolated endpoint 401!
+          } catch (err) {
+            if (get().token !== tokenAtTrigger) return;
+            if (isConfirmedAuthRevocation(err)) {
+              await Promise.all([
+                deleteSecureValue(CAMPUS_BEARER_KEY),
+                deleteCacheJson(CAMPUS_SESSION_SNAPSHOT_KEY),
+              ]);
+              set({
+                token: null,
+                user: null,
+                school: null,
+                entitlements: null,
+                selectedChildId: null,
+              });
+            }
+          } finally {
+            campusConfirmLogoutPromise = null;
+          }
+        })();
+        return campusConfirmLogoutPromise;
       },
     });
     cachedCampusClient = { baseUrl, client };
@@ -208,7 +240,7 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
       if (storedToken) {
         void get()
           .getClient()
-          .me()
+          .me({ skipOnUnauthorized: true })
           .then(async (me) => {
             if (!isCampusStudentOrParentAuthorized(me.user)) {
               await Promise.all([
@@ -254,10 +286,7 @@ export const useCampusSessionStore = create<CampusSessionState>((set, get) => ({
             });
           })
           .catch(async (err) => {
-            if (
-              err instanceof MobileApiError &&
-              (err.status === 401 || err.status === 403)
-            ) {
+            if (isConfirmedAuthRevocation(err)) {
               await Promise.all([
                 deleteSecureValue(CAMPUS_BEARER_KEY),
                 deleteCacheJson(CAMPUS_SESSION_SNAPSHOT_KEY),
