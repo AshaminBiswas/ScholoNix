@@ -126,6 +126,10 @@ const PlatformAnnouncementsTab = dynamic(
   () => import("./platform-operations-tabs").then((m) => m.PlatformAnnouncementsTab),
   { loading: () => <PlatformTabSkeleton /> },
 );
+const PlatformWebsiteCmsTab = dynamic(
+  () => import("./platform-website-cms-tab").then((m) => m.PlatformWebsiteCmsTab),
+  { loading: () => <PlatformTabSkeleton /> },
+);
 const PlatformAuditHealthTab = dynamic(
   () => import("./platform-operations-tabs").then((m) => m.PlatformAuditHealthTab),
   { loading: () => <PlatformTabSkeleton /> },
@@ -214,6 +218,7 @@ const TAB_BREADCRUMB: Record<PlatformTab, { section: string; label: string }> = 
   comms: { section: "Sales & Support", label: "Comms & Live Calls" },
   support: { section: "Sales & Support", label: "Support & Feedback" },
   announcements: { section: "Sales & Support", label: "Announcements" },
+  cms: { section: "Sales & Support", label: "Website CMS" },
   admins: { section: "Platform & Security", label: "Company Admins" },
   audit: { section: "Platform & Security", label: "Audit & Health" },
   fleet: { section: "Platform & Security", label: "Live Fleet Monitor" },
@@ -1025,6 +1030,21 @@ export function CompanyAdminPanel({
               </span>
             </button>
           )}
+          {canAccessPlatformTab(adminUser.platformRole, "cms") &&
+            matchesFilter("Website CMS") && (
+              <button
+                type="button"
+                title="Website CMS"
+                aria-current={activeTab === "cms" ? "page" : undefined}
+                onClick={() => navigateTab("cms")}
+                className={navBtnCls(activeTab === "cms", collapsed)}
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <BookOpen className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                  {!collapsed && <span className="truncate">Website CMS</span>}
+                </span>
+              </button>
+            )}
         </div>
 
         {/* GROUP 5: COMPANY OPERATIONS */}
@@ -1749,6 +1769,13 @@ export function CompanyAdminPanel({
 
                 {activeTab === "announcements" && (
                   <PlatformAnnouncementsTab schools={schools} onToast={showToast} />
+                )}
+
+                {activeTab === "cms" && (
+                  <PlatformWebsiteCmsTab
+                    adminRole={adminUser.platformRole}
+                    onToast={showToast}
+                  />
                 )}
 
                 {activeTab === "settings" && (

@@ -2,87 +2,94 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { BlogPostPage } from "@/modules/marketing/components/blog-post-page";
-import {
-  ALL_BLOG_POSTS,
-  getBlogPostBySlug,
-  getRelatedPosts,
-  getAdjacentPosts,
-} from "@/modules/marketing/data/blog-data";
+import type { BlogPostData } from "@/modules/marketing/data/blog-data";
+import { websiteCmsService } from "@/server/platform/website-cms-service";
+import type { CmsBlogPost } from "@/modules/platform/website-cms-types";
+
+export const revalidate = 60;
 
 interface BlogPostRouteProps {
-  params: Promise<{
-    slug: string;
-  }>;
+  params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  return ALL_BLOG_POSTS.map((post) => ({
-    slug: post.slug,
-  }));
+function initialsFromName(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("") || "SN";
+}
+
+function mapCmsToBlogPost(item: CmsBlogPost): BlogPostData {
+  return {
+    id: item.id,
+    slug: item.slug,
+    categoryId: item.categoryId,
+    categoryName: item.categoryName,
+    title: item.title,
+    subtitle: item.subtitle,
+    excerpt: item.excerpt,
+    author: {
+      name: item.authorName,
+      role: item.authorRole,
+      title: item.authorRole,
+      bio: "",
+      initials: initialsFromName(item.authorName),
+      readTime: item.readTime,
+      date: item.publishedDate,
+    },
+    tags: item.tags,
+    tableOfContents: [],
+    content: {
+      intro: item.intro,
+      section1: { heading: item.sectionHeading, text: item.sectionText },
+      benefitsHeading: "Key Benefits",
+      benefits: [],
+      section2: { heading: "Step-by-Step Guide", steps: item.steps },
+      conclusion: { heading: item.conclusionHeading, text: item.conclusionText },
+    },
+    visualType: item.visualType,
+    comments: [],
+    featured: item.featured,
+  };
 }
 
 export async function generateMetadata({
   params,
 }: BlogPostRouteProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
-
-  if (!post) {
-    return {
-      title: "Article Not Found | ScholoNix",
-    };
-  }
-
+  const cms = await websiteCmsService.getPublicStore();
+  const post = cms.blogPosts.find((p) => p.slug === slug || p.id === slug);
+  if (!post) return { title: "Article Not Found | ScholoNix" };
   return {
     title: `${post.title} | ScholoNix Blog`,
     description: post.subtitle,
     keywords: post.tags,
-    openGraph: {
-      title: `${post.title} | ScholoNix`,
-      description: post.subtitle,
-      url: `${siteConfig.url}/blog/${post.slug}`,
-      siteName: "ScholoNix",
-      type: "article",
-      authors: [post.author.name],
-      publishedTime: "2025-08-28T09:00:00.000Z",
-    },
-    alternates: {
-      canonical: `${siteConfig.url}/blog/${post.slug}`,
-    },
+    alternates: { canonical: `${siteConfig.url}/blog/${post.slug}` },
   };
 }
 
 export default async function BlogPostRoutePage({ params }: BlogPostRouteProps) {
   const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
+  const cms = await websiteCmsService.getPublicStore();
+  const allPosts = cms.blogPosts.map(mapCmsToBlogPost);
+  const index = allPosts.findIndex((p) => p.slug === slug || p.id === slug);
+  if (index === -1) notFound();
 
-  if (!post) {
-    notFound();
-  }
-
-  const relatedPosts = getRelatedPosts(slug, 3);
-  const { prev, next } = getAdjacentPosts(slug);
+  const post = allPosts[index]!;
+  const relatedPosts = allPosts.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const prevPost = index > 0 ? allPosts[index - 1] ?? null : null;
+  const nextPost = index < allPosts.length - 1 ? allPosts[index + 1] ?? null : null;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.subtitle,
-    author: {
-      "@type": "Person",
-      name: post.author.name,
-      jobTitle: post.author.role,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "ScholoNix",
-      url: siteConfig.url,
-    },
-    datePublished: "2025-08-28T09:00:00.000Z",
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": `${siteConfig.url}/blog/${post.slug}`,
-    },
+    author: { "@type": "Person", name: post.author.name, jobTitle: post.author.role },
+    publisher: { "@type": "Organization", name: "ScholoNix", url: siteConfig.url },
+    mainEntityOfPage: { "@type": "WebPage", "@id": `${siteConfig.url}/blog/${post.slug}` },
   };
 
   return (
@@ -94,8 +101,8 @@ export default async function BlogPostRoutePage({ params }: BlogPostRouteProps) 
       <BlogPostPage
         post={post}
         relatedPosts={relatedPosts}
-        prevPost={prev}
-        nextPost={next}
+        prevPost={prevPost}
+        nextPost={nextPost}
       />
     </>
   );

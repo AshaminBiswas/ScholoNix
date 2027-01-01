@@ -26,7 +26,15 @@ import { useWebsiteConfig } from "@/components/marketing/website-config-provider
 import headerStyles from "./marketing-header.module.css";
 
 interface MarketingHeaderProps {
-  activePath?: "/" | "/features" | "/for-schools" | "/pricing" | "/security" | "/about" | "/contact";
+  activePath?:
+    | "/"
+    | "/features"
+    | "/features/mobile"
+    | "/for-schools"
+    | "/pricing"
+    | "/security"
+    | "/about"
+    | "/contact";
 }
 
 type DropdownId = "products" | "explore" | "support" | null;
@@ -42,21 +50,21 @@ const CLOUD_SOLUTIONS = [
   {
     title: "Mobile Apps (EN · HI · BN · AR)",
     desc: "Parent, Teacher & Driver apps",
-    href: "/features#mobile-apps",
+    href: "/features/mobile",
     badge: "Included",
     icon: Smartphone,
   },
   {
     title: "Calling & 100 MB Chat",
     desc: "P2P, group calls & private R2 vault",
-    href: "/features#communication",
+    href: "/features/homework-materials",
     badge: "Live",
     icon: PhoneCall,
   },
   {
     title: "12-Theme Report Cards",
     desc: "Auto PDF studio & bulk class export",
-    href: "/features#examinations",
+    href: "/features/report-cards-certificates",
     badge: "Studio",
     icon: Layers,
   },
@@ -241,7 +249,10 @@ export function MarketingHeader({ activePath = "/" }: MarketingHeaderProps) {
               aria-expanded={openDropdown === "products"}
               onClick={() => toggleMenu("products")}
               className={`inline-flex h-10 items-center gap-1.5 rounded-lg px-4 text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#673de6] ${
-                openDropdown === "products" || activePath === "/features" || activePath === "/pricing"
+                openDropdown === "products" ||
+                activePath === "/features" ||
+                activePath === "/features/mobile" ||
+                activePath === "/pricing"
                   ? "text-[#673de6] dark:text-[#A78BFA]"
                   : "text-[#1E1E24] hover:text-[#673de6] dark:text-[#E2E8F0] dark:hover:text-[#A78BFA]"
               }`}

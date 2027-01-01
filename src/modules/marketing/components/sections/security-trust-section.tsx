@@ -32,11 +32,14 @@ export function SecurityTrustSection() {
         {/* Inner Royal Purple #2f1c6a Rounded Container */}
         <div
           data-spotlight
-          className="relative overflow-hidden rounded-[22px] bg-[#2f1c6a] px-4 py-7 text-white shadow-[0_28px_70px_rgba(47,28,106,0.28)] dark:border dark:border-[#4C3599]/60 dark:bg-[#1E1348] sm:rounded-[28px] sm:px-8 sm:py-10 lg:px-14 lg:py-12"
+          className="snx-scroll-chapter-card relative overflow-clip rounded-[22px] bg-[#2f1c6a] px-4 py-7 text-white shadow-[0_28px_70px_rgba(47,28,106,0.28)] dark:border dark:border-[#4C3599]/60 dark:bg-[#1E1348] sm:rounded-[28px] sm:px-8 sm:py-10 lg:px-14 lg:py-12"
         >
           <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
             {/* CONTENT COLUMN (Right on desktop, First on mobile) */}
-            <div className="space-y-5 lg:order-2 lg:col-span-6">
+            <div
+              className="snx-stagger-cinema space-y-5 lg:order-2 lg:col-span-6"
+              style={{ "--snx-stagger-step": "95ms" } as React.CSSProperties}
+            >
               <h2
                 id="security-band-heading"
                 className="text-[clamp(1.65rem,2.9vw,2.55rem)] font-bold leading-[1.12] tracking-[-0.025em] text-white"
@@ -97,7 +100,7 @@ export function SecurityTrustSection() {
             </div>
 
             {/* CLEAN PHOTO COLUMN (Left on desktop, Second on mobile — zero overlays/cards/diagram) */}
-            <div className="relative mx-auto flex w-full max-w-[520px] items-end justify-center lg:order-1 lg:col-span-6">
+            <div className="snx-scroll-media relative mx-auto flex w-full max-w-[520px] items-end justify-center lg:order-1 lg:col-span-6">
               <Image
                 src="/images/security-educator.webp"
                 alt="Smiling educator working on a laptop representing ScholoNix data protection"

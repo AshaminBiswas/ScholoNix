@@ -141,7 +141,7 @@ export function HeroSection({
 
   const heroCopyBlock = (
     <div
-      className={`space-y-5 ${
+      className={`snx-scroll-hero-copy space-y-5 ${
         isCentered ? "mx-auto max-w-3xl text-center lg:col-span-12" : "lg:col-span-6"
       } ${isReverse ? "lg:order-2" : ""}`}
     >
@@ -241,6 +241,7 @@ export function HeroSection({
 
   return (
     <section
+      id="hero-top"
       aria-labelledby="hero-heading"
       data-spotlight
       data-hero-layout={layoutVariant}
@@ -279,7 +280,7 @@ export function HeroSection({
 
         {/* RIGHT/BOTTOM STAGE — adapts cleanly across all 5 structural hero layouts */}
         {isBento ? (
-          <div className="mx-auto grid w-full max-w-[560px] grid-cols-2 gap-3 lg:col-span-6">
+          <div className="snx-scroll-hero-stage mx-auto grid w-full max-w-[560px] grid-cols-2 gap-3 lg:col-span-6">
             <div className="col-span-2 overflow-hidden rounded-[24px] border border-white/18 bg-white/8 p-4 pb-0">
               <div className="flex items-end justify-between gap-4">
                 <div className="pb-4">
@@ -306,7 +307,7 @@ export function HeroSection({
             <div className="col-span-2">{revenueCard}</div>
           </div>
         ) : isCentered ? (
-          <div className="mx-auto grid w-full max-w-[980px] grid-cols-1 items-center gap-6 pt-2 md:grid-cols-12 lg:col-span-12">
+          <div className="snx-scroll-hero-stage mx-auto grid w-full max-w-[980px] grid-cols-1 items-center gap-6 pt-2 md:grid-cols-12 lg:col-span-12">
             <div className="md:col-span-5">{revenueCard}</div>
             <div className="mx-auto h-[230px] w-[260px] overflow-hidden rounded-b-[110px] md:col-span-4 md:h-[260px]">
               <Image
@@ -333,7 +334,7 @@ export function HeroSection({
           </div>
         ) : (
         <div
-          className={`relative isolate mx-auto flex w-full max-w-[560px] items-center justify-center pt-10 pb-14 lg:col-span-6 lg:pt-6 lg:pb-12 ${
+          className={`snx-scroll-hero-stage relative isolate mx-auto flex w-full max-w-[560px] items-center justify-center pt-10 pb-14 lg:col-span-6 lg:pt-6 lg:pb-12 ${
             isReverse ? "lg:order-1" : ""
           }`}
         >

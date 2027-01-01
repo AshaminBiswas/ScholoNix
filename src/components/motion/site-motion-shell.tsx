@@ -61,15 +61,34 @@ export function SiteMotionShell() {
     if (!bar) return;
 
     const reduced = isReducedMotion();
+    const supportsNativeScrollTimeline =
+      typeof CSS !== "undefined" &&
+      typeof CSS.supports === "function" &&
+      CSS.supports("(animation-timeline: view()) and (animation-range: entry)");
+
     let orbs: HTMLElement[] = Array.from(
       document.querySelectorAll<HTMLElement>(".snx-parallax-orb"),
     );
+    let heroCopyNodes: HTMLElement[] = supportsNativeScrollTimeline
+      ? []
+      : Array.from(document.querySelectorAll<HTMLElement>(".snx-scroll-hero-copy"));
+    let heroStageNodes: HTMLElement[] = supportsNativeScrollTimeline
+      ? []
+      : Array.from(document.querySelectorAll<HTMLElement>(".snx-scroll-hero-stage"));
     let rafId = 0;
     let lastShowTop = false;
     let lastParallaxY = -1;
 
     const refreshOrbsTimer = window.setTimeout(() => {
       orbs = Array.from(document.querySelectorAll<HTMLElement>(".snx-parallax-orb"));
+      if (!supportsNativeScrollTimeline) {
+        heroCopyNodes = Array.from(
+          document.querySelectorAll<HTMLElement>(".snx-scroll-hero-copy"),
+        );
+        heroStageNodes = Array.from(
+          document.querySelectorAll<HTMLElement>(".snx-scroll-hero-stage"),
+        );
+      }
     }, 80);
 
     const update = () => {
@@ -88,12 +107,27 @@ export function SiteMotionShell() {
         setShowTop(nextShowTop);
       }
 
-      if (!reduced && orbs.length > 0 && scrollTop < 960) {
-        const y = Math.round(scrollTop * 0.12);
+      if (!reduced && scrollTop < 960) {
+        const y = Math.round(scrollTop * 0.14);
         if (y !== lastParallaxY) {
           lastParallaxY = y;
           for (const orb of orbs) {
             orb.style.transform = `translate3d(0, ${y}px, 0)`;
+          }
+          // Fallback hero depth parallax ONLY when browser lacks native CSS Scroll-Driven Animations
+          if (!supportsNativeScrollTimeline) {
+            const p = Math.min(1, Math.max(0, scrollTop / 680));
+            const copyY = Math.round(-44 * p);
+            const copyOpacity = (1 - p * 0.68).toFixed(3);
+            for (const node of heroCopyNodes) {
+              node.style.transform = `translate3d(0, ${copyY}px, 0)`;
+              node.style.opacity = copyOpacity;
+            }
+            const stageY = Math.round(-22 * p);
+            const stageScale = (1 + p * 0.04).toFixed(4);
+            for (const node of heroStageNodes) {
+              node.style.transform = `translate3d(0, ${stageY}px, 0) scale(${stageScale})`;
+            }
           }
         }
       }

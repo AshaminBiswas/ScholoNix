@@ -6,13 +6,15 @@ interface ScrollRevealProps {
   children: React.ReactNode;
   className?: string;
   delayMs?: number;
-  direction?: "up" | "left" | "right" | "scale";
+  durationMs?: number;
+  direction?: "up" | "left" | "right" | "scale" | "depth" | "clip";
 }
 
 export function ScrollReveal({
   children,
   className = "",
   delayMs = 0,
+  durationMs,
   direction = "up",
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -31,27 +33,49 @@ export function ScrollReveal({
       return;
     }
 
+    let revealed = false;
+    const reveal = () => {
+      if (revealed) return;
+      revealed = true;
+      setVisible(true);
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setVisible(true);
+            reveal();
             observer.unobserve(entry.target);
           }
         }
       },
-      { threshold: 0.02, rootMargin: "0px 0px -12px 0px" },
+      { threshold: 0.03, rootMargin: "0px 0px -6% 0px" },
     );
 
     observer.observe(el);
-    const safety = window.setTimeout(() => {
+
+    const checkInViewport = () => {
+      if (revealed) return;
       const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 1.1 && rect.bottom > -20) {
-        setVisible(true);
+      if (rect.top < window.innerHeight * 0.98 && rect.bottom > 0) {
+        reveal();
+        observer.unobserve(el);
       }
-    }, 650);
+    };
+
+    // Fast-scroll / initial above-fold safety net so no chapter ever sticks at opacity:0
+    const safety = window.setTimeout(() => {
+      if (revealed) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 1.12 && rect.bottom > -40) {
+        reveal();
+      }
+    }, 550);
+
+    window.addEventListener("scroll", checkInViewport, { passive: true });
     return () => {
       window.clearTimeout(safety);
+      window.removeEventListener("scroll", checkInViewport);
       observer.disconnect();
     };
   }, []);
@@ -63,13 +87,27 @@ export function ScrollReveal({
         ? "snx-reveal-right"
         : direction === "scale"
           ? "snx-reveal-scale"
-          : "snx-reveal-up";
+          : direction === "depth"
+            ? "snx-reveal-depth"
+            : direction === "clip"
+              ? "snx-reveal-clip"
+              : "snx-reveal-up";
+
+  const style: React.CSSProperties | undefined =
+    delayMs > 0 || durationMs
+      ? {
+          ...(delayMs > 0 ? { transitionDelay: `${delayMs}ms` } : {}),
+          ...(durationMs
+            ? ({ "--snx-reveal-dur": `${durationMs}ms` } as React.CSSProperties)
+            : {}),
+        }
+      : undefined;
 
   return (
     <div
       ref={ref}
       className={`snx-reveal ${dirClass} ${visible ? "snx-reveal-visible" : ""} ${className}`}
-      style={delayMs > 0 ? { transitionDelay: `${delayMs}ms` } : undefined}
+      style={style}
     >
       {children}
     </div>

@@ -90,7 +90,10 @@ export function PricingPreviewSection({
       className="bg-white py-16 dark:bg-[#07091A] sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
+        <div
+          className="snx-stagger-cinema mx-auto max-w-2xl text-center"
+          style={{ "--snx-stagger-step": "85ms" } as React.CSSProperties}
+        >
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#673de6] dark:text-[#A78BFA]">
             {landingPricing.badgeText}
           </p>
@@ -150,7 +153,13 @@ export function PricingPreviewSection({
               ref={trackRef}
               onScroll={handleTrackScroll}
               data-pricing-track="true"
-              className={`no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-4 pb-3 pt-2 md:mx-0 md:mt-12 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 md:pt-0 ${
+              style={
+                {
+                  "--snx-stagger-base": "180ms",
+                  "--snx-stagger-step": "100ms",
+                } as React.CSSProperties
+              }
+              className={`snx-stagger-cinema no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-4 pb-3 pt-2 md:mx-0 md:mt-12 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 md:pt-0 ${
                 visiblePlans.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"
               }`}
             >

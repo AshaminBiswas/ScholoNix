@@ -3,6 +3,7 @@ import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { MarketingHeader } from "@/modules/marketing/components/marketing-header";
 import { MarketingFooter } from "@/modules/marketing/components/marketing-footer";
+import { MarketingPageHero } from "@/modules/marketing/components/marketing-page-hero";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -36,41 +37,45 @@ const SECTIONS = [
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#1E293B] dark:bg-[#0B0F24] dark:text-[#F8FAFC]">
+    <div className="min-h-screen overflow-x-clip bg-white text-[#2f1c6a] dark:bg-[#07091A] dark:text-[#F8FAFF]">
       <MarketingHeader />
-      <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#6D28D9] dark:text-[#A78BFA]">
-          Legal
-        </p>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-4xl">
-          Privacy Policy
-        </h1>
-        <p className="mt-3 rounded-[10px] border border-[#E2E8F0] bg-white px-4 py-3 text-xs leading-relaxed text-[#475569] dark:border-[#2E2A69] dark:bg-[#111827] dark:text-[#94A3B8]">
-          Note: This summary describes ScholoNix platform data practices and should be reviewed
-          by your organization&apos;s legal counsel before formal statutory publication.
-        </p>
-
-        <div className="mt-10 space-y-8">
-          {SECTIONS.map((section) => (
-            <section key={section.title}>
-              <h2 className="text-lg font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                {section.title}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
-                {section.body}
+      <main id="main-content">
+        <MarketingPageHero
+          badge="Legal"
+          title="Privacy Policy"
+          description="How ScholoNix protects institutional records, student profiles, fee ledgers, and private communications."
+          compact
+        />
+        <section className="bg-[#f4f5ff] py-14 dark:bg-[#0B0E23] sm:py-20">
+          <div className="mx-auto max-w-3xl space-y-6 px-4 sm:px-6 lg:px-8">
+            <div className="rounded-[24px] border border-[#e2e0ef] bg-white p-6 shadow-sm dark:border-[#29304D] dark:bg-[#11152D] sm:p-10">
+              <p className="rounded-[12px] border border-[#DDD6FE] bg-[#F5F2FF] px-4 py-3 text-xs leading-relaxed text-[#475569] dark:border-[#3D3170] dark:bg-[#1D183D] dark:text-[#CBD5E1]">
+                Note: This summary describes ScholoNix platform data practices and should be
+                reviewed by your organization&apos;s legal counsel before formal statutory
+                publication.
               </p>
-            </section>
-          ))}
-        </div>
 
-        <div className="mt-12 border-t border-[#E2E8F0] pt-6 text-sm dark:border-[#2E2A69]">
-          <Link
-            href="/contact"
-            className="font-bold text-[#6D28D9] hover:underline dark:text-[#A78BFA]"
-          >
-            Contact our team &rarr;
-          </Link>
-        </div>
+              <div className="mt-8 space-y-7">
+                {SECTIONS.map((section) => (
+                  <section key={section.title}>
+                    <h2 className="text-lg font-bold text-[#24184d] dark:text-[#F8FAFF]">
+                      {section.title}
+                    </h2>
+                    <p className="mt-2 text-sm leading-[1.75] text-[#475569] dark:text-[#CBD5E1]">
+                      {section.body}
+                    </p>
+                  </section>
+                ))}
+              </div>
+
+              <div className="mt-8 border-t border-[#EEF0F7] pt-6 text-sm dark:border-[#222845]">
+                <Link href="/contact" className="font-bold text-[#673de6] hover:underline dark:text-[#A78BFA]">
+                  Contact ScholoNix about privacy &rarr;
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
       <MarketingFooter />
     </div>

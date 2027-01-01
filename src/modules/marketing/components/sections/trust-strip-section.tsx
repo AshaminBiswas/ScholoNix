@@ -33,7 +33,7 @@ export function TrustStripSection() {
       aria-label="Supported boards and platform architecture"
       className="border-b border-[#EEF0F7] bg-white py-14 dark:border-[#1E2440] dark:bg-[#07091A] sm:py-16"
     >
-      <div className="mx-auto max-w-[1360px] px-4 text-center sm:px-6 lg:px-8">
+      <div className="snx-stagger-cinema mx-auto max-w-[1360px] px-4 text-center sm:px-6 lg:px-8">
         <h2 className="text-xl font-bold tracking-tight text-[#2f1c6a] dark:text-[#F8FAFF] sm:text-2xl">
           Built for Modern Education Boards &amp; Cloud Reliability
         </h2>

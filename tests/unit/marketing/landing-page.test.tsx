@@ -273,6 +273,15 @@ describe("Eskooly-Style ScholoNix Homepage Redesign", () => {
     expect(carousel?.querySelectorAll('div[aria-label="Feature cards"] button').length).toBe(17);
     expect(carousel?.querySelector('[data-active-index="0"]')).toBeTruthy();
 
+    // Cinematic scrollytelling chapter rail & scroll-driven parallax layers mounted cleanly
+    const chapterRail = container.querySelector('[data-testid="story-chapter-rail"]');
+    expect(chapterRail).toBeTruthy();
+    expect(chapterRail?.querySelectorAll("button").length).toBeGreaterThanOrEqual(6);
+    expect(container.querySelector(".snx-scroll-hero-copy")).toBeTruthy();
+    expect(container.querySelector(".snx-scroll-hero-stage")).toBeTruthy();
+    expect(container.querySelectorAll(".snx-scroll-media").length).toBeGreaterThanOrEqual(6);
+    expect(container.querySelectorAll(".snx-stagger-cinema").length).toBeGreaterThanOrEqual(8);
+
     // Footer removes bottom infrastructure/technology badge strip
     const footer = container.querySelector("footer");
     expect(footer).toBeTruthy();

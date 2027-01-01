@@ -53,6 +53,7 @@ export type PlatformTab =
   | "billing"
   | "support"
   | "comms"
+  | "cms"
   | "audit"
   | "fleet"
   | "announcements"

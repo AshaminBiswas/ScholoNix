@@ -12,6 +12,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { SchoolManagementShowcase } from "../showcase/SchoolManagementShowcase";
+import { ScrollReveal } from "../scroll-reveal";
 import whyStyles from "./why-section.module.css";
 
 const WHY_POINTS = [
@@ -145,10 +146,16 @@ export function WhyScholoNixSection() {
         className="bg-white py-1.5 dark:bg-[#07091A] sm:py-6 lg:py-8"
       >
         <div className="mx-auto max-w-[1400px] px-2 sm:px-6 lg:px-8">
-          <div className="ek-why-tint overflow-hidden rounded-[22px] border border-[#E5E7F2]/80 px-2.5 py-3 dark:border-[#29304D] sm:rounded-[32px] sm:px-6 sm:py-6 lg:rounded-[40px] lg:p-6">
+          <div className="ek-why-tint overflow-clip rounded-[22px] border border-[#E5E7F2]/80 px-2.5 py-3 dark:border-[#29304D] sm:rounded-[32px] sm:px-6 sm:py-6 lg:rounded-[40px] lg:p-6">
             <div className="grid grid-cols-1 items-center gap-3.5 sm:gap-6 lg:grid-cols-12 lg:gap-6 xl:gap-8">
               {/* IMAGES / 2×2 COLLAGE (Right on desktop) */}
-              <div className="relative grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:order-2 lg:col-span-6">
+              <ScrollReveal
+                direction="depth"
+                delayMs={120}
+                durationMs={860}
+                className="relative lg:order-2 lg:col-span-6"
+              >
+                <div className="relative grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
                 {/* Top-Left: Miniature Analytics Wireframe + Floating Vertical Dark Toolbar */}
                 <div className="relative pt-1 pl-6 sm:pt-2 sm:pl-8">
                   {/* Floating Vertical Dark Toolbar */}
@@ -232,7 +239,7 @@ export function WhyScholoNixSection() {
 
                 {/* Top-Right: Supplied Boy Graduate Portrait + Floating White Pill Badge */}
                 <div className="relative">
-                  <div className="relative aspect-[5/6] w-full overflow-hidden rounded-[24px] bg-[#673de6] shadow-[0_22px_50px_rgba(103,61,230,0.28)]">
+                  <div className="snx-scroll-media relative aspect-[5/6] w-full overflow-hidden rounded-[24px] bg-[#673de6] shadow-[0_22px_50px_rgba(103,61,230,0.28)]">
                     <Image
                       src="/images/why-student.webp"
                       alt="Smiling school student in a blue graduation cap and gown framed by a colorful ring"
@@ -294,10 +301,20 @@ export function WhyScholoNixSection() {
                     Built to Scale
                   </span>
                 </div>
-              </div>
+                </div>
+              </ScrollReveal>
 
               {/* CONTENT COLUMN (Left on desktop — clean open layout without background card) */}
-              <div className="px-1 py-2 sm:px-3 sm:py-4 lg:order-1 lg:col-span-6 lg:px-4">
+              <ScrollReveal
+                direction="left"
+                delayMs={40}
+                durationMs={800}
+                className="px-1 py-2 sm:px-3 sm:py-4 lg:order-1 lg:col-span-6 lg:px-4"
+              >
+                <div
+                  className="snx-stagger-cinema"
+                  style={{ "--snx-stagger-step": "95ms" } as React.CSSProperties}
+                >
                 <span className="inline-flex rounded-full bg-[#EFEAFE] px-3 py-1 text-[11px] font-bold text-[#653EE6] dark:bg-[#1D183D] dark:text-[#C4B5FD] sm:px-3.5 sm:text-xs">
                   Why Choose ScholoNix?
                 </span>
@@ -338,7 +355,8 @@ export function WhyScholoNixSection() {
                     );
                   })}
                 </div>
-              </div>
+                </div>
+              </ScrollReveal>
             </div>
           </div>
         </div>

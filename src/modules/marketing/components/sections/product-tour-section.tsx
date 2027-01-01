@@ -46,8 +46,13 @@ export function ProductTourSection() {
           {/* 1. Left Top: Pill + Heading + Description + 2×2 Feature Selectors */}
           <ScrollReveal
             direction="left"
-            className="space-y-6 lg:col-start-1 lg:row-start-1 lg:self-end"
+            durationMs={800}
+            className="lg:col-start-1 lg:row-start-1 lg:self-end"
           >
+            <div
+              className="snx-stagger-cinema space-y-6"
+              style={{ "--snx-stagger-step": "90ms" } as React.CSSProperties}
+            >
             {/* Lavender Pill Badge */}
             <div className="snx-badge-shimmer inline-flex items-center gap-2 rounded-full border border-[#DDD6FE]/70 bg-[#EFEAFE] px-4 py-1.5 text-sm font-semibold text-[#653EE6] dark:border-[#3D3170] dark:bg-[#1D183D] dark:text-[#C4B5FD]">
               <Sparkles className="h-4 w-4 animate-dot-pulse" aria-hidden="true" />
@@ -119,16 +124,20 @@ export function ProductTourSection() {
                 );
               })}
             </div>
+            </div>
           </ScrollReveal>
 
           {/* 2. Right Side: Interactive Lavender Workflow Diagram (spans rows 1–2 on desktop, second on mobile) */}
           <ScrollReveal
-            direction="scale"
-            delayMs={90}
+            direction="depth"
+            delayMs={130}
+            durationMs={880}
             className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center"
           >
-            <div key={activeId} className="snx-panel-swap">
-              <StudioWorkflowDiagram workflow={activeWorkflow} />
+            <div className="snx-scroll-media">
+              <div key={activeId} className="snx-panel-swap">
+                <StudioWorkflowDiagram workflow={activeWorkflow} />
+              </div>
             </div>
           </ScrollReveal>
 

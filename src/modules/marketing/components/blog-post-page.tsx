@@ -1,40 +1,15 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState } from "react";
+import type { Route } from "next";
 import Link from "next/link";
-import {
-  GraduationCap,
-  ArrowRight,
-  BookOpen,
-  Calendar,
-  Home,
-  ChevronRight,
-  ChevronDown,
-  Bookmark,
-  Share2,
-  CheckCircle2,
-  Mail,
-  ListOrdered,
-  BookMarked,
-  Settings,
-  Users,
-  BarChart3,
-  Heart,
-  CornerDownRight,
-  MessageSquare,
-  Sparkles,
-  Linkedin,
-  Facebook,
-  Twitter,
-  Link2,
-  ArrowLeft,
-} from "lucide-react";
-import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
+import { ArrowLeft, ArrowRight, Check, Clock, Copy } from "lucide-react";
+import type { BlogPostData } from "../data/blog-data";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
-import { WebsiteActionLink } from "./website-action-link";
-import { SchoolIllustration } from "@/modules/schools/components/school-illustration";
-import type { BlogPostData } from "../data/blog-data";
+import { MarketingPageHero } from "./marketing-page-hero";
+import { ScrollReveal } from "./scroll-reveal";
+import { FinalCtaSection } from "./sections/final-cta-section";
 
 interface BlogPostPageProps {
   post: BlogPostData;
@@ -49,817 +24,196 @@ export function BlogPostPage({
   prevPost,
   nextPost,
 }: BlogPostPageProps) {
-  const [isSaved, setIsSaved] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [mobileTocOpen, setMobileTocOpen] = useState(false);
-  const [activeHeading, setActiveHeading] = useState<string>(
-    post.tableOfContents[0]?.id || "intro"
-  );
-  const [subscriberEmail, setSubscriberEmail] = useState("");
-  const [isSubscribing, setIsSubscribing] = useState(false);
-  const [isSubscribed, setIsSubscribed] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  // Dynamic comments state
-  const [comments, setComments] = useState(post.comments);
-  const [newCommentText, setNewCommentText] = useState("");
-  const [likedComments, setLikedComments] = useState<Record<string, boolean>>({});
-
-  // Show temporary toast
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 2800);
-  };
-
-  // Save / Bookmark toggle
-  const handleToggleSave = () => {
-    setIsSaved((prev) => {
-      const next = !prev;
-      showToast(next ? "Article saved to your reading list!" : "Article removed from saved");
-      return next;
-    });
-  };
-
-  // Share link handler
-  const handleShare = async () => {
-    if (typeof window !== "undefined") {
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: post.title,
-            text: post.subtitle,
-            url: window.location.href,
-          });
-          return;
-        } catch {
-          // Fallback to clipboard
-        }
-      }
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        showToast("Link copied to clipboard!");
-      } catch {
-        showToast("Link copied!");
-      }
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore clipboard failures
     }
   };
-
-  // Like comment handler
-  const handleLikeComment = (commentId: string) => {
-    setLikedComments((prev) => {
-      const currentlyLiked = prev[commentId];
-      const nextLiked = !currentlyLiked;
-      setComments((all) =>
-        all.map((c) =>
-          c.id === commentId ? { ...c, likes: c.likes + (nextLiked ? 1 : -1) } : c
-        )
-      );
-      return { ...prev, [commentId]: nextLiked };
-    });
-  };
-
-  // Add new comment
-  const handlePostComment = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newCommentText.trim()) return;
-
-    const newComment = {
-      id: `user-${Date.now()}`,
-      author: "You (Educator)",
-      initials: "ME",
-      date: "Just now",
-      content: newCommentText.trim(),
-      likes: 1,
-    };
-
-    setComments((prev) => [newComment, ...prev]);
-    setNewCommentText("");
-    showToast("🎉 Your comment has been posted!");
-  };
-
-  // Newsletter subscribe
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!subscriberEmail || !subscriberEmail.includes("@")) {
-      showToast("Please enter a valid email address.");
-      return;
-    }
-    setIsSubscribing(true);
-    setTimeout(() => {
-      setIsSubscribing(false);
-      setIsSubscribed(true);
-      showToast("🎉 Thank you for subscribing to our blog updates!");
-    }, 800);
-  };
-
-  // Scrollspy observer for Table of Contents
-  useEffect(() => {
-    const handleScroll = () => {
-      const headings = post.tableOfContents.map((item) => document.getElementById(item.id));
-      const scrollPosition = window.scrollY + 200;
-
-      for (let i = headings.length - 1; i >= 0; i--) {
-        const heading = headings[i];
-        const tocItem = post.tableOfContents[i];
-        if (heading && tocItem && heading.offsetTop <= scrollPosition) {
-          setActiveHeading(tocItem.id);
-          break;
-        }
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [post.tableOfContents]);
-
-  const articleRef = useRef<HTMLElement>(null);
-  const sidebarRef = useRef<HTMLElement>(null);
-
-  // Auto-scroll the right sidebar in sync with page/article scrolling without a visible scrollbar
-  useEffect(() => {
-    const sidebar = sidebarRef.current;
-    const article = articleRef.current;
-    if (!sidebar || !article) return;
-
-    let ticking = false;
-
-    const syncSidebarScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const maxSidebarScroll = sidebar.scrollHeight - sidebar.clientHeight;
-          if (maxSidebarScroll > 0) {
-            const articleRect = article.getBoundingClientRect();
-            const articleTop = articleRect.top + window.scrollY;
-            const articleHeight = articleRect.height;
-            const windowHeight = window.innerHeight;
-
-            const startY = articleTop - 100;
-            const endY = articleTop + articleHeight - windowHeight;
-            const totalDistance = endY - startY;
-
-            if (totalDistance > 0) {
-              const currentY = window.scrollY - startY;
-              const progress = Math.max(0, Math.min(1, currentY / totalDistance));
-              sidebar.scrollTop = progress * maxSidebarScroll;
-            }
-          }
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    window.addEventListener("scroll", syncSidebarScroll, { passive: true });
-    window.addEventListener("resize", syncSidebarScroll, { passive: true });
-    syncSidebarScroll();
-
-    return () => {
-      window.removeEventListener("scroll", syncSidebarScroll);
-      window.removeEventListener("resize", syncSidebarScroll);
-    };
-  }, []);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip text-[#1E293B] dark:text-[#F8FAFC]">
-      {/* Luminous Atmospheric Aurora & Wave Background with rich contrast */}
-      <AtmosphericBackground />
-
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-xl border border-[#7A38E5]/40 bg-white/98 dark:bg-[#0F172A]/98 px-4 py-3 text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC] shadow-xl backdrop-blur-md transition-all animate-in fade-in slide-in-from-bottom-3">
-          <Sparkles className="h-4 w-4 text-[#7A38E5] dark:text-[#B99BFF]" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
-      {/* =========================================================================
-          1. HEADER / NAVBAR
-          ========================================================================= */}
+    <div className="relative min-h-screen overflow-x-clip bg-white text-[#2f1c6a] transition-colors duration-200 dark:bg-[#07091A] dark:text-[#F8FAFF]">
       <MarketingHeader />
 
-      <main className="relative z-10 mx-auto max-w-7xl px-4 py-4 sm:px-4 sm:py-4 lg:px-4">
-        {/* =========================================================================
-            2. BREADCRUMBS
-            ========================================================================= */}
-        <nav
-          aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#6B7280] dark:text-[#A5ACD2] pb-4"
+      <main id="main-content">
+        <MarketingPageHero
+          badge={`Blog · ${post.categoryName}`}
+          title={post.title}
+          description={post.subtitle}
+          compact
         >
-          <Link
-            href="/"
-            className="flex items-center gap-1 text-[#475569] dark:text-[#CBD5E1] transition hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-          >
-            <Home className="h-3.5 w-3.5" />
-          </Link>
-          <ChevronRight className="h-3 w-3 text-[#A0A4C0] dark:text-[#94A3B8]" />
-          <Link href="/blog" className="transition hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]">
-            Blog
-          </Link>
-          <ChevronRight className="h-3 w-3 text-[#A0A4C0] dark:text-[#94A3B8]" />
-          <Link
-            href={`/blog?category=${post.categoryId}`}
-            className="transition hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-          >
-            {post.categoryName}
-          </Link>
-          <ChevronRight className="h-3 w-3 text-[#A0A4C0] dark:text-[#94A3B8]" />
-          <span className="text-[#0F172A] dark:text-[#F8FAFC] font-bold truncate max-w-xs sm:max-w-md">
-            {post.title}
-          </span>
-        </nav>
-
-        {/* =========================================================================
-            3. MAIN ARTICLE GRID (8 cols Left / 4 cols Right)
-            ========================================================================= */}
-        <div className="grid gap-4 lg:grid-cols-12 lg:gap-4">
-          {/* =======================================================================
-              LEFT CONTENT (Article Header, Cover, Content, Previous/Next, Comments)
-              ======================================================================= */}
-          <article ref={articleRef} className="space-y-4 lg:col-span-8">
-            {/* Category Tag */}
-            <div>
-              <span className="inline-block rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] px-3.5 py-1 text-xs font-extrabold text-[#7A38E5] dark:text-[#C4B5FD] shadow-xs">
-                {post.categoryName}
-              </span>
-            </div>
-
-            {/* Title & Subtitle */}
-            <div className="space-y-3">
-              <h1 className="text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-4xl lg:text-5xl lg:leading-[1.18]">
-                {post.title}
-              </h1>
-              <p className="text-sm font-medium leading-relaxed text-[#475569] dark:text-[#CBD5E1] sm:text-base">
-                {post.subtitle}
-              </p>
-            </div>
-
-            {/* Author Row & Save/Share Buttons */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-y border-[#EAEFF8] dark:border-[#252A4E] py-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#7A38E5] via-[#7A38E5] to-[#29D8F5] text-sm font-bold text-white shadow-xs">
-                  {post.author.initials}
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                    {post.author.name}
-                  </div>
-                  <div className="text-xs font-medium text-[#7C829E] dark:text-[#94A3B8]">
-                    {post.author.date} &bull; {post.author.readTime}
-                  </div>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleToggleSave}
-                  className={`flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-all ${
-                    isSaved
-                      ? "border-[#7A38E5] dark:border-[#1FA2FF] bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]"
-                      : "border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] text-[#475569] dark:text-[#CBD5E1] hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-                  }`}
-                >
-                  <Bookmark
-                    className={`h-4 w-4 ${isSaved ? "fill-[#7A38E5] text-[#7A38E5] dark:text-[#C4B5FD]" : ""}`}
-                  />
-                  <span>{isSaved ? "Saved" : "Save"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className="flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-3.5 py-2 text-xs font-bold text-[#475569] dark:text-[#CBD5E1] transition-all hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-                >
-                  <Share2 className="h-4 w-4" />
-                  <span>Share</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Large Cover Hero Artwork */}
-            <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-gradient-to-br from-[#EFFAFF] dark:from-[#122440] via-[#F6F2FF] dark:via-[#221A44] to-[#F5F3FF] dark:to-[#201C45] p-4 sm:p-4 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
-              <div className="mx-auto max-w-lg">
-                <SchoolIllustration />
-              </div>
-            </div>
-
-            {/* Introduction Lead */}
-            <div className="text-base font-medium leading-relaxed text-[#374151] dark:text-[#E2E6FF]">
-              <p>{post.content.intro}</p>
-            </div>
-
-            {/* Mobile Table of Contents (Inline, Collapsible, Static) */}
-            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-sm lg:hidden">
-              <button
-                type="button"
-                onClick={() => setMobileTocOpen((prev) => !prev)}
-                className="flex w-full items-center justify-between text-left"
-                aria-expanded={mobileTocOpen}
-              >
-                <div className="flex items-center gap-2">
-                  <ListOrdered className="h-4 w-4 text-[#7A38E5] dark:text-[#B99BFF]" />
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC]">
-                    Table of Contents
-                  </span>
-                  <span className="rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] px-2 py-0.5 text-[10px] font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
-                    {post.tableOfContents.length} sections
-                  </span>
-                </div>
-                <ChevronDown
-                  className={`h-4 w-4 text-[#7A38E5] dark:text-[#B99BFF] transition-transform duration-200 ${
-                    mobileTocOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-              {mobileTocOpen && (
-                <nav className="mt-3 space-y-1.5 border-t border-[#F6F2FF] dark:border-[#342B61] pt-3">
-                  {post.tableOfContents.map((item) => {
-                    const isActive = activeHeading === item.id;
-                    return (
-                      <a
-                        key={item.id}
-                        href={`#${item.id}`}
-                        onClick={() => setActiveHeading(item.id)}
-                        className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                          isActive
-                            ? "bg-[#F6F2FF] dark:bg-[#1D1538] font-bold text-[#7A38E5] dark:text-[#C4B5FD]"
-                            : "text-[#475569] dark:text-[#CBD5E1] hover:bg-[#F8FAFC] dark:hover:bg-[#1E2248] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-                        }`}
-                      >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            isActive ? "bg-[#7A38E5]" : "bg-[#CBD5E1] dark:bg-[#3A406D]"
-                          }`}
-                        />
-                        <span>{item.title}</span>
-                      </a>
-                    );
-                  })}
-                </nav>
-              )}
-            </div>
-
-            {/* Section 1 */}
-            <section id="what-is-digital-transformation" className="space-y-3 pt-2">
-              <h2 className="text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                {post.content.section1.heading}
-              </h2>
-              <p className="text-sm font-medium leading-relaxed text-[#475569] dark:text-[#CBD5E1] sm:text-base">
-                {post.content.section1.text}
-              </p>
-            </section>
-
-            {/* Key Benefits for Schools Box */}
-            <section
-              id="key-benefits-for-schools"
-              className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/70 dark:to-[#1D1538]/75 p-4 sm:p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm"
+          <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#DDD6FE]">
+            <Link
+              href="/blog"
+              className="snx-tap inline-flex h-10 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-sm text-white hover:bg-white/18"
             >
-              <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
-                  <Sparkles className="h-4 w-4" />
-                </div>
-                <h3 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {post.content.benefitsHeading}
-                </h3>
-              </div>
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>All Articles</span>
+            </Link>
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              {post.author.readTime}
+            </span>
+            <span>·</span>
+            <span>{post.author.date}</span>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="snx-tap inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/8 px-3.5 text-white hover:bg-white/16"
+            >
+              {copied ? <Check className="h-3.5 w-3.5 text-[#4ADE80]" /> : <Copy className="h-3.5 w-3.5" />}
+              <span>{copied ? "Copied" : "Share"}</span>
+            </button>
+          </div>
+        </MarketingPageHero>
 
-              <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-4">
-                {post.content.benefits.map((b, idx) => (
-                  <div
-                    key={idx}
-                    className="flex flex-col items-center rounded-xl border border-[#E4D8FD]/60 dark:border-[#4C2C96]/70 bg-white/90 dark:bg-[#0F172A]/90 p-3.5 text-center shadow-xs transition hover:bg-white dark:hover:bg-[#1C2042] hover:border-[#7A38E5] dark:hover:border-[#1FA2FF]"
-                  >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60">
-                      {b.iconType === "settings" && <Settings className="h-5 w-5" />}
-                      {b.iconType === "graduation" && <GraduationCap className="h-5 w-5" />}
-                      {b.iconType === "users" && <Users className="h-5 w-5" />}
-                      {b.iconType === "chart" && <BarChart3 className="h-5 w-5" />}
-                    </div>
-                    <span className="mt-2 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-tight">
-                      {b.title}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Section 2: Step-by-Step Guide */}
-            <section id="step-by-step-guide" className="space-y-4 pt-2">
-              <h2 className="text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                {post.content.section2.heading}
-              </h2>
-
-              <div className="space-y-4">
-                {post.content.section2.steps.map((step) => (
-                  <div
-                    key={step.number}
-                    className="flex items-start gap-4 rounded-xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122,56,229,0.12)]"
-                  >
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-sm font-extrabold text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60">
-                      {step.number}
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-tight">
-                        {step.title}
-                      </h4>
-                      <p className="mt-1 text-xs font-medium leading-relaxed text-[#475569] dark:text-[#CBD5E1] sm:text-sm">
-                        {step.description}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Conclusion */}
-            <section id="conclusion" className="space-y-3 pt-2">
-              <h2 className="text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                {post.content.conclusion.heading}
-              </h2>
-              <p className="text-sm font-medium leading-relaxed text-[#475569] dark:text-[#CBD5E1] sm:text-base">
-                {post.content.conclusion.text}
+        <section className="bg-[#f4f5ff] py-14 dark:bg-[#0B0E23] sm:py-20">
+          <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+            <article className="space-y-8 rounded-[28px] border border-[#e2e0ef] bg-white p-6 shadow-sm dark:border-[#29304D] dark:bg-[#11152D] sm:p-10 lg:col-span-8">
+              <p className="text-base leading-[1.8] text-[#334155] dark:text-[#CBD5E1] sm:text-lg">
+                {post.content.intro}
               </p>
-            </section>
 
-            {/* Tags & Social Share Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#EAEFF8] dark:border-[#252A4E] pt-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Tags:</span>
-                {post.tags.map((tag) => (
-                  <Link
-                    key={tag}
-                    href={`/blog?search=${encodeURIComponent(tag)}`}
-                    className="rounded-full bg-[#F1F3FB] dark:bg-[#1B1F40] px-3 py-1 text-xs font-semibold text-[#475569] dark:text-[#CBD5E1] transition hover:bg-[#F6F2FF] dark:hover:bg-[#2E245E] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-                  >
-                    {tag}
-                  </Link>
-                ))}
-              </div>
-
-              {/* Social Share Icons */}
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Share:</span>
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E2E8F0] dark:border-[#334155] text-[#475569] dark:text-[#CBD5E1] transition hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-                  title="Share on LinkedIn"
-                  aria-label="Share on LinkedIn"
-                >
-                  <Linkedin className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E2E8F0] dark:border-[#334155] text-[#475569] dark:text-[#CBD5E1] transition hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-                  title="Share on Facebook"
-                  aria-label="Share on Facebook"
-                >
-                  <Facebook className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E2E8F0] dark:border-[#334155] text-[#475569] dark:text-[#CBD5E1] transition hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-                  title="Share on X"
-                  aria-label="Share on X"
-                >
-                  <Twitter className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-[#E2E8F0] dark:border-[#334155] text-[#475569] dark:text-[#CBD5E1] transition hover:bg-[#F6F2FF] dark:hover:bg-[#1D1538] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-                  title="Copy Link"
-                  aria-label="Copy Link"
-                >
-                  <Link2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Previous & Next Article Cards */}
-            <div className="grid gap-4 sm:grid-cols-2 pt-2">
-              {prevPost ? (
-                <Link
-                  href={`/blog/${prevPost.slug}`}
-                  className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122,56,229,0.12)]"
-                >
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
-                    <ArrowLeft className="h-3.5 w-3.5 transition group-hover:-translate-x-1" />
-                    <span>Previous Article</span>
-                  </div>
-                  <span className="mt-2 text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] group-hover:text-[#7A38E5] dark:group-hover:text-[#C4B5FD] transition line-clamp-2">
-                    {prevPost.title}
-                  </span>
-                </Link>
-              ) : (
-                <div />
-              )}
-
-              {nextPost ? (
-                <Link
-                  href={`/blog/${nextPost.slug}`}
-                  className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 text-right shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_12px_28px_rgba(122,56,229,0.12)]"
-                >
-                  <div className="flex items-center justify-end gap-1.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
-                    <span>Next Article</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
-                  </div>
-                  <span className="mt-2 text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] group-hover:text-[#7A38E5] dark:group-hover:text-[#C4B5FD] transition line-clamp-2">
-                    {nextPost.title}
-                  </span>
-                </Link>
-              ) : (
-                <div />
-              )}
-            </div>
-
-            {/* Author Bio Card */}
-            <div className="flex items-start gap-4 rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F3EEFF]/80 dark:to-[#221C4A]/80 p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#7A38E5] to-[#29D8F5] text-base font-bold text-white shadow-md">
-                {post.author.initials}
-              </div>
-              <div className="space-y-1.5">
-                <div className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {post.author.name}
-                </div>
-                <div className="text-xs font-semibold text-[#7A38E5] dark:text-[#C4B5FD]">
-                  {post.author.role}
-                </div>
-                <p className="text-xs font-medium leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
-                  {post.author.bio}
+              <div className="border-t border-[#EEF0F7] pt-7 dark:border-[#222845]">
+                <h2 className="text-2xl font-bold text-[#24184d] dark:text-[#F8FAFF]">
+                  {post.content.section1.heading}
+                </h2>
+                <p className="mt-3 text-[15.5px] leading-[1.8] text-[#475569] dark:text-[#CBD5E1]">
+                  {post.content.section1.text}
                 </p>
               </div>
-            </div>
 
-            {/* ===================================================================
-                COMMENTS SECTION
-                =================================================================== */}
-            <section className="space-y-4 border-t border-[#EAEFF8] dark:border-[#252A4E] pt-4">
-              <div className="flex items-center gap-2">
-                <MessageSquare className="h-5 w-5 text-[#7A38E5] dark:text-[#C4B5FD]" />
-                <h3 className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  Comments ({comments.length})
-                </h3>
-              </div>
-
-              {/* Comments List */}
-              <div className="space-y-4">
-                {comments.map((comment) => (
-                  <div
-                    key={comment.id}
-                    className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 sm:p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition hover:border-[#7A38E5] dark:hover:border-[#1FA2FF]"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
-                          {comment.initials}
-                        </div>
+              {post.content.section2.steps.length > 0 && (
+                <div className="border-t border-[#EEF0F7] pt-7 dark:border-[#222845]">
+                  <h2 className="text-2xl font-bold text-[#24184d] dark:text-[#F8FAFF]">
+                    {post.content.section2.heading}
+                  </h2>
+                  <ol className="mt-5 space-y-3">
+                    {post.content.section2.steps.map((step) => (
+                      <li
+                        key={step.number}
+                        className="flex items-start gap-3.5 rounded-[16px] border border-[#EEF0F7] bg-[#F8F9FF] p-4 dark:border-[#252C49] dark:bg-[#151933]"
+                      >
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#673de6] text-xs font-bold tabular-nums text-white">
+                          {step.number}
+                        </span>
                         <div>
-                          <div className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                            {comment.author}
-                          </div>
-                          <div className="text-[11px] font-medium text-[#7C829E] dark:text-[#94A3B8]">
-                            {comment.date}
-                          </div>
+                          <h3 className="text-sm font-bold text-[#24184d] dark:text-[#F8FAFF]">
+                            {step.title}
+                          </h3>
+                          <p className="mt-1 text-sm leading-relaxed text-[#475569] dark:text-[#A5B0C8]">
+                            {step.description}
+                          </p>
                         </div>
-                      </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
 
-                      {/* Heart Like Button */}
-                      <button
-                        type="button"
-                        onClick={() => handleLikeComment(comment.id)}
-                        className={`flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold transition ${
-                          likedComments[comment.id]
-                            ? "border-rose-300 dark:border-rose-700/70 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400"
-                            : "border-[#E2E8F0] dark:border-[#334155] text-[#7C829E] dark:text-[#94A3B8] hover:border-rose-300 dark:hover:border-rose-600 hover:text-rose-600 dark:hover:text-rose-300"
-                        }`}
-                      >
-                        <Heart
-                          className={`h-3.5 w-3.5 ${
-                            likedComments[comment.id] ? "fill-rose-500 text-rose-500 dark:text-rose-400" : ""
-                          }`}
-                        />
-                        <span>{comment.likes}</span>
-                      </button>
-                    </div>
+              <div className="rounded-[20px] border border-[#DDD6FE] bg-[#F5F2FF] p-6 dark:border-[#3D3170] dark:bg-[#1D183D]">
+                <h2 className="text-lg font-bold text-[#2f1c6a] dark:text-[#F8FAFF]">
+                  {post.content.conclusion.heading}
+                </h2>
+                <p className="mt-2 text-sm leading-[1.75] text-[#475569] dark:text-[#CBD5E1]">
+                  {post.content.conclusion.text}
+                </p>
+              </div>
 
-                    <p className="mt-3 text-xs sm:text-sm font-medium leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
-                      {comment.content}
+              {post.tags.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {post.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full bg-[#EFEAFE] px-3 py-1 text-xs font-semibold text-[#653EE6] dark:bg-[#1D183D] dark:text-[#C4B5FD]"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {(prevPost || nextPost) && (
+                <div className="grid grid-cols-1 gap-3 border-t border-[#EEF0F7] pt-6 dark:border-[#222845] sm:grid-cols-2">
+                  {prevPost ? (
+                    <Link
+                      href={`/blog/${prevPost.slug}` as Route}
+                      className="rounded-[14px] border border-[#e2e0ef] p-4 hover:border-[#673de6] dark:border-[#29304D]"
+                    >
+                      <span className="text-xs font-semibold text-[#64748B]">Previous</span>
+                      <p className="mt-1 text-sm font-bold text-[#24184d] dark:text-[#F8FAFF]">
+                        {prevPost.title}
+                      </p>
+                    </Link>
+                  ) : (
+                    <div />
+                  )}
+                  {nextPost && (
+                    <Link
+                      href={`/blog/${nextPost.slug}` as Route}
+                      className="rounded-[14px] border border-[#e2e0ef] p-4 text-right hover:border-[#673de6] dark:border-[#29304D]"
+                    >
+                      <span className="text-xs font-semibold text-[#64748B]">Next</span>
+                      <p className="mt-1 text-sm font-bold text-[#24184d] dark:text-[#F8FAFF]">
+                        {nextPost.title}
+                      </p>
+                    </Link>
+                  )}
+                </div>
+              )}
+            </article>
+
+            <aside className="space-y-6 lg:col-span-4">
+              <div className="rounded-[24px] border border-[#e2e0ef] bg-white p-6 dark:border-[#29304D] dark:bg-[#11152D]">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#673de6] text-sm font-bold text-white">
+                    {post.author.initials}
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-[#24184d] dark:text-[#F8FAFF]">
+                      {post.author.name}
                     </p>
-
-                    <div className="mt-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setNewCommentText(`@${comment.author} `);
-                          showToast(`Replying to ${comment.author}`);
-                        }}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7A38E5] dark:text-[#C4B5FD] hover:underline"
-                      >
-                        <CornerDownRight className="h-3 w-3" />
-                        <span>Reply</span>
-                      </button>
-                    </div>
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      {post.author.role}
+                    </p>
                   </div>
-                ))}
-              </div>
-
-              {/* Add a Comment Form */}
-              <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
-                <h4 className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">Add a Comment</h4>
-                <form onSubmit={handlePostComment} className="mt-3 space-y-3">
-                  <textarea
-                    rows={3}
-                    value={newCommentText}
-                    onChange={(e) => setNewCommentText(e.target.value)}
-                    placeholder="Write your comment..."
-                    className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] p-3 text-xs sm:text-sm font-medium text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:ring-2 focus:ring-[#7A38E5]/15"
-                  />
-                  <div className="flex justify-end">
-                    <button
-                      type="submit"
-                      disabled={!newCommentText.trim()}
-                      className="rounded-xl bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-md transition hover:scale-105 active:scale-95 disabled:opacity-50"
-                    >
-                      Post Comment
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </section>
-          </article>
-
-          {/* =======================================================================
-              RIGHT SIDEBAR: Table of Contents, Related Articles, Newsletter, CTA
-              ======================================================================= */}
-          <aside ref={sidebarRef} className="space-y-4 lg:col-span-4 lg:self-start lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-            {/* Widget 1: Table of Contents */}
-            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
-              <div className="flex items-center gap-2">
-                <ListOrdered className="h-4 w-4 text-[#7A38E5] dark:text-[#B99BFF]" />
-                <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  Table of Contents
-                </h3>
-              </div>
-
-              <nav className="mt-4 space-y-2">
-                {post.tableOfContents.map((item) => {
-                  const isActive = activeHeading === item.id;
-                  return (
-                    <a
-                      key={item.id}
-                      href={`#${item.id}`}
-                      onClick={() => setActiveHeading(item.id)}
-                      className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${
-                        isActive
-                          ? "bg-[#F6F2FF] dark:bg-[#1D1538] font-bold text-[#7A38E5] dark:text-[#C4B5FD]"
-                          : "text-[#475569] dark:text-[#CBD5E1] hover:bg-[#F8FAFC] dark:hover:bg-[#1E2248] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD]"
-                      }`}
-                    >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full transition-all ${
-                          isActive ? "bg-[#7A38E5] scale-125" : "bg-[#CBD5E1] dark:bg-[#3A406D]"
-                        }`}
-                      />
-                      <span>{item.title}</span>
-                    </a>
-                  );
-                })}
-              </nav>
-            </div>
-
-            {/* Widget 2: Related Articles */}
-            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
-              <div className="flex items-center gap-2">
-                <BookMarked className="h-4 w-4 text-[#7A38E5] dark:text-[#B99BFF]" />
-                <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  Related Articles
-                </h3>
-              </div>
-
-              <div className="mt-4 space-y-3.5">
-                {relatedPosts.map((item) => (
-                  <Link
-                    key={item.id}
-                    href={`/blog/${item.slug}`}
-                    className="group flex items-start gap-3 rounded-xl p-2 transition hover:bg-[#F6F2FF] dark:hover:bg-[#221D45]"
-                  >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] transition-transform group-hover:scale-105">
-                      <BookOpen className="h-5 w-5" />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] group-hover:text-[#7A38E5] dark:group-hover:text-[#C4B5FD] transition-colors line-clamp-2 leading-snug">
-                        {item.title}
-                      </span>
-                      <span className="mt-1 text-[11px] font-medium text-[#7C829E] dark:text-[#94A3B8]">
-                        {item.author.date} &bull; {item.author.readTime}
-                      </span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            {/* Widget 3: Subscribe to Our Blog */}
-            <div className="rounded-[22px] border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
-                  <Mail className="h-4 w-4" />
                 </div>
-                <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  Subscribe to Our Blog
-                </h3>
               </div>
 
-              <p className="mt-2 text-xs font-medium leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
-                Get the latest articles, tips and resources delivered to your inbox.
-              </p>
-
-              <form onSubmit={handleSubscribe} className="mt-3">
-                <div className="relative flex items-center rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] p-1 shadow-xs transition-all focus-within:border-[#7A38E5] dark:focus-within:border-[#1FA2FF]">
-                  <input
-                    type="email"
-                    value={subscriberEmail}
-                    onChange={(e) => setSubscriberEmail(e.target.value)}
-                    placeholder="Enter your email"
-                    className="w-full bg-transparent px-2.5 text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] outline-none"
-                    disabled={isSubscribed}
-                  />
-                  <button
-                    type="submit"
-                    disabled={isSubscribing || isSubscribed}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-r from-[#7A38E5] to-[#7A38E5] text-white shadow-xs transition-transform hover:scale-105 active:scale-95 disabled:opacity-60"
-                    aria-label="Subscribe"
-                  >
-                    {isSubscribing ? (
-                      <span className="h-3 w-3 animate-spin rounded-full border-2 border-white dark:border-[#334155] border-t-transparent" />
-                    ) : isSubscribed ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-white" />
-                    ) : (
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    )}
-                  </button>
+              {relatedPosts.length > 0 && (
+                <div className="rounded-[24px] border border-[#e2e0ef] bg-white p-6 dark:border-[#29304D] dark:bg-[#11152D]">
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-[#673de6] dark:text-[#A78BFA]">
+                    More to Read
+                  </h2>
+                  <ul className="mt-4 space-y-2.5">
+                    {relatedPosts.map((rel) => (
+                      <li key={rel.id}>
+                        <Link
+                          href={`/blog/${rel.slug}` as Route}
+                          className="group flex items-start justify-between gap-2 rounded-[12px] p-2.5 text-sm font-semibold text-[#24184d] hover:bg-[#F5F2FF] hover:text-[#673de6] dark:text-[#CBD5E1] dark:hover:bg-[#181D3A]"
+                        >
+                          <span>{rel.title}</span>
+                          <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-[#673de6]" aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                {isSubscribed && (
-                  <p className="mt-2 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                    &check; You are subscribed to updates!
-                  </p>
-                )}
-              </form>
-            </div>
+              )}
+            </aside>
+          </div>
+        </section>
 
-            {/* Widget 4: See It in Action (CTA Card) */}
-            <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 bg-gradient-to-b from-[#1FA2FF] via-[#7A38E5] to-[#7A38E5] p-4 text-center text-white shadow-xl shadow-[#7A38E5]/20">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white backdrop-blur-md">
-                <Calendar className="h-3.5 w-3.5" />
-                <span>See It in Action</span>
-              </div>
-
-              <p className="mt-3 text-xs font-medium text-white/90 leading-relaxed">
-                Book a personalized demo and discover how ScholoNix can work for your school.
-              </p>
-
-              <div className="mt-4">
-                <WebsiteActionLink
-                  action="register"
-                  href="/register?step=1"
-                  fallbackHref="/contact?intent=demo"
-                  fallbackLabel="Book a Demo"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-white dark:bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-md transition-all hover:bg-[#F6F2FF] dark:hover:bg-[#241E4A] hover:scale-105"
-                >
-                  <span>Book a Demo</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </WebsiteActionLink>
-              </div>
-
-              {/* Laptop Graphic */}
-              <div className="mt-4 flex justify-center">
-                <svg viewBox="0 0 200 120" className="w-44 h-auto drop-shadow-lg" fill="none">
-                  <rect x="25" y="15" width="150" height="90" rx="8" fill="#FFFFFF" />
-                  <rect x="32" y="22" width="136" height="76" rx="4" fill="#F8FAFC" />
-                  {/* Rising bars */}
-                  <rect x="45" y="60" width="10" height="30" rx="2" fill="#C4B5FD" />
-                  <rect x="62" y="50" width="10" height="40" rx="2" fill="#29D8F5" />
-                  <rect x="79" y="38" width="10" height="52" rx="2" fill="#1FA2FF" />
-                  <rect x="96" y="44" width="10" height="46" rx="2" fill="#7A38E5" />
-                  <rect x="113" y="30" width="10" height="60" rx="2" fill="#6528C8" />
-                  <rect x="130" y="25" width="10" height="65" rx="2" fill="#4C1D95" />
-                  {/* Base */}
-                  <path d="M10 105 L190 105 L175 114 L25 114 Z" fill="#E2E8F0" />
-                </svg>
-              </div>
-            </div>
-          </aside>
-        </div>
+        <ScrollReveal direction="scale">
+          <FinalCtaSection />
+        </ScrollReveal>
       </main>
 
-      {/* =========================================================================
-          4. FOOTER (Matching Site Standards)
-          ========================================================================= */}
       <MarketingFooter />
     </div>
   );

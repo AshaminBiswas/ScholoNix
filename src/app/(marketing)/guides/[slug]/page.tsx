@@ -1,108 +1,67 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GuideDetailPage } from "@/modules/marketing/components/guide-detail-page";
-import {
-  getAllGuideSlugs,
-  getGuideBySlug,
-  ALL_GUIDES,
-} from "@/modules/marketing/data/guides-data";
+import type { GuideItem } from "@/modules/marketing/data/guides-data";
+import { websiteCmsService } from "@/server/platform/website-cms-service";
+import type { CmsGuideItem } from "@/modules/platform/website-cms-types";
+
+export const revalidate = 60;
 
 interface PageProps {
-  params: Promise<{
-    slug: string;
-  }>;
+  params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  const slugs = getAllGuideSlugs();
-  return slugs.map((slug) => ({
-    slug,
-  }));
+function mapCmsToGuide(item: CmsGuideItem): GuideItem {
+  return {
+    id: item.id,
+    slug: item.slug,
+    title: item.title,
+    description: item.description,
+    category: item.categoryName,
+    categoryId: item.categoryId,
+    readingTime: item.readingTime,
+    badgeType: item.badgeType,
+    iconType: "rocket",
+    stepsCount: item.steps.length,
+    featured: item.featured,
+    popular: item.popular,
+    overview: item.overview,
+    steps: item.steps,
+  };
 }
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const guide = getGuideBySlug(slug);
-
-  if (!guide) {
-    return {
-      title: "Guide Not Found | ScholoNix",
-    };
-  }
-
+  const cms = await websiteCmsService.getPublicStore();
+  const guide = cms.guides.find((g) => g.slug === slug || g.id === slug);
+  if (!guide) return { title: "Guide Not Found | ScholoNix" };
   return {
     title: `${guide.title} | Step-by-Step Guides | ScholoNix`,
     description: guide.description,
-    alternates: {
-      canonical: `/guides/${slug}`,
-    },
-    openGraph: {
-      title: `${guide.title} | ScholoNix Guides`,
-      description: guide.description,
-      url: `/guides/${slug}`,
-      type: "article",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: guide.title,
-      description: guide.description,
-    },
+    alternates: { canonical: `/guides/${slug}` },
   };
 }
 
 export default async function DynamicGuidePage({ params }: PageProps) {
   const { slug } = await params;
-  const guide = getGuideBySlug(slug);
+  const cms = await websiteCmsService.getPublicStore();
+  const allGuides = cms.guides.map(mapCmsToGuide);
+  const index = allGuides.findIndex((g) => g.slug === slug || g.id === slug);
+  if (index === -1) notFound();
 
-  if (!guide) {
-    notFound();
-  }
-
-  // Find index in ALL_GUIDES to determine prev and next
-  const currentIndex = ALL_GUIDES.findIndex((g) => g.slug === slug);
-  const prevGuide = currentIndex > 0 ? ALL_GUIDES[currentIndex - 1] ?? null : null;
-  const nextGuide =
-    currentIndex < ALL_GUIDES.length - 1 ? ALL_GUIDES[currentIndex + 1] ?? null : null;
-
-  // Related guides in same category
-  const relatedGuides = ALL_GUIDES.filter(
-    (g) => g.categoryId === guide.categoryId && g.slug !== guide.slug
-  ).slice(0, 3);
-
-  // HowTo Structured Data for Google rich results
-  const steps = guide.steps && guide.steps.length > 0
-    ? guide.steps
-    : [
-        {
-          stepNumber: 1,
-          title: `Access ${guide.category} Module`,
-          description: `Navigate to your school admin dashboard, locate the navigation drawer on the left sidebar, and select the ${guide.category} section to begin configuration.`,
-        },
-        {
-          stepNumber: 2,
-          title: "Configure Master Settings & Parameters",
-          description: `Review the default settings for ${guide.title.toLowerCase()}. Adjust validation rules, naming conventions, and notification defaults to match your school's operating procedures.`,
-        },
-        {
-          stepNumber: 3,
-          title: "Input Data & Review Validations",
-          description: "Enter required information into the intuitive form fields or upload your formatted spreadsheet. The system performs automatic syntax and duplicate checks.",
-        },
-        {
-          stepNumber: 4,
-          title: "Publish Changes & Notify Stakeholders",
-          description: "Save and deploy the updated configuration. The cloud system securely updates all teacher, student, and parent apps in real time.",
-        },
-      ];
+  const guide = allGuides[index]!;
+  const relatedGuides = allGuides
+    .filter((g) => g.categoryId === guide.categoryId && g.slug !== guide.slug)
+    .slice(0, 3);
+  const prevGuide = index > 0 ? allGuides[index - 1] ?? null : null;
+  const nextGuide = index < allGuides.length - 1 ? allGuides[index + 1] ?? null : null;
 
   const howToSchema = {
     "@context": "https://schema.org",
     "@type": "HowTo",
     name: guide.title,
     description: guide.description,
-    step: steps.map((s) => ({
+    step: (guide.steps ?? []).map((s) => ({
       "@type": "HowToStep",
       position: s.stepNumber,
       name: s.title,

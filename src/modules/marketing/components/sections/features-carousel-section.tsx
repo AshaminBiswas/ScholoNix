@@ -438,7 +438,10 @@ export function FeaturesCarouselSection() {
     >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         {/* Centered Header */}
-        <div className="mx-auto max-w-2xl text-center">
+        <div
+          className="snx-stagger-cinema mx-auto max-w-2xl text-center"
+          style={{ "--snx-stagger-step": "90ms" } as React.CSSProperties}
+        >
           <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.09em] text-[#EEE8FF]">
             Single Stop Solution
           </span>

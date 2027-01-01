@@ -1873,6 +1873,9 @@ export const platformPlansService = {
               websiteConfig: normalizeWebsiteConfig(
                 input.websiteConfig ?? existingJson.websiteConfig,
               ),
+              ...(existingJson.websiteCms !== undefined
+                ? { websiteCms: existingJson.websiteCms }
+                : {}),
             }
           : undefined;
 

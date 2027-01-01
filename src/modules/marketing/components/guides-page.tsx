@@ -1,1046 +1,201 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useMemo, useState } from "react";
+import type { Route } from "next";
 import Link from "next/link";
-import {
-  Search,
-  ArrowRight,
-  BookOpen,
-  Headphones,
-  Rocket,
-  Settings,
-  GraduationCap,
-  IndianRupee,
-  BarChart3,
-  Link2,
-  LayoutGrid,
-  FileText,
-  Calendar,
-  X,
-  Sparkles,
-  CheckCircle2,
-  ClipboardList,
-  Users,
-  Star,
-  Send,
-  Check,
-} from "lucide-react";
-import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
+import { ArrowRight, Clock, FileText, Search, X } from "lucide-react";
+import type { CmsGuideItem } from "@/modules/platform/website-cms-types";
+import { ALL_GUIDES } from "../data/guides-data";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
-import { WebsiteActionLink } from "./website-action-link";
-import {
-  GUIDE_CATEGORIES,
-  FEATURED_GUIDE,
-  POPULAR_GUIDES,
-  ALL_GUIDES,
-  GUIDE_JOURNEYS,
-  type GuideCategory,
-  type GuideJourney,
-} from "../data/guides-data";
+import { MarketingPageHero } from "./marketing-page-hero";
+import { ScrollReveal } from "./scroll-reveal";
+import { FinalCtaSection } from "./sections/final-cta-section";
 
-// 3D Vector Hero Artwork: Laptop with Graduation Cap, Books, and Checklist
-function GuidesHeroIllustration() {
-  return (
-    <div className="relative mx-auto flex w-full max-w-lg items-center justify-center p-4">
-      {/* Ambient background glow */}
-      <div className="absolute -inset-4 rounded-full bg-gradient-to-r from-[#C4B5FD]/45 dark:from-[#7A38E5]/25 to-[#93C5FD]/40 dark:to-[#1FA2FF]/25 blur-2xl filter" />
+interface GuidesPageProps {
+  guides?: CmsGuideItem[];
+}
 
-      {/* Floating Status Badges */}
-      <div className="absolute -top-3 left-6 z-20 flex animate-bounce items-center gap-1.5 rounded-full border border-[#E4D8FD]/80 dark:border-[#4C2C96]/90 bg-white/95 dark:bg-[#0F172A]/95 px-3 py-1 shadow-md shadow-[#7A38E5]/10 backdrop-blur-md">
-        <Sparkles className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#B99BFF]" />
-        <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">28 Comprehensive Guides</span>
-      </div>
+function buildFallbackGuides(): CmsGuideItem[] {
+  return ALL_GUIDES.map((g, idx) => ({
+    id: g.id,
+    slug: g.slug,
+    categoryId: g.categoryId,
+    categoryName: g.category,
+    title: g.title,
+    description: g.description,
+    readingTime: g.readingTime,
+    badgeType: g.badgeType,
+    overview: g.overview ?? g.description,
+    steps: g.steps ?? [],
+    featured: Boolean(g.featured),
+    popular: Boolean(g.popular),
+    isPublished: true,
+    sortOrder: idx + 1,
+    updatedAt: "2027-01-01T00:00:00.000Z",
+  }));
+}
 
-      <div className="absolute -bottom-2 right-4 z-20 flex items-center gap-1.5 rounded-full border border-[#CBEBFA] dark:border-[#164E63] bg-white/95 dark:bg-[#0F172A]/95 px-3 py-1 shadow-md shadow-[#1FA2FF]/10 backdrop-blur-md">
-        <CheckCircle2 className="h-3.5 w-3.5 text-[#1FA2FF] dark:text-[#29D8F5]" />
-        <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Step-by-Step Walkthroughs</span>
-      </div>
-
-      <svg
-        viewBox="0 0 520 380"
-        className="relative z-10 h-auto w-full max-w-[460px] drop-shadow-2xl transition-transform duration-700 hover:scale-[1.02]"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <linearGradient id="laptopBezel" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#4F46E5" />
-            <stop offset="100%" stopColor="#7A38E5" />
-          </linearGradient>
-          <linearGradient id="screenGradGuides" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="100%" stopColor="#F8FAFC" />
-          </linearGradient>
-          <linearGradient id="capGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#4666E5" />
-            <stop offset="100%" stopColor="#4F46E5" />
-          </linearGradient>
-          <linearGradient id="bookPurpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#29D8F5" />
-            <stop offset="100%" stopColor="#7A38E5" />
-          </linearGradient>
-          <linearGradient id="bookCyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#29D8F5" />
-            <stop offset="100%" stopColor="#1FA2FF" />
-          </linearGradient>
-          <linearGradient id="leavesGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#34D399" />
-            <stop offset="100%" stopColor="#059669" />
-          </linearGradient>
-          <filter id="heroShadow" x="-10%" y="-10%" width="120%" height="120%">
-            <feDropShadow dx="0" dy="8" stdDeviation="10" floodColor="#7A38E5" floodOpacity="0.2" />
-          </filter>
-        </defs>
-
-        {/* Botanical Leaves - Left */}
-        <g opacity="0.85">
-          <path d="M 60 250 C 40 195, 75 160, 95 180 C 115 200, 100 240, 60 250 Z" fill="url(#leavesGrad)" />
-          <path d="M 45 230 C 25 190, 50 150, 70 170 C 85 185, 75 220, 45 230 Z" fill="url(#leavesGrad)" opacity="0.7" />
-          <path d="M 75 240 C 70 210, 80 190, 90 200 C 95 210, 85 230, 75 240 Z" fill="#10B981" opacity="0.9" />
-        </g>
-
-        {/* Botanical Leaves - Right */}
-        <g opacity="0.85">
-          <path d="M 460 230 C 485 190, 455 150, 435 170 C 415 190, 430 230, 460 230 Z" fill="url(#leavesGrad)" />
-          <path d="M 480 250 C 505 210, 480 170, 460 190 C 445 205, 455 240, 480 250 Z" fill="url(#leavesGrad)" opacity="0.7" />
-        </g>
-
-        {/* Stack of Books - Bottom Left */}
-        <g transform="translate(45, 235)">
-          <rect x="0" y="30" width="120" height="22" rx="4" fill="url(#bookCyanGrad)" filter="url(#heroShadow)" />
-          <rect x="2" y="33" width="114" height="4" rx="2" fill="#CBEBFA" opacity="0.6" />
-          <rect x="10" y="12" width="110" height="20" rx="4" fill="url(#bookPurpleGrad)" />
-          <rect x="12" y="15" width="104" height="3" rx="1.5" fill="#E4D8FD" opacity="0.6" />
-          <rect x="18" y="-4" width="95" height="18" rx="3" fill="#60A5FA" />
-          <rect x="20" y="-2" width="90" height="3" rx="1.5" fill="#DBEAFE" opacity="0.7" />
-        </g>
-
-        {/* Main Laptop Body (Center) */}
-        <g transform="translate(105, 70)">
-          <ellipse cx="155" cy="245" rx="170" ry="14" fill="#0F172A" opacity="0.12" />
-
-          {/* Lid Bezel */}
-          <rect x="30" y="10" width="250" height="170" rx="14" fill="url(#laptopBezel)" filter="url(#heroShadow)" />
-
-          {/* Screen Inner */}
-          <rect x="42" y="20" width="226" height="150" rx="8" fill="url(#screenGradGuides)" />
-
-          {/* Screen Content: Guide Book Icon & Checklist Items */}
-          <g transform="translate(54, 30)">
-            {/* Top Book Graphic inside screen */}
-            <g transform="translate(75, 10)">
-              <rect x="0" y="0" width="44" height="30" rx="4" fill="#F6F2FF" stroke="#7A38E5" strokeWidth="1.5" />
-              <line x1="22" y1="0" x2="22" y2="30" stroke="#7A38E5" strokeWidth="1.5" />
-              <line x1="6" y1="8" x2="16" y2="8" stroke="#1FA2FF" strokeWidth="2" strokeLinecap="round" />
-              <line x1="6" y1="15" x2="16" y2="15" stroke="#CBD5E1" strokeWidth="1.5" strokeLinecap="round" />
-              <line x1="6" y1="22" x2="14" y2="22" stroke="#CBD5E1" strokeWidth="1.5" strokeLinecap="round" />
-              <line x1="28" y1="8" x2="38" y2="8" stroke="#1FA2FF" strokeWidth="2" strokeLinecap="round" />
-              <line x1="28" y1="15" x2="38" y2="15" stroke="#CBD5E1" strokeWidth="1.5" strokeLinecap="round" />
-              <line x1="28" y1="22" x2="36" y2="22" stroke="#CBD5E1" strokeWidth="1.5" strokeLinecap="round" />
-            </g>
-
-            {/* Checklist item 1 */}
-            <g transform="translate(20, 52)">
-              <circle cx="6" cy="6" r="6" fill="#F6F2FF" />
-              <path d="M 3 6 L 5 8 L 9 4" stroke="#7A38E5" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              <rect x="18" y="3" width="130" height="6" rx="3" fill="#64748B" opacity="0.3" />
-            </g>
-
-            {/* Checklist item 2 */}
-            <g transform="translate(20, 72)">
-              <circle cx="6" cy="6" r="6" fill="#F6F2FF" />
-              <path d="M 3 6 L 5 8 L 9 4" stroke="#7A38E5" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              <rect x="18" y="3" width="110" height="6" rx="3" fill="#64748B" opacity="0.3" />
-            </g>
-
-            {/* Checklist item 3 */}
-            <g transform="translate(20, 92)">
-              <circle cx="6" cy="6" r="6" fill="#F6F2FF" />
-              <path d="M 3 6 L 5 8 L 9 4" stroke="#7A38E5" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              <rect x="18" y="3" width="140" height="6" rx="3" fill="#64748B" opacity="0.3" />
-            </g>
-
-            {/* Progress bar at bottom of screen */}
-            <rect x="20" y="116" width="154" height="6" rx="3" fill="#E2E8F0" />
-            <rect x="20" y="116" width="110" height="6" rx="3" fill="#7A38E5" />
-          </g>
-
-          {/* Laptop Base (Keyboard shell) */}
-          <path d="M 5 180 L 305 180 L 325 198 C 325 203, 320 206, 310 206 L 0 206 C -10 206, -15 203, -15 198 Z" fill="#CBD5E1" />
-          <path d="M 12 182 L 298 182 L 314 196 L -4 196 Z" fill="#E2E8F0" />
-          <rect x="125" y="186" width="60" height="8" rx="2" fill="#94A3B8" opacity="0.6" />
-        </g>
-
-        {/* Graduation Cap / Mortarboard resting on top-right of screen */}
-        <g transform="translate(285, 38)" filter="url(#heroShadow)">
-          {/* Diamond Cap */}
-          <polygon points="50,0 100,16 50,32 0,16" fill="url(#capGrad)" />
-          {/* Skull Cap underside */}
-          <path d="M 22 23 C 22 40, 78 40, 78 23" fill="#1E40AF" />
-          {/* Golden Button & Tassel */}
-          <circle cx="50" cy="16" r="3.5" fill="#FBBF24" />
-          <path d="M 50 16 Q 80 25 82 45" stroke="#FBBF24" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-          <rect x="80" y="45" width="4" height="12" rx="2" fill="#F59E0B" />
-        </g>
-
-        {/* Floating sparkles */}
-        <circle cx="210" cy="45" r="4" fill="#29D8F5" opacity="0.8" />
-        <circle cx="430" cy="110" r="3.5" fill="#29D8F5" opacity="0.8" />
-        <circle cx="110" cy="120" r="3" fill="#FBBF24" opacity="0.8" />
-      </svg>
-    </div>
+export function GuidesPage({ guides }: GuidesPageProps) {
+  const list = useMemo(
+    () => (guides && guides.length > 0 ? guides : buildFallbackGuides()),
+    [guides],
   );
-}
-
-// Icon helper function based on iconType
-function GuideIcon({ type, className = "h-4 w-4" }: { type: string; className?: string }) {
-  switch (type) {
-    case "rocket":
-      return <Rocket className={className} />;
-    case "settings":
-      return <Settings className={className} />;
-    case "academics":
-      return <GraduationCap className={className} />;
-    case "fees":
-      return <IndianRupee className={className} />;
-    case "reports":
-      return <BarChart3 className={className} />;
-    case "integrations":
-      return <Link2 className={className} />;
-    default:
-      return <BookOpen className={className} />;
-  }
-}
-
-// Journey Icon helper
-function JourneyIcon({ type, className = "h-5 w-5" }: { type: string; className?: string }) {
-  switch (type) {
-    case "clipboard":
-      return <ClipboardList className={className} />;
-    case "users":
-      return <Users className={className} />;
-    case "chart":
-      return <BarChart3 className={className} />;
-    case "star":
-      return <Star className={className} />;
-    default:
-      return <BookOpen className={className} />;
-  }
-}
-
-export function GuidesPage() {
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeJourney, setActiveJourney] = useState<GuideJourney | null>(null);
 
-  // Modals
-  const [contactModalOpen, setContactModalOpen] = useState(false);
-  const [demoModalOpen, setDemoModalOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  // Form states
-  const [contactName, setContactName] = useState("");
-  const [contactEmail, setContactEmail] = useState("");
-  const [contactCategory, setContactCategory] = useState("Guides & Tutorials");
-  const [contactMsg, setContactMsg] = useState("");
-
-  const [demoName, setDemoName] = useState("");
-  const [demoSchool, setDemoSchool] = useState("");
-  const [demoEmail, setDemoEmail] = useState("");
-
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage((c) => (c === msg ? null : c));
-    }, 3500);
-  };
-
-  // Filtered guides based on search, selectedCategory, and activeJourney
-  const filteredGuides = useMemo(() => {
-    let result = ALL_GUIDES;
-
-    if (activeJourney) {
-      result = result.filter((g) => activeJourney.guideSlugs.includes(g.slug));
-    } else if (selectedCategory !== "all") {
-      result = result.filter((g) => g.categoryId === selectedCategory);
+  const categories = useMemo(() => {
+    const map = new Map<string, { id: string; name: string; count: number }>();
+    for (const g of list) {
+      const existing = map.get(g.categoryId);
+      if (existing) existing.count += 1;
+      else map.set(g.categoryId, { id: g.categoryId, name: g.categoryName, count: 1 });
     }
+    return Array.from(map.values());
+  }, [list]);
 
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      result = result.filter(
-        (g) =>
-          g.title.toLowerCase().includes(q) ||
-          g.description.toLowerCase().includes(q) ||
-          g.category.toLowerCase().includes(q)
-      );
-    }
-
-    return result;
-  }, [selectedCategory, searchQuery, activeJourney]);
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return list.filter((g) => {
+      if (selectedCategory !== "all" && g.categoryId !== selectedCategory) return false;
+      if (!q) return true;
+      return `${g.title} ${g.description} ${g.categoryName}`.toLowerCase().includes(q);
+    });
+  }, [list, searchQuery, selectedCategory]);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip text-[#1E293B] dark:text-[#F8FAFC]">
-      <AtmosphericBackground />
-
-      {/* Floating Toast Notification */}
-      {toastMessage && (
-        <div className="fixed top-20 right-6 z-[100] flex animate-fade-in items-center gap-2 rounded-xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-white dark:bg-[#0F172A] px-4 py-3 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] shadow-2xl shadow-[#7A38E5]/20">
-          <CheckCircle2 className="h-4 w-4 text-[#10B981] dark:text-[#34D399]" />
-          <span>{toastMessage}</span>
-          <button
-            type="button"
-            onClick={() => setToastMessage(null)}
-            className="ml-2 text-[#7C829E] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
-
-      {/* =========================================================================
-          1. HEADER / NAVBAR
-          ========================================================================= */}
+    <div className="relative min-h-screen overflow-x-clip bg-white text-[#2f1c6a] transition-colors duration-200 dark:bg-[#07091A] dark:text-[#F8FAFF]">
       <MarketingHeader />
 
-      {/* Main Container */}
-      <main className="mx-auto max-w-7xl px-4 py-4 sm:px-4 lg:px-4">
-        {/* =========================================================================
-            2. HERO SECTION: Title, Subtitle, Search & 3D Laptop Art
-            ========================================================================= */}
-        <section className="relative overflow-hidden rounded-3xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF]/80 dark:to-[#1D1538]/85 p-4 shadow-[0_12px_36px_rgba(15,23,42,0.07)] backdrop-blur-md sm:p-4 lg:p-4">
-          <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-4">
-            {/* Left Column: Badge, Title, Subtitle, Search */}
-            <div className="lg:col-span-7">
-              {/* Badge: [Book] Guides */}
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E4D8FD]/80 dark:border-[#4C2C96]/90 bg-[#F6F2FF] dark:bg-[#1D1538] px-3.5 py-1 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
-                <BookOpen className="h-3.5 w-3.5" />
-                <span>Guides</span>
-              </div>
-
-              {/* Main Heading */}
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-4xl lg:text-[44px] lg:leading-[1.15]">
-                Step-by-Step Guides
-              </h1>
-
-              {/* Subtitle */}
-              <p className="mt-3 max-w-xl text-sm font-medium text-[#475569] dark:text-[#CBD5E1] sm:text-base leading-relaxed">
-                Learn how to set up, use and get the most out of ScholoNix with our detailed guides.
-              </p>
-
-              {/* Interactive Search Bar */}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                }}
-                className="relative mt-4 max-w-lg"
+      <main id="main-content">
+        <MarketingPageHero
+          badge="Step-by-Step Setup Guides"
+          title="Launch Every Module"
+          highlight="With Confidence."
+          description="Practical walkthroughs written for school principals, administrators, accountants, and teachers rolling out ScholoNix."
+          align="center"
+          compact
+        >
+          <div className="relative w-full max-w-xl">
+            <Search
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#CBD5E1]"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search setup guides..."
+              aria-label="Search guides"
+              className="h-12 w-full rounded-full border border-white/25 bg-white/12 pl-11 pr-11 text-sm text-white placeholder:text-[#CBD5E1] backdrop-blur-md focus:border-[#C4B5FD] focus:bg-white/18 focus:outline-none focus:ring-2 focus:ring-[#A78BFA]/40"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear guide search"
+                className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-white/80 hover:bg-white/15"
               >
-                <div className="relative flex items-center">
-                  <Search className="absolute left-4 h-4 w-4 text-[#8E92BC] dark:text-[#94A3B8]" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search guides..."
-                    className="w-full rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] py-3.5 pr-4 pl-4 text-xs sm:text-sm text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#8E92BC] dark:placeholder-[#7A81AC] shadow-[0_4px_16px_rgba(15,23,42,0.05)] transition-all outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF] focus:ring-2 focus:ring-[#7A38E5]/20"
-                  />
-                  {searchQuery ? (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery("")}
-                      className="absolute right-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 dark:bg-[#1E2248] text-slate-500 dark:text-[#A5ACD2] hover:bg-slate-200 dark:hover:bg-[#334155] transition-colors"
-                      title="Clear search"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  ) : (
-                    <button
-                      type="submit"
-                      className="absolute right-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-[#7A38E5] text-white shadow-sm hover:bg-[#5228E0] transition-colors"
-                      title="Search"
-                    >
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                  )}
-                </div>
-
-                {searchQuery && (
-                  <div className="mt-2 flex items-center justify-between px-2 text-xs text-[#475569] dark:text-[#CBD5E1]">
-                    <span>
-                      Found <strong>{filteredGuides.length}</strong> matching guide{filteredGuides.length !== 1 ? "s" : ""}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery("")}
-                      className="text-[#7A38E5] dark:text-[#C4B5FD] font-semibold hover:underline"
-                    >
-                      Clear search
-                    </button>
-                  </div>
-                )}
-              </form>
-            </div>
-
-            {/* Right Column: 3D Laptop with Mortarboard Illustration */}
-            <div className="flex items-center justify-center lg:col-span-5">
-              <GuidesHeroIllustration />
-            </div>
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
           </div>
-        </section>
+        </MarketingPageHero>
 
-        {/* =========================================================================
-            3. HORIZONTAL CATEGORY FILTER TABS BAR (7 Tabs)
-            ========================================================================= */}
-        <section className="mt-4">
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none sm:gap-3">
-            {/* Tab: All Guides */}
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCategory("all");
-                setActiveJourney(null);
-              }}
-              className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
-                selectedCategory === "all" && !activeJourney
-                  ? "bg-[#7A38E5] text-white shadow-md shadow-[#7A38E5]/25"
-                  : "border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-white dark:bg-[#0F172A] text-[#475569] dark:text-[#CBD5E1] hover:border-[#7A38E5]/40 dark:hover:border-[#1FA2FF]/60 hover:text-[#0F172A] dark:hover:text-white"
-              }`}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              <span>All Guides</span>
-            </button>
-
-            {/* Individual Category Tabs */}
-            {GUIDE_CATEGORIES.map((cat: GuideCategory) => {
-              const isActive = selectedCategory === cat.id && !activeJourney;
-              return (
+        <section className="bg-[#f4f5ff] py-14 dark:bg-[#0B0E23] sm:py-20">
+          <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedCategory("all")}
+                className={`snx-tap rounded-full px-4 py-2 text-xs font-bold sm:text-sm ${
+                  selectedCategory === "all"
+                    ? "bg-[#673de6] text-white"
+                    : "border border-[#e2e0ef] bg-white text-[#24184d] hover:bg-[#EFEAFE] dark:border-[#29304D] dark:bg-[#11152D] dark:text-[#CBD5E1]"
+                }`}
+              >
+                All Guides ({list.length})
+              </button>
+              {categories.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => {
-                    setSelectedCategory(cat.id);
-                    setActiveJourney(null);
-                  }}
-                  className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
-                    isActive
-                      ? "bg-[#7A38E5] text-white shadow-md shadow-[#7A38E5]/25"
-                      : "border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-white dark:bg-[#0F172A] text-[#475569] dark:text-[#CBD5E1] hover:border-[#7A38E5]/40 dark:hover:border-[#1FA2FF]/60 hover:text-[#0F172A] dark:hover:text-white"
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className={`snx-tap rounded-full px-4 py-2 text-xs font-bold sm:text-sm ${
+                    selectedCategory === cat.id
+                      ? "bg-[#673de6] text-white"
+                      : "border border-[#e2e0ef] bg-white text-[#24184d] hover:bg-[#EFEAFE] dark:border-[#29304D] dark:bg-[#11152D] dark:text-[#CBD5E1]"
                   }`}
                 >
-                  <GuideIcon type={cat.iconType} className="h-3.5 w-3.5" />
-                  <span>{cat.name}</span>
+                  {cat.name} ({cat.count})
                 </button>
-              );
-            })}
-          </div>
-
-          {activeJourney && (
-            <div className="mt-3 flex items-center justify-between rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] px-4 py-2 text-xs text-[#7A38E5] dark:text-[#C4B5FD] font-bold">
-              <span>Filtering by Journey: &ldquo;{activeJourney.title}&rdquo; ({filteredGuides.length} guides)</span>
-              <button
-                type="button"
-                onClick={() => setActiveJourney(null)}
-                className="hover:underline flex items-center gap-1"
-              >
-                <span>Clear filter</span>
-                <X className="h-3.5 w-3.5" />
-              </button>
+              ))}
             </div>
-          )}
-        </section>
 
-        {/* =========================================================================
-            4. MAIN 2-COLUMN SECTION: Left Sidebar & Right Guides Content
-            ========================================================================= */}
-        <section className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
-          {/* ==========================================
-              LEFT SIDEBAR (4 Cols)
-              ========================================== */}
-          <aside className="space-y-4 lg:col-span-4 lg:sticky lg:top-24">
-            {/* Card 1: Guide Categories */}
-            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4F0FE] dark:to-[#211C47] p-4 shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
-              <h2 className="text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tracking-tight">
-                Guide Categories
-              </h2>
+            {filtered.length > 0 ? (
+              <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {filtered.map((g) => (
+                  <article key={g.id} className="flex">
+                    <Link
+                      href={`/guides/${g.slug}` as Route}
+                      className="snx-card-interactive group flex w-full flex-col justify-between rounded-[24px] border border-[#e2e0ef] bg-white p-6 shadow-sm hover:border-[#673de6]/50 dark:border-[#29304D] dark:bg-[#11152D]"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex h-10 w-10 items-center justify-center rounded-[12px] bg-[#eaeaff] text-[#5025d1] dark:bg-[#1D183D] dark:text-[#C4B5FD]">
+                            <FileText className="h-5 w-5" aria-hidden="true" />
+                          </span>
+                          <span className="rounded-full bg-[#EFEAFE] px-3 py-1 text-[11px] font-bold text-[#653EE6] dark:bg-[#1D183D] dark:text-[#C4B5FD]">
+                            {g.badgeType}
+                          </span>
+                        </div>
+                        <h2 className="mt-4 text-lg font-bold leading-snug text-[#24184d] transition-colors group-hover:text-[#673de6] dark:text-[#F8FAFF] dark:group-hover:text-[#C4B5FD]">
+                          {g.title}
+                        </h2>
+                        <p className="mt-2 text-sm leading-relaxed text-[#475569] dark:text-[#A5B0C8]">
+                          {g.description}
+                        </p>
+                      </div>
 
-              <div className="mt-4 space-y-1.5">
-                {/* All Guides */}
+                      <div className="mt-5 flex items-center justify-between border-t border-[#EEF0F7] pt-4 text-xs font-semibold dark:border-[#222845]">
+                        <span className="inline-flex items-center gap-1.5 text-[#64748B] dark:text-[#94A3B8]">
+                          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                          {g.readingTime}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[#673de6] dark:text-[#A78BFA]">
+                          Open guide
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                      </div>
+                    </Link>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="mx-auto mt-10 max-w-lg rounded-[24px] border border-[#e2e0ef] bg-white p-10 text-center dark:border-[#29304D] dark:bg-[#11152D]">
+                <p className="text-base font-bold text-[#24184d] dark:text-[#F8FAFF]">
+                  No guides match &ldquo;{searchQuery}&rdquo;
+                </p>
                 <button
                   type="button"
                   onClick={() => {
                     setSelectedCategory("all");
-                    setActiveJourney(null);
+                    setSearchQuery("");
                   }}
-                  className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all ${
-                    selectedCategory === "all" && !activeJourney
-                      ? "bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]"
-                      : "text-[#475569] dark:text-[#CBD5E1] hover:bg-slate-50 dark:hover:bg-[#1D2145] hover:text-[#0F172A] dark:hover:text-white"
-                  }`}
+                  className="snx-tap mt-4 rounded-full bg-[#673de6] px-5 py-2 text-sm font-bold text-white"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <LayoutGrid className="h-4 w-4" />
-                    <span>All Guides</span>
-                  </div>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                      selectedCategory === "all" && !activeJourney
-                        ? "bg-[#7A38E5] text-white"
-                        : "bg-[#F1F3F9] dark:bg-[#1B1F40] text-[#7C829E] dark:text-[#94A3B8]"
-                    }`}
-                  >
-                    28
-                  </span>
+                  Reset Filters
                 </button>
-
-                {/* Individual Categories */}
-                {GUIDE_CATEGORIES.map((cat) => {
-                  const isActive = selectedCategory === cat.id && !activeJourney;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedCategory(cat.id);
-                        setActiveJourney(null);
-                      }}
-                      className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all ${
-                        isActive
-                          ? "bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]"
-                          : "text-[#475569] dark:text-[#CBD5E1] hover:bg-slate-50 dark:hover:bg-[#1D2145] hover:text-[#0F172A] dark:hover:text-white"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <GuideIcon type={cat.iconType} className="h-4 w-4" />
-                        <span>{cat.name}</span>
-                      </div>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                          isActive
-                            ? "bg-[#7A38E5] text-white"
-                            : "bg-[#F1F3F9] dark:bg-[#1B1F40] text-[#7C829E] dark:text-[#94A3B8]"
-                        }`}
-                      >
-                        {cat.count}
-                      </span>
-                    </button>
-                  );
-                })}
               </div>
-            </div>
-
-            {/* Card 2: Need More Help? */}
-            <div className="rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F2ECFE] dark:to-[#221B48] p-4 text-center shadow-[0_8px_24px_rgba(15,23,42,0.07)] backdrop-blur-sm">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] shadow-sm">
-                <Headphones className="h-7 w-7" />
-              </div>
-
-              <h3 className="mt-4 text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                Need More Help?
-              </h3>
-
-              <p className="mt-2 text-xs font-medium text-[#475569] dark:text-[#CBD5E1] leading-relaxed">
-                Can&apos;t find the right guide? Our support team is here to help you.
-              </p>
-
-              <button
-                type="button"
-                onClick={() => setContactModalOpen(true)}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] py-2.5 px-4 text-xs font-bold text-white shadow-md shadow-[#7A38E5]/25 transition-all hover:opacity-95"
-              >
-                <span>Contact Support</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </aside>
-
-          {/* ==========================================
-              RIGHT MAIN SECTION (8 Cols)
-              ========================================== */}
-          <div className="space-y-4 lg:col-span-8">
-            {/* If searching or filtering to specific items */}
-            {searchQuery.trim() || selectedCategory !== "all" || activeJourney ? (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between px-1">
-                  <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                    Guides ({filteredGuides.length})
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedCategory("all");
-                      setSearchQuery("");
-                      setActiveJourney(null);
-                    }}
-                    className="text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] hover:underline"
-                  >
-                    Reset all filters
-                  </button>
-                </div>
-
-                {filteredGuides.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-[#E4D8FD] dark:border-[#4C2C96] bg-white/80 dark:bg-[#0F172A]/80 backdrop-blur-sm p-4 text-center">
-                    <BookOpen className="mx-auto h-12 w-12 text-[#8E92BC] dark:text-[#94A3B8]" />
-                    <h3 className="mt-4 text-base font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                      No matching guides found
-                    </h3>
-                    <p className="mt-1 text-xs text-[#475569] dark:text-[#CBD5E1]">
-                      Try searching with a different keyword or browsing by category.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {filteredGuides.map((guide) => (
-                      <Link
-                        key={guide.id}
-                        href={`/guides/${guide.slug}`}
-                        className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122,56,229,0.14)]"
-                      >
-                        <div>
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60 transition-transform group-hover:scale-110">
-                            <GuideIcon type={guide.iconType} className="h-5 w-5" />
-                          </div>
-                          <h4 className="mt-3.5 text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] group-hover:text-[#7A38E5] dark:group-hover:text-[#C4B5FD] transition-colors leading-snug">
-                            {guide.title}
-                          </h4>
-                          <p className="mt-1.5 text-xs text-[#475569] dark:text-[#CBD5E1] line-clamp-2 leading-relaxed">
-                            {guide.description}
-                          </p>
-                        </div>
-
-                        <div className="mt-4 flex items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-3 text-[11px] text-[#7C829E] dark:text-[#94A3B8]">
-                          <div className="flex items-center gap-1.5 font-medium">
-                            <FileText className="h-3 w-3 text-[#7A38E5] dark:text-[#C4B5FD]" />
-                            <span>{guide.badgeType} • {guide.readingTime}</span>
-                          </div>
-                          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 dark:bg-[#1E2248] text-[#0F172A] dark:text-[#F8FAFC] group-hover:bg-[#7A38E5] group-hover:text-white transition-colors">
-                            <ArrowRight className="h-3 w-3" />
-                          </div>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ) : (
-              <>
-                {/* 1. Featured Guide Card */}
-                <div>
-                  <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] px-3 py-1 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    <span>Featured Guide</span>
-                  </div>
-
-                  <Link
-                    href={`/guides/${FEATURED_GUIDE.slug}`}
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F2ECFE] dark:to-[#221B48] shadow-[0_10px_32px_rgba(15,23,42,0.07)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_18px_40px_rgba(122,56,229,0.16)] sm:flex-row"
-                  >
-                    {/* Left: Dashboard Mockup Artwork */}
-                    <div className="relative flex items-center justify-center bg-gradient-to-br from-[#EDE9FE] dark:from-[#231B47] via-[#EEF2FF] dark:via-[#1C214A] to-[#E0E7FF] dark:to-[#1F2554] p-4 sm:w-1/2">
-                      <div className="relative w-full max-w-[260px] drop-shadow-md transition-transform duration-500 group-hover:scale-105">
-                        {/* Realistic Mockup Laptop */}
-                        <div className="rounded-xl border-4 border-[#312E81] bg-white dark:bg-[#0F172A] p-3 shadow-lg">
-                          <div className="flex items-center justify-between border-b border-slate-100 dark:border-[#23284A] pb-1.5">
-                            <span className="text-[9px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                              ScholoNix
-                            </span>
-                            <div className="flex gap-1">
-                              <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
-                              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                            </div>
-                          </div>
-                          <div className="mt-2 grid grid-cols-2 gap-1.5">
-                            <div className="rounded bg-slate-50 dark:bg-[#171B38] p-1.5">
-                              <span className="block text-[7px] text-slate-400 dark:text-[#94A3B8]">Students</span>
-                              <span className="text-[10px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">1,248</span>
-                            </div>
-                            <div className="rounded bg-slate-50 dark:bg-[#171B38] p-1.5">
-                              <span className="block text-[7px] text-slate-400 dark:text-[#94A3B8]">Teachers</span>
-                              <span className="text-[10px] font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">82</span>
-                            </div>
-                          </div>
-                          {/* Mini Bar Chart */}
-                          <div className="mt-2 flex h-8 items-end gap-1 rounded bg-[#F8FAFC] dark:bg-[#171B38] px-2 py-1">
-                            <div className="h-3 w-2 rounded-t bg-[#818CF8]" />
-                            <div className="h-5 w-2 rounded-t bg-[#4666E5]" />
-                            <div className="h-4 w-2 rounded-t bg-[#4F46E5]" />
-                            <div className="h-7 w-2 rounded-t bg-[#4338CA]" />
-                            <div className="h-6 w-2 rounded-t bg-[#4666E5]" />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Right: Content */}
-                    <div className="flex flex-1 flex-col justify-between p-4 sm:p-4">
-                      <div>
-                        <span className="inline-block rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] px-2.5 py-0.5 text-[11px] font-bold text-[#7A38E5] dark:text-[#C4B5FD]">
-                          {FEATURED_GUIDE.category}
-                        </span>
-                        <h3 className="mt-2 text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] group-hover:text-[#7A38E5] dark:group-hover:text-[#C4B5FD] transition-colors sm:text-2xl">
-                          {FEATURED_GUIDE.title}
-                        </h3>
-                        <p className="mt-2 text-xs sm:text-sm font-normal text-[#475569] dark:text-[#CBD5E1] leading-relaxed">
-                          {FEATURED_GUIDE.description}
-                        </p>
-                      </div>
-
-                      <div className="mt-4 flex items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-4 text-xs font-semibold text-[#7C829E] dark:text-[#94A3B8]">
-                        <div className="flex items-center gap-2">
-                          <BookOpen className="h-4 w-4 text-[#7A38E5] dark:text-[#C4B5FD]" />
-                          <span>{FEATURED_GUIDE.badgeType} • {FEATURED_GUIDE.readingTime}</span>
-                        </div>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 dark:bg-[#1E2248] text-[#0F172A] dark:text-[#F8FAFC] group-hover:bg-[#7A38E5] group-hover:text-white transition-colors">
-                          <ArrowRight className="h-4 w-4" />
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                </div>
-
-                {/* 2. Popular Guides Grid (6 Cards) */}
-                <div className="space-y-4 pt-2">
-                  <h3 className="text-lg font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                    Popular Guides
-                  </h3>
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {POPULAR_GUIDES.map((guide) => (
-                      <Link
-                        key={guide.id}
-                        href={`/guides/${guide.slug}`}
-                        className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F6F2FF] dark:to-[#211C47] p-4 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122,56,229,0.14)]"
-                      >
-                        <div>
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60 transition-transform group-hover:scale-110">
-                            <GuideIcon type={guide.iconType} className="h-5 w-5" />
-                          </div>
-                          <h4 className="mt-3.5 text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] group-hover:text-[#7A38E5] dark:group-hover:text-[#C4B5FD] transition-colors leading-snug">
-                            {guide.title}
-                          </h4>
-                          <p className="mt-1.5 text-xs text-[#475569] dark:text-[#CBD5E1] line-clamp-2 leading-relaxed">
-                            {guide.description}
-                          </p>
-                        </div>
-
-                        <div className="mt-4 flex items-center justify-between border-t border-[#F0F2FA] dark:border-[#23284A] pt-3 text-[11px] text-[#7C829E] dark:text-[#94A3B8]">
-                          <div className="flex items-center gap-1.5 font-medium">
-                            <FileText className="h-3 w-3 text-[#7A38E5] dark:text-[#C4B5FD]" />
-                            <span>{guide.badgeType} • {guide.readingTime}</span>
-                          </div>
-                          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 dark:bg-[#1E2248] text-[#0F172A] dark:text-[#F8FAFC] group-hover:bg-[#7A38E5] group-hover:text-white transition-colors">
-                            <ArrowRight className="h-3 w-3" />
-                          </div>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              </>
             )}
           </div>
         </section>
 
-        {/* =========================================================================
-            5. GUIDES BY JOURNEY (4 Full-Width Cards)
-            ========================================================================= */}
-        <section className="mt-4 space-y-4">
-          <div>
-            <h2 className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-              Guides by Journey
-            </h2>
-            <p className="mt-1 text-xs text-[#475569] dark:text-[#CBD5E1]">
-              Follow curated guide collections based on what you want to achieve.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {GUIDE_JOURNEYS.map((journey) => (
-              <button
-                key={journey.id}
-                type="button"
-                onClick={() => {
-                  setActiveJourney(journey);
-                  setSelectedCategory("all");
-                  window.scrollTo({ top: 380, behavior: "smooth" });
-                  showToast(`Filtering by ${journey.title}`);
-                }}
-                className="group flex flex-col justify-between rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF] dark:via-[#162036] to-[#F4EFFE] dark:to-[#211C47] p-4 text-left shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#7A38E5] dark:hover:border-[#1FA2FF] hover:shadow-[0_14px_32px_rgba(122,56,229,0.14)]"
-              >
-                <div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60 transition-transform group-hover:scale-105">
-                    <JourneyIcon type={journey.iconType} className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-4 text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] group-hover:text-[#7A38E5] dark:group-hover:text-[#C4B5FD] transition-colors leading-snug">
-                    {journey.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs text-[#475569] dark:text-[#CBD5E1] leading-relaxed">
-                    {journey.description}
-                  </p>
-                </div>
-
-                <div className="mt-4 flex items-center gap-1.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] group-hover:translate-x-0.5 transition-transform">
-                  <span>View Guide Collection</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* =========================================================================
-            6. BOTTOM CTA RIBBON BANNER: New to ScholoNix?
-            ========================================================================= */}
-        <section className="mt-4 overflow-hidden rounded-3xl bg-gradient-to-r from-[#7A38E5] via-[#7A38E5] to-[#4F46E5] p-4 text-white shadow-xl shadow-[#7A38E5]/20 sm:p-4 lg:p-4">
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            {/* Left: Icon & Text */}
-            <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-white backdrop-blur-md">
-                <BookOpen className="h-6 w-6" />
-              </div>
-              <div>
-                <h3 className="text-lg font-extrabold sm:text-xl text-white">
-                  New to ScholoNix?
-                </h3>
-                <p className="mt-0.5 text-xs text-purple-100 sm:text-sm">
-                  Explore our step-by-step guides and become a pro in no time.
-                </p>
-              </div>
-            </div>
-
-            {/* Right: Buttons */}
-            <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
-              <button
-                type="button"
-                onClick={() => setDemoModalOpen(true)}
-                className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl bg-white dark:bg-[#0F172A] px-4 py-2.5 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] shadow-md transition-all hover:bg-slate-50 dark:hover:bg-[#1D2145]"
-              >
-                <Calendar className="h-3.5 w-3.5 text-[#7A38E5] dark:text-[#C4B5FD]" />
-                <span>Book a Demo</span>
-              </button>
-              <WebsiteActionLink
-                action="register"
-                href="/register"
-                className="flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-sm transition-all hover:bg-white/20"
-              >
-                <span>Get Started Free</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </WebsiteActionLink>
-            </div>
-          </div>
-        </section>
+        <ScrollReveal direction="scale">
+          <FinalCtaSection />
+        </ScrollReveal>
       </main>
 
-      {/* =========================================================================
-          7. CONTACT SUPPORT MODAL
-          ========================================================================= */}
-      {contactModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] p-4 shadow-2xl">
-            <button
-              type="button"
-              onClick={() => setContactModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 dark:text-[#94A3B8] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
-                <Headphones className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  Contact Guide Specialists
-                </h3>
-                <p className="text-xs text-[#475569] dark:text-[#CBD5E1]">
-                  We provide personalized setup assistance for your institution.
-                </p>
-              </div>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setContactModalOpen(false);
-                showToast("Request received! A guide specialist will contact you shortly.");
-                setContactName("");
-                setContactEmail("");
-                setContactMsg("");
-              }}
-              className="mt-4 space-y-3.5"
-            >
-              <div>
-                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={contactName}
-                  onChange={(e) => setContactName(e.target.value)}
-                  placeholder="e.g. Principal Anita Sharma"
-                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Email Address *</label>
-                <input
-                  type="email"
-                  required
-                  value={contactEmail}
-                  onChange={(e) => setContactEmail(e.target.value)}
-                  placeholder="e.g. principal@greenvalley.edu"
-                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Topic</label>
-                <select
-                  value={contactCategory}
-                  onChange={(e) => setContactCategory(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
-                >
-                  <option>Guides & Tutorials</option>
-                  <option>School Setup Assistance</option>
-                  <option>Timetable Configuration</option>
-                  <option>Fees & Accounting Structure</option>
-                  <option>Exam & Report Card Format</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your Question / Need *</label>
-                <textarea
-                  required
-                  rows={4}
-                  value={contactMsg}
-                  onChange={(e) => setContactMsg(e.target.value)}
-                  placeholder="Describe which module or step you need guidance with..."
-                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setContactModalOpen(false)}
-                  className="rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-4 py-2 text-xs font-bold text-[#475569] dark:text-[#CBD5E1] hover:bg-slate-50 dark:hover:bg-[#1D2145]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-md hover:opacity-95"
-                >
-                  <Send className="h-3.5 w-3.5" />
-                  <span>Send Request</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* =========================================================================
-          8. BOOK A DEMO MODAL
-          ========================================================================= */}
-      {demoModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-2xl border border-[#E4D8FD] dark:border-[#4C2C96] bg-gradient-to-b from-white dark:from-[#0F172A] via-[#F6F2FF] dark:via-[#162036] to-[#F5F2FE] dark:to-[#201C45] p-4 shadow-2xl">
-            <button
-              type="button"
-              onClick={() => setDemoModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 dark:text-[#94A3B8] hover:text-slate-700 dark:hover:text-[#E2E6FF]"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD]">
-                <Calendar className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  Schedule a Live Demo
-                </h3>
-                <p className="text-xs text-[#475569] dark:text-[#CBD5E1]">
-                  Experience a 20-minute tailored walkthrough of ScholoNix.
-                </p>
-              </div>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setDemoModalOpen(false);
-                showToast("Demo booked! Our consultant will reach out shortly.");
-                setDemoName("");
-                setDemoSchool("");
-                setDemoEmail("");
-              }}
-              className="mt-4 space-y-3.5"
-            >
-              <div>
-                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Your Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={demoName}
-                  onChange={(e) => setDemoName(e.target.value)}
-                  placeholder="e.g. Principal Rajesh Mehta"
-                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">School Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={demoSchool}
-                  onChange={(e) => setDemoSchool(e.target.value)}
-                  placeholder="e.g. Delhi Public School"
-                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">Email Address *</label>
-                <input
-                  type="email"
-                  required
-                  value={demoEmail}
-                  onChange={(e) => setDemoEmail(e.target.value)}
-                  placeholder="e.g. principal@dps.edu"
-                  className="mt-1 w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-3 py-2 text-xs text-[#0F172A] dark:text-[#F8FAFC] outline-none focus:border-[#7A38E5] dark:focus:border-[#1FA2FF]"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setDemoModalOpen(false)}
-                  className="rounded-xl border border-[#E2E8F0] dark:border-[#334155] px-4 py-2 text-xs font-bold text-[#475569] dark:text-[#CBD5E1] hover:bg-slate-50 dark:hover:bg-[#1D2145]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7A38E5] to-[#1FA2FF] px-4 py-2 text-xs font-bold text-white shadow-md hover:opacity-95"
-                >
-                  <Check className="h-3.5 w-3.5" />
-                  <span>Confirm Slot</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* =========================================================================
-          9. FOOTER
-          ========================================================================= */}
       <MarketingFooter />
     </div>
   );

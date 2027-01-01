@@ -14,6 +14,7 @@ import {
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
 import { ScrollReveal } from "./scroll-reveal";
+import { StoryChapterRail } from "./story-chapter-rail";
 import { HeroSection } from "./sections/hero-section";
 import { TrustStripSection } from "./sections/trust-strip-section";
 import { WhyScholoNixSection } from "./sections/why-scholonix-section";
@@ -52,33 +53,25 @@ export function LandingPage({
 
   const sectionRenderers: Record<WebsiteSectionKey, React.ReactNode> = {
     trust: (
-      <ScrollReveal key="trust">
+      <ScrollReveal key="trust" direction="up" durationMs={720}>
         <TrustStripSection />
       </ScrollReveal>
     ),
-    why: (
-      <ScrollReveal key="why">
-        <WhyScholoNixSection />
-      </ScrollReveal>
-    ),
+    why: <WhyScholoNixSection key="why" />,
     security: (
-      <ScrollReveal key="security">
+      <ScrollReveal key="security" direction="depth" durationMs={840}>
         <SecurityTrustSection />
       </ScrollReveal>
     ),
-    studio: (
-      <ScrollReveal key="studio">
-        <ProductTourSection />
-      </ScrollReveal>
-    ),
+    studio: <ProductTourSection key="studio" />,
     carousel: (
-      <ScrollReveal key="carousel">
+      <ScrollReveal key="carousel" direction="up" durationMs={740}>
         <FeaturesCarouselSection />
       </ScrollReveal>
     ),
     campus: <ConnectedCampusSection key="campus" />,
     pricing: (
-      <ScrollReveal key="pricing">
+      <ScrollReveal key="pricing" direction="depth" durationMs={800}>
         <PricingPreviewSection
           plans={plans}
           currencySymbol={currencySymbol}
@@ -93,7 +86,7 @@ export function LandingPage({
       </ScrollReveal>
     ),
     cta: (
-      <ScrollReveal key="cta" direction="scale">
+      <ScrollReveal key="cta" direction="scale" durationMs={820}>
         <FinalCtaSection />
       </ScrollReveal>
     ),
@@ -105,6 +98,7 @@ export function LandingPage({
       className="relative min-h-screen overflow-x-clip bg-white text-[#2f1c6a] transition-colors duration-200 dark:bg-[#07091A] dark:text-[#F8FAFF]"
     >
       <MarketingHeader activePath="/" />
+      <StoryChapterRail sectionOrder={preset.sectionOrder} />
 
       <main id="main-content">
         <HeroSection

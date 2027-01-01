@@ -1,23 +1,24 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { FeaturesPage } from "@/modules/marketing/components/features-page";
+import { SINGLE_STOP_FEATURES } from "@/modules/marketing/data/feature-details-data";
 
 export const metadata: Metadata = {
-  title: "Powerful Features for Complete School Management | ScholoNix",
+  title: "All School Management Features | ScholoNix",
   description:
-    "Explore complete school management features: admissions, academics, attendance, fees, staff management, parent communication, timetable, and examinations.",
+    "Explore all 17 Single Stop Solution modules in ScholoNix: admissions, attendance, exams, 12-theme report cards, fee receipts, timetables, question banks, and multilingual apps.",
   keywords: [
     "school management features",
     "school software modules",
     "online attendance system",
     "school fee management software",
     "school examination management",
-    "student information system india",
+    "report card generator india",
   ],
   openGraph: {
-    title: "Powerful Features for Complete School Management | ScholoNix",
+    title: "All School Management Features | ScholoNix",
     description:
-      "Everything you need to manage your school's admissions, academics, fees, communication and more — all in one easy-to-use platform.",
+      "Explore every Single Stop Solution module for admissions, attendance, exams, fees, payroll, timetables, and multilingual campus apps.",
     url: `${siteConfig.url}/features`,
     siteName: "ScholoNix",
     type: "website",
@@ -33,20 +34,7 @@ const jsonLd = {
   name: "ScholoNix",
   applicationCategory: "EducationalApplication",
   operatingSystem: "Web",
-  featureList: [
-    "Admissions Management",
-    "Academic Management & Assessments",
-    "Daily Attendance Tracking",
-    "Online Fee Collection & Receipts",
-    "Staff Profiles & Leaves",
-    "Student Lifecycle Management",
-    "Parent & Student Portal",
-    "Conflict-Free Timetable Scheduling",
-    "Examinations & Report Cards",
-    "Analytics & Performance Reports",
-    "Library Inventory Management",
-    "School Transport & Bus Tracking",
-  ],
+  featureList: SINGLE_STOP_FEATURES.map((feat) => feat.title),
 };
 
 export default function FeaturesRoutePage() {

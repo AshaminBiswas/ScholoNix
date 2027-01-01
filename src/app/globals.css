@@ -621,31 +621,53 @@ dialog::backdrop {
 .snx-reveal {
   opacity: 0;
   transition:
-    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity var(--snx-reveal-dur, 760ms) cubic-bezier(0.16, 1, 0.3, 1),
+    transform var(--snx-reveal-dur, 760ms) cubic-bezier(0.16, 1, 0.3, 1),
+    clip-path var(--snx-reveal-dur, 860ms) cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform, opacity;
 }
 
 .snx-reveal-up {
-  transform: translate3d(0, 18px, 0);
+  transform: translate3d(0, 28px, 0);
 }
 
 .snx-reveal-left {
-  transform: translate3d(-18px, 0, 0);
+  transform: translate3d(-28px, 0, 0);
 }
 
 .snx-reveal-right {
-  transform: translate3d(18px, 0, 0);
+  transform: translate3d(28px, 0, 0);
 }
 
 .snx-reveal-scale {
-  transform: translate3d(0, 12px, 0) scale(0.985);
+  transform: translate3d(0, 20px, 0) scale(0.955);
+}
+
+.snx-reveal-depth {
+  transform: translate3d(0, 34px, 0) scale(0.962);
+}
+
+.snx-reveal-clip {
+  transform: translate3d(0, 22px, 0);
+  clip-path: inset(0 0 18% 0 round 22px);
 }
 
 .snx-reveal-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
+  clip-path: inset(0 0 0% 0 round 0px);
   will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snx-reveal,
+  .snx-auto-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
 }
 
 /* Global smooth anchor scroll & micro-interaction system (compositor-friendly, zero wheel hijack) */
@@ -658,17 +680,137 @@ dialog::backdrop {
 
 .snx-auto-reveal {
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
+  transform: translate3d(0, 26px, 0) scale(0.985);
   transition:
-    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 760ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 760ms cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform, opacity;
 }
 
 .snx-auto-reveal-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
   will-change: auto;
+}
+
+/* Choreographed cinema beat cascade (strictly progressive: never hides standalone/no-JS content) */
+@media (prefers-reduced-motion: no-preference) {
+  .snx-stagger-cinema > * {
+    transition:
+      opacity 680ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .snx-reveal:not(.snx-reveal-visible) .snx-stagger-cinema > *,
+  .snx-auto-reveal:not(.snx-auto-reveal-visible) .snx-stagger-cinema > * {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.985);
+  }
+  .snx-reveal-visible .snx-stagger-cinema > *,
+  .snx-auto-reveal-visible .snx-stagger-cinema > * {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  .snx-reveal-visible .snx-stagger-cinema > *:nth-child(1),
+  .snx-auto-reveal-visible .snx-stagger-cinema > *:nth-child(1) {
+    transition-delay: calc(var(--snx-stagger-base, 0ms) + var(--snx-stagger-step, 85ms) * 0);
+  }
+  .snx-reveal-visible .snx-stagger-cinema > *:nth-child(2),
+  .snx-auto-reveal-visible .snx-stagger-cinema > *:nth-child(2) {
+    transition-delay: calc(var(--snx-stagger-base, 0ms) + var(--snx-stagger-step, 85ms) * 1);
+  }
+  .snx-reveal-visible .snx-stagger-cinema > *:nth-child(3),
+  .snx-auto-reveal-visible .snx-stagger-cinema > *:nth-child(3) {
+    transition-delay: calc(var(--snx-stagger-base, 0ms) + var(--snx-stagger-step, 85ms) * 2);
+  }
+  .snx-reveal-visible .snx-stagger-cinema > *:nth-child(4),
+  .snx-auto-reveal-visible .snx-stagger-cinema > *:nth-child(4) {
+    transition-delay: calc(var(--snx-stagger-base, 0ms) + var(--snx-stagger-step, 85ms) * 3);
+  }
+  .snx-reveal-visible .snx-stagger-cinema > *:nth-child(5),
+  .snx-auto-reveal-visible .snx-stagger-cinema > *:nth-child(5) {
+    transition-delay: calc(var(--snx-stagger-base, 0ms) + var(--snx-stagger-step, 85ms) * 4);
+  }
+  .snx-reveal-visible .snx-stagger-cinema > *:nth-child(6),
+  .snx-auto-reveal-visible .snx-stagger-cinema > *:nth-child(6) {
+    transition-delay: calc(var(--snx-stagger-base, 0ms) + var(--snx-stagger-step, 85ms) * 5);
+  }
+  .snx-reveal-visible .snx-stagger-cinema > *:nth-child(n + 7),
+  .snx-auto-reveal-visible .snx-stagger-cinema > *:nth-child(n + 7) {
+    transition-delay: calc(var(--snx-stagger-base, 0ms) + var(--snx-stagger-step, 85ms) * 6);
+  }
+}
+
+/* Native CSS Scroll-Driven Cinematic Parallax & Chapter Lens (0ms JS thread cost) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes snx-hero-copy-drift {
+      from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+      to {
+        opacity: 0.28;
+        transform: translate3d(0, -48px, 0);
+      }
+    }
+
+    @keyframes snx-hero-stage-drift {
+      from {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      to {
+        transform: translate3d(0, -24px, 0) scale(1.045);
+      }
+    }
+
+    @keyframes snx-media-parallax {
+      entry 0% {
+        transform: translate3d(0, 30px, 0) scale(0.965);
+      }
+      cover 40%,
+      cover 60% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      exit 100% {
+        transform: translate3d(0, -26px, 0) scale(1.015);
+      }
+    }
+
+    @keyframes snx-chapter-lens {
+      entry 0% {
+        transform: translate3d(0, 18px, 0) scale(0.968);
+      }
+      cover 28%,
+      cover 74% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      exit 100% {
+        transform: translate3d(0, -14px, 0) scale(0.986);
+      }
+    }
+
+    .snx-scroll-hero-copy {
+      animation: snx-hero-copy-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 680px;
+    }
+
+    .snx-scroll-hero-stage {
+      animation: snx-hero-stage-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 680px;
+    }
+
+    .snx-scroll-media {
+      animation: snx-media-parallax linear both;
+      animation-timeline: view(block);
+    }
+
+    .snx-scroll-chapter-card {
+      animation: snx-chapter-lens linear both;
+      animation-timeline: view(block);
+    }
+  }
 }
 
 /* Specular shimmer sweep on primary CTAs + crisp tactile press */
@@ -784,19 +926,19 @@ dialog::backdrop {
 }
 
 .snx-enter-1 {
-  animation: snx-enter-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s backwards;
+  animation: snx-enter-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.04s backwards;
 }
 .snx-enter-2 {
-  animation: snx-enter-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards;
+  animation: snx-enter-up 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.13s backwards;
 }
 .snx-enter-3 {
-  animation: snx-enter-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
+  animation: snx-enter-up 0.76s cubic-bezier(0.16, 1, 0.3, 1) 0.24s backwards;
 }
 .snx-enter-4 {
-  animation: snx-enter-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.28s backwards;
+  animation: snx-enter-up 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.35s backwards;
 }
 .snx-enter-media {
-  animation: snx-enter-scale 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.14s backwards;
+  animation: snx-enter-scale 0.88s cubic-bezier(0.16, 1, 0.3, 1) 0.16s backwards;
 }
 
 /* Crisp crossfade on tab/filter panel swaps */

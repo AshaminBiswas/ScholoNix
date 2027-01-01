@@ -250,7 +250,15 @@ export function ConnectedCampusSection() {
     >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         {/* Centered Editorial Header */}
-        <ScrollReveal className="mx-auto max-w-2xl text-center">
+        <ScrollReveal
+          direction="depth"
+          durationMs={800}
+          className="mx-auto max-w-2xl text-center"
+        >
+          <div
+            className="snx-stagger-cinema"
+            style={{ "--snx-stagger-step": "90ms" } as React.CSSProperties}
+          >
           <span className="inline-flex items-center rounded-full bg-[#EFEAFE] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.09em] text-[#653EE6] dark:bg-[#1D183D] dark:text-[#C4B5FD]">
             Connected Campus
           </span>
@@ -264,6 +272,7 @@ export function ConnectedCampusSection() {
             Five core workflows shown side by side—from live classes and role-based
             portals to real-time chat, student progress, and instant parent alerts.
           </p>
+          </div>
         </ScrollReveal>
 
         {/* Alternating Zig-Zag Editorial Story Rows Connected by an Animated Single Continuous Line */}
@@ -318,7 +327,7 @@ export function ConnectedCampusSection() {
                   <article
                     data-story-id={story.id}
                     data-spotlight
-                    className="relative overflow-hidden rounded-[30px] bg-gradient-to-br from-[#2f1c6a] via-[#27165B] to-[#1E1348] p-6 text-white shadow-[0_28px_72px_rgba(47,28,106,0.28)] dark:border dark:border-[#4C3599]/60 sm:rounded-[38px] sm:p-10 lg:p-14"
+                    className="snx-scroll-chapter-card relative overflow-clip rounded-[30px] bg-gradient-to-br from-[#2f1c6a] via-[#27165B] to-[#1E1348] p-6 text-white shadow-[0_28px_72px_rgba(47,28,106,0.28)] dark:border dark:border-[#4C3599]/60 sm:rounded-[38px] sm:p-10 lg:p-14"
                   >
                     {/* Desktop top & bottom entry/exit nodes activating when the traveling line plugs in */}
                     <span
@@ -344,7 +353,10 @@ export function ConnectedCampusSection() {
                     />
                     <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-16">
                       {/* Copy Left */}
-                      <div className="space-y-5 lg:order-1 lg:col-span-6">
+                      <div
+                        className="snx-stagger-cinema space-y-5 lg:order-1 lg:col-span-6"
+                        style={{ "--snx-stagger-step": "95ms" } as React.CSSProperties}
+                      >
                         <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-[#EEE8FF]">
                           <Icon className="h-3.5 w-3.5 text-[#C4B5FD]" aria-hidden="true" />
                           <span>{story.shortTag}</span>
@@ -391,7 +403,7 @@ export function ConnectedCampusSection() {
 
                       {/* Deep Purple Native Artwork Stage Right */}
                       <div className="lg:order-2 lg:col-span-6">
-                        <div className="relative mx-auto flex max-w-[500px] items-center justify-center overflow-hidden rounded-[24px] bg-[#1E1348]/75 p-2 ring-1 ring-white/15 sm:p-4">
+                        <div className="snx-scroll-media relative mx-auto flex max-w-[500px] items-center justify-center overflow-hidden rounded-[24px] bg-[#1E1348]/75 p-2 ring-1 ring-white/15 sm:p-4">
                           <Image
                             src={story.image}
                             alt={story.imageAlt}
@@ -412,6 +424,7 @@ export function ConnectedCampusSection() {
               <ScrollReveal
                 key={story.id}
                 direction={imageFirst ? "left" : "right"}
+                durationMs={840}
                 className="relative z-10 pl-10 lg:pl-0"
               >
                 {/* Milestone node sitting strictly ON the single continuous connector line — lights up as the line passes */}
@@ -436,7 +449,7 @@ export function ConnectedCampusSection() {
                       imageFirst ? "lg:order-1" : "lg:order-2"
                     }`}
                   >
-                    <div className="relative overflow-hidden rounded-[28px] border border-[#E4E1F3] bg-[#FAF9FF] p-3 shadow-[0_20px_52px_rgba(47,28,106,0.08)] dark:border-[#393066] dark:bg-[#F5F3FF] sm:p-5 lg:p-6">
+                    <div className="snx-scroll-media relative overflow-hidden rounded-[28px] border border-[#E4E1F3] bg-[#FAF9FF] p-3 shadow-[0_20px_52px_rgba(47,28,106,0.08)] dark:border-[#393066] dark:bg-[#F5F3FF] sm:p-5 lg:p-6">
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full"
@@ -458,9 +471,10 @@ export function ConnectedCampusSection() {
 
                   {/* Narrative Copy Column */}
                   <div
-                    className={`space-y-5 lg:col-span-6 ${
+                    className={`snx-stagger-cinema space-y-5 lg:col-span-6 ${
                       imageFirst ? "lg:order-2 lg:pl-4" : "lg:order-1 lg:pr-4"
                     }`}
+                    style={{ "--snx-stagger-step": "90ms" } as React.CSSProperties}
                   >
                     <span className="inline-flex items-center gap-2 rounded-full border border-[#DDD6FE] bg-[#F5F2FF] px-3.5 py-1.5 text-xs font-bold text-[#653EE6] dark:border-[#3D3170] dark:bg-[#1D183D] dark:text-[#C4B5FD]">
                       <Icon className="h-3.5 w-3.5" aria-hidden="true" />

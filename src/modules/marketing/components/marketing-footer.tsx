@@ -214,7 +214,7 @@ export function MarketingFooter() {
               </h3>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
                 <Link
-                  href="/features"
+                  href="/features/mobile"
                   className="snx-tap group flex items-center gap-3 rounded-[10px] border border-[#C6D2F2] bg-white/85 px-3.5 py-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#673de6] hover:bg-white hover:shadow-sm dark:border-[#29304D] dark:bg-[#11152D] dark:hover:border-[#8B5CF6] dark:hover:bg-[#181D3A]"
                 >
                   <Smartphone className="h-5 w-5 shrink-0 text-[#673de6] transition-transform duration-200 group-hover:scale-110 dark:text-[#A78BFA]" aria-hidden="true" />
@@ -228,7 +228,7 @@ export function MarketingFooter() {
                   </span>
                 </Link>
                 <Link
-                  href="/features"
+                  href="/features/mobile"
                   className="snx-tap group flex items-center gap-3 rounded-[10px] border border-[#C6D2F2] bg-white/85 px-3.5 py-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#673de6] hover:bg-white hover:shadow-sm dark:border-[#29304D] dark:bg-[#11152D] dark:hover:border-[#8B5CF6] dark:hover:bg-[#181D3A]"
                 >
                   <Tablet className="h-5 w-5 shrink-0 text-[#673de6] transition-transform duration-200 group-hover:scale-110 dark:text-[#A78BFA]" aria-hidden="true" />

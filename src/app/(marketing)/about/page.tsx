@@ -4,6 +4,9 @@ import { ArrowRight, Globe2, ShieldCheck, Sparkles } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { MarketingHeader } from "@/modules/marketing/components/marketing-header";
 import { MarketingFooter } from "@/modules/marketing/components/marketing-footer";
+import { MarketingPageHero } from "@/modules/marketing/components/marketing-page-hero";
+import { FinalCtaSection } from "@/modules/marketing/components/sections/final-cta-section";
+import { ScrollReveal } from "@/modules/marketing/components/scroll-reveal";
 
 export const metadata: Metadata = {
   title: "About ScholoNix",
@@ -35,62 +38,63 @@ const PRINCIPLES = [
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#1E293B] dark:bg-[#0B0F24] dark:text-[#F8FAFC]">
+    <div className="min-h-screen overflow-x-clip bg-white text-[#2f1c6a] dark:bg-[#07091A] dark:text-[#F8FAFF]">
       <MarketingHeader activePath="/about" />
-      <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <div className="max-w-3xl">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#6D28D9] dark:text-[#A78BFA]">
-            About ScholoNix
-          </p>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-5xl">
-            Building One Dependable Operating System for Schools
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-[#475569] dark:text-[#CBD5E1] sm:text-lg">
-            ScholoNix replaces fragmented spreadsheets, manual receipt books, and unmoderated
-            messaging apps with a unified cloud workspace spanning administrators, teachers,
-            parents, students, and transport teams.
-          </p>
-        </div>
+      <main id="main-content">
+        <MarketingPageHero
+          badge="About ScholoNix"
+          title="Building One Dependable Operating System"
+          highlight="for Schools."
+          description="ScholoNix replaces fragmented spreadsheets, manual receipt books, and unmoderated messaging apps with a unified cloud workspace spanning administrators, teachers, parents, students, and transport teams."
+          align="center"
+          compact
+        />
 
-        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {PRINCIPLES.map((item) => {
-            const Icon = item.icon;
-            return (
-              <section
-                key={item.title}
-                className="rounded-[16px] border border-[#E2E8F0] bg-white p-6 shadow-xs dark:border-[#2E2A69] dark:bg-[#111827]"
+        <section className="bg-[#f4f5ff] py-16 dark:bg-[#0B0E23] sm:py-20">
+          <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              {PRINCIPLES.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <article
+                    key={item.title}
+                    className="snx-card-interactive rounded-[24px] border border-[#e2e0ef] bg-white p-7 shadow-sm dark:border-[#29304D] dark:bg-[#11152D]"
+                  >
+                    <span className="flex h-12 w-12 items-center justify-center rounded-[16px] bg-[#eaeaff] text-[#5025d1] dark:bg-[#1D183D] dark:text-[#C4B5FD]">
+                      <Icon className="h-6 w-6" aria-hidden="true" />
+                    </span>
+                    <h2 className="mt-5 text-lg font-bold text-[#24184d] dark:text-[#F8FAFF]">
+                      {item.title}
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-[#475569] dark:text-[#A5B0C8]">
+                      {item.description}
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+
+            <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/features"
+                className="snx-btn-shine inline-flex h-11 items-center gap-2 rounded-full bg-[#673de6] px-6 text-sm font-bold text-white hover:bg-[#5025d1]"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#F3E8FF] text-[#6D28D9] dark:bg-[#2E1065] dark:text-[#C4B5FD]">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <h2 className="mt-4 text-base font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {item.title}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
-                  {item.description}
-                </p>
-              </section>
-            );
-          })}
-        </div>
-
-        <section className="mt-12 flex flex-col items-start justify-between gap-6 rounded-[16px] border border-[#E2E8F0] bg-white p-6 sm:flex-row sm:items-center sm:p-8 dark:border-[#2E2A69] dark:bg-[#111827]">
-          <div>
-            <h2 className="text-xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC]">
-              Want a guided walkthrough for your institution?
-            </h2>
-            <p className="mt-1 text-sm text-[#475569] dark:text-[#CBD5E1]">
-              Reach out to discuss campus onboarding, data migration, or custom branch plans.
-            </p>
+                <span>Explore All 17 Features</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/features/mobile"
+                className="snx-tap inline-flex h-11 items-center rounded-full border border-[#e2e0ef] bg-white px-6 text-sm font-bold text-[#24184d] hover:bg-[#EFEAFE] dark:border-[#29304D] dark:bg-[#11152D] dark:text-[#F8FAFF]"
+              >
+                View Mobile Apps
+              </Link>
+            </div>
           </div>
-          <Link
-            href="/contact?intent=demo"
-            className="inline-flex shrink-0 items-center gap-2 rounded-[10px] bg-gradient-to-r from-[#7C3AED] to-[#3B82F6] px-5 py-2.5 text-sm font-bold text-white"
-          >
-            <span>Contact Us</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
         </section>
+
+        <ScrollReveal direction="scale">
+          <FinalCtaSection />
+        </ScrollReveal>
       </main>
       <MarketingFooter />
     </div>

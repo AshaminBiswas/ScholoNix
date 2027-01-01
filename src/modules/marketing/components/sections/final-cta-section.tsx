@@ -11,9 +11,12 @@ export function FinalCtaSection() {
     <section
       aria-labelledby="final-cta-heading"
       data-spotlight
-      className="relative overflow-hidden bg-[#2f1c6a] py-20 text-center text-white dark:border-t dark:border-[#3D2C7A]"
+      className="snx-scroll-chapter-card relative overflow-hidden bg-[#2f1c6a] py-20 text-center text-white dark:border-t dark:border-[#3D2C7A]"
     >
-      <div className="relative z-10 mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <div
+        className="snx-stagger-cinema relative z-10 mx-auto max-w-3xl px-4 sm:px-6 lg:px-8"
+        style={{ "--snx-stagger-step": "100ms" } as React.CSSProperties}
+      >
         <h2
           id="final-cta-heading"
           className="text-[clamp(2rem,3.6vw,3.1rem)] font-bold leading-[1.12] tracking-[-0.025em] text-white"
