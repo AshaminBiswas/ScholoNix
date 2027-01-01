@@ -456,7 +456,8 @@ describe("PlatformPlansManagementTab & Live Website Pricing Sync", () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByText("Business")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Business" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "Business" })).toBeTruthy();
     expect(screen.getByText("₹4,999")).toBeTruthy();
     expect(screen.getAllByText("Contact Us").length).toBeGreaterThan(0);
     expect(screen.getByText(/Back to School Sale/i)).toBeTruthy();

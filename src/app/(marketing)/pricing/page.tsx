@@ -68,7 +68,11 @@ const jsonLd = {
 export default async function PricingRoutePage() {
   const { plans, settings, activeCampaigns } =
     await platformPlansService.listPublicPlansAndSettings();
-  const publicPlans = plans.filter((p) => p.code !== "test-1-inr");
+  const publicPlans = plans.filter(
+    (p) =>
+      p.code.toLowerCase() !== "test-1-inr" &&
+      !/^test\s*₹?\s*1\s*plan$/i.test(p.name.trim()),
+  );
   const dynamicOffers = publicPlans
     .filter((p) => !p.isCustomPricing)
     .map((p) => ({

@@ -1,85 +1,88 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Route } from "next";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Cloud,
+  Crown,
+  GraduationCap,
+  Headphones,
+  HelpCircle,
+  Minus,
+  ShieldCheck,
+  Sparkles,
+  Sprout,
+  Star,
+  Zap,
+} from "lucide-react";
 import type {
   PlatformCampaignRecord,
   PlatformPlanRecord,
   PlatformPlanSettingsRecord,
 } from "@/modules/platform/types";
-import {
-  GraduationCap,
-  Sprout,
-  Crown,
-  Check,
-  Minus,
-  Plus,
-  Zap,
-  Cloud,
-  ShieldCheck,
-  Headphones,
-  Sparkles,
-  Star,
-  ArrowRight,
-  HelpCircle,
-  MessageSquare,
-} from "lucide-react";
-import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
-import { Button } from "@/components/ui/button";
+import { useWebsiteConfig } from "@/components/marketing/website-config-provider";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
+import { MarketingPageHero } from "./marketing-page-hero";
+import { ScrollReveal } from "./scroll-reveal";
+import { FinalCtaSection } from "./sections/final-cta-section";
 import { WebsiteActionLink } from "./website-action-link";
-import { useWebsiteConfig } from "@/components/marketing/website-config-provider";
 
-interface PricingTier {
+interface DisplayPlanTier {
   id: string;
-  baseTier?: "ESSENTIAL" | "PROFESSIONAL" | "ENTERPRISE" | "CUSTOM";
+  baseTier: "ESSENTIAL" | "PROFESSIONAL" | "ENTERPRISE" | "CUSTOM";
   name: string;
   tagline: string;
   monthlyPrice: number;
   yearlyPrice: number;
-  yearlyTotalPrice?: number;
-  isCustomPricing?: boolean;
-  customPriceLabel?: string | null;
-  popular?: boolean;
-  badgeText?: string | null;
-  iconBg: string;
-  iconColor: string;
-  iconRing: string;
-  borderColor: string;
-  bgGradient: string;
-  shadow: string;
-  topStripe: string;
-  blobColor: string;
-  ctaText: string;
-  ctaVariant: "secondary" | "gradient";
+  yearlyTotalPrice: number;
+  isCustomPricing: boolean;
+  customPriceLabel: string | null;
+  popular: boolean;
+  badgeText: string | null;
+  maxStudents: number;
+  maxStaff: number;
+  maxBranches: number;
+  maxStorageMb: number;
   features: string[];
+  moduleEntitlements?: Record<string, boolean>;
 }
 
-const PRICING_TIERS: PricingTier[] = [
+const HIDDEN_PLAN_CODES = new Set(["test-1-inr"]);
+
+function isPublicMarketingPlan(plan: PlatformPlanRecord): boolean {
+  if (!plan.isActive || !plan.showOnWebsite) return false;
+  if (HIDDEN_PLAN_CODES.has(plan.code.toLowerCase())) return false;
+  if (/^test\s*₹?\s*1\s*plan$/i.test(plan.name.trim())) return false;
+  return true;
+}
+
+const FALLBACK_TIERS: DisplayPlanTier[] = [
   {
     id: "essential",
     baseTier: "ESSENTIAL",
     name: "Essential",
-    tagline: "Ideal for small schools getting started with digital school management.",
+    tagline: "Ideal for growing schools getting digitized with core operations.",
     monthlyPrice: 1999,
     yearlyPrice: 1599,
-    iconBg: "bg-[#F6F2FF] dark:bg-[#1D1538]",
-    iconColor: "text-[#7A38E5] dark:text-[#C4B5FD]",
-    iconRing: "ring-[#E4D8FD] dark:ring-[#4C2C96]",
-    borderColor: "border-[#E4D8FD]/80 dark:border-[#4C2C96]/90",
-    bgGradient: "bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF]/90 dark:via-[#1D1538]/90 to-[#F6F2FF]/80 dark:to-[#1D1538]/85",
-    shadow: "shadow-[0_8px_30px_rgba(122,56,229,0.06)]",
-    topStripe: "from-[#7A38E5] via-[#1FA2FF] to-[#29D8F5]",
-    blobColor: "bg-[#1FA2FF]/15",
-    ctaText: "Register Now",
-    ctaVariant: "secondary",
+    yearlyTotalPrice: 19188,
+    isCustomPricing: false,
+    customPriceLabel: null,
+    popular: false,
+    badgeText: null,
+    maxStudents: 500,
+    maxStaff: 50,
+    maxBranches: 1,
+    maxStorageMb: 2048,
     features: [
-      "Up to 500 Students",
+      "Up to 500 Students & 50 Staff",
       "School Admin & Teacher Portal",
       "Admissions, Attendance & Fee Ledgers",
-      "Reports & Analytics",
+      "Reports & CSV Exports",
       "Email Support",
     ],
   },
@@ -87,25 +90,23 @@ const PRICING_TIERS: PricingTier[] = [
     id: "professional",
     baseTier: "PROFESSIONAL",
     name: "Professional",
-    tagline: "Perfect for growing schools with advanced needs and more users.",
+    tagline: "Perfect for modern schools needing Parent & Student Portals + Exams.",
     monthlyPrice: 3999,
     yearlyPrice: 3199,
+    yearlyTotalPrice: 38388,
+    isCustomPricing: false,
+    customPriceLabel: null,
     popular: true,
-    iconBg: "bg-[#EFFAFF] dark:bg-[#0A2236]",
-    iconColor: "text-[#1FA2FF] dark:text-[#29D8F5]",
-    iconRing: "ring-[#CBEBFA] dark:ring-[#164E63]",
-    borderColor: "border-[#CBEBFA]/80 dark:border-[#164E63]/90",
-    bgGradient: "bg-gradient-to-br from-white/98 dark:from-[#0F172A]/98 via-[#F0F5FE]/95 dark:via-[#15203E]/95 to-[#F6F2FF]/85 dark:to-[#1D1538]/85",
-    shadow: "shadow-[0_12px_36px_rgba(2,132,199,0.08)]",
-    topStripe: "from-[#7A38E5] via-[#1FA2FF] to-[#29D8F5]",
-    blobColor: "bg-[#1FA2FF]/20",
-    ctaText: "Register Now",
-    ctaVariant: "gradient",
+    badgeText: "Most Popular",
+    maxStudents: 2500,
+    maxStaff: 250,
+    maxBranches: 3,
+    maxStorageMb: 10240,
     features: [
-      "Up to 2,500 Students",
-      "All Essential Features",
-      "Advanced Academics & Exams",
-      "Parent & Student Portal",
+      "Up to 2,500 Students & 3 Branches",
+      "All 4 Portals (Admin, Teacher, Parent, Student)",
+      "Examinations, Grading & 12 Report Themes",
+      "Broadcast Notices & Calling",
       "Priority Support",
     ],
   },
@@ -113,24 +114,23 @@ const PRICING_TIERS: PricingTier[] = [
     id: "enterprise",
     baseTier: "ENTERPRISE",
     name: "Enterprise",
-    tagline: "Best for large schools or school groups with multi-branch requirements.",
+    tagline: "Best for large schools or multi-branch educational trusts.",
     monthlyPrice: 7999,
     yearlyPrice: 6399,
-    iconBg: "bg-[#FEF3C7] dark:bg-[#2B2010]",
-    iconColor: "text-[#D97706] dark:text-[#FBBF24]",
-    iconRing: "ring-[#FDE68A] dark:ring-[#6E4F1A]",
-    borderColor: "border-[#FDE68A]/80 dark:border-[#6E4F1A]/90",
-    bgGradient: "bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#FFFBEB]/90 dark:via-[#261E10]/90 to-[#FEF3C7]/80 dark:to-[#2E2210]/85",
-    shadow: "shadow-[0_8px_30px_rgba(217,119,6,0.06)]",
-    topStripe: "from-[#D97706] via-[#F59E0B] to-[#FCD34D]",
-    blobColor: "bg-[#D97706]/15",
-    ctaText: "Register Now",
-    ctaVariant: "secondary",
+    yearlyTotalPrice: 76788,
+    isCustomPricing: false,
+    customPriceLabel: null,
+    popular: false,
+    badgeText: null,
+    maxStudents: 25000,
+    maxStaff: 2500,
+    maxBranches: 25,
+    maxStorageMb: 102400,
     features: [
-      "Up to 25,000 Students",
-      "All Professional Features",
-      "Multi-Branch / Multi-School",
-      "REST API & Integrations",
+      "Up to 25,000 Students & Multi-Branch",
+      "All Professional Features Included",
+      "Driver Route App & Transport Tracking",
+      "REST API & Custom Integrations",
       "Dedicated Account Manager",
     ],
   },
@@ -138,177 +138,109 @@ const PRICING_TIERS: PricingTier[] = [
     id: "custom",
     baseTier: "CUSTOM",
     name: "Custom",
-    tagline: "Tailored contracts, bespoke modules, and custom SLA per institution.",
+    tagline: "Tailored contracts, module overrides, and custom SLA per institution.",
     monthlyPrice: 0,
     yearlyPrice: 0,
+    yearlyTotalPrice: 0,
     isCustomPricing: true,
-    customPriceLabel: "Custom Quote",
-    iconBg: "bg-[#ECFDF5] dark:bg-[#0D2E25]",
-    iconColor: "text-[#059669] dark:text-[#34D399]",
-    iconRing: "ring-[#A7F3D0] dark:ring-[#1E5B48]",
-    borderColor: "border-[#A7F3D0]/80 dark:border-[#1E5B48]/90",
-    bgGradient: "bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#ECFDF5]/90 dark:via-[#0F2721]/90 to-[#D1FAE5]/75 dark:to-[#132E27]/85",
-    shadow: "shadow-[0_8px_30px_rgba(5,150,105,0.06)]",
-    topStripe: "from-[#059669] via-[#10B981] to-[#34D399]",
-    blobColor: "bg-[#10B981]/15",
-    ctaText: "Contact Sales",
-    ctaVariant: "secondary",
+    customPriceLabel: "Contact Us",
+    popular: false,
+    badgeText: null,
+    maxStudents: 999999,
+    maxStaff: 99999,
+    maxBranches: 100,
+    maxStorageMb: 512000,
     features: [
       "Custom Student & Staff Quotas",
       "Feature Engine Module Overrides",
       "All 4 Tenant Portals Included",
-      "Dedicated Multi-Region Isolation",
+      "Dedicated Isolation & Onboarding",
       "24/7 Solutions Architect",
     ],
   },
 ];
 
-interface ComparisonFeature {
-  name: string;
-  essential: boolean | string;
-  professional: boolean | string;
-  enterprise: boolean | string;
-  custom: boolean | string;
-}
-
-const COMPARISON_FEATURES: ComparisonFeature[] = [
-  { name: "Student & Staff Management", essential: true, professional: true, enterprise: true, custom: true },
-  { name: "School Admin & Teacher Portal", essential: true, professional: true, enterprise: true, custom: true },
-  { name: "Admissions & Fee Ledgers", essential: true, professional: true, enterprise: true, custom: true },
-  { name: "Attendance & Academic Tree", essential: true, professional: true, enterprise: true, custom: true },
-  { name: "Examinations & Report Cards", essential: false, professional: true, enterprise: true, custom: true },
-  { name: "Parent & Student Portal", essential: false, professional: true, enterprise: true, custom: true },
-  { name: "Multi-Branch / Multi-School", essential: false, professional: false, enterprise: true, custom: true },
-  { name: "Feature Engine Overrides & API", essential: false, professional: false, enterprise: true, custom: true },
-  { name: "Support Tier", essential: "Email", professional: "Priority", enterprise: "Dedicated Manager", custom: "24/7 Custom SLA" },
-];
-
-const TRUST_BADGES = [
+const TRUST_CARDS = [
   {
     icon: Zap,
     title: "Quick Setup",
-    desc: "Get started in minutes.",
-    iconColor: "text-[#7A38E5] dark:text-[#C4B5FD]",
-    iconBg: "bg-[#F6F2FF] dark:bg-[#1D1538]",
-    iconRing: "ring-[#E4D8FD] dark:ring-[#4C2C96]",
-    bgGradient: "bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F6F2FF]/90 dark:via-[#1D1538]/90 to-[#F6F2FF]/75",
-    borderColor: "border-[#E4D8FD]/80 dark:border-[#4C2C96]/90",
-    topStripe: "from-[#7A38E5] to-[#29D8F5]",
-    hoverShadow: "hover:shadow-[0_16px_32px_rgba(122,56,229,0.14)]",
+    desc: "Configure classes, staff, and fees fast with guided onboarding.",
   },
   {
     icon: Cloud,
-    title: "Cloud-Based",
-    desc: "Access anytime, anywhere.",
-    iconColor: "text-[#1FA2FF] dark:text-[#29D8F5]",
-    iconBg: "bg-[#EFFAFF] dark:bg-[#0A2236]",
-    iconRing: "ring-[#CBEBFA] dark:ring-[#164E63]",
-    bgGradient: "bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#EFFAFF]/90 dark:via-[#0A2236]/90 to-[#EFFAFF]/75 dark:to-[#14294A]/80",
-    borderColor: "border-[#CBEBFA]/80 dark:border-[#164E63]/90",
-    topStripe: "from-[#1FA2FF] to-[#7DD3FC]",
-    hoverShadow: "hover:shadow-[0_16px_32px_rgba(2,132,199,0.14)]",
+    title: "Cloud-Based Access",
+    desc: "Use web portals, Campus App, and Driver App from any device.",
   },
   {
     icon: ShieldCheck,
-    title: "Data Secure",
-    desc: "Your school data is always protected.",
-    iconColor: "text-[#15803D] dark:text-[#4ADE80]",
-    iconBg: "bg-[#DCFCE7] dark:bg-[#0F2C24]",
-    iconRing: "ring-[#BBF7D0] dark:ring-[#1B5742]",
-    bgGradient: "bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#F0FDF4]/90 dark:via-[#0F2620]/90 to-[#DCFCE7]/75 dark:to-[#102E25]/80",
-    borderColor: "border-[#BBF7D0]/80 dark:border-[#1B5742]/90",
-    topStripe: "from-[#15803D] to-[#86EFAC]",
-    hoverShadow: "hover:shadow-[0_16px_32px_rgba(21,128,61,0.14)]",
+    title: "Tenant-Isolated Security",
+    desc: "Strict PostgreSQL RLS, private R2 storage, and exact fee math.",
   },
   {
     icon: Headphones,
-    title: "Expert Support",
-    desc: "Get help from our dedicated team.",
-    iconColor: "text-[#D946EF] dark:text-[#F0ABFC]",
-    iconBg: "bg-[#FAE8FF] dark:bg-[#2B173D]",
-    iconRing: "ring-[#F5D0FE] dark:ring-[#5D296E]",
-    bgGradient: "bg-gradient-to-br from-white/95 dark:from-[#0F172A]/95 via-[#FDF4FF]/90 dark:via-[#251738]/90 to-[#FAE8FF]/75 dark:to-[#2E1842]/80",
-    borderColor: "border-[#F5D0FE]/80 dark:border-[#5D296E]/90",
-    topStripe: "from-[#D946EF] to-[#F0ABFC]",
-    hoverShadow: "hover:shadow-[0_16px_32px_rgba(217,70,239,0.14)]",
+    title: "Dedicated Onboarding",
+    desc: "CSV imports, role training, and responsive school support.",
   },
 ];
 
-const FAQS = [
-  {
-    question: "Can I change my plan later?",
-    answer:
-      "Yes, you can upgrade, downgrade, or switch between monthly and annual billing at any time from your school settings. When upgrading, prorated credits are automatically calculated and applied immediately.",
-  },
-  {
-    question: "Is there a free trial?",
-    answer:
-      "Yes! Every new school gets a 14-day free trial with full access to all features so your administrators and teachers can test the platform without any upfront risk. No credit card is required to begin.",
-  },
-  {
-    question: "What payment methods do you accept?",
-    answer:
-      "We accept all major payment methods including UPI (Google Pay, PhonePe, Paytm), Net Banking across 50+ Indian banks, Credit/Debit Cards (Visa, MasterCard, RuPay), and NEFT/RTGS wire transfers for institutional accounts.",
-  },
-  {
-    question: "Do you offer discounts for multiple schools?",
-    answer:
-      "Yes! Educational trusts, foundations, and multi-branch school groups qualify for special volume discounts under our Enterprise tier. Contact our sales team for custom group pricing.",
-  },
-  {
-    question: "Is there any setup or onboarding fee?",
-    answer:
-      "No, there are zero hidden setup fees. Our platform includes guided setup wizards, CSV bulk data import tools, and dedicated email/phone onboarding assistance at no extra cost.",
-  },
-];
+function formatLimit(n: number): string {
+  if (n >= 900_000) return "Custom";
+  return n.toLocaleString("en-IN");
+}
 
-function mapDbPlanToPricingTier(plan: PlatformPlanRecord, idx: number): PricingTier {
-  const paletteIdx =
-    plan.basePlanTier === "ESSENTIAL"
-      ? 0
-      : plan.basePlanTier === "PROFESSIONAL"
-        ? 1
-        : plan.basePlanTier === "ENTERPRISE"
-          ? 2
-          : plan.basePlanTier === "CUSTOM"
-            ? 3
-            : idx % 4;
-  const template = PRICING_TIERS[paletteIdx] ?? PRICING_TIERS[1]!;
-  const monthlyRupees = Math.round(plan.monthlyPaise / 100);
-  const yearlyTotalRupees = Math.round(plan.yearlyPaise / 100);
-  const yearlyMonthlyEquiv = Math.round(plan.yearlyPaise / 1200);
+function formatStorage(mb: number): string {
+  if (mb >= 1024) {
+    const gb = Math.round((mb / 1024) * 10) / 10;
+    return `${gb} GB`;
+  }
+  return `${mb} MB`;
+}
 
+function tierIcon(baseTier: DisplayPlanTier["baseTier"]) {
+  if (baseTier === "ESSENTIAL") return Sprout;
+  if (baseTier === "ENTERPRISE") return Crown;
+  if (baseTier === "CUSTOM") return Sparkles;
+  return GraduationCap;
+}
+
+function mapDbPlanToTier(plan: PlatformPlanRecord): DisplayPlanTier {
+  const monthlyPrice = Math.round(plan.monthlyPaise / 100);
+  const yearlyTotalPrice = Math.round(plan.yearlyPaise / 100);
+  const yearlyPrice = Math.round(plan.yearlyPaise / 1200);
   return {
-    ...template,
     id: plan.code,
     baseTier: plan.basePlanTier,
     name: plan.name,
     tagline: plan.tagline,
-    monthlyPrice: monthlyRupees,
-    yearlyPrice: yearlyMonthlyEquiv,
-    yearlyTotalPrice: yearlyTotalRupees,
+    monthlyPrice,
+    yearlyPrice,
+    yearlyTotalPrice,
     isCustomPricing: plan.isCustomPricing,
     customPriceLabel: plan.customPriceLabel,
     popular: plan.isMostPopular,
     badgeText: plan.badgeText,
-    ctaVariant: plan.isMostPopular ? "gradient" : "secondary",
-    features: plan.features.length > 0 ? plan.features : template.features,
+    maxStudents: plan.maxStudents,
+    maxStaff: plan.maxStaff,
+    maxBranches: plan.maxBranches,
+    maxStorageMb: plan.maxStorageMb,
+    features: plan.features,
+    moduleEntitlements: plan.moduleEntitlements as Record<string, boolean> | undefined,
   };
+}
+
+interface PricingPageProps {
+  initialPlans?: PlatformPlanRecord[];
+  initialSettings?: PlatformPlanSettingsRecord;
+  initialCampaigns?: PlatformCampaignRecord[];
 }
 
 export function PricingPage({
   initialPlans,
   initialSettings,
   initialCampaigns,
-}: {
-  initialPlans?: PlatformPlanRecord[];
-  initialSettings?: PlatformPlanSettingsRecord;
-  initialCampaigns?: PlatformCampaignRecord[];
-} = {}) {
+}: PricingPageProps = {}) {
+  const { showRegisterOnWebsite } = useWebsiteConfig();
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
-  const [selectedPlan, setSelectedPlan] = useState<string>(
-    initialPlans?.find((p) => p.isMostPopular)?.code || initialPlans?.[0]?.code || "professional",
-  );
   const [livePlans, setLivePlans] = useState<PlatformPlanRecord[] | undefined>(initialPlans);
   const [planSettings, setPlanSettings] = useState<PlatformPlanSettingsRecord | undefined>(
     initialSettings,
@@ -317,6 +249,8 @@ export function PricingPage({
     initialCampaigns ?? [],
   );
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [activeCardIdx, setActiveCardIdx] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -334,711 +268,736 @@ export function PricingPage({
           setLiveCampaigns(json.activeCampaigns);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        // Keep SSR-delivered plans silently
+      });
     return () => {
       active = false;
     };
   }, []);
 
-  const displayedTiers = useMemo(() => {
+  const displayedTiers = useMemo<DisplayPlanTier[]>(() => {
     if (livePlans && livePlans.length > 0) {
-      const publicOnly = livePlans.filter(
-        (p) =>
-          p.code.toLowerCase() !== "test-1-inr" &&
-          !/^test\s*₹?\s*1\s*plan$/i.test(p.name.trim()),
-      );
+      const publicOnly = livePlans
+        .filter(isPublicMarketingPlan)
+        .sort((a, b) => a.sortOrder - b.sortOrder);
       if (publicOnly.length > 0) {
-        return publicOnly.map((p, idx) => mapDbPlanToPricingTier(p, idx));
+        return publicOnly.map(mapDbPlanToTier);
       }
     }
-    return PRICING_TIERS;
+    return FALLBACK_TIERS;
   }, [livePlans]);
 
   const currencySymbol = planSettings?.currencySymbol || "₹";
   const yearlySavePercent = planSettings?.yearlyDiscountPercent ?? 20;
+  const gstTaxPercent = planSettings?.gstTaxPercent ?? 18;
+  const defaultTrialDays = planSettings?.defaultTrialDays ?? 14;
+  const allowTrialWithoutCard = planSettings?.allowTrialWithoutCard ?? true;
   const showPricing = planSettings?.showPricingOnWebsite ?? true;
-  const { showRegisterOnWebsite } = useWebsiteConfig();
 
-  const toggleFaq = (index: number) => {
-    setOpenFaqIndex(openFaqIndex === index ? null : index);
-  };
+  const pricingFaqs = useMemo(
+    () => [
+      {
+        question: "Can I switch plans or billing cycles later?",
+        answer:
+          "Yes. Schools can upgrade, adjust quotas, or move between monthly and annual billing at any time as enrollment grows.",
+      },
+      {
+        question: "Is there a free trial before committing?",
+        answer:
+          defaultTrialDays > 0
+            ? `Yes. Eligible schools can start with a ${defaultTrialDays}-day free trial${allowTrialWithoutCard ? " with no credit card required" : ""} to test core portals with their team.`
+            : "Reach out to our onboarding team to arrange a guided sandbox walkthrough tailored to your school.",
+      },
+      {
+        question: "Which payment options are supported?",
+        answer:
+          "Institutions can settle subscriptions via supported UPI, cards, net banking, or direct bank transfer invoicing with GST-ready receipts.",
+      },
+      {
+        question: "Do multi-branch school trusts get custom pricing?",
+        answer:
+          "Yes. School groups and trusts operating multiple campuses can request consolidated custom quotes with tailored module entitlements and quotas.",
+      },
+      {
+        question: "Are there hidden setup or onboarding charges?",
+        answer:
+          "No hidden setup fees. Core CSV bulk import, guided configuration checklists, and onboarding documentation are included with every plan.",
+      },
+    ],
+    [allowTrialWithoutCard, defaultTrialDays],
+  );
+
+  const comparisonRows = useMemo(() => {
+    const hasEntitlements = displayedTiers.some((t) => Boolean(t.moduleEntitlements));
+    const quotaRows: Array<{ label: string; values: Array<string | boolean> }> = [
+      {
+        label: "Max Students",
+        values: displayedTiers.map((t) => (t.isCustomPricing ? "Custom" : formatLimit(t.maxStudents))),
+      },
+      {
+        label: "Max Staff Accounts",
+        values: displayedTiers.map((t) => (t.isCustomPricing ? "Custom" : formatLimit(t.maxStaff))),
+      },
+      {
+        label: "Branches Supported",
+        values: displayedTiers.map((t) => (t.isCustomPricing ? "Custom" : formatLimit(t.maxBranches))),
+      },
+      {
+        label: "Private Cloud Storage",
+        values: displayedTiers.map((t) => (t.isCustomPricing ? "Custom" : formatStorage(t.maxStorageMb))),
+      },
+    ];
+
+    const featureRows: Array<{ label: string; values: Array<string | boolean> }> = hasEntitlements
+      ? [
+          {
+            label: "Admissions & Fee Ledgers",
+            values: displayedTiers.map((t) => Boolean(t.moduleEntitlements?.admissions ?? true)),
+          },
+          {
+            label: "Attendance & Academics",
+            values: displayedTiers.map((t) => Boolean(t.moduleEntitlements?.attendance ?? true)),
+          },
+          {
+            label: "Exams & 12 Report Themes",
+            values: displayedTiers.map((t) =>
+              t.baseTier === "ESSENTIAL"
+                ? Boolean(t.moduleEntitlements?.examsResults)
+                : Boolean(t.moduleEntitlements?.examsResults ?? true),
+            ),
+          },
+          {
+            label: "Parent & Student Portals",
+            values: displayedTiers.map((t) =>
+              t.baseTier === "ESSENTIAL"
+                ? Boolean(t.moduleEntitlements?.portalParent)
+                : Boolean(t.moduleEntitlements?.portalParent ?? true),
+            ),
+          },
+          {
+            label: "Multi-Branch Management",
+            values: displayedTiers.map((t) =>
+              t.baseTier === "ENTERPRISE" || t.baseTier === "CUSTOM"
+                ? Boolean(t.moduleEntitlements?.multiBranch ?? true)
+                : Boolean(t.moduleEntitlements?.multiBranch),
+            ),
+          },
+          {
+            label: "REST API & Integrations",
+            values: displayedTiers.map((t) =>
+              t.baseTier === "ENTERPRISE" || t.baseTier === "CUSTOM"
+                ? Boolean(t.moduleEntitlements?.apiAccess ?? true)
+                : Boolean(t.moduleEntitlements?.apiAccess),
+            ),
+          },
+        ]
+      : [
+          { label: "Admissions & Fee Ledgers", values: displayedTiers.map(() => true) },
+          { label: "Attendance & Academics", values: displayedTiers.map(() => true) },
+          {
+            label: "Exams & 12 Report Themes",
+            values: displayedTiers.map((t) => t.baseTier !== "ESSENTIAL"),
+          },
+          {
+            label: "Parent & Student Portals",
+            values: displayedTiers.map((t) => t.baseTier !== "ESSENTIAL"),
+          },
+          {
+            label: "Multi-Branch Management",
+            values: displayedTiers.map((t) => t.baseTier === "ENTERPRISE" || t.baseTier === "CUSTOM"),
+          },
+          {
+            label: "REST API & Integrations",
+            values: displayedTiers.map((t) => t.baseTier === "ENTERPRISE" || t.baseTier === "CUSTOM"),
+          },
+        ];
+
+    return [...quotaRows, ...featureRows];
+  }, [displayedTiers]);
+
+  const handleTrackScroll = useCallback(() => {
+    const el = trackRef.current;
+    if (!el || displayedTiers.length <= 1) return;
+    const first = el.querySelector<HTMLElement>("[data-pricing-page-card]");
+    const step = first ? first.offsetWidth + 16 : el.clientWidth;
+    if (step <= 0) return;
+    const next = Math.max(
+      0,
+      Math.min(displayedTiers.length - 1, Math.round(el.scrollLeft / step)),
+    );
+    if (next !== activeCardIdx) {
+      setActiveCardIdx(next);
+    }
+  }, [activeCardIdx, displayedTiers.length]);
+
+  const scrollToCard = useCallback((idx: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const cards = el.querySelectorAll<HTMLElement>("[data-pricing-page-card]");
+    const target = cards[idx];
+    if (!target) return;
+    setActiveCardIdx(idx);
+    if (typeof el.scrollTo === "function") {
+      el.scrollTo({ left: target.offsetLeft - el.offsetLeft, behavior: "smooth" });
+    } else {
+      el.scrollLeft = target.offsetLeft - el.offsetLeft;
+    }
+  }, []);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip text-[#1E293B] dark:text-[#F8FAFC]">
-      {/* Background Ambience */}
-      <AtmosphericBackground />
-
-      {/* =========================================================================
-          1. HEADER / NAVBAR
-          ========================================================================= */}
+    <div className="relative min-h-screen overflow-x-clip bg-white text-[#2f1c6a] transition-colors duration-200 dark:bg-[#07091A] dark:text-[#F8FAFF]">
       <MarketingHeader activePath="/pricing" />
 
-      {/* =========================================================================
-          2. HERO SECTION: SIMPLE & TRANSPARENT PRICING
-          ========================================================================= */}
-      <section className="pt-4 pb-4 sm:pt-4 sm:pb-4 lg:pt-4 lg:pb-4">
-        <div className="mx-auto max-w-7xl px-4 text-center sm:px-4 lg:px-4">
-          {/* Top Pill Badge */}
-          <div className="animate-hero-badge inline-flex items-center gap-1.5 rounded-full border border-[#E4D8FD] dark:border-[#4C2C96] bg-[#F6F2FF] dark:bg-[#1D1538] px-4 py-1 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-xs">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Pricing Plans</span>
-          </div>
-
-          {/* Main Title with Animated Iridescent Gradient */}
-          <h1 className="animate-hero-headline mt-4 text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-4xl md:text-5xl leading-tight">
-            Simple &amp;{" "}
-            <span className="bg-gradient-to-r from-[#7A38E5] dark:from-[#A98BFF] via-[#4666E5] dark:via-[#C4B5FD] to-[#1FA2FF] dark:to-[#29D8F5] bg-clip-text text-transparent animate-gradient-flow">
-              Transparent Pricing
-            </span>
-          </h1>
-
-          {/* Subtitle */}
-          <p className="animate-hero-subtitle mx-auto mt-3 max-w-2xl text-sm font-medium leading-relaxed text-[#475569] dark:text-[#CBD5E1] sm:text-base">
-            Choose a plan that fits your school&apos;s needs. No hidden charges. Cancel anytime.
-          </p>
-
-          {/* 3 Core Trust Values */}
-          <div className="animate-hero-checklist mt-4 flex flex-wrap items-center justify-center gap-4 text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] sm:gap-4 sm:text-sm">
-            <div className="flex items-center gap-1.5">
-              <Check className="h-4 w-4 text-[#15803D] dark:text-[#4ADE80]" strokeWidth={2.5} />
-              <span>Full Feature Access</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Check className="h-4 w-4 text-[#15803D] dark:text-[#4ADE80]" strokeWidth={2.5} />
-              <span>Secure &amp; Reliable</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Check className="h-4 w-4 text-[#15803D] dark:text-[#4ADE80]" strokeWidth={2.5} />
-              <span>Dedicated Support</span>
-            </div>
-          </div>
-
-          {/* Monthly / Yearly Billing Toggle with Smooth Sliding Pill */}
-          <div className="mt-4 flex items-center justify-center">
-            <div className="relative inline-flex items-center rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-white/95 dark:bg-[#0F172A]/95 p-1.5 shadow-xs backdrop-blur-md">
-              {/* Smooth Animated Sliding Indicator Pill */}
-              <div
-                className={`absolute top-1.5 bottom-1.5 rounded-full bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] shadow-md transition-all duration-300 ease-out ${
-                  billingCycle === "monthly"
-                    ? "left-1.5 w-24 sm:w-28"
-                    : "left-[102px] sm:left-[118px] w-24 sm:w-28"
-                }`}
-              />
-
+      <main id="main-content">
+        {/* =====================================================================
+            1. HOMEPAGE-MATCHED DARK ROYAL HERO + BILLING TOGGLE
+            ===================================================================== */}
+        <MarketingPageHero
+          badge="Transparent Pricing"
+          title="Simple Pricing."
+          highlight="Built to Scale."
+          description="Pick the right plan for your campus size and enabled modules. Clear quotas, zero hidden charges, and live upgrades as your school grows."
+          align="center"
+          compact
+        >
+          <div className="flex flex-col items-center gap-5">
+            {/* Monthly / Yearly Toggle */}
+            <div
+              role="group"
+              aria-label="Billing cycle"
+              className="inline-flex items-center rounded-full border border-white/20 bg-white/10 p-1 backdrop-blur-md"
+            >
               <button
                 type="button"
+                aria-pressed={billingCycle === "monthly"}
                 onClick={() => setBillingCycle("monthly")}
-                className={`relative z-10 w-24 sm:w-28 py-2 text-xs font-bold rounded-full transition-colors duration-200 cursor-pointer ${
+                className={`snx-tap rounded-full px-5 py-2 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] sm:text-sm ${
                   billingCycle === "monthly"
-                    ? "text-white"
-                    : "text-[#475569] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-white"
+                    ? "bg-white text-[#24184d] shadow-sm"
+                    : "text-[#E2E8F0] hover:text-white"
                 }`}
               >
                 Monthly
               </button>
-
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setBillingCycle("yearly")}
-                  className={`relative z-10 w-24 sm:w-28 py-2 text-xs font-bold rounded-full transition-colors duration-200 cursor-pointer ${
-                    billingCycle === "yearly"
-                      ? "text-white"
-                      : "text-[#475569] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-white"
-                  }`}
-                >
-                  Yearly
-                </button>
-                {/* Save Discount Floating Tag */}
-                <span className="absolute -top-3.5 -right-3 sm:-right-4 z-20 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#15803D] to-[#16A34A] px-2 py-0.5 text-[9px] font-extrabold tracking-tight text-white shadow-sm ring-2 ring-white dark:ring-[#0F172A]">
-                  Save {yearlySavePercent}%
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          3. PRICING CARDS (LIVE FROM PLAN MANAGEMENT SYSTEM)
-          ========================================================================= */}
-      <section className="py-4 sm:py-4 lg:py-4">
-        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
-          {liveCampaigns.length > 0 && (
-            <div className="mb-4 space-y-2.5">
-              {liveCampaigns.slice(0, 2).map((campaign) => {
-                const targetPlanParam = campaign.applicablePlanCodes[0]
-                  ? `&plan=${encodeURIComponent(campaign.applicablePlanCodes[0])}`
-                  : "";
-                const couponParam = campaign.promoCode
-                  ? `&coupon=${encodeURIComponent(campaign.promoCode)}`
-                  : "";
-                return (
-                  <div
-                    key={campaign.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#E4D8FD] bg-gradient-to-r from-[#F5F1FF] via-[#F6F2FF] to-[#EEF7FF] px-4 py-3.5 shadow-xs dark:border-[#4C2C96] dark:from-[#1B1740] dark:via-[#0F172A] dark:to-[#112238]"
-                  >
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#7A38E5] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
-                        <Sparkles className="h-3 w-3" />
-                        {campaign.name}
-                      </span>
-                      <p className="text-xs sm:text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                        {campaign.offerHeadline}
-                      </p>
-                      {campaign.promoCode && (
-                        <span className="rounded-lg border border-[#E4D8FD] bg-white px-2.5 py-0.5 font-mono text-xs font-black text-[#4666E5] dark:border-[#4C2C96] dark:bg-[#0B1222] dark:text-[#D8C8FE]">
-                          Code: {campaign.promoCode}
-                        </span>
-                      )}
-                    </div>
-                    <WebsiteActionLink
-                      action="register"
-                      href={`/register?step=1${targetPlanParam}${couponParam}`}
-                      fallbackHref="/contact?intent=demo"
-                      fallbackLabel="Claim with Demo"
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#7A38E5] px-4 py-1.5 text-xs font-extrabold text-white hover:bg-[#572EE6] shrink-0"
-                    >
-                      <span>Claim Offer</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </WebsiteActionLink>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {!showPricing ? (
-            <div className="rounded-[24px] border border-[#E2E8F0] bg-white/95 p-4 text-center shadow-sm dark:border-[#334155] dark:bg-[#0F172A]">
-              <h2 className="text-xl font-black text-[#0F172A] dark:text-[#F8FAFC]">
-                Custom Institutional Plans
-              </h2>
-              <p className="mx-auto mt-2 max-w-xl text-xs font-medium text-[#475569] dark:text-[#CBD5E1]">
-                Public pricing cards are currently disabled by the Company Administrator. Register your school for a {planSettings?.defaultTrialDays ?? 14}-day free trial or contact sales.
-              </p>
-              <div className="mt-4 flex justify-center gap-3">
-                <WebsiteActionLink action="register" href="/register?step=1">
-                  <Button variant="gradient" className="rounded-[12px] px-4 py-2.5 text-xs font-bold">
-                    Register Now &rarr;
-                  </Button>
-                </WebsiteActionLink>
-                <Link href={"/contact" as Route}>
-                  <Button variant="secondary" className="rounded-[12px] px-4 py-2.5 text-xs font-bold">
-                    Contact Sales
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          ) : (
-            <div
-              className={`no-scrollbar -mx-4 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overscroll-x-contain px-4 pb-4 pt-5 md:mx-0 md:grid md:overflow-visible md:px-0 md:pb-0 md:pt-0 ${
-                displayedTiers.length >= 4 ? "md:grid-cols-2 xl:grid-cols-4" : "md:grid-cols-3 lg:gap-4"
-              }`}
-            >
-              {displayedTiers.map((tier) => {
-                const price =
-                  billingCycle === "monthly" ? tier.monthlyPrice : tier.yearlyPrice;
-                const annualTotal = tier.yearlyTotalPrice ?? price * 12;
-                const isSelected = selectedPlan === tier.id;
-                const matchingCampaign = !tier.isCustomPricing
-                  ? liveCampaigns.find(
-                      (c) =>
-                        Boolean(c.promoCode) &&
-                        (c.applicablePlanCodes.length === 0 ||
-                          c.applicablePlanCodes.some(
-                            (p) => p.toLowerCase() === tier.id.toLowerCase(),
-                          )),
-                    )
-                  : undefined;
-                const couponQuery = matchingCampaign?.promoCode
-                  ? `&coupon=${encodeURIComponent(matchingCampaign.promoCode)}`
-                  : "";
-                const registerUrl = (
-                  tier.isCustomPricing || !showRegisterOnWebsite
-                    ? "/contact?intent=demo"
-                    : `/register?step=1&plan=${encodeURIComponent(tier.id)}&billing=${billingCycle}${couponQuery}`
-                ) as Route;
-
-                return (
-                  <div
-                    key={tier.id}
-                    onClick={() => setSelectedPlan(tier.id)}
-                    className={`group relative flex w-[82vw] max-w-[320px] shrink-0 snap-center flex-col justify-between rounded-[24px] md:w-auto md:max-w-none md:shrink ${tier.bgGradient} p-4 sm:p-4 cursor-pointer transition-all duration-400 ease-out will-change-transform ${
-                      isSelected
-                        ? "border-[3.5px] border-[#7A38E5] dark:border-[#1FA2FF] shadow-[0_22px_50px_rgba(122,56,229,0.22)] ring-4 ring-[#F6F2FF] dark:ring-[#7A38E5]/35 scale-[1.02] -translate-y-1.5"
-                        : `border ${tier.borderColor} ${tier.shadow} hover:border-[#7A38E5]/60 dark:hover:border-[#1FA2FF]/80 hover:shadow-[0_16px_36px_rgba(15,23,42,0.12)] hover:-translate-y-1.5 hover:scale-[1.01]`
+              <button
+                type="button"
+                aria-pressed={billingCycle === "yearly"}
+                onClick={() => setBillingCycle("yearly")}
+                className={`snx-tap inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] sm:text-sm ${
+                  billingCycle === "yearly"
+                    ? "bg-white text-[#24184d] shadow-sm"
+                    : "text-[#E2E8F0] hover:text-white"
+                }`}
+              >
+                <span>Yearly</span>
+                {yearlySavePercent > 0 && (
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                      billingCycle === "yearly"
+                        ? "bg-[#DCFCE7] text-[#15803D]"
+                        : "bg-[#673de6] text-white"
                     }`}
                   >
-                    {/* Clipped background elements container */}
-                    <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[20px]">
-                      <div
-                        className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${tier.topStripe} transition-opacity duration-300 ${
-                          isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-                        }`}
-                      />
-                      <div
-                        className={`pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full ${tier.blobColor} blur-2xl transition-all duration-500 ${
-                          isSelected ? "opacity-100 scale-125" : "opacity-40 group-hover:opacity-80 group-hover:scale-110"
-                        }`}
-                      />
-                      <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/50 dark:via-white/10 to-transparent transition-transform duration-1000 ease-in-out group-hover:translate-x-full" />
-                    </div>
+                    Save {yearlySavePercent}%
+                  </span>
+                )}
+              </button>
+            </div>
 
-                    {tier.popular && (
-                      <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7A38E5] via-[#4666E5] to-[#1FA2FF] px-4 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-md ring-2 ring-white dark:ring-[#0F172A]">
-                          <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />
-                          {tier.badgeText || "Most Popular"}
+            {/* Trust Checkpoints */}
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-[#DDD6FE] sm:text-sm">
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-[#4ADE80]" strokeWidth={2.75} aria-hidden="true" />
+                {defaultTrialDays > 0 ? `${defaultTrialDays}-day free trial` : "Guided onboarding"}
+              </span>
+              {allowTrialWithoutCard && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="h-4 w-4 text-[#4ADE80]" strokeWidth={2.75} aria-hidden="true" />
+                  No credit card required
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-[#4ADE80]" strokeWidth={2.75} aria-hidden="true" />
+                Cancel or switch anytime
+              </span>
+            </div>
+          </div>
+        </MarketingPageHero>
+
+        {/* =====================================================================
+            2. LIVE CAMPAIGNS & PLAN CARDS (Soft Lavender Band)
+            ===================================================================== */}
+        <section
+          id="plans"
+          aria-labelledby="plans-heading"
+          className="bg-[#f4f5ff] py-14 dark:bg-[#0B0E23] sm:py-20"
+        >
+          <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+            <h2 id="plans-heading" className="sr-only">
+              Subscription plans
+            </h2>
+
+            {/* Active Company Admin Promotional Banners */}
+            {liveCampaigns.length > 0 && (
+              <div className="mb-8 space-y-3">
+                {liveCampaigns.slice(0, 2).map((campaign) => {
+                  const planParam = campaign.applicablePlanCodes[0]
+                    ? `&plan=${encodeURIComponent(campaign.applicablePlanCodes[0])}`
+                    : "";
+                  const couponParam = campaign.promoCode
+                    ? `&coupon=${encodeURIComponent(campaign.promoCode)}`
+                    : "";
+                  return (
+                    <div
+                      key={campaign.id}
+                      className="flex flex-col justify-between gap-4 rounded-[20px] border border-[#DDD6FE] bg-white px-5 py-4 shadow-sm dark:border-[#3D3170] dark:bg-[#11152D] sm:flex-row sm:items-center"
+                    >
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#673de6] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+                          <Sparkles className="h-3 w-3" aria-hidden="true" />
+                          {campaign.name}
                         </span>
-                      </div>
-                    )}
-
-                    <div className="relative z-10">
-                      <div className="flex items-center justify-between">
-                        <div
-                          className={`flex h-12 w-12 items-center justify-center rounded-[16px] ${tier.iconBg} ${tier.iconColor} ring-1 ${tier.iconRing} shadow-xs transition-all duration-400 group-hover:scale-110 group-hover:rotate-6`}
-                        >
-                          {(tier.baseTier === "ESSENTIAL" || tier.id === "essential") && (
-                            <Sprout className="h-6 w-6" />
-                          )}
-                          {(tier.baseTier === "ENTERPRISE" || tier.id === "enterprise") && (
-                            <Crown className="h-6 w-6" />
-                          )}
-                          {(tier.baseTier === "CUSTOM" || tier.id === "custom") && (
-                            <Sparkles className="h-6 w-6" />
-                          )}
-                          {tier.baseTier !== "ESSENTIAL" &&
-                            tier.baseTier !== "ENTERPRISE" &&
-                            tier.baseTier !== "CUSTOM" &&
-                            tier.id !== "essential" &&
-                            tier.id !== "enterprise" &&
-                            tier.id !== "custom" && <GraduationCap className="h-6 w-6" />}
-                        </div>
-
-                        <div
-                          className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition-all duration-300 ${
-                            isSelected
-                              ? "bg-[#7A38E5] text-white shadow-xs scale-105"
-                              : "bg-white/80 dark:bg-[#0F172A]/80 text-[#475569] dark:text-[#CBD5E1] border border-[#E2E8F0]/70 dark:border-[#334155]/80 group-hover:border-[#7A38E5]/50 dark:group-hover:border-[#1FA2FF]/70 group-hover:text-[#7A38E5] dark:group-hover:text-[#C4B5FD]"
-                          }`}
-                        >
-                          {isSelected ? (
-                            <>
-                              <Check className="h-3 w-3 stroke-[3]" />
-                              <span>Active Selection</span>
-                            </>
-                          ) : (
-                            <>
-                              <span className="h-1.5 w-1.5 rounded-full bg-[#94A3B8] group-hover:bg-[#7A38E5]" />
-                              <span>Select Plan</span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-
-                      <h3 className="mt-4 text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
-                        {tier.name}
-                      </h3>
-                      <p className="mt-1 text-xs font-medium leading-relaxed text-[#475569] dark:text-[#CBD5E1] min-h-[36px]">
-                        {tier.tagline}
-                      </p>
-
-                      {/* Price Display */}
-                      <div className="mt-4 pb-4 border-b border-black/[0.06] dark:border-white/[0.08]">
-                        {tier.isCustomPricing ? (
-                          <div className="text-3xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
-                            {tier.customPriceLabel || "Contact Us"}
-                          </div>
-                        ) : (
-                          <>
-                            <div className="flex items-baseline gap-1">
-                              <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] transition-all duration-300">
-                                {currencySymbol}
-                                {price.toLocaleString("en-IN")}
-                              </span>
-                              <span className="text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
-                                /month
-                              </span>
-                            </div>
-                            {billingCycle === "yearly" && (
-                              <p className="mt-1 text-[11px] font-bold text-[#15803D] dark:text-[#4ADE80]">
-                                Billed annually ({currencySymbol}
-                                {annualTotal.toLocaleString("en-IN")}/year)
-                              </p>
-                            )}
-                          </>
+                        <p className="text-sm font-bold text-[#24184d] dark:text-[#F8FAFF]">
+                          {campaign.offerHeadline}
+                        </p>
+                        {campaign.promoCode && (
+                          <span className="rounded-lg border border-[#DDD6FE] bg-[#EFEAFE] px-2.5 py-0.5 font-mono text-xs font-bold text-[#5025d1] dark:border-[#3D3170] dark:bg-[#1D183D] dark:text-[#C4B5FD]">
+                            Code: {campaign.promoCode}
+                          </span>
                         )}
                       </div>
+                      <WebsiteActionLink
+                        action="register"
+                        href={`/register?step=1${planParam}${couponParam}`}
+                        fallbackHref="/contact?intent=demo"
+                        fallbackLabel="Claim with Demo"
+                        className="snx-btn-shine inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#673de6] px-5 text-xs font-bold text-white hover:bg-[#5025d1]"
+                      >
+                        <span>Claim Offer</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </WebsiteActionLink>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
-                      <div className="mt-4">
-                        <Link href={registerUrl} className="block w-full">
-                          <Button
-                            variant={isSelected ? "gradient" : "secondary"}
-                            className={`w-full rounded-[12px] py-3 text-xs font-bold transition-all duration-300 ${
-                              !isSelected
-                                ? "border-[1.5px] border-[#1FA2FF] dark:border-[#1FA2FF] text-[#7A38E5] dark:text-[#C4B5FD] hover:bg-[#F5F2FE] dark:hover:bg-[#251E4C]"
-                                : "shadow-md hover:opacity-95 hover:scale-[1.01]"
+            {!showPricing ? (
+              <div className="rounded-[28px] border border-[#e2e0ef] bg-white p-10 text-center shadow-sm dark:border-[#29304D] dark:bg-[#11152D]">
+                <h3 className="text-2xl font-bold text-[#24184d] dark:text-[#F8FAFF]">
+                  Custom Institutional Pricing
+                </h3>
+                <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-[#475569] dark:text-[#A5B0C8]">
+                  Public pricing cards are currently paused by the Company Administrator.
+                  Request a tailored proposal for your campus size and modules.
+                </p>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                  <Link
+                    href="/contact?intent=demo"
+                    className="snx-btn-shine inline-flex h-11 items-center rounded-full bg-[#673de6] px-7 text-sm font-bold text-white hover:bg-[#5025d1]"
+                  >
+                    Request Custom Quote
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div
+                  ref={trackRef}
+                  onScroll={handleTrackScroll}
+                  data-pricing-page-track="true"
+                  className={`no-scrollbar -mx-4 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overscroll-x-contain px-4 pb-3 pt-4 md:mx-0 md:grid md:gap-5 md:overflow-visible md:px-0 md:pb-0 md:pt-2 ${
+                    displayedTiers.length >= 4
+                      ? "md:grid-cols-2 xl:grid-cols-4"
+                      : "md:grid-cols-3"
+                  }`}
+                >
+                  {displayedTiers.map((tier) => {
+                    const Icon = tierIcon(tier.baseTier);
+                    const price =
+                      billingCycle === "monthly" ? tier.monthlyPrice : tier.yearlyPrice;
+                    const annualTotal = tier.yearlyTotalPrice || price * 12;
+                    const matchingCampaign = !tier.isCustomPricing
+                      ? liveCampaigns.find(
+                          (c) =>
+                            Boolean(c.promoCode) &&
+                            (c.applicablePlanCodes.length === 0 ||
+                              c.applicablePlanCodes.some(
+                                (p) => p.toLowerCase() === tier.id.toLowerCase(),
+                              )),
+                        )
+                      : undefined;
+                    const couponQuery = matchingCampaign?.promoCode
+                      ? `&coupon=${encodeURIComponent(matchingCampaign.promoCode)}`
+                      : "";
+                    const ctaHref = (
+                      tier.isCustomPricing || !showRegisterOnWebsite
+                        ? "/contact?intent=demo"
+                        : `/register?step=1&plan=${encodeURIComponent(tier.id)}&billing=${billingCycle}${couponQuery}`
+                    ) as Route;
+
+                    return (
+                      <article
+                        key={tier.id}
+                        data-pricing-page-card="true"
+                        className={`relative flex w-[84vw] max-w-[330px] shrink-0 snap-center flex-col justify-between rounded-[24px] p-6 transition-all duration-200 hover:-translate-y-1 md:w-auto md:max-w-none md:shrink ${
+                          tier.popular
+                            ? "border-2 border-[#673de6] bg-white shadow-[0_24px_60px_rgba(103,61,230,0.18)] dark:border-[#8B5CF6] dark:bg-[#151933]"
+                            : "border border-[#e2e0ef] bg-white shadow-[0_8px_24px_rgba(47,28,106,0.05)] hover:border-[#673de6]/50 dark:border-[#29304D] dark:bg-[#11152D] dark:hover:border-[#8B5CF6]/70"
+                        }`}
+                      >
+                        {tier.popular && (
+                          <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#673de6] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-md">
+                              <Star className="h-3 w-3 fill-amber-300 text-amber-300" aria-hidden="true" />
+                              <span>{tier.badgeText || "Most Popular"}</span>
+                            </span>
+                          </div>
+                        )}
+
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`flex h-11 w-11 items-center justify-center rounded-[14px] ${
+                                tier.popular
+                                  ? "bg-[#673de6] text-white"
+                                  : "bg-[#eaeaff] text-[#5025d1] dark:bg-[#1D183D] dark:text-[#C4B5FD]"
+                              }`}
+                            >
+                              <Icon className="h-5 w-5" aria-hidden="true" />
+                            </span>
+                            {!tier.popular && tier.badgeText && (
+                              <span className="rounded-full bg-[#EFEAFE] px-2.5 py-0.5 text-[10px] font-bold text-[#653EE6] dark:bg-[#1D183D] dark:text-[#C4B5FD]">
+                                {tier.badgeText}
+                              </span>
+                            )}
+                          </div>
+
+                          <h3 className="mt-4 text-xl font-bold text-[#24184d] dark:text-[#F8FAFF]">
+                            {tier.name}
+                          </h3>
+                          <p className="mt-1.5 min-h-[40px] text-xs leading-relaxed text-[#475569] dark:text-[#A5B0C8]">
+                            {tier.tagline}
+                          </p>
+
+                          <div
+                            key={billingCycle}
+                            className="snx-panel-swap mt-5 border-y border-[#EEF0F7] py-4 dark:border-[#222845]"
+                          >
+                            {tier.isCustomPricing ? (
+                              <div className="text-3xl font-extrabold tracking-tight text-[#24184d] dark:text-[#F8FAFF]">
+                                {tier.customPriceLabel || "Contact Us"}
+                              </div>
+                            ) : (
+                              <>
+                                <div className="flex items-baseline gap-1">
+                                  <span className="text-3xl font-extrabold tracking-tight tabular-nums text-[#24184d] dark:text-[#F8FAFF] sm:text-[34px]">
+                                    {currencySymbol}
+                                    {price.toLocaleString("en-IN")}
+                                  </span>
+                                  <span className="text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                                    /month
+                                  </span>
+                                </div>
+                                {billingCycle === "yearly" ? (
+                                  <p className="mt-1 text-[11px] font-bold text-[#15803D] dark:text-[#4ADE80]">
+                                    Billed annually ({currencySymbol}
+                                    {annualTotal.toLocaleString("en-IN")}/yr)
+                                  </p>
+                                ) : (
+                                  <p className="mt-1 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                                    Billed monthly · switch anytime
+                                  </p>
+                                )}
+                              </>
+                            )}
+                          </div>
+
+                          {!tier.isCustomPricing && (
+                            <div className="mt-4 flex flex-wrap gap-1.5 text-[11px] font-semibold text-[#475569] dark:text-[#CBD5E1]">
+                              <span className="rounded-md bg-[#F4F5FF] px-2 py-1 dark:bg-[#0B0E23]">
+                                {formatLimit(tier.maxStudents)} students
+                              </span>
+                              <span className="rounded-md bg-[#F4F5FF] px-2 py-1 dark:bg-[#0B0E23]">
+                                {formatLimit(tier.maxBranches)} {tier.maxBranches === 1 ? "branch" : "branches"}
+                              </span>
+                            </div>
+                          )}
+
+                          <ul className="mt-5 space-y-2.5">
+                            {tier.features.map((feat) => (
+                              <li
+                                key={feat}
+                                className="flex items-start gap-2.5 text-xs font-medium text-[#334155] dark:text-[#CBD5E1]"
+                              >
+                                <Check
+                                  className="mt-0.5 h-4 w-4 shrink-0 text-[#673de6] dark:text-[#A78BFA]"
+                                  strokeWidth={2.5}
+                                  aria-hidden="true"
+                                />
+                                <span>{feat}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="mt-6">
+                          <Link
+                            href={ctaHref}
+                            className={`group flex h-11 w-full items-center justify-center gap-1.5 rounded-[12px] text-sm font-bold transition-all ${
+                              tier.popular
+                                ? "snx-btn-shine bg-[#673de6] text-white shadow-[0_10px_24px_rgba(103,61,230,0.3)] hover:bg-[#5025d1]"
+                                : "snx-tap border border-[#DDD6FE] bg-white text-[#24184d] hover:border-[#673de6] hover:bg-[#EFEAFE] dark:border-[#3D3170] dark:bg-[#0B0E23] dark:text-[#F8FAFF] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1D183D]"
                             }`}
                           >
                             <span>
                               {tier.isCustomPricing
                                 ? "Contact Sales"
                                 : showRegisterOnWebsite
-                                  ? "Register Now"
+                                  ? "Start Free Trial"
                                   : "Book a Demo"}
                             </span>
-                            <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                          </Button>
-                        </Link>
-                      </div>
+                            <ArrowRight
+                              className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
 
-                      <div className="mt-4 space-y-2.5">
-                        {tier.features.map((feature, idx) => {
-                          const isPriority = feature.includes("Priority Support");
-                          return (
-                            <div key={idx} className="flex items-start gap-2.5">
-                              <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] text-[#15803D] dark:text-[#4ADE80] mt-0.5 shadow-2xs">
-                                <Check className="h-3 w-3 stroke-[3]" />
-                              </div>
-                              <span
-                                className={`text-xs ${
-                                  isPriority
-                                    ? "font-extrabold text-[#0F172A] dark:text-[#F8FAFC]"
-                                    : "font-medium text-[#1E293B] dark:text-[#F8FAFC]"
+                {/* Mobile Swipe Dots */}
+                {displayedTiers.length > 1 && (
+                  <div
+                    className="mt-3 flex items-center justify-center gap-1.5 md:hidden"
+                    aria-label="Pricing plans"
+                  >
+                    {displayedTiers.map((tier, idx) => (
+                      <button
+                        key={tier.id}
+                        type="button"
+                        onClick={() => scrollToCard(idx)}
+                        aria-label={`View ${tier.name} plan`}
+                        aria-current={activeCardIdx === idx ? "true" : undefined}
+                        className={`h-2 rounded-full transition-all ${
+                          activeCardIdx === idx
+                            ? "w-6 bg-[#673de6] dark:bg-[#A78BFA]"
+                            : "w-2 bg-[#CBD5E1] dark:bg-[#334155]"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {gstTaxPercent > 0 && (
+                  <p className="mt-6 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
+                    All prices are listed in {planSettings?.currencyCode || "INR"} and exclude{" "}
+                    {gstTaxPercent}% GST where applicable.
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+        </section>
+
+        {/* =====================================================================
+            3. DYNAMIC FEATURE COMPARISON MATRIX (White Band)
+            ===================================================================== */}
+        {showPricing && (
+          <section
+            aria-labelledby="compare-heading"
+            className="bg-white py-16 dark:bg-[#07091A] sm:py-20"
+          >
+            <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+              <ScrollReveal direction="depth">
+                <div className="mx-auto max-w-2xl text-center">
+                  <span className="inline-flex rounded-full bg-[#EFEAFE] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.09em] text-[#653EE6] dark:bg-[#1D183D] dark:text-[#C4B5FD]">
+                    Plan Breakdown
+                  </span>
+                  <h2
+                    id="compare-heading"
+                    className="mt-4 text-[clamp(1.9rem,3.4vw,2.75rem)] font-bold tracking-[-0.025em] text-[#24184d] dark:text-[#F8FAFF]"
+                  >
+                    Compare Plans Side by Side
+                  </h2>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#475569] dark:text-[#A5B0C8] sm:text-base">
+                    Review student quotas, storage, and enabled modules across every active tier.
+                  </p>
+                </div>
+              </ScrollReveal>
+
+              <div className="mt-10 overflow-hidden rounded-[24px] border border-[#e2e0ef] bg-white shadow-sm dark:border-[#29304D] dark:bg-[#11152D]">
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+                    <thead className="border-b border-[#e2e0ef] bg-[#f8f9ff] dark:border-[#29304D] dark:bg-[#151933]">
+                      <tr>
+                        <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#A5B0C8]">
+                          Capability / Quota
+                        </th>
+                        {displayedTiers.map((tier) => (
+                          <th
+                            key={tier.id}
+                            className={`px-4 py-4 text-center text-sm font-bold ${
+                              tier.popular
+                                ? "bg-[#EFEAFE]/70 text-[#5025d1] dark:bg-[#231B4B] dark:text-[#C4B5FD]"
+                                : "text-[#24184d] dark:text-[#F8FAFF]"
+                            }`}
+                          >
+                            {tier.name}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EEF0F7] dark:divide-[#222845]">
+                      {comparisonRows.map((row) => (
+                        <tr
+                          key={row.label}
+                          className="transition-colors hover:bg-[#FAF9FF] dark:hover:bg-[#181D3A]"
+                        >
+                          <td className="px-6 py-4 font-semibold text-[#24184d] dark:text-[#E2E8F0]">
+                            {row.label}
+                          </td>
+                          {row.values.map((val, idx) => {
+                            const tier = displayedTiers[idx]!;
+                            return (
+                              <td
+                                key={`${row.label}-${tier.id}`}
+                                className={`px-4 py-4 text-center ${
+                                  tier.popular
+                                    ? "bg-[#EFEAFE]/35 dark:bg-[#231B4B]/40"
+                                    : ""
                                 }`}
                               >
-                                {feature}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
+                                {typeof val === "boolean" ? (
+                                  val ? (
+                                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#DCFCE7] text-[#15803D] dark:bg-[#0F2C24] dark:text-[#4ADE80]">
+                                      <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
+                                      <span className="sr-only">Included</span>
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#F1F5F9] text-[#94A3B8] dark:bg-[#1B1F40] dark:text-[#64748B]">
+                                      <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                                      <span className="sr-only">Not included</span>
+                                    </span>
+                                  )
+                                ) : (
+                                  <span className="font-bold tabular-nums text-[#24184d] dark:text-[#F8FAFF]">
+                                    {val}
+                                  </span>
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* =====================================================================
+            4. TRUST CARDS + PRICING FAQS (Soft Lavender Band)
+            ===================================================================== */}
+        <section className="bg-[#f4f5ff] py-16 dark:bg-[#0B0E23] sm:py-20">
+          <div className="mx-auto max-w-[1280px] space-y-16 px-4 sm:px-6 lg:px-8">
+            {/* 4 Trust Badges */}
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {TRUST_CARDS.map((card) => {
+                const Icon = card.icon;
+                return (
+                  <div
+                    key={card.title}
+                    className="snx-card-interactive flex items-start gap-4 rounded-[20px] border border-[#e2e0ef] bg-white p-5 shadow-sm dark:border-[#29304D] dark:bg-[#11152D]"
+                  >
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#eaeaff] text-[#5025d1] dark:bg-[#1D183D] dark:text-[#C4B5FD]">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-bold text-[#24184d] dark:text-[#F8FAFF]">
+                        {card.title}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[#475569] dark:text-[#A5B0C8]">
+                        {card.desc}
+                      </p>
                     </div>
                   </div>
                 );
               })}
             </div>
-          )}
-        </div>
-      </section>
 
-      {/* =========================================================================
-          4. FEATURE COMPARISON TABLE
-          ========================================================================= */}
-      <section className="py-4 sm:py-4 lg:py-4">
-        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
-          <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm p-4 shadow-[0_16px_40px_rgba(15,23,42,0.06)] sm:p-4 lg:p-4">
-            {/* Top decorative gradient bar */}
-            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7A38E5] via-[#29D8F5] to-[#10B981]" />
-
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] px-3 py-1 text-[11px] font-bold text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60 mb-2.5">
-                  <Sparkles className="h-3 w-3" />
-                  <span>Plan Breakdown</span>
-                </div>
-                <h2 className="text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-3xl">
-                  Feature Comparison
+            {/* Pricing FAQ Accordion */}
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+              <div className="space-y-4 lg:col-span-4">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eaeaff] px-3.5 py-1.5 text-xs font-bold text-[#5025d1] dark:bg-[#1D183D] dark:text-[#C4B5FD]">
+                  <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Pricing FAQs</span>
+                </span>
+                <h2 className="text-[clamp(1.8rem,3vw,2.4rem)] font-bold leading-tight tracking-[-0.025em] text-[#24184d] dark:text-[#F8FAFF]">
+                  Common Questions About Plans
                 </h2>
-                <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#CBD5E1] sm:text-sm">
-                  See what&apos;s included in each plan and choose the right one for your school.
+                <p className="text-sm leading-relaxed text-[#475569] dark:text-[#A5B0C8]">
+                  Need more details? Browse our full FAQ library or talk with our team.
                 </p>
-              </div>
-            </div>
-
-            {/* Responsive Table Container with horizontal scrolling on mobile */}
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[640px] text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-[#E2E8F0] dark:border-[#334155]">
-                    <th className="pb-4 text-left text-xs font-bold uppercase tracking-wider text-[#0F172A] dark:text-[#F8FAFC] w-[28%]">
-                      Features
-                    </th>
-                    <th className="pb-4 text-center text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] w-[18%]">
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] text-[#7A38E5] dark:text-[#C4B5FD] shadow-xs">
-                          <Sprout className="h-4 w-4" />
-                        </div>
-                        <span>Essential</span>
-                      </div>
-                    </th>
-                    {/* Professional Column Header (Highlighted lavender tint) */}
-                    <th className="pb-4 text-center text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] bg-gradient-to-b from-[#F3EFFF] dark:from-[#1E1A42] to-[#F6F2FF] rounded-t-2xl w-[18%] border-x border-t border-[#E4DCFD]/80 dark:border-[#39306B]/90 shadow-xs">
-                      <div className="flex flex-col items-center gap-1 pt-2 pb-1">
-                        <span className="inline-block rounded-full bg-[#7A38E5] px-2 py-0.5 text-[9px] font-extrabold tracking-wide uppercase text-white shadow-2xs">
-                          Recommended
-                        </span>
-                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#EFFAFF] dark:bg-[#0A2236] text-[#1FA2FF] dark:text-[#29D8F5] shadow-xs">
-                          <GraduationCap className="h-4 w-4" />
-                        </div>
-                        <span className="text-[#7A38E5] dark:text-[#C4B5FD] font-extrabold">Professional</span>
-                      </div>
-                    </th>
-                    <th className="pb-4 text-center text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] w-[18%]">
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FEF3C7] dark:bg-[#2B2010] text-[#D97706] dark:text-[#FBBF24] shadow-xs">
-                          <Crown className="h-4 w-4" />
-                        </div>
-                        <span>Enterprise</span>
-                      </div>
-                    </th>
-                    <th className="pb-4 text-center text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] w-[18%]">
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#ECFDF5] dark:bg-[#0D2E25] text-[#059669] dark:text-[#34D399] shadow-xs">
-                          <Sparkles className="h-4 w-4" />
-                        </div>
-                        <span>Custom</span>
-                      </div>
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y divide-[#F0F2FA] dark:divide-[#23284A] text-xs">
-                  {COMPARISON_FEATURES.map((item, index) => (
-                    <tr
-                      key={index}
-                      className="hover:bg-[#F8F9FE] dark:hover:bg-[#1E2248] transition-colors duration-150"
-                    >
-                      <td className="py-3.5 font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                        {item.name}
-                      </td>
-
-                      {/* Essential Value */}
-                      <td className="py-3.5 text-center text-[#475569] dark:text-[#CBD5E1]">
-                        {typeof item.essential === "boolean" ? (
-                          item.essential ? (
-                            <div className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] text-[#15803D] dark:text-[#4ADE80] shadow-2xs">
-                              <Check className="h-3.5 w-3.5 stroke-[3]" />
-                            </div>
-                          ) : (
-                            <div className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#F1F5F9] dark:bg-[#1B1F40] text-[#94A3B8] dark:text-[#8E95BA]">
-                              <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
-                            </div>
-                          )
-                        ) : (
-                          <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{item.essential}</span>
-                        )}
-                      </td>
-
-                      {/* Professional Value (Tinted Column) */}
-                      <td className="py-3.5 text-center bg-[#F6F2FF] dark:bg-[#181B38] border-x border-[#E4DCFD]/60 dark:border-[#39306B]/70 text-[#475569] dark:text-[#CBD5E1]">
-                        {typeof item.professional === "boolean" ? (
-                          item.professional ? (
-                            <div className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] text-[#15803D] dark:text-[#4ADE80] shadow-2xs">
-                              <Check className="h-3.5 w-3.5 stroke-[3]" />
-                            </div>
-                          ) : (
-                            <div className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#F1F5F9] dark:bg-[#1B1F40] text-[#94A3B8] dark:text-[#8E95BA]">
-                              <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
-                            </div>
-                          )
-                        ) : (
-                          <span className="font-extrabold text-[#7A38E5] dark:text-[#C4B5FD]">{item.professional}</span>
-                        )}
-                      </td>
-
-                      {/* Enterprise Value */}
-                      <td className="py-3.5 text-center text-[#475569] dark:text-[#CBD5E1]">
-                        {typeof item.enterprise === "boolean" ? (
-                          item.enterprise ? (
-                            <div className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] text-[#15803D] dark:text-[#4ADE80] shadow-2xs">
-                              <Check className="h-3.5 w-3.5 stroke-[3]" />
-                            </div>
-                          ) : (
-                            <div className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#F1F5F9] dark:bg-[#1B1F40] text-[#94A3B8] dark:text-[#8E95BA]">
-                              <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
-                            </div>
-                          )
-                        ) : (
-                          <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{item.enterprise}</span>
-                        )}
-                      </td>
-
-                      {/* Custom Value */}
-                      <td className="py-3.5 text-center text-[#475569] dark:text-[#CBD5E1]">
-                        {typeof item.custom === "boolean" ? (
-                          item.custom ? (
-                            <div className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#DCFCE7] dark:bg-[#0F2C24] text-[#15803D] dark:text-[#4ADE80] shadow-2xs">
-                              <Check className="h-3.5 w-3.5 stroke-[3]" />
-                            </div>
-                          ) : (
-                            <div className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#F1F5F9] dark:bg-[#1B1F40] text-[#94A3B8] dark:text-[#8E95BA]">
-                              <Minus className="h-3.5 w-3.5 stroke-[2.5]" />
-                            </div>
-                          )
-                        ) : (
-                          <span className="font-bold text-[#059669] dark:text-[#34D399]">{item.custom}</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          5. FOUR TRUST BADGES STRIP
-          ========================================================================= */}
-      <section className="py-4 sm:py-4">
-        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {TRUST_BADGES.map((badge, idx) => {
-              const IconComp = badge.icon;
-              return (
-                <div
-                  key={idx}
-                  className={`group relative flex items-center gap-3.5 rounded-[18px] border ${badge.borderColor} ${badge.bgGradient} p-4.5 sm:p-4 shadow-[0_8px_24px_rgba(15,23,42,0.04)] ${badge.hoverShadow} transition-all duration-300 hover:-translate-y-1.5 overflow-hidden`}
+                <Link
+                  href="/faqs"
+                  className="inline-flex items-center gap-1.5 text-sm font-bold text-[#673de6] hover:underline dark:text-[#A78BFA]"
                 >
-                  {/* Top glowing accent stripe */}
-                  <div
-                    className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${badge.topStripe} opacity-80 group-hover:opacity-100 transition-opacity`}
-                  />
-                  {/* Ambient corner glow blob */}
-                  <div className="pointer-events-none absolute -bottom-6 -right-6 h-16 w-16 rounded-full bg-white/60 dark:bg-white/10 blur-lg transition-transform duration-500 group-hover:scale-150" />
-
-                  <div
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] ${badge.iconBg} ${badge.iconColor} ring-1 ${badge.iconRing} shadow-xs transition-all duration-400 group-hover:scale-110 group-hover:rotate-6`}
-                  >
-                    <IconComp className="h-5 w-5" />
-                  </div>
-                  <div className="relative z-10">
-                    <h3 className="text-xs sm:text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] group-hover:text-[#7A38E5] dark:group-hover:text-[#C4B5FD] transition-colors">
-                      {badge.title}
-                    </h3>
-                    <p className="text-[11px] font-medium text-[#475569] dark:text-[#CBD5E1] leading-snug mt-0.5">
-                      {badge.desc}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          6. FREQUENTLY ASKED QUESTIONS (FAQ)
-          ========================================================================= */}
-      <section className="py-4 sm:py-4 lg:py-4">
-        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
-          <div className="relative overflow-hidden rounded-[24px] border border-[#E2E8F0]/80 dark:border-[#334155]/90 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm p-4 shadow-[0_16px_40px_rgba(15,23,42,0.05)] sm:p-4 lg:p-4">
-            {/* Top decorative gradient bar */}
-            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#7A38E5] via-[#A855F7] to-[#EC4899]" />
-
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
-              {/* Left Column: Icon & Title */}
-              <div className="lg:col-span-4 space-y-4">
-                <div className="relative flex h-14 w-14 items-center justify-center rounded-[18px] bg-gradient-to-br from-[#F6F2FF] dark:from-[#231B47] to-[#E4D8FD] text-[#7A38E5] dark:text-[#C4B5FD] shadow-sm ring-1 ring-[#E4D8FD] dark:ring-[#4C2C96]">
-                  <HelpCircle className="h-7 w-7" />
-                  <MessageSquare className="absolute -bottom-1 -right-1 h-5 w-5 fill-[#7A38E5] text-white" />
-                </div>
-                <div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F2FF] dark:bg-[#1D1538] px-3 py-1 text-[11px] font-bold text-[#7A38E5] dark:text-[#C4B5FD] ring-1 ring-[#E4D8FD]/60 dark:ring-[#4C2C96]/60 mb-2">
-                    <Sparkles className="h-3 w-3" />
-                    <span>Got Questions?</span>
-                  </div>
-                  <h2 className="text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] sm:text-3xl">
-                    Frequently Asked Questions
-                  </h2>
-                  <p className="mt-2 text-xs font-medium leading-relaxed text-[#475569] dark:text-[#CBD5E1] sm:text-sm">
-                    Find answers to common questions about our pricing and plans.
-                  </p>
-                </div>
+                  <span>View all FAQs</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
               </div>
 
-              {/* Right Column: Accordion */}
-              <div className="lg:col-span-8 space-y-3">
-                {FAQS.map((faq, index) => {
-                  const isOpen = openFaqIndex === index;
+              <div className="space-y-3 lg:col-span-8">
+                {pricingFaqs.map((faq, idx) => {
+                  const isOpen = openFaqIndex === idx;
                   return (
-                    <div
-                      key={index}
-                      className={`rounded-[16px] border transition-all duration-300 overflow-hidden ${
-                        isOpen
-                          ? "border-[#C4B5FD] dark:border-[#4B3D91] bg-[#F6F2FF] dark:bg-[#181B38] shadow-xs"
-                          : "border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0F172A] hover:border-[#CBD5E1] dark:hover:border-[#4B538F] hover:bg-[#F8FAFC]/60 dark:hover:bg-[#1E2248]/70"
-                      }`}
+                    <article
+                      key={faq.question}
+                      className="overflow-hidden rounded-[20px] border border-[#e2e0ef] bg-white dark:border-[#29304D] dark:bg-[#11152D]"
                     >
                       <button
                         type="button"
-                        onClick={() => toggleFaq(index)}
-                        className="flex w-full items-center justify-between p-4.5 sm:p-4 text-left text-xs sm:text-sm font-extrabold text-[#0F172A] dark:text-[#F8FAFC] hover:text-[#7A38E5] dark:hover:text-[#C4B5FD] transition-colors gap-3"
                         aria-expanded={isOpen}
+                        onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                        className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left transition-colors hover:bg-[#F8F9FF] dark:hover:bg-[#181D3A]"
                       >
-                        <span>{faq.question}</span>
-                        <div
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
-                            isOpen
-                              ? "bg-[#7A38E5] text-white shadow-xs rotate-180"
-                              : "bg-[#F1F5F9] dark:bg-[#1B1F40] text-[#475569] dark:text-[#CBD5E1]"
+                        <span className="text-sm font-bold text-[#24184d] dark:text-[#F8FAFF] sm:text-base">
+                          {faq.question}
+                        </span>
+                        <ChevronDown
+                          className={`h-5 w-5 shrink-0 text-[#673de6] transition-transform duration-200 dark:text-[#A78BFA] ${
+                            isOpen ? "rotate-180" : ""
                           }`}
-                        >
-                          {isOpen ? (
-                            <Minus className="h-3.5 w-3.5" />
-                          ) : (
-                            <Plus className="h-3.5 w-3.5" />
-                          )}
-                        </div>
+                          aria-hidden="true"
+                        />
                       </button>
-
                       {isOpen && (
-                        <div className="px-4.5 pb-4 sm:px-4 text-xs leading-relaxed text-[#475569] dark:text-[#CBD5E1] font-medium border-t border-[#E9D5FF]/60 dark:border-[#4A326E]/70 pt-3.5">
+                        <div className="snx-panel-swap border-t border-[#EEF0F7] px-6 pb-5 pt-4 text-sm leading-[1.7] text-[#475569] dark:border-[#222845] dark:text-[#CBD5E1]">
                           {faq.answer}
                         </div>
                       )}
-                    </div>
+                    </article>
                   );
                 })}
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* =========================================================================
-          7. BOTTOM CTA BANNER: READY TO GET STARTED?
-          ========================================================================= */}
-      <section className="py-4 sm:py-4 lg:py-4">
-        <div className="mx-auto max-w-7xl px-4 sm:px-4 lg:px-4">
-          <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-r from-[#7A38E5] via-[#5B30E8] to-[#4318D1] p-4 sm:p-4 shadow-2xl shadow-[#7A38E5]/25 border border-white/20">
-            {/* Ambient decorative blobs */}
-            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
-            <div className="pointer-events-none absolute -left-16 -bottom-16 h-64 w-64 rounded-full bg-[#29D8F5]/20 blur-2xl" />
+        {/* =====================================================================
+            5. REUSED DEEP PURPLE PRE-FOOTER CTA
+            ===================================================================== */}
+        <ScrollReveal direction="scale">
+          <FinalCtaSection />
+        </ScrollReveal>
+      </main>
 
-            <div className="relative z-10 flex flex-col items-center justify-between gap-4 md:flex-row text-center md:text-left">
-              <div>
-                <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                  Ready to Get Started?
-                </h2>
-                <p className="mt-1.5 text-xs sm:text-sm font-medium text-white/90">
-                  Join hundreds of schools already managing their operations with ScholoNix.
-                </p>
-              </div>
-
-              <WebsiteActionLink
-                action="register"
-                href="/register?step=1"
-                fallbackHref="/contact?intent=demo"
-                fallbackLabel="Book a Demo →"
-              >
-                <Button
-                  className="rounded-[12px] bg-white dark:bg-[#0F172A] px-4 py-3.5 text-xs font-bold text-[#7A38E5] dark:text-[#C4B5FD] shadow-md hover:bg-slate-50 dark:hover:bg-[#1D2145] transition-all duration-300 hover:scale-105 active:scale-[0.98]"
-                >
-                  Register Now &rarr;
-                </Button>
-              </WebsiteActionLink>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          8. FOOTER
-          ========================================================================= */}
       <MarketingFooter />
     </div>
   );
