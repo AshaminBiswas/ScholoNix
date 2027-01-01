@@ -8,15 +8,19 @@ import {
   Check,
   ChevronDown,
   Cloud,
+  Copy,
   Crown,
   GraduationCap,
   Headphones,
   HelpCircle,
-  Minus,
+  Loader2,
+  Printer,
   ShieldCheck,
   Sparkles,
   Sprout,
   Star,
+  Tag,
+  X,
   Zap,
 } from "lucide-react";
 import type {
@@ -31,140 +35,27 @@ import { MarketingPageHero } from "./marketing-page-hero";
 import { ScrollReveal } from "./scroll-reveal";
 import { FinalCtaSection } from "./sections/final-cta-section";
 import { WebsiteActionLink } from "./website-action-link";
-
-interface DisplayPlanTier {
-  id: string;
-  baseTier: "ESSENTIAL" | "PROFESSIONAL" | "ENTERPRISE" | "CUSTOM";
-  name: string;
-  tagline: string;
-  monthlyPrice: number;
-  yearlyPrice: number;
-  yearlyTotalPrice: number;
-  isCustomPricing: boolean;
-  customPriceLabel: string | null;
-  popular: boolean;
-  badgeText: string | null;
-  maxStudents: number;
-  maxStaff: number;
-  maxBranches: number;
-  maxStorageMb: number;
-  features: string[];
-  moduleEntitlements?: Record<string, boolean>;
-}
-
-const HIDDEN_PLAN_CODES = new Set(["test-1-inr"]);
-
-function isPublicMarketingPlan(plan: PlatformPlanRecord): boolean {
-  if (!plan.isActive || !plan.showOnWebsite) return false;
-  if (HIDDEN_PLAN_CODES.has(plan.code.toLowerCase())) return false;
-  if (/^test\s*₹?\s*1\s*plan$/i.test(plan.name.trim())) return false;
-  return true;
-}
-
-const FALLBACK_TIERS: DisplayPlanTier[] = [
-  {
-    id: "essential",
-    baseTier: "ESSENTIAL",
-    name: "Essential",
-    tagline: "Ideal for growing schools getting digitized with core operations.",
-    monthlyPrice: 1999,
-    yearlyPrice: 1599,
-    yearlyTotalPrice: 19188,
-    isCustomPricing: false,
-    customPriceLabel: null,
-    popular: false,
-    badgeText: null,
-    maxStudents: 500,
-    maxStaff: 50,
-    maxBranches: 1,
-    maxStorageMb: 2048,
-    features: [
-      "Up to 500 Students & 50 Staff",
-      "School Admin & Teacher Portal",
-      "Admissions, Attendance & Fee Ledgers",
-      "Reports & CSV Exports",
-      "Email Support",
-    ],
-  },
-  {
-    id: "professional",
-    baseTier: "PROFESSIONAL",
-    name: "Professional",
-    tagline: "Perfect for modern schools needing Parent & Student Portals + Exams.",
-    monthlyPrice: 3999,
-    yearlyPrice: 3199,
-    yearlyTotalPrice: 38388,
-    isCustomPricing: false,
-    customPriceLabel: null,
-    popular: true,
-    badgeText: "Most Popular",
-    maxStudents: 2500,
-    maxStaff: 250,
-    maxBranches: 3,
-    maxStorageMb: 10240,
-    features: [
-      "Up to 2,500 Students & 3 Branches",
-      "All 4 Portals (Admin, Teacher, Parent, Student)",
-      "Examinations, Grading & 12 Report Themes",
-      "Broadcast Notices & Calling",
-      "Priority Support",
-    ],
-  },
-  {
-    id: "enterprise",
-    baseTier: "ENTERPRISE",
-    name: "Enterprise",
-    tagline: "Best for large schools or multi-branch educational trusts.",
-    monthlyPrice: 7999,
-    yearlyPrice: 6399,
-    yearlyTotalPrice: 76788,
-    isCustomPricing: false,
-    customPriceLabel: null,
-    popular: false,
-    badgeText: null,
-    maxStudents: 25000,
-    maxStaff: 2500,
-    maxBranches: 25,
-    maxStorageMb: 102400,
-    features: [
-      "Up to 25,000 Students & Multi-Branch",
-      "All Professional Features Included",
-      "Driver Route App & Transport Tracking",
-      "REST API & Custom Integrations",
-      "Dedicated Account Manager",
-    ],
-  },
-  {
-    id: "custom",
-    baseTier: "CUSTOM",
-    name: "Custom",
-    tagline: "Tailored contracts, module overrides, and custom SLA per institution.",
-    monthlyPrice: 0,
-    yearlyPrice: 0,
-    yearlyTotalPrice: 0,
-    isCustomPricing: true,
-    customPriceLabel: "Contact Us",
-    popular: false,
-    badgeText: null,
-    maxStudents: 999999,
-    maxStaff: 99999,
-    maxBranches: 100,
-    maxStorageMb: 512000,
-    features: [
-      "Custom Student & Staff Quotas",
-      "Feature Engine Module Overrides",
-      "All 4 Tenant Portals Included",
-      "Dedicated Isolation & Onboarding",
-      "24/7 Solutions Architect",
-    ],
-  },
-];
+import {
+  FALLBACK_TIERS,
+  buildDefaultPricingFaqs,
+  computePricingBreakdownPaise,
+  formatLimit,
+  formatPaiseToCurrency,
+  formatStorage,
+  isPublicMarketingPlan,
+  mapDbPlanToTier,
+  type DisplayPlanTier,
+  type PricingFaqItem,
+  type ValidatedCouponResult,
+} from "./pricing/pricing-helpers";
+import { PricingRecommender } from "./pricing/pricing-recommender";
+import { PricingComparisonMatrix } from "./pricing/pricing-comparison-matrix";
 
 const TRUST_CARDS = [
   {
     icon: Zap,
     title: "Quick Setup",
-    desc: "Configure classes, staff, and fees fast with guided onboarding.",
+    desc: "Configure classes, staff, and fee plans fast with guided onboarding.",
   },
   {
     icon: Cloud,
@@ -174,27 +65,23 @@ const TRUST_CARDS = [
   {
     icon: ShieldCheck,
     title: "Tenant-Isolated Security",
-    desc: "Strict PostgreSQL RLS, private R2 storage, and exact fee math.",
+    desc: "Strict tenant isolation, private document storage, and exact fee math.",
   },
   {
     icon: Headphones,
-    title: "Dedicated Onboarding",
-    desc: "CSV imports, role training, and responsive school support.",
+    title: "Guided Onboarding",
+    desc: "CSV bulk imports, role training, and responsive school support.",
   },
 ];
 
-function formatLimit(n: number): string {
-  if (n >= 900_000) return "Custom";
-  return n.toLocaleString("en-IN");
-}
-
-function formatStorage(mb: number): string {
-  if (mb >= 1024) {
-    const gb = Math.round((mb / 1024) * 10) / 10;
-    return `${gb} GB`;
-  }
-  return `${mb} MB`;
-}
+const INCLUDED_ON_EVERY_PLAN = [
+  "Zero hidden setup charges",
+  "GST-ready PDF invoices & receipts",
+  "CSV & Excel bulk exports",
+  "Role-based access control",
+  "Light & Dark theme support",
+  "Switch or upgrade anytime",
+];
 
 function tierIcon(baseTier: DisplayPlanTier["baseTier"]) {
   if (baseTier === "ESSENTIAL") return Sprout;
@@ -203,44 +90,26 @@ function tierIcon(baseTier: DisplayPlanTier["baseTier"]) {
   return GraduationCap;
 }
 
-function mapDbPlanToTier(plan: PlatformPlanRecord): DisplayPlanTier {
-  const monthlyPrice = Math.round(plan.monthlyPaise / 100);
-  const yearlyTotalPrice = Math.round(plan.yearlyPaise / 100);
-  const yearlyPrice = Math.round(plan.yearlyPaise / 1200);
-  return {
-    id: plan.code,
-    baseTier: plan.basePlanTier,
-    name: plan.name,
-    tagline: plan.tagline,
-    monthlyPrice,
-    yearlyPrice,
-    yearlyTotalPrice,
-    isCustomPricing: plan.isCustomPricing,
-    customPriceLabel: plan.customPriceLabel,
-    popular: plan.isMostPopular,
-    badgeText: plan.badgeText,
-    maxStudents: plan.maxStudents,
-    maxStaff: plan.maxStaff,
-    maxBranches: plan.maxBranches,
-    maxStorageMb: plan.maxStorageMb,
-    features: plan.features,
-    moduleEntitlements: plan.moduleEntitlements as Record<string, boolean> | undefined,
-  };
+function isGlobalCouponError(message: string): boolean {
+  return /invalid|inactive|expired|not started|limit reached|too many/i.test(message);
 }
 
 interface PricingPageProps {
   initialPlans?: PlatformPlanRecord[];
   initialSettings?: PlatformPlanSettingsRecord;
   initialCampaigns?: PlatformCampaignRecord[];
+  initialCmsFaqs?: PricingFaqItem[];
 }
 
 export function PricingPage({
   initialPlans,
   initialSettings,
   initialCampaigns,
+  initialCmsFaqs,
 }: PricingPageProps = {}) {
   const { showRegisterOnWebsite } = useWebsiteConfig();
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
+  const [includeGst, setIncludeGst] = useState(false);
   const [livePlans, setLivePlans] = useState<PlatformPlanRecord[] | undefined>(initialPlans);
   const [planSettings, setPlanSettings] = useState<PlatformPlanSettingsRecord | undefined>(
     initialSettings,
@@ -248,13 +117,28 @@ export function PricingPage({
   const [liveCampaigns, setLiveCampaigns] = useState<PlatformCampaignRecord[]>(
     initialCampaigns ?? [],
   );
+  const [highlightedPlanId, setHighlightedPlanId] = useState<string | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [activeCardIdx, setActiveCardIdx] = useState(0);
-  const trackRef = useRef<HTMLDivElement>(null);
+  const [summaryCopied, setSummaryCopied] = useState(false);
 
+  // Live promo coupon validator state
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCode, setAppliedCode] = useState<string | null>(null);
+  const [couponsByPlan, setCouponsByPlan] = useState<Record<string, ValidatedCouponResult>>({});
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [couponFeedback, setCouponFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  const trackRef = useRef<HTMLDivElement>(null);
+  const urlHydratedRef = useRef(false);
+
+  // Edge-cached live catalog sync (respects CDN s-maxage + ETag 304)
   useEffect(() => {
     let active = true;
-    fetch("/api/public/plans", { cache: "no-store" })
+    fetch("/api/public/plans")
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (!active || !json?.success) return;
@@ -269,24 +153,12 @@ export function PricingPage({
         }
       })
       .catch(() => {
-        // Keep SSR-delivered plans silently
+        // Keep SSR-delivered catalog silently
       });
     return () => {
       active = false;
     };
   }, []);
-
-  const displayedTiers = useMemo<DisplayPlanTier[]>(() => {
-    if (livePlans && livePlans.length > 0) {
-      const publicOnly = livePlans
-        .filter(isPublicMarketingPlan)
-        .sort((a, b) => a.sortOrder - b.sortOrder);
-      if (publicOnly.length > 0) {
-        return publicOnly.map(mapDbPlanToTier);
-      }
-    }
-    return FALLBACK_TIERS;
-  }, [livePlans]);
 
   const currencySymbol = planSettings?.currencySymbol || "₹";
   const yearlySavePercent = planSettings?.yearlyDiscountPercent ?? 20;
@@ -295,126 +167,168 @@ export function PricingPage({
   const allowTrialWithoutCard = planSettings?.allowTrialWithoutCard ?? true;
   const showPricing = planSettings?.showPricingOnWebsite ?? true;
 
-  const pricingFaqs = useMemo(
-    () => [
-      {
-        question: "Can I switch plans or billing cycles later?",
-        answer:
-          "Yes. Schools can upgrade, adjust quotas, or move between monthly and annual billing at any time as enrollment grows.",
-      },
-      {
-        question: "Is there a free trial before committing?",
-        answer:
-          defaultTrialDays > 0
-            ? `Yes. Eligible schools can start with a ${defaultTrialDays}-day free trial${allowTrialWithoutCard ? " with no credit card required" : ""} to test core portals with their team.`
-            : "Reach out to our onboarding team to arrange a guided sandbox walkthrough tailored to your school.",
-      },
-      {
-        question: "Which payment options are supported?",
-        answer:
-          "Institutions can settle subscriptions via supported UPI, cards, net banking, or direct bank transfer invoicing with GST-ready receipts.",
-      },
-      {
-        question: "Do multi-branch school trusts get custom pricing?",
-        answer:
-          "Yes. School groups and trusts operating multiple campuses can request consolidated custom quotes with tailored module entitlements and quotas.",
-      },
-      {
-        question: "Are there hidden setup or onboarding charges?",
-        answer:
-          "No hidden setup fees. Core CSV bulk import, guided configuration checklists, and onboarding documentation are included with every plan.",
-      },
-    ],
-    [allowTrialWithoutCard, defaultTrialDays],
+  const displayedTiers = useMemo<DisplayPlanTier[]>(() => {
+    if (livePlans && livePlans.length > 0) {
+      const publicOnly = livePlans
+        .filter(isPublicMarketingPlan)
+        .sort((a, b) => a.sortOrder - b.sortOrder);
+      if (publicOnly.length > 0) {
+        return publicOnly.map((plan) => mapDbPlanToTier(plan, yearlySavePercent));
+      }
+    }
+    return FALLBACK_TIERS;
+  }, [livePlans, yearlySavePercent]);
+
+  const validateAndApplyCoupon = useCallback(
+    async (rawCode: string, cycle: "monthly" | "yearly", tiersSnapshot: DisplayPlanTier[]) => {
+      const cleanCode = rawCode.trim().toUpperCase();
+      if (cleanCode.length < 2) {
+        setCouponFeedback({ type: "error", text: "Enter a valid promo code (min 2 characters)." });
+        return;
+      }
+
+      const eligible = tiersSnapshot.filter((t) => !t.isCustomPricing);
+      if (eligible.length === 0) {
+        setCouponFeedback({ type: "error", text: "No self-serve plans available for coupons." });
+        return;
+      }
+
+      setCouponLoading(true);
+      setCouponFeedback(null);
+      const apiCycle = cycle === "yearly" ? "YEARLY" : "MONTHLY";
+      const nextMap: Record<string, ValidatedCouponResult> = {};
+      let firstError = "Coupon code could not be applied to active plans.";
+
+      try {
+        for (const tier of eligible) {
+          const res = await fetch("/api/public/coupons/validate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              code: cleanCode,
+              planCode: tier.id,
+              billingCycle: apiCycle,
+            }),
+          });
+          const data = await res.json().catch(() => null);
+          if (res.ok && data?.success && data.valid) {
+            nextMap[tier.id.toLowerCase()] = {
+              couponId: data.couponId,
+              campaignId: data.campaignId ?? null,
+              couponCode: data.couponCode,
+              title: data.title,
+              discountType: data.discountType,
+              discountValue: data.discountValue,
+              planName: data.planName,
+              baseAmountPaise: data.baseAmountPaise,
+              discountPaise: data.discountPaise,
+              finalAmountPaise: data.finalAmountPaise,
+            };
+          } else {
+            const msg = String(data?.error?.message || data?.message || "");
+            if (msg) firstError = msg;
+            // Short-circuit immediately on global errors to protect API rate-limit budget
+            if (res.status === 429 || (msg && isGlobalCouponError(msg))) {
+              break;
+            }
+          }
+        }
+
+        const matchedPlans = Object.values(nextMap);
+        if (matchedPlans.length > 0) {
+          const sample = matchedPlans[0]!;
+          const discountLabel =
+            sample.discountType === "PERCENT"
+              ? `${sample.discountValue}% off`
+              : `${formatPaiseToCurrency(sample.discountValue, currencySymbol)} off`;
+          setAppliedCode(cleanCode);
+          setCouponInput(cleanCode);
+          setCouponsByPlan(nextMap);
+          setCouponFeedback({
+            type: "success",
+            text: `${cleanCode} applied (${discountLabel}) across ${matchedPlans.length} ${matchedPlans.length === 1 ? "plan" : "plans"}.`,
+          });
+        } else {
+          setAppliedCode(null);
+          setCouponsByPlan({});
+          setCouponFeedback({ type: "error", text: firstError });
+        }
+      } catch {
+        setCouponFeedback({
+          type: "error",
+          text: "Could not verify promo code right now. Please try again.",
+        });
+      } finally {
+        setCouponLoading(false);
+      }
+    },
+    [currencySymbol],
   );
 
-  const comparisonRows = useMemo(() => {
-    const hasEntitlements = displayedTiers.some((t) => Boolean(t.moduleEntitlements));
-    const quotaRows: Array<{ label: string; values: Array<string | boolean> }> = [
-      {
-        label: "Max Students",
-        values: displayedTiers.map((t) => (t.isCustomPricing ? "Custom" : formatLimit(t.maxStudents))),
-      },
-      {
-        label: "Max Staff Accounts",
-        values: displayedTiers.map((t) => (t.isCustomPricing ? "Custom" : formatLimit(t.maxStaff))),
-      },
-      {
-        label: "Branches Supported",
-        values: displayedTiers.map((t) => (t.isCustomPricing ? "Custom" : formatLimit(t.maxBranches))),
-      },
-      {
-        label: "Private Cloud Storage",
-        values: displayedTiers.map((t) => (t.isCustomPricing ? "Custom" : formatStorage(t.maxStorageMb))),
-      },
-    ];
+  // SSG-safe URL query prefill (?billing=yearly&plan=professional&coupon=SCHOOL25)
+  useEffect(() => {
+    if (urlHydratedRef.current || typeof window === "undefined") return;
+    urlHydratedRef.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const urlBilling = params.get("billing")?.toLowerCase();
+    const effectiveCycle: "monthly" | "yearly" =
+      urlBilling === "yearly" || urlBilling === "annual" ? "yearly" : "monthly";
+    if (effectiveCycle === "yearly") {
+      setBillingCycle("yearly");
+    }
+    const urlPlan = params.get("plan")?.trim().toLowerCase();
+    if (urlPlan) {
+      setHighlightedPlanId(urlPlan);
+    }
+    const urlCoupon = params.get("coupon")?.trim();
+    if (urlCoupon) {
+      setCouponInput(urlCoupon.toUpperCase());
+      void validateAndApplyCoupon(urlCoupon, effectiveCycle, displayedTiers);
+    }
+  }, [displayedTiers, validateAndApplyCoupon]);
 
-    const featureRows: Array<{ label: string; values: Array<string | boolean> }> = hasEntitlements
-      ? [
-          {
-            label: "Admissions & Fee Ledgers",
-            values: displayedTiers.map((t) => Boolean(t.moduleEntitlements?.admissions ?? true)),
-          },
-          {
-            label: "Attendance & Academics",
-            values: displayedTiers.map((t) => Boolean(t.moduleEntitlements?.attendance ?? true)),
-          },
-          {
-            label: "Exams & 12 Report Themes",
-            values: displayedTiers.map((t) =>
-              t.baseTier === "ESSENTIAL"
-                ? Boolean(t.moduleEntitlements?.examsResults)
-                : Boolean(t.moduleEntitlements?.examsResults ?? true),
-            ),
-          },
-          {
-            label: "Parent & Student Portals",
-            values: displayedTiers.map((t) =>
-              t.baseTier === "ESSENTIAL"
-                ? Boolean(t.moduleEntitlements?.portalParent)
-                : Boolean(t.moduleEntitlements?.portalParent ?? true),
-            ),
-          },
-          {
-            label: "Multi-Branch Management",
-            values: displayedTiers.map((t) =>
-              t.baseTier === "ENTERPRISE" || t.baseTier === "CUSTOM"
-                ? Boolean(t.moduleEntitlements?.multiBranch ?? true)
-                : Boolean(t.moduleEntitlements?.multiBranch),
-            ),
-          },
-          {
-            label: "REST API & Integrations",
-            values: displayedTiers.map((t) =>
-              t.baseTier === "ENTERPRISE" || t.baseTier === "CUSTOM"
-                ? Boolean(t.moduleEntitlements?.apiAccess ?? true)
-                : Boolean(t.moduleEntitlements?.apiAccess),
-            ),
-          },
-        ]
-      : [
-          { label: "Admissions & Fee Ledgers", values: displayedTiers.map(() => true) },
-          { label: "Attendance & Academics", values: displayedTiers.map(() => true) },
-          {
-            label: "Exams & 12 Report Themes",
-            values: displayedTiers.map((t) => t.baseTier !== "ESSENTIAL"),
-          },
-          {
-            label: "Parent & Student Portals",
-            values: displayedTiers.map((t) => t.baseTier !== "ESSENTIAL"),
-          },
-          {
-            label: "Multi-Branch Management",
-            values: displayedTiers.map((t) => t.baseTier === "ENTERPRISE" || t.baseTier === "CUSTOM"),
-          },
-          {
-            label: "REST API & Integrations",
-            values: displayedTiers.map((t) => t.baseTier === "ENTERPRISE" || t.baseTier === "CUSTOM"),
-          },
-        ];
+  const handleBillingCycleChange = (nextCycle: "monthly" | "yearly") => {
+    setBillingCycle(nextCycle);
+    if (appliedCode) {
+      void validateAndApplyCoupon(appliedCode, nextCycle, displayedTiers);
+    }
+  };
 
-    return [...quotaRows, ...featureRows];
+  const clearCoupon = () => {
+    setAppliedCode(null);
+    setCouponInput("");
+    setCouponsByPlan({});
+    setCouponFeedback(null);
+  };
+
+  const handleHighlightPlan = useCallback((planId: string) => {
+    setHighlightedPlanId(planId);
+    const section = document.getElementById("plans");
+    section?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const idx = displayedTiers.findIndex((t) => t.id.toLowerCase() === planId.toLowerCase());
+    if (idx >= 0 && trackRef.current) {
+      const cards = trackRef.current.querySelectorAll<HTMLElement>("[data-pricing-page-card]");
+      const target = cards[idx];
+      if (target && typeof trackRef.current.scrollTo === "function") {
+        setActiveCardIdx(idx);
+        trackRef.current.scrollTo({
+          left: target.offsetLeft - trackRef.current.offsetLeft,
+          behavior: "smooth",
+        });
+      }
+    }
   }, [displayedTiers]);
+
+  const pricingFaqs = useMemo<PricingFaqItem[]>(() => {
+    if (initialCmsFaqs && initialCmsFaqs.length > 0) {
+      return initialCmsFaqs;
+    }
+    return buildDefaultPricingFaqs({
+      defaultTrialDays,
+      allowTrialWithoutCard,
+      gstTaxPercent,
+    });
+  }, [allowTrialWithoutCard, defaultTrialDays, gstTaxPercent, initialCmsFaqs]);
 
   const handleTrackScroll = useCallback(() => {
     const el = trackRef.current;
@@ -445,64 +359,116 @@ export function PricingPage({
     }
   }, []);
 
+  const handleCopyFullSummary = async () => {
+    const lines = [
+      `ScholoNix Plans Summary (${billingCycle === "yearly" ? "Annual" : "Monthly"}, ${includeGst ? `Incl. ${gstTaxPercent}% GST` : `Excl. ${gstTaxPercent}% GST`})`,
+      appliedCode ? `Promo Code: ${appliedCode}` : "",
+      ...displayedTiers.map((t) => {
+        if (t.isCustomPricing) return `- ${t.name}: ${t.customPriceLabel || "Contact Us"}`;
+        const b = computePricingBreakdownPaise({
+          tier: t,
+          billingCycle,
+          coupon: couponsByPlan[t.id.toLowerCase()] ?? null,
+          gstPercent: gstTaxPercent,
+          includeGst,
+        });
+        return `- ${t.name}: ${formatPaiseToCurrency(b.displayMonthlyFinalPaise, currencySymbol)}/mo (${formatLimit(t.maxStudents)} students, ${formatLimit(t.maxBranches)} branches)`;
+      }),
+    ].filter(Boolean);
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setSummaryCopied(true);
+      setTimeout(() => setSummaryCopied(false), 2200);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+
   return (
     <div className="relative min-h-screen overflow-x-clip bg-white text-[#2f1c6a] transition-colors duration-200 dark:bg-[#07091A] dark:text-[#F8FAFF]">
-      <MarketingHeader activePath="/pricing" />
+      <div className="print:hidden">
+        <MarketingHeader activePath="/pricing" />
+      </div>
 
       <main id="main-content">
         {/* =====================================================================
-            1. HOMEPAGE-MATCHED DARK ROYAL HERO + BILLING TOGGLE
+            1. HOMEPAGE-MATCHED DARK ROYAL HERO + BILLING & TAX CONTROLS
             ===================================================================== */}
         <MarketingPageHero
-          badge="Transparent Pricing"
+          badge="Transparent Pricing · Edge-Ready"
           title="Simple Pricing."
           highlight="Built to Scale."
-          description="Pick the right plan for your campus size and enabled modules. Clear quotas, zero hidden charges, and live upgrades as your school grows."
+          description="Pick the right plan for your campus size, test live promo codes instantly, compare all 34 platform modules, and see exact GST-inclusive totals before you start."
           align="center"
           compact
         >
-          <div className="flex flex-col items-center gap-5">
-            {/* Monthly / Yearly Toggle */}
-            <div
-              role="group"
-              aria-label="Billing cycle"
-              className="inline-flex items-center rounded-full border border-white/20 bg-white/10 p-1 backdrop-blur-md"
-            >
-              <button
-                type="button"
-                aria-pressed={billingCycle === "monthly"}
-                onClick={() => setBillingCycle("monthly")}
-                className={`snx-tap rounded-full px-5 py-2 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] sm:text-sm ${
-                  billingCycle === "monthly"
-                    ? "bg-white text-[#24184d] shadow-sm"
-                    : "text-[#E2E8F0] hover:text-white"
-                }`}
+          <div className="flex flex-col items-center gap-4">
+            {/* Monthly / Yearly + GST Toggles */}
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <div
+                role="group"
+                aria-label="Billing cycle"
+                className="inline-flex items-center rounded-full border border-white/20 bg-white/10 p-1 backdrop-blur-md"
               >
-                Monthly
-              </button>
-              <button
-                type="button"
-                aria-pressed={billingCycle === "yearly"}
-                onClick={() => setBillingCycle("yearly")}
-                className={`snx-tap inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] sm:text-sm ${
-                  billingCycle === "yearly"
-                    ? "bg-white text-[#24184d] shadow-sm"
-                    : "text-[#E2E8F0] hover:text-white"
-                }`}
-              >
-                <span>Yearly</span>
-                {yearlySavePercent > 0 && (
+                <button
+                  type="button"
+                  aria-pressed={billingCycle === "monthly"}
+                  onClick={() => handleBillingCycleChange("monthly")}
+                  className={`snx-tap rounded-full px-5 py-2 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] sm:text-sm ${
+                    billingCycle === "monthly"
+                      ? "bg-white text-[#24184d] shadow-sm"
+                      : "text-[#E2E8F0] hover:text-white"
+                  }`}
+                >
+                  Monthly
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={billingCycle === "yearly"}
+                  onClick={() => handleBillingCycleChange("yearly")}
+                  className={`snx-tap inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] sm:text-sm ${
+                    billingCycle === "yearly"
+                      ? "bg-white text-[#24184d] shadow-sm"
+                      : "text-[#E2E8F0] hover:text-white"
+                  }`}
+                >
+                  <span>Yearly</span>
+                  {yearlySavePercent > 0 && (
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                        billingCycle === "yearly"
+                          ? "bg-[#DCFCE7] text-[#15803D]"
+                          : "bg-[#673de6] text-white"
+                      }`}
+                    >
+                      Save {yearlySavePercent}%
+                    </span>
+                  )}
+                </button>
+              </div>
+
+              {gstTaxPercent > 0 && (
+                <button
+                  type="button"
+                  aria-pressed={includeGst}
+                  onClick={() => setIncludeGst((prev) => !prev)}
+                  className={`snx-tap inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold backdrop-blur-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] ${
+                    includeGst
+                      ? "border-[#4ADE80]/60 bg-[#4ADE80]/20 text-white"
+                      : "border-white/20 bg-white/10 text-[#E2E8F0] hover:text-white"
+                  }`}
+                >
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                      billingCycle === "yearly"
-                        ? "bg-[#DCFCE7] text-[#15803D]"
-                        : "bg-[#673de6] text-white"
+                    className={`h-2 w-2 rounded-full ${
+                      includeGst ? "bg-[#4ADE80]" : "bg-white/50"
                     }`}
-                  >
-                    Save {yearlySavePercent}%
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {includeGst ? `Incl. ${gstTaxPercent}% GST` : `Excl. ${gstTaxPercent}% GST`}
                   </span>
-                )}
-              </button>
+                </button>
+              )}
             </div>
 
             {/* Trust Checkpoints */}
@@ -522,16 +488,34 @@ export function PricingPage({
                 Cancel or switch anytime
               </span>
             </div>
+
+            {/* Quick Section Jump Pills */}
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-[11px] font-semibold print:hidden">
+              {[
+                { href: "#plans", label: "Plans & Offers" },
+                { href: "#finder", label: "Smart Plan Finder" },
+                { href: "#compare", label: "Compare 34 Modules" },
+                { href: "#pricing-faqs", label: "FAQs" },
+              ].map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[#E2E8F0] transition-colors hover:bg-white/15 hover:text-white"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
           </div>
         </MarketingPageHero>
 
         {/* =====================================================================
-            2. LIVE CAMPAIGNS & PLAN CARDS (Soft Lavender Band)
+            2. LIVE CAMPAIGNS, PROMO VALIDATOR & PLAN CARDS (Soft Lavender Band)
             ===================================================================== */}
         <section
           id="plans"
           aria-labelledby="plans-heading"
-          className="bg-[#f4f5ff] py-14 dark:bg-[#0B0E23] sm:py-20"
+          className="scroll-mt-[72px] bg-[#f4f5ff] py-14 dark:bg-[#0B0E23] sm:py-16 lg:py-20"
         >
           <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
             <h2 id="plans-heading" className="sr-only">
@@ -540,7 +524,7 @@ export function PricingPage({
 
             {/* Active Company Admin Promotional Banners */}
             {liveCampaigns.length > 0 && (
-              <div className="mb-8 space-y-3">
+              <div className="mb-6 space-y-3">
                 {liveCampaigns.slice(0, 2).map((campaign) => {
                   const planParam = campaign.applicablePlanCodes[0]
                     ? `&plan=${encodeURIComponent(campaign.applicablePlanCodes[0])}`
@@ -548,6 +532,13 @@ export function PricingPage({
                   const couponParam = campaign.promoCode
                     ? `&coupon=${encodeURIComponent(campaign.promoCode)}`
                     : "";
+                  const endsLabel = campaign.endsAt
+                    ? `Valid till ${campaign.endsAt}`
+                    : null;
+                  const isCampaignCodeApplied =
+                    Boolean(campaign.promoCode) &&
+                    appliedCode === campaign.promoCode?.toUpperCase();
+
                   return (
                     <div
                       key={campaign.id}
@@ -566,20 +557,149 @@ export function PricingPage({
                             Code: {campaign.promoCode}
                           </span>
                         )}
+                        {endsLabel && (
+                          <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                            {endsLabel}
+                          </span>
+                        )}
                       </div>
-                      <WebsiteActionLink
-                        action="register"
-                        href={`/register?step=1${planParam}${couponParam}`}
-                        fallbackHref="/contact?intent=demo"
-                        fallbackLabel="Claim with Demo"
-                        className="snx-btn-shine inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#673de6] px-5 text-xs font-bold text-white hover:bg-[#5025d1]"
-                      >
-                        <span>Claim Offer</span>
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </WebsiteActionLink>
+
+                      <div className="flex shrink-0 flex-wrap items-center gap-2 print:hidden">
+                        {campaign.promoCode && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void validateAndApplyCoupon(
+                                campaign.promoCode!,
+                                billingCycle,
+                                displayedTiers,
+                              )
+                            }
+                            disabled={couponLoading || isCampaignCodeApplied}
+                            className={`snx-tap inline-flex h-10 items-center justify-center gap-1.5 rounded-full border px-4 text-xs font-bold transition-colors ${
+                              isCampaignCodeApplied
+                                ? "border-[#15803D]/30 bg-[#DCFCE7] text-[#15803D] dark:border-[#4ADE80]/30 dark:bg-[#0F2C24] dark:text-[#4ADE80]"
+                                : "border-[#DDD6FE] bg-[#F8F9FF] text-[#5025d1] hover:border-[#673de6] hover:bg-[#EFEAFE] dark:border-[#3D3170] dark:bg-[#0B0E23] dark:text-[#C4B5FD]"
+                            }`}
+                          >
+                            {isCampaignCodeApplied ? (
+                              <>
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Applied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Tag className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Apply Code</span>
+                              </>
+                            )}
+                          </button>
+                        )}
+                        <WebsiteActionLink
+                          action="register"
+                          href={`/register?step=1${planParam}${couponParam}`}
+                          fallbackHref="/contact?intent=demo"
+                          fallbackLabel="Claim with Demo"
+                          className="snx-btn-shine inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#673de6] px-5 text-xs font-bold text-white hover:bg-[#5025d1]"
+                        >
+                          <span>Claim Offer</span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </WebsiteActionLink>
+                      </div>
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {/* Live Promo Code Validator & Quote Actions Toolbar */}
+            {showPricing && (
+              <div className="mb-8 flex flex-col gap-3 rounded-[20px] border border-[#e2e0ef] bg-white p-4 shadow-xs dark:border-[#29304D] dark:bg-[#11152D] lg:flex-row lg:items-center lg:justify-between print:hidden">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void validateAndApplyCoupon(couponInput, billingCycle, displayedTiers);
+                  }}
+                  className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center"
+                >
+                  <label htmlFor="promo-code-input" className="sr-only">
+                    Promo or coupon code
+                  </label>
+                  <div className="relative flex-1 sm:max-w-xs">
+                    <Tag
+                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="promo-code-input"
+                      type="text"
+                      value={couponInput}
+                      onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                      placeholder="Have a promo code? e.g. SCHOOL25"
+                      maxLength={40}
+                      className="h-10 w-full rounded-[10px] border border-[#CBD5E1] bg-white pl-9 pr-9 font-mono text-xs font-semibold uppercase tracking-wide text-[#1E293B] placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-[#64748B] focus:border-[#673de6] focus:outline-none focus:ring-2 focus:ring-[#673de6]/20 dark:border-[#313761] dark:bg-[#0B0E23] dark:text-[#F8FAFF] dark:placeholder:text-[#7C83AA]"
+                    />
+                    {couponInput && (
+                      <button
+                        type="button"
+                        onClick={clearCoupon}
+                        aria-label="Clear promo code"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#24184d] dark:hover:text-white"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={couponLoading || couponInput.trim().length < 2}
+                    className="snx-tap inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-[#673de6] px-5 text-xs font-bold text-white transition-colors hover:bg-[#5025d1] disabled:cursor-not-allowed disabled:opacity-55"
+                  >
+                    {couponLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+                    <span>{couponLoading ? "Checking..." : "Apply Coupon"}</span>
+                  </button>
+                  {couponFeedback && (
+                    <p
+                      role="status"
+                      aria-live="polite"
+                      className={`text-xs font-semibold ${
+                        couponFeedback.type === "success"
+                          ? "text-[#15803D] dark:text-[#4ADE80]"
+                          : "text-[#DC2626] dark:text-[#FB7185]"
+                      }`}
+                    >
+                      {couponFeedback.text}
+                    </p>
+                  )}
+                </form>
+
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCopyFullSummary}
+                    className="snx-tap inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#DDD6FE] bg-[#F8F9FF] px-3.5 text-xs font-semibold text-[#24184d] transition-colors hover:border-[#673de6] hover:bg-[#EFEAFE] dark:border-[#313761] dark:bg-[#0B0E23] dark:text-[#CBD5E1] dark:hover:border-[#8B5CF6]"
+                  >
+                    {summaryCopied ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[#15803D] dark:text-[#4ADE80]" aria-hidden="true" />
+                        <span>Summary Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Copy Summary</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="snx-tap inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#DDD6FE] bg-[#F8F9FF] px-3.5 text-xs font-semibold text-[#24184d] transition-colors hover:border-[#673de6] hover:bg-[#EFEAFE] dark:border-[#313761] dark:bg-[#0B0E23] dark:text-[#CBD5E1] dark:hover:border-[#8B5CF6]"
+                  >
+                    <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Print Quote</span>
+                  </button>
+                </div>
               </div>
             )}
 
@@ -615,10 +735,17 @@ export function PricingPage({
                 >
                   {displayedTiers.map((tier) => {
                     const Icon = tierIcon(tier.baseTier);
-                    const price =
-                      billingCycle === "monthly" ? tier.monthlyPrice : tier.yearlyPrice;
-                    const annualTotal = tier.yearlyTotalPrice || price * 12;
-                    const matchingCampaign = !tier.isCustomPricing
+                    const appliedCoupon = couponsByPlan[tier.id.toLowerCase()] ?? null;
+                    const breakdown = computePricingBreakdownPaise({
+                      tier,
+                      billingCycle,
+                      coupon: appliedCoupon,
+                      gstPercent: gstTaxPercent,
+                      includeGst,
+                    });
+                    const isMatched = highlightedPlanId === tier.id.toLowerCase();
+                    const isFeatured = tier.popular || isMatched;
+                    const fallbackCampaignCode = !appliedCoupon && !tier.isCustomPricing
                       ? liveCampaigns.find(
                           (c) =>
                             Boolean(c.promoCode) &&
@@ -626,11 +753,13 @@ export function PricingPage({
                               c.applicablePlanCodes.some(
                                 (p) => p.toLowerCase() === tier.id.toLowerCase(),
                               )),
-                        )
-                      : undefined;
-                    const couponQuery = matchingCampaign?.promoCode
-                      ? `&coupon=${encodeURIComponent(matchingCampaign.promoCode)}`
-                      : "";
+                        )?.promoCode
+                      : null;
+                    const couponQuery = appliedCoupon
+                      ? `&coupon=${encodeURIComponent(appliedCoupon.couponCode)}`
+                      : fallbackCampaignCode
+                        ? `&coupon=${encodeURIComponent(fallbackCampaignCode)}`
+                        : "";
                     const ctaHref = (
                       tier.isCustomPricing || !showRegisterOnWebsite
                         ? "/contact?intent=demo"
@@ -641,17 +770,22 @@ export function PricingPage({
                       <article
                         key={tier.id}
                         data-pricing-page-card="true"
-                        className={`relative flex w-[84vw] max-w-[330px] shrink-0 snap-center flex-col justify-between rounded-[24px] p-6 transition-all duration-200 hover:-translate-y-1 md:w-auto md:max-w-none md:shrink ${
-                          tier.popular
+                        onClick={() => setHighlightedPlanId(tier.id.toLowerCase())}
+                        className={`relative flex w-[84vw] max-w-[330px] shrink-0 cursor-pointer snap-center flex-col justify-between rounded-[24px] p-6 transition-all duration-200 hover:-translate-y-1 md:w-auto md:max-w-none md:shrink ${
+                          isFeatured
                             ? "border-2 border-[#673de6] bg-white shadow-[0_24px_60px_rgba(103,61,230,0.18)] dark:border-[#8B5CF6] dark:bg-[#151933]"
                             : "border border-[#e2e0ef] bg-white shadow-[0_8px_24px_rgba(47,28,106,0.05)] hover:border-[#673de6]/50 dark:border-[#29304D] dark:bg-[#11152D] dark:hover:border-[#8B5CF6]/70"
                         }`}
                       >
-                        {tier.popular && (
-                          <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                        {(tier.popular || isMatched) && (
+                          <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap">
                             <span className="inline-flex items-center gap-1 rounded-full bg-[#673de6] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-md">
                               <Star className="h-3 w-3 fill-amber-300 text-amber-300" aria-hidden="true" />
-                              <span>{tier.badgeText || "Most Popular"}</span>
+                              <span>
+                                {isMatched && !tier.popular
+                                  ? "Selected Match"
+                                  : tier.badgeText || "Most Popular"}
+                              </span>
                             </span>
                           </div>
                         )}
@@ -660,7 +794,7 @@ export function PricingPage({
                           <div className="flex items-center justify-between gap-2">
                             <span
                               className={`flex h-11 w-11 items-center justify-center rounded-[14px] ${
-                                tier.popular
+                                isFeatured
                                   ? "bg-[#673de6] text-white"
                                   : "bg-[#eaeaff] text-[#5025d1] dark:bg-[#1D183D] dark:text-[#C4B5FD]"
                               }`}
@@ -682,19 +816,47 @@ export function PricingPage({
                           </p>
 
                           <div
-                            key={billingCycle}
+                            key={`${billingCycle}-${includeGst}-${appliedCoupon?.couponCode ?? ""}`}
                             className="snx-panel-swap mt-5 border-y border-[#EEF0F7] py-4 dark:border-[#222845]"
                           >
                             {tier.isCustomPricing ? (
-                              <div className="text-3xl font-extrabold tracking-tight text-[#24184d] dark:text-[#F8FAFF]">
-                                {tier.customPriceLabel || "Contact Us"}
-                              </div>
+                              <>
+                                <div className="text-3xl font-extrabold tracking-tight text-[#24184d] dark:text-[#F8FAFF]">
+                                  {tier.customPriceLabel || "Contact Us"}
+                                </div>
+                                <p className="mt-1 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
+                                  Custom quotas, SLAs &amp; module overrides
+                                </p>
+                              </>
                             ) : (
                               <>
+                                {appliedCoupon && breakdown.discountPaise > 0 && (
+                                  <div className="mb-1 flex items-center gap-2">
+                                    <span className="text-xs font-semibold text-[#64748B] line-through tabular-nums dark:text-[#94A3B8]">
+                                      {formatPaiseToCurrency(
+                                        includeGst
+                                          ? Math.round(
+                                              (breakdown.originalCyclePaise +
+                                                Math.round(
+                                                  (breakdown.originalCyclePaise * gstTaxPercent) / 100,
+                                                )) /
+                                                (billingCycle === "yearly" ? 12 : 1),
+                                            )
+                                          : breakdown.displayMonthlyOriginalPaise,
+                                        currencySymbol,
+                                      )}
+                                    </span>
+                                    <span className="rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold text-[#15803D] dark:bg-[#0F2C24] dark:text-[#4ADE80]">
+                                      {appliedCoupon.couponCode} applied
+                                    </span>
+                                  </div>
+                                )}
                                 <div className="flex items-baseline gap-1">
                                   <span className="text-3xl font-extrabold tracking-tight tabular-nums text-[#24184d] dark:text-[#F8FAFF] sm:text-[34px]">
-                                    {currencySymbol}
-                                    {price.toLocaleString("en-IN")}
+                                    {formatPaiseToCurrency(
+                                      breakdown.displayMonthlyFinalPaise,
+                                      currencySymbol,
+                                    )}
                                   </span>
                                   <span className="text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
                                     /month
@@ -702,12 +864,18 @@ export function PricingPage({
                                 </div>
                                 {billingCycle === "yearly" ? (
                                   <p className="mt-1 text-[11px] font-bold text-[#15803D] dark:text-[#4ADE80]">
-                                    Billed annually ({currencySymbol}
-                                    {annualTotal.toLocaleString("en-IN")}/yr)
+                                    Billed annually (
+                                    {formatPaiseToCurrency(
+                                      breakdown.totalCyclePaise,
+                                      currencySymbol,
+                                    )}
+                                    /yr{includeGst ? " incl. GST" : ""})
                                   </p>
                                 ) : (
                                   <p className="mt-1 text-[11px] font-medium text-[#64748B] dark:text-[#94A3B8]">
-                                    Billed monthly · switch anytime
+                                    {includeGst
+                                      ? `Incl. ${formatPaiseToCurrency(breakdown.gstOnCyclePaise, currencySymbol)} GST (${gstTaxPercent}%)`
+                                      : `Billed monthly · Excl. ${gstTaxPercent}% GST`}
                                   </p>
                                 )}
                               </>
@@ -720,7 +888,11 @@ export function PricingPage({
                                 {formatLimit(tier.maxStudents)} students
                               </span>
                               <span className="rounded-md bg-[#F4F5FF] px-2 py-1 dark:bg-[#0B0E23]">
-                                {formatLimit(tier.maxBranches)} {tier.maxBranches === 1 ? "branch" : "branches"}
+                                {formatLimit(tier.maxBranches)}{" "}
+                                {tier.maxBranches === 1 ? "branch" : "branches"}
+                              </span>
+                              <span className="rounded-md bg-[#F4F5FF] px-2 py-1 dark:bg-[#0B0E23]">
+                                {formatStorage(tier.maxStorageMb)}
                               </span>
                             </div>
                           )}
@@ -742,11 +914,12 @@ export function PricingPage({
                           </ul>
                         </div>
 
-                        <div className="mt-6">
+                        <div className="mt-6 print:hidden">
                           <Link
                             href={ctaHref}
+                            onClick={(e) => e.stopPropagation()}
                             className={`group flex h-11 w-full items-center justify-center gap-1.5 rounded-[12px] text-sm font-bold transition-all ${
-                              tier.popular
+                              isFeatured
                                 ? "snx-btn-shine bg-[#673de6] text-white shadow-[0_10px_24px_rgba(103,61,230,0.3)] hover:bg-[#5025d1]"
                                 : "snx-tap border border-[#DDD6FE] bg-white text-[#24184d] hover:border-[#673de6] hover:bg-[#EFEAFE] dark:border-[#3D3170] dark:bg-[#0B0E23] dark:text-[#F8FAFF] dark:hover:border-[#8B5CF6] dark:hover:bg-[#1D183D]"
                             }`}
@@ -772,7 +945,7 @@ export function PricingPage({
                 {/* Mobile Swipe Dots */}
                 {displayedTiers.length > 1 && (
                   <div
-                    className="mt-3 flex items-center justify-center gap-1.5 md:hidden"
+                    className="mt-3 flex items-center justify-center gap-1.5 md:hidden print:hidden"
                     aria-label="Pricing plans"
                   >
                     {displayedTiers.map((tier, idx) => (
@@ -794,8 +967,10 @@ export function PricingPage({
 
                 {gstTaxPercent > 0 && (
                   <p className="mt-6 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
-                    All prices are listed in {planSettings?.currencyCode || "INR"} and exclude{" "}
-                    {gstTaxPercent}% GST where applicable.
+                    All prices are listed in {planSettings?.currencyCode || "INR"}{" "}
+                    {includeGst
+                      ? `including ${gstTaxPercent}% GST.`
+                      : `and exclude ${gstTaxPercent}% GST where applicable.`}
                   </p>
                 )}
               </>
@@ -804,116 +979,48 @@ export function PricingPage({
         </section>
 
         {/* =====================================================================
-            3. DYNAMIC FEATURE COMPARISON MATRIX (White Band)
+            3. SMART PLAN FINDER & COST CALCULATOR (White Band)
             ===================================================================== */}
         {showPricing && (
-          <section
-            aria-labelledby="compare-heading"
-            className="bg-white py-16 dark:bg-[#07091A] sm:py-20"
-          >
-            <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-              <ScrollReveal direction="depth">
-                <div className="mx-auto max-w-2xl text-center">
-                  <span className="inline-flex rounded-full bg-[#EFEAFE] px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.09em] text-[#653EE6] dark:bg-[#1D183D] dark:text-[#C4B5FD]">
-                    Plan Breakdown
-                  </span>
-                  <h2
-                    id="compare-heading"
-                    className="mt-4 text-[clamp(1.9rem,3.4vw,2.75rem)] font-bold tracking-[-0.025em] text-[#24184d] dark:text-[#F8FAFF]"
-                  >
-                    Compare Plans Side by Side
-                  </h2>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#475569] dark:text-[#A5B0C8] sm:text-base">
-                    Review student quotas, storage, and enabled modules across every active tier.
-                  </p>
-                </div>
-              </ScrollReveal>
-
-              <div className="mt-10 overflow-hidden rounded-[24px] border border-[#e2e0ef] bg-white shadow-sm dark:border-[#29304D] dark:bg-[#11152D]">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[680px] border-collapse text-left text-sm">
-                    <thead className="border-b border-[#e2e0ef] bg-[#f8f9ff] dark:border-[#29304D] dark:bg-[#151933]">
-                      <tr>
-                        <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-[#475569] dark:text-[#A5B0C8]">
-                          Capability / Quota
-                        </th>
-                        {displayedTiers.map((tier) => (
-                          <th
-                            key={tier.id}
-                            className={`px-4 py-4 text-center text-sm font-bold ${
-                              tier.popular
-                                ? "bg-[#EFEAFE]/70 text-[#5025d1] dark:bg-[#231B4B] dark:text-[#C4B5FD]"
-                                : "text-[#24184d] dark:text-[#F8FAFF]"
-                            }`}
-                          >
-                            {tier.name}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#EEF0F7] dark:divide-[#222845]">
-                      {comparisonRows.map((row) => (
-                        <tr
-                          key={row.label}
-                          className="transition-colors hover:bg-[#FAF9FF] dark:hover:bg-[#181D3A]"
-                        >
-                          <td className="px-6 py-4 font-semibold text-[#24184d] dark:text-[#E2E8F0]">
-                            {row.label}
-                          </td>
-                          {row.values.map((val, idx) => {
-                            const tier = displayedTiers[idx]!;
-                            return (
-                              <td
-                                key={`${row.label}-${tier.id}`}
-                                className={`px-4 py-4 text-center ${
-                                  tier.popular
-                                    ? "bg-[#EFEAFE]/35 dark:bg-[#231B4B]/40"
-                                    : ""
-                                }`}
-                              >
-                                {typeof val === "boolean" ? (
-                                  val ? (
-                                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#DCFCE7] text-[#15803D] dark:bg-[#0F2C24] dark:text-[#4ADE80]">
-                                      <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
-                                      <span className="sr-only">Included</span>
-                                    </span>
-                                  ) : (
-                                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#F1F5F9] text-[#94A3B8] dark:bg-[#1B1F40] dark:text-[#64748B]">
-                                      <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span className="sr-only">Not included</span>
-                                    </span>
-                                  )
-                                ) : (
-                                  <span className="font-bold tabular-nums text-[#24184d] dark:text-[#F8FAFF]">
-                                    {val}
-                                  </span>
-                                )}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </section>
+          <PricingRecommender
+            tiers={displayedTiers}
+            billingCycle={billingCycle}
+            includeGst={includeGst}
+            gstTaxPercent={gstTaxPercent}
+            currencySymbol={currencySymbol}
+            couponsByPlan={couponsByPlan}
+            showRegisterOnWebsite={showRegisterOnWebsite}
+            onHighlightPlan={handleHighlightPlan}
+          />
         )}
 
         {/* =====================================================================
-            4. TRUST CARDS + PRICING FAQS (Soft Lavender Band)
+            4. FULL 34-MODULE & EXTENDED QUOTA COMPARISON MATRIX (Lavender Band)
             ===================================================================== */}
-        <section className="bg-[#f4f5ff] py-16 dark:bg-[#0B0E23] sm:py-20">
-          <div className="mx-auto max-w-[1280px] space-y-16 px-4 sm:px-6 lg:px-8">
-            {/* 4 Trust Badges */}
+        {showPricing && (
+          <PricingComparisonMatrix
+            tiers={displayedTiers}
+            billingCycle={billingCycle}
+            includeGst={includeGst}
+            gstTaxPercent={gstTaxPercent}
+            currencySymbol={currencySymbol}
+            couponsByPlan={couponsByPlan}
+            highlightedPlanId={highlightedPlanId}
+          />
+        )}
+
+        {/* =====================================================================
+            5. TRUST CARDS & INCLUDED ON EVERY PLAN (White Band)
+            ===================================================================== */}
+        <section className="bg-white py-16 dark:bg-[#07091A] sm:py-20">
+          <div className="mx-auto max-w-[1280px] space-y-10 px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {TRUST_CARDS.map((card) => {
                 const Icon = card.icon;
                 return (
                   <div
                     key={card.title}
-                    className="snx-card-interactive flex items-start gap-4 rounded-[20px] border border-[#e2e0ef] bg-white p-5 shadow-sm dark:border-[#29304D] dark:bg-[#11152D]"
+                    className="snx-card-interactive flex items-start gap-4 rounded-[20px] border border-[#e2e0ef] bg-[#F8F9FF] p-5 shadow-xs dark:border-[#29304D] dark:bg-[#11152D]"
                   >
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#eaeaff] text-[#5025d1] dark:bg-[#1D183D] dark:text-[#C4B5FD]">
                       <Icon className="h-5 w-5" aria-hidden="true" />
@@ -931,7 +1038,37 @@ export function PricingPage({
               })}
             </div>
 
-            {/* Pricing FAQ Accordion */}
+            <div className="rounded-[24px] border border-[#e2e0ef] bg-[#F8F9FF] px-6 py-5 dark:border-[#29304D] dark:bg-[#11152D]">
+              <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5">
+                <span className="text-xs font-bold uppercase tracking-[0.1em] text-[#653EE6] dark:text-[#A78BFA]">
+                  Included on Every Plan
+                </span>
+                {INCLUDED_ON_EVERY_PLAN.map((item) => (
+                  <span
+                    key={item}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#334155] dark:text-[#CBD5E1]"
+                  >
+                    <Check
+                      className="h-3.5 w-3.5 text-[#15803D] dark:text-[#4ADE80]"
+                      strokeWidth={2.75}
+                      aria-hidden="true"
+                    />
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================================
+            6. LIVE CMS-SYNCED PRICING FAQS (Soft Lavender Band)
+            ===================================================================== */}
+        <section
+          id="pricing-faqs"
+          className="scroll-mt-[72px] bg-[#f4f5ff] py-16 dark:bg-[#0B0E23] sm:py-20"
+        >
+          <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
               <div className="space-y-4 lg:col-span-4">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eaeaff] px-3.5 py-1.5 text-xs font-bold text-[#5025d1] dark:bg-[#1D183D] dark:text-[#C4B5FD]">
@@ -942,7 +1079,7 @@ export function PricingPage({
                   Common Questions About Plans
                 </h2>
                 <p className="text-sm leading-relaxed text-[#475569] dark:text-[#A5B0C8]">
-                  Need more details? Browse our full FAQ library or talk with our team.
+                  Need more details? Browse our full FAQ library or talk with our onboarding team.
                 </p>
                 <Link
                   href="/faqs"
@@ -958,7 +1095,7 @@ export function PricingPage({
                   const isOpen = openFaqIndex === idx;
                   return (
                     <article
-                      key={faq.question}
+                      key={faq.id}
                       className="overflow-hidden rounded-[20px] border border-[#e2e0ef] bg-white dark:border-[#29304D] dark:bg-[#11152D]"
                     >
                       <button
@@ -991,14 +1128,18 @@ export function PricingPage({
         </section>
 
         {/* =====================================================================
-            5. REUSED DEEP PURPLE PRE-FOOTER CTA
+            7. REUSED DEEP PURPLE PRE-FOOTER CTA
             ===================================================================== */}
-        <ScrollReveal direction="scale">
-          <FinalCtaSection />
-        </ScrollReveal>
+        <div className="print:hidden">
+          <ScrollReveal direction="scale">
+            <FinalCtaSection />
+          </ScrollReveal>
+        </div>
       </main>
 
-      <MarketingFooter />
+      <div className="print:hidden">
+        <MarketingFooter />
+      </div>
     </div>
   );
 }
