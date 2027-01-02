@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { ContactPage } from "@/modules/marketing/components/contact-page";
+import { buildStorefrontMetadata } from "@/modules/marketing/seo/social-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildStorefrontMetadata({
   title: "Contact Us & Schedule a Demo | ScholoNix",
   description:
     "Get in touch with our education specialists. Inquire about pricing, data migration, CBSE/ICSE compliance, or schedule a personalized walkthrough for your school management.",
+  path: "/contact",
   keywords: [
     "contact scholonix",
     "school software demo india",
@@ -13,18 +15,7 @@ export const metadata: Metadata = {
     "cbse school erp support",
     "school admission software contact",
   ],
-  openGraph: {
-    title: "Contact Us & Schedule a Demo | ScholoNix",
-    description:
-      "Get in touch with our education specialists. Request a live demonstration or talk to our school onboarding team.",
-    url: `${siteConfig.url}/contact`,
-    siteName: "ScholoNix",
-    type: "website",
-  },
-  alternates: {
-    canonical: `${siteConfig.url}/contact`,
-  },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",

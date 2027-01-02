@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PRIVATE_NOINDEX_ROBOTS } from "@/modules/marketing/seo/social-metadata";
 import { ForgotPasswordWizard } from "@/modules/authentication/components/forgot-password-wizard";
 import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
   title: "Forgot Password | ScholoNix",
   description:
     "Reset your account password in a few simple steps using OTP verification via registered mobile number or email address on ScholoNix.",
+  robots: PRIVATE_NOINDEX_ROBOTS,
 };
 
 export default function ForgotPasswordPage() {

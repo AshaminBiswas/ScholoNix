@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
-import { siteConfig } from "@/config/site";
 import { ForSchoolsPage } from "@/modules/marketing/components/for-schools-page";
+import {
+  SECTION_OG_IMAGES,
+  buildStorefrontMetadata,
+} from "@/modules/marketing/seo/social-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildStorefrontMetadata({
   title: "Built for Schools, Trusted by Educators | ScholoNix",
   description:
-    "A complete school management platform that helps schools streamline operations, improve collaboration and deliver a better learning experience. Loved by school leaders across K-12, CBSE, ICSE, State Board and International schools.",
+    "A complete school management platform that helps schools streamline operations, improve collaboration and deliver a better learning experience for K-12, CBSE, ICSE, State Board and International schools.",
+  path: "/for-schools",
+  imagePath: SECTION_OG_IMAGES.home,
+  imageAlt: "ScholoNix — Built for Schools, Principals, Teachers & Parents",
   keywords: [
     "school management platform",
     "software for schools",
@@ -14,18 +20,8 @@ export const metadata: Metadata = {
     "k-12 school software india",
     "school administration software",
   ],
-  openGraph: {
-    title: "Built for Schools, Trusted by Educators | ScholoNix",
-    description:
-      "A complete school management platform that helps schools streamline operations, improve collaboration and deliver a better learning experience.",
-    url: `${siteConfig.url}/for-schools`,
-    siteName: "ScholoNix",
-    type: "website",
-  },
-  alternates: {
-    canonical: `${siteConfig.url}/for-schools`,
-  },
-};
+  type: "website",
+});
 
 const jsonLd = {
   "@context": "https://schema.org",

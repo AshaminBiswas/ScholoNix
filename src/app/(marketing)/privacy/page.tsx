@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { siteConfig } from "@/config/site";
 import { MarketingHeader } from "@/modules/marketing/components/marketing-header";
 import { MarketingFooter } from "@/modules/marketing/components/marketing-footer";
 import { MarketingPageHero } from "@/modules/marketing/components/marketing-page-hero";
+import { buildStorefrontMetadata } from "@/modules/marketing/seo/social-metadata";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
+export const metadata: Metadata = buildStorefrontMetadata({
+  title: "Privacy Policy | ScholoNix",
   description:
     "How ScholoNix handles school, student, guardian, staff, and communication data with tenant isolation and private storage.",
-  alternates: { canonical: `${siteConfig.url}/privacy` },
-};
+  path: "/privacy",
+});
 
 const SECTIONS = [
   {

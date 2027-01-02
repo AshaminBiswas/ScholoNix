@@ -45,6 +45,8 @@ import { ScrollReveal } from "./scroll-reveal";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
 import { WebsiteActionLink } from "./website-action-link";
+import { SocialShareKit } from "./social-share-kit";
+import { getFeatureOgImagePath } from "../seo/social-metadata";
 
 const FEATURE_ICON_MAP: Record<
   FeatureIconName,
@@ -161,6 +163,19 @@ export function FeatureDetailPage({ feature }: FeatureDetailPageProps) {
                   >
                     Book a Demo
                   </Link>
+                </div>
+
+                <div className="pt-2">
+                  <SocialShareKit
+                    url={`/features/${feature.slug}`}
+                    title={feature.seoTitle}
+                    description={feature.shortDesc}
+                    imagePath={getFeatureOgImagePath(feature.slug)}
+                    campaign={`feature_${feature.slug}`}
+                    variant="compact"
+                    tone="dark"
+                    label="Share"
+                  />
                 </div>
 
                 <Link

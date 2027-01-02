@@ -150,17 +150,46 @@ const MOBILE_AUTH_PUBLIC_PATHS = new Set([
 const PUBLIC_CACHEABLE_MARKETING_PATHS = new Set([
   "/",
   "/features",
+  "/features/mobile",
   "/pricing",
   "/for-schools",
   "/faq",
   "/faqs",
   "/guide",
   "/guides",
+  "/help",
   "/help-center",
   "/blog",
+  "/about",
   "/contact",
   "/feedback",
+  "/security",
+  "/privacy",
+  "/terms",
+  "/share-kit",
 ]);
+
+const PRIVATE_NOINDEX_PREFIXES = [
+  "/admin",
+  "/dashboard",
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-account",
+  "/api/",
+  "/api-docs",
+  "/todos",
+];
+
+function isPrivateNoindexRoute(pathname: string, surface: string): boolean {
+  if (surface === "admin" || surface === "school" || surface === "api") {
+    return true;
+  }
+  return PRIVATE_NOINDEX_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(prefix),
+  );
+}
 
 function isCorsEnabledApiPath(pathname: string): boolean {
   return (
@@ -340,11 +369,24 @@ export async function middleware(request: NextRequest) {
     );
   }
 
+  // Enforce strict indexing boundary: private admin, school, auth & API routes are NEVER indexed
+  if (isPrivateNoindexRoute(request.nextUrl.pathname, resolved.surface)) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  } else if (
+    resolved.surface === "public" &&
+    (request.method === "GET" || request.method === "HEAD")
+  ) {
+    response.headers.set(
+      "X-Robots-Tag",
+      "index, follow, max-image-preview:large, max-snippet:-1",
+    );
+  }
+
   return response;
 }
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|llms\\.txt|\\.well-known/|api/health|api/metrics|api/school/comms/rtk-ui/|rtk-ui/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|webmanifest)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|llms\\.txt|llms-full\\.txt|\\.well-known/|api/health|api/metrics|api/school/comms/rtk-ui/|rtk-ui/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|webmanifest)$).*)",
   ],
 };

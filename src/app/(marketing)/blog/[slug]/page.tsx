@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { BlogPostPage } from "@/modules/marketing/components/blog-post-page";
 import type { BlogPostData } from "@/modules/marketing/data/blog-data";
+import {
+  SECTION_OG_IMAGES,
+  buildStorefrontMetadata,
+} from "@/modules/marketing/seo/social-metadata";
 import { websiteCmsService } from "@/server/platform/website-cms-service";
 import type { CmsBlogPost } from "@/modules/platform/website-cms-types";
 
@@ -62,12 +66,16 @@ export async function generateMetadata({
   const cms = await websiteCmsService.getPublicStore();
   const post = cms.blogPosts.find((p) => p.slug === slug || p.id === slug);
   if (!post) return { title: "Article Not Found | ScholoNix" };
-  return {
+  return buildStorefrontMetadata({
     title: `${post.title} | ScholoNix Blog`,
     description: post.subtitle,
+    path: `/blog/${post.slug}`,
+    imagePath: SECTION_OG_IMAGES.blog,
+    imageAlt: `${post.title} — ScholoNix Blog`,
     keywords: post.tags,
-    alternates: { canonical: `${siteConfig.url}/blog/${post.slug}` },
-  };
+    type: "article",
+    modifiedTime: post.updatedAt,
+  });
 }
 
 export default async function BlogPostRoutePage({ params }: BlogPostRouteProps) {

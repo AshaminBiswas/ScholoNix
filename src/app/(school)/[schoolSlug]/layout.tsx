@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { PRIVATE_NOINDEX_ROBOTS } from "@/modules/marketing/seo/social-metadata";
 import {
   getCachedEntitlementsForSchool,
   getCachedSchoolBySlug,
@@ -8,6 +10,10 @@ import type { EffectiveTenantEntitlements } from "@/modules/platform/feature-eng
 import { getSessionCookieName } from "@/server/auth/session-service";
 import { buildSchoolShellProps } from "@/modules/school/utils/shell-props";
 import { SchoolPersistentLayout } from "@/modules/school/components/school-persistent-layout";
+
+export const metadata: Metadata = {
+  robots: PRIVATE_NOINDEX_ROBOTS,
+};
 
 export default async function SchoolSlugLayout({
   params,

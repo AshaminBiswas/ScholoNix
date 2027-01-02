@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { GuidesPage } from "@/modules/marketing/components/guides-page";
+import { buildStorefrontMetadata } from "@/modules/marketing/seo/social-metadata";
 import { websiteCmsService } from "@/server/platform/website-cms-service";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildStorefrontMetadata({
   title: "Step-by-Step Guides | ScholoNix",
   description:
     "Learn how to set up and run every ScholoNix module with step-by-step operational guides for school teams.",
-  alternates: {
-    canonical: "/guides",
-  },
-};
+  path: "/guides",
+});
 
 export default async function Page() {
   const cms = await websiteCmsService.getPublicStore();

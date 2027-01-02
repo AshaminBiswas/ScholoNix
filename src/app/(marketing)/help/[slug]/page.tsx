@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { siteConfig } from "@/config/site";
 import { HelpArticlePage } from "@/modules/marketing/components/help-article-page";
 import type { DetailedHelpArticle } from "@/modules/marketing/data/help-data";
+import { buildStorefrontMetadata } from "@/modules/marketing/seo/social-metadata";
 import { websiteCmsService } from "@/server/platform/website-cms-service";
 
 export const revalidate = 60;
@@ -51,11 +51,12 @@ export async function generateMetadata({
   const cms = await websiteCmsService.getPublicStore();
   const item = cms.helpArticles.find((a) => a.slug === slug || a.id === slug);
   if (!item) return { title: "Help Article Not Found | ScholoNix" };
-  return {
+  return buildStorefrontMetadata({
     title: `${item.title} | ScholoNix Help Center`,
     description: item.subtitle,
-    alternates: { canonical: `${siteConfig.url}/help/${item.slug}` },
-  };
+    path: `/help/${item.slug}`,
+    type: "article",
+  });
 }
 
 export default async function HelpArticleRoutePage({ params }: HelpArticleRouteProps) {

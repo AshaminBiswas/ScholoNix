@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import type { Route } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Clock, Copy } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import type { BlogPostData } from "../data/blog-data";
+import { SECTION_OG_IMAGES } from "../seo/social-metadata";
+import { SocialShareKit } from "./social-share-kit";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
 import { MarketingPageHero } from "./marketing-page-hero";
@@ -24,18 +26,6 @@ export function BlogPostPage({
   prevPost,
   nextPost,
 }: BlogPostPageProps) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Ignore clipboard failures
-    }
-  };
-
   return (
     <div className="relative min-h-screen overflow-x-clip bg-white text-[#2f1c6a] transition-colors duration-200 dark:bg-[#07091A] dark:text-[#F8FAFF]">
       <MarketingHeader />
@@ -61,14 +51,17 @@ export function BlogPostPage({
             </span>
             <span>·</span>
             <span>{post.author.date}</span>
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="snx-tap inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/8 px-3.5 text-white hover:bg-white/16"
-            >
-              {copied ? <Check className="h-3.5 w-3.5 text-[#4ADE80]" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? "Copied" : "Share"}</span>
-            </button>
+            <SocialShareKit
+              url={`/blog/${post.slug}`}
+              title={post.title}
+              description={post.subtitle}
+              imagePath={SECTION_OG_IMAGES.blog}
+              campaign={`blog_${post.slug}`}
+              variant="compact"
+              tone="dark"
+              label="Share"
+              showDownload={false}
+            />
           </div>
         </MarketingPageHero>
 

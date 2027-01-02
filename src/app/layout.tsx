@@ -71,9 +71,10 @@ export const metadata: Metadata = {
     url: siteConfig.url,
     images: [
       {
-        url: "/images/og-scholonix.png",
+        url: "/images/og/scholonix-home.jpg",
         width: 1200,
         height: 630,
+        type: "image/jpeg",
         alt: "ScholoNix — Connected School Management SaaS Platform",
       },
     ],
@@ -82,7 +83,12 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${siteConfig.name} | Connected School Management SaaS Platform`,
     description: siteConfig.description,
-    images: ["/images/og-scholonix.png"],
+    images: [
+      {
+        url: "/images/og/scholonix-home.jpg",
+        alt: "ScholoNix — Connected School Management SaaS Platform",
+      },
+    ],
   },
   icons: {
     icon: [

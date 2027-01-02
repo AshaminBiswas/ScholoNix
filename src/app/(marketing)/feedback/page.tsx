@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { FeedbackPage } from "@/modules/marketing/components/feedback-page";
+import { buildStorefrontMetadata } from "@/modules/marketing/seo/social-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildStorefrontMetadata({
   title: "Give Feedback & Suggest Features | ScholoNix",
   description:
     "Help us shape the future of ScholoNix. Share your user experience, request new features, or report bugs to our engineering and product design team.",
+  path: "/feedback",
   keywords: [
     "scholonix feedback",
     "school erp feature request",
@@ -13,18 +15,7 @@ export const metadata: Metadata = {
     "report bug scholonix",
     "edtech feedback india",
   ],
-  openGraph: {
-    title: "Give Feedback & Suggest Features | ScholoNix",
-    description:
-      "Share your suggestions, feature requests, or report issues directly to the ScholoNix product engineering team.",
-    url: `${siteConfig.url}/feedback`,
-    siteName: "ScholoNix",
-    type: "website",
-  },
-  alternates: {
-    canonical: `${siteConfig.url}/feedback`,
-  },
-};
+});
 
 const jsonLd = {
   "@context": "https://schema.org",

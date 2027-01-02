@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PRIVATE_NOINDEX_ROBOTS } from "@/modules/marketing/seo/social-metadata";
 import { AtmosphericBackground } from "@/components/ui/atmospheric-background";
 import { AccountVerificationWizard } from "@/modules/authentication/components/account-verification-wizard";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   title: "Verify Account | ScholoNix",
   description:
     "Verify your email address and mobile number to activate your ScholoNix account and access your school portal.",
-  robots: { index: false, follow: false },
+  robots: PRIVATE_NOINDEX_ROBOTS,
 };
 
 export default function VerifyAccountPage() {

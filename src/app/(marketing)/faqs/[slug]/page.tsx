@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FaqDetailPage } from "@/modules/marketing/components/faq-detail-page";
 import { getFaqBySlug, type DetailedFAQArticle } from "@/modules/marketing/data/faqs-data";
+import { buildStorefrontMetadata } from "@/modules/marketing/seo/social-metadata";
 import { websiteCmsService } from "@/server/platform/website-cms-service";
 
 export const revalidate = 60;
@@ -66,11 +67,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const article = await resolveFaqArticle(slug);
   if (!article) return { title: "FAQ Not Found | ScholoNix" };
-  return {
+  return buildStorefrontMetadata({
     title: `${article.question} | ScholoNix FAQs`,
     description: article.subtitle || article.overview.slice(0, 160),
-    alternates: { canonical: `/faqs/${slug}` },
-  };
+    path: `/faqs/${slug}`,
+    type: "article",
+  });
 }
 
 export default async function DynamicFaqPage({ params }: PageProps) {

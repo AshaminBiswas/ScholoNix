@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { BlogPage } from "@/modules/marketing/components/blog-page";
+import {
+  SECTION_OG_IMAGES,
+  buildStorefrontMetadata,
+} from "@/modules/marketing/seo/social-metadata";
 import { websiteCmsService } from "@/server/platform/website-cms-service";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "School Management Insights & Resources | Blog",
+export const metadata: Metadata = buildStorefrontMetadata({
+  title: "School Management Insights & Resources | Blog | ScholoNix",
   description:
     "Explore practical articles, tips, and best practices on school management, digital transformation, report cards, and parent communication.",
-  alternates: {
-    canonical: `${siteConfig.url}/blog`,
-  },
-};
+  path: "/blog",
+  imagePath: SECTION_OG_IMAGES.blog,
+  imageAlt: "ScholoNix Blog — School Management Insights & Playbooks",
+});
 
 export default async function BlogRoutePage() {
   const cms = await websiteCmsService.getPublicStore();

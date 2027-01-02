@@ -142,6 +142,11 @@ export function MarketingFooter() {
                   Contact &amp; Demo
                 </Link>
               </li>
+              <li>
+                <Link href="/share-kit" className="snx-link-underline transition-colors hover:text-[#673de6] dark:hover:text-[#C4B5FD]">
+                  Social Share Kit
+                </Link>
+              </li>
               {showLoginOnWebsite && (
                 <li>
                   <Link href="/login" className="snx-link-underline transition-colors hover:text-[#673de6] dark:hover:text-[#C4B5FD]">

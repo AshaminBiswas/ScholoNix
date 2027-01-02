@@ -1,6 +1,55 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 
+const PUBLIC_STOREFRONT_ALLOW = [
+  "/",
+  "/features",
+  "/features/",
+  "/pricing",
+  "/for-schools",
+  "/security",
+  "/about",
+  "/contact",
+  "/feedback",
+  "/blog",
+  "/blog/",
+  "/faqs",
+  "/faqs/",
+  "/guides",
+  "/guides/",
+  "/help",
+  "/help/",
+  "/share-kit",
+  "/privacy",
+  "/terms",
+  "/llms.txt",
+  "/llms-full.txt",
+];
+
+const PRIVATE_ENTITY_DISALLOW = [
+  "/api/",
+  "/api-docs",
+  "/admin",
+  "/admin/",
+  "/dashboard",
+  "/dashboard/",
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-account",
+  "/todos",
+];
+
+const AI_ANSWER_ENGINE_BOTS = [
+  "OAI-SearchBot",
+  "GPTBot",
+  "ClaudeBot",
+  "PerplexityBot",
+  "Google-Extended",
+  "Applebot-Extended",
+];
+
 export default function robots(): MetadataRoute.Robots {
   const isVercelPreview = process.env.VERCEL_ENV === "preview";
 
@@ -19,35 +68,16 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: [
-          "/",
-          "/features",
-          "/pricing",
-          "/for-schools",
-          "/security",
-          "/about",
-          "/contact",
-          "/blog",
-          "/faqs",
-          "/guides",
-          "/help",
-          "/privacy",
-          "/terms",
-        ],
-        disallow: [
-          "/api/",
-          "/admin",
-          "/admin/",
-          "/dashboard",
-          "/login",
-          "/register",
-          "/forgot-password",
-          "/reset-password",
-          "/verify-account",
-          "/todos",
-        ],
+        allow: PUBLIC_STOREFRONT_ALLOW,
+        disallow: PRIVATE_ENTITY_DISALLOW,
       },
+      ...AI_ANSWER_ENGINE_BOTS.map((userAgent) => ({
+        userAgent,
+        allow: PUBLIC_STOREFRONT_ALLOW,
+        disallow: PRIVATE_ENTITY_DISALLOW,
+      })),
     ],
+    host: siteConfig.url,
     sitemap: `${siteConfig.url}/sitemap.xml`,
   };
 }

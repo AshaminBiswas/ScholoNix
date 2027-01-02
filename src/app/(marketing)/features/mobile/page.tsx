@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
-import { siteConfig } from "@/config/site";
 import { MobileAppsPage } from "@/modules/marketing/components/mobile-apps-page";
+import {
+  SECTION_OG_IMAGES,
+  buildStorefrontMetadata,
+} from "@/modules/marketing/seo/social-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildStorefrontMetadata({
   title: "School Mobile Apps (Campus & Driver) | ScholoNix",
   description:
     "Explore the ScholoNix Campus App (Parent, Student, Teacher) and Driver Route App with attendance, fees, 12-theme report cards, calling, and 4 languages (EN, HI, BN, AR).",
+  path: "/features/mobile",
+  imagePath: SECTION_OG_IMAGES.mobileApps,
+  imageAlt: "ScholoNix Campus & Driver Mobile Apps in 4 Languages",
   keywords: [
     "school mobile app india",
     "parent teacher school app",
@@ -13,18 +19,8 @@ export const metadata: Metadata = {
     "multilingual school app",
     "scholonix campus app",
   ],
-  openGraph: {
-    title: "School Mobile Apps (Campus & Driver) | ScholoNix",
-    description:
-      "Attendance, results, fee receipts, live calls, bus route tracking, and circulars inside two fast, multilingual school mobile apps.",
-    url: `${siteConfig.url}/features/mobile`,
-    siteName: "ScholoNix",
-    type: "website",
-  },
-  alternates: {
-    canonical: `${siteConfig.url}/features/mobile`,
-  },
-};
+  type: "website",
+});
 
 const jsonLd = {
   "@context": "https://schema.org",

@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { CheckCircle2, FileLock2, KeyRound, Layers, ShieldCheck } from "lucide-react";
-import { siteConfig } from "@/config/site";
 import { MarketingHeader } from "@/modules/marketing/components/marketing-header";
 import { MarketingFooter } from "@/modules/marketing/components/marketing-footer";
 import { MarketingPageHero } from "@/modules/marketing/components/marketing-page-hero";
 import { FinalCtaSection } from "@/modules/marketing/components/sections/final-cta-section";
 import { ScrollReveal } from "@/modules/marketing/components/scroll-reveal";
 import { SECURITY_PILLARS } from "@/modules/marketing/data/landing-data";
+import { buildStorefrontMetadata } from "@/modules/marketing/seo/social-metadata";
 
-export const metadata: Metadata = {
-  title: "Security & Multi-Tenant Architecture",
+export const metadata: Metadata = buildStorefrontMetadata({
+  title: "Security & Multi-Tenant Architecture | ScholoNix",
   description:
     "Learn how ScholoNix protects school records, fee ledgers, report cards, and chat attachments with PostgreSQL Row-Level Security, RBAC, and private Cloudflare R2 storage.",
-  alternates: { canonical: `${siteConfig.url}/security` },
-};
+  path: "/security",
+});
 
 const PILLAR_ICONS = [Layers, FileLock2, KeyRound, ShieldCheck];
 

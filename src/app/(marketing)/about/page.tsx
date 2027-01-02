@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Globe2, ShieldCheck, Sparkles } from "lucide-react";
-import { siteConfig } from "@/config/site";
 import { MarketingHeader } from "@/modules/marketing/components/marketing-header";
 import { MarketingFooter } from "@/modules/marketing/components/marketing-footer";
 import { MarketingPageHero } from "@/modules/marketing/components/marketing-page-hero";
 import { FinalCtaSection } from "@/modules/marketing/components/sections/final-cta-section";
 import { ScrollReveal } from "@/modules/marketing/components/scroll-reveal";
+import { buildStorefrontMetadata } from "@/modules/marketing/seo/social-metadata";
 
-export const metadata: Metadata = {
-  title: "About ScholoNix",
+export const metadata: Metadata = buildStorefrontMetadata({
+  title: "About ScholoNix | Connected School Operating System",
   description:
     "Learn about the mission and product principles behind ScholoNix, a connected operating system built for modern K-12 schools.",
-  alternates: { canonical: `${siteConfig.url}/about` },
-};
+  path: "/about",
+});
 
 const PRINCIPLES = [
   {

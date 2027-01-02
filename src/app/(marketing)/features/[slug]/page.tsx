@@ -6,6 +6,10 @@ import {
   getFeatureDetailBySlug,
   SINGLE_STOP_FEATURES,
 } from "@/modules/marketing/data/feature-details-data";
+import {
+  buildStorefrontMetadata,
+  getFeatureOgImagePath,
+} from "@/modules/marketing/seo/social-metadata";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -31,38 +35,17 @@ export async function generateMetadata({
     };
   }
 
-  const canonicalUrl = `${siteConfig.url}/features/${feature.slug}`;
-  const ogImageUrl = `${siteConfig.url}${feature.image}`;
+  const ogImagePath = getFeatureOgImagePath(feature.slug);
 
-  return {
+  return buildStorefrontMetadata({
     title: feature.seoTitle,
     description: feature.metaDescription,
+    path: `/features/${feature.slug}`,
+    imagePath: ogImagePath,
+    imageAlt: `${feature.title} — ScholoNix`,
     keywords: feature.keywords,
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    openGraph: {
-      title: feature.seoTitle,
-      description: feature.metaDescription,
-      url: canonicalUrl,
-      siteName: "ScholoNix",
-      type: "article",
-      images: [
-        {
-          url: ogImageUrl,
-          width: 960,
-          height: 834,
-          alt: feature.imageAlt,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: feature.seoTitle,
-      description: feature.metaDescription,
-      images: [ogImageUrl],
-    },
-  };
+    type: "article",
+  });
 }
 
 export default async function FeatureDetailRoutePage({
@@ -106,7 +89,7 @@ export default async function FeatureDetailRoutePage({
         name: feature.seoTitle,
         description: feature.metaDescription,
         url: pageUrl,
-        primaryImageOfPage: `${siteConfig.url}${feature.image}`,
+        primaryImageOfPage: `${siteConfig.url}${getFeatureOgImagePath(feature.slug)}`,
         isPartOf: {
           "@type": "WebSite",
           name: "ScholoNix",

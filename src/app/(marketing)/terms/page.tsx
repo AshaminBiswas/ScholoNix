@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { siteConfig } from "@/config/site";
 import { MarketingHeader } from "@/modules/marketing/components/marketing-header";
 import { MarketingFooter } from "@/modules/marketing/components/marketing-footer";
 import { MarketingPageHero } from "@/modules/marketing/components/marketing-page-hero";
+import { buildStorefrontMetadata } from "@/modules/marketing/seo/social-metadata";
 
-export const metadata: Metadata = {
-  title: "Terms of Service",
+export const metadata: Metadata = buildStorefrontMetadata({
+  title: "Terms of Service | ScholoNix",
   description:
     "Platform usage terms, institutional responsibilities, billing, and acceptable use policies for ScholoNix.",
-  alternates: { canonical: `${siteConfig.url}/terms` },
-};
+  path: "/terms",
+});
 
 const SECTIONS = [
   {

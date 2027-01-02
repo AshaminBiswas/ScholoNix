@@ -1,18 +1,16 @@
 import type { Metadata } from "next";
-import { siteConfig } from "@/config/site";
 import { HelpPage } from "@/modules/marketing/components/help-page";
+import { buildStorefrontMetadata } from "@/modules/marketing/seo/social-metadata";
 import { websiteCmsService } from "@/server/platform/website-cms-service";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildStorefrontMetadata({
   title: "Help Center & Knowledge Base | ScholoNix",
   description:
     "Step-by-step documentation for setting up your school workspace, importing students, configuring fees, attendance, and report cards.",
-  alternates: {
-    canonical: `${siteConfig.url}/help`,
-  },
-};
+  path: "/help",
+});
 
 export default async function HelpRoutePage() {
   const cms = await websiteCmsService.getPublicStore();

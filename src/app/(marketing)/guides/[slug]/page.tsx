@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GuideDetailPage } from "@/modules/marketing/components/guide-detail-page";
 import type { GuideItem } from "@/modules/marketing/data/guides-data";
+import { buildStorefrontMetadata } from "@/modules/marketing/seo/social-metadata";
 import { websiteCmsService } from "@/server/platform/website-cms-service";
 import type { CmsGuideItem } from "@/modules/platform/website-cms-types";
 
@@ -35,11 +36,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const cms = await websiteCmsService.getPublicStore();
   const guide = cms.guides.find((g) => g.slug === slug || g.id === slug);
   if (!guide) return { title: "Guide Not Found | ScholoNix" };
-  return {
+  return buildStorefrontMetadata({
     title: `${guide.title} | Step-by-Step Guides | ScholoNix`,
     description: guide.description,
-    alternates: { canonical: `/guides/${slug}` },
-  };
+    path: `/guides/${slug}`,
+    type: "article",
+  });
 }
 
 export default async function DynamicGuidePage({ params }: PageProps) {

@@ -1,0 +1,58 @@
+# ScholoNix — Complete Public Product Reference for AI & Search Engines
+
+> This document contains verified, public storefront facts about ScholoNix for Search Engine Optimization (SEO), Answer Engine Optimization (AEO), and Generative Engine Optimization (GEO). Private tenant workspaces and administrative endpoints are excluded and require authentication.
+
+## Overview
+
+ScholoNix is a multi-tenant cloud School Management SaaS platform designed for K-12 schools, CBSE/ICSE/State Board institutions, coaching institutes, and multi-branch educational trusts in India. It consolidates everyday school administration, academics, fee finance, parent communication, transport tracking, and mobile access into a single workspace.
+
+- **Website:** https://www.scholonix.com/
+- **Share Kit:** https://www.scholonix.com/share-kit
+- **Pricing:** https://www.scholonix.com/pricing
+- **Features Directory:** https://www.scholonix.com/features
+- **Mobile Apps:** https://www.scholonix.com/features/mobile
+- **Security Overview:** https://www.scholonix.com/security
+
+## 17 Core Modules (Single Stop Solution)
+
+1. **Admissions & Enrollment** (`/features/admissions`): Parent enquiries, follow-ups, document checklist verification, and direct conversion into student profiles.
+2. **Attendance Tracking** (`/features/attendance`): Class-wise daily marking, student/staff logs, correction audit trails, and optional card-scanning workflows.
+3. **Examinations & Class Tests** (`/features/examinations`): Term schedules, marks entry guardrails, grading schemes, and controlled result publication.
+4. **Report Cards & Certificates** (`/features/report-cards-certificates`): Automated PDF marksheets across 12 customizable themes with bulk class download.
+5. **Fee Management & Receipts** (`/features/fee-management`): Fee ledgers, concessions, exact minor-unit calculations, payment reconciliation, and auto-generated PDF receipts.
+6. **Fee Structures & Plans** (`/features/fee-structures`): Class-wise tuition plans, installments, and due schedules.
+7. **Accounts & Expense Tracking** (`/features/accounts`): Income/expense ledger tracking and audit-ready financial summaries.
+8. **Staff & Payroll** (`/features/staff-payroll`): Staff directory, QR attendance, leaves, shifts, and payroll records.
+9. **Timetable Builder** (`/features/timetable`): Conflict-aware class, teacher, subject, and period scheduling.
+10. **Classes & Subjects** (`/features/classes-subjects`): Academic years, classes, sections, subjects, and curriculum mapping.
+11. **Homework & Study Materials** (`/features/homework-materials`): Notes, worksheets, PDFs, folders, and YouTube learning resources.
+12. **Behavior & Skills** (`/features/behavior-skills`): Student remarks, achievements, and skill observations.
+13. **ID Card Studio** (`/features/id-cards`): 54x86 mm printable student ID cards with QR codes and batch generation.
+14. **School Branding** (`/features/school-branding`): Custom school logo, colors, letterhead, and branded portal presentation.
+15. **Multilingual & Themes** (`/features/multilingual-themes`): English, Hindi, Bengali, and Arabic (RTL) plus dual Light and Dark modes.
+16. **School Store** (`/features/school-store`): Uniforms, books, and campus supply inventory management.
+17. **Question Paper Builder** (`/features/question-paper-builder`): Structured question banks and printable exam paper creation.
+
+## Additional Platform Capabilities
+
+- **4 Dedicated Portals:** School Admin, Teacher, Parent/Guardian, and Student portals.
+- **2 Mobile Apps (Android & iOS):** Campus App (Parent, Student, Teacher) and Driver Route App (stop check-ins, boarding manifests, SOS alert).
+- **Real-Time Communication:** Encrypted 1-on-1 P2P WebRTC audio/video calling, teacher-moderated group class calls, voice notes, and validated file uploads up to 100 MB in private Cloudflare R2 storage.
+- **Platform Architecture:** Strict `school_id` tenant scoping, PostgreSQL Row-Level Security (RLS), role-based access control (RBAC), and exact integer-paise/minor-unit financial math.
+
+## Standard Public Plan Tiers
+
+Exact live prices, promotional coupons, and GST-inclusive totals are published at https://www.scholonix.com/pricing (plans are configurable live by platform administrators):
+
+- **Essential:** Base tier up to 500 students, 50 staff, 1 branch, 2 GB private storage. Default catalog price ₹1,999/month (excl. GST).
+- **Professional (Most Popular):** Up to 2,500 students, 250 staff, 3 branches, 10 GB private storage, Live Bus GPS, Class Video Calls, WhatsApp alerts, Library, and Leaderboard. Default catalog price ₹3,999/month (excl. GST).
+- **Enterprise:** Up to 25,000 students, 2,500 staff, 25 branches, 100 GB private storage, all 34 platform modules, Custom Domain, and REST API/Webhooks. Default catalog price ₹7,999/month (excl. GST).
+- **Custom:** Tailored quotas, module overrides, dedicated isolation, and custom SLA via institutional quote.
+
+## Frequently Asked Questions
+
+- **Does ScholoNix support CBSE, ICSE, and State Board schools?** Yes. Grading schemes, subjects, report card themes, and academic years are configurable per school.
+- **Which languages are supported?** English, Hindi, Bengali, and Arabic (with RTL layout support), alongside Light and Dark themes.
+- **Are private school records and admin panels public?** No. School workspaces and the Company Admin Panel require authentication and are blocked from search engine indexing via `robots.txt`, meta `noindex`, and `X-Robots-Tag: noindex, nofollow, noarchive`.
+- **Can schools test ScholoNix before buying?** Yes. Eligible schools can request a guided demo or free trial (default 14 days, no credit card required) via https://www.scholonix.com/pricing or https://www.scholonix.com/contact.
+- **How are prices and GST handled?** Base catalog prices exclude GST (default 18% in India). Visitors can toggle Incl./Excl. GST and validate active promo codes live on https://www.scholonix.com/pricing.

@@ -2,16 +2,23 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { PricingPage } from "@/modules/marketing/components/pricing-page";
 import { buildDefaultPricingFaqs } from "@/modules/marketing/components/pricing/pricing-helpers";
+import {
+  SECTION_OG_IMAGES,
+  buildStorefrontMetadata,
+} from "@/modules/marketing/seo/social-metadata";
 import { platformPlansService } from "@/server/platform/platform-plans-service";
 import { websiteCmsService } from "@/server/platform/website-cms-service";
 
 export const dynamic = "force-static";
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildStorefrontMetadata({
   title: "Simple & Transparent Pricing | ScholoNix",
   description:
     "Flexible school management software pricing for Indian schools. Compare all 34 modules, apply live promo codes, preview GST totals, and estimate cost per student.",
+  path: "/pricing",
+  imagePath: SECTION_OG_IMAGES.pricing,
+  imageAlt: "ScholoNix Pricing — Simple Plans Built to Scale",
   keywords: [
     "school management pricing",
     "school erp cost india",
@@ -19,18 +26,8 @@ export const metadata: Metadata = {
     "cbse school management pricing",
     "school fee management pricing",
   ],
-  openGraph: {
-    title: "Simple & Transparent Pricing | ScholoNix",
-    description:
-      "Compare ScholoNix plans and all 34 modules. Transparent quotas, GST calculator, live coupon validation, and a guided campus plan finder.",
-    url: `${siteConfig.url}/pricing`,
-    siteName: "ScholoNix",
-    type: "website",
-  },
-  alternates: {
-    canonical: `${siteConfig.url}/pricing`,
-  },
-};
+  type: "website",
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
