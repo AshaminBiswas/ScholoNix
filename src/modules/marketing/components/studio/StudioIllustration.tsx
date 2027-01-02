@@ -165,6 +165,7 @@ export function StudioIllustration({
 
       {/* Green Completion Checkmark Badge (#09AD91) */}
       <span
+        role="img"
         aria-label={completionLabel}
         className={`${styles.checkPop} absolute bottom-1 right-1 z-20 flex h-10 w-10 items-center justify-center rounded-full border-[3px] border-white bg-[#09AD91] text-white shadow-[0_8px_18px_rgba(9,173,145,0.38)] dark:border-[#11152D]`}
       >

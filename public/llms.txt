@@ -1,0 +1,23 @@
+# ScholoNix
+
+> ScholoNix is a connected, multi-tenant cloud School Management SaaS platform built for K-12 schools, coaching institutes, and multi-campus educational trusts in India. It unifies admissions, attendance, automated fee receipt PDFs, 12-theme report cards, encrypted calling, live bus GPS tracking, and multilingual mobile apps (English, Hindi, Bengali, and Arabic RTL).
+
+## Core Pages
+
+- [Home](https://www.scholonix.com/): Platform overview, Automation Studio preview, security highlights, connected campus workflows, and live plan tiers.
+- [Features](https://www.scholonix.com/features): Full directory of 17 core school management modules with workflows and feature details.
+- [Mobile Apps](https://www.scholonix.com/features/mobile): Campus App (Admin, Teacher, Parent, Student) and Driver App in 4 languages.
+- [Pricing](https://www.scholonix.com/pricing): Subscription plans, live promo code validation, GST preview, Smart Plan Finder, and 34-module comparison matrix.
+- [For Schools](https://www.scholonix.com/for-schools): Role-specific workflows for school owners, principals, teachers, administrators, parents, and students.
+- [Security](https://www.scholonix.com/security): Tenant isolation, PostgreSQL Row-Level Security (RLS), role-based access control, and encrypted document storage.
+
+## Resources & Company
+
+- [Help Center](https://www.scholonix.com/help): Step-by-step operational help articles for school teams.
+- [FAQs](https://www.scholonix.com/faqs): Common answers covering features, pricing, onboarding, security, and support.
+- [Product Guides](https://www.scholonix.com/guides): Implementation and onboarding playbooks.
+- [Blog](https://www.scholonix.com/blog): Product updates and education operations articles.
+- [About](https://www.scholonix.com/about): Company background and mission.
+- [Contact](https://www.scholonix.com/contact): Sales, demo requests, and institutional enquiries.
+- [Privacy Policy](https://www.scholonix.com/privacy): Data privacy commitments and user rights.
+- [Terms of Service](https://www.scholonix.com/terms): Platform usage and subscription terms.

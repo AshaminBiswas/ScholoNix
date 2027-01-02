@@ -1,4 +1,12 @@
 @import "tailwindcss";
+@source not "../../apps";
+@source not "../../docs";
+@source not "../../tests";
+@source not "../../scripts";
+@source not "../../.agents";
+@source not "../../monitoring";
+@source not "../../prisma";
+@source not "../../public";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
@@ -902,43 +910,39 @@ dialog::backdrop {
   will-change: transform;
 }
 
-/* Hero entrance choreography (animation-fill-mode: backwards keeps SSR LCP crisp) */
+/* Hero entrance choreography (opacity: 1 from frame 0 keeps SSR LCP paint immediate) */
 @keyframes snx-enter-up {
   from {
-    opacity: 0;
-    transform: translate3d(0, 16px, 0);
+    transform: translate3d(0, 12px, 0);
   }
   to {
-    opacity: 1;
     transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes snx-enter-scale {
   from {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.975);
+    transform: translate3d(0, 10px, 0) scale(0.985);
   }
   to {
-    opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 .snx-enter-1 {
-  animation: snx-enter-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.04s backwards;
+  animation: snx-enter-up 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .snx-enter-2 {
-  animation: snx-enter-up 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.13s backwards;
+  animation: snx-enter-up 0.46s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .snx-enter-3 {
-  animation: snx-enter-up 0.76s cubic-bezier(0.16, 1, 0.3, 1) 0.24s backwards;
+  animation: snx-enter-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
 }
 .snx-enter-4 {
-  animation: snx-enter-up 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.35s backwards;
+  animation: snx-enter-up 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
 }
 .snx-enter-media {
-  animation: snx-enter-scale 0.88s cubic-bezier(0.16, 1, 0.3, 1) 0.16s backwards;
+  animation: snx-enter-scale 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Crisp crossfade on tab/filter panel swaps */

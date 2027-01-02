@@ -345,6 +345,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|api/health|api/metrics|api/school/comms/rtk-ui/|rtk-ui/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|webmanifest)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|llms\\.txt|\\.well-known/|api/health|api/metrics|api/school/comms/rtk-ui/|rtk-ui/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|webmanifest)$).*)",
   ],
 };

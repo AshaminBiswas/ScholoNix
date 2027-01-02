@@ -92,7 +92,7 @@ export function HeroSection({
   );
 
   const revenueCard = (
-    <div className={`${heroCardStyles.floatFee} relative overflow-hidden rounded-[22px] border border-white/30 bg-gradient-to-br from-[#1B123A]/52 via-white/[0.12] to-[#2B1B5E]/38 p-3.5 text-white shadow-[0_26px_60px_rgba(4,2,14,0.55),inset_0_1px_1.5px_rgba(255,255,255,0.52),inset_0_-1px_1px_rgba(255,255,255,0.12)] backdrop-blur-2xl backdrop-saturate-[190%]`}>
+    <div className={`${heroCardStyles.floatFee} relative overflow-hidden rounded-[22px] border border-white/30 bg-gradient-to-br from-[#1B123A]/62 via-white/[0.14] to-[#2B1B5E]/46 p-3.5 text-white shadow-[0_26px_60px_rgba(4,2,14,0.55),inset_0_1px_1.5px_rgba(255,255,255,0.52),inset_0_-1px_1px_rgba(255,255,255,0.12)] backdrop-blur-lg backdrop-saturate-[160%]`}>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent"
@@ -341,7 +341,7 @@ export function HeroSection({
           <div className="relative h-[320px] w-[320px] sm:h-[390px] sm:w-[390px] xl:h-[420px] xl:w-[420px]">
             {/* Floating Top-Left Liquid Glass Card: Total Students (z-10, BEHIND image) */}
             <div className="absolute -left-2 -top-8 z-10 w-[152px] sm:-left-20 sm:-top-4 sm:w-[166px] lg:-left-24 lg:-top-5 xl:-left-32 xl:-top-6 xl:w-[174px]">
-              <div className={`${heroCardStyles.floatStudents} relative overflow-hidden rounded-[18px] border border-white/28 bg-gradient-to-br from-white/[0.18] via-white/[0.08] to-white/[0.04] p-2.5 text-white shadow-[0_20px_48px_rgba(4,2,14,0.48),inset_0_1px_1px_rgba(255,255,255,0.48),inset_0_-1px_1px_rgba(255,255,255,0.08)] backdrop-blur-2xl backdrop-saturate-[180%] xl:p-3`}>
+              <div className={`${heroCardStyles.floatStudents} relative overflow-hidden rounded-[18px] border border-white/28 bg-gradient-to-br from-white/[0.18] via-white/[0.08] to-white/[0.04] p-2.5 text-white shadow-[0_20px_48px_rgba(4,2,14,0.48),inset_0_1px_1px_rgba(255,255,255,0.48),inset_0_-1px_1px_rgba(255,255,255,0.08)] backdrop-blur-lg backdrop-saturate-[150%] xl:p-3`}>
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent"
@@ -376,7 +376,7 @@ export function HeroSection({
 
             {/* Floating Top-Right Liquid Glass Card: Total Staff (z-10, BEHIND image) */}
             <div className="absolute -right-2 -top-8 z-10 w-[144px] sm:-right-14 sm:-top-6 sm:w-[162px] lg:-right-14 lg:-top-8 xl:-right-[88px] xl:-top-12 xl:w-[168px]">
-              <div className={`${heroCardStyles.floatStaff} relative overflow-hidden rounded-[18px] border border-white/28 bg-gradient-to-br from-white/[0.18] via-white/[0.08] to-white/[0.04] p-2.5 text-white shadow-[0_20px_48px_rgba(4,2,14,0.48),inset_0_1px_1px_rgba(255,255,255,0.48),inset_0_-1px_1px_rgba(255,255,255,0.08)] backdrop-blur-2xl backdrop-saturate-[180%] xl:p-3`}>
+              <div className={`${heroCardStyles.floatStaff} relative overflow-hidden rounded-[18px] border border-white/28 bg-gradient-to-br from-white/[0.18] via-white/[0.08] to-white/[0.04] p-2.5 text-white shadow-[0_20px_48px_rgba(4,2,14,0.48),inset_0_1px_1px_rgba(255,255,255,0.48),inset_0_-1px_1px_rgba(255,255,255,0.08)] backdrop-blur-lg backdrop-saturate-[150%] xl:p-3`}>
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent"
@@ -404,23 +404,27 @@ export function HeroSection({
               aria-hidden="true"
               className="absolute -right-12 bottom-10 z-10 hidden sm:flex"
             >
-              <div className={`${heroCardStyles.floatGrowth} flex h-14 w-14 items-center justify-center rounded-2xl border border-white/28 bg-gradient-to-br from-white/[0.16] to-white/[0.05] text-white/95 shadow-[0_16px_38px_rgba(4,2,14,0.42),inset_0_1px_1px_rgba(255,255,255,0.45)] backdrop-blur-2xl`}>
+              <div className={`${heroCardStyles.floatGrowth} flex h-14 w-14 items-center justify-center rounded-2xl border border-white/28 bg-gradient-to-br from-white/[0.16] to-white/[0.05] text-white/95 shadow-[0_16px_38px_rgba(4,2,14,0.42),inset_0_1px_1px_rgba(255,255,255,0.45)] backdrop-blur-lg`}>
                 <TrendingUp className="h-7 w-7 stroke-[1.6]" />
               </div>
             </div>
 
             {/* Bottom Liquid Glass Fee Collection Card (z-40 STRICTLY ABOVE students image z-30) */}
             <div className="absolute -bottom-10 left-1/2 z-40 w-[94%] max-w-[304px] -translate-x-1/2 sm:-bottom-8 sm:-left-16 sm:translate-x-0 lg:-left-20 xl:-bottom-8 xl:-left-20">
-              <div className={`${heroCardStyles.floatFee} relative overflow-hidden rounded-[22px] border border-white/30 bg-gradient-to-br from-[#1B123A]/52 via-white/[0.12] to-[#2B1B5E]/38 p-3.5 text-white shadow-[0_26px_60px_rgba(4,2,14,0.55),inset_0_1px_1.5px_rgba(255,255,255,0.52),inset_0_-1px_1px_rgba(255,255,255,0.12)] backdrop-blur-2xl backdrop-saturate-[190%]`}>
+              <div className={`${heroCardStyles.floatFee} relative overflow-hidden rounded-[22px] border border-white/30 bg-gradient-to-br from-[#1B123A]/62 via-white/[0.14] to-[#2B1B5E]/46 p-3.5 text-white shadow-[0_26px_60px_rgba(4,2,14,0.55),inset_0_1px_1.5px_rgba(255,255,255,0.52),inset_0_-1px_1px_rgba(255,255,255,0.12)] backdrop-blur-lg backdrop-saturate-[160%]`}>
                 {/* Liquid glass top specular sheen */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent"
                 />
-                {/* Subtle internal liquid refraction highlight */}
+                {/* Subtle internal liquid refraction highlight (pure gradient, zero blur filter) */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#A78BFA]/22 blur-2xl"
+                  className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full"
+                  style={{
+                    background:
+                      "radial-gradient(circle, rgba(167,139,250,0.28) 0%, transparent 70%)",
+                  }}
                 />
 
                 <div className="relative flex items-center justify-between gap-3">

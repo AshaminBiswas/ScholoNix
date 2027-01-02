@@ -27,7 +27,8 @@
 
 .connectorDash {
   stroke-dasharray: 6 6;
-  animation: studioDashFlow 1.4s linear infinite;
+  animation: studioDashPulse 2s ease-in-out infinite;
+  will-change: opacity;
 }
 
 .orbitDrift {
@@ -79,12 +80,13 @@
   }
 }
 
-@keyframes studioDashFlow {
-  from {
-    stroke-dashoffset: 24;
+@keyframes studioDashPulse {
+  0%,
+  100% {
+    opacity: 1;
   }
-  to {
-    stroke-dashoffset: 0;
+  50% {
+    opacity: 0.45;
   }
 }
 
